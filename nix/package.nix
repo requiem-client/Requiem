@@ -13,6 +13,7 @@
   ninja,
   glib,
   gtk3,
+  pipewire,
   rev ? "git",
 }: let
   inherit (llvmPackages_22) stdenv clang libclang;
@@ -89,6 +90,7 @@ in
       glib.dev
       gtk3
       stdenv.cc.cc
+      pipewire.dev
     ];
 
     meta = {
