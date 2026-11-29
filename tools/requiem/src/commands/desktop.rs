@@ -37,12 +37,10 @@ pub async fn run(
     check: bool,
     out: Option<&Path>,
 ) -> Result<i32> {
-    let path = out
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| {
+    let path = out.map_or_else(|| {
             root.join(".cache")
                 .join("desktop-identity.json")
-        });
+        }, Path::to_path_buf);
     let current: Identities = fs::read_to_string(&path)
         .ok()
         .and_then(|raw| serde_json::from_str(&raw).ok())

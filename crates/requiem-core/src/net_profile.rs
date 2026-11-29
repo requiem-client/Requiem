@@ -114,8 +114,7 @@ pub fn page_url() -> String {
             let loaded = *LOADED_AT_MS.get_or_init(|| {
                 SystemTime::now()
                     .duration_since(time::UNIX_EPOCH)
-                    .map(|d| d.as_millis())
-                    .unwrap_or(0)
+                    .map_or(0, |d| d.as_millis())
             });
             format!("{}/app?_={loaded}", origin())
         }

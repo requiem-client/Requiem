@@ -1077,8 +1077,7 @@ pub fn embed_cards(
                         message_embed::ATTACHMENT_IMAGE,
                     );
                     let poster_url = poster
-                        .map(|m| m.proxy_url.as_deref().unwrap_or(&m.url))
-                        .unwrap_or_default();
+                        .map_or_default(|m| m.proxy_url.as_deref().unwrap_or(&m.url));
                     return Some(viewable_row(node, poster_url, viewer, None));
                 }
                 let media = poster?;

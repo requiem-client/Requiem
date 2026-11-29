@@ -300,8 +300,7 @@ impl SvgPart {
         paint.set_anti_alias(true);
         let base = self
             .color
-            .map(|c| c.with_a(255))
-            .unwrap_or(tint);
+            .map_or(tint, |c| c.with_a(255));
         paint.set_color(base);
         paint.set_alpha_f(base.a() as f32 / 255.0 * self.opacity);
         match &self.kind {

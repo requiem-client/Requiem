@@ -282,8 +282,7 @@ fn color_or_clear(
 ) -> Color {
     color.unwrap_or_else(|| {
         other
-            .map(|c| c.with_a(0))
-            .unwrap_or(Color::TRANSPARENT)
+            .map_or(Color::TRANSPARENT, |c| c.with_a(0))
     })
 }
 

@@ -124,8 +124,7 @@ impl Padding {
     fn css(&self) -> String {
         let side = |name: &str, v: Option<Space>| {
             v.filter(|s| s.0 != 0.0)
-                .map(|s| format!("padding-{name}: {}px; ", s.0))
-                .unwrap_or_default()
+                .map_or_default(|s| format!("padding-{name}: {}px; ", s.0))
         };
         format!(
             "{}{}{}{}",

@@ -506,7 +506,7 @@ fn active_threads(
     let mut threads: Vec<Channel> = channel
         .guild_id
         .and_then(|guild_id| by_guild.get(&guild_id))
-        .map(|channels| {
+        .map_or_default(|channels| {
             channels
                 .iter()
                 .filter(|c| {
@@ -519,8 +519,7 @@ fn active_threads(
                 })
                 .cloned()
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     let last_message = |thread: &Channel| {
         env.state
             .read_states
@@ -786,8 +785,7 @@ fn author_name(
 ) -> Node {
     let roles = thread
         .guild_id
-        .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
-        .unwrap_or_default();
+        .map_or_default(|guild_id| author_style::guild_roles(&env.state, guild_id));
     let style =
         author_style::resolve(&env.state, &roles, thread.guild_id, user);
     author_style::name_node(

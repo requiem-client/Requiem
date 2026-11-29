@@ -150,9 +150,7 @@ pub fn tile(
 ) -> Node {
     let letter = name
         .chars()
-        .next()
-        .map(|c| c.to_uppercase().to_string())
-        .unwrap_or_else(|| "?".to_string());
+        .next().map_or_else(|| "?".to_string(), |c| c.to_uppercase().to_string());
     let variant = if large {
         TextVariant::HEADING_LG_SEMIBOLD
     } else {

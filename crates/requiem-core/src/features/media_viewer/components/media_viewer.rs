@@ -1123,8 +1123,7 @@ fn more_menu(
             if let (Some(w), Some(h)) = (item.width, item.height) {
                 let size = item
                     .size
-                    .map(format::file_size)
-                    .unwrap_or_default();
+                    .map_or_default(format::file_size);
                 let value = format!("{w}x{h} ({size})");
                 panel = panel.child(detail_row(
                     &requiem_i18n::t!("media-viewer-size"),

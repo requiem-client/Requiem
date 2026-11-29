@@ -154,8 +154,7 @@ impl EmojiPack {
             1 => requiem_i18n::t!("requiem-emoji-native-other"),
             _ => self
                 .vendor()
-                .map(|v| v.title.clone())
-                .unwrap_or_default(),
+                .map_or_default(|v| v.title.clone()),
         }
     }
 

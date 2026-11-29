@@ -135,9 +135,7 @@ async fn prepare_build(
     progress.step(&format!(
         "Build {} (#{}): {} chunks, downloading what is not cached",
         &info.build_id[..info.build_id.len().min(8)],
-        info.build_number
-            .map(|n| n.to_string())
-            .unwrap_or_else(|| "?".into()),
+        info.build_number.map_or_else(|| "?".into(), |n| n.to_string()),
         info.chunks.len()
     ));
     let report = cache

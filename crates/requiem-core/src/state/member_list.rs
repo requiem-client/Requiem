@@ -55,12 +55,11 @@ fn parse_row(item: &ListItem) -> Option<MemberListRow> {
     let member = item.member.as_ref()?;
     let presence = member.presence.as_ref();
     let status = presence
-        .map(|p| {
+        .map_or_default(|p| {
             PresenceStatus::from_gateway(
                 p.status.as_deref().unwrap_or_default(),
             )
-        })
-        .unwrap_or_default();
+        });
 
     let custom_status = presence
         .and_then(|p| CustomStatus::from_activities(&p.activities))

@@ -415,12 +415,10 @@ fn clock(
     let hour: u32 = parts.next()?.parse().ok()?;
     let minute: Option<u32> = parts
         .next()
-        .map(|m| m.parse().ok())
-        .unwrap_or(Some(0));
+        .map_or(Some(0), |m| m.parse().ok());
     let second: Option<u32> = parts
         .next()
-        .map(|s| s.parse().ok())
-        .unwrap_or(Some(0));
+        .map_or(Some(0), |s| s.parse().ok());
     let had_colon = body.contains(':');
     if parts.next().is_some() || (!had_colon && meridiem.is_none() && !after_at)
     {

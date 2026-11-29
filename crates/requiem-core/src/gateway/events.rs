@@ -239,9 +239,7 @@ fn channel_summary(value: &Value) -> String {
         "id={} type={} guild={} parent={} name={}",
         id_of(value, "id"),
         value
-            .get("type")
-            .map(|kind| kind.to_string())
-            .unwrap_or_else(|| "<none>".into()),
+            .get("type").map_or_else(|| "<none>".into(), |kind| kind.to_string()),
         id_of(value, "guild_id"),
         id_of(value, "parent_id"),
         value

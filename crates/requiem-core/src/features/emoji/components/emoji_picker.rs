@@ -175,10 +175,9 @@ pub fn emoji_lookup(
         search: Rc::new(move |query| {
             let mut matches = custom
                 .as_ref()
-                .map(|sections| {
+                .map_or_default(|sections| {
                     custom_lookup_matches(&sections(), &query.to_lowercase())
-                })
-                .unwrap_or_default();
+                });
             matches.extend(emoji_lookup_matches(query));
             matches.truncate(EMOJI_LOOKUP_ROWS);
             matches
@@ -875,8 +874,7 @@ fn build_emoji_tab(
                         .or_else(|| first.clone());
                     let label = selected
                         .as_ref()
-                        .map(tile_label)
-                        .unwrap_or_default();
+                        .map_or_default(tile_label);
                     if placeholder.peek() != label {
                         placeholder.set(label);
                     }
@@ -990,9 +988,7 @@ fn emoji_label(emoji: &'static Emoji) -> String {
         .with_skin_tone(emojis::SkinTone::Default)
         .unwrap_or(emoji);
     emoji_names::primary_name(plain.as_str())
-        .or(plain.shortcode())
-        .map(|s| format!(":{s}:"))
-        .unwrap_or_else(|| plain.name().to_string())
+        .or(plain.shortcode()).map_or_else(|| plain.name().to_string(), |s| format!(":{s}:"))
 }
 
 pub fn search_header(
@@ -1057,9 +1053,7 @@ fn build_rail(
         let category_jump = category_jump.clone();
         let flag = active_flags
             .iter()
-            .find(|(c, _)| *c == cat)
-            .map(|(_, f)| f.clone())
-            .unwrap_or_else(|| signal(false));
+            .find(|(c, _)| *c == cat).map_or_else(|| signal(false), |(_, f)| f.clone());
 
         let pill = Node::new("div", RailPillWidget::new())
             .class(cls::PICKER_RAIL_PILL)
@@ -1719,8 +1713,7 @@ fn category_header(
     let label = match (cat, custom) {
         (PickerCategory::Guild(id), Some(source)) => source
             .section(id)
-            .map(|(name, _)| name)
-            .unwrap_or_default(),
+            .map_or_default(|(name, _)| name),
         (PickerCategory::TopEmoji, Some(source)) => source.top_label(),
         _ => cat.label(),
     };
@@ -1878,8 +1871,7 @@ fn build_footer(
                         .iter()
                         .any(|e| e.emoji.id == tile.emoji.id)
                 })
-                .map(|s| s.name.clone())
-                .unwrap_or_default();
+                .map_or_default(|s| s.name.clone());
             let label = format!(":{}:", tile.emoji.name);
             return footer
                 .child(custom_emoji_node(

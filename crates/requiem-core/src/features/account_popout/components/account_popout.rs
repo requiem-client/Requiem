@@ -322,12 +322,10 @@ pub fn build(
     let pronouns = profile
         .as_deref()
         .and_then(|p| p.user_profile.as_ref())
-        .map(|m| m.pronouns.clone())
-        .unwrap_or_default();
+        .map_or_default(|m| m.pronouns.clone());
     let bio = profile
         .as_deref()
-        .map(|p| p.user.bio.clone())
-        .unwrap_or_default();
+        .map_or_default(|p| p.user.bio.clone());
     let view = profile_card::ProfileCardView {
         user_id: user.id,
         discriminator: &user.discriminator,

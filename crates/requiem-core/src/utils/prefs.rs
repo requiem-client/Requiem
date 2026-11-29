@@ -130,8 +130,7 @@ pub fn export_logs() -> Option<PathBuf> {
     let dir = log_dir()?;
     let stamp = SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+        .map_or(0, |d| d.as_secs());
     let dest = dir.join(format!("requiem-logs-{stamp}.txt"));
     let mut out = String::new();
     for path in [

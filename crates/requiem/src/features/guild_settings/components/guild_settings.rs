@@ -2515,8 +2515,7 @@ fn members_tab(
         .build();
     }
     let ids = ids
-        .map(|a| (*a).clone())
-        .unwrap_or_default();
+        .map_or_default(|a| (*a).clone());
     let (env, guild_id, role_for_dialog, role_id) =
         (env.clone(), guild.id, role.clone(), role.id);
     Node::reactive(move || {
@@ -2798,15 +2797,14 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
             let guild_id = s.guild.peek()?;
             let held =
                 gs::role_members(&env.queries, &env.http, guild_id, role.id)
-                    .map(|a| (*a).clone())
-                    .unwrap_or_default();
+                    .map_or_default(|a| (*a).clone());
             let roster: Vec<(String, Id<UserMarker>)> = env
                 .state
                 .members
                 .by_guild
                 .with_untracked(|all| {
                     all.get(&guild_id)
-                        .map(|m| {
+                        .map_or_default(|m| {
                             m.values()
                                 .filter(|m| !held.contains(&m.user.id))
                                 .map(|m| {
@@ -2824,7 +2822,6 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                                 })
                                 .collect()
                         })
-                        .unwrap_or_default()
                 });
             let close = || {
                 let s = gs::state();

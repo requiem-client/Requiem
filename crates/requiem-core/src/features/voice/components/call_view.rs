@@ -130,9 +130,7 @@ fn avatar(
     env: &CallEnv,
     class: &'static str,
 ) -> Node {
-    let discriminator = user
-        .map(|u| u.discriminator.clone())
-        .unwrap_or_else(|| "0".into());
+    let discriminator = user.map_or_else(|| "0".into(), |u| u.discriminator.clone());
     let mut props = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user.and_then(|u| u.avatar.clone()) {
         let (images, url) =

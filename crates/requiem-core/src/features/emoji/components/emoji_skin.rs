@@ -139,8 +139,7 @@ fn restyle_in(
 pub fn hand(tone: SkinTone) -> &'static str {
     emojis::get(BUTTON_EMOJI)
         .and_then(|hand| hand.with_skin_tone(tone))
-        .map(|e| e.as_str())
-        .unwrap_or(BUTTON_EMOJI)
+        .map_or(BUTTON_EMOJI, |e| e.as_str())
 }
 
 #[must_use]

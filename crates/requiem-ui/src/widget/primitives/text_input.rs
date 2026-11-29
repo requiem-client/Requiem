@@ -4593,8 +4593,7 @@ mod mention_tests {
         let highlighter: CodeHighlighter = Rc::new(|lang: &str, code: &str| {
             assert_eq!(lang, "rust");
             code.find("fn")
-                .map(|i| vec![(i..i + 2, Color::RED)])
-                .unwrap_or_default()
+                .map_or_default(|i| vec![(i..i + 2, Color::RED)])
         });
         let widget = widget_with_mention_trigger()
             .with_markdown(MarkdownFeatures::ALL)

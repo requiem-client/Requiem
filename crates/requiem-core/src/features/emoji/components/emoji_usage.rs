@@ -116,8 +116,7 @@ pub fn top_emoji_ids(
             );
     loaded
         .data
-        .map(|ids| (*ids).clone())
-        .unwrap_or_default()
+        .map_or_default(|ids| (*ids).clone())
 }
 
 #[cfg(test)]

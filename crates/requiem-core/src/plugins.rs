@@ -348,8 +348,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.channels.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.channels.clone())
     }
 
     fn roles(
@@ -362,8 +361,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.roles.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.roles.clone())
     }
 
     fn members(
@@ -376,8 +374,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.members.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.members.clone())
     }
 
     fn member(
@@ -639,7 +636,7 @@ pub fn host() -> Option<Arc<PluginHost>> {
 pub fn take_events() -> Vec<PluginEvent> {
     RUNTIME
         .get()
-        .map(|runtime| {
+        .map_or_default(|runtime| {
             mem::take(
                 &mut *runtime
                     .shared
@@ -648,7 +645,6 @@ pub fn take_events() -> Vec<PluginEvent> {
                     .expect("plugin inbox poisoned"),
             )
         })
-        .unwrap_or_default()
 }
 
 pub(crate) fn update_context(
@@ -832,7 +828,7 @@ pub(crate) fn set_selected_guild(guild_id: Option<u64>) {
 pub(crate) fn cdn_base() -> String {
     RUNTIME
         .get()
-        .map(|runtime| {
+        .map_or_default(|runtime| {
             runtime
                 .shared
                 .context
@@ -841,7 +837,6 @@ pub(crate) fn cdn_base() -> String {
                 .cdn_base
                 .clone()
         })
-        .unwrap_or_default()
 }
 
 async fn blocking<R: Send + 'static>(

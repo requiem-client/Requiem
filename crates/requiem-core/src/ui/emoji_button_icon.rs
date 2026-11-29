@@ -27,7 +27,7 @@ use skia_safe::{
 thread_local! {
 
     static RNG_STATE: Cell<u32> = Cell::new({
-        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0x9e3779b9);
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0x9e3779b9, |d| d.subsec_nanos());
         if nanos == 0 { 0x9e3779b9 } else { nanos }
     });
 }

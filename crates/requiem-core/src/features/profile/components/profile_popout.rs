@@ -791,8 +791,7 @@ pub fn build(
     let mutual_guild_count = profile
         .mutual_guilds
         .as_ref()
-        .map(|g| g.len())
-        .unwrap_or(0);
+        .map_or(0, |g| g.len());
     let mutual_friends = profile
         .mutual_friends
         .as_deref()
@@ -922,14 +921,13 @@ pub fn build(
             app.guilds
                 .find(guild_id)
                 .as_ref()
-                .map(|guild| {
+                .is_some_and(|guild| {
                     app.permissions.can_assign_any_role(
                         guild,
                         all_roles,
                         &guild_member.roles,
                     )
-                })
-                .unwrap_or(false),
+                }),
         ));
     }
 
@@ -1018,8 +1016,7 @@ pub fn build(
     let pronouns = profile
         .user_profile
         .as_ref()
-        .map(|meta| meta.pronouns.as_str())
-        .unwrap_or("");
+        .map_or("", |meta| meta.pronouns.as_str());
     let view = profile_card::ProfileCardView {
         user_id: profile.user.id,
         discriminator: &profile.user.discriminator,

@@ -265,8 +265,7 @@ impl Manifest {
     ) -> i32 {
         self.hooks
             .get(hook)
-            .map(|h| h.priority)
-            .unwrap_or(0)
+            .map_or(0, |h| h.priority)
     }
 }
 

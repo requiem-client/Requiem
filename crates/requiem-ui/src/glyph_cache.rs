@@ -61,8 +61,7 @@ impl GlyphCache {
             .weigher(|_key, value: &Option<RasterizedGlyphData>| {
                 value
                     .as_ref()
-                    .map(|g| g.data.len() as u32)
-                    .unwrap_or(1)
+                    .map_or(1, |g| g.data.len() as u32)
             })
             .build();
         Self {

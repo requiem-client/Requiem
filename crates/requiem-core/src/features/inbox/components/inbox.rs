@@ -932,8 +932,7 @@ fn unread_card(
         .and_then(|result| result.data.clone());
     let mut ordered: Vec<&Message> = messages
         .as_ref()
-        .map(|messages| messages.iter().collect())
-        .unwrap_or_default();
+        .map_or_default(|messages| messages.iter().collect());
     ordered.sort_by_key(|m| m.id.get());
 
     let newest = env

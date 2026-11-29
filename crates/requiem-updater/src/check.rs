@@ -48,8 +48,7 @@ fn serial_key(base: &str) -> String {
 fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs())
 }
 
 pub async fn check(

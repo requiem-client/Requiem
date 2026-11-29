@@ -51,14 +51,12 @@ pub fn client_build_number() -> u32 {
 
 #[must_use]
 pub fn release_channel() -> String {
-    requiem_asset_store::get()
-        .map(|store| {
+    requiem_asset_store::get().map_or_else(|| RELEASE_CHANNEL.to_string(), |store| {
             store
                 .client_info()
                 .release_channel
                 .clone()
         })
-        .unwrap_or_else(|| RELEASE_CHANNEL.to_string())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,9 +193,7 @@ fn identity() -> Option<Identity> {
 
 #[must_use]
 pub fn host_version() -> String {
-    identity()
-        .map(|i| i.host_version)
-        .unwrap_or_else(|| "0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0".to_string(), |i| i.host_version)
 }
 
 #[must_use]
@@ -207,16 +203,12 @@ pub fn native_build_number() -> Option<u32> {
 
 #[must_use]
 pub fn electron_version() -> String {
-    identity()
-        .map(|i| i.electron_version)
-        .unwrap_or_else(|| "0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0".to_string(), |i| i.electron_version)
 }
 
 #[must_use]
 pub fn chrome_version() -> String {
-    identity()
-        .map(|i| i.chrome_version)
-        .unwrap_or_else(|| "0.0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0.0".to_string(), |i| i.chrome_version)
 }
 
 const fn profile_for(major: u32) -> Option<wreq_util::Profile> {
@@ -411,8 +403,7 @@ fn installation_id() -> String {
     }
     let now_ms = SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(DISCORD_EPOCH_MS);
+        .map_or(DISCORD_EPOCH_MS, |d| d.as_millis() as u64);
     let snowflake = ((now_ms.saturating_sub(DISCORD_EPOCH_MS)) << 22) | 4096;
     let mut token_bytes = uuid::Uuid::new_v4()
         .into_bytes()

@@ -116,8 +116,7 @@ impl PermissionStore {
         self.roles.watch(&guild_id);
         let mut roles: Vec<Role> = self.roles.with_untracked(|all| {
             all.get(&guild_id)
-                .map(|roles| roles.values().cloned().collect())
-                .unwrap_or_default()
+                .map_or_default(|roles| roles.values().cloned().collect())
         });
         roles.sort_by_key(|role| cmp::Reverse(role.position));
         roles
@@ -161,13 +160,12 @@ impl PermissionStore {
         let bits: Rc<HashMap<_, _>> =
             Rc::new(self.roles.with_untracked(|all| {
                 all.get(&guild_id)
-                    .map(|roles| {
+                    .map_or_default(|roles| {
                         roles
                             .iter()
                             .map(|(id, role)| (*id, role.permissions))
                             .collect()
                     })
-                    .unwrap_or_default()
             }));
         self.bits_cache
             .borrow_mut()

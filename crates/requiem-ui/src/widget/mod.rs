@@ -498,13 +498,12 @@ impl WidgetTree {
             let at = std::panic::Location::caller();
             let node = self.nodes.get(id);
             let what = node
-                .map(|n| {
+                .map_or_default(|n| {
                     n.classes
                         .first()
                         .cloned()
                         .unwrap_or_else(|| n.tag.to_string())
-                })
-                .unwrap_or_default();
+                });
             perf::record_widget_paint(
                 format!(
                     "SIGNAL-SET LAYOUT-DIRTY {}:{} on {}",

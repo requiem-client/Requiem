@@ -147,9 +147,7 @@ pub fn build(
 
     let (content, name, info, source) = match &open.kind {
         EmojiKind::Unicode(emoji) => {
-            let name = emoji_names::primary_name(emoji)
-                .map(|n| format!(":{n}:"))
-                .unwrap_or_else(|| emoji.clone());
+            let name = emoji_names::primary_name(emoji).map_or_else(|| emoji.clone(), |n| format!(":{n}:"));
             (
                 emoji.clone(),
                 name,

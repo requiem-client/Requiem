@@ -187,8 +187,7 @@ async fn read(
     let query = parts
         .uri
         .query()
-        .map(|q| format!("?{q}"))
-        .unwrap_or_default();
+        .map_or_default(|q| format!("?{q}"));
     parts.uri = format!("{rest}{query}")
         .parse()
         .map_err(|_| ApiError::bad("bad path"))?;

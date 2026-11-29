@@ -72,8 +72,7 @@ pub fn recording_keys() -> Vec<u32> {
         .lock()
         .expect("ptt recording poisoned")
         .as_ref()
-        .map(|r| r.keys.clone())
-        .unwrap_or_default()
+        .map_or_default(|r| r.keys.clone())
 }
 
 pub fn take_recorded() -> Option<Vec<u32>> {

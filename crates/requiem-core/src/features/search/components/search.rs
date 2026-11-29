@@ -201,7 +201,7 @@ pub fn candidates(
         Vec::new();
     let roster = channel
         .guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             state
                 .members
                 .by_guild
@@ -210,8 +210,7 @@ pub fn candidates(
                         .get(&guild_id)
                         .map(|m| m.values().cloned().collect::<Vec<_>>())
                 })
-        })
-        .unwrap_or_default();
+        });
     match roster.filter(|r| !r.is_empty()) {
         Some(members) => {
             for member in members {
@@ -257,7 +256,7 @@ pub fn candidates(
 
     let channels = channel
         .guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             state
                 .channels
                 .by_guild
@@ -276,8 +275,7 @@ pub fn candidates(
                         .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
                         .collect()
                 })
-        })
-        .unwrap_or_default();
+        });
     Candidates { users, channels }
 }
 
@@ -415,9 +413,7 @@ pub fn build_bar(
     backend: &BackendConfig,
 ) -> Node {
     let scope = channel.map(scope_for);
-    let placeholder = channel
-        .map(|c| placeholder_for(state, c))
-        .unwrap_or_else(|| requiem_i18n::t!("search-search"));
+    let placeholder = channel.map_or_else(|| requiem_i18n::t!("search-search"), |c| placeholder_for(state, c));
     let env = ActionEnv {
         search: search.clone(),
         scope,
@@ -1456,7 +1452,7 @@ fn mention_maps(
     }
     let channels = channel
         .and_then(|c| c.guild_id)
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             env.state
                 .channels
                 .by_guild
@@ -1472,8 +1468,7 @@ fn mention_maps(
                         .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
                         .collect()
                 })
-        })
-        .unwrap_or_default();
+        });
     (Rc::new(mentions), Rc::new(channels))
 }
 

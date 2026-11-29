@@ -223,8 +223,7 @@ impl TextWidget {
         key: Option<u64>,
     ) -> Self {
         self.cache_key = Some(
-            key.map(TextCacheKey::Stable)
-                .unwrap_or_else(|| TextCacheKey::from_text(&self.text)),
+            key.map_or_else(|| TextCacheKey::from_text(&self.text), TextCacheKey::Stable),
         );
         self.measure_cache = Some(cache);
         self

@@ -850,8 +850,7 @@ fn customize_step(env: &HomeEnv) -> Node {
             .users
             .current
             .peek()
-            .map(|u| u.username)
-            .unwrap_or_default()
+            .map_or_default(|u| u.username)
     );
     let name = NAME
         .with(|n| n.borrow().clone())
@@ -1052,8 +1051,7 @@ fn create(env: &HomeEnv) {
                     .users
                     .current
                     .peek()
-                    .map(|u| u.username)
-                    .unwrap_or_default()
+                    .map_or_default(|u| u.username)
             )
         });
     let name = name.trim().to_string();

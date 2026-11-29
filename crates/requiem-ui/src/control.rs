@@ -140,8 +140,7 @@ pub fn section_at(
 
             let available = mounted
                 .get()
-                .map(|old| tree.collect_retained(old))
-                .unwrap_or_default();
+                .map_or_default(|old| tree.collect_retained(old));
             AVAILABLE_RETAINED.with(|set| *set.borrow_mut() = available);
             let started = Instant::now();
             CURRENT_ORIGIN.with(|c| c.set(None));

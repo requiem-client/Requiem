@@ -498,7 +498,7 @@ async fn run_inner(
                     others_spoke = Instant::now();
                     let muted_locally = user_id.is_some_and(super::local_mute::is_muted);
                     if !muted_locally {
-                        play_frame(&mut decoders, &mut jitter, audio_out.as_ref(), &mut pipeline, packet.ssrc, packet.sequence, frame, user_id.map(super::local_mute::volume).unwrap_or(1.0));
+                        play_frame(&mut decoders, &mut jitter, audio_out.as_ref(), &mut pipeline, packet.ssrc, packet.sequence, frame, user_id.map_or(1.0, super::local_mute::volume));
                     }
                 }
             }

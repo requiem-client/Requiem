@@ -1228,8 +1228,7 @@ fn connection_metadata(account: &ConnectedAccount) -> Vec<Node> {
     };
     let flag = |key: &str| {
         m.get(key)
-            .map(|v| v == "1")
-            .unwrap_or(false)
+            .is_some_and(|v| v == "1")
     };
     let text = |label: String| {
         TextProps::styled(label, TextVariant::TEXT_XXS_NORMAL)
@@ -1410,11 +1409,10 @@ fn platform_name(kind: &str) -> String {
             return other
                 .chars()
                 .next()
-                .map(|c| {
+                .map_or_default(|c| {
                     c.to_uppercase().collect::<String>()
                         + &other[c.len_utf8()..]
-                })
-                .unwrap_or_default();
+                });
         }
     }
     .to_string()
@@ -1515,9 +1513,7 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
     let wanted = ctx.overlays.full_profile_ui.tab.get();
     let selected = items
         .iter()
-        .find(|i| i.id == wanted)
-        .map(|i| i.id.clone())
-        .unwrap_or_else(|| items[0].id.clone());
+        .find(|i| i.id == wanted).map_or_else(|| items[0].id.clone(), |i| i.id.clone());
     let tab_signal = ctx.overlays.full_profile_ui.tab.clone();
     let bar = TabBarProps::default()
         .items(items)
@@ -2043,9 +2039,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
     let wanted = ctx.overlays.full_profile_ui.tab.get();
     let selected = items
         .iter()
-        .find(|i| i.id == wanted)
-        .map(|i| i.id.clone())
-        .unwrap_or_else(|| TAB_BIO.to_string());
+        .find(|i| i.id == wanted).map_or_else(|| TAB_BIO.to_string(), |i| i.id.clone());
     let tab_signal = ctx.overlays.full_profile_ui.tab.clone();
     let bar = TabBarProps::default()
         .items(items)
@@ -2131,9 +2125,7 @@ pub fn build_block_modal(
             ))
         });
     let (discriminator, avatar_hash) = profile
-        .as_ref()
-        .map(|p| (p.user.discriminator.clone(), p.user.avatar.clone()))
-        .unwrap_or_else(|| ("0".to_string(), None));
+        .as_ref().map_or_else(|| ("0".to_string(), None), |p| (p.user.discriminator.clone(), p.user.avatar.clone()));
     let mut props = ui::user_avatar_props(user_id, &discriminator, fonts);
     if let Some(image) = avatar_hash.as_deref().and_then(|hash| {
         images.get_or_decode_image(&backend.avatar_url(user_id, hash))
@@ -2491,8 +2483,7 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
         .iter()
         .find(|i| i.id == spec.selected)
         .or(items.first())
-        .map(|i| i.id.clone())
-        .unwrap_or_default();
+        .map_or_default(|i| i.id.clone());
     let panel = spec
         .tabs
         .into_iter()

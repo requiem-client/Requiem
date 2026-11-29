@@ -168,22 +168,20 @@ pub fn date_label(unix_ms: i64) -> String {
     Local
         .timestamp_millis_opt(unix_ms)
         .single()
-        .map(|d| date_medium(&d))
-        .unwrap_or_default()
+        .map_or_default(|d| date_medium(&d))
 }
 
 #[must_use]
 pub fn snowflake_month_year(id: u64) -> String {
     let ms = ((id >> 22) as i64) + DISCORD_EPOCH_MS;
     DateTime::<Utc>::from_timestamp_millis(ms)
-        .map(|d| {
+        .map_or_default(|d| {
             requiem_i18n::t!(
                 "time-month-year-short",
                 month = month_short(d.month0()),
                 year = d.year().to_string()
             )
         })
-        .unwrap_or_default()
 }
 
 #[cfg(test)]

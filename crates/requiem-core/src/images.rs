@@ -292,7 +292,7 @@ impl ImageCache {
         perf::register_mem_probe(move || {
             let (n_bytes, raw) = entries
                 .lock()
-                .map(|e| {
+                .map_or_default(|e| {
                     e.values()
                         .fold((0usize, 0usize), |(n, b), v| match v {
                             CacheEntry::Loaded { bytes, .. } => {
@@ -300,8 +300,7 @@ impl ImageCache {
                             }
                             _ => (n, b),
                         })
-                })
-                .unwrap_or_default();
+                });
             let decoded = decoded.borrow();
             let (n_dec, pixels) = decoded
                 .values()
@@ -317,10 +316,9 @@ impl ImageCache {
                 })
                 .max();
             let biggest = biggest
-                .map(|(b, url)| {
+                .map_or_default(|(b, url)| {
                     format!("{} {}", perf::mb(b), &url[..url.len().min(90)])
-                })
-                .unwrap_or_default();
+                });
             format!(
                 "image bytes in RAM: {n_bytes} urls {} (more on disk) | decoded: {n_dec} images {} (largest {biggest})",
                 perf::mb(raw),

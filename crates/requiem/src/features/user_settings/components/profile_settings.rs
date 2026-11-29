@@ -536,12 +536,10 @@ pub fn build_page(
             let pronouns = profile
                 .as_ref()
                 .and_then(|p| p.user_profile.as_ref())
-                .map(|m| m.pronouns.clone())
-                .unwrap_or_default();
+                .map_or_default(|m| m.pronouns.clone());
             let bio = profile
                 .as_ref()
-                .map(|p| p.user.bio.clone())
-                .unwrap_or_default();
+                .map_or_default(|p| p.user.bio.clone());
             let accent = profile
                 .as_ref()
                 .and_then(|p| p.user.accent_color);
@@ -1004,8 +1002,7 @@ fn shown_name(
     let username = data
         .user
         .as_ref()
-        .map(|u| u.username.clone())
-        .unwrap_or_default();
+        .map_or_default(|u| u.username.clone());
     let display = if draft.display_name.trim().is_empty() {
         username
     } else {

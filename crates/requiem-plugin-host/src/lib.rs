@@ -363,7 +363,7 @@ impl PluginHost {
             me: me.clone(),
         });
         let installed = fs::read_dir(host.root.join("installed"))
-            .map(|dir| {
+            .map_or_default(|dir| {
                 dir.flatten()
                     .map(|e| e.path())
                     .filter(|p| {
@@ -373,8 +373,7 @@ impl PluginHost {
                             })
                     })
                     .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
+            });
         for dir in installed {
             if let Err(err) = host.load(&dir) {
                 log::error!(target: "plugin", "skipping {}: {err}", dir.display());
@@ -1579,8 +1578,7 @@ impl PluginHost {
             (
                 persisted.is_some_and(|p| p.enabled),
                 persisted
-                    .map(|p| p.granted.clone())
-                    .unwrap_or_default(),
+                    .map_or_default(|p| p.granted.clone()),
                 last.filter(|v| *v != manifest.version),
             )
         };

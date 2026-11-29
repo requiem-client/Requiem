@@ -99,8 +99,7 @@ impl PluginStore {
     #[must_use]
     pub fn new() -> Self {
         let list = plugins::host()
-            .map(|host| host.list())
-            .unwrap_or_default();
+            .map_or_default(|host| host.list());
         Self {
             overlays: signal(Rc::new(HashMap::new())),
             show_original: signal(HashSet::new()),

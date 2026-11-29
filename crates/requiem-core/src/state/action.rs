@@ -682,9 +682,7 @@ impl Action {
                         "gateway: CHANNEL_DELETE id={} guild={}",
                         channel.id,
                         channel
-                            .guild_id
-                            .map(|id| id.to_string())
-                            .unwrap_or_else(|| "<none>".into())
+                            .guild_id.map_or_else(|| "<none>".into(), |id| id.to_string())
                     );
                     Self::ChannelDelete(channel)
                 })
@@ -970,13 +968,9 @@ fn log_channel_classification(
         channel.id,
         channel.kind,
         channel
-            .guild_id
-            .map(|id| id.to_string())
-            .unwrap_or_else(|| "<none>".into()),
+            .guild_id.map_or_else(|| "<none>".into(), |id| id.to_string()),
         channel
-            .parent_id
-            .map(|id| id.to_string())
-            .unwrap_or_else(|| "<none>".into())
+            .parent_id.map_or_else(|| "<none>".into(), |id| id.to_string())
     );
     if bucket == "unclassified" {
         log::warn!(

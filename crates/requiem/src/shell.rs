@@ -173,8 +173,7 @@ pub fn load_theme() -> Vec<parser::StyleRule> {
         _ => "dark",
     });
     let plugins = plugins::host()
-        .map(|host| host.stylesheet())
-        .unwrap_or_default();
+        .map_or_default(|host| host.stylesheet());
     let combined = format!(
         "{}\n{}\n{}\n{}",
         requiem_ui::BUNDLED_CSS,
@@ -1591,9 +1590,7 @@ fn register_modal_probes(
     let off = || ToggleState::new(false);
     let plugin_state = state.clone();
     register("plugin", move || {
-        plugin_modal::current(&plugin_state)
-            .map(|s| s.open)
-            .unwrap_or_else(off)
+        plugin_modal::current(&plugin_state).map_or_else(off, |s| s.open)
     });
     let s = signals.clone();
     register("full-profile", move || {

@@ -121,9 +121,7 @@ pub async fn build(
         .find(|p| {
             p.file_name()
                 .is_some_and(|n| n == "target")
-        })
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| dir.join("target"));
+        }).map_or_else(|| dir.join("target"), Path::to_path_buf);
     let package = target_dir
         .join("drplugin")
         .join(&manifest.id);

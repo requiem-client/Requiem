@@ -133,9 +133,7 @@ impl Instance {
 
     #[must_use]
     pub fn display_host(&self) -> String {
-        parse_base(&self.base_url)
-            .map(|b| b.authority)
-            .unwrap_or_else(|| self.base_url.clone())
+        parse_base(&self.base_url).map_or_else(|| self.base_url.clone(), |b| b.authority)
     }
 }
 
@@ -171,8 +169,7 @@ impl InstanceStore {
         }
         let (rows, selected) = db
             .as_ref()
-            .map(|db| db.instances())
-            .unwrap_or_default();
+            .map_or_default(|db| db.instances());
         let existed = !rows.is_empty() || selected.is_some();
         let custom: Vec<Instance> =
             rows.into_iter()

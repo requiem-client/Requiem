@@ -1467,8 +1467,7 @@ fn hit_path(
     y: f32,
 ) -> HashSet<WidgetId> {
     hit_test_all(tree, x, y)
-        .map(|id| ancestor_chain(tree, id))
-        .unwrap_or_default()
+        .map_or_default(|id| ancestor_chain(tree, id))
 }
 
 #[must_use]

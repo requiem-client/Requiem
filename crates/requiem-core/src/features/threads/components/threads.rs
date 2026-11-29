@@ -773,8 +773,7 @@ pub fn ago(unix_ms: i64) -> String {
             requiem_i18n::t!("threads-ago-months")
         }
         _ => chrono::DateTime::from_timestamp_millis(unix_ms)
-            .map(|time| time::date_long(&time.with_timezone(&chrono::Local)))
-            .unwrap_or_default(),
+            .map_or_default(|time| time::date_long(&time.with_timezone(&chrono::Local))),
     }
 }
 
@@ -845,8 +844,7 @@ pub fn recent_message(
     }
     let roles = thread
         .guild_id
-        .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
-        .unwrap_or_default();
+        .map_or_default(|guild_id| author_style::guild_roles(&env.state, guild_id));
     let style =
         author_style::resolve(&env.state, &roles, thread.guild_id, &author);
     let name = author_style::name_node(

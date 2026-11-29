@@ -1082,13 +1082,12 @@ fn override_table(
     let categories: HashMap<Id<ChannelMarker>, String> =
         state.channels.by_guild.with(|all| {
             all.get(&guild_id)
-                .map(|cs| {
+                .map_or_default(|cs| {
                     cs.iter()
                         .filter(|c| c.kind == 4)
                         .map(|c| (c.id, c.name.clone().unwrap_or_default()))
                         .collect()
                 })
-                .unwrap_or_default()
         });
     for (channel, entry) in overridden {
         let effective = state

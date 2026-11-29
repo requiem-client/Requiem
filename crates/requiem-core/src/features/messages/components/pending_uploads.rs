@@ -190,8 +190,7 @@ fn pending_row(
             .build();
             let time =
                 chrono::DateTime::from_timestamp_millis(upload.created_ms)
-                    .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
-                    .unwrap_or_default();
+                    .map_or_default(|t| time::clock(&t.with_timezone(&chrono::Local)));
             body = body.child(
                 div()
                     .class(rows::MESSAGE_HEADER)

@@ -971,8 +971,7 @@ fn picker_results(env: &HomeEnv) -> Node {
         .with_untracked(|u| u.as_ref().map(|u| u.id));
     let mut members: Vec<_> = env.state.members.by_guild.with(|all| {
         all.get(&guild_id)
-            .map(|m| m.values().cloned().collect::<Vec<_>>())
-            .unwrap_or_default()
+            .map_or_default(|m| m.values().cloned().collect::<Vec<_>>())
     });
     members.retain(|member| {
         let user = &member.user;

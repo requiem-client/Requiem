@@ -332,8 +332,7 @@ pub fn apply_longhand(
                 } else {
                     value
                         .parse::<f32>()
-                        .map(|c| Iterations::Count(c.max(0.0)))
-                        .unwrap_or(spec.iterations)
+                        .map_or(spec.iterations, |c| Iterations::Count(c.max(0.0)))
                 }
             }
             "animation-direction" => {
@@ -522,8 +521,7 @@ fn apply(
     let color_base = |own: Option<Color>, other: Option<Color>| {
         own.unwrap_or_else(|| {
             other
-                .map(|c| c.with_a(0))
-                .unwrap_or(Color::TRANSPARENT)
+                .map_or(Color::TRANSPARENT, |c| c.with_a(0))
         })
     };
     let own = out.clone();

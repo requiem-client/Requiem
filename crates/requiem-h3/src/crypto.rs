@@ -306,8 +306,7 @@ impl Session {
                             .map(|e| {
                                 e.data()
                                     .as_utf8()
-                                    .map(|s| s.to_string())
-                                    .unwrap_or_default()
+                                    .map_or_default(|s| s.to_string())
                             })
                             .collect::<Vec<_>>()
                             .join("/")

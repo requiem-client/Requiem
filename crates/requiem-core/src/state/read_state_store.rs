@@ -658,13 +658,12 @@ impl ReadStateStore {
                 .by_guild
                 .with_untracked(|all| {
                     all.get(&guild_id)
-                        .map(|list| {
+                        .map_or_default(|list| {
                             list.iter()
                                 .filter(|c| is_readable_kind(c.kind))
                                 .map(|c| c.id)
                                 .collect()
                         })
-                        .unwrap_or_default()
                 });
         self.ack_many(ids);
     }
@@ -1277,8 +1276,7 @@ impl ReadStateStore {
             && !self.settings.suppresses_roles(guild_id)
         {
             let mine: Vec<Id<RoleMarker>> = guild_id
-                .map(|guild| self.permissions.my_role_ids(guild))
-                .unwrap_or_default();
+                .map_or_default(|guild| self.permissions.my_role_ids(guild));
             return message
                 .mention_roles
                 .iter()
@@ -1435,12 +1433,11 @@ impl ReadStateStore {
             .by_channel
             .with_untracked(|all| {
                 all.get(&channel_id)
-                    .map(|list| {
+                    .map_or_default(|list| {
                         list.iter()
                             .map(|m| m.id.get())
                             .collect()
                     })
-                    .unwrap_or_default()
             });
         {
             let mut states = self.inner.states.borrow_mut();
@@ -1752,7 +1749,7 @@ mod tests {
             .set_ack_sender(Rc::new(move |request| {
                 sink.borrow_mut().push(request);
             }));
-        let entries = ack.map(|ack| vec![json!({ "id": "11", "last_message_id": ack.to_string(), "mention_count": mentions, "last_viewed": 1 })]).unwrap_or_default();
+        let entries = ack.map_or_default(|ack| vec![json!({ "id": "11", "last_message_id": ack.to_string(), "mention_count": mentions, "last_viewed": 1 })]);
         state.apply_event(&event(
             "READY",
             json!({

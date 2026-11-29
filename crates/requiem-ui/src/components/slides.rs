@@ -101,9 +101,7 @@ impl SlideShow {
             .bind_style(self.host.clone());
         for slot in 0..2 {
             let content = self.slots[slot]
-                .get()
-                .map(&step)
-                .unwrap_or_else(div);
+                .get().map_or_else(div, &step);
             host = host.child(
                 div()
                     .class(slides::SLOT)

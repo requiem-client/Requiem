@@ -435,8 +435,7 @@ fn entries(
             let username = user
                 .as_ref()
                 .filter(|_| !dm.is_group())
-                .map(|u| u.username.clone())
-                .unwrap_or_default();
+                .map_or_default(|u| u.username.clone());
             if matches(&name) || (!username.is_empty() && matches(&username)) {
                 let lead = match user.filter(|_| !dm.is_group()) {
                     Some(user) => {

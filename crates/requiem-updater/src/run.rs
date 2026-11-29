@@ -284,8 +284,7 @@ pub fn spawn(
 fn jitter() -> Duration {
     let nanos = SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.subsec_nanos())
-        .unwrap_or(0);
+        .map_or(0, |d| d.subsec_nanos());
     Duration::from_secs(u64::from(nanos) % 600)
 }
 

@@ -35,12 +35,11 @@ pub fn process_crate(
 
         let mut modules: Vec<String> = relative
             .parent()
-            .map(|p| {
+            .map_or_default(|p| {
                 p.components()
                     .map(|c| to_snake(&c.as_os_str().to_string_lossy()))
                     .collect()
-            })
-            .unwrap_or_default();
+            });
         let name = to_screaming(
             file.file_stem()
                 .and_then(|s| s.to_str())

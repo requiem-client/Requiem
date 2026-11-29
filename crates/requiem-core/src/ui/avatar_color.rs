@@ -49,8 +49,7 @@ pub fn default_avatar_primary_color(background: Color) -> Color {
         return color;
     }
     let color = render_default_avatar(background)
-        .map(|image| dominant_color(&image))
-        .unwrap_or(background);
+        .map_or(background, |image| dominant_color(&image));
     DEFAULTS.with(|d| d.borrow_mut().insert(key, color));
     color
 }

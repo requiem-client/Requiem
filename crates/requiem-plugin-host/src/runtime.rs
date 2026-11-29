@@ -631,8 +631,7 @@ impl wit::timers::Host for State {
     fn now(&mut self) -> i64 {
         SystemTime::now()
             .duration_since(time::UNIX_EPOCH)
-            .map(|d| d.as_millis() as i64)
-            .unwrap_or_default()
+            .map_or_default(|d| d.as_millis() as i64)
     }
     fn monotonic(&mut self) -> u64 {
         timers::monotonic_ms()
@@ -1698,12 +1697,11 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
     let strings = |key: &str| {
         json.get(key)
             .and_then(|v| v.as_array())
-            .map(|a| {
+            .map_or_default(|a| {
                 a.iter()
                     .filter_map(|s| s.as_str().map(str::to_string))
                     .collect()
             })
-            .unwrap_or_default()
     };
     Ok(SendOptions {
         reply_to: snowflake(&json, "reply-to"),
@@ -1715,15 +1713,14 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
         sticker_ids: json
             .get("sticker-ids")
             .and_then(|v| v.as_array())
-            .map(|a| {
+            .map_or_default(|a| {
                 a.iter()
                     .filter_map(|v| {
                         v.as_u64()
                             .or_else(|| v.as_str()?.parse().ok())
                     })
                     .collect()
-            })
-            .unwrap_or_default(),
+            }),
     })
 }
 

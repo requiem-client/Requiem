@@ -88,8 +88,7 @@ fn files_under(dir: &Path) -> io::Result<Vec<PathBuf>> {
 fn old_name(target: &Path) -> PathBuf {
     let name = target
         .file_name()
-        .map(|n| n.to_string_lossy().to_string())
-        .unwrap_or_default();
+        .map_or_default(|n| n.to_string_lossy().to_string());
     let first = target.with_file_name(format!("{name}.old"));
     if !first.exists() || fs::remove_file(&first).is_ok() {
         return first;
@@ -316,9 +315,7 @@ impl HelperArgs {
 
     pub fn root(&self) -> PathBuf {
         self.staged
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| self.install.join(".update"))
+            .parent().map_or_else(|| self.install.join(".update"), Path::to_path_buf)
     }
 }
 

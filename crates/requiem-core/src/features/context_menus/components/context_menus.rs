@@ -1156,13 +1156,11 @@ pub fn channel_items(
                 .map(|(_, channel)| channel)
                 .filter(Channel::is_thread)
         })
-        .map(|channel| threads::menu_items(state, &channel))
-        .unwrap_or_default();
+        .map_or_default(|channel| threads::menu_items(state, &channel));
     let notifications = guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             notification_settings::channel_items(state, guild_id, channel_id)
-        })
-        .unwrap_or_default();
+        });
     let mut items = vec![
         ContextItem::unavailable(requiem_i18n::t!(
             "context-menus-mark-as-read"

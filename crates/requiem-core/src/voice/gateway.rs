@@ -441,8 +441,7 @@ fn identify_payload(config: &VoiceGatewayConfig) -> Value {
 fn unix_millis() -> u64 {
     SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_millis() as u64)
 }
 
 fn heartbeat_payload(
@@ -451,7 +450,7 @@ fn heartbeat_payload(
     last_seq: Option<u64>,
 ) -> Value {
     if version >= 8 {
-        json!({ "t": t, "seq_ack": last_seq.map(|seq| seq as i64).unwrap_or(-1) })
+        json!({ "t": t, "seq_ack": last_seq.map_or(-1, |seq| seq as i64) })
     } else {
         json!(t)
     }
@@ -703,14 +702,12 @@ const fn opcode_name(op: u8) -> &'static str {
 
 fn keys_of(value: &Value) -> String {
     value
-        .as_object()
-        .map(|map| {
+        .as_object().map_or_else(|| value.to_string(), |map| {
             map.keys()
                 .map(String::as_str)
                 .collect::<Vec<_>>()
                 .join(",")
         })
-        .unwrap_or_else(|| value.to_string())
 }
 
 async fn send_json<S>(

@@ -236,8 +236,7 @@ impl Db {
                     overrides: row.get(3)?,
                 })
             })
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default();
+            .map_or_default(|rows| rows.flatten().collect());
         (rows, selected)
     }
 
@@ -268,8 +267,7 @@ impl Db {
             .query_map([], |row| {
                 Ok((row.get(0)?, row.get::<_, i64>(1)? as u64))
             })
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
     pub fn set_alt_svc(
@@ -297,8 +295,7 @@ impl Db {
         };
         statement
             .query_map([], |row| row.get(0))
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
     pub fn add_intermediates(
@@ -363,8 +360,7 @@ impl Db {
         let Ok(mut statement) = conn.prepare("SELECT key FROM plugin_kv WHERE plugin = ?1 AND substr(key, 1, length(?2)) = ?2 ORDER BY key") else { return Vec::new() };
         statement
             .query_map([plugin, prefix], |row| row.get(0))
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
     #[must_use]

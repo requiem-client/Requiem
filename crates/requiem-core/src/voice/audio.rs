@@ -210,12 +210,11 @@ pub fn device_names(input: bool) -> Vec<String> {
     };
     listed
         .ok()
-        .map(|listed| {
+        .map_or_default(|listed| {
             listed
                 .filter_map(|device| device.name().ok())
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 #[must_use]

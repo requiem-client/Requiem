@@ -350,8 +350,7 @@ fn review_step(review: Review) -> Node {
                     on_confirm: Rc::new(move || {
                         let confirmed_at = SystemTime::now()
                             .duration_since(time::UNIX_EPOCH)
-                            .map(|d| d.as_secs())
-                            .unwrap_or(0);
+                            .map_or(0, |d| d.as_secs());
                         custom::set(
                             requiem_db::Db::shared(),
                             &custom::CustomSource {

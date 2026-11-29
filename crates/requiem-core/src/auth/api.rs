@@ -154,8 +154,7 @@ pub(crate) async fn post_json(
     super::fingerprint::ensure(client, config, super_properties).await;
     let extras = rest::RequestExtras {
         headers: captcha
-            .map(CaptchaSolution::header_pairs)
-            .unwrap_or_default(),
+            .map_or_default(CaptchaSolution::header_pairs),
         ..Default::default()
     };
     let (headers, order) = rest::anonymous_request_headers(

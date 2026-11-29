@@ -240,9 +240,7 @@ fn row(
     let user_id = voice.user_id;
     let (name, user) = display_of(state, guild_id, voice);
     let discriminator = user
-        .as_ref()
-        .map(|u| u.discriminator.clone())
-        .unwrap_or_else(|| "0".into());
+        .as_ref().map_or_else(|| "0".into(), |u| u.discriminator.clone());
 
     let mut avatar = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user

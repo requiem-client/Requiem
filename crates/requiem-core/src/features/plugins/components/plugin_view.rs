@@ -489,9 +489,8 @@ impl Ctx<'_> {
                 .props
                 .get("stats")
                 .and_then(Value::as_array)
-                .map(|stats| stats.iter().filter_map(|s| Some((s.get("text")?.as_str()?.to_string(), s.get("dot").and_then(Value::as_str) == Some("online")))).collect())
-                .unwrap_or_default(),
-            badges: view.props.get("badges").and_then(Value::as_array).map(|badges| badges.iter().filter_map(|b| b.as_str().map(str::to_string)).collect()).unwrap_or_default(),
+                .map_or_default(|stats| stats.iter().filter_map(|s| Some((s.get("text")?.as_str()?.to_string(), s.get("dot").and_then(Value::as_str) == Some("online")))).collect()),
+            badges: view.props.get("badges").and_then(Value::as_array).map_or_default(|badges| badges.iter().filter_map(|b| b.as_str().map(str::to_string)).collect()),
             body,
             tabs,
             selected: str_prop(view, "tab").unwrap_or_default().to_string(),
@@ -516,8 +515,7 @@ impl Ctx<'_> {
                 .fallback_initial(
                     name.chars()
                         .next()
-                        .map(|c| c.to_uppercase().to_string())
-                        .unwrap_or_default(),
+                        .map_or_default(|c| c.to_uppercase().to_string()),
                 );
         if let Some(src) = str_prop(view, "src") {
             let source = self.resolve_image(env, src);

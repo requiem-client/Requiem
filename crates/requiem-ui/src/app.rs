@@ -1316,8 +1316,7 @@ impl<T: 'static> AppHandler<T> {
         let dpi = self
             .skia
             .as_ref()
-            .map(|skia| skia.gl.window.scale_factor() as f32)
-            .unwrap_or(1.0);
+            .map_or(1.0, |skia| skia.gl.window.scale_factor() as f32);
         dpi * self.zoom
     }
 
@@ -1337,8 +1336,7 @@ impl<T: 'static> AppHandler<T> {
                             .abs()
                             .total_cmp(&(*b - self.zoom).abs())
                     })
-                    .map(|(i, _)| i)
-                    .unwrap_or(0)
+                    .map_or(0, |(i, _)| i)
             });
         let next = (current as i32 + step)
             .clamp(0, ZOOM_LEVELS.len() as i32 - 1) as usize;

@@ -1755,20 +1755,19 @@ fn compute_row_version(
     let reference_name = message
         .referenced_message
         .as_ref()
-        .map(|r| {
+        .map_or(0, |r| {
             text_hash(&author_display_name(
                 state,
                 channel,
                 &state.users.resolve(&r.author),
             ))
-        })
-        .unwrap_or(0);
+        });
     // The replied-to author's avatar: without it a row built before the
     // image arrived keeps the default avatar.
     let reference_avatar = message
         .referenced_message
         .as_ref()
-        .map(|r| {
+        .map_or(0, |r| {
             let replied = state.users.resolve(&r.author);
             let hash = replied.avatar.as_deref().unwrap_or("");
             let loaded = !hash.is_empty()
@@ -1776,8 +1775,7 @@ fn compute_row_version(
                     .get_or_decode_image(&backend.avatar_url(replied.id, hash))
                     .is_some();
             text_hash(hash) ^ u64::from(loaded)
-        })
-        .unwrap_or(0);
+        });
     let extra = [
         text_hash(author_name),
         author_style.version(),

@@ -301,8 +301,7 @@ impl CustomStatusModalState {
     ) {
         self.draft_text.set(
             current
-                .map(|c| c.text.clone())
-                .unwrap_or_default(),
+                .map_or_default(|c| c.text.clone()),
         );
         self.draft_emoji
             .set(current.and_then(|c| c.emoji.clone()));
@@ -540,8 +539,7 @@ fn bubble_content(
             if status.text.trim().is_empty() {
                 let image = emoji
                     .and_then(|e| emoji_image(e, images, backend))
-                    .map(|n| n.class(cls::EMOJI_ALONE))
-                    .unwrap_or_default();
+                    .map_or_default(|n| n.class(cls::EMOJI_ALONE));
                 return div().class(cls::CONTENT).child(image);
             }
             let text = status_text(
@@ -688,8 +686,7 @@ fn preview_bubble(
             emoji
                 .as_ref()
                 .and_then(|e| emoji_image(e, images, backend))
-                .map(|n| n.class(cls::EMOJI_ALONE))
-                .unwrap_or_default(),
+                .map_or_default(|n| n.class(cls::EMOJI_ALONE)),
         );
     let inner = div()
         .class(cls::INNER)

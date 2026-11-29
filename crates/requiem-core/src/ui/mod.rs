@@ -639,8 +639,7 @@ pub fn detach_only_child(
         .children
         .first()
         .copied()
-        .map(|only_child| detach(&mut section_tree, only_child))
-        .unwrap_or_default()
+        .map_or_default(|only_child| detach(&mut section_tree, only_child))
 }
 
 pub fn detach(

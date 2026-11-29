@@ -375,8 +375,7 @@ pub fn try_send(
     let mut entries = env
         .queries
         .peek::<CommandIndex>(&query_key(channel.guild_id, channel.id))
-        .map(|index| index.entries())
-        .unwrap_or_default();
+        .map_or_default(|index| index.entries());
     entries.extend(super::built_in_commands::entries(env, channel));
     let invocation = match parse(text, &entries) {
         Ok(invocation) => invocation,
