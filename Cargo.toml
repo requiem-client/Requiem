@@ -42,7 +42,7 @@ requiem-update      = { path = "crates/requiem-update" }
 requiem-updater     = { path = "crates/requiem-updater" }
 
 # UI
-arboard           = "3.6.1"
+arboard           = { version = "3.6.1", features = ["wayland-data-control"] }
 cosmic-text       = "0.19.0"
 cssparser         = "0.37.0"
 gl                = "0.14.0"
