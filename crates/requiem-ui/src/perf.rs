@@ -3,7 +3,6 @@ use std::cell::Cell;
 use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::cmp::Ordering as CmpOrdering;
-#[cfg(windows)]
 use std::collections::HashMap;
 use std::env;
 #[cfg(windows)]
