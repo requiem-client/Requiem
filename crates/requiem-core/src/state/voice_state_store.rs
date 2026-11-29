@@ -51,6 +51,7 @@ pub enum RtcState {
 }
 
 impl RtcState {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Disconnected => "DISCONNECTED",
@@ -63,6 +64,7 @@ impl RtcState {
         }
     }
 
+    #[must_use]
     pub fn parse(s: &str) -> Self {
         match s {
             "AWAITING_ENDPOINT" => Self::AwaitingEndpoint,
@@ -77,6 +79,7 @@ impl RtcState {
         }
     }
 
+    #[must_use]
     pub fn is_connected(self) -> bool {
         self == Self::RtcConnected
     }
@@ -114,10 +117,12 @@ pub struct VoiceState {
 }
 
 impl VoiceState {
+    #[must_use]
     pub fn is_muted(&self) -> bool {
         self.self_mute || self.mute || self.suppress
     }
 
+    #[must_use]
     pub fn is_deafened(&self) -> bool {
         self.self_deaf || self.deaf
     }
@@ -168,6 +173,7 @@ impl Default for VoiceStateStore {
 }
 
 impl VoiceStateStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_channel: signal(HashMap::new()),
@@ -180,6 +186,7 @@ impl VoiceStateStore {
         }
     }
 
+    #[must_use]
     pub fn in_channel(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -189,6 +196,7 @@ impl VoiceStateStore {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn of_user(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -202,6 +210,7 @@ impl VoiceStateStore {
         })
     }
 
+    #[must_use]
     pub fn mine(&self) -> Option<VoiceState> {
         let me = self.me.get()?;
         self.by_channel.with(|all| {
@@ -212,6 +221,7 @@ impl VoiceStateStore {
         })
     }
 
+    #[must_use]
     pub fn guild_has_voice(
         &self,
         guild_id: Id<GuildMarker>,
@@ -253,6 +263,7 @@ impl VoiceStateStore {
         }
     }
 
+    #[must_use]
     pub fn is_speaking(
         &self,
         user_id: Id<UserMarker>,
@@ -261,6 +272,7 @@ impl VoiceStateStore {
             .with(|s| s.contains(&user_id))
     }
 
+    #[must_use]
     pub fn info(
         &self,
         channel_id: Id<ChannelMarker>,

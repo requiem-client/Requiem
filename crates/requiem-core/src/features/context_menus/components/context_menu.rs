@@ -147,10 +147,12 @@ pub fn open_above(
     });
 }
 
+#[must_use]
 pub fn origin_tracked() -> Option<(f32, f32)> {
     OPEN.with(|open| open.get().map(|open| (open.x, open.y)))
 }
 
+#[must_use]
 pub fn origin() -> Option<(f32, f32)> {
     OPEN.with(|open| open.peek().map(|open| (open.x, open.y)))
 }
@@ -163,10 +165,12 @@ pub fn close() {
     });
 }
 
+#[must_use]
 pub fn is_open() -> bool {
     OPEN.with(|open| open.peek().is_some())
 }
 
+#[must_use]
 pub fn actions() -> Actions {
     ACTIONS.with(|a| a.borrow().clone())
 }
@@ -175,6 +179,7 @@ pub fn set_web_base_url(url: String) {
     WEB_BASE_URL.with(|u| *u.borrow_mut() = url);
 }
 
+#[must_use]
 pub fn web_base_url() -> String {
     WEB_BASE_URL.with(|u| u.borrow().clone())
 }

@@ -52,6 +52,7 @@ pub const SUPPORTED_MODES: &[EncryptionMode] = &[
     EncryptionMode::AeadXChaCha20Poly1305Rtpsize,
 ];
 
+#[must_use]
 pub fn choose_mode(offered: &[EncryptionMode]) -> Option<EncryptionMode> {
     SUPPORTED_MODES
         .iter()

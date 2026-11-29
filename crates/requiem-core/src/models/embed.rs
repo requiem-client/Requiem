@@ -44,10 +44,12 @@ pub struct Attachment {
 }
 
 impl Attachment {
+    #[must_use]
     pub fn is_spoiler(&self) -> bool {
         self.flags & 8 != 0 || self.filename.starts_with("SPOILER_")
     }
 
+    #[must_use]
     pub fn is_image(&self) -> bool {
         if let Some(ct) = &self.content_type {
             return ct.starts_with("image/");
@@ -58,6 +60,7 @@ impl Attachment {
             .any(|ext| lower.ends_with(ext))
     }
 
+    #[must_use]
     pub fn is_video(&self) -> bool {
         if let Some(ct) = &self.content_type {
             return ct.starts_with("video/");

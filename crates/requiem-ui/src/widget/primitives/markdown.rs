@@ -122,6 +122,7 @@ const DELIMITERS: &[(
 /// The text as plain characters: what is shown with every marker removed. For places that
 /// can't draw markdown, such as a desktop notification. Block markers (`# `, `-# `, `> `) go
 /// too; the words inside spoilers, code and links stay.
+#[must_use]
 pub fn plain_text(text: &str) -> String {
     let unmarked: Vec<String> = text
         .lines()

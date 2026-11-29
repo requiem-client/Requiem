@@ -49,6 +49,7 @@ pub struct SlideShow {
 }
 
 impl SlideShow {
+    #[must_use]
     pub fn new(width: f32) -> Rc<Self> {
         Rc::new(Self {
             width,

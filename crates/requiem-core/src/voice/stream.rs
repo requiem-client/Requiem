@@ -25,6 +25,7 @@ pub enum StreamKey {
 }
 
 impl StreamKey {
+    #[must_use]
     pub fn parse(s: &str) -> Option<Self> {
         let mut parts = s.split(':');
         match (
@@ -51,6 +52,7 @@ impl StreamKey {
         }
     }
 
+    #[must_use]
     pub fn to_string(&self) -> String {
         match *self {
             Self::Guild {
@@ -73,6 +75,7 @@ pub enum StreamType {
 }
 
 impl StreamType {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Guild => "guild",

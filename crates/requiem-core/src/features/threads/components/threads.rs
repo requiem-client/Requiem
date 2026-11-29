@@ -121,6 +121,7 @@ pub fn mount(
     section(tree, parent, move || thread_browser::layer(&env()))
 }
 
+#[must_use]
 pub fn env() -> Option<HomeEnv> {
     ENV.with(|factory| factory.borrow().clone())
         .map(|factory| factory())
@@ -413,6 +414,7 @@ pub fn set_archived(
     patch(thread_id, json!({ "archived": archived, "locked": locked }));
 }
 
+#[must_use]
 pub fn menu_items(
     state: &state::AppState,
     channel: &Channel,
@@ -484,6 +486,7 @@ pub fn menu_items(
     items
 }
 
+#[must_use]
 pub fn thread_banner(channel: &Channel) -> Option<Node> {
     let metadata = channel.thread_metadata.as_ref()?;
     if !metadata.archived && !metadata.locked {
@@ -498,6 +501,7 @@ pub fn thread_banner(channel: &Channel) -> Option<Node> {
     Some(div().style("padding: 12px 16px; background-color: var(--background-surface-higher); border-radius: 8px;").child(TextProps::styled(text, TextVariant::TEXT_SM_MEDIUM).color(colors::TEXT_DEFAULT).build()))
 }
 
+#[must_use]
 pub fn parent_breadcrumb(
     state: &state::AppState,
     channel: &Channel,
@@ -529,6 +533,7 @@ pub fn parent_breadcrumb(
     )
 }
 
+#[must_use]
 pub fn system_icon(color: skia_safe::Color) -> Node {
     div()
         .class(pins_cls::SYSTEM_ICON_SLOT)
@@ -726,6 +731,7 @@ fn message_count_label(thread: &Channel) -> String {
 }
 
 /// When the thread was last active: its newest message, else its creation.
+#[must_use]
 pub fn last_activity_ms(
     state: &state::AppState,
     thread: &Channel,
@@ -749,6 +755,7 @@ pub fn last_activity_ms(
 }
 
 /// Discord's short relative time ("5m ago", "3d ago").
+#[must_use]
 pub fn ago(unix_ms: i64) -> String {
     let seconds = (time::now_ms() as i64 - unix_ms).max(0) / 1000;
     match seconds {

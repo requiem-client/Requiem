@@ -3,6 +3,7 @@ use serde_json::Value;
 pub const EMPTY_ANIMATION: &str =
     r#"{"v":"5.7.0","fr":60,"ip":0,"op":2,"w":24,"h":24,"layers":[]}"#;
 
+#[must_use]
 pub fn asset_json(name: &str) -> &'static str {
     requiem_asset_store::get()
         .and_then(|store| store.lottie(name))

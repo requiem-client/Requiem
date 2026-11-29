@@ -36,6 +36,7 @@ pub struct Chord {
 }
 
 impl Chord {
+    #[must_use]
     pub fn parse(bind: &str) -> Option<Self> {
         let bind = bind.to_lowercase();
         let (mods, key) = bind
@@ -99,6 +100,7 @@ impl Chord {
         })
     }
 
+    #[must_use]
     pub fn from_key(
         unmodified: &Key,
         text: Option<&str>,
@@ -165,6 +167,7 @@ impl Chord {
         Some(chord)
     }
 
+    #[must_use]
     pub fn is_global(&self) -> bool {
         self.ctrl
             || self.alt
@@ -177,6 +180,7 @@ impl Chord {
     }
 }
 
+#[must_use]
 pub fn ctrl_shortcut(
     ch: &str,
     shift: bool,
@@ -193,6 +197,7 @@ pub fn ctrl_shortcut(
     }
 }
 
+#[must_use]
 pub fn named_key(key: &WinitNamedKey) -> Option<NamedKey> {
     match key {
         WinitNamedKey::Backspace => Some(NamedKey::Backspace),

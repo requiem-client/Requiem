@@ -109,6 +109,7 @@ pub fn request_repaint() {
     REPAINT_REQUESTED.with(|c| c.set(true));
 }
 
+#[must_use]
 pub fn take_repaint_request() -> bool {
     REPAINT_REQUESTED.with(|c| c.replace(false))
 }
@@ -117,6 +118,7 @@ pub fn request_repaint_rect(rect: AbsoluteRect) {
     DAMAGE_REQUESTED.with(|d| d.borrow_mut().push(rect));
 }
 
+#[must_use]
 pub fn take_damage_requests() -> Vec<AbsoluteRect> {
     DAMAGE_REQUESTED.with(|d| mem::take(&mut *d.borrow_mut()))
 }
@@ -168,6 +170,7 @@ fn visible_device_rect(
     }
 }
 
+#[must_use]
 pub fn take_animation() -> Animation {
     ANIMATION.with(|a| mem::take(&mut *a.borrow_mut()))
 }
@@ -379,6 +382,7 @@ fn abs_rect_of(
     }
 }
 
+#[must_use]
 pub fn content_extent(
     tree: &WidgetTree,
     id: WidgetId,
@@ -429,6 +433,7 @@ pub fn content_extent(
     )
 }
 
+#[must_use]
 pub fn all_absolute_rects(
     tree: &WidgetTree
 ) -> HashMap<WidgetId, AbsoluteRect> {
@@ -1140,6 +1145,7 @@ pub fn focus_widget(
     reveal(tree, id);
 }
 
+#[must_use]
 pub fn focus_index(tree: &WidgetTree) -> Option<usize> {
     let order = focus_order(tree);
     tree.focused
@@ -1431,6 +1437,7 @@ fn update_interactive_paths(
 }
 
 #[doc(hidden)]
+#[must_use]
 pub fn hit_test_all(
     tree: &WidgetTree,
     x: f32,
@@ -1447,6 +1454,7 @@ pub fn hit_test_all(
 
 /// True when what's under the point no longer matches the hovered set, as after a rebuild,
 /// a scroll or a relayout moved content beneath a motionless pointer.
+#[must_use]
 pub fn hover_out_of_date(
     tree: &WidgetTree,
     x: f32,
@@ -1465,6 +1473,7 @@ fn hit_path(
         .unwrap_or_default()
 }
 
+#[must_use]
 pub fn cursor_at(
     tree: &WidgetTree,
     x: f32,
@@ -1612,6 +1621,7 @@ pub fn focus_dom_id(
     true
 }
 
+#[must_use]
 pub fn find_by_dom_id(
     tree: &WidgetTree,
     dom_id: &str,
@@ -1622,6 +1632,7 @@ pub fn find_by_dom_id(
         .map(|(id, _)| id)
 }
 
+#[must_use]
 pub fn rect_of_dom_id(
     tree: &WidgetTree,
     dom_id: &str,
@@ -1629,6 +1640,7 @@ pub fn rect_of_dom_id(
     find_by_dom_id(tree, dom_id).map(|id| absolute_rect(tree, id))
 }
 
+#[must_use]
 pub fn rect_of(
     tree: &WidgetTree,
     id: WidgetId,
@@ -1636,6 +1648,7 @@ pub fn rect_of(
     absolute_rect(tree, id)
 }
 
+#[must_use]
 pub fn is_descendant_or_self(
     tree: &WidgetTree,
     id: WidgetId,

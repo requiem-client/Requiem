@@ -234,6 +234,7 @@ impl Default for AnimationSpec {
     }
 }
 
+#[must_use]
 pub fn parse(value: &str) -> Vec<AnimationSpec> {
     let value = value.trim();
     if value == "none" {
@@ -403,6 +404,7 @@ impl NodeAnimations {
         }
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.running.is_empty()
     }

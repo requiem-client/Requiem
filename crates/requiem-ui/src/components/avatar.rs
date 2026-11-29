@@ -55,6 +55,7 @@ crate::builder_fields!(AvatarProps {
 });
 
 impl AvatarProps {
+    #[must_use]
     pub fn build(self) -> Node {
         avatar(self)
     }
@@ -72,6 +73,7 @@ impl AvatarProps {
     }
 }
 
+#[must_use]
 pub fn avatar(props: AvatarProps) -> Node {
     let typeface = props
         .typeface
@@ -103,6 +105,7 @@ pub enum AvatarStatusSize {
     Px120,
 }
 
+#[must_use]
 pub fn avatar_with_status(
     props: AvatarProps,
     size: AvatarStatusSize,

@@ -163,6 +163,7 @@ impl AccountPopoutState {
     }
 }
 
+#[must_use]
 pub fn build(
     state: &AppState,
     ui: &AccountPopoutState,

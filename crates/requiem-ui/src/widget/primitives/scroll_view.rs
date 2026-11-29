@@ -336,6 +336,7 @@ impl Drop for ScrollViewWidget {
 }
 
 impl ScrollViewWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             offset_y: 0.0,

@@ -1,5 +1,6 @@
 use std::path::Path;
 
+#[must_use]
 pub fn same_dir(
     a: &str,
     b: &str,

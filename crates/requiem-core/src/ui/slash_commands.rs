@@ -89,6 +89,7 @@ fn spoof_index() -> CommandIndex {
     serde_json::from_value(value).expect("the spoofed command index is valid")
 }
 
+#[must_use]
 pub fn index_for(
     env: &MenuEnv,
     channel: &Channel,
@@ -112,6 +113,7 @@ pub fn index_for(
         .data
 }
 
+#[must_use]
 pub fn candidates(
     env: &MenuEnv,
     index: &CommandIndex,
@@ -157,6 +159,7 @@ pub fn candidates(
         .collect()
 }
 
+#[must_use]
 pub fn is_structural(option: &CommandOption) -> bool {
     matches!(
         option.kind,
@@ -319,6 +322,7 @@ pub fn coerce(
     }
 }
 
+#[must_use]
 pub fn interaction_body(
     invocation: &Invocation,
     guild_id: Option<Id<GuildMarker>>,
@@ -359,6 +363,7 @@ pub fn interaction_body(
     body
 }
 
+#[must_use]
 pub fn try_send(
     env: &MenuEnv,
     channel: &Channel,
@@ -395,6 +400,7 @@ pub fn try_send(
     dispatch(env, channel, &invocation)
 }
 
+#[must_use]
 pub fn dispatch(
     env: &MenuEnv,
     channel: &Channel,

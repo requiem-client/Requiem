@@ -18,10 +18,12 @@ pub const DEFAULT_TRANSITION: Duration = Duration::from_millis(150);
 pub struct ToggleMemo(Rc<Cell<ToggleState>>);
 
 impl ToggleMemo {
+    #[must_use]
     pub fn new(on: bool) -> Self {
         Self(Rc::new(Cell::new(ToggleState::new(on))))
     }
 
+    #[must_use]
     pub fn track(
         &self,
         on: bool,
@@ -41,11 +43,13 @@ impl ToggleMemo {
 
 const SETTLED_AGE: Duration = Duration::from_secs(2);
 
+#[must_use]
 pub fn ease_out(t: f32) -> f32 {
     let inv = 1.0 - t;
     1.0 - inv * inv * inv
 }
 
+#[must_use]
 pub fn lerp_color(
     from: Color,
     to: Color,
@@ -62,6 +66,7 @@ pub fn lerp_color(
     .to_color()
 }
 
+#[must_use]
 pub fn lerp(
     from: f32,
     to: f32,
@@ -70,6 +75,7 @@ pub fn lerp(
     from + (to - from) * t
 }
 
+#[must_use]
 pub fn keyframe(
     t: f32,
     breakpoints: &[f32],
@@ -92,6 +98,7 @@ pub fn keyframe(
     values[values.len() - 1]
 }
 
+#[must_use]
 pub fn cubic_bezier(
     x1: f32,
     y1: f32,
@@ -153,6 +160,7 @@ pub fn cubic_bezier(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn keyframe_eased(
     t: f32,
     breakpoints: &[f32],
@@ -188,6 +196,7 @@ pub struct ColorTransition {
 }
 
 impl ColorTransition {
+    #[must_use]
     pub fn new(duration: Duration) -> Self {
         Self {
             target: Cell::new(None),
@@ -239,6 +248,7 @@ pub struct FloatTransition {
 }
 
 impl FloatTransition {
+    #[must_use]
     pub fn new(duration: Duration) -> Self {
         Self {
             target: Cell::new(None),
@@ -283,6 +293,7 @@ pub struct ToggleState {
 }
 
 impl ToggleState {
+    #[must_use]
     pub fn new(on: bool) -> Self {
         let now = Instant::now();
         Self {
@@ -293,6 +304,7 @@ impl ToggleState {
         }
     }
 
+    #[must_use]
     pub fn set(
         self,
         new_on: bool,
@@ -307,6 +319,7 @@ impl ToggleState {
         }
     }
 
+    #[must_use]
     pub fn progress(
         &self,
         duration: Duration,

@@ -8,6 +8,7 @@ use serde_json::{
     json,
 };
 
+#[must_use]
 pub fn close_code_ends_session(code: u16) -> bool {
     matches!(code, 4003 | 4004 | 4005 | 4007 | 4009 | 4010..=4014)
 }
@@ -48,10 +49,12 @@ impl Session {
         mem::take(&mut self.established)
     }
 
+    #[must_use]
     pub fn can_resume(&self) -> bool {
         self.id.is_some() && self.seq.is_some()
     }
 
+    #[must_use]
     pub fn seq(&self) -> Option<u64> {
         self.seq
     }
@@ -89,6 +92,7 @@ impl Session {
             .filter(|url| !url.is_empty());
     }
 
+    #[must_use]
     pub fn urls(
         &self,
         default_url: &str,
@@ -114,6 +118,7 @@ impl Session {
         urls
     }
 
+    #[must_use]
     pub fn resume_payload(
         &self,
         token: &str,

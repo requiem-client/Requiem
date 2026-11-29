@@ -57,6 +57,7 @@ pub struct UploadError {
     pub uploaded: Vec<(u64, String)>,
 }
 
+#[must_use]
 pub fn describe_error(error: &RestError) -> String {
     match error {
         RestError::Status { status, body, .. } => {
@@ -87,6 +88,7 @@ pub fn describe_error(error: &RestError) -> String {
     }
 }
 
+#[must_use]
 pub fn content_type_for(filename: &str) -> Option<&'static str> {
     let ext = filename
         .rsplit_once('.')?

@@ -29,6 +29,7 @@ pub struct ChannelStore {
 }
 
 impl ChannelStore {
+    #[must_use]
     pub fn new(users: UserStore) -> Self {
         Self {
             by_guild: KeyedSignal::new(),

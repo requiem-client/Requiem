@@ -10,6 +10,7 @@ pub struct Id<T> {
 }
 
 impl<T> Id<T> {
+    #[must_use]
     pub const fn new(raw: u64) -> Self {
         Self {
             raw,
@@ -17,6 +18,7 @@ impl<T> Id<T> {
         }
     }
 
+    #[must_use]
     pub const fn get(self) -> u64 {
         self.raw
     }

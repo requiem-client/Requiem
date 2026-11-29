@@ -121,6 +121,7 @@ fn emoji_for_key(key: &str) -> Option<ReactionEmoji> {
         .map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
 }
 
+#[must_use]
 pub fn quick_emoji(
     env: &MenuEnv,
     guild_id: Option<Id<GuildMarker>>,
@@ -177,6 +178,7 @@ mod tests {
     }
 }
 
+#[must_use]
 pub fn parse_custom_markup(text: &str) -> Option<ReactionEmoji> {
     let inner = text
         .strip_prefix('<')?
@@ -276,6 +278,7 @@ pub fn react(
     }
 }
 
+#[must_use]
 pub fn emoji_node(
     emoji: &ReactionEmoji,
     class: &'static str,
@@ -302,6 +305,7 @@ pub fn emoji_node(
     }
 }
 
+#[must_use]
 pub fn menu_row(
     env: &MenuEnv,
     channel_id: Id<ChannelMarker>,
@@ -418,10 +422,12 @@ pub fn close_picker() {
     }
 }
 
+#[must_use]
 pub fn picker_open() -> bool {
     PICKER.with(|p| p.peek()).is_some()
 }
 
+#[must_use]
 pub fn picker_overlay(
     env: &MenuEnv,
     image_tick: &Signal<u64>,

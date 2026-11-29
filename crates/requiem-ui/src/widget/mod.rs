@@ -67,6 +67,7 @@ pub struct AbsoluteRect {
 }
 
 impl AbsoluteRect {
+    #[must_use]
     pub fn contains(
         &self,
         x: f32,
@@ -450,6 +451,7 @@ pub struct TextFocusMemo {
 }
 
 impl WidgetTree {
+    #[must_use]
     pub fn new(
         root_widget: Box<dyn Widget>,
         root_style: ComputedStyle,
@@ -538,6 +540,7 @@ impl WidgetTree {
         }
     }
 
+    #[must_use]
     pub fn layout(
         &self,
         id: WidgetId,
@@ -600,6 +603,7 @@ impl WidgetTree {
         self.mount(parent, child)
     }
 
+    #[must_use]
     pub fn collect_retained(
         &self,
         root: WidgetId,
@@ -1003,6 +1007,7 @@ impl WidgetTree {
         self.mark_dirty(parent);
     }
 
+    #[must_use]
     pub fn remember_text_focus(
         &self,
         root: WidgetId,

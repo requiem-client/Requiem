@@ -78,6 +78,7 @@ impl MenuItem {
         }
     }
 
+    #[must_use]
     pub fn with_leading(
         mut self,
         node: Node,
@@ -99,6 +100,7 @@ impl MenuItem {
     }
 }
 
+#[must_use]
 pub fn menu(items: Vec<MenuItem>) -> Node {
     let fonts = &font_system::resolve(None);
     let mut panel =

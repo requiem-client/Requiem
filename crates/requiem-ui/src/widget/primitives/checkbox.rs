@@ -53,6 +53,7 @@ const CHECK_OUT_SCALE_BREAKS: [f32; 4] = [0.0, 0.25, 0.26, 1.0];
 const CHECK_OUT_SCALE: [f32; 4] = [1.0, 0.7, 0.7, 0.7];
 
 impl CheckboxWidget {
+    #[must_use]
     pub fn new(state: ToggleState) -> Self {
         Self {
             state,

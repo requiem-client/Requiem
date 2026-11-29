@@ -109,6 +109,7 @@ pub struct ComponentMedia {
 }
 
 impl ComponentMedia {
+    #[must_use]
     pub fn source(&self) -> &str {
         self.proxy_url
             .as_deref()
@@ -150,6 +151,7 @@ fn id_text<'de, D: serde::Deserializer<'de>>(
 }
 
 impl Component {
+    #[must_use]
     pub fn text(&self) -> &str {
         self.content
             .as_deref()

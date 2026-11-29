@@ -370,10 +370,12 @@ impl WebRtcTransport {
             .map_err(|e| e.to_string())
     }
 
+    #[must_use]
     pub fn audio_ssrc(&self) -> u32 {
         self.audio_ssrc
     }
 
+    #[must_use]
     pub fn video_ssrc(&self) -> u32 {
         self.video_ssrc.unwrap_or(0)
     }

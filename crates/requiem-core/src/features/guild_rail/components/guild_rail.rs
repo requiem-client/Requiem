@@ -88,6 +88,7 @@ use crate::{
 };
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn icons_loading(
     state: &AppState,
     images: &ImageCache,
@@ -657,6 +658,7 @@ impl Default for RailPillWidget {
 }
 
 impl RailPillWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             height: FloatTransition::new(RAIL_PILL_TRANSITION),

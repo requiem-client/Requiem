@@ -42,6 +42,7 @@ use requiem_ui::{
 
 use crate::shell::classes::settings_page as cls;
 
+#[must_use]
 pub fn rich(
     content: String,
     on_link: Option<Rc<dyn Fn(&str)>>,
@@ -59,14 +60,17 @@ pub fn rich(
     components::message_text(props)
 }
 
+#[must_use]
 pub fn plain(text: String) -> Option<Node> {
     Some(rich(text, None))
 }
 
+#[must_use]
 pub fn setting(node: Node) -> Node {
     div().class(cls::SETTING).child(node)
 }
 
+#[must_use]
 pub fn category(
     title: Option<String>,
     rows: Vec<Node>,
@@ -84,10 +88,12 @@ pub fn category(
     block.child(div().class(cls::ROWS).children(rows))
 }
 
+#[must_use]
 pub fn divider() -> Node {
     div().class(cls::DIVIDER)
 }
 
+#[must_use]
 pub fn fieldset(
     legend: Vec<Node>,
     rows: Vec<Node>,
@@ -130,6 +136,7 @@ pub fn related(
     ])
 }
 
+#[must_use]
 pub fn panel(categories: Vec<Node>) -> Node {
     let mut children = Vec::with_capacity(categories.len() * 2);
     for (i, category) in categories.into_iter().enumerate() {
@@ -143,6 +150,7 @@ pub fn panel(categories: Vec<Node>) -> Node {
         .children(children)
 }
 
+#[must_use]
 pub fn page_container(content: Node) -> Node {
     div().class(cls::PANEL).child(content)
 }
@@ -186,6 +194,7 @@ fn content_span(
 }
 
 impl Anchors {
+    #[must_use]
     pub fn leak(count: usize) -> &'static Self {
         Box::leak(Box::new(Self {
             container: signal(Default::default()),

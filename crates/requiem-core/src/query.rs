@@ -38,6 +38,7 @@ pub struct QueryResult<T> {
 }
 
 impl<T> QueryResult<T> {
+    #[must_use]
     pub fn is_hard_error(&self) -> bool {
         self.data.is_none() && self.error.is_some()
     }
@@ -173,6 +174,7 @@ impl QueryClient {
         (self.on_change)();
     }
 
+    #[must_use]
     pub fn peek<T: Send + Sync + 'static>(
         &self,
         key: &str,

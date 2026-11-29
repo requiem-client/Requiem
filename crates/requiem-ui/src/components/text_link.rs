@@ -40,6 +40,7 @@ pub enum TextLinkVariant {
 }
 
 impl TextLinkVariant {
+    #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "primary" => Self::Primary,
@@ -91,11 +92,13 @@ impl TextLinkProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         text_link(self)
     }
 }
 
+#[must_use]
 pub fn text_link(props: TextLinkProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let color = match props.variant {

@@ -72,6 +72,7 @@ pub fn init(on_click: impl Fn(Id<ChannelMarker>) + Send + Sync + 'static) {
     platform::register();
 }
 
+#[must_use]
 pub fn os_accepts() -> bool {
     #[cfg(windows)]
     {
@@ -126,6 +127,7 @@ pub fn show(
     }
 }
 
+#[must_use]
 pub fn avatar_file(
     image: &skia_safe::Image,
     user_id: u64,

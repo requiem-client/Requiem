@@ -128,6 +128,7 @@ async fn retried<T, Fut: future::Future<Output = Result<T, RestError>>>(
     None
 }
 
+#[must_use]
 pub fn ack_sender(
     runtime: runtime::Handle,
     http: HttpClient,

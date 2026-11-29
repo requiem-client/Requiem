@@ -10,6 +10,7 @@ pub enum Stack {
 impl Stack {
     pub const ORDER: [Self; 3] = [Self::Desktop, Self::Web, Self::Plain];
 
+    #[must_use]
     pub fn query(self) -> &'static str {
         match self {
             Self::Desktop => "encoding=etf&v=9&compress=zstd-stream",
@@ -33,6 +34,7 @@ impl Stack {
     }
 }
 
+#[must_use]
 pub fn is_fixed(url: &str) -> bool {
     url.split_once('?')
         .is_some_and(|(_, query)| {
@@ -42,6 +44,7 @@ pub fn is_fixed(url: &str) -> bool {
         })
 }
 
+#[must_use]
 pub fn url_for(
     base: &str,
     stack: Stack,
@@ -53,12 +56,14 @@ fn meta_key(base: &str) -> String {
     format!("gateway_stack:{base}")
 }
 
+#[must_use]
 pub fn remembered(base: &str) -> Option<Stack> {
     requiem_db::Db::shared()
         .meta(&meta_key(base))
         .and_then(|key| Stack::from_key(&key))
 }
 
+#[must_use]
 pub fn candidates(base: &str) -> Vec<Stack> {
     ordered(remembered(base))
 }

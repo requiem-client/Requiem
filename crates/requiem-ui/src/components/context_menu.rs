@@ -147,6 +147,7 @@ impl ContextItem {
         self.edit(move |a| a.icon_position = position)
     }
 
+    #[must_use]
     pub fn leading(
         self,
         node: Node,
@@ -169,14 +170,17 @@ impl ContextItem {
         self.edit(|a| a.subtitle = Some(subtitle.into()))
     }
 
+    #[must_use]
     pub fn danger(self) -> Self {
         self.edit(|a| a.danger = true)
     }
 
+    #[must_use]
     pub fn disabled(self) -> Self {
         self.edit(|a| a.disabled = true)
     }
 
+    #[must_use]
     pub fn caret(self) -> Self {
         self.edit(|a| a.trailing = Trailing::Caret)
     }
@@ -196,6 +200,7 @@ impl ContextItem {
         Self::Header(label.into())
     }
 
+    #[must_use]
     pub fn checkbox(
         self,
         checked: bool,
@@ -203,6 +208,7 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Check(checked))
     }
 
+    #[must_use]
     pub fn radio(
         self,
         selected: bool,
@@ -210,14 +216,17 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Radio(selected))
     }
 
+    #[must_use]
     pub fn keep_open(self) -> Self {
         self.edit(|a| a.keep_open = true)
     }
 
+    #[must_use]
     pub fn markup(self) -> Self {
         self.edit(|a| a.markup = true)
     }
 
+    #[must_use]
     pub fn parent_action(self) -> Self {
         self.edit(|a| a.parent_action = true)
     }
@@ -254,6 +263,7 @@ fn set_cursor(
     }
 }
 
+#[must_use]
 pub fn handle_key(key: event::NamedKey) -> bool {
     let mut chosen: Option<Rc<dyn Fn()>> = None;
     let used = KEY_ROWS.with(|rows| {

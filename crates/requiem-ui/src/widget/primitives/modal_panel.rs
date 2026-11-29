@@ -64,6 +64,7 @@ pub struct ModalPanelWidget {
 }
 
 impl ModalPanelWidget {
+    #[must_use]
     pub fn new(toggle: ToggleState) -> Self {
         Self { toggle }
     }
@@ -138,6 +139,7 @@ pub struct ModalBackdropWidget {
 }
 
 impl ModalBackdropWidget {
+    #[must_use]
     pub fn new(toggle: ToggleState) -> Self {
         Self {
             toggle,

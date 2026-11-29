@@ -38,6 +38,7 @@ pub enum Resource {
 }
 
 impl Resource {
+    #[must_use]
     pub fn for_url(url: &str) -> Option<Self> {
         let path = url
             .split(['?', '#'])
@@ -60,6 +61,7 @@ impl Resource {
         })
     }
 
+    #[must_use]
     pub fn http2_weight(self) -> u16 {
         match self {
             Self::Font => 256,
@@ -138,6 +140,7 @@ pub enum UploadShape {
     Probe,
 }
 
+#[must_use]
 pub fn headers_for(
     url: &str,
     resource: Resource,
@@ -145,6 +148,7 @@ pub fn headers_for(
     headers_for_upload(url, resource, UploadShape::Full)
 }
 
+#[must_use]
 pub fn headers_for_upload(
     url: &str,
     resource: Resource,
@@ -288,6 +292,7 @@ pub fn headers_for_upload(
     (headers, orig)
 }
 
+#[must_use]
 pub fn websocket_handshake() -> (HeaderMap, OrigHeaderMap) {
     let mut headers = HeaderMap::new();
     let mut orig = OrigHeaderMap::new();

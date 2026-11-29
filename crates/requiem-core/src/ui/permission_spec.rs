@@ -345,6 +345,7 @@ pub const SECTIONS: &[PermissionSection] = &[
     },
 ];
 
+#[must_use]
 pub fn filtered(
     query: &str
 ) -> Vec<(&'static str, Vec<&'static PermissionRow>)> {

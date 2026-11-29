@@ -164,6 +164,7 @@ pub mod classes {
     include!(concat!(env!("OUT_DIR"), "/css_classes.rs"));
 }
 
+#[must_use]
 pub fn load_theme() -> Vec<parser::StyleRule> {
     requiem_ui::set_theme_name(match prefs::theme().as_str() {
         "light" => "light",
@@ -202,6 +203,7 @@ fn home_env(
     }
 }
 
+#[must_use]
 pub fn open_home(
     state: &AppState,
     signals: &RootSignals,

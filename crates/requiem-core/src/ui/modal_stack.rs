@@ -20,6 +20,7 @@ pub fn register(
     });
 }
 
+#[must_use]
 pub fn effective(
     id: &'static str,
     raw: ToggleState,

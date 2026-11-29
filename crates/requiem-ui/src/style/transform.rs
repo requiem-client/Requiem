@@ -17,6 +17,7 @@ impl Transform {
         rotate_deg: 0.0,
     };
 
+    #[must_use]
     pub fn lerp(
         a: Self,
         b: Self,
@@ -32,6 +33,7 @@ impl Transform {
         }
     }
 
+    #[must_use]
     pub fn is_identity(&self) -> bool {
         *self == Self::IDENTITY
     }
@@ -116,6 +118,7 @@ pub fn parse(value: &str) -> Option<Transform> {
     Some(t)
 }
 
+#[must_use]
 pub fn parse_origin(value: &str) -> Option<(f32, f32)> {
     fn frac(s: &str) -> Option<(f32, Option<bool>)> {
         Some(match s {

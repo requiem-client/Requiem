@@ -29,12 +29,14 @@ impl Default for GuildStore {
 }
 
 impl GuildStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             list: signal(Vec::new()),
         }
     }
 
+    #[must_use]
     pub fn find(
         &self,
         id: Id<GuildMarker>,
@@ -47,6 +49,7 @@ impl GuildStore {
         })
     }
 
+    #[must_use]
     pub fn owner_of(
         &self,
         id: Id<GuildMarker>,

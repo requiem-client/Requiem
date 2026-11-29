@@ -79,6 +79,7 @@ pub struct PendingContext {
     pub backend: BackendConfig,
 }
 
+#[must_use]
 pub fn build_bottom(
     attachments: &AttachmentsState,
     channel: Id<ChannelMarker>,
@@ -128,6 +129,7 @@ pub fn build_bottom(
     })
 }
 
+#[must_use]
 pub fn notices_after(
     attachments: &AttachmentsState,
     channel: Id<ChannelMarker>,

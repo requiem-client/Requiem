@@ -44,12 +44,14 @@ pub struct FavoriteGifs {
 }
 
 impl FavoriteGifs {
+    #[must_use]
     pub fn sorted(&self) -> Vec<FavoriteGif> {
         let mut gifs = self.gifs.clone();
         gifs.sort_by_key(|a| Reverse(a.order));
         gifs
     }
 
+    #[must_use]
     pub fn contains(
         &self,
         url: &str,
@@ -119,6 +121,7 @@ pub async fn set_favorite_gifs(
     Ok(())
 }
 
+#[must_use]
 pub fn encode_frecency_favorites(favorites: &FavoriteGifs) -> Vec<u8> {
     let mut inner = Vec::new();
     for gif in &favorites.gifs {
@@ -142,6 +145,7 @@ pub fn encode_frecency_favorites(favorites: &FavoriteGifs) -> Vec<u8> {
     out
 }
 
+#[must_use]
 pub fn decode_frecency_favorites(buf: &[u8]) -> FavoriteGifs {
     let mut out = FavoriteGifs::default();
     let mut top = Reader::new(buf);

@@ -68,6 +68,7 @@ pub fn tokens(text: &str) -> Vec<(Range<usize>, i64, Option<char>)> {
     found
 }
 
+#[must_use]
 pub fn token(
     unix: i64,
     format: Option<char>,

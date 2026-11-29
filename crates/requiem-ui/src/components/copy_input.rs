@@ -61,6 +61,7 @@ impl CopyInputProps {
         self
     }
 
+    #[must_use]
     pub fn disabled(
         mut self,
         disabled: bool,
@@ -69,11 +70,13 @@ impl CopyInputProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         copy_input(self)
     }
 }
 
+#[must_use]
 pub fn copy_input(props: CopyInputProps) -> Node {
     let copied: Signal<bool> = signal(false);
     let timer: Rc<Cell<Option<TimeoutHandle>>> = Rc::new(Cell::new(None));

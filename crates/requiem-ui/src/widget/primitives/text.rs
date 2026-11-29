@@ -528,6 +528,7 @@ thread_local! {
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
+#[must_use]
 pub fn painted_lines_of(text_prefix: &str) -> Option<(usize, f32)> {
     PAINTED_LINES.with(|m| {
         m.borrow()

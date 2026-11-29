@@ -60,6 +60,7 @@ impl Default for MessageStore {
 }
 
 impl MessageStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_channel: signal(HashMap::new()),
@@ -71,6 +72,7 @@ impl MessageStore {
         }
     }
 
+    #[must_use]
     pub fn channel_revision(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -82,6 +84,7 @@ impl MessageStore {
             .clone()
     }
 
+    #[must_use]
     pub fn in_channel(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -148,6 +151,7 @@ impl MessageStore {
 
     /// True while the channel shows a window that isn't the latest page (a jump target or a
     /// truncated view), which a late initial fetch must not replace.
+    #[must_use]
     pub fn is_detached(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -323,6 +327,7 @@ impl MessageStore {
         });
     }
 
+    #[must_use]
     pub fn is_pinned(
         &self,
         channel_id: Id<ChannelMarker>,

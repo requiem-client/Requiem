@@ -64,6 +64,7 @@ impl Sound {
         Self::ActivityUserLeft,
     ];
 
+    #[must_use]
     pub const fn asset(self) -> &'static str {
         match self {
             Self::Message => "sound/message1",
@@ -95,6 +96,7 @@ impl Sound {
         }
     }
 
+    #[must_use]
     pub fn id(self) -> &'static str {
         match self {
             Self::Message => "message1",
@@ -106,6 +108,7 @@ impl Sound {
         }
     }
 
+    #[must_use]
     pub fn from_id(id: &str) -> Option<Self> {
         Self::ALL
             .into_iter()

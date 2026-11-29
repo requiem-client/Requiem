@@ -61,6 +61,7 @@ use crate::{
     },
 };
 
+#[must_use]
 pub fn parse_hex_color(text: &str) -> Option<u32> {
     let hex = text.trim().trim_start_matches('#');
     match hex.len() {
@@ -74,10 +75,12 @@ pub fn parse_hex_color(text: &str) -> Option<u32> {
     }
 }
 
+#[must_use]
 pub fn format_hex_color(rgb: u32) -> String {
     format!("#{:06x}", rgb & 0xFFFFFF)
 }
 
+#[must_use]
 pub fn rgb_color(rgb: u32) -> Color {
     Color::from_rgb(
         ((rgb >> 16) & 0xFF) as u8,
@@ -88,6 +91,7 @@ pub fn rgb_color(rgb: u32) -> Color {
 
 pub type Hsv = (f32, f32, f32);
 
+#[must_use]
 pub fn rgb_to_hsv(rgb: u32) -> Hsv {
     let (r, g, b) = (
         ((rgb >> 16) & 0xFF) as f32 / 255.0,
@@ -112,6 +116,7 @@ pub fn rgb_to_hsv(rgb: u32) -> Hsv {
     )
 }
 
+#[must_use]
 pub fn hsv_to_rgb((h, s, v): Hsv) -> u32 {
     let c = v * s;
     let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
@@ -461,11 +466,13 @@ crate::builder_fields!(ColorPickerProps {
 });
 
 impl ColorPickerProps {
+    #[must_use]
     pub fn build(self) -> Node {
         color_picker(self)
     }
 }
 
+#[must_use]
 pub fn color_picker(props: ColorPickerProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let shared = Rc::new(Shared {

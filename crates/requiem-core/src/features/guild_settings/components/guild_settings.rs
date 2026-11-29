@@ -77,6 +77,7 @@ pub struct RoleDraft {
 }
 
 impl RoleDraft {
+    #[must_use]
     pub fn of(role: &Role) -> Self {
         let edit = RoleEdit::of(role);
         Self {
@@ -86,6 +87,7 @@ impl RoleDraft {
         }
     }
 
+    #[must_use]
     pub fn dirty(&self) -> bool {
         self.saved != self.current
     }
@@ -189,6 +191,7 @@ impl ProfileDraft {
         }
     }
 
+    #[must_use]
     pub fn dirty(&self) -> bool {
         self.seeded
             && (self.name.trim() != self.saved_name
@@ -257,6 +260,7 @@ pub fn state() -> GuildSettings {
     STATE.with(Clone::clone)
 }
 
+#[must_use]
 pub fn is_open() -> bool {
     STATE.with(|s| s.open.peek().on)
 }
@@ -461,6 +465,7 @@ fn counts_key(guild_id: Id<GuildMarker>) -> String {
     format!("guild_role_counts:{guild_id}")
 }
 
+#[must_use]
 pub fn members_key(
     guild_id: Id<GuildMarker>,
     role_id: Id<RoleMarker>,
@@ -468,6 +473,7 @@ pub fn members_key(
     format!("guild_role_members:{guild_id}:{role_id}")
 }
 
+#[must_use]
 pub fn role_counts(
     queries: &QueryClient,
     http: &HttpClient,
@@ -491,6 +497,7 @@ pub fn role_counts(
         .data
 }
 
+#[must_use]
 pub fn role_members(
     queries: &QueryClient,
     http: &HttpClient,
@@ -592,10 +599,12 @@ pub fn seed_profile(profile: &guilds::GuildProfile) {
     s.epoch.update(|n| *n += 1);
 }
 
+#[must_use]
 pub fn profile_key(guild_id: Id<GuildMarker>) -> String {
     format!("guild_profile:{guild_id}")
 }
 
+#[must_use]
 pub fn profile(
     queries: &QueryClient,
     http: &HttpClient,
@@ -699,10 +708,12 @@ pub fn save_profile(
     );
 }
 
+#[must_use]
 pub fn pending_icon(profile: &ProfileDraft) -> Option<&PendingUpload> {
     profile.icon.shown()
 }
 
+#[must_use]
 pub fn can_grant(
     app: &AppState,
     guild: &Guild,
@@ -713,6 +724,7 @@ pub fn can_grant(
         .contains(flag)
 }
 
+#[must_use]
 pub fn everyone_id(guild_id: Id<GuildMarker>) -> Id<RoleMarker> {
     Id::new(guild_id.get())
 }
@@ -731,6 +743,7 @@ pub const SETTINGS_ACCESS: &[Permissions] = &[
     Permissions::MANAGE_CHANNELS,
 ];
 
+#[must_use]
 pub fn can_access(
     app: &AppState,
     guild: &Guild,
@@ -741,6 +754,7 @@ pub fn can_access(
         .any(|flag| bits.contains(*flag))
 }
 
+#[must_use]
 pub fn can_see_page(
     app: &AppState,
     guild: &Guild,

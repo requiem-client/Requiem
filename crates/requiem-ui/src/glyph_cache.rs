@@ -54,6 +54,7 @@ struct CachedGlyphImage {
 }
 
 impl GlyphCache {
+    #[must_use]
     pub fn new(max_capacity_bytes: u64) -> Self {
         let cache = Cache::builder()
             .max_capacity(max_capacity_bytes)

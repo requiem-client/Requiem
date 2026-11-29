@@ -38,6 +38,7 @@ impl InputProfile {
         Self::Custom,
     ];
 
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::VoiceIsolation => "VOICE_ISOLATION",
@@ -46,6 +47,7 @@ impl InputProfile {
         }
     }
 
+    #[must_use]
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
@@ -64,6 +66,7 @@ pub enum AudioSubsystem {
 }
 
 impl AudioSubsystem {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Standard => "STANDARD",
@@ -71,6 +74,7 @@ impl AudioSubsystem {
         }
     }
 
+    #[must_use]
     pub fn parse(value: &str) -> Option<Self> {
         [Self::Standard, Self::Asio]
             .into_iter()
@@ -198,10 +202,12 @@ impl Default for VoiceSettings {
 }
 
 impl VoiceSettings {
+    #[must_use]
     pub fn is_input_profile_custom(&self) -> bool {
         matches!(self.active_input_profile, None | Some(InputProfile::Custom))
     }
 
+    #[must_use]
     pub fn is_sound_enabled(
         &self,
         sound: &str,
@@ -212,6 +218,7 @@ impl VoiceSettings {
             .any(|s| s == sound)
     }
 
+    #[must_use]
     pub fn effective(&self) -> Self {
         let mut out = self.clone();
         match self.active_input_profile {
@@ -243,6 +250,7 @@ impl VoiceSettings {
     }
 }
 
+#[must_use]
 pub fn slider_to_volume(
     value: f32,
     max: f32,
@@ -259,6 +267,7 @@ pub fn slider_to_volume(
     (v * 100.0).min(max)
 }
 
+#[must_use]
 pub fn volume_to_slider(volume: f32) -> f32 {
     if volume <= 0.0 {
         return 0.0;
@@ -302,6 +311,7 @@ pub fn get() -> VoiceSettings {
     slot.get_or_insert_with(load).clone()
 }
 
+#[must_use]
 pub fn effective() -> VoiceSettings {
     get().effective()
 }

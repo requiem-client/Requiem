@@ -68,6 +68,7 @@ pub fn draw_fallback_icon(
 }
 
 /// A square avatar image: `icon` on `background`, with the same drawing the widget uses.
+#[must_use]
 pub fn render_fallback_avatar(
     background: Color,
     icon: FallbackIcon,
@@ -166,6 +167,7 @@ impl AvatarWidget {
         }
     }
 
+    #[must_use]
     pub fn with_fallback_icon(
         mut self,
         icon: Option<FallbackIcon>,
@@ -176,6 +178,7 @@ impl AvatarWidget {
         self
     }
 
+    #[must_use]
     pub fn with_status_cutout(
         mut self,
         cutout: Option<StatusCutout>,

@@ -38,6 +38,7 @@ impl SortMode {
     pub const ALL: [Self; 3] =
         [Self::Newest, Self::Oldest, Self::MostRelevant];
 
+    #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Self::Newest => "Newest",
@@ -72,6 +73,7 @@ pub struct SearchParams {
 }
 
 impl SearchParams {
+    #[must_use]
     pub fn filter_count(&self) -> usize {
         self.author_ids.len()
             + self.channel_ids.len()

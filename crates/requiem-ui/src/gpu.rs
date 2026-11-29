@@ -194,6 +194,7 @@ impl GlWindow {
         );
     }
 
+    #[must_use]
     pub fn vsync_active(&self) -> bool {
         self.vsync && !self.vsync_relaxed
     }
@@ -427,6 +428,7 @@ impl SkiaGl {
         }
     }
 
+    #[must_use]
     pub fn gpu_cache_stats(&self) -> (usize, usize, usize) {
         let usage = self.gr_context.resource_cache_usage();
         (
@@ -508,6 +510,7 @@ impl SkiaGl {
         )
     }
 
+    #[must_use]
     pub fn gpu_cache_purgeable(&self) -> usize {
         self.gr_context
             .resource_cache_purgeable_bytes()

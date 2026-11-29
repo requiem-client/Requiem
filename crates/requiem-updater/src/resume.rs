@@ -50,10 +50,12 @@ pub fn save(
     );
 }
 
+#[must_use]
 pub fn take(db: &Db) -> Option<Resume> {
     take_at(db, now())
 }
 
+#[must_use]
 pub fn take_at(
     db: &Db,
     now: u64,

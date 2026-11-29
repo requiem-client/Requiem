@@ -33,6 +33,7 @@ pub struct Dave {
 }
 
 impl Dave {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             protocol_version: 0,

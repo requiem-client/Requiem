@@ -242,6 +242,7 @@ fn restore(
     reseed();
 }
 
+#[must_use]
 pub fn undo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -265,6 +266,7 @@ pub fn undo(
     true
 }
 
+#[must_use]
 pub fn redo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -288,6 +290,7 @@ pub fn redo(
     true
 }
 
+#[must_use]
 pub fn plain_undo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -305,6 +308,7 @@ pub fn plain_undo(
     brings_back && undo(env, channel)
 }
 
+#[must_use]
 pub fn plain_redo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -330,6 +334,7 @@ pub fn reseed() {
     RESEED.with(|r| r.update(|n| *n += 1));
 }
 
+#[must_use]
 pub fn active(channel: Id<ChannelMarker>) -> Option<Active> {
     ACTIVE.with(|all| all.with(|all| all.get(&channel).cloned()))
 }
@@ -795,6 +800,7 @@ pub struct Ctx<'a> {
     pub frame: Signal<AbsoluteRect>,
 }
 
+#[must_use]
 pub fn bar(
     ctx: &Ctx<'_>,
     active: &Active,
@@ -840,6 +846,7 @@ pub fn bar(
     ])
 }
 
+#[must_use]
 pub fn line(
     ctx: &Ctx<'_>,
     active: &Active,

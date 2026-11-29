@@ -27,6 +27,7 @@ impl OwnStatus {
         Self::Invisible,
     ];
 
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Online => "online",
@@ -36,12 +37,14 @@ impl OwnStatus {
         }
     }
 
+    #[must_use]
     pub fn from_str(value: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
             .find(|s| s.as_str() == value)
     }
 
+    #[must_use]
     pub fn label(self) -> String {
         match self {
             Self::Online => requiem_i18n::t!("presence-online"),
@@ -51,6 +54,7 @@ impl OwnStatus {
         }
     }
 
+    #[must_use]
     pub fn description(self) -> Option<String> {
         match self {
             Self::Dnd => Some(requiem_i18n::t!(
@@ -63,6 +67,7 @@ impl OwnStatus {
         }
     }
 
+    #[must_use]
     pub fn indicator(self) -> PresenceStatus {
         match self {
             Self::Online => PresenceStatus::Online,
@@ -88,10 +93,12 @@ pub struct CustomStatus {
 }
 
 impl CustomStatus {
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.text.trim().is_empty() && self.emoji.is_none()
     }
 
+    #[must_use]
     pub fn is_expired(
         &self,
         now_ms: u64,
@@ -100,6 +107,7 @@ impl CustomStatus {
             .is_some_and(|at| at <= now_ms)
     }
 
+    #[must_use]
     pub fn from_activities(activities: &[wire::Activity]) -> Option<Self> {
         let activity = activities
             .iter()
@@ -123,6 +131,7 @@ impl CustomStatus {
         (!status.is_empty()).then_some(status)
     }
 
+    #[must_use]
     pub fn to_activity(&self) -> Value {
         let emoji = self.emoji.as_ref().map(|e| json!({ "id": e.id.map(|id| id.to_string()), "name": e.name, "animated": e.animated }));
         json!({

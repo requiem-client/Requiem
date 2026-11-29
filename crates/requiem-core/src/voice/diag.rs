@@ -16,6 +16,7 @@ use crate::utils::{
 
 const RECORDING_SAMPLES: usize = 5 * 60 * 48_000;
 
+#[must_use]
 pub fn log_dir() -> Option<PathBuf> {
     prefs::config_dir().map(|dir| dir.join("voice-logs"))
 }
@@ -62,6 +63,7 @@ impl Default for AudioRecording {
 }
 
 impl AudioRecording {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             samples: VecDeque::new(),

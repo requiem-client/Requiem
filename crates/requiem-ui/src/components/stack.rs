@@ -219,10 +219,12 @@ crate::builder_fields!(StackProps {
 });
 
 impl StackProps {
+    #[must_use]
     pub fn vertical() -> Self {
         Self::default()
     }
 
+    #[must_use]
     pub fn horizontal() -> Self {
         Self {
             direction: Direction::Horizontal,
@@ -230,11 +232,13 @@ impl StackProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         stack(self)
     }
 }
 
+#[must_use]
 pub fn stack(props: StackProps) -> Node {
     let StackProps {
         direction,

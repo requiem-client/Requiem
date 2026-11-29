@@ -67,6 +67,7 @@ pub mod close {
     pub const RESET_BACKOFF: u16 = 4802;
     pub const REPEATED_MLS_INVALID_MESSAGES: u16 = 4803;
 
+    #[must_use]
     pub fn is_fatal(code: u16) -> bool {
         matches!(
             code,
@@ -141,6 +142,7 @@ pub struct Codec {
     pub decode: Option<bool>,
 }
 
+#[must_use]
 pub fn opus_codec() -> Codec {
     Codec {
         name: "opus".into(),
@@ -333,6 +335,7 @@ pub enum ProposalsOperationType {
 }
 
 impl ProposalsOperationType {
+    #[must_use]
     pub fn from_byte(byte: u8) -> Option<Self> {
         match byte {
             0 => Some(Self::Append),
@@ -350,6 +353,7 @@ pub struct BinaryFrame<'a> {
 }
 
 impl<'a> BinaryFrame<'a> {
+    #[must_use]
     pub fn parse(buf: &'a [u8]) -> Option<Self> {
         if buf.len() < 3 {
             return None;

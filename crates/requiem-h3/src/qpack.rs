@@ -65,6 +65,7 @@ pub fn get_int(
     Err(Error::Truncated)
 }
 
+#[must_use]
 pub fn huffman_encode(input: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(input.len());
     let mut acc: u64 = 0;
@@ -181,6 +182,7 @@ fn get_string(
     ))
 }
 
+#[must_use]
 pub fn encode_section(fields: &[(&[u8], &[u8])]) -> Vec<u8> {
     let mut out = vec![0, 0];
     for &(name, value) in fields {
@@ -244,6 +246,7 @@ pub struct Encoder {
 const ENCODER_TABLE_LIMIT: u64 = 16 * 1024;
 
 impl Encoder {
+    #[must_use]
     pub fn new(peer_max_capacity: u64) -> Self {
         Self {
             peer_max_capacity,
@@ -425,6 +428,7 @@ pub enum Section {
 }
 
 impl Decoder {
+    #[must_use]
     pub fn new(max_capacity: u64) -> Self {
         Self {
             max_capacity,
@@ -435,6 +439,7 @@ impl Decoder {
         }
     }
 
+    #[must_use]
     pub fn inserted(&self) -> u64 {
         self.inserted
     }

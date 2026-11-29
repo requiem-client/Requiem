@@ -281,6 +281,7 @@ impl ImageCache {
 
     /// Wakes the UI the way a finished download does, from any thread. For async work that
     /// isn't an image but should redraw what showed a placeholder.
+    #[must_use]
     pub fn ready_notifier(&self) -> Arc<dyn Fn() + Send + Sync> {
         self.on_ready.clone()
     }
@@ -345,6 +346,7 @@ impl ImageCache {
         }
     }
 
+    #[must_use]
     pub fn is_loading(
         &self,
         url: &str,
@@ -423,6 +425,7 @@ impl ImageCache {
         }
     }
 
+    #[must_use]
     pub fn get_or_request(
         &self,
         url: &str,
@@ -553,6 +556,7 @@ impl ImageCache {
             );
     }
 
+    #[must_use]
     pub fn get_or_decode_image(
         &self,
         url: &str,
@@ -560,6 +564,7 @@ impl ImageCache {
         self.decode_capped(url, requested_edge(url).unwrap_or(MAX_DECODED_EDGE))
     }
 
+    #[must_use]
     pub fn get_or_decode_image_capped(
         &self,
         url: &str,
@@ -608,6 +613,7 @@ impl ImageCache {
         None
     }
 
+    #[must_use]
     pub fn get_or_decode_placeholder(
         &self,
         base64_hash: &str,

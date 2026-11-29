@@ -28,6 +28,7 @@ use crate::{
 
 pub const APPLICATION_ID: Id<ApplicationMarker> = Id::new(u64::MAX);
 
+#[must_use]
 pub fn is_built_in(entry: &CommandEntry) -> bool {
     entry.command.application_id == APPLICATION_ID
 }
@@ -82,6 +83,7 @@ fn entry(
     }
 }
 
+#[must_use]
 pub fn entries(
     env: &MenuEnv,
     channel: &Channel,

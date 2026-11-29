@@ -48,6 +48,7 @@ impl Default for TypingStore {
 }
 
 impl TypingStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             channels: KeyedSignal::new(),
@@ -56,6 +57,7 @@ impl TypingStore {
     }
 
     /// Everyone but you who is typing in `channel`, longest first. Follows that channel only.
+    #[must_use]
     pub fn typing_in(
         &self,
         channel: Id<ChannelMarker>,

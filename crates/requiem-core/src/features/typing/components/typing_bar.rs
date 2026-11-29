@@ -139,6 +139,7 @@ impl Widget for FadeWidget {
 /// Discord's `form::before`: an 8px strip over the top of the composer, from
 /// transparent to the chat background, painted behind the composer box. Messages
 /// scroll beneath it, so they dissolve instead of ending on a hard edge.
+#[must_use]
 pub fn fade() -> Node {
     let widget = FadeWidget {
         token: "background-base-low",
@@ -237,6 +238,7 @@ fn sentence(names: &[String]) -> Vec<(String, bool)> {
 
 /// The strip above the composer. It keeps its height when nobody is typing so the composer
 /// doesn't move.
+#[must_use]
 pub fn build(
     state: &AppState,
     channel_id: Id<ChannelMarker>,

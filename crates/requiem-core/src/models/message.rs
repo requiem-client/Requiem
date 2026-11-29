@@ -126,6 +126,7 @@ pub struct ReactionEmoji {
 }
 
 impl ReactionEmoji {
+    #[must_use]
     pub fn unicode(glyph: &str) -> Self {
         Self {
             id: None,
@@ -134,6 +135,7 @@ impl ReactionEmoji {
         }
     }
 
+    #[must_use]
     pub fn same_as(
         &self,
         other: &Self,
@@ -145,6 +147,7 @@ impl ReactionEmoji {
         }
     }
 
+    #[must_use]
     pub fn path_segment(&self) -> String {
         let raw = match (&self.id, &self.name) {
             (Some(id), Some(name)) => format!("{name}:{id}"),
@@ -302,6 +305,7 @@ impl Message {
     }
 }
 
+#[must_use]
 pub fn embed_timestamp(timestamp: &str) -> Option<String> {
     let now = Local::now();
     let local = DateTime::parse_from_rfc3339(timestamp)

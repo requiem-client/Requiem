@@ -103,6 +103,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_leading(
         mut self,
         node: Node,
@@ -111,6 +112,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_trailing(
         mut self,
         node: Node,
@@ -119,6 +121,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn disabled(
         mut self,
         disabled: bool,
@@ -259,6 +262,7 @@ impl SelectProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         select(self)
     }
@@ -325,6 +329,7 @@ fn tag(
         )
 }
 
+#[must_use]
 pub fn select(mut props: SelectProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let inert = props.read_only || props.disabled;

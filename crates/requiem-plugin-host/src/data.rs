@@ -28,6 +28,7 @@ pub struct UserData {
 }
 
 impl UserData {
+    #[must_use]
     pub fn display_name(&self) -> String {
         self.global_name
             .clone()
@@ -284,6 +285,7 @@ pub enum IncomingSource {
 }
 
 impl IncomingSource {
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::GatewayCreate => "gateway-create",
@@ -346,6 +348,7 @@ pub struct IncomingOutcome {
 }
 
 impl IncomingOutcome {
+    #[must_use]
     pub fn is_unchanged(&self) -> bool {
         *self == Self::default()
     }

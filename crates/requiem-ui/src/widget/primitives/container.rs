@@ -21,6 +21,7 @@ use crate::{
 
 pub struct BoxWidget;
 
+#[must_use]
 pub fn squircle_path(bounds: Rect) -> Path {
     let path = Path::from_svg(Icon::Named("shape/squircle_mask").path())
         .filter(|p| !p.is_empty())
@@ -34,6 +35,7 @@ pub fn squircle_path(bounds: Rect) -> Path {
     path.with_transform(&matrix)
 }
 
+#[must_use]
 pub fn corner_radii(style: &ComputedStyle) -> [Point; 4] {
     let tl = style
         .corner_radius_top_left
@@ -55,6 +57,7 @@ pub fn corner_radii(style: &ComputedStyle) -> [Point; 4] {
     ]
 }
 
+#[must_use]
 pub fn has_any_corner_radius(style: &ComputedStyle) -> bool {
     style.corner_radius > 0.0
         || style.corner_radius_top_left.is_some()
@@ -80,6 +83,7 @@ impl HoverBoxWidget {
         }
     }
 
+    #[must_use]
     pub fn focusable(
         mut self,
         tab_stop: bool,

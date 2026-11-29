@@ -194,6 +194,7 @@ thread_local! {
     static OUTLINES: Signal<ToggleState> = signal(ToggleState::new(false));
 }
 
+#[must_use]
 pub fn spoof_nitro() -> bool {
     SPOOF_NITRO.with(|s| s.get().on)
 }
@@ -204,6 +205,7 @@ pub fn init_from_env() {
     }
 }
 
+#[must_use]
 pub fn is_open() -> bool {
     OPEN.with(|o| o.peek())
 }

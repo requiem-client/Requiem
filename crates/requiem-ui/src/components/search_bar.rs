@@ -63,6 +63,7 @@ impl SearchBarProps {
         self
     }
 
+    #[must_use]
     pub fn autofocus(
         mut self,
         autofocus: bool,
@@ -72,6 +73,7 @@ impl SearchBarProps {
     }
 
     /// An X that empties the query while it has text.
+    #[must_use]
     pub fn clearable(
         mut self,
         clearable: bool,
@@ -80,6 +82,7 @@ impl SearchBarProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         let fonts = &font_system::resolve(None);
         let mut widget = TextInputWidget::new(

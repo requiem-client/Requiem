@@ -168,6 +168,7 @@ pub struct Poster {
 }
 
 impl Poster {
+    #[must_use]
     pub fn new(
         images: &images::ImageCache,
         url: Option<String>,
@@ -1438,6 +1439,7 @@ fn scaled_video_dims(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn attachment_video_node(
     url: &str,
     poster: Poster,
@@ -1466,6 +1468,7 @@ pub fn attachment_video_node(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn gifv_video_node(
     url: &str,
     poster: Poster,
@@ -1492,6 +1495,7 @@ pub fn gifv_video_node(
     Node::new("div", widget).class(class)
 }
 
+#[must_use]
 pub fn fullscreen_overlay_node(
     state: &FullscreenVideoState,
     fullscreen: &Signal<Option<FullscreenVideoState>>,

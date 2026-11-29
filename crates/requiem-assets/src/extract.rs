@@ -72,6 +72,7 @@ fn checked_slice<'a>(
     slice(&verify_chunk(manifest, chunk, bytes)?, chunk, start, end)
 }
 
+#[must_use]
 pub fn chunk_of(entry: &Entry) -> Option<u32> {
     match &entry.kind {
         EntryKind::SvgComponent { chunk, .. }

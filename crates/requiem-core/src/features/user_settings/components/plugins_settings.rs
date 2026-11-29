@@ -61,6 +61,7 @@ thread_local! {
     static TABS: Signal<HashMap<String, String>> = signal(HashMap::new());
 }
 
+#[must_use]
 pub fn toggle(
     key: String,
     on: bool,
@@ -74,6 +75,7 @@ pub fn toggle(
     })
 }
 
+#[must_use]
 pub fn build_page(
     state: &AppState,
     on_install: Option<Rc<dyn Fn()>>,

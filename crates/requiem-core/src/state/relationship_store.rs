@@ -31,15 +31,19 @@ pub struct Relationship {
 }
 
 impl Relationship {
+    #[must_use]
     pub fn is_friend(&self) -> bool {
         self.kind == FRIEND
     }
+    #[must_use]
     pub fn is_incoming(&self) -> bool {
         self.kind == PENDING_INCOMING
     }
+    #[must_use]
     pub fn is_outgoing(&self) -> bool {
         self.kind == PENDING_OUTGOING
     }
+    #[must_use]
     pub fn is_blocked(&self) -> bool {
         self.kind == BLOCKED
     }
@@ -78,12 +82,14 @@ impl Default for RelationshipStore {
 }
 
 impl RelationshipStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             list: signal(Vec::new()),
         }
     }
 
+    #[must_use]
     pub fn kind_of(
         &self,
         user_id: Id<UserMarker>,

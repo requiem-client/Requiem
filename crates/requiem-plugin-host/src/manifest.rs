@@ -56,6 +56,7 @@ pub const KNOWN_HOOKS: &[(&str, Option<&str>)] = &[
     ("settings-ui", None),
 ];
 
+#[must_use]
 pub fn permission_tier(permission: &str) -> Option<&'static str> {
     if let Some((_, tier)) = KNOWN_PERMISSIONS
         .iter()
@@ -223,11 +224,13 @@ impl Manifest {
         Ok(())
     }
 
+    #[must_use]
     pub fn api_version(&self) -> Option<(u32, u32)> {
         let (major, minor) = self.api.split_once('.')?;
         Some((major.parse().ok()?, minor.parse().ok()?))
     }
 
+    #[must_use]
     pub fn asks_for(
         &self,
         permission: &str,
@@ -239,6 +242,7 @@ impl Manifest {
                 .contains_key(permission)
     }
 
+    #[must_use]
     pub fn is_required(
         &self,
         permission: &str,
@@ -247,6 +251,7 @@ impl Manifest {
             .contains_key(permission)
     }
 
+    #[must_use]
     pub fn has_hook(
         &self,
         hook: &str,
@@ -254,6 +259,7 @@ impl Manifest {
         self.hooks.contains_key(hook)
     }
 
+    #[must_use]
     pub fn priority(
         &self,
         hook: &str,

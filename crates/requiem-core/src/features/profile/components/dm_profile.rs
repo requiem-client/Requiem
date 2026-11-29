@@ -74,6 +74,7 @@ use crate::{
 };
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build(
     state: &AppState,
     dm: &DmChannel,

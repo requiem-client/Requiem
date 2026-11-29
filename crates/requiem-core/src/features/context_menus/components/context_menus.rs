@@ -196,6 +196,7 @@ pub fn start_reply(target: &MessageTarget) {
     (menu::actions().editor_command)(EditorCommand::Focus);
 }
 
+#[must_use]
 pub fn message_link(
     env: &MenuEnv,
     target: &MessageTarget,
@@ -211,6 +212,7 @@ pub fn message_link(
     )
 }
 
+#[must_use]
 pub fn message_permissions(
     state: &state::AppState,
     channel_id: Id<ChannelMarker>,
@@ -221,6 +223,7 @@ pub fn message_permissions(
         })
 }
 
+#[must_use]
 pub fn message_items(
     env: &MenuEnv,
     target: &MessageTarget,
@@ -522,6 +525,7 @@ pub fn save_edit(
     );
 }
 
+#[must_use]
 pub fn attachment_items(
     env: &MenuEnv,
     attachment: &Attachment,
@@ -731,6 +735,7 @@ pub struct UserTarget {
     pub webhook: bool,
 }
 
+#[must_use]
 pub fn voice_user_items(
     env: &MenuEnv,
     target: &UserTarget,
@@ -783,6 +788,7 @@ pub fn voice_user_items(
     items
 }
 
+#[must_use]
 pub fn user_items(
     env: &MenuEnv,
     target: &UserTarget,
@@ -1004,6 +1010,7 @@ fn relationship_items(
     items
 }
 
+#[must_use]
 pub fn composer_items() -> Vec<ContextItem> {
     let command = |label: &str, command: EditorCommand| {
         ContextItem::action(label, move || {
@@ -1028,6 +1035,7 @@ pub fn composer_items() -> Vec<ContextItem> {
     ]
 }
 
+#[must_use]
 pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     let page = |key: &'static str, icon: Icon| {
         ContextItem::action(requiem_i18n::text(key), move || {
@@ -1126,6 +1134,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     ]
 }
 
+#[must_use]
 pub fn channel_link(
     guild_id: Option<Id<GuildMarker>>,
     channel_id: Id<ChannelMarker>,
@@ -1134,6 +1143,7 @@ pub fn channel_link(
     format!("{}/channels/{guild}/{channel_id}", menu::web_base_url())
 }
 
+#[must_use]
 pub fn channel_items(
     state: &state::AppState,
     guild_id: Option<Id<GuildMarker>>,
@@ -1202,6 +1212,7 @@ pub fn channel_items(
     items
 }
 
+#[must_use]
 pub fn category_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1334,6 +1345,7 @@ fn plugin_guild_items(
 }
 
 /// The menu on a server folder in the rail.
+#[must_use]
 pub fn folder_items(
     state: &state::AppState,
     guilds: &[Id<GuildMarker>],
@@ -1369,6 +1381,7 @@ pub fn folder_items(
     ]
 }
 
+#[must_use]
 pub fn guild_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1452,6 +1465,7 @@ pub fn guild_items(
     items
 }
 
+#[must_use]
 pub fn channel_list_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1487,6 +1501,7 @@ pub fn channel_list_items(
     items
 }
 
+#[must_use]
 pub fn guild_header_items(
     state: &state::AppState,
     queries: &QueryClient,

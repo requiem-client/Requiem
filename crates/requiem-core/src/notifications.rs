@@ -424,6 +424,7 @@ fn fallback(message: &Message) -> String {
 
 /// The message as plain text for a notification: markdown removed, and mentions, channels
 /// and custom emoji written out as `@Name`, `#channel` and `:name:`.
+#[must_use]
 pub fn unparse(
     state: &AppState,
     content: &str,

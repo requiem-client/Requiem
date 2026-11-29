@@ -91,6 +91,7 @@ const GUILD_UNREADS_ALL_MESSAGES: u64 = 1 << 11;
 const GUILD_UNREADS_ONLY_MENTIONS: u64 = 1 << 12;
 
 impl ChannelOverride {
+    #[must_use]
     pub fn is_set(&self) -> bool {
         self.message_notifications != 3 || self.muted.muted
     }
@@ -120,6 +121,7 @@ impl Mute {
         }
     }
 
+    #[must_use]
     pub fn is_active(
         self,
         now_ms: i64,
@@ -185,6 +187,7 @@ impl Default for GuildSettingsStore {
 }
 
 impl GuildSettingsStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_guild: signal(HashMap::new()),
@@ -199,6 +202,7 @@ impl GuildSettingsStore {
         self.new_notifications.set(on);
     }
 
+    #[must_use]
     pub fn is_guild_muted(
         &self,
         guild_id: Id<GuildMarker>,
@@ -210,6 +214,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn is_channel_muted(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -235,6 +240,7 @@ impl GuildSettingsStore {
 
     /// Whether an unread here is shown as important (the bright pill and name). The unread
     /// flags win; without them unreads follow the notification level.
+    #[must_use]
     pub fn unreads_are_important(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -285,6 +291,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn resolved_message_notifications(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -311,6 +318,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn suppresses_everyone(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -321,6 +329,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn suppresses_roles(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -331,6 +340,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn hides_muted_channels(
         &self,
         guild_id: Id<GuildMarker>,
@@ -341,6 +351,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn of(
         &self,
         guild_id: Id<GuildMarker>,
@@ -352,6 +363,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn guild_mute(
         &self,
         guild_id: Id<GuildMarker>,
@@ -364,6 +376,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn channel_override(
         &self,
         guild_id: Id<GuildMarker>,
@@ -377,6 +390,7 @@ impl GuildSettingsStore {
         })
     }
 
+    #[must_use]
     pub fn channel_mute(
         &self,
         guild_id: Id<GuildMarker>,
@@ -390,6 +404,7 @@ impl GuildSettingsStore {
         .filter(|m| m.is_active(now))
     }
 
+    #[must_use]
     pub fn guild_level(
         &self,
         guild_id: Id<GuildMarker>,

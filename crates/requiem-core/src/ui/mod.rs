@@ -292,10 +292,12 @@ pub enum PendingImage {
 }
 
 impl PendingImage {
+    #[must_use]
     pub fn is_changed(&self) -> bool {
         matches!(self, Self::Set(_) | Self::Removed)
     }
 
+    #[must_use]
     pub fn shown(&self) -> Option<&PendingUpload> {
         match self {
             Self::Set(upload) | Self::Saved(upload) => {
@@ -318,6 +320,7 @@ pub struct ServerDraft {
 impl ProfileDraft {
     pub const DEFAULT_THEME: (i64, i64) = (0x747C8C, 0xE3E5E8);
 
+    #[must_use]
     pub fn preview_colors(&self) -> (i64, i64) {
         self.preview_theme.unwrap_or_else(|| {
             let preset =
@@ -326,6 +329,7 @@ impl ProfileDraft {
         })
     }
 
+    #[must_use]
     pub fn dirty(&self) -> bool {
         (self.seeded
             && (self.display_name != self.saved_display_name
@@ -454,6 +458,7 @@ pub enum CatalogKind {
 }
 
 impl CatalogKind {
+    #[must_use]
     pub fn title(self) -> String {
         match self {
             Self::AvatarDecoration => {
@@ -473,6 +478,7 @@ impl CatalogKind {
         }
     }
 
+    #[must_use]
     pub fn collectible_type(self) -> Option<i32> {
         match self {
             Self::AvatarDecoration => Some(0),
@@ -513,6 +519,7 @@ pub enum SettingsSubPage {
 }
 
 impl SettingsSubPage {
+    #[must_use]
     pub fn title(self) -> String {
         match self {
             Self::LoggedInDevices => {
@@ -623,6 +630,7 @@ pub struct RootSignals {
     pub fullscreen_video: Signal<Option<video_player::FullscreenVideoState>>,
 }
 
+#[must_use]
 pub fn detach_only_child(
     mut section_tree: WidgetTree,
     inner_root: WidgetId,
@@ -708,10 +716,12 @@ pub fn borrow_queries(
     })
 }
 
+#[must_use]
 pub fn decode_image(bytes: &[u8]) -> Option<skia_safe::Image> {
     skia_safe::Image::from_encoded(skia_safe::Data::new_copy(bytes))
 }
 
+#[must_use]
 pub fn decode_svg(
     svg: &[u8],
     width: u32,
@@ -739,14 +749,17 @@ pub fn decode_svg(
     )
 }
 
+#[must_use]
 pub fn asset_file(name: &str) -> Option<sync::Arc<[u8]>> {
     requiem_asset_store::get()?.file_bytes(name)
 }
 
+#[must_use]
 pub fn asset_image(name: &str) -> Option<skia_safe::Image> {
     decode_image(&asset_file(name)?)
 }
 
+#[must_use]
 pub fn asset_svg(
     name: &str,
     width: u32,
@@ -762,6 +775,7 @@ pub enum Destination {
     Guild,
 }
 
+#[must_use]
 pub fn destination(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
@@ -777,6 +791,7 @@ pub fn destination(
     }
 }
 
+#[must_use]
 pub fn resolve_selected_guild(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
@@ -795,6 +810,7 @@ pub fn resolve_selected_guild(
         })
 }
 
+#[must_use]
 pub fn find_channel(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
@@ -818,6 +834,7 @@ pub fn find_channel(
     found
 }
 
+#[must_use]
 pub fn displayed_channel(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
@@ -838,6 +855,7 @@ pub fn displayed_channel(
     }
 }
 
+#[must_use]
 pub fn can_attach_files(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
@@ -847,6 +865,7 @@ pub fn can_attach_files(
     })
 }
 
+#[must_use]
 pub fn channel_icon(
     state: &AppState,
     channel: &Channel,
@@ -859,6 +878,7 @@ pub fn channel_icon(
     channel_icon_for(channel, limited)
 }
 
+#[must_use]
 pub fn channel_icon_for(
     channel: &Channel,
     limited: bool,
@@ -890,6 +910,7 @@ pub fn channel_icon_for(
     }
 }
 
+#[must_use]
 pub fn default_channel(
     state: &AppState,
     guild_id: Option<Id<GuildMarker>>,
@@ -927,6 +948,7 @@ pub const DEFAULT_AVATAR_COLORS: [skia_safe::Color; 6] = [
     skia_safe::Color::from_rgb(0xEB, 0x45, 0x9F),
 ];
 
+#[must_use]
 pub fn default_avatar_color(
     user_id: Id<marker::UserMarker>,
     discriminator: &str,
@@ -938,6 +960,7 @@ pub fn default_avatar_color(
     DEFAULT_AVATAR_COLORS[index]
 }
 
+#[must_use]
 pub fn user_avatar_props(
     user_id: Id<marker::UserMarker>,
     discriminator: &str,

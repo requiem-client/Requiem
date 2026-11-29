@@ -31,6 +31,7 @@ pub struct ClickAreaWidget {
 }
 
 impl ClickAreaWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             on_click: None,
@@ -42,11 +43,13 @@ impl ClickAreaWidget {
         }
     }
 
+    #[must_use]
     pub fn with_swallowed_scroll(mut self) -> Self {
         self.swallow_scroll = true;
         self
     }
 
+    #[must_use]
     pub fn with_cursor(
         mut self,
         cursor: CursorIcon,
@@ -63,6 +66,7 @@ impl ClickAreaWidget {
         self
     }
 
+    #[must_use]
     pub fn with_absolute_position(
         mut self,
         x: f32,
@@ -72,6 +76,7 @@ impl ClickAreaWidget {
         self
     }
 
+    #[must_use]
     pub fn with_anchor(
         mut self,
         anchor: anchor::Anchor,

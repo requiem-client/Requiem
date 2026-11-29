@@ -25,6 +25,7 @@ pub enum ProfileView {
 }
 
 impl ProfileView {
+    #[must_use]
     pub fn query(
         self,
         guild_id: Option<Id<GuildMarker>>,
@@ -169,6 +170,7 @@ pub struct ProfileUpdate {
 }
 
 impl ProfileUpdate {
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.pronouns.is_none()
             && self.bio.is_none()
@@ -216,6 +218,7 @@ pub struct AccountUpdate {
 }
 
 impl AccountUpdate {
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.display_name.is_none() && self.avatar.is_none()
     }

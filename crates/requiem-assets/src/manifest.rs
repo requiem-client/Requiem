@@ -40,6 +40,7 @@ pub struct BuildRef {
 }
 
 impl BuildRef {
+    #[must_use]
     pub fn new(
         build_id: &str,
         build_number: Option<u64>,
@@ -91,6 +92,7 @@ pub enum EntryKind {
 }
 
 impl Manifest {
+    #[must_use]
     pub fn entry(
         &self,
         name: &str,
@@ -100,6 +102,7 @@ impl Manifest {
             .find(|e| e.name == name)
     }
 
+    #[must_use]
     pub fn compose(
         base: &Self,
         overlay: &Self,

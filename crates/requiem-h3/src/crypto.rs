@@ -604,6 +604,7 @@ fn expand_label(
         .expect("fill");
 }
 
+#[must_use]
 pub fn initial_keys(
     dst_cid: &ConnectionId,
     side: Side,
@@ -630,6 +631,7 @@ pub fn initial_keys(
     keys_from_secrets(&local, &remote).expect("initial keys")
 }
 
+#[must_use]
 pub fn keys_for_secret(
     secret: &[u8]
 ) -> Option<(Box<dyn HeaderKey>, Box<dyn PacketKey>)> {

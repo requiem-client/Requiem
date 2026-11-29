@@ -104,6 +104,7 @@ impl ApiError {
         error
     }
 
+    #[must_use]
     pub fn field(
         &self,
         field: &str,

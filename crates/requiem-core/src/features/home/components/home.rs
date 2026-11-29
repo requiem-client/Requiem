@@ -112,6 +112,7 @@ pub struct HomeEnv {
     pub on_open_friends: Rc<dyn Fn()>,
 }
 
+#[must_use]
 pub fn user_name(
     state: &AppState,
     user: &User,
@@ -119,6 +120,7 @@ pub fn user_name(
     state.users.display_name(user)
 }
 
+#[must_use]
 pub fn dm_title(
     state: &AppState,
     dm: &DmChannel,
@@ -152,6 +154,7 @@ fn status_label(status: PresenceStatus) -> String {
     }
 }
 
+#[must_use]
 pub fn user_avatar(
     env: &HomeEnv,
     user: &User,
@@ -570,6 +573,7 @@ fn dm_row(
     row
 }
 
+#[must_use]
 pub fn friends_page(env: &HomeEnv) -> Node {
     let header_env = env.clone();
     let header =
@@ -1235,6 +1239,7 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         .child(form)
 }
 
+#[must_use]
 pub fn friend_request_message(
     username: &str,
     error: Option<&str>,
@@ -1248,6 +1253,7 @@ pub fn friend_request_message(
     }
 }
 
+#[must_use]
 pub fn dm_header(
     env: &HomeEnv,
     dm: &DmChannel,

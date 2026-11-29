@@ -96,6 +96,7 @@ pub enum UiEvent {
 }
 
 impl UiEvent {
+    #[must_use]
     pub fn point(&self) -> (f32, f32) {
         match *self {
             Self::MouseMoved { x, y } => (x, y),
@@ -113,6 +114,7 @@ impl UiEvent {
         }
     }
 
+    #[must_use]
     pub fn is_pointer(&self) -> bool {
         matches!(
             self,

@@ -46,6 +46,7 @@ fn env() -> Option<MenuEnv> {
     ENV.with(|e| e.borrow().clone())
 }
 
+#[must_use]
 pub fn list_id(tree: &WidgetTree) -> Option<WidgetId> {
     let class = message_list::MESSAGE_LIST;
     tree.nodes
@@ -108,10 +109,12 @@ fn focused_row(tree: &WidgetTree) -> Option<(WidgetId, Id<MessageMarker>)> {
     None
 }
 
+#[must_use]
 pub fn focused_message(tree: &WidgetTree) -> Option<Id<MessageMarker>> {
     focused_row(tree).map(|(_, message)| message)
 }
 
+#[must_use]
 pub fn armed(tree: &WidgetTree) -> bool {
     tree.focus_visible && focused_message(tree).is_some()
 }
@@ -177,6 +180,7 @@ fn editable(message: &Message) -> bool {
     matches!(message.kind, message_type::DEFAULT | message_type::REPLY)
 }
 
+#[must_use]
 pub fn text_key(
     tree: &WidgetTree,
     state: &AppState,
@@ -218,6 +222,7 @@ pub fn text_key(
     true
 }
 
+#[must_use]
 pub fn delete_focused(
     tree: &WidgetTree,
     state: &AppState,
@@ -245,6 +250,7 @@ pub fn delete_focused(
     true
 }
 
+#[must_use]
 pub fn copy_focused(
     tree: &WidgetTree,
     state: &AppState,
@@ -265,6 +271,7 @@ pub fn copy_focused(
     true
 }
 
+#[must_use]
 pub fn edit_last_own(
     state: &AppState,
     channel: Id<ChannelMarker>,

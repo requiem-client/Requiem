@@ -60,6 +60,7 @@ fn current_host() -> cpal::Host {
     host(voice_settings::get().audio_subsystem)
 }
 
+#[must_use]
 pub fn asio_available() -> bool {
     #[cfg(all(windows, feature = "asio"))]
     {
@@ -194,6 +195,7 @@ fn resolve_device(
     fallback.ok_or(AudioError::NoDevice(which))
 }
 
+#[must_use]
 pub fn device_names(input: bool) -> Vec<String> {
     let host = current_host();
     #[cfg(all(windows, feature = "asio"))]
@@ -216,6 +218,7 @@ pub fn device_names(input: bool) -> Vec<String> {
         .unwrap_or_default()
 }
 
+#[must_use]
 pub fn default_device_name(input: bool) -> Option<String> {
     let host = current_host();
     #[cfg(all(windows, feature = "asio"))]

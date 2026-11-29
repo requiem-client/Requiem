@@ -83,6 +83,7 @@ pub enum KvError {
 pub const MAX_KEY_LEN: usize = 512;
 
 impl Db {
+    #[must_use]
     pub fn config_dir() -> Option<PathBuf> {
         paths::data_root()
     }
@@ -145,6 +146,7 @@ impl Db {
             .unwrap_or_else(|e| e.into_inner())
     }
 
+    #[must_use]
     pub fn meta(
         &self,
         key: &str,
@@ -181,6 +183,7 @@ impl Db {
         }
     }
 
+    #[must_use]
     pub fn prefs(&self) -> Map<String, Value> {
         let conn = self.lock();
         let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs")
@@ -215,6 +218,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn instances(&self) -> (Vec<InstanceRow>, Option<String>) {
         let selected = self.meta("selected_instance");
         let conn = self.lock();
@@ -252,6 +256,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn alt_svc(&self) -> Vec<(String, u64)> {
         let conn = self.lock();
         let Ok(mut statement) =
@@ -283,6 +288,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn intermediates(&self) -> Vec<Vec<u8>> {
         let conn = self.lock();
         let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates")
@@ -310,6 +316,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn document(
         &self,
         name: &str,
@@ -331,6 +338,7 @@ impl Db {
         self.lock().execute("INSERT INTO documents (name, body) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET body = excluded.body", [name, body]).map(drop)
     }
 
+    #[must_use]
     pub fn kv_get(
         &self,
         plugin: &str,
@@ -345,6 +353,7 @@ impl Db {
             .ok()
     }
 
+    #[must_use]
     pub fn kv_keys(
         &self,
         plugin: &str,
@@ -358,6 +367,7 @@ impl Db {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn kv_used(
         &self,
         plugin: &str,
@@ -410,6 +420,7 @@ impl Db {
             .map(drop)
     }
 
+    #[must_use]
     pub fn kv_has_any(
         &self,
         plugin: &str,

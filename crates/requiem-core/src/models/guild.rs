@@ -72,6 +72,7 @@ impl Guild {
         }
     }
 
+    #[must_use]
     pub fn has_feature(
         &self,
         feature: &str,
@@ -81,10 +82,12 @@ impl Guild {
             .any(|f| f == feature)
     }
 
+    #[must_use]
     pub fn is_verified(&self) -> bool {
         self.has_feature("VERIFIED")
     }
 
+    #[must_use]
     pub fn is_partnered(&self) -> bool {
         self.has_feature("PARTNERED")
     }
@@ -109,6 +112,7 @@ fn available_by_default() -> bool {
 }
 
 impl CustomEmoji {
+    #[must_use]
     pub fn markup(&self) -> String {
         format!(
             "<{}:{}:{}>",
@@ -139,6 +143,7 @@ pub enum RoleStyle {
 }
 
 impl RoleStyle {
+    #[must_use]
     pub fn defaults(
         self,
         solid: i64,
@@ -152,6 +157,7 @@ impl RoleStyle {
         }
     }
 
+    #[must_use]
     pub fn of(
         secondary: Option<i64>,
         tertiary: Option<i64>,

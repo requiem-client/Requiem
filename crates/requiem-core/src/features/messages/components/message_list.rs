@@ -332,6 +332,7 @@ pub struct ChatColors {
 }
 
 impl ChatColors {
+    #[must_use]
     pub fn desktop() -> Self {
         Self {
             text_default: TEXT_DEFAULT,
@@ -767,6 +768,7 @@ impl Drop for RebuildTimer {
     }
 }
 
+#[must_use]
 pub fn build_channel_header(
     state: &AppState,
     channel: Option<&Channel>,
@@ -3433,6 +3435,7 @@ pub struct PreviewMessage<'a> {
     pub text_color: Color,
 }
 
+#[must_use]
 pub fn preview_message(
     fonts: &Fonts,
     message: PreviewMessage<'_>,
@@ -3482,6 +3485,7 @@ pub fn preview_message(
         .children([avatar, body])
 }
 
+#[must_use]
 pub fn author_display_name(
     state: &AppState,
     channel: &Channel,
@@ -3622,10 +3626,12 @@ fn mentions_current_user(
             .any(|u| u.id.get() == current_user_id)
 }
 
+#[must_use]
 pub fn chat_input(props: TextInputProps) -> TextInputProps {
     chat_input_with(props, None)
 }
 
+#[must_use]
 pub fn chat_input_with(
     props: TextInputProps,
     custom: Option<&emoji_picker::CustomEmojiSource>,
@@ -3663,6 +3669,7 @@ fn custom_emoji_source(
     emoji_picker::CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
 }
 
+#[must_use]
 pub fn member_candidates(
     state: &AppState,
     channel: &Channel,
@@ -3748,6 +3755,7 @@ pub fn member_candidates(
     mentions
 }
 
+#[must_use]
 pub fn autocomplete_triggers(
     state: &AppState,
     channel: &Channel,
@@ -4358,6 +4366,7 @@ fn build_composer(
     }
 }
 
+#[must_use]
 pub fn attach_menu(
     attachments: &AttachmentsState,
     app_state: &AppState,

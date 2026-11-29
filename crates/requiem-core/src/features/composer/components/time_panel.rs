@@ -75,6 +75,7 @@ thread_local! {
     static SHOWN: RefCell<Vec<Row>> = const { RefCell::new(Vec::new()) };
 }
 
+#[must_use]
 pub fn active(channel: Id<ChannelMarker>) -> Option<Input> {
     MODE.with(|m| m.with(|m| m.get(&channel).cloned()))
 }
@@ -331,6 +332,7 @@ pub fn bar() -> Node {
         ])
 }
 
+#[must_use]
 pub fn panel(
     ctx: Ctx,
     frame: Signal<widget::AbsoluteRect>,

@@ -96,6 +96,7 @@ impl Default for PluginStore {
 }
 
 impl PluginStore {
+    #[must_use]
     pub fn new() -> Self {
         let list = plugins::host()
             .map(|host| host.list())
@@ -112,6 +113,7 @@ impl PluginStore {
         }
     }
 
+    #[must_use]
     pub fn name_of(
         &self,
         id: &str,
@@ -177,6 +179,7 @@ impl PluginStore {
         });
     }
 
+    #[must_use]
     pub fn close_top_surface(&self) -> bool {
         let top = self
             .surfaces

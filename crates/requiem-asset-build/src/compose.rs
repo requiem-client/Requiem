@@ -39,6 +39,7 @@ pub enum BuildSelector {
 }
 
 impl BuildSelector {
+    #[must_use]
     pub fn parse(value: &str) -> Self {
         if value == "latest" {
             Self::Latest
@@ -58,6 +59,7 @@ pub enum ClientSelector {
 }
 
 impl ClientSelector {
+    #[must_use]
     pub fn parse(value: &str) -> Self {
         match value {
             "same" => Self::SameAsAssets,
@@ -99,6 +101,7 @@ pub struct Summary {
     pub downloads: Option<DownloadReport>,
 }
 
+#[must_use]
 pub fn recipes_to_resolve(
     base: Option<&Manifest>,
     refresh: &[String],

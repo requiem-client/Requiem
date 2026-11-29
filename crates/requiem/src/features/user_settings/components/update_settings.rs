@@ -433,6 +433,7 @@ fn danger_category() -> Node {
     category(None, vec![accordion])
 }
 
+#[must_use]
 pub fn build_page() -> Node {
     let content = Node::reactive(move || {
         let _ = page().revision.get();

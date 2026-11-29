@@ -20,6 +20,7 @@ thread_local! {
     static CACHE: RefCell<HashMap<String, Color>> = RefCell::new(HashMap::new());
 }
 
+#[must_use]
 pub fn primary_color(
     url: &str,
     image: &Image,
@@ -35,6 +36,7 @@ pub fn primary_color(
     color
 }
 
+#[must_use]
 pub fn default_avatar_primary_color(background: Color) -> Color {
     thread_local! {
         static DEFAULTS: RefCell<HashMap<u32, Color>> = RefCell::new(HashMap::new());
@@ -54,6 +56,7 @@ pub fn default_avatar_primary_color(background: Color) -> Color {
 }
 
 /// Discord's default avatar: the logo in white on `background`.
+#[must_use]
 pub fn default_avatar_image(background: Color) -> Option<Image> {
     render_default_avatar(background)
 }
@@ -66,6 +69,7 @@ fn render_default_avatar(background: Color) -> Option<Image> {
     )
 }
 
+#[must_use]
 pub fn dominant_color(image: &Image) -> Color {
     let Some(rgba) = read_rgba(image) else {
         return Color::BLACK;

@@ -152,6 +152,7 @@ impl Parser<'_> {
     }
 }
 
+#[must_use]
 pub fn parse_calc(value: &str) -> Option<Linear> {
     let value = value.trim();
     if !value.starts_with("calc(") {
@@ -166,6 +167,7 @@ thread_local! {
     static INTERNED: RefCell<HashMap<(u32, u32), &'static Linear>> = RefCell::new(HashMap::new());
 }
 
+#[must_use]
 pub fn intern(lin: Linear) -> *const () {
     INTERNED.with(|map| {
         let stored: &'static Linear = map
@@ -176,6 +178,7 @@ pub fn intern(lin: Linear) -> *const () {
     })
 }
 
+#[must_use]
 pub fn resolve(
     handle: *const (),
     basis: f32,
@@ -186,6 +189,7 @@ pub fn resolve(
     lin.px + lin.pct * basis
 }
 
+#[must_use]
 pub fn split_tokens(value: &str) -> Vec<&str> {
     let mut tokens = Vec::new();
     let (mut depth, mut start) = (0usize, None);

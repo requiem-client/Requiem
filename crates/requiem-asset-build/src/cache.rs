@@ -63,6 +63,7 @@ impl Cache {
         })
     }
 
+    #[must_use]
     pub fn root(&self) -> &Path {
         &self.root
     }
@@ -80,6 +81,7 @@ impl Cache {
         self.root.join("files").join(safe)
     }
 
+    #[must_use]
     pub fn has(
         &self,
         name: &str,

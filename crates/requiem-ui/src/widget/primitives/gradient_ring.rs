@@ -32,6 +32,7 @@ pub struct GradientRingWidget {
 }
 
 impl GradientRingWidget {
+    #[must_use]
     pub fn new(
         start: Color,
         end: Color,

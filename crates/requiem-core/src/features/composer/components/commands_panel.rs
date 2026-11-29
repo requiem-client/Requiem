@@ -224,6 +224,7 @@ fn choose(
     }
 }
 
+#[must_use]
 pub fn handle_key(
     env: &MenuEnv,
     channel: &Channel,
@@ -314,6 +315,7 @@ fn slash_glyph(class: &'static str) -> Node {
     components::icon(ANGLE_BRACKETS, TEXT_DEFAULT).class(class)
 }
 
+#[must_use]
 pub fn panel(
     env: &MenuEnv,
     channel: &Channel,

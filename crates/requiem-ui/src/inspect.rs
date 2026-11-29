@@ -181,6 +181,7 @@ pub fn request_stats() {
     paint::request_repaint();
 }
 
+#[must_use]
 pub fn take_stats_wanted() -> bool {
     STATS_WANTED.with(|w| w.replace(false))
 }
@@ -212,6 +213,7 @@ pub fn set_highlight(id: Option<u64>) {
     }
 }
 
+#[must_use]
 pub fn take_highlight_dirty() -> bool {
     HIGHLIGHT_DIRTY.with(|d| d.replace(false))
 }
@@ -246,6 +248,7 @@ fn raw(id: WidgetId) -> u64 {
     id.data().as_ffi()
 }
 
+#[must_use]
 pub fn service(tree: &WidgetTree) -> bool {
     let (want_snapshot, want_details, want_tokens) = REQUESTS.with(|r| {
         let mut r = r.borrow_mut();
@@ -642,6 +645,7 @@ pub fn pick_hover(
     set_highlight(hit.map(raw));
 }
 
+#[must_use]
 pub fn pick_click(
     tree: &WidgetTree,
     x: f32,

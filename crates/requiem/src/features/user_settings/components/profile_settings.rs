@@ -124,6 +124,7 @@ pub const PROFILES_CATEGORY: &str =
 
 const DEFAULT_BANNER_COLOR: i64 = 0x747C8C;
 
+#[must_use]
 pub fn has_nitro(user: Option<&User>) -> bool {
     if devtools::spoof_nitro() {
         return true;
@@ -483,6 +484,7 @@ struct PreviewData {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_page(
     state: &AppState,
     fonts: &Fonts,
@@ -1465,6 +1467,7 @@ fn build_server_tab(
         )
 }
 
+#[must_use]
 pub fn build_bottom_bar(
     state: &AppState,
     settings_ui: &Signal<SettingsUiState>,

@@ -71,6 +71,7 @@ thread_local! {
     static AVAILABLE_RETAINED: RefCell<HashSet<(u64, u64)>> = RefCell::new(HashSet::new());
 }
 
+#[must_use]
 pub fn retained_available(
     key: u64,
     version: u64,
@@ -78,6 +79,7 @@ pub fn retained_available(
     AVAILABLE_RETAINED.with(|set| set.borrow().contains(&(key, version)))
 }
 
+#[must_use]
 pub fn locale_epoch() -> u64 {
     LOCALE_EPOCH.with(|epoch| epoch.peek())
 }

@@ -84,6 +84,7 @@ fn row_flag(message_id: u64) -> Signal<bool> {
     })
 }
 
+#[must_use]
 pub fn is_hovered(message_id: u64) -> bool {
     row_flag(message_id).get()
 }
@@ -104,6 +105,7 @@ pub fn on_row_hover(message_id: u64) -> impl FnMut(bool) + 'static {
     }
 }
 
+#[must_use]
 pub fn slot(
     env: &MenuEnv,
     target: &Rc<MessageTarget>,

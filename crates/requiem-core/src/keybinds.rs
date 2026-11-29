@@ -63,6 +63,7 @@ impl Group {
         Self::Message,
     ];
 
+    #[must_use]
     pub fn title(self) -> String {
         match self {
             Self::Navigation => requiem_i18n::t!("keybinds-group-navigation"),
@@ -465,6 +466,7 @@ pub const ENTRIES: &[Entry] = &[
     },
 ];
 
+#[must_use]
 pub fn keycaps(bind: &str) -> Vec<String> {
     bind.split('+')
         .map(|part| match part {
@@ -488,6 +490,7 @@ pub fn keycaps(bind: &str) -> Vec<String> {
         .collect()
 }
 
+#[must_use]
 pub fn display_groups(binds: &[&str]) -> Vec<Vec<String>> {
     let split = |bind: &str| -> (String, String) {
         match bind.rsplit_once('+') {

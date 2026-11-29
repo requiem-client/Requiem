@@ -48,6 +48,7 @@ const INITIAL_OPACITY: f32 = 0.5;
 const INITIAL_SCALE_Y: f32 = 0.96;
 
 impl PopoverPanelWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             opened_at: Instant::now(),

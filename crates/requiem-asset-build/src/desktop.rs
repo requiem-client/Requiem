@@ -29,6 +29,7 @@ pub struct DesktopInfo {
 }
 
 impl DesktopInfo {
+    #[must_use]
     pub fn chrome_major(&self) -> Option<u32> {
         self.chrome_version
             .split('.')

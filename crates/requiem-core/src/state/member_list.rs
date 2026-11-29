@@ -182,6 +182,7 @@ impl MemberList {
         self.rows.iter().flatten()
     }
 
+    #[must_use]
     pub fn custom_status_of(
         &self,
         user_id: models::Id<marker::UserMarker>,
@@ -195,6 +196,7 @@ impl MemberList {
             })
     }
 
+    #[must_use]
     pub fn status_of(
         &self,
         user_id: models::Id<marker::UserMarker>,

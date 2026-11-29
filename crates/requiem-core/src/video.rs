@@ -179,6 +179,7 @@ pub struct VideoPlayer {
 }
 
 impl VideoPlayer {
+    #[must_use]
     pub fn open(
         runtime: Handle,
         http: wreq::Client,
@@ -265,12 +266,14 @@ impl VideoPlayer {
             .send(Command::Seek(position_secs));
     }
 
+    #[must_use]
     pub fn is_playing(&self) -> bool {
         self.shared
             .playing
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn has_ended(&self) -> bool {
         self.shared
             .ended
@@ -295,18 +298,21 @@ impl VideoPlayer {
             .store(amplitude.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
     }
 
+    #[must_use]
     pub fn is_muted(&self) -> bool {
         self.shared
             .muted
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn has_failed(&self) -> bool {
         self.shared
             .failed
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn position_secs(&self) -> f64 {
         self.shared
             .position_micros
@@ -314,6 +320,7 @@ impl VideoPlayer {
             / 1_000_000.0
     }
 
+    #[must_use]
     pub fn duration_secs(&self) -> f64 {
         self.shared
             .duration_micros
@@ -321,12 +328,14 @@ impl VideoPlayer {
             / 1_000_000.0
     }
 
+    #[must_use]
     pub fn frame_version(&self) -> u64 {
         self.shared
             .frame_version
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn current_frame(&self) -> Option<VideoFrame> {
         let guard = self
             .shared
@@ -1502,6 +1511,7 @@ pub struct VideoCache {
 }
 
 impl VideoCache {
+    #[must_use]
     pub fn new(
         runtime: Handle,
         http: wreq::Client,
@@ -1515,6 +1525,7 @@ impl VideoCache {
         }
     }
 
+    #[must_use]
     pub fn with_frame_waker(
         mut self,
         waker: waker::FrameWaker,
@@ -1547,6 +1558,7 @@ impl VideoCache {
             .insert(url.to_string(), handle);
     }
 
+    #[must_use]
     pub fn existing(
         &self,
         url: &str,
@@ -1611,10 +1623,12 @@ impl VideoCache {
         drop(expired);
     }
 
+    #[must_use]
     pub fn open_players(&self) -> usize {
         self.players.borrow().len()
     }
 
+    #[must_use]
     pub fn get_or_open(
         &self,
         url: &str,

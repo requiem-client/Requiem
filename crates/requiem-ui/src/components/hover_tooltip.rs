@@ -65,6 +65,7 @@ pub fn hide() {
     STATE.with(|state| state.force_open(false));
 }
 
+#[must_use]
 pub fn hover_tooltip_layer() -> Node {
     let layer = Node::reactive(|| {
         let Some(target) = TARGET.with(Signal::get) else {

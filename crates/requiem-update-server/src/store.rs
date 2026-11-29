@@ -29,6 +29,7 @@ use tokio::{
 
 use crate::error::ApiError;
 
+#[must_use]
 pub fn release_version(text: &str) -> Option<Version> {
     if text.len() > 64
         || !text.bytes().all(|b| {
@@ -40,6 +41,7 @@ pub fn release_version(text: &str) -> Option<Version> {
     Version::parse(text).ok()
 }
 
+#[must_use]
 pub fn release_name_ok(name: &str) -> bool {
     (name.ends_with(".zip") || name.ends_with(".exe"))
         && name.len() <= 128
@@ -53,6 +55,7 @@ pub fn release_name_ok(name: &str) -> bool {
         && !name.contains("..")
 }
 
+#[must_use]
 pub fn slug_ok(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= 32
@@ -61,6 +64,7 @@ pub fn slug_ok(text: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
+#[must_use]
 pub fn feed_target(file: &str) -> Option<&str> {
     file.strip_suffix(".json")
         .filter(|t| slug_ok(t))
@@ -204,6 +208,7 @@ pub async fn write_atomic(
     commit(&tmp, dest).await
 }
 
+#[must_use]
 pub fn parts_dir(
     root: &Path,
     version: &str,

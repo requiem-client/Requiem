@@ -21,6 +21,7 @@ pub struct TextFonts {
 }
 
 impl TextFonts {
+    #[must_use]
     pub fn new(glyph_cache_bytes: u64) -> Self {
         let glyph_cache = Rc::new(GlyphCache::new(glyph_cache_bytes));
         let probe = glyph_cache.clone();
@@ -38,6 +39,7 @@ impl TextFonts {
         }
     }
 
+    #[must_use]
     pub fn install_new(glyph_cache_bytes: u64) -> Self {
         let fonts = Self::new(glyph_cache_bytes);
         install_ambient(fonts.clone());
@@ -53,12 +55,14 @@ pub fn install_ambient(fonts: TextFonts) {
     AMBIENT.with(|a| *a.borrow_mut() = Some(fonts));
 }
 
+#[must_use]
 pub fn resolve(explicit: Option<TextFonts>) -> TextFonts {
     explicit.or_else(|| AMBIENT.with(|a| a.borrow().clone())).expect("no fonts: pass `fonts` explicitly or call requiem_ui::font_system::install_ambient at startup")
 }
 
 pub const GG_SANS_MONO_FAMILY: &str = "gg sans mono";
 
+#[must_use]
 pub fn make_font_system() -> FontSystem {
     let mut system = FontSystem::new();
     let db = system.db_mut();
@@ -71,6 +75,7 @@ pub fn make_font_system() -> FontSystem {
     system
 }
 
+#[must_use]
 pub fn gg_sans_family(
     weight: Weight,
     italic: bool,

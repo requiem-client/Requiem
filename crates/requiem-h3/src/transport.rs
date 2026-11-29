@@ -103,6 +103,7 @@ fn lock(origin: &StdMutex<Origin>) -> sync::MutexGuard<'_, Origin> {
 }
 
 impl Transport {
+    #[must_use]
     pub fn new(
         tls: TlsOptions,
         verify: bool,
@@ -110,6 +111,7 @@ impl Transport {
         Self::with_store(tls, verify, None)
     }
 
+    #[must_use]
     pub fn with_store(
         tls: TlsOptions,
         verify: bool,
@@ -130,6 +132,7 @@ impl Transport {
         transport
     }
 
+    #[must_use]
     pub fn disabled(mut self) -> Self {
         self.disabled = true;
         self
@@ -293,6 +296,7 @@ fn split_authority(authority: &str) -> (String, String, u16) {
     (format!("{host}:{port}"), host, port)
 }
 
+#[must_use]
 pub fn parse_alt_svc(
     value: &str,
     port: u16,

@@ -23,6 +23,7 @@ pub enum HeadingLevel {
 }
 
 impl HeadingLevel {
+    #[must_use]
     pub fn default_variant(self) -> TextVariant {
         match self {
             Self::H1 => TextVariant::HEADING_XXL_BOLD,
@@ -85,11 +86,13 @@ impl HeadingProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         heading(self)
     }
 }
 
+#[must_use]
 pub fn heading(props: HeadingProps) -> Node {
     let mut text_props =
         TextProps::styled(props.content, props.variant).color(props.color);

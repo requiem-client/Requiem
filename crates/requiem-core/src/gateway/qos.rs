@@ -36,6 +36,7 @@ pub struct Qos {
 }
 
 impl Qos {
+    #[must_use]
     pub fn for_foreground(foregrounded: bool) -> Self {
         let reasons: Vec<String> = if foregrounded {
             vec!["foregrounded".to_string()]
@@ -136,6 +137,7 @@ impl ClientSession {
         SESSION_LIFETIME_MS + self.last_used_ms <= now_ms
     }
 
+    #[must_use]
     pub fn announcement(
         &self,
         client_launch_id: &str,
@@ -240,6 +242,7 @@ pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
     (session, changed)
 }
 
+#[must_use]
 pub fn session_id() -> String {
     touch_session(true)
         .0

@@ -58,6 +58,7 @@ pub struct ProgressFillWidget {
 }
 
 impl ProgressFillWidget {
+    #[must_use]
     pub fn new(
         key: u64,
         fraction: f32,

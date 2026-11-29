@@ -80,6 +80,7 @@ fn now_ms() -> u64 {
     epoch().elapsed().as_millis() as u64
 }
 
+#[must_use]
 pub fn level_db(frame: &[f32]) -> f32 {
     let energy =
         frame.iter().map(|s| s * s).sum::<f32>() / frame.len().max(1) as f32;
@@ -142,6 +143,7 @@ impl Default for CapturePipeline {
 }
 
 impl CapturePipeline {
+    #[must_use]
     pub fn new() -> Self {
         let mut pipeline = Self {
             settings: VoiceSettings::default(),

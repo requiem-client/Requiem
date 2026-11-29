@@ -142,10 +142,12 @@ pub fn count_frame(full: bool) {
     });
 }
 
+#[must_use]
 pub fn take() -> Counters {
     COUNTERS.with(|c| c.replace(Counters::default()))
 }
 
+#[must_use]
 pub fn process_memory() -> Option<(usize, usize)> {
     #[cfg(windows)]
     {
@@ -179,6 +181,7 @@ pub fn register_mem_probe(probe: impl Fn() -> String + 'static) {
     });
 }
 
+#[must_use]
 pub fn mem_probe_reports() -> Vec<String> {
     MEM_PROBES.with(|probes| {
         probes
@@ -189,6 +192,7 @@ pub fn mem_probe_reports() -> Vec<String> {
     })
 }
 
+#[must_use]
 pub fn mb(bytes: usize) -> String {
     format!("{:.1}MB", bytes as f64 / (1024.0 * 1024.0))
 }
@@ -253,6 +257,7 @@ pub fn heap_bytes() -> usize {
     HEAP_BYTES.load(Ordering::Relaxed)
 }
 
+#[must_use]
 pub fn win_heap_bytes() -> Option<usize> {
     #[cfg(windows)]
     {
@@ -278,6 +283,7 @@ pub fn win_heap_bytes() -> Option<usize> {
     None
 }
 
+#[must_use]
 pub fn committed_by_type() -> Option<(usize, usize, usize)> {
     #[cfg(windows)]
     {
@@ -319,6 +325,7 @@ pub fn committed_by_type() -> Option<(usize, usize, usize)> {
     None
 }
 
+#[must_use]
 pub fn working_set_breakdown() -> Option<String> {
     #[cfg(windows)]
     {
@@ -449,6 +456,7 @@ pub fn record_widget_paint(
     });
 }
 
+#[must_use]
 pub fn take_widget_paint_report() -> Option<String> {
     WIDGET_PAINT.with(|m| {
         let mut m = m.borrow_mut();

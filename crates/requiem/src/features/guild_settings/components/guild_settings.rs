@@ -1687,6 +1687,7 @@ thread_local! {
     static COLOR_POPOUT: Signal<bool> = signal(false);
 }
 
+#[must_use]
 pub fn close_color_popout() -> bool {
     COLOR_POPOUT.with(|open| {
         let was_open = open.peek();

@@ -92,11 +92,13 @@ impl SwitchProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         switch(self)
     }
 }
 
+#[must_use]
 pub fn switch(props: SwitchProps) -> Node {
     let on = props.state.on;
     let on_change = props.on_change.0;

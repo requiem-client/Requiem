@@ -18,6 +18,7 @@ fn local(unix: i64) -> Option<DateTime<Local>> {
     DateTime::from_timestamp(unix, 0).map(|utc| utc.with_timezone(&Local))
 }
 
+#[must_use]
 pub fn format(
     unix: i64,
     letter: Option<char>,
@@ -578,6 +579,7 @@ fn calendar_date(
     None
 }
 
+#[must_use]
 pub fn parse(
     query: &str,
     now: DateTime<Local>,
@@ -1040,6 +1042,7 @@ impl Period {
     }
 }
 
+#[must_use]
 pub fn rows(
     parsed: &Parsed,
     now: DateTime<Local>,

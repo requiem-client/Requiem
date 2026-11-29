@@ -47,6 +47,7 @@ pub struct ButtonWidget {
 }
 
 impl ButtonWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             pressed: false,

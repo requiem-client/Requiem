@@ -85,6 +85,7 @@ impl LocalTyping {
     }
 }
 
+#[must_use]
 pub fn is_reaction_text(text: &str) -> bool {
     let Some(rest) = text.strip_prefix('+') else {
         return false;
@@ -102,6 +103,7 @@ pub fn is_reaction_text(text: &str) -> bool {
     rest.is_empty()
 }
 
+#[must_use]
 pub fn is_meaningful_change(
     previous: &str,
     text: &str,

@@ -99,6 +99,7 @@ impl Drop for Permit {
 }
 
 impl RateLimiter {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -232,6 +233,7 @@ pub async fn wait_for_url(url: &str) {
     time::sleep_until(until.into()).await;
 }
 
+#[must_use]
 pub fn retry_delay(
     header: Option<f64>,
     body: Option<f64>,

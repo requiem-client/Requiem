@@ -81,6 +81,7 @@ thread_local! {
     static CLOSE_REQUESTS: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
 }
 
+#[must_use]
 pub fn open(spec: PopoutSpec) -> u64 {
     let id = NEXT_ID.with(|n| n.replace(n.get() + 1));
     OPEN_REQUESTS.with(|r| r.borrow_mut().push((id, spec)));

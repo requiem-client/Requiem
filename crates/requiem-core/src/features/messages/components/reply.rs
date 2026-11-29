@@ -105,11 +105,13 @@ pub fn cancel(channel: Id<ChannelMarker>) {
     }
 }
 
+#[must_use]
 pub fn is_active(channel: Id<ChannelMarker>) -> bool {
     REPLYING
         .with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
 }
 
+#[must_use]
 pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
     REPLYING.with(|r| r.with(|replies| replies.get(&channel).cloned()))
 }
@@ -148,6 +150,7 @@ pub fn take_outgoing(channel: Id<ChannelMarker>) -> Option<ReplyTo> {
         .remove(&channel.get())
 }
 
+#[must_use]
 pub fn bar(
     channel: Id<ChannelMarker>,
     own_id: Option<Id<UserMarker>>,
@@ -225,6 +228,7 @@ pub enum Snippet {
 }
 
 impl Snippet {
+    #[must_use]
     pub fn of(target: Option<&models::Message>) -> Self {
         let Some(target) = target else {
             return Self::Deleted;
@@ -338,6 +342,7 @@ pub fn preview(
     }
 }
 
+#[must_use]
 pub fn used_line(
     avatar: Option<Node>,
     name: Node,
@@ -366,6 +371,7 @@ pub fn used_line(
     .child(command)
 }
 
+#[must_use]
 pub fn command_chip(name: &str) -> Node {
     let mut chip = div().class(cls::USED_CHIP);
     if let Some(image) = ui::asset_svg("image/application_command", 28, 28) {

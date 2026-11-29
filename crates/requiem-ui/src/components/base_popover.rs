@@ -52,6 +52,7 @@ const GUTTER: f32 = 14.0;
 
 const WINDOW_MARGIN: f32 = 8.0;
 
+#[must_use]
 pub fn fit(
     anchor: AbsoluteRect,
     panel: (f32, f32),
@@ -107,6 +108,7 @@ pub struct BasePopoverProps {
 }
 
 impl BasePopoverProps {
+    #[must_use]
     pub fn new(children: Vec<Node>) -> Self {
         Self {
             side: PopoverSide::Top,
@@ -120,6 +122,7 @@ impl BasePopoverProps {
         }
     }
 
+    #[must_use]
     pub fn side(
         mut self,
         side: PopoverSide,
@@ -128,6 +131,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn align(
         mut self,
         align: PopoverAlign,
@@ -136,6 +140,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn width(
         mut self,
         width: f32,
@@ -144,6 +149,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn hide_caret(
         mut self,
         hide: bool,
@@ -152,6 +158,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn caret_offset(
         mut self,
         offset: f32,
@@ -160,6 +167,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn shift(
         mut self,
         shift: f32,
@@ -176,11 +184,13 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         base_popover(self)
     }
 }
 
+#[must_use]
 pub fn base_popover(props: BasePopoverProps) -> Node {
     let BasePopoverProps {
         side,

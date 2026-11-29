@@ -189,6 +189,7 @@ impl ViewerLink {
         self
     }
 
+    #[must_use]
     pub fn with_file_actions(
         mut self,
         actions: FileActions,
@@ -817,6 +818,7 @@ pub(super) fn mosaic(
     div().class(css::MOSAIC).children(rows)
 }
 
+#[must_use]
 pub fn file_cards(
     attachments: &[Attachment],
     after_media: bool,
@@ -1018,6 +1020,7 @@ fn is_bare_media(embed: &Embed) -> bool {
             || embed.thumbnail.is_some())
 }
 
+#[must_use]
 pub fn should_hide_content(
     content: &str,
     embeds: &[Embed],
@@ -1030,6 +1033,7 @@ pub fn should_hide_content(
             .is_some_and(|url| url == content.trim())
 }
 
+#[must_use]
 pub fn embed_cards(
     embeds: &[Embed],
     images: &ImageCache,

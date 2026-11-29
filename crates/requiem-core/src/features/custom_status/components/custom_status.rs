@@ -124,6 +124,7 @@ pub const PROMPTS: [&str; 32] = [
     requiem_i18n::key!("custom-status-what-video-game-item-would-you"),
 ];
 
+#[must_use]
 pub fn random_prompt() -> &'static str {
     PROMPTS[emoji_button_icon::random_u32() as usize % PROMPTS.len()]
 }
@@ -181,6 +182,7 @@ impl ClearAfter {
         self.duration().map(|d| now + d)
     }
 
+    #[must_use]
     pub fn expires_at_ms(
         self,
         now: DateTime<Local>,
@@ -269,6 +271,7 @@ impl Default for CustomStatusModalState {
 }
 
 impl CustomStatusModalState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             open: signal(ToggleState::new(false)),
@@ -569,6 +572,7 @@ pub struct BubbleActions {
     pub on_clear: Rc<dyn Fn()>,
 }
 
+#[must_use]
 pub fn bubble(
     content: BubbleContent<'_>,
     actions: Option<&BubbleActions>,
@@ -957,6 +961,7 @@ pub fn build_modal(
         .build()
 }
 
+#[must_use]
 pub fn local_time(ms: u64) -> Option<DateTime<Local>> {
     Local
         .timestamp_millis_opt(ms as i64)

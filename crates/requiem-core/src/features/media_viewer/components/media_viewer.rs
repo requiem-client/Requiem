@@ -145,6 +145,7 @@ pub struct MediaItem {
 }
 
 impl MediaItem {
+    #[must_use]
     pub fn link(&self) -> &str {
         self.video_url
             .as_deref()
@@ -152,6 +153,7 @@ impl MediaItem {
     }
 }
 
+#[must_use]
 pub fn scale_to_fit(
     w: f32,
     h: f32,
@@ -173,6 +175,7 @@ pub fn scale_to_fit(
     )
 }
 
+#[must_use]
 pub fn fit_dims(
     multiple: bool,
     w: f32,
@@ -195,6 +198,7 @@ pub fn fit_dims(
     if wide.0 >= narrow.0 { wide } else { narrow }
 }
 
+#[must_use]
 pub fn clamp_pan(
     size: (f32, f32),
     viewport: (f32, f32),
@@ -240,6 +244,7 @@ impl Spring {
     const TENSION: f32 = 300.0;
     const FRICTION: f32 = 30.0;
 
+    #[must_use]
     pub fn new(value: f32) -> Self {
         Self {
             value,
@@ -264,6 +269,7 @@ impl Spring {
         self.goal = goal;
     }
 
+    #[must_use]
     pub fn at_rest(&self) -> bool {
         (self.value - self.goal).abs() < 0.001 && self.velocity.abs() < 0.001
     }
@@ -294,6 +300,7 @@ impl Spring {
 }
 
 #[cfg(feature = "video")]
+#[must_use]
 pub fn video_frames(
     videos: video::VideoCache
 ) -> Rc<dyn Fn(&str) -> Option<Image>> {
@@ -363,6 +370,7 @@ pub struct MediaViewerState {
 }
 
 impl MediaViewerState {
+    #[must_use]
     pub fn with_toasts(
         mut self,
         toasts: ToastState,
@@ -379,6 +387,7 @@ impl MediaViewerState {
         self
     }
 
+    #[must_use]
     pub fn new(on_save: Option<Rc<dyn Fn(Vec<u8>, String)>>) -> Self {
         Self {
             session: signal(None),
@@ -396,10 +405,12 @@ impl MediaViewerState {
         }
     }
 
+    #[must_use]
     pub fn inert() -> Self {
         Self::new(None)
     }
 
+    #[must_use]
     pub fn is_open(&self) -> bool {
         self.session.peek().is_some()
     }
@@ -469,6 +480,7 @@ impl MediaViewerState {
         self.index.set(next);
     }
 
+    #[must_use]
     pub fn escape(&self) -> bool {
         if !self.is_open() {
             return false;
@@ -1186,6 +1198,7 @@ fn detail_row(
         )
 }
 
+#[must_use]
 pub fn copy_image(image: &Image) -> bool {
     let (width, height) = (image.width() as usize, image.height() as usize);
     let info = skia_safe::ImageInfo::new(

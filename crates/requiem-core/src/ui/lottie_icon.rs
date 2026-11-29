@@ -221,6 +221,7 @@ impl Widget for ToggleLottie {
     }
 }
 
+#[must_use]
 pub fn toggle(
     key: &'static str,
     markers: ToggleMarkers,
@@ -295,6 +296,7 @@ impl Widget for HoverLottie {
     }
 }
 
+#[must_use]
 pub fn hover(
     (asset, frames): (&'static str, f64),
     color: Color,

@@ -457,6 +457,7 @@ fn window_buttons_row() -> Node {
         ])
 }
 
+#[must_use]
 pub fn bare() -> Node {
     Node::new("div", DragRegion)
         .class(classes::APP_TITLE_BAR)

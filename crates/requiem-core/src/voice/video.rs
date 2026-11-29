@@ -41,6 +41,7 @@ pub const VP8_PAYLOAD_TYPE: u8 = 103;
 
 const VP8_MAX_PAYLOAD: usize = 1100;
 
+#[must_use]
 pub fn packetize_vp8(frame: &[u8]) -> Vec<Vec<u8>> {
     frame
         .chunks(VP8_MAX_PAYLOAD)
@@ -179,6 +180,7 @@ impl Vp8Decoder {
     }
 }
 
+#[must_use]
 pub fn spawn_decoder() -> mpsc::Sender<(u64, Vec<u8>)> {
     let (tx, rx) = mpsc::channel::<(u64, Vec<u8>)>();
     let spawned = Builder::new()
@@ -322,10 +324,12 @@ impl Vp8Encoder {
         })
     }
 
+    #[must_use]
     pub fn width(&self) -> u32 {
         self.width
     }
 
+    #[must_use]
     pub fn height(&self) -> u32 {
         self.height
     }
@@ -383,6 +387,7 @@ pub fn spawn_camera() -> Option<UnboundedReceiver<(Vec<u8>, u32)>> {
     spawn_source("camera-capture", super::capture::CameraSource::open, None)
 }
 
+#[must_use]
 pub fn spawn_camera_with_self_view(
     self_view: u64
 ) -> Option<UnboundedReceiver<(Vec<u8>, u32)>> {

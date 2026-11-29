@@ -165,6 +165,7 @@ impl Default for FullProfileState {
 }
 
 impl FullProfileState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             open: signal(ToggleState::new(false)),
@@ -206,6 +207,7 @@ impl FullProfileState {
     }
 }
 
+#[must_use]
 pub fn section(
     heading: &str,
     content: Node,
@@ -242,6 +244,7 @@ struct Ctx<'a> {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build(
     target: FullProfileTarget,
     open: ToggleState,
@@ -1548,6 +1551,7 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         .child(div().class(cls::TAB_PANEL).child(panel))
 }
 
+#[must_use]
 pub fn empty_state(
     title: Node,
     line: &str,
@@ -1568,6 +1572,7 @@ pub fn empty_state(
         .children(extra)
 }
 
+#[must_use]
 pub fn empty_title(content: &str) -> Node {
     TextProps::styled(content.to_string(), TextVariant::TEXT_MD_MEDIUM)
         .color(TEXT_STRONG)
@@ -2097,6 +2102,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_block_modal(
     user_id: Id<UserMarker>,
     name: &str,
@@ -2359,6 +2365,7 @@ pub struct PluginProfile {
     pub on_tab: Rc<dyn Fn(String)>,
 }
 
+#[must_use]
 pub fn plugin_profile(spec: PluginProfile) -> Node {
     let banner = match spec.banner {
         Some(node) => node.class(cls::BANNER),

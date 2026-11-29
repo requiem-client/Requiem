@@ -70,6 +70,7 @@ impl FilterKind {
         Self::AuthorType,
     ];
 
+    #[must_use]
     pub fn keyword(self) -> &'static str {
         match self {
             Self::From => "from",
@@ -84,12 +85,14 @@ impl FilterKind {
         }
     }
 
+    #[must_use]
     pub fn from_keyword(word: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
             .find(|k| k.keyword().eq_ignore_ascii_case(word))
     }
 
+    #[must_use]
     pub fn title(self) -> String {
         match self {
             Self::From => {
@@ -122,6 +125,7 @@ impl FilterKind {
         }
     }
 
+    #[must_use]
     pub fn hint(self) -> String {
         match self {
             Self::From | Self::Mentions => {
@@ -143,6 +147,7 @@ impl FilterKind {
         }
     }
 
+    #[must_use]
     pub fn group_label(self) -> String {
         match self {
             Self::From => requiem_i18n::t!("search-state-from-user"),
@@ -163,6 +168,7 @@ impl FilterKind {
         }
     }
 
+    #[must_use]
     pub fn is_date(self) -> bool {
         matches!(
             self,
@@ -211,6 +217,7 @@ impl Query {
             .collect()
     }
 
+    #[must_use]
     pub fn content(&self) -> String {
         let mut parts: Vec<&str> = self
             .segments
@@ -238,10 +245,12 @@ impl Query {
         })
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.segments.is_empty() && self.text.trim().is_empty()
     }
 
+    #[must_use]
     pub fn params(&self) -> SearchParams {
         let mut params = SearchParams {
             content: self.content(),
@@ -632,6 +641,7 @@ fn with_prefix(
     item
 }
 
+#[must_use]
 pub fn answer_kind(item: &PopoutItem) -> Option<FilterKind> {
     item.query
         .as_ref()?
@@ -814,6 +824,7 @@ pub fn parse(
 }
 
 impl Parsed {
+    #[must_use]
     pub fn pending(
         &self,
         text: &str,
@@ -836,6 +847,7 @@ impl Parsed {
         }
     }
 
+    #[must_use]
     pub fn free_text(
         &self,
         text: &str,
@@ -856,6 +868,7 @@ impl Parsed {
             .join(" ")
     }
 
+    #[must_use]
     pub fn query(
         &self,
         text: &str,
@@ -877,6 +890,7 @@ impl Parsed {
         }
     }
 
+    #[must_use]
     pub fn decorations(&self) -> Vec<(Range<usize>, bool)> {
         let mut out = Vec::new();
         for token in &self.tokens {
@@ -889,6 +903,7 @@ impl Parsed {
     }
 }
 
+#[must_use]
 pub fn query_to_text(query: &Query) -> String {
     let mut out = String::new();
     for token in query.tokens() {
@@ -981,6 +996,7 @@ pub struct FiltersDraft {
 }
 
 impl FiltersDraft {
+    #[must_use]
     pub fn from_query(query: &Query) -> (Self, Vec<(FilterKind, String)>) {
         let mut draft = Self::default();
         let mut dates = Vec::new();
@@ -1011,6 +1027,7 @@ impl FiltersDraft {
         (draft, dates)
     }
 
+    #[must_use]
     pub fn apply(
         &self,
         dates: &[(FilterKind, String)],
@@ -1077,6 +1094,7 @@ impl FiltersDraft {
         }
     }
 
+    #[must_use]
     pub fn count(
         &self,
         dates: &[(FilterKind, String)],
@@ -1097,6 +1115,7 @@ impl FiltersDraft {
 pub const NO_ROW: usize = usize::MAX;
 
 impl SearchState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             text: signal(String::new()),
@@ -1146,6 +1165,7 @@ impl SearchState {
             .set(Some(Submitted { scope, query }));
     }
 
+    #[must_use]
     pub fn parsed(
         &self,
         text: &str,
@@ -1153,6 +1173,7 @@ impl SearchState {
         parse(text, &self.candidates.borrow())
     }
 
+    #[must_use]
     pub fn query(&self) -> Query {
         let text = self.text.peek();
         self.parsed(&text).query(&text)

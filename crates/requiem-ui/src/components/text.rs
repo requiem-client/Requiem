@@ -137,11 +137,13 @@ impl TextProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         text(self)
     }
 }
 
+#[must_use]
 pub fn bold_markup(
     content: &str
 ) -> (String, Vec<(ops::Range<usize>, Weight)>) {
@@ -162,6 +164,7 @@ pub fn bold_markup(
 }
 
 impl TextProps {
+    #[must_use]
     pub fn bold_markup(mut self) -> Self {
         let (content, spans) = bold_markup(&self.content);
         self.content = content;
@@ -170,6 +173,7 @@ impl TextProps {
     }
 }
 
+#[must_use]
 pub fn line_clamp_class(lines: u32) -> &'static str {
     match lines {
         0 | 1 => classes_text::LINE_CLAMP_1,
@@ -179,6 +183,7 @@ pub fn line_clamp_class(lines: u32) -> &'static str {
     }
 }
 
+#[must_use]
 pub fn text(props: TextProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let content = if props.uppercase {

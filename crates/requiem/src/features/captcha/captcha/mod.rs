@@ -79,6 +79,7 @@ pub enum CaptchaError {
 }
 
 impl CaptchaError {
+    #[must_use]
     pub fn message(&self) -> String {
         match self {
             Self::Cancelled => requiem_i18n::t!("captcha-cancelled"),
@@ -175,6 +176,7 @@ fn run_helper(request: &Request) -> Result<Response, CaptchaError> {
     })
 }
 
+#[must_use]
 pub fn run() -> i32 {
     helper::run()
 }

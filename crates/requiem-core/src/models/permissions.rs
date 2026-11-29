@@ -92,6 +92,7 @@ permission_bits! {
 impl Permissions {
     pub const NONE: Self = Self(0);
 
+    #[must_use]
     pub fn names(self) -> Vec<String> {
         Self::NAMED
             .iter()
@@ -100,6 +101,7 @@ impl Permissions {
             .collect()
     }
 
+    #[must_use]
     pub const fn contains(
         self,
         other: Self,
@@ -107,6 +109,7 @@ impl Permissions {
         self.0 & other.0 == other.0
     }
 
+    #[must_use]
     pub const fn union(
         self,
         other: Self,
@@ -114,6 +117,7 @@ impl Permissions {
         Self(self.0 | other.0)
     }
 
+    #[must_use]
     pub const fn without(
         self,
         other: Self,
@@ -243,10 +247,12 @@ pub struct MemberContext<'a> {
 pub const TIMED_OUT_ALLOWED: Permissions =
     Permissions::VIEW_CHANNEL.union(Permissions::READ_MESSAGE_HISTORY);
 
+#[must_use]
 pub const fn is_voice_kind(kind: u8) -> bool {
     matches!(kind, 2 | 13)
 }
 
+#[must_use]
 pub const fn is_thread_kind(kind: u8) -> bool {
     matches!(kind, 10..=12)
 }
@@ -276,6 +282,7 @@ fn raw_base(ctx: &MemberContext) -> Permissions {
     }
 }
 
+#[must_use]
 pub fn compute_base(ctx: &MemberContext) -> Permissions {
     let bits = raw_base(ctx);
     if ctx.timed_out && !bits.contains(Permissions::ADMINISTRATOR) {
@@ -284,6 +291,7 @@ pub fn compute_base(ctx: &MemberContext) -> Permissions {
     bits
 }
 
+#[must_use]
 pub fn compute_channel(
     ctx: &MemberContext,
     overwrites: &[PermissionOverwrite],
@@ -291,6 +299,7 @@ pub fn compute_channel(
     compute_channel_of_kind(ctx, overwrites, 0)
 }
 
+#[must_use]
 pub fn compute_channel_of_kind(
     ctx: &MemberContext,
     overwrites: &[PermissionOverwrite],
@@ -360,6 +369,7 @@ pub fn compute_channel_of_kind(
     bits
 }
 
+#[must_use]
 pub fn everyone_can(
     roles: &HashMap<Id<RoleMarker>, Permissions>,
     guild_id: Id<GuildMarker>,

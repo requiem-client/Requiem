@@ -106,6 +106,7 @@ pub struct MessageTextProps {
     pub image_tick: Option<signal::Signal<u64>>,
 }
 
+#[must_use]
 pub fn message_text(props: MessageTextProps) -> Node {
     let fonts = font_system::resolve(props.fonts.clone());
 

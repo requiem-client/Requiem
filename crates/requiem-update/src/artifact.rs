@@ -17,6 +17,7 @@ pub struct ArtifactCheck {
 }
 
 impl ArtifactCheck {
+    #[must_use]
     pub fn new(artifact: &Artifact) -> Self {
         Self {
             expected_size: artifact.size,
@@ -40,6 +41,7 @@ impl ArtifactCheck {
         Ok(())
     }
 
+    #[must_use]
     pub fn seen(&self) -> u64 {
         self.seen
     }

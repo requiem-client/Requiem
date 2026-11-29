@@ -65,6 +65,7 @@ impl Default for ToastState {
 }
 
 impl ToastState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             current: signal(None),

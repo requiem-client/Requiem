@@ -62,6 +62,7 @@ struct Inner {
 pub struct AppState(Arc<Inner>);
 
 impl AppState {
+    #[must_use]
     pub fn new(
         mut config: Config,
         keys: KeySet,
@@ -81,19 +82,23 @@ impl AppState {
         }))
     }
 
+    #[must_use]
     pub fn config(&self) -> &Config {
         &self.0.config
     }
 
+    #[must_use]
     pub fn keys(&self) -> &KeySet {
         &self.0.keys
     }
 
+    #[must_use]
     pub fn publish_lock(&self) -> &Mutex<()> {
         &self.0.publish_lock
     }
 }
 
+#[must_use]
 pub fn prefix_of(public_base: &str) -> &str {
     let base = public_base.trim_end_matches('/');
     base.split_once("://")

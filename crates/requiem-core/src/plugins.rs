@@ -584,6 +584,7 @@ impl HostServices for Services {
     }
 }
 
+#[must_use]
 pub fn default_dir() -> Option<PathBuf> {
     InstanceStore::default_path().and_then(|path| {
         path.parent()
@@ -1261,6 +1262,7 @@ pub fn view_action(
     });
 }
 
+#[must_use]
 pub fn plugin_image(
     plugin_id: &str,
     src: &str,

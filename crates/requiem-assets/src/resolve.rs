@@ -91,6 +91,7 @@ pub enum Recipe {
 }
 
 impl Recipe {
+    #[must_use]
     pub fn name(&self) -> &str {
         match self {
             Self::SvgComponent { name, .. }
@@ -198,10 +199,12 @@ impl Build {
         self.chunks.len() - 1
     }
 
+    #[must_use]
     pub fn module_count(&self) -> usize {
         self.modules.len()
     }
 
+    #[must_use]
     pub fn find_svg(
         &self,
         d_prefix: &str,
@@ -239,6 +242,7 @@ impl Build {
             .flat_map(|(_, m)| m.exports.keys().map(String::as_str))
     }
 
+    #[must_use]
     pub fn icon_exports(&self) -> Vec<(String, Result<svg::SvgIcon, String>)> {
         let mut out = Vec::new();
         for (_, module) in self.modules.values() {
@@ -272,6 +276,7 @@ impl Build {
             .map_err(|e| e.to_string())
     }
 
+    #[must_use]
     pub fn inventory(&self) -> Inventory {
         let mut inv = Inventory::default();
         let mut seen = BTreeSet::new();
@@ -392,6 +397,7 @@ pub struct Resolution {
     pub failures: Vec<(String, String)>,
 }
 
+#[must_use]
 pub fn resolve(
     build: &Build,
     recipes: &[Recipe],
@@ -1035,6 +1041,7 @@ pub(crate) fn path_tokens(d: &str) -> Vec<String> {
     tokens
 }
 
+#[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()

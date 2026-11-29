@@ -32,10 +32,12 @@ pub struct DmChannel {
 }
 
 impl DmChannel {
+    #[must_use]
     pub fn is_group(&self) -> bool {
         self.kind == 3
     }
 
+    #[must_use]
     pub fn as_channel(&self) -> Channel {
         Channel {
             id: self.id,
@@ -71,12 +73,14 @@ impl Default for DmStore {
 }
 
 impl DmStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             list: signal(Vec::new()),
         }
     }
 
+    #[must_use]
     pub fn find(
         &self,
         id: Id<ChannelMarker>,
@@ -88,6 +92,7 @@ impl DmStore {
         })
     }
 
+    #[must_use]
     pub fn with_user(
         &self,
         user_id: Id<UserMarker>,

@@ -191,6 +191,7 @@ pub struct ProfileOverlays {
 }
 
 impl ProfileOverlays {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             more_menu_open: signal(false),
@@ -330,6 +331,7 @@ pub fn close_popouts(state: &ProfilePopoutState) {
     }
 }
 
+#[must_use]
 pub fn relationship_kind(
     relationships: &state::RelationshipStore,
     user_id: Id<UserMarker>,
@@ -345,6 +347,7 @@ pub const PANEL_DOM_ID: &str = "profile-popout-panel";
 
 pub const EMOJI_PANEL_DOM_ID: &str = "profile-popout-emoji-picker-panel";
 
+#[must_use]
 pub fn load_profile(
     queries: &QueryClient,
     http: Option<&HttpClient>,
@@ -500,6 +503,7 @@ use requiem_ui::icons::{
 
 use crate::rest::endpoints::users::ProfileView;
 
+#[must_use]
 pub fn profile_query_key_for(
     surface: ProfileSurface,
     user_id: Id<UserMarker>,
@@ -519,6 +523,7 @@ pub fn profile_query_key_for(
     }
 }
 
+#[must_use]
 pub fn profile_query_key(
     user_id: Id<UserMarker>,
     guild_id: Option<Id<GuildMarker>>,
@@ -559,6 +564,7 @@ impl Widget for ColorBoxWidget {
 
 const AVATAR_COLOR_PENDING: Color = Color::from_rgb(116, 124, 140);
 
+#[must_use]
 pub fn banner_color(
     user_id: Id<UserMarker>,
     discriminator: &str,
@@ -582,6 +588,7 @@ pub fn banner_color(
     }
 }
 
+#[must_use]
 pub fn badges_row(
     profile: &UserProfile,
     images: &ImageCache,
@@ -609,6 +616,7 @@ pub fn badges_row(
     Some(row)
 }
 
+#[must_use]
 pub fn accent_to_color(accent: i64) -> Color {
     let accent = accent.clamp(0, 0xFF_FFFF) as u32;
     Color::from_argb(
@@ -619,6 +627,7 @@ pub fn accent_to_color(accent: i64) -> Color {
     )
 }
 
+#[must_use]
 pub fn separator_dot(color: Color) -> Node {
     Node::new("div", ColorBoxWidget { color })
         .class(profile_popout::SEPARATOR_DOT)
@@ -1081,6 +1090,7 @@ pub fn build(
     panel
 }
 
+#[must_use]
 pub fn banner_buttons(
     user_id: Id<UserMarker>,
     show_add_friend: bool,
@@ -1134,6 +1144,7 @@ pub fn banner_buttons(
     row.child(tip(&requiem_i18n::t!("profile-popout-more"), more))
 }
 
+#[must_use]
 pub fn friend_menu(
     user_id: Id<UserMarker>,
     queries: &QueryClient,
@@ -1230,6 +1241,7 @@ pub fn more_menu(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_webhook(
     author: &models::User,
     anchor: Anchor,
@@ -1343,6 +1355,7 @@ pub fn build_webhook(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_role_section(
     user_id: Id<UserMarker>,
     guild_id: Id<GuildMarker>,
@@ -1791,6 +1804,7 @@ fn member_since(user_id: Id<UserMarker>) -> String {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_member_layer(
     state: &state::AppState,
     popout: &ProfilePopoutState,
@@ -1851,6 +1865,7 @@ pub fn build_member_layer(
         .child(panel)
 }
 
+#[must_use]
 pub fn clickable(
     child: Node,
     message_id: Id<MessageMarker>,
@@ -1860,6 +1875,7 @@ pub fn clickable(
     popout_button(child, message_id, None, state, extra_class)
 }
 
+#[must_use]
 pub fn clickable_user(
     child: Node,
     message_id: Id<MessageMarker>,

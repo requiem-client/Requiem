@@ -25,6 +25,7 @@ use crate::{
     utils::voice_settings,
 };
 
+#[must_use]
 pub fn join(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -57,6 +58,7 @@ pub fn set_camera(on: bool) {
     let _ = on;
 }
 
+#[must_use]
 pub fn camera_on() -> bool {
     #[cfg(feature = "voice")]
     return voice::is_camera_on();
@@ -73,6 +75,7 @@ pub fn request_channel_info(guild_id: Id<GuildMarker>) {
     let _ = guild_id;
 }
 
+#[must_use]
 pub fn current_channel() -> Option<Id<ChannelMarker>> {
     #[cfg(feature = "voice")]
     return voice::current_call().map(|call| Id::new(call.channel));
@@ -80,6 +83,7 @@ pub fn current_channel() -> Option<Id<ChannelMarker>> {
     None
 }
 
+#[must_use]
 pub fn is_locally_muted(user_id: Id<UserMarker>) -> bool {
     #[cfg(feature = "voice")]
     return local_mute::is_muted(user_id.get());
@@ -100,6 +104,7 @@ pub fn set_locally_muted(
     let _ = (user_id, muted);
 }
 
+#[must_use]
 pub fn user_volume(user_id: Id<UserMarker>) -> f32 {
     #[cfg(feature = "voice")]
     return local_mute::volume_percent(user_id.get());
@@ -121,12 +126,14 @@ pub fn set_user_volume(
 }
 
 #[cfg(feature = "voice")]
+#[must_use]
 pub fn video_frame(
     user_id: Id<UserMarker>
 ) -> Option<(u64, sync::Arc<preview::PreviewFrame>)> {
     frames::latest(user_id.get())
 }
 
+#[must_use]
 pub fn is_streaming() -> bool {
     #[cfg(feature = "voice")]
     return voice::own_stream_key().is_some();
@@ -147,6 +154,7 @@ pub fn toggle_stream(
     let _ = (guild_id, channel_id);
 }
 
+#[must_use]
 pub fn noise_suppression() -> bool {
     voice_settings::get().noise_suppression
 }
@@ -155,6 +163,7 @@ pub fn set_noise_suppression(on: bool) {
     voice_settings::update(|s| s.noise_suppression = on);
 }
 
+#[must_use]
 pub fn devices(input: bool) -> Vec<String> {
     #[cfg(feature = "voice")]
     return audio::device_names(input);

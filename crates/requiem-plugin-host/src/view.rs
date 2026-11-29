@@ -87,6 +87,7 @@ impl ViewTree {
             .map(|(i, _)| i as u32)
     }
 
+    #[must_use]
     pub fn node(
         &self,
         id: u32,
@@ -94,6 +95,7 @@ impl ViewTree {
         &self.nodes[id as usize]
     }
 
+    #[must_use]
     pub fn action(
         &self,
         id: u32,

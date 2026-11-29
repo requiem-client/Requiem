@@ -165,6 +165,7 @@ pub struct SendBody<'a> {
 }
 
 impl<'a> SendBody<'a> {
+    #[must_use]
     pub fn new(
         content: &'a str,
         nonce: &'a str,
@@ -202,6 +203,7 @@ const EDIT_EXTRAS: RequestExtras = RequestExtras {
     requeue_on_429: true,
 };
 
+#[must_use]
 pub fn new_nonce() -> String {
     let now_ms = SystemTime::now()
         .duration_since(time::UNIX_EPOCH)

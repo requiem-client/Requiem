@@ -5,6 +5,7 @@ use crate::{
     widget::primitives::ScrollViewWidget,
 };
 
+#[must_use]
 pub fn scroll_view() -> Node {
     Node::new("div", ScrollViewWidget::new())
 }
@@ -55,11 +56,13 @@ crate::builder_fields!(ScrollViewProps {
 });
 
 impl ScrollViewProps {
+    #[must_use]
     pub fn build(self) -> Node {
         scroll_view_with(self)
     }
 }
 
+#[must_use]
 pub fn scroll_view_with(props: ScrollViewProps) -> Node {
     let mut widget =
         ScrollViewWidget::new().with_initial_offset(props.initial_offset_y);

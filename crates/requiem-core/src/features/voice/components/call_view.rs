@@ -103,6 +103,7 @@ thread_local! {
     static STAGE: Signal<(f32, f32)> = signal((0.0, 0.0));
 }
 
+#[must_use]
 pub fn build(
     state: &AppState,
     guild_id: Id<GuildMarker>,

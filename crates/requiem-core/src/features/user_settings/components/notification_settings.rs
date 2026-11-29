@@ -417,6 +417,7 @@ fn duration_items(on_pick: impl Fn(i64) + Clone + 'static) -> Vec<ContextItem> {
         .collect()
 }
 
+#[must_use]
 pub fn guild_items(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -526,6 +527,7 @@ fn guild_notification_items(
     ]
 }
 
+#[must_use]
 pub fn channel_items(
     state: &AppState,
     guild_id: Id<GuildMarker>,

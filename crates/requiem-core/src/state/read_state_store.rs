@@ -199,6 +199,7 @@ pub struct ReadStateStore {
 
 #[allow(clippy::too_many_arguments)]
 impl ReadStateStore {
+    #[must_use]
     pub fn new(
         users: UserStore,
         permissions: PermissionStore,
@@ -242,6 +243,7 @@ impl ReadStateStore {
         }
     }
 
+    #[must_use]
     pub fn badge(
         &self,
         channel_id: ChannelId,
@@ -262,6 +264,7 @@ impl ReadStateStore {
         signal
     }
 
+    #[must_use]
     pub fn guild_badge(
         &self,
         guild_id: GuildId,
@@ -282,6 +285,7 @@ impl ReadStateStore {
         signal
     }
 
+    #[must_use]
     pub fn guild_unread(
         &self,
         guild_id: GuildId,
@@ -305,26 +309,32 @@ impl ReadStateStore {
         signal
     }
 
+    #[must_use]
     pub fn dm_unread(&self) -> Signal<bool> {
         self.inner.dm_unread.clone()
     }
 
+    #[must_use]
     pub fn dm_mentions(&self) -> Signal<u32> {
         self.inner.dm_mentions.clone()
     }
 
+    #[must_use]
     pub fn total_mentions(&self) -> Signal<u32> {
         self.inner.total_mentions.clone()
     }
 
+    #[must_use]
     pub fn any_unread(&self) -> Signal<bool> {
         self.inner.any_unread.clone()
     }
 
+    #[must_use]
     pub fn marker_version(&self) -> Signal<u64> {
         self.inner.marker_version.clone()
     }
 
+    #[must_use]
     pub fn marker_revision(
         &self,
         channel_id: ChannelId,
@@ -352,6 +362,7 @@ impl ReadStateStore {
         }
     }
 
+    #[must_use]
     pub fn new_marker(
         &self,
         channel_id: ChannelId,
@@ -374,6 +385,7 @@ impl ReadStateStore {
             })
     }
 
+    #[must_use]
     pub fn acked_through(
         &self,
         channel_id: ChannelId,
@@ -386,6 +398,7 @@ impl ReadStateStore {
             .unwrap_or_else(|| self.fallback_ack(channel_id))
     }
 
+    #[must_use]
     pub fn last_message_id(
         &self,
         channel_id: ChannelId,
@@ -397,6 +410,7 @@ impl ReadStateStore {
             .and_then(|rs| rs.last_message_id)
     }
 
+    #[must_use]
     pub fn viewing_guild(&self) -> Option<GuildId> {
         self.inner
             .viewing
@@ -410,6 +424,7 @@ impl ReadStateStore {
             })
     }
 
+    #[must_use]
     pub fn live_mentions(&self) -> Vec<Message> {
         self.inner
             .live_mentions
@@ -420,6 +435,7 @@ impl ReadStateStore {
             .collect()
     }
 
+    #[must_use]
     pub fn mention_count(
         &self,
         channel_id: ChannelId,
@@ -442,6 +458,7 @@ impl ReadStateStore {
             .collect()
     }
 
+    #[must_use]
     pub fn has_unread_channels(&self) -> bool {
         self.candidate_unread_channels()
             .into_iter()
@@ -451,6 +468,7 @@ impl ReadStateStore {
             })
     }
 
+    #[must_use]
     pub fn unread_channels(&self) -> Vec<ChannelId> {
         let ids = self.candidate_unread_channels();
         let mut unread: Vec<(u64, ChannelId)> = ids
@@ -601,6 +619,7 @@ impl ReadStateStore {
         self.try_auto_ack(channel_id);
     }
 
+    #[must_use]
     pub fn try_auto_ack(
         &self,
         channel_id: ChannelId,

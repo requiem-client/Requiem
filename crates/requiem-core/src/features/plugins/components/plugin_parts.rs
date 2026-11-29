@@ -21,6 +21,7 @@ use crate::{
     ui::classes::plugin_parts as cls,
 };
 
+#[must_use]
 pub fn label(permission: &str) -> String {
     if let Some(host) = permission.strip_prefix("network:") {
         return if host == "*" {
@@ -89,6 +90,7 @@ pub fn label(permission: &str) -> String {
     }
 }
 
+#[must_use]
 pub fn row(
     permission: &PermissionInfo,
     state: ToggleState,
@@ -119,6 +121,7 @@ pub fn row(
         .child(trailing)
 }
 
+#[must_use]
 pub fn tier_chip(tier: &str) -> Option<Node> {
     let (text, color) = match tier {
         "sensitive" => (
@@ -140,6 +143,7 @@ pub fn tier_chip(tier: &str) -> Option<Node> {
     )
 }
 
+#[must_use]
 pub fn tile(
     name: &str,
     large: bool,

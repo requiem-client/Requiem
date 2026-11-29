@@ -29,6 +29,7 @@ pub struct PulsingEllipsisWidget {
 }
 
 impl PulsingEllipsisWidget {
+    #[must_use]
     pub fn new(
         color: Color,
         scale: f32,

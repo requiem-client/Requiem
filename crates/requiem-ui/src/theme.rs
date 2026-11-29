@@ -21,6 +21,7 @@ use crate::{
 
 pub const DEFAULT_CSS: &str = include_str!("../themes/default.css");
 
+#[must_use]
 pub fn load_default() -> Vec<StyleRule> {
     parser::parse_stylesheet(DEFAULT_CSS)
 }
@@ -57,6 +58,7 @@ fn embedded_font_provider() -> TypefaceFontProvider {
     provider
 }
 
+#[must_use]
 pub fn make_mono_typeface(weight: Weight) -> Typeface {
     let style = FontStyle::new(weight, Width::NORMAL, Slant::Upright);
     embedded_font_provider()
@@ -64,6 +66,7 @@ pub fn make_mono_typeface(weight: Weight) -> Typeface {
         .unwrap_or_else(|| make_typeface(weight))
 }
 
+#[must_use]
 pub fn make_typeface(weight: Weight) -> Typeface {
     let style = FontStyle::new(weight, Width::NORMAL, Slant::Upright);
     let system = FontMgr::default();

@@ -4,6 +4,7 @@ use crate::properties::SuperProperties;
 
 const CAPABILITIES: u64 = 1_734_653;
 
+#[must_use]
 pub fn build(
     token: &str,
     super_properties: &SuperProperties,

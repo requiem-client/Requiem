@@ -162,6 +162,7 @@ impl Widget for FlowerBadge {
     }
 }
 
+#[must_use]
 pub fn verified_badge() -> Node {
     let check =
         Path::from_svg(Icon::Named("shape/badge_check").path()).map(|_| {
@@ -215,6 +216,7 @@ impl Widget for PartnerMark {
     }
 }
 
+#[must_use]
 pub fn partnered_badge() -> Node {
     div()
         .class(cls::BADGE)

@@ -252,11 +252,13 @@ impl SliderProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         slider(self)
     }
 }
 
+#[must_use]
 pub fn slider(props: SliderProps) -> Node {
     let span = props.max - props.min;
     let value = if span == 0.0 {

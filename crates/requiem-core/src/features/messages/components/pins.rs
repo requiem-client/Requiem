@@ -597,6 +597,7 @@ pub fn unpin_now(
     );
 }
 
+#[must_use]
 pub fn system_icon(color: skia_safe::Color) -> Node {
     div()
         .class(cls::SYSTEM_ICON_SLOT)

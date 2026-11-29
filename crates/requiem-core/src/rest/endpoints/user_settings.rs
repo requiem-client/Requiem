@@ -56,6 +56,7 @@ pub struct GuildFolderSettings {
     pub positions: Vec<u64>,
 }
 
+#[must_use]
 pub fn guild_folders_from_base64(blob: &str) -> Option<GuildFolderSettings> {
     let bytes = STANDARD.decode(blob.trim()).ok()?;
     guild_folders_from_settings(&bytes)
@@ -136,6 +137,7 @@ struct SettingsResponse {
     settings: String,
 }
 
+#[must_use]
 pub fn status_from_base64(blob: &str) -> Option<OwnStatus> {
     let bytes = STANDARD.decode(blob.trim()).ok()?;
     status_from_settings(&bytes)
@@ -154,6 +156,7 @@ fn status_from_settings(settings: &[u8]) -> Option<OwnStatus> {
     OwnStatus::from_str(str::from_utf8(value).ok()?)
 }
 
+#[must_use]
 pub fn custom_status_from_base64(blob: &str) -> Option<CustomStatus> {
     let bytes = STANDARD.decode(blob.trim()).ok()?;
     custom_status_from_settings(&bytes)

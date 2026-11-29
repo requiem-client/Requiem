@@ -74,6 +74,7 @@ impl Easing {
         })
     }
 
+    #[must_use]
     pub fn apply(
         self,
         t: f32,
@@ -127,6 +128,7 @@ pub struct TransitionSpec {
     pub easing: Easing,
 }
 
+#[must_use]
 pub fn parse(value: &str) -> Vec<TransitionSpec> {
     let value = value.trim();
     if value == "none" {
@@ -223,6 +225,7 @@ pub(super) fn split_tokens(item: &str) -> Vec<&str> {
 }
 
 impl ComputedStyle {
+    #[must_use]
     pub fn transition_for(
         &self,
         property: TransitionProperty,
@@ -440,6 +443,7 @@ impl NodeTransitions {
         running.then_some(out)
     }
 
+    #[must_use]
     pub fn animates_background(style: &ComputedStyle) -> bool {
         style
             .transition_for(TransitionProperty::BackgroundColor)

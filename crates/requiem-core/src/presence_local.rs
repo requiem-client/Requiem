@@ -33,6 +33,7 @@ pub struct IdleState {
 }
 
 impl IdleState {
+    #[must_use]
     pub fn new(now: u64) -> Self {
         Self {
             idle_since: now,
@@ -101,10 +102,12 @@ impl IdleState {
         self.check(now);
     }
 
+    #[must_use]
     pub fn since(&self) -> u64 {
         if self.idle { self.idle_since } else { 0 }
     }
 
+    #[must_use]
     pub fn afk(&self) -> bool {
         self.afk
     }
@@ -142,6 +145,7 @@ pub struct LocalPresence {
 }
 
 impl LocalPresence {
+    #[must_use]
     pub fn new(now: u64) -> Self {
         Self {
             status: OwnStatus::Online,

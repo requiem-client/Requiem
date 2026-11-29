@@ -223,6 +223,7 @@ pub fn mark_healthy(root: &Path) {
     let _ = fs::write(root.join(HEALTHY), b"ok");
 }
 
+#[must_use]
 pub fn take_report(root: &Path) -> Option<Report> {
     let report =
         serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
@@ -266,6 +267,7 @@ fn writable_now(path: &Path) -> bool {
             .is_ok()
 }
 
+#[must_use]
 pub fn wait_until_free(
     path: &Path,
     timeout: Duration,
@@ -295,6 +297,7 @@ pub struct HelperArgs {
 }
 
 impl HelperArgs {
+    #[must_use]
     pub fn new(
         install: PathBuf,
         staged: PathBuf,
@@ -334,6 +337,7 @@ fn start(
         .spawn()
 }
 
+#[must_use]
 pub fn run_helper(args: &HelperArgs) -> i32 {
     let root = args.root();
     let exe = args.install.join(&args.exe_name);
@@ -444,6 +448,7 @@ pub fn launch_helper(
     Ok(())
 }
 
+#[must_use]
 pub fn helper_args_from(args: &[String]) -> Option<HelperArgs> {
     let [install, staged, version, exe_name] = args else {
         return None;

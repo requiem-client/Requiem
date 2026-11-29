@@ -74,11 +74,13 @@ impl ConfirmModalProps {
         }
     }
 
+    #[must_use]
     pub fn critical(mut self) -> Self {
         self.confirm_variant = ButtonVariant::CriticalPrimary;
         self
     }
 
+    #[must_use]
     pub fn notice(mut self) -> Self {
         self.cancel_label = None;
         self
@@ -92,11 +94,13 @@ impl ConfirmModalProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         confirm_modal(self)
     }
 }
 
+#[must_use]
 pub fn confirm_modal(props: ConfirmModalProps) -> Node {
     let ConfirmModalProps {
         title,

@@ -176,6 +176,7 @@ fn record_step() {
     }
 }
 
+#[must_use]
 pub fn shortcut_label(shortcut: &[u32]) -> String {
     shortcut
         .iter()

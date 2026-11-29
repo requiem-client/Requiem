@@ -153,6 +153,7 @@ impl Default for AppState {
 }
 
 impl AppState {
+    #[must_use]
     pub fn new() -> Self {
         let users = UserStore::new();
         let guilds = GuildStore::new();
@@ -321,6 +322,7 @@ impl AppState {
         self.messages.insert(message);
     }
 
+    #[must_use]
     pub fn channel_permissions(
         &self,
         channel: &models::Channel,
@@ -353,6 +355,7 @@ impl AppState {
         )
     }
 
+    #[must_use]
     pub fn can(
         &self,
         channel: &models::Channel,

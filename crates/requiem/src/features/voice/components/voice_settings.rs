@@ -1446,6 +1446,7 @@ fn advanced_category(settings: &VoiceSettings) -> Node {
     category(Some(requiem_i18n::t!("voice-settings-advanced")), rows)
 }
 
+#[must_use]
 pub fn build_page(settings_ui: &Signal<SettingsUiState>) -> Node {
     ensure_ticker(settings_ui);
     let settings_ui = settings_ui.clone();
@@ -1602,6 +1603,7 @@ pub fn reset_scroll() {
     anchors().reset();
 }
 
+#[must_use]
 pub fn active_subnav() -> usize {
     anchors().active()
 }
@@ -1613,6 +1615,7 @@ pub fn jump_to(
     anchors().jump_to(index, rebuild);
 }
 
+#[must_use]
 pub fn scroll_view(
     class: &'static str,
     page: Node,

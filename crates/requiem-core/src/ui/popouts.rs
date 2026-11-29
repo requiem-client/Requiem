@@ -30,6 +30,7 @@ pub fn register(
     });
 }
 
+#[must_use]
 pub fn close_open() -> bool {
     let entries: Vec<(Rc<dyn Fn() -> bool>, Rc<dyn Fn()>)> =
         REGISTRY.with(|r| {

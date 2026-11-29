@@ -52,6 +52,7 @@ use crate::shell::classes::profile_settings as c;
 
 const CATALOG_QUERY_KEY: &str = "collectibles-categories";
 
+#[must_use]
 pub fn build(
     dialog_state: &ProfileDialogState,
     dialog_signal: &Signal<ProfileDialogState>,

@@ -51,6 +51,7 @@ impl Default for MemberStore {
 }
 
 impl MemberStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_guild: signal(HashMap::new()),
@@ -59,6 +60,7 @@ impl MemberStore {
         }
     }
 
+    #[must_use]
     pub fn active_list(
         &self,
         guild_id: Id<GuildMarker>,
@@ -74,6 +76,7 @@ impl MemberStore {
         })
     }
 
+    #[must_use]
     pub fn nick_of(
         &self,
         guild_id: Id<GuildMarker>,
@@ -87,6 +90,7 @@ impl MemberStore {
         })
     }
 
+    #[must_use]
     pub fn presence_of(
         &self,
         guild_id: Id<GuildMarker>,
@@ -100,6 +104,7 @@ impl MemberStore {
         })
     }
 
+    #[must_use]
     pub fn custom_status_of(
         &self,
         guild_id: Id<GuildMarker>,
@@ -170,6 +175,7 @@ impl MemberStore {
 }
 
 impl MemberStore {
+    #[must_use]
     pub fn is_member(
         &self,
         guild: Id<GuildMarker>,

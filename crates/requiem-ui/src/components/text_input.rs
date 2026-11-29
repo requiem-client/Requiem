@@ -190,6 +190,7 @@ pub struct TextInputProps {
 }
 
 impl TextInputProps {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             font_size: 16.0,
@@ -248,15 +249,18 @@ crate::builder_fields!(TextInputProps {
 });
 
 impl TextInputProps {
+    #[must_use]
     pub fn build(self) -> Node {
         text_input(self)
     }
 
+    #[must_use]
     pub fn build_area(self) -> Node {
         text_area(self)
     }
 }
 
+#[must_use]
 pub fn text_input(props: TextInputProps) -> Node {
     let TextInputProps {
         text: initial_text,
@@ -614,6 +618,7 @@ impl Widget for CharCountWidget {
     }
 }
 
+#[must_use]
 pub fn text_area(props: TextInputProps) -> Node {
     text_input(TextInputProps {
         multiline: true,

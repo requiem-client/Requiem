@@ -155,6 +155,7 @@ pub struct WheelAnimation {
 }
 
 impl WheelAnimation {
+    #[must_use]
     pub fn new(
         current: f32,
         target: f32,
@@ -180,10 +181,12 @@ impl WheelAnimation {
             .as_secs_f64()
     }
 
+    #[must_use]
     pub fn target(&self) -> f32 {
         self.target as f32
     }
 
+    #[must_use]
     pub fn finished(
         &self,
         now: Instant,
@@ -191,6 +194,7 @@ impl WheelAnimation {
         self.t(now) >= self.total
     }
 
+    #[must_use]
     pub fn value(
         &self,
         now: Instant,
@@ -295,6 +299,7 @@ pub struct SpringScroll {
 }
 
 impl SpringScroll {
+    #[must_use]
     pub fn new(
         from: f32,
         target: f32,
@@ -308,6 +313,7 @@ impl SpringScroll {
         }
     }
 
+    #[must_use]
     pub fn target(&self) -> f32 {
         self.target
     }
@@ -384,6 +390,7 @@ pub(crate) fn take_scroll_to(identity: &str) -> Option<f32> {
     PENDING.with(|pending| pending.borrow_mut().remove(identity))
 }
 
+#[must_use]
 pub fn is_programmatic() -> bool {
     PROGRAMMATIC.with(|flag| flag.get())
 }

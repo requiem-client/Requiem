@@ -164,6 +164,7 @@ pub(super) fn matching_emoji(
 
 const EMOJI_LOOKUP_ROWS: usize = 10;
 
+#[must_use]
 pub fn emoji_lookup(
     custom: Option<Rc<dyn Fn() -> Rc<Vec<GuildSection>>>>
 ) -> primitives::DynamicAutocomplete {
@@ -358,6 +359,7 @@ const NEWEST_DAYS: u64 = 60;
 const TOP_ROW: usize = 9;
 
 impl CustomEmojiSource {
+    #[must_use]
     pub fn new(
         env: &context_menus::MenuEnv,
         guild_id: Option<Id<GuildMarker>>,
@@ -418,6 +420,7 @@ impl CustomEmojiSource {
         }
     }
 
+    #[must_use]
     pub fn sections(&self) -> Rc<Vec<GuildSection>> {
         self.data.get().sections.clone()
     }
@@ -434,6 +437,7 @@ impl CustomEmojiSource {
         self.data.get().top_label.clone()
     }
 
+    #[must_use]
     pub fn lookup_sections(&self) -> Rc<dyn Fn() -> Rc<Vec<GuildSection>>> {
         let data = self.data.clone();
         Rc::new(move || data.get().sections.clone())
@@ -512,6 +516,7 @@ impl CustomEmojiSource {
     }
 }
 
+#[must_use]
 pub fn guild_sections(
     state: &state::AppState,
     current_guild: Option<Id<GuildMarker>>,

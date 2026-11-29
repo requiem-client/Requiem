@@ -79,6 +79,7 @@ pub fn set_theme_name(name: &'static str) {
     }
 }
 
+#[must_use]
 pub fn theme_name() -> String {
     THEME_NAME
         .with(|slot| slot.get())
@@ -86,6 +87,7 @@ pub fn theme_name() -> String {
         .to_string()
 }
 
+#[must_use]
 pub fn theme_generation() -> u64 {
     THEME_GENERATION.with(|slot| slot.get())
 }
@@ -95,6 +97,7 @@ pub(crate) fn install_theme_tokens(tokens: HashMap<String, String>) {
 }
 
 /// Active theme value for `name`, or `fallback` before a stylesheet is installed.
+#[must_use]
 pub fn theme_color(
     name: &str,
     fallback: skia_safe::Color,

@@ -13,6 +13,7 @@ pub mod updater;
 const EMBEDDED_ASSET_MANIFEST: &str =
     include_str!("../../../assets/manifest.json");
 
+#[must_use]
 pub fn assets_config() -> AssetsConfig {
     AssetsConfig::from_env(env!("CARGO_PKG_VERSION"), EMBEDDED_ASSET_MANIFEST)
 }

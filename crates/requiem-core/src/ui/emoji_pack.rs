@@ -94,6 +94,7 @@ impl EmojiPack {
         BUILT_IN + vendors().len()
     }
 
+    #[must_use]
     pub fn index(self) -> usize {
         self.0
     }
@@ -114,6 +115,7 @@ impl EmojiPack {
             .collect()
     }
 
+    #[must_use]
     pub fn key(self) -> &'static str {
         match self.0 {
             0 => "twemoji",
@@ -134,10 +136,12 @@ impl EmojiPack {
             .find(|pack| pack.key() == key)
     }
 
+    #[must_use]
     pub fn is_remote(self) -> bool {
         self.0 >= BUILT_IN
     }
 
+    #[must_use]
     pub fn label(self) -> String {
         match self.0 {
             0 => requiem_i18n::t!("requiem-emoji-twemoji"),
@@ -167,6 +171,7 @@ impl EmojiPack {
         Some(self.folder()?.join(PACK_FILE))
     }
 
+    #[must_use]
     pub fn is_downloaded(self) -> bool {
         !self.is_remote()
             || self
@@ -482,10 +487,12 @@ fn poll(
     });
 }
 
+#[must_use]
 pub fn tile(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     tile_for(current(), &super::emoji_skin::shown(emoji))
 }
 
+#[must_use]
 pub fn tile_exact(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     tile_for(current(), emoji)
 }
@@ -553,6 +560,7 @@ fn preview_path(pack: EmojiPack) -> Option<PathBuf> {
     )
 }
 
+#[must_use]
 pub fn preview(pack: EmojiPack) -> Option<Image> {
     const SMILE: &str = "\u{1F600}";
     match pack {

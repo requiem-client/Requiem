@@ -31,12 +31,14 @@ impl Default for EmojiStore {
 }
 
 impl EmojiStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_guild: signal(HashMap::new()),
         }
     }
 
+    #[must_use]
     pub fn find(
         &self,
         id: Id<EmojiMarker>,

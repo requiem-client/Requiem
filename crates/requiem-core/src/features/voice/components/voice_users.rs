@@ -84,6 +84,7 @@ fn schedule_tick() {
     });
 }
 
+#[must_use]
 pub fn format_elapsed(seconds: u64) -> String {
     let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
     if h > 0 {
@@ -93,6 +94,7 @@ pub fn format_elapsed(seconds: u64) -> String {
     }
 }
 
+#[must_use]
 pub fn channel_timer(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
@@ -124,6 +126,7 @@ pub fn channel_timer(
     )
 }
 
+#[must_use]
 pub fn list(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -383,6 +386,7 @@ fn state_icons(voice: &VoiceState) -> Node {
     icons
 }
 
+#[must_use]
 pub fn in_my_call(
     state: &AppState,
     user_id: Id<UserMarker>,

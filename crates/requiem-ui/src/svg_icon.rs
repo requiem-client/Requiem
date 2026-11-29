@@ -53,6 +53,7 @@ pub fn parse(svg: &str) -> Option<Rc<ParsedSvg>> {
     cached(svg, parse_uncached)
 }
 
+#[must_use]
 pub fn from_path_data(d: &str) -> Option<Rc<ParsedSvg>> {
     cached(d, |d| {
         let mut path = Path::from_svg(d)?;
@@ -119,6 +120,7 @@ impl ParsedSvg {
         canvas.restore();
     }
 
+    #[must_use]
     pub fn glyph_bounds(&self) -> skia_safe::Rect {
         let mut bounds: Option<skia_safe::Rect> = None;
         for part in &self.parts {

@@ -172,11 +172,13 @@ impl ModalProps {
         )
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         modal(self)
     }
 }
 
+#[must_use]
 pub fn modal(props: ModalProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
 
@@ -365,6 +367,7 @@ fn build_header(
     header
 }
 
+#[must_use]
 pub fn modal_search_box(
     placeholder: &str,
     placeholder_color: skia_safe::Color,

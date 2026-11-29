@@ -58,6 +58,7 @@ pub struct FilterChoices {
     pub channels: Vec<(u64, String)>,
 }
 
+#[must_use]
 pub fn choices(
     state: &AppState,
     channel: &Channel,

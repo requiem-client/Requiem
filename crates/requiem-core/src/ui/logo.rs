@@ -50,6 +50,7 @@ pub struct Logo {
 
 impl Logo {
     #[cfg(feature = "video")]
+    #[must_use]
     pub fn from_frames(frames: logo_video::LogoFrames) -> Option<Self> {
         let (frame_width, frame_height) =
             (frames.width as usize, frames.height as usize);
@@ -99,6 +100,7 @@ impl Logo {
         })
     }
 
+    #[must_use]
     pub fn from_store(px: u32) -> Option<Self> {
         #[cfg(feature = "video")]
         {

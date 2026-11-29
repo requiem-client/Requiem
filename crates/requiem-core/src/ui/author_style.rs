@@ -68,6 +68,7 @@ pub struct AuthorStyle {
     pub tag: Option<GuildTag>,
 }
 
+#[must_use]
 pub fn guild_roles(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -138,6 +139,7 @@ fn role_has_color(role: &Role) -> bool {
     role.color != 0 || role.colors.primary_color != 0
 }
 
+#[must_use]
 pub fn role_icon_of(role: &Role) -> Option<RoleIcon> {
     match (&role.icon, &role.unicode_emoji) {
         (Some(hash), _) if !hash.is_empty() => Some(RoleIcon::Image {
@@ -153,6 +155,7 @@ pub fn role_icon_of(role: &Role) -> Option<RoleIcon> {
 
 /// What `<@&id>` mentions resolve to: name and color, `None` color when the
 /// role has none so the mention keeps its normal color.
+#[must_use]
 pub fn role_mention_map(
     roles: &[Role]
 ) -> collections::HashMap<u64, (String, Option<Color>)> {
@@ -169,6 +172,7 @@ pub fn role_mention_map(
         .collect()
 }
 
+#[must_use]
 pub fn guild_tag(user: &User) -> Option<GuildTag> {
     if spoof_style() {
         return Some(GuildTag {
@@ -245,6 +249,7 @@ pub fn resolve(
 }
 
 impl AuthorStyle {
+    #[must_use]
     pub fn version(&self) -> u64 {
         let mut h = DefaultHasher::new();
         format!("{self:?}").hash(&mut h);
@@ -253,6 +258,7 @@ impl AuthorStyle {
 }
 
 impl AuthorStyle {
+    #[must_use]
     pub fn loaded(
         &self,
         images: &ImageCache,
@@ -284,6 +290,7 @@ impl AuthorStyle {
 
 /// One color for a name drawn inside running text, such as a system
 /// message's author: the role color, or a gradient's first stop.
+#[must_use]
 pub fn inline_name_color(
     fill: Option<&NameFill>,
     default: Color,
@@ -298,6 +305,7 @@ pub fn inline_name_color(
     }
 }
 
+#[must_use]
 pub fn name_node(
     text: String,
     variant: TextVariant,
@@ -325,6 +333,7 @@ pub enum TagPlace {
     Pill,
 }
 
+#[must_use]
 pub fn tag_chip(
     tag: &GuildTag,
     place: TagPlace,
@@ -379,6 +388,7 @@ pub fn tag_chip(
     )
 }
 
+#[must_use]
 pub fn role_icon_node(
     icon: &RoleIcon,
     class: &'static str,

@@ -34,11 +34,13 @@ crate::builder_fields!(HelpMessageProps {
 });
 
 impl HelpMessageProps {
+    #[must_use]
     pub fn build(self) -> Node {
         help_message_warning(self)
     }
 }
 
+#[must_use]
 pub fn help_message_warning(props: HelpMessageProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let label = match props.content {

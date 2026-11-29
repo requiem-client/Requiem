@@ -93,6 +93,7 @@ pub struct CommandEntry {
 }
 
 impl CommandEntry {
+    #[must_use]
     pub fn display(&self) -> String {
         let mut text = self.command.name.clone();
         for (_, name) in &self.path {
@@ -104,6 +105,7 @@ impl CommandEntry {
 }
 
 impl CommandIndex {
+    #[must_use]
     pub fn app(
         &self,
         application_id: Id<ApplicationMarker>,
@@ -113,6 +115,7 @@ impl CommandIndex {
             .find(|app| app.id == application_id)
     }
 
+    #[must_use]
     pub fn entries(&self) -> Vec<CommandEntry> {
         let mut entries = Vec::new();
         for command in self

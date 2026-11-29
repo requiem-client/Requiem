@@ -121,6 +121,7 @@ impl Default for TooltipState {
 }
 
 impl TooltipState {
+    #[must_use]
     pub fn new() -> Self {
         Self(Rc::new(Inner {
             hovered: Cell::new(false),
@@ -326,6 +327,7 @@ crate::builder_fields!(TooltipProps {
 });
 
 impl TooltipProps {
+    #[must_use]
     pub fn build(
         self,
         anchor: Node,

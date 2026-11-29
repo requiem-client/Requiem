@@ -24,6 +24,7 @@ pub struct Dialog {
 }
 
 impl Dialog {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             toggle: signal(ToggleState::new(false)),
@@ -32,14 +33,17 @@ impl Dialog {
         }
     }
 
+    #[must_use]
     pub fn is_open(&self) -> bool {
         self.toggle.peek().on
     }
 
+    #[must_use]
     pub fn toggle(&self) -> ToggleState {
         self.toggle.get()
     }
 
+    #[must_use]
     pub fn is_mounted(&self) -> bool {
         self.mounted.get()
     }

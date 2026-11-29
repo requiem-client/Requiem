@@ -117,6 +117,7 @@ fn ensure_init() {
     }
 }
 
+#[must_use]
 pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
@@ -173,6 +174,7 @@ impl From<Markdown> for Value {
 pub struct Url;
 impl Url {
     #[allow(clippy::new_ret_no_self)]
+    #[must_use]
     pub fn new(url: &str) -> Markdown {
         Markdown(
             url.replace(' ', "%20")
@@ -182,6 +184,7 @@ impl Url {
     }
 }
 
+#[must_use]
 pub fn masked_link(
     label: &str,
     url: &str,
@@ -191,9 +194,11 @@ pub fn masked_link(
 
 pub struct Mention;
 impl Mention {
+    #[must_use]
     pub fn user(id: u64) -> Markdown {
         Markdown(format!("<@{id}>"))
     }
+    #[must_use]
     pub fn channel(id: u64) -> Markdown {
         Markdown(format!("<#{id}>"))
     }
@@ -201,6 +206,7 @@ impl Mention {
 
 pub struct Emoji;
 impl Emoji {
+    #[must_use]
     pub fn custom(
         name: &str,
         id: u64,
@@ -218,10 +224,12 @@ pub struct Args {
 }
 
 impl Args {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
+    #[must_use]
     pub fn markdown(mut self) -> Self {
         self.markdown = true;
         self
@@ -291,6 +299,7 @@ pub fn tr(
     key.to_string()
 }
 
+#[must_use]
 pub fn text(key: &str) -> String {
     tr(key, &Args::new())
 }

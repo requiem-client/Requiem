@@ -52,12 +52,14 @@ impl AssetsConfig {
         }
     }
 
+    #[must_use]
     pub fn default_cache_dir() -> Option<PathBuf> {
         paths::cache_root().map(|dir| dir.join("assets"))
     }
 }
 
 impl AssetsConfig {
+    #[must_use]
     pub fn store_config(&self) -> requiem_asset_store::Config {
         requiem_asset_store::Config {
             embedded_manifest: self.embedded_manifest,

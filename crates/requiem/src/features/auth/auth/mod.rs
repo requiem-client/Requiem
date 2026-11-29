@@ -124,6 +124,7 @@ pub struct AuthState {
 }
 
 impl AuthState {
+    #[must_use]
     pub fn new(instances: InstanceStore) -> Self {
         Self {
             instances: signal(instances),
@@ -258,6 +259,7 @@ pub fn handle_mouse_down(
     }
 }
 
+#[must_use]
 pub fn apply_outcome(
     state: &AuthState,
     outcome: AuthOutcome,

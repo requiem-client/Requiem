@@ -62,6 +62,7 @@ pub fn clear_timeout(handle: TimeoutHandle) {
     });
 }
 
+#[must_use]
 pub fn run_due() -> bool {
     let now = Instant::now();
     let mut due: Vec<Pending> = QUEUE.with(|q| {

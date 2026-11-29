@@ -644,6 +644,7 @@ fn with_color(
     }
 }
 
+#[must_use]
 pub fn named_icon(name: &str) -> Icon {
     thread_local! {
         static NAMES: RefCell<HashMap<String, &'static str>> = RefCell::new(HashMap::new());

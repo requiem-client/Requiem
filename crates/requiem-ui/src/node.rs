@@ -96,6 +96,7 @@ impl Node {
         }
     }
 
+    #[must_use]
     pub fn retained(
         mut self,
         key: u64,
@@ -105,6 +106,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn reuse(
         key: u64,
         version: u64,
@@ -143,6 +145,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn bind_style(
         mut self,
         style: Signal<String>,
@@ -151,6 +154,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn observe_size(
         mut self,
         size: Signal<(f32, f32)>,
@@ -159,6 +163,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn observe_rect(
         mut self,
         rect: Signal<widget::AbsoluteRect>,
@@ -184,6 +189,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn child(
         mut self,
         child: Self,
@@ -200,16 +206,19 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn wants_focus(mut self) -> Self {
         self.wants_focus = true;
         self
     }
 
+    #[must_use]
     pub fn focus_scope(mut self) -> Self {
         self.wants_focus_scope = true;
         self
     }
 
+    #[must_use]
     pub fn focus_ring_host(mut self) -> Self {
         self.focus_ring_host = true;
         self
@@ -261,6 +270,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn bind_text(
         mut self,
         text: Signal<String>,

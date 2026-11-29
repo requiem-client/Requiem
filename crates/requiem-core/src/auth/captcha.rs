@@ -79,6 +79,7 @@ impl CaptchaChallenge {
         })
     }
 
+    #[must_use]
     pub fn is_rejection(&self) -> bool {
         self.reasons
             .iter()
@@ -94,6 +95,7 @@ pub struct CaptchaSolution {
 }
 
 impl CaptchaSolution {
+    #[must_use]
     pub fn new(
         challenge: &CaptchaChallenge,
         key: String,
@@ -105,6 +107,7 @@ impl CaptchaSolution {
         }
     }
 
+    #[must_use]
     pub fn header_pairs(&self) -> Vec<(&'static str, String)> {
         let mut pairs = vec![("x-captcha-key", self.key.clone())];
         if let Some(rqtoken) = &self.rqtoken {

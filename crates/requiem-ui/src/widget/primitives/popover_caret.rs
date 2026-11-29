@@ -20,6 +20,7 @@ pub struct PopoverCaretWidget {
 }
 
 impl PopoverCaretWidget {
+    #[must_use]
     pub fn new(edge: PointerEdge) -> Self {
         Self { edge }
     }

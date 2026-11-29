@@ -1,5 +1,6 @@
 use crate::utils::voice_settings;
 
+#[must_use]
 pub fn is_muted(user_id: u64) -> bool {
     voice_settings::get()
         .local_mutes
@@ -18,6 +19,7 @@ pub fn set_muted(
     });
 }
 
+#[must_use]
 pub fn volume_percent(user_id: u64) -> f32 {
     voice_settings::get()
         .local_volumes
@@ -26,6 +28,7 @@ pub fn volume_percent(user_id: u64) -> f32 {
         .map_or(100.0, |(_, v)| *v)
 }
 
+#[must_use]
 pub fn volume(user_id: u64) -> f32 {
     volume_percent(user_id) / 100.0
 }

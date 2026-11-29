@@ -590,6 +590,7 @@ fn collect_custom_properties(rules: &[StyleRule]) -> HashMap<String, String> {
     props
 }
 
+#[must_use]
 pub fn custom_properties_for(
     rules: &[StyleRule],
     theme: &str,

@@ -192,6 +192,7 @@ pub fn shift_down() -> bool {
     SHIFT_DOWN.with(signal::Signal::get)
 }
 
+#[must_use]
 pub fn shift_held() -> bool {
     SHIFT_HELD.with(|c| c.get())
 }
@@ -270,10 +271,12 @@ pub fn request_fullscreen(on: bool) {
     FULLSCREEN_REQUEST.with(|c| c.set(Some(on)));
 }
 
+#[must_use]
 pub fn current_scale_factor() -> f32 {
     CURRENT_SCALE_FACTOR.with(|c| c.get())
 }
 
+#[must_use]
 pub fn current_top_inset() -> f32 {
     CURRENT_TOP_INSET.with(|c| c.get())
 }
@@ -295,6 +298,7 @@ thread_local! {
 
 const LIVE_RESIZE_WINDOW: Duration = Duration::from_millis(250);
 
+#[must_use]
 pub fn live_resizing() -> bool {
     RESIZING_UNTIL.with(|c| {
         c.get()
@@ -315,6 +319,7 @@ fn note_resized() {
     });
 }
 
+#[must_use]
 pub fn current_window_size() -> (f32, f32) {
     CURRENT_WINDOW_SIZE.with(|c| c.get())
 }

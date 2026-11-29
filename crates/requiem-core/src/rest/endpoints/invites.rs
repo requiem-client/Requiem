@@ -144,6 +144,7 @@ pub async fn fetch_preview(
     })
 }
 
+#[must_use]
 pub fn codes_in(content: &str) -> Vec<String> {
     let mut codes: Vec<String> = Vec::new();
     for host in [
@@ -309,6 +310,7 @@ fn create_body(
     serde_json::Value::Object(body)
 }
 
+#[must_use]
 pub fn invite_url(code: &str) -> String {
     format!("https://discord.gg/{code}")
 }
@@ -324,6 +326,7 @@ fn form_encode(text: &str) -> String {
         .replace("%20", "+")
 }
 
+#[must_use]
 pub fn invite_code(input: &str) -> Option<String> {
     let trimmed = input.trim().trim_end_matches('/');
     let last = trimmed

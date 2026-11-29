@@ -152,6 +152,7 @@ pub const POPOUT_DOM_ID: &str = "search-popout";
 pub const SORT_MENU_DOM_ID: &str = "search-sort-menu";
 pub const SORT_BUTTON_DOM_ID: &str = "search-sort-button";
 
+#[must_use]
 pub fn scope_for(channel: &Channel) -> SearchScope {
     match channel.guild_id {
         Some(guild_id) => SearchScope::Guild(guild_id),
@@ -159,6 +160,7 @@ pub fn scope_for(channel: &Channel) -> SearchScope {
     }
 }
 
+#[must_use]
 pub fn placeholder_for(
     state: &AppState,
     channel: &Channel,
@@ -192,6 +194,7 @@ pub fn placeholder_for(
     }
 }
 
+#[must_use]
 pub fn candidates(
     state: &AppState,
     channel: &Channel,
@@ -1144,6 +1147,7 @@ fn results_key(
     format!("search:{:?}:{params:?}:{page}", submitted.scope)
 }
 
+#[must_use]
 pub fn build_results(env: &ResultsEnv) -> Node {
     let search = env.search;
     let Some(submitted) = search.submitted.get() else {

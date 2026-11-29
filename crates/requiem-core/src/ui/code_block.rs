@@ -73,6 +73,7 @@ pub enum Segment {
     Code(CodeBlock),
 }
 
+#[must_use]
 pub fn segments(text: &str) -> Vec<Segment> {
     let bytes = text.as_bytes();
     let mut out = Vec::new();
@@ -184,6 +185,7 @@ fn color_of(h: Highlight) -> Color {
     }
 }
 
+#[must_use]
 pub fn composer_highlighter() -> CodeHighlighter {
     Rc::new(|lang: &str, code: &str| match Lang::from_alias(lang) {
         Some(lang) => highlight(code, lang)
@@ -982,6 +984,7 @@ impl Widget for CodeBlockWidget {
     }
 }
 
+#[must_use]
 pub fn node(
     block: &CodeBlock,
     fonts: &TextFonts,

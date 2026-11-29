@@ -102,6 +102,7 @@ pub struct RequestExtras {
 }
 
 impl RequestExtras {
+    #[must_use]
     pub fn context(location: &str) -> Self {
         Self {
             context: Some(serde_json::json!({ "location": location })),
@@ -109,6 +110,7 @@ impl RequestExtras {
         }
     }
 
+    #[must_use]
     pub fn context_opt(location: Option<&str>) -> Self {
         match location {
             Some(location) => Self::context(location),
@@ -158,6 +160,7 @@ fn encode_uri_component(text: &str) -> String {
     out
 }
 
+#[must_use]
 pub fn request_headers(
     origin: &str,
     super_properties: &SuperProperties,
@@ -177,6 +180,7 @@ pub fn request_headers(
     )
 }
 
+#[must_use]
 pub fn anonymous_request_headers(
     origin: &str,
     super_properties: &SuperProperties,
@@ -238,6 +242,7 @@ fn assemble_headers(
     (headers, order)
 }
 
+#[must_use]
 pub fn emulation_with_weight(weight: u16) -> wreq::Emulation {
     let mut emulation: wreq::Emulation = wreq_util::Emulation::builder()
         .profile(properties::emulation_profile())
@@ -282,6 +287,7 @@ pub fn measuring_client_unpooled(
 }
 
 #[doc(hidden)]
+#[must_use]
 pub fn measuring_http_client(
     client: wreq::Client,
     config: BackendConfig,
@@ -298,6 +304,7 @@ pub fn measuring_http_client(
     }
 }
 
+#[must_use]
 pub fn websocket(
     client: &wreq::Client,
     url: &str,
@@ -414,6 +421,7 @@ impl HttpClient {
         self.denied.forget(needle);
     }
 
+    #[must_use]
     pub fn client(&self) -> &wreq::Client {
         &self.client
     }

@@ -5,6 +5,7 @@ use sha2::{
     Sha256,
 };
 
+#[must_use]
 pub fn prefix(plugin_id: &str) -> String {
     let hash = Sha256::digest(plugin_id.as_bytes());
     format!(
@@ -13,10 +14,12 @@ pub fn prefix(plugin_id: &str) -> String {
     )
 }
 
+#[must_use]
 pub fn view_class(plugin_id: &str) -> String {
     format!("{}--view", prefix(plugin_id))
 }
 
+#[must_use]
 pub fn scope_class(
     plugin_id: &str,
     class: &str,
@@ -30,6 +33,7 @@ fn sanitize_ident(name: &str) -> String {
         .collect()
 }
 
+#[must_use]
 pub fn scope_inline_style(declarations: &str) -> String {
     let mut warnings = Vec::new();
     scope_declarations(declarations, "", &[], &mut warnings)
@@ -42,6 +46,7 @@ pub struct Scoped {
     pub warnings: Vec<String>,
 }
 
+#[must_use]
 pub fn scope_stylesheet(
     plugin_id: &str,
     css: &str,

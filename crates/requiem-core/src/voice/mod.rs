@@ -214,6 +214,7 @@ pub fn join_call(call: Call) {
     );
 }
 
+#[must_use]
 pub fn join_channel(
     state: &state::AppState,
     guild_id: u64,
@@ -227,6 +228,7 @@ pub fn join_channel(
     true
 }
 
+#[must_use]
 pub fn may_join(
     state: &state::AppState,
     channel: &models::Channel,
@@ -273,18 +275,22 @@ fn set_flag(
     });
 }
 
+#[must_use]
 pub fn is_self_mute() -> bool {
     with(|s| s.flags.mute.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn is_self_deaf() -> bool {
     with(|s| s.flags.deaf.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn is_camera_on() -> bool {
     with(|s| s.flags.camera.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn current_channel() -> Option<(u64, u64)> {
     with(|s| {
         s.target
@@ -292,6 +298,7 @@ pub fn current_channel() -> Option<(u64, u64)> {
     })
 }
 
+#[must_use]
 pub fn current_call() -> Option<Call> {
     with(|s| s.target)
 }
@@ -327,6 +334,7 @@ pub fn stop_stream(stream_key: &str) {
     });
 }
 
+#[must_use]
 pub fn own_stream_key() -> Option<String> {
     with(|s| {
         s.stream

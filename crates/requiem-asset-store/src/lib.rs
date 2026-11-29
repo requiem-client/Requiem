@@ -607,6 +607,7 @@ pub async fn fetch_file(
         .join(sanitize(&sha256_hex(&bytes))))
 }
 
+#[must_use]
 pub fn cached_file(
     cache_dir: &Path,
     manifest: &Manifest,
@@ -630,6 +631,7 @@ fn file_entry<'m>(
     }
 }
 
+#[must_use]
 pub fn cache_ready(
     manifest: &Manifest,
     cache_dir: &Path,

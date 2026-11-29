@@ -79,6 +79,7 @@ impl RadioOption {
         self
     }
 
+    #[must_use]
     pub fn disabled(
         mut self,
         disabled: bool,
@@ -87,6 +88,7 @@ impl RadioOption {
         self
     }
 
+    #[must_use]
     pub fn markup(mut self) -> Self {
         self.markup = true;
         self
@@ -133,11 +135,13 @@ impl RadioGroupProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         radio_group(self)
     }
 }
 
+#[must_use]
 pub fn radio_group(props: RadioGroupProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let mut group = div().class(radio::GROUP);

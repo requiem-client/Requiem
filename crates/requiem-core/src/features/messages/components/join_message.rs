@@ -30,6 +30,7 @@ const JOIN_GREEN: Color = Color::from_rgb(0x3D, 0x9E, 0x60);
 
 const WELCOMES: i64 = 13;
 
+#[must_use]
 pub fn system_icon() -> Node {
     div()
         .class(cls::SYSTEM_ICON_SLOT)

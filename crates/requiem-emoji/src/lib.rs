@@ -8,6 +8,7 @@ use std::{
 
 pub const MAGIC: &[u8; 4] = b"EMP1";
 
+#[must_use]
 pub fn write(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
     let index: String = entries
         .iter()
@@ -81,14 +82,17 @@ impl Header {
         })
     }
 
+    #[must_use]
     pub fn len(&self) -> usize {
         self.offsets.len().saturating_sub(1)
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
+    #[must_use]
     pub fn find(
         &self,
         emoji: &str,
@@ -108,6 +112,7 @@ impl Header {
             .copied()
     }
 
+    #[must_use]
     pub fn tile(
         &self,
         n: u32,

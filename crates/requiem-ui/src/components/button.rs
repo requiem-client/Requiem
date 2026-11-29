@@ -46,6 +46,7 @@ pub enum ButtonVariant {
 }
 
 impl ButtonVariant {
+    #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "primary" => Self::Primary,
@@ -176,11 +177,13 @@ impl ButtonProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         button(self)
     }
 }
 
+#[must_use]
 pub fn button(props: ButtonProps) -> Node {
     let mut widget = ButtonWidget::new();
     let inert = props.disabled || props.loading;

@@ -25,6 +25,7 @@ pub enum PresenceStatus {
 }
 
 impl PresenceStatus {
+    #[must_use]
     pub fn from_gateway(status: &str) -> Self {
         match status {
             "online" => Self::Online,
@@ -41,6 +42,7 @@ pub struct StatusIndicatorWidget {
 }
 
 impl StatusIndicatorWidget {
+    #[must_use]
     pub fn new(
         status: PresenceStatus,
         fallback: Color,

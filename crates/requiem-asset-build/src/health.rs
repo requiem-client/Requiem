@@ -32,6 +32,7 @@ pub struct UrlHealth {
     pub detail: String,
 }
 
+#[must_use]
 pub fn manifest_urls(manifest: &Manifest) -> BTreeMap<String, Option<u64>> {
     let mut urls = BTreeMap::new();
     for chunk in &manifest.chunks {

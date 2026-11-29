@@ -41,6 +41,7 @@ pub const RELEASE_CHANNEL: &str = "stable";
 
 pub const CLIENT_BUILD_NUMBER: u32 = 300_000;
 
+#[must_use]
 pub fn client_build_number() -> u32 {
     requiem_asset_store::get()
         .and_then(|store| store.client_info().build_number)
@@ -48,6 +49,7 @@ pub fn client_build_number() -> u32 {
         .unwrap_or(CLIENT_BUILD_NUMBER)
 }
 
+#[must_use]
 pub fn release_channel() -> String {
     requiem_asset_store::get()
         .map(|store| {
@@ -68,6 +70,7 @@ pub enum Platform {
 
 impl Platform {
     /// The OS this build is running on.
+    #[must_use]
     pub fn host() -> Self {
         if cfg!(target_os = "windows") {
             Self::Windows
@@ -82,6 +85,7 @@ impl Platform {
     /// client hints, the TLS profile and the identity it follows. Linux presents as Windows,
     /// since Discord's abuse systems treat Linux clients far more harshly. Anything that
     /// should follow the real OS uses [`Platform::host`].
+    #[must_use]
     pub fn current() -> Self {
         Self::presented_for(Self::host())
     }
@@ -189,22 +193,26 @@ fn identity() -> Option<Identity> {
         .and_then(|slot| slot.clone())
 }
 
+#[must_use]
 pub fn host_version() -> String {
     identity()
         .map(|i| i.host_version)
         .unwrap_or_else(|| "0.0.0".to_string())
 }
 
+#[must_use]
 pub fn native_build_number() -> Option<u32> {
     identity().and_then(|i| i.native_build_number)
 }
 
+#[must_use]
 pub fn electron_version() -> String {
     identity()
         .map(|i| i.electron_version)
         .unwrap_or_else(|| "0.0.0".to_string())
 }
 
+#[must_use]
 pub fn chrome_version() -> String {
     identity()
         .map(|i| i.chrome_version)
@@ -231,6 +239,7 @@ fn profile_for(major: u32) -> Option<wreq_util::Profile> {
     })
 }
 
+#[must_use]
 pub fn emulation_profile() -> wreq_util::Profile {
     let major = identity()
         .and_then(|i| i.chrome_major())
@@ -427,6 +436,7 @@ pub fn system_locale() -> String {
         .clone()
 }
 
+#[must_use]
 pub fn user_agent() -> String {
     format!(
         "Mozilla/5.0 ({}) AppleWebKit/537.36 (KHTML, like Gecko) discord/{} Chrome/{} Electron/{} Safari/537.36",
@@ -509,6 +519,7 @@ impl SuperProperties {
         Self(map)
     }
 
+    #[must_use]
     pub fn mobile_like() -> Self {
         let mut map = Self::desktop_like().0;
         for key in [
@@ -534,6 +545,7 @@ impl SuperProperties {
         Self(map)
     }
 
+    #[must_use]
     pub fn system_locale(&self) -> &str {
         self.0
             .get("system_locale")
@@ -541,6 +553,7 @@ impl SuperProperties {
             .unwrap_or("en-US")
     }
 
+    #[must_use]
     pub fn to_header_value(&self) -> String {
         let json = serde_json::to_vec(&self.with_live_state())
             .expect("SuperProperties always serializes");
@@ -645,6 +658,7 @@ fn fallback_desktop_properties() -> Map {
     map
 }
 
+#[must_use]
 pub fn api_headers(
     origin: &str,
     super_properties: &SuperProperties,
