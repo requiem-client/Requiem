@@ -42,6 +42,9 @@ requiem-css = { workspace = true }
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 x11-dl = "2.21.0"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+
 [target."cfg(windows)".dependencies]
 windows     = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
 windows-sys = {

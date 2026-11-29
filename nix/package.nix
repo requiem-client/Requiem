@@ -12,7 +12,9 @@
   cmake,
   ninja,
   glib,
+  glib-networking,
   gtk3,
+  wrapGAppsHook3,
   pipewire,
   libsoup_3,
   ffmpeg,
@@ -85,6 +87,7 @@ in
       ninja
       nightlyToolchain
       clang
+      wrapGAppsHook3
     ];
 
     buildInputs = [
@@ -94,6 +97,7 @@ in
       libz
       zstd
       glib.dev
+      glib-networking
       gtk3
       stdenv.cc.cc
       pipewire.dev

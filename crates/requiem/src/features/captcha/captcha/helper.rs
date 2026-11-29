@@ -141,6 +141,20 @@ pub fn run() -> i32 {
         Err(err) => return unavailable(format!("no window: {err}")),
     };
 
+    // GTK on wayland is broken and doesn't check if the DPI is -1
+    // which causes everything to be scaled wrong (millions of pixels and negative values)
+    // SEE: https://docs.gtk.org/gtk4/property.Settings.gtk-xft-dpi.html
+    #[cfg(target_os = "linux")]
+    {
+        use gtk::traits::GtkSettingsExt as _;
+
+        if let Some(settings) = gtk::Settings::default()
+            && settings.gtk_xft_dpi() == -1
+        {
+            settings.set_gtk_xft_dpi(96 * 1024);
+        }
+    };
+
     let mut context = WebContext::new(
         prefs::config_dir().map(|dir| dir.join("captcha-webview")),
     );
@@ -163,9 +177,9 @@ pub fn run() -> i32 {
                 let _ = proxy.send_event(Msg::Page(message.into_body()));
             }
         });
-    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    #[cfg(not(target_os = "linux"))]
     let webview = builder.build(&window);
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    #[cfg(target_os = "linux")]
     let webview = {
         builder.build_gtk(
             window
@@ -219,7 +233,7 @@ pub fn run() -> i32 {
                     ))
                 } else {
                     log::warn!(
-                        "captcha: {} did not load (got {url}); using the standalone page",
+                        "captcha: {} did not load (got {url:?}); falling back to the standalone page",
                         request.origin
                     );
                     webview.load_html(&page::html(&request, true))
