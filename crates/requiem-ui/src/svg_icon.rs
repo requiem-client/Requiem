@@ -112,8 +112,8 @@ impl ParsedSvg {
         let scale = (w / self.width).min(h / self.height);
         canvas.save();
         canvas.translate((
-            x + (w - self.width * scale) / 2.0,
-            y + (h - self.height * scale) / 2.0,
+            x + self.width.mul_add(-scale, w) / 2.0,
+            y + self.height.mul_add(-scale, h) / 2.0,
         ));
         canvas.scale((scale, scale));
         self.draw(canvas, tint, alpha);

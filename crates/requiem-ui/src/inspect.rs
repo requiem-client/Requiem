@@ -769,7 +769,7 @@ pub fn paint_highlight(
         border_box.bottom + 4.0
     };
     let label_x = border_box.left.max(0.0);
-    let label_rect = Rect::from_xywh(label_x, label_y, text_w + pad * 2.0, h);
+    let label_rect = Rect::from_xywh(label_x, label_y, f32::mul_add(pad, 2.0, text_w), h);
     fill(canvas, label_rect, Color::from_argb(240, 36, 36, 41));
     let mut text_paint = Paint::default();
     text_paint.set_color(Color::from_argb(255, 255, 255, 255));

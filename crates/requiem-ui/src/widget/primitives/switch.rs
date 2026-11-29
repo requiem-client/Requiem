@@ -184,8 +184,8 @@ impl Widget for SwitchWidget {
             let unit = box_size / 24.0;
             canvas.save();
             canvas.translate((
-                rect.x + box_left + 4.0 * unit,
-                rect.y + 4.0 * unit,
+                4.0f32.mul_add(unit, rect.x + box_left),
+                4.0f32.mul_add(unit, rect.y),
             ));
             canvas.scale((unit, unit));
             let mut icon_paint = Paint::default();

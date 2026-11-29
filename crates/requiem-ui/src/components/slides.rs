@@ -197,10 +197,8 @@ impl SlideShow {
             anim.last = now;
             while remaining > 0.0 {
                 let dt = remaining.min(0.004);
-                anim.vel += (-TENSION * (anim.pos - 1.0) - FRICTION * anim.vel)
-                    / MASS
-                    * dt;
-                anim.pos += anim.vel * dt;
+                anim.vel = (FRICTION.mul_add(-anim.vel, -TENSION * (anim.pos - 1.0)) / MASS).mul_add(dt, anim.vel);
+                anim.pos = f32::mul_add(anim.vel, dt, anim.pos);
                 remaining -= dt;
                 if anim.pos >= 1.0 {
                     anim.pos = 1.0;
@@ -212,8 +210,7 @@ impl SlideShow {
             self.styles[leaving].set(offset(-anim.dir * self.width * anim.pos));
             self.styles[entering]
                 .set(offset(anim.dir * self.width * (1.0 - anim.pos)));
-            let height = anim.from_height
-                + (anim.to_height - anim.from_height) * anim.pos;
+            let height = f32::mul_add((anim.to_height - anim.from_height), anim.pos, anim.from_height);
             self.set_height(height);
             (anim.pos >= 1.0).then_some(anim.to)
         };

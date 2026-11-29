@@ -391,7 +391,7 @@ impl Shared {
             .to_string()
             .len() as f32;
         let indent = if list.ordered {
-            0.4 * props.size + digits * 0.6 * props.size
+            (digits * 0.6).mul_add(props.size, 0.4 * props.size)
         } else {
             LIST_INDENT
         };

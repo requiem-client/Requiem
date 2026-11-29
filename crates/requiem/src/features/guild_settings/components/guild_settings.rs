@@ -528,7 +528,7 @@ impl Widget for RadialBox {
         }
 
         let mut matrix = Matrix::new_identity();
-        matrix.pre_translate((rect.x + 0.501 * w, rect.y + 1.2705 * h));
+        matrix.pre_translate((0.501f32.mul_add(w, rect.x), 1.2705f32.mul_add(h, rect.y)));
         matrix.pre_scale((1.0543 * w, 1.2705 * h), None);
         let colors: Vec<skia_safe::Color4f> =
             [self.from, self.from, self.to, self.to]

@@ -179,9 +179,9 @@ impl VBox {
                 for k in self.b1..=self.b2 {
                     let hval = f64::from(histo[color_index(i, j, k)]);
                     ntot += hval;
-                    rsum += hval * (i as f64 + 0.5) * mult;
-                    gsum += hval * (j as f64 + 0.5) * mult;
-                    bsum += hval * (k as f64 + 0.5) * mult;
+                    rsum = (hval * (i as f64 + 0.5)).mul_add(mult, rsum);
+                    gsum = (hval * (j as f64 + 0.5)).mul_add(mult, gsum);
+                    bsum = (hval * (k as f64 + 0.5)).mul_add(mult, bsum);
                 }
             }
         }

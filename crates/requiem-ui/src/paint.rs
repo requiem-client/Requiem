@@ -635,8 +635,8 @@ fn paint_node(
             .transform_origin
             .unwrap_or((0.5, 0.5));
         let (ox, oy) = (
-            abs_rect.x + abs_rect.width * fx,
-            abs_rect.y + abs_rect.height * fy,
+            abs_rect.width.mul_add(fx, abs_rect.x),
+            abs_rect.height.mul_add(fy, abs_rect.y),
         );
         canvas.save();
         canvas.translate((ox + t.translate_x, oy + t.translate_y));
@@ -711,7 +711,7 @@ fn paint_node(
     if let Some((opacity, scale_x, scale_y, anchor_y)) = group {
         canvas.save_layer_alpha_f(None, opacity);
         let anchor_x_px = abs_rect.x + abs_rect.width / 2.0;
-        let anchor_y_px = abs_rect.y + abs_rect.height * anchor_y;
+        let anchor_y_px = abs_rect.height.mul_add(anchor_y, abs_rect.y);
         canvas.translate((anchor_x_px, anchor_y_px));
         canvas.scale((scale_x, scale_y));
         canvas.translate((-anchor_x_px, -anchor_y_px));
@@ -1289,7 +1289,7 @@ pub fn move_focus_direction(
         if along <= 0.5 || (!overlaps && across > along + 16.0) {
             continue;
         }
-        let score = along + across * if overlaps { 0.25 } else { 3.0 };
+        let score = f32::mul_add(across, if overlaps { 0.25 } else { 3.0 }, along);
         if best.is_none_or(|(s, _)| score < s) {
             best = Some((score, id));
         }
@@ -1331,7 +1331,7 @@ pub fn reveal(
             continue;
         };
 
-        let delta_y = if target.height + 2.0 * MARGIN > viewport.height
+        let delta_y = if 2.0f32.mul_add(MARGIN, target.height) > viewport.height
             && delta_y < 0.0
         {
             viewport.y - target.y + MARGIN
@@ -1869,7 +1869,7 @@ fn dispatch_node(
 
                 if over.iter().any(|rect| {
                     rect.width * rect.height
-                        < backdrop.width * backdrop.height - 1.0
+                        < backdrop.width.mul_add(backdrop.height, -1.0)
                 }) {
                     return Some(child);
                 }

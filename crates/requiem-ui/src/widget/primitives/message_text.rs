@@ -1836,10 +1836,9 @@ fn paint_metadata_backgrounds(
             paint.set_anti_alias(true);
             let pad = background_padding_for_metadata(meta) * scale;
             let bg_rect = Rect::from_xywh(
-                origin.0
-                    + (x_min - background_padding_for_metadata(meta)) * scale,
-                origin.1 + run.line_top * scale,
-                (x_max - x_min) * scale + pad * 2.0,
+                (x_min - background_padding_for_metadata(meta)).mul_add(scale, origin.0),
+                run.line_top.mul_add(scale, origin.1),
+                pad.mul_add(2.0, (x_max - x_min) * scale),
                 run.line_height * scale,
             );
             let radius = background_radius_for_metadata(meta) * scale;
@@ -1885,8 +1884,8 @@ fn cover_spoilers(
                 i += 1;
             }
             let bounds = Rect::from_xywh(
-                origin.0 + x_min * scale,
-                origin.1 + run.line_top * scale,
+                f32::mul_add(x_min, scale, origin.0),
+                f32::mul_add(run.line_top, scale, origin.1),
                 (x_max - x_min) * scale,
                 run.line_height * scale,
             );
@@ -2361,8 +2360,8 @@ impl Widget for MessageTextWidget {
                         paint.set_color(SELECTION_BACKGROUND);
                         canvas.draw_rect(
                             Rect::from_xywh(
-                                origin.0 + x * scale_factor,
-                                origin.1 + run.line_top * scale_factor,
+                                f32::mul_add(x, scale_factor, origin.0),
+                                f32::mul_add(run.line_top, scale_factor, origin.1),
                                 w * scale_factor,
                                 run.line_height * scale_factor,
                             ),
@@ -2399,11 +2398,11 @@ impl Widget for MessageTextWidget {
                                 (origin.0, rect.width * scale_factor)
                             } else {
                                 (
-                                    origin.0 + glyph.x * scale_factor,
+                                    f32::mul_add(glyph.x, scale_factor, origin.0),
                                     glyph.w * scale_factor,
                                 )
                             };
-                            let box_y = origin.1 + run.line_top * scale_factor;
+                            let box_y = f32::mul_add(run.line_top, scale_factor, origin.1);
                             let box_h = run.line_height * scale_factor;
                             let dst = Rect::from_xywh(
                                 box_x + (box_w - target) / 2.0,
@@ -2445,8 +2444,8 @@ impl Widget for MessageTextWidget {
                     bar_paint.set_anti_alias(true);
                     let bar_width = QUOTE_BAR_WIDTH * scale_factor;
                     let bar_rect = Rect::from_xywh(
-                        origin.0 - bar_width - 4.0 * scale_factor,
-                        origin.1 + run.line_top * scale_factor,
+                        4.0f32.mul_add(-scale_factor, origin.0 - bar_width),
+                        f32::mul_add(run.line_top, scale_factor, origin.1),
                         bar_width,
                         run.line_height * scale_factor,
                     );
@@ -2556,8 +2555,8 @@ impl Widget for MessageTextWidget {
                         continue;
                     }
                     let bounds = Rect::from_xywh(
-                        origin.0 + left * scale_factor,
-                        origin.1 + run.line_top * scale_factor,
+                        f32::mul_add(left, scale_factor, origin.0),
+                        f32::mul_add(run.line_top, scale_factor, origin.1),
                         (right - left) * scale_factor,
                         run.line_height * scale_factor,
                     );
@@ -2607,10 +2606,10 @@ impl Widget for MessageTextWidget {
                             (l.min(g.x), r.max(g.x + g.w))
                         });
                     if left < right {
-                        let y = origin.1 + (run.line_y + 2.0) * scale_factor;
+                        let y = f32::mul_add((run.line_y + 2.0), scale_factor, origin.1);
                         canvas.draw_rect(
                             Rect::from_xywh(
-                                origin.0 + left * scale_factor,
+                                f32::mul_add(left, scale_factor, origin.0),
                                 y,
                                 (right - left) * scale_factor,
                                 scale_factor.max(1.0),

@@ -261,8 +261,8 @@ impl Widget for SaturationFieldWidget {
         canvas.restore();
 
         let center = Point::new(
-            rect.x + s * rect.width,
-            rect.y + (1.0 - v) * rect.height,
+            f32::mul_add(s, rect.width, rect.x),
+            f32::mul_add((1.0 - v), rect.height, rect.y),
         );
         let mut ring = Paint::default();
         ring.set_anti_alias(true);
@@ -326,7 +326,7 @@ impl HueSliderWidget {
     ) {
         let (_, s, v) = self.shared.hsv.get();
         let fraction = ((x - rect.x - HUE_INSET)
-            / (rect.width - 2.0 * HUE_INSET).max(1.0))
+            / 2.0f32.mul_add(-HUE_INSET, rect.width).max(1.0))
         .clamp(0.0, 1.0);
 
         self.shared
@@ -376,9 +376,7 @@ impl Widget for HueSliderWidget {
         }
 
         let (h, _, _) = self.shared.hsv.get();
-        let center_x = rect.x
-            + HUE_INSET
-            + h / 360.0 * (rect.width - 2.0 * HUE_INSET)
+        let center_x = f32::mul_add((h / 360.0), 2.0f32.mul_add(-HUE_INSET, rect.width), rect.x + HUE_INSET)
             + 2.0;
         let knob = Rect::from_xywh(center_x - 4.0, rect.y - 4.0, 8.0, 16.0);
         let mut halo = Paint::default();

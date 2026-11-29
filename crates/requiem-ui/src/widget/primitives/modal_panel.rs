@@ -110,7 +110,7 @@ impl Widget for ModalPanelWidget {
             return None;
         }
         let scale =
-            INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
+            (1.0 - INITIAL_SCALE).mul_add(scale_amount(self.toggle), INITIAL_SCALE);
         Some((open_amount(self.toggle), scale, scale, 0.5))
     }
 

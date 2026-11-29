@@ -769,7 +769,7 @@ pub(super) fn mosaic(
             .children(cells)
     };
     let half = (width - MOSAIC_GAP) / 2.0;
-    let third = (width - MOSAIC_GAP * 2.0) / 3.0;
+    let third = MOSAIC_GAP.mul_add(-2.0, width) / 3.0;
     let n = items.len();
     let mut rows: Vec<Node> = Vec::new();
     let mut next = 0;

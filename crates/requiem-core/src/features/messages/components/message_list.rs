@@ -306,8 +306,7 @@ impl Widget for GifButtonIconWidget {
                     - GIF_BUTTON_HOVER_START)
                     / GIF_BUTTON_FPS;
                 let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-                GIF_BUTTON_HOVER_START
-                    + hover_elapsed.min(hover_span) * GIF_BUTTON_FPS
+                f64::mul_add(hover_elapsed.min(hover_span), GIF_BUTTON_FPS, GIF_BUTTON_HOVER_START)
             }
             None => GIF_BUTTON_IDLE_FRAME,
         };
@@ -532,7 +531,7 @@ mod skeleton {
                 let messages = rng.range(1, GROUP_RANGE) as usize;
                 Group {
                     username_width: rng.range(80, 120) as f32,
-                    username_opacity: 0.1 + rng.unit() * 0.1,
+                    username_opacity: rng.unit().mul_add(0.1, 0.1),
                     lines: (0..messages)
                         .map(|_| {
                             (0..rng.range(3, 8))
@@ -559,9 +558,7 @@ mod skeleton {
         let height = groups
             .iter()
             .map(|g| {
-                GROUP_SPACING
-                    + LINE
-                    + g.lines.len() as f32 * LINE
+                (g.lines.len() as f32).mul_add(LINE, GROUP_SPACING + LINE)
                     + g.attachment
                         .map_or(0.0, |(_, _, h)| h + ATTACHMENT_PADDING)
             })

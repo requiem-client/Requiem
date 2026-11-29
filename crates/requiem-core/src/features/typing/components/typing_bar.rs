@@ -76,9 +76,9 @@ impl Widget for TypingDotsWidget {
         paint.set_anti_alias(true);
         paint.set_color(TEXT_STRONG);
         for dot in 0..3 {
-            let phase = (seconds / PERIOD - dot as f32 * STAGGER) * consts::TAU;
-            let radius = 2.8 + 0.7 * (0.5 + 0.5 * phase.sin());
-            let cx = rect.x + 3.5 + dot as f32 * 8.75;
+            let phase = (dot as f32).mul_add(-STAGGER, seconds / PERIOD) * consts::TAU;
+            let radius = 0.7f32.mul_add(0.5f32.mul_add(phase.sin(), 0.5), 2.8);
+            let cx = (dot as f32).mul_add(8.75, rect.x + 3.5);
             canvas.draw_circle(
                 (cx, rect.y + rect.height / 2.0),
                 radius,

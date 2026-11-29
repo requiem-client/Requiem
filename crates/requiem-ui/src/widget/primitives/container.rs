@@ -265,7 +265,7 @@ pub(crate) fn paint_borders(
                 builder.arc_to(
                     Rect::from_xywh(
                         bounds.left + inset,
-                        bounds.bottom - inset - r * 2.0,
+                        r.mul_add(-2.0, bounds.bottom - inset),
                         r * 2.0,
                         r * 2.0,
                     ),

@@ -2046,10 +2046,10 @@ mod wrap_tests {
         };
 
         for step in (0..=100).chain((0..=100).rev()) {
-            check(&mut tree, 1100.0 + step as f32 * 0.5, 900.0);
+            check(&mut tree, (step as f32).mul_add(0.5, 1100.0), 900.0);
         }
         for step in (0..=100).chain((0..=100).rev()) {
-            check(&mut tree, 1100.0, 600.0 + step as f32 * 0.5);
+            check(&mut tree, 1100.0, (step as f32).mul_add(0.5, 600.0));
         }
         assert_eq!(
             seen.len(),

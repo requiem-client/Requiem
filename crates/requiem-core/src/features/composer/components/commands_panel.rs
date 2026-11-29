@@ -303,9 +303,9 @@ fn row_top(
     for size in sizes {
         top += HEADER_HEIGHT;
         if remaining < *size {
-            return top + remaining as f32 * ROW_HEIGHT;
+            return (remaining as f32).mul_add(ROW_HEIGHT, top);
         }
-        top += *size as f32 * ROW_HEIGHT + SECTION_GAP;
+        top += (*size as f32).mul_add(ROW_HEIGHT, SECTION_GAP);
         remaining -= *size;
     }
     top

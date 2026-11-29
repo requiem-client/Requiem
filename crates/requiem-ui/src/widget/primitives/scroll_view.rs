@@ -119,9 +119,9 @@ fn paint_autoscroll_marker(
     arrow.set_anti_alias(true);
     for sign in [-1.0_f32, 1.0] {
         let mut b = skia_safe::PathBuilder::new();
-        b.move_to(Point::new(cx - 4.5, cy + sign * 3.0));
-        b.line_to(Point::new(cx + 4.5, cy + sign * 3.0));
-        b.line_to(Point::new(cx, cy + sign * 8.0));
+        b.move_to(Point::new(cx - 4.5, f32::mul_add(sign, 3.0, cy)));
+        b.line_to(Point::new(cx + 4.5, f32::mul_add(sign, 3.0, cy)));
+        b.line_to(Point::new(cx, f32::mul_add(sign, 8.0, cy)));
         b.close();
         canvas.draw_path(&b.detach(), &arrow);
     }
@@ -475,7 +475,7 @@ impl ScrollViewWidget {
             .max(THUMB_MIN_HEIGHT)
             .min(self.viewport_height);
         let travel = self.viewport_height - thumb_height;
-        let thumb_top = rect.y + travel * (self.offset_y / self.max_offset_y);
+        let thumb_top = travel.mul_add(self.offset_y / self.max_offset_y, rect.y);
         Some((
             (rect.x + rect.width - track, track),
             (thumb_top, thumb_height),
@@ -603,7 +603,7 @@ impl Widget for ScrollViewWidget {
             return;
         }
 
-        let thumb_width = track - inset * 2.0;
+        let thumb_width = f32::mul_add(inset, -2.0, track);
         let thumb_x = track_x + inset;
 
         let mut paint = Paint::new(Color4f::from(color), None);

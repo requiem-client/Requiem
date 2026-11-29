@@ -506,7 +506,7 @@ impl Widget for WidthProbe {
 }
 
 fn tab_width(name: &str) -> f32 {
-    name.chars().count() as f32 * 7.6 + 24.0
+    (name.chars().count() as f32).mul_add(7.6, 24.0)
 }
 
 const OVERFLOW_BUTTON_WIDTH: f32 = 23.0;
@@ -971,7 +971,7 @@ fn tree_row(
 
     let mut row = Node::new("div", TreeRow { id })
         .class(css::ROW)
-        .style(format!("padding-left: {}px", 6.0 + depth * 12.0));
+        .style(format!("padding-left: {}px", f32::mul_add(depth, 12.0, 6.0)));
     if selected {
         row = row.class(css::ROW_SELECTED);
     }

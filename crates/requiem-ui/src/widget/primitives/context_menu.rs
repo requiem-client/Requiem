@@ -262,7 +262,7 @@ impl Widget for SubmenuPanelWidget {
         let (width, height) = self.size.get().unwrap_or((0.0, 0.0));
         let (x, y) = place_submenu(
             host,
-            ((width - 2.0 * SUBMENU_BRIDGE).max(0.0), height),
+            (2.0f32.mul_add(-SUBMENU_BRIDGE, width).max(0.0), height),
             app::current_window_size(),
         );
         Some((x - SUBMENU_BRIDGE - host.x, y - host.y))

@@ -2918,7 +2918,7 @@ impl TextInputWidget {
             12.0,
             FdWeight::SEMIBOLD,
             TEXT_SECONDARY,
-            Some(panel_width - ROW_PAD_X * 2.0),
+            Some(ROW_PAD_X.mul_add(-2.0, panel_width)),
         );
         let (_, header_h) = buffer_extent(&header_buffer);
 
@@ -2948,7 +2948,7 @@ impl TextInputWidget {
                     12.0,
                     FdWeight::SEMIBOLD,
                     TEXT_SECONDARY,
-                    Some(panel_width - ROW_PAD_X * 2.0),
+                    Some(ROW_PAD_X.mul_add(-2.0, panel_width)),
                 );
                 let (_, heading_h) = buffer_extent(&heading);
                 Self::paint_flat_buffer(
@@ -2973,7 +2973,7 @@ impl TextInputWidget {
                     Rect::from_xywh(
                         panel_x + ROW_INSET,
                         row_y - POPUP_DIVIDER_HEIGHT / 2.0 - 0.5,
-                        panel_width - ROW_INSET * 2.0,
+                        ROW_INSET.mul_add(-2.0, panel_width),
                         1.0,
                     ),
                     &line,
@@ -2987,7 +2987,7 @@ impl TextInputWidget {
                 let fill = Rect::from_xywh(
                     panel_x + ROW_INSET,
                     row_y,
-                    panel_width - ROW_INSET * 2.0,
+                    ROW_INSET.mul_add(-2.0, panel_width),
                     row_height,
                 );
                 canvas.draw_rrect(
@@ -3671,10 +3671,10 @@ impl Widget for TextInputWidget {
             };
             Size {
                 width,
-                height: h.max(
+                height: 2.0f32.mul_add(self.pad_y(), h.max(
                     self.line_height
                         .unwrap_or(self.font_size * 1.4),
-                ) + 2.0 * self.pad_y(),
+                )),
             }
         })
     }
@@ -3779,11 +3779,11 @@ impl Widget for TextInputWidget {
             }
             if self.wraps() {
                 let max_scroll =
-                    (full_h + 2.0 * self.pad_y() - rect.height).max(0.0);
+                    (2.0f32.mul_add(self.pad_y(), full_h) - rect.height).max(0.0);
                 self.max_scroll.set(max_scroll);
                 let follow = (self.cursor, self.text.len());
                 if self.scroll_follow.replace(Some(follow)) != Some(follow) {
-                    let visible = rect.height - 2.0 * self.pad_y();
+                    let visible = 2.0f32.mul_add(-self.pad_y(), rect.height);
                     let mut scroll = self.scroll_y.get();
                     if caret_top < scroll {
                         scroll = caret_top;
@@ -3881,8 +3881,8 @@ impl Widget for TextInputWidget {
                             ),
                         };
                         let bg_rect = Rect::from_xywh(
-                            origin_px.0 + (x_min - pad_left) * scale_factor,
-                            origin_px.1 + run.line_top * scale_factor,
+                            f32::mul_add((x_min - pad_left), scale_factor, origin_px.0),
+                            f32::mul_add(run.line_top, scale_factor, origin_px.1),
                             (x_max - x_min + pad_left + pad_right)
                                 * scale_factor,
                             run.line_height * scale_factor,
@@ -3922,9 +3922,9 @@ impl Widget for TextInputWidget {
                         {
                             let target =
                                 self.font_size * EMOJI_SCALE * scale_factor;
-                            let box_x = origin_px.0 + glyph.x * scale_factor;
+                            let box_x = f32::mul_add(glyph.x, scale_factor, origin_px.0);
                             let box_y =
-                                origin_px.1 + run.line_top * scale_factor;
+                                f32::mul_add(run.line_top, scale_factor, origin_px.1);
                             let box_w = glyph.w * scale_factor;
                             let box_h = run.line_height * scale_factor;
                             let dst = Rect::from_xywh(
@@ -3979,8 +3979,8 @@ impl Widget for TextInputWidget {
                     bar_paint.set_anti_alias(true);
                     let bar_width = QUOTE_BAR_WIDTH * scale_factor;
                     let bar_rect = Rect::from_xywh(
-                        origin_px.0 - bar_width - 4.0 * scale_factor,
-                        origin_px.1 + run.line_top * scale_factor,
+                        4.0f32.mul_add(-scale_factor, origin_px.0 - bar_width),
+                        f32::mul_add(run.line_top, scale_factor, origin_px.1),
                         bar_width,
                         run.line_height * scale_factor,
                     );
@@ -5654,7 +5654,7 @@ mod selection_tests {
         let geometry =
             widget.popup_geometry(rect, widget.popup.as_ref().unwrap());
         let row_center = |row: usize| {
-            geometry.rows_top + geometry.row_height * (row as f32 + 0.5)
+            geometry.row_height.mul_add(row as f32 + 0.5, geometry.rows_top)
         };
         let x = rect.x + 20.0;
 
@@ -5715,8 +5715,7 @@ mod selection_tests {
         let rect = composer_rect();
         let popup = widget.popup.as_ref().unwrap();
         let geometry = widget.popup_geometry(rect, popup);
-        let rows_bottom = geometry.rows_top
-            + geometry.row_height * popup.filtered.len() as f32;
+        let rows_bottom = geometry.row_height.mul_add(popup.filtered.len() as f32, geometry.rows_top);
         assert_eq!(geometry.panel.bottom - rows_bottom, 8.0);
         assert_eq!(
             rect.y - geometry.panel.bottom,
@@ -5860,7 +5859,7 @@ mod layout_invariant_tests {
                             label(text, width)
                         );
                         assert!(
-                            (run.line_top - i as f32 * LINE).abs() < 0.01,
+                            (i as f32).mul_add(-LINE, run.line_top).abs() < 0.01,
                             "line {i} top {} ({})",
                             run.line_top,
                             label(text, width)

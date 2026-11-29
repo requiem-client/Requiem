@@ -811,7 +811,7 @@ impl Widget for HeaderLayerWidget {
                     HEADER_HEIGHT + 1.0,
                 );
                 backdrop_blur(canvas, glass_area, 30.0, glass);
-                let dim = 1.0 - (0.75 + 0.25 * value);
+                let dim = 1.0 - 0.25f32.mul_add(value, 0.75);
                 if dim > 0.0 && glass > 0.0 {
                     let mut shade = Paint::default();
                     shade.set_color(Color::from_argb(

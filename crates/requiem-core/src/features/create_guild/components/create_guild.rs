@@ -283,8 +283,8 @@ fn tick() {
         a.last = now;
         while remaining > 0.0 {
             let dt = remaining.min(0.004);
-            a.vel += (-TENSION * (a.pos - 1.0) - FRICTION * a.vel) / MASS * dt;
-            a.pos += a.vel * dt;
+            a.vel = (FRICTION.mul_add(-a.vel, -TENSION * (a.pos - 1.0)) / MASS).mul_add(dt, a.vel);
+            a.pos = f32::mul_add(a.vel, dt, a.pos);
             remaining -= dt;
 
             if a.pos >= 1.0 {
@@ -299,7 +299,7 @@ fn tick() {
             styles[entering]
                 .set(translate_style(a.dir * STEP_WIDTH * (1.0 - a.pos)));
         });
-        set_host_height(a.from_height + (a.to_height - a.from_height) * a.pos);
+        set_host_height(f32::mul_add((a.to_height - a.from_height), a.pos, a.from_height));
         (a.pos >= 1.0).then_some(a.to)
     });
     match finished {

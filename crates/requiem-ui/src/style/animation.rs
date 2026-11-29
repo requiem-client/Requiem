@@ -532,7 +532,7 @@ fn apply(
         easing,
         own.opacity.unwrap_or(1.0),
         |v| v.opacity,
-        |a, b, t| a + (b - a) * t,
+        |a, b, t| f32::mul_add((b - a), t, a),
     ) {
         out.opacity = Some(o).filter(|o| *o < 1.0);
     }
@@ -675,7 +675,7 @@ mod tests {
                 Easing::Linear,
                 1.0,
                 |v| v.opacity,
-                |a, b, t| a + (b - a) * t,
+                |a, b, t| f32::mul_add((b - a), t, a),
             )
             .unwrap()
         };

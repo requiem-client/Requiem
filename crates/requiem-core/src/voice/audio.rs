@@ -444,7 +444,7 @@ impl AudioOutput {
                 output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32)
             }
             cpal::SampleFormat::U16 => {
-                output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16)
+                output!(u16, |s: f32| s.mul_add(32767.0, 32768.0) as u16)
             }
             other => {
                 return Err(AudioError::Unsupported(
@@ -550,7 +550,7 @@ fn resample_into(
     while (pos as usize) + 1 < input.len() {
         let i = pos as usize;
         let frac = (pos - i as f64) as f32;
-        out.push(input[i] * (1.0 - frac) + input[i + 1] * frac);
+        out.push(input[i + 1].mul_add(frac, input[i] * (1.0 - frac)));
         pos += step;
     }
 }

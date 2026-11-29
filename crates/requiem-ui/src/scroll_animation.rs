@@ -31,14 +31,13 @@ const INVERSE_DELTA_MAX_DURATION: f64 = 12.0;
 const INVERSE_DELTA_SLOPE: f64 = (INVERSE_DELTA_MIN_DURATION
     - INVERSE_DELTA_MAX_DURATION)
     / (INVERSE_DELTA_RAMP_END_PX - INVERSE_DELTA_RAMP_START_PX);
-const INVERSE_DELTA_OFFSET: f64 = INVERSE_DELTA_MAX_DURATION
-    - INVERSE_DELTA_RAMP_START_PX * INVERSE_DELTA_SLOPE;
+const INVERSE_DELTA_OFFSET: f64 = INVERSE_DELTA_RAMP_START_PX.mul_add(-INVERSE_DELTA_SLOPE, INVERSE_DELTA_MAX_DURATION);
 const EPSILON: f64 = 0.01;
 
 const EASE_IN_OUT: (f64, f64, f64, f64) = (0.42, 0.0, 0.58, 1.0);
 
 fn segment_duration(delta: f64) -> f64 {
-    let frames = (INVERSE_DELTA_OFFSET + delta.abs() * INVERSE_DELTA_SLOPE)
+    let frames = delta.abs().mul_add(INVERSE_DELTA_SLOPE, INVERSE_DELTA_OFFSET)
         .clamp(INVERSE_DELTA_MIN_DURATION, INVERSE_DELTA_MAX_DURATION);
     frames / DURATION_DIVISOR
 }
@@ -72,9 +71,9 @@ impl Bezier {
         t: f64,
     ) -> f64 {
         let c = 3.0 * a;
-        let bb = 3.0 * (b - a) - c;
+        let bb = 3.0f64.mul_add(b - a, -c);
         let aa = 1.0 - c - bb;
-        ((aa * t + bb) * t + c) * t
+        aa.mul_add(t, bb).mul_add(t, c) * t
     }
 
     fn derivative(
@@ -83,9 +82,9 @@ impl Bezier {
         t: f64,
     ) -> f64 {
         let c = 3.0 * a;
-        let bb = 3.0 * (b - a) - c;
+        let bb = 3.0f64.mul_add(b - a, -c);
         let aa = 1.0 - c - bb;
-        (3.0 * aa * t + 2.0 * bb) * t + c
+        2.0f64.mul_add(bb, 3.0 * aa * t).mul_add(t, c)
     }
 
     fn solve_x(
@@ -215,7 +214,7 @@ impl WheelAnimation {
             return self.initial;
         }
         let progress = self.curve.value(t / duration);
-        self.initial + (self.target - self.initial) * progress
+        (self.target - self.initial).mul_add(progress, self.initial)
     }
 
     fn velocity(
@@ -330,11 +329,10 @@ impl SpringScroll {
         vel: f32,
         from: f32,
     ) -> (f32, f32, f32) {
-        let accel = (-SPRING_TENSION * (from - self.target)
-            + -SPRING_FRICTION * vel)
+        let accel = (-SPRING_FRICTION).mul_add(vel, -SPRING_TENSION * (from - self.target))
             / SPRING_MASS;
-        let vel = vel + accel * SPRING_STEP;
-        (from + vel * SPRING_STEP, vel, accel)
+        let vel = accel.mul_add(SPRING_STEP, vel);
+        (vel.mul_add(SPRING_STEP, from), vel, accel)
     }
 
     pub fn advance(
@@ -364,7 +362,7 @@ impl SpringScroll {
         let mut shown = self.from;
         if self.accumulator > 0.0 {
             let (next, _, _) = self.updates(self.vel, shown);
-            shown += (next - shown) * (self.accumulator / SPRING_STEP);
+            shown = (next - shown).mul_add(self.accumulator / SPRING_STEP, shown);
         }
         (shown, false)
     }

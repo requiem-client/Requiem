@@ -756,7 +756,7 @@ mod wrap_edge_tests {
         let mut mismatches = Vec::new();
         let mut heights = BTreeSet::new();
         for step in 0..=3200 {
-            let width = 500.0 + step as f32 * 0.25;
+            let width = (step as f32).mul_add(0.25, 500.0);
             let mut root_style = tree.nodes[tree.root]
                 .layout_style
                 .clone();

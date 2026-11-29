@@ -573,7 +573,7 @@ pub fn context_menu_panel_at(
     let fonts = &font_system::resolve(None);
 
     let max_height =
-        (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
+        (2.0f32.mul_add(-8.0, app::current_window_size().1) - 2.0).max(120.0);
 
     KEY_ROWS.with(|rows| rows.borrow_mut().clear());
     CURSOR.with(|c| c.set(None));

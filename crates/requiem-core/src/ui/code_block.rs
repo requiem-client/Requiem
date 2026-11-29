@@ -819,7 +819,7 @@ impl CodeBlockWidget {
         );
         let ink = colors::text_code();
         let default = CosmicColor::rgba(ink.r(), ink.g(), ink.b(), ink.a());
-        let inner_width = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner_width = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         canvas.save();
         canvas.scale((1.0 / scale, 1.0 / scale));
         self.with_wrapped_buffer(inner_width, |buffer| {
@@ -834,8 +834,8 @@ impl CodeBlockWidget {
                             ));
                             canvas.draw_rect(
                                 Rect::from_xywh(
-                                    origin.0 + x * scale,
-                                    origin.1 + run.line_top * scale,
+                                    f32::mul_add(x, scale, origin.0),
+                                    f32::mul_add(run.line_top, scale, origin.1),
                                     w * scale,
                                     run.line_height * scale,
                                 ),
@@ -872,17 +872,17 @@ impl Widget for CodeBlockWidget {
             None => match available.width {
                 AvailableSpace::Definite(w) => w,
                 AvailableSpace::MinContent | AvailableSpace::MaxContent => {
-                    self.natural_width() + 2.0 * CODE_PADDING
+                    2.0f32.mul_add(CODE_PADDING, self.natural_width())
                 }
             },
         };
 
-        let inner_width = (width - 2.0 * CODE_PADDING).max(1.0);
+        let inner_width = 2.0f32.mul_add(-CODE_PADDING, width).max(1.0);
         let height = self
             .with_wrapped_buffer(inner_width, |buffer| Self::extent(buffer).1);
         Size {
             width,
-            height: height + 2.0 * CODE_PADDING,
+            height: 2.0f32.mul_add(CODE_PADDING, height),
         }
     }
 
@@ -926,7 +926,7 @@ impl Widget for CodeBlockWidget {
         x: f32,
         y: f32,
     ) -> u64 {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             offset_at(
                 buffer,
@@ -940,7 +940,7 @@ impl Widget for CodeBlockWidget {
         &self,
         rect: AbsoluteRect,
     ) -> u64 {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             buffer
                 .layout_runs()
@@ -956,7 +956,7 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| word_range(buffer, offset))
     }
 
@@ -965,7 +965,7 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             paragraph_range(buffer, offset)
         })
@@ -976,7 +976,7 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         range: (u64, u64),
     ) -> String {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| selected_text(buffer, range))
     }
 }
@@ -1376,7 +1376,7 @@ mod tests {
             narrow.height
         );
         assert!(
-            widget.with_wrapped_buffer(120.0 - 2.0 * CODE_PADDING, |buffer| {
+            widget.with_wrapped_buffer(2.0f32.mul_add(-CODE_PADDING, 120.0), |buffer| {
                 buffer.layout_runs().count()
             }) > 1
         );

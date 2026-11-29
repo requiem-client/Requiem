@@ -75,8 +75,8 @@ impl Widget for StatusIndicatorWidget {
         let oval = |cx: f32, cy: f32, r: f32| {
             Path::oval(
                 Rect::from_xywh(
-                    x + size * (cx - r),
-                    y + size * (cy - r),
+                    size.mul_add(cx - r, x),
+                    size.mul_add(cy - r, y),
                     size * r * 2.0,
                     size * r * 2.0,
                 ),
@@ -90,8 +90,8 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Idle => Some(oval(0.25, 0.25, 0.375)),
             PresenceStatus::Dnd => {
                 let bar = Rect::from_xywh(
-                    x + size * 0.125,
-                    y + size * 0.375,
+                    size.mul_add(0.125, x),
+                    size.mul_add(0.375, y),
                     size * 0.75,
                     size * 0.25,
                 );

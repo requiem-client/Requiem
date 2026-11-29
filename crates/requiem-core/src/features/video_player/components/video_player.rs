@@ -364,7 +364,7 @@ fn approach(
     if (target - current).abs() <= step {
         target
     } else {
-        current + step * (target - current).signum()
+        step.mul_add((target - current).signum(), current)
     }
 }
 
@@ -530,8 +530,7 @@ impl VideoWidget {
         rect: AbsoluteRect,
     ) -> Layout {
         let (left, right) = (rect.x, rect.x + rect.width);
-        let bar_top = rect.y + rect.height - BAR_VISIBLE_H
-            + self.view().controls_hidden.get() * BAR_TOTAL_H;
+        let bar_top = self.view().controls_hidden.get().mul_add(BAR_TOTAL_H, rect.y + rect.height - BAR_VISIBLE_H);
         let bar = Rect::from_xywh(left, bar_top, rect.width, BAR_TOTAL_H);
         let play_btn = Rect::from_xywh(left, bar_top, BUTTON, BUTTON);
         let mut x = play_btn.right + BUTTON_GAP;
@@ -541,9 +540,7 @@ impl VideoWidget {
                 (x + TIME_MARGIN, bar_top + (BUTTON - TIME_FONT_SIZE) / 2.0);
             let (current, total) = time_strings(0.0, self.duration());
             let font = time_font();
-            let w = font.measure_str(&current, None).0
-                + font.measure_str("/", None).0
-                + 2.0 * TIME_SEPARATOR_MARGIN
+            let w = 2.0f32.mul_add(TIME_SEPARATOR_MARGIN, font.measure_str(&current, None).0 + font.measure_str("/", None).0)
                 + font.measure_str(&total, None).0;
             x += TIME_MARGIN + w + TIME_MARGIN;
             Some(origin)
@@ -795,7 +792,7 @@ impl VideoWidget {
         if !self.ui.wants_playing.get() {
             self.view().controls_hidden.set(target);
         } else if hidden != target {
-            let next = hidden + (target - hidden) * (1.0 - (-dt * 14.0).exp());
+            let next = (target - hidden).mul_add(1.0 - (-dt * 14.0).exp(), hidden);
             self.view()
                 .controls_hidden
                 .set(if (next - target).abs() < 0.002 {
@@ -875,7 +872,7 @@ impl VideoWidget {
                 (1.0 - (t - half) / half).max(0.0)
             };
 
-        let scale = 1.0 + 1.5 * (1.0 - (-t * 2.5).exp());
+        let scale = 1.5f32.mul_add(1.0 - (-t * 2.5).exp(), 1.0);
         canvas.save_layer_alpha_f(None, opacity);
         canvas.translate(center);
         canvas.scale((scale, scale));
@@ -1048,7 +1045,7 @@ impl VideoWidget {
             Rect::from_xywh(
                 track.left - FAKE_EDGE,
                 track.top,
-                w + 2.0 * FAKE_EDGE,
+                2.0f32.mul_add(FAKE_EDGE, w),
                 track.height(),
             )
         };
@@ -1068,7 +1065,7 @@ impl VideoWidget {
             };
             fill_circle(
                 canvas,
-                (track.left + track.width() * fraction, track.center_y()),
+                (track.width().mul_add(fraction, track.left), track.center_y()),
                 GRABBER_D / 2.0 * scale,
                 color,
             );
@@ -1083,11 +1080,11 @@ impl VideoWidget {
             let text = format::media_time(f as f64 * duration);
             let font = bubble_font();
             let text_w = font.measure_str(&text, None).0;
-            let cx = track.left + track.width() * f;
+            let cx = track.width().mul_add(f, track.left);
             let bubble = Rect::from_xywh(
-                cx - (text_w + 2.0 * BUBBLE_PAD_X) / 2.0,
+                cx - 2.0f32.mul_add(BUBBLE_PAD_X, text_w) / 2.0,
                 track.top - BUBBLE_OFFSET_Y,
-                text_w + 2.0 * BUBBLE_PAD_X,
+                2.0f32.mul_add(BUBBLE_PAD_X, text_w),
                 BUBBLE_H,
             );
             fill_rrect(canvas, bubble, 3.0, Color::BLACK);
@@ -1142,7 +1139,7 @@ impl VideoWidget {
         if scale > 0.0 {
             fill_circle(
                 canvas,
-                (track.center_x(), track.bottom - track.height() * value),
+                (track.center_x(), track.height().mul_add(-value, track.bottom)),
                 GRABBER_D / 2.0 * scale,
                 BRAND_560,
             );

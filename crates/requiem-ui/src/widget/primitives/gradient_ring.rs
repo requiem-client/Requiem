@@ -63,10 +63,10 @@ impl Widget for GradientRingWidget {
 
         let theta = self.angle.to_radians();
         let (dx, dy) = (theta.sin(), -theta.cos());
-        let half = (rect.width * dx.abs() + rect.height * dy.abs()) / 2.0;
+        let half = rect.height.mul_add(dy.abs(), rect.width * dx.abs()) / 2.0;
         let (cx, cy) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
-        let from = Point::new(cx - dx * half, cy - dy * half);
-        let to = Point::new(cx + dx * half, cy + dy * half);
+        let from = Point::new(f32::mul_add(dx, -half, cx), f32::mul_add(dy, -half, cy));
+        let to = Point::new(f32::mul_add(dx, half, cx), f32::mul_add(dy, half, cy));
         let colors = [Color4f::from(self.start), Color4f::from(self.end)];
         let gradient = Gradient::new(
             Colors::new(&colors, None, TileMode::Clamp, None),

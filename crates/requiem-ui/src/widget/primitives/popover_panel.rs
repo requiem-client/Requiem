@@ -152,8 +152,8 @@ impl Widget for PopoverPanelWidget {
             return None;
         }
         let t = ease_out(raw_t);
-        let opacity = INITIAL_OPACITY + (1.0 - INITIAL_OPACITY) * t;
-        let scale_y = INITIAL_SCALE_Y + (1.0 - INITIAL_SCALE_Y) * t;
+        let opacity = (1.0 - INITIAL_OPACITY).mul_add(t, INITIAL_OPACITY);
+        let scale_y = (1.0 - INITIAL_SCALE_Y).mul_add(t, INITIAL_SCALE_Y);
         Some((opacity, 1.0, scale_y, 0.0))
     }
 }

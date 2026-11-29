@@ -39,8 +39,8 @@ impl FillAnim {
             / FILL_TRANSITION.as_secs_f32())
         .min(1.0);
 
-        let eased = 1.0 - (1.0 - t) * (1.0 - t);
-        self.from + (self.to - self.from) * eased
+        let eased = (1.0 - t).mul_add(-(1.0 - t), 1.0);
+        (self.to - self.from).mul_add(eased, self.from)
     }
 }
 

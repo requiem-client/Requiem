@@ -163,7 +163,7 @@ impl Widget for CheckboxWidget {
         if opacity > 0.0 {
             let inset = rect.width * 0.15;
             let Some(check) = &self.check else { return };
-            let base_scale = (rect.width - inset * 2.0) / check.width;
+            let base_scale = inset.mul_add(-2.0, rect.width) / check.width;
             let cx = rect.x + rect.width / 2.0;
             let cy = rect.y + rect.height / 2.0;
             canvas.save();

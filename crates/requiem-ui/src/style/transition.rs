@@ -85,13 +85,11 @@ impl Easing {
             Self::CubicBezier(x1, y1, x2, y2) => {
                 let bez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
-                    3.0 * inv * inv * s * a + 3.0 * inv * s * s * b + s * s * s
+                    (s * s).mul_add(s, (3.0 * inv * s * s).mul_add(b, 3.0 * inv * inv * s * a))
                 };
                 let dbez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
-                    3.0 * inv * inv * a
-                        + 6.0 * inv * s * (b - a)
-                        + 3.0 * s * s * (1.0 - b)
+                    (3.0 * s * s).mul_add(1.0 - b, (6.0 * inv * s).mul_add(b - a, 3.0 * inv * inv * a))
                 };
                 let mut s = t;
                 for _ in 0..8 {
@@ -307,7 +305,7 @@ impl NodeTransitions {
                 .opacity
                 .and_then(|a| {
                     a.progress(now)
-                        .map(|t| a.from + (a.to - a.from) * t)
+                        .map(|t| f32::mul_add((a.to - a.from), t, a.from))
                 })
                 .unwrap_or(old_o);
             self.opacity = new
@@ -408,7 +406,7 @@ impl NodeTransitions {
             match a.progress(now) {
                 Some(t) => {
                     running = true;
-                    let o = a.from + (a.to - a.from) * t;
+                    let o = f32::mul_add((a.to - a.from), t, a.from);
                     out.opacity = Some(o).filter(|o| *o < 1.0);
                 }
                 None => self.opacity = None,

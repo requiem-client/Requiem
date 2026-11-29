@@ -72,8 +72,8 @@ impl Parser<'_> {
             }
             acc = Val {
                 lin: Linear {
-                    pct: acc.lin.pct + sign * rhs.lin.pct,
-                    px: acc.lin.px + sign * rhs.lin.px,
+                    pct: f32::mul_add(sign, rhs.lin.pct, acc.lin.pct),
+                    px: f32::mul_add(sign, rhs.lin.px, acc.lin.px),
                 },
                 unitless: acc.unitless,
             };
@@ -186,7 +186,7 @@ pub fn resolve(
     // SAFETY: `handle` was produced by `intern`, which leaks a `Linear` and returns a pointer to
     // it, so it is valid, aligned and never freed.
     let lin = unsafe { &*(handle as *const Linear) };
-    lin.px + lin.pct * basis
+    f32::mul_add(lin.pct, basis, lin.px)
 }
 
 #[must_use]

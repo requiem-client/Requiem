@@ -243,8 +243,8 @@ fn tile_size(
     let count = count.max(1);
     let cols = (count as f32).sqrt().ceil() as usize;
     let rows = count.div_ceil(cols);
-    let width = ((w - GAP * (cols - 1) as f32) / cols as f32)
-        .min((h - GAP * (rows - 1) as f32) / rows as f32 * 16.0 / 9.0);
+    let width = (GAP.mul_add(-((cols - 1) as f32), w) / cols as f32)
+        .min(GAP.mul_add(-((rows - 1) as f32), h) / rows as f32 * 16.0 / 9.0);
     (cols, width, width * 9.0 / 16.0)
 }
 

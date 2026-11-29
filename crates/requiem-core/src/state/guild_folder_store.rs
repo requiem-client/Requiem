@@ -99,7 +99,7 @@ fn tween(
         }
         let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32())
             .min(1.0);
-        let progress = from + (to - from) * t;
+        let progress = (to - from).mul_add(t, from);
         motion.progress.set(progress);
         motion
             .list_style

@@ -170,7 +170,7 @@ fn convert(
         let (i, t) = (position as usize, (position - position.floor()) as f32);
         for c in 0..channels {
             let (a, b) = (sample(i, c), sample(i + 1, c));
-            out.push(a + (b - a) * t);
+            out.push(f32::mul_add((b - a), t, a));
         }
     }
     out

@@ -1034,8 +1034,8 @@ fn paint_selection(
         paint.set_color(super::message_text::SELECTION_BACKGROUND);
         canvas.draw_rect(
             Rect::from_xywh(
-                origin.0 + x * scale,
-                origin.1 + run.line_top * scale,
+                f32::mul_add(x, scale, origin.0),
+                f32::mul_add(run.line_top, scale, origin.1),
                 w * scale,
                 run.line_height * scale,
             ),
@@ -1099,7 +1099,7 @@ impl TextGradient {
         );
         let x0 = LAYER_PAD as f32;
         let Some(shader) = linear_gradient(
-            ((x0, 0.0), (x0 + self.tile * scale_factor, 0.0)),
+            ((x0, 0.0), (self.tile.mul_add(scale_factor, x0), 0.0)),
             &gradient,
             None,
         ) else {
@@ -1270,7 +1270,7 @@ mod text_layout_tests {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
         let widths: Vec<f32> = (-30..=30)
-            .map(|i| natural - 1.0 + i as f32 * 0.1)
+            .map(|i| (i as f32).mul_add(0.1, natural - 1.0))
             .collect();
         let ascending: Vec<usize> = widths
             .iter()
@@ -1298,7 +1298,7 @@ mod text_layout_tests {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
         for i in -30..=30 {
-            let width = natural - 1.0 + i as f32 * 0.1;
+            let width = (i as f32).mul_add(0.1, natural - 1.0);
             let lines = measured_lines(&widget, width);
 
             let reported = widget

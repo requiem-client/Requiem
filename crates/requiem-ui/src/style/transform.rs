@@ -23,7 +23,7 @@ impl Transform {
         b: Self,
         t: f32,
     ) -> Self {
-        let l = |x: f32, y: f32| x + (y - x) * t;
+        let l = |x: f32, y: f32| (y - x).mul_add(t, x);
         Self {
             scale_x: l(a.scale_x, b.scale_x),
             scale_y: l(a.scale_y, b.scale_y),
@@ -73,8 +73,8 @@ pub fn parse(value: &str) -> Option<Transform> {
     let translate = |t: &mut Transform, x: f32, y: f32| {
         let (x, y) = (x * t.scale_x, y * t.scale_y);
         let (sin, cos) = t.rotate_deg.to_radians().sin_cos();
-        t.translate_x += x * cos - y * sin;
-        t.translate_y += x * sin + y * cos;
+        t.translate_x += f32::mul_add(y, -sin, x * cos);
+        t.translate_y += f32::mul_add(y, cos, x * sin);
     };
     let mut rest = value;
     while !rest.is_empty() {

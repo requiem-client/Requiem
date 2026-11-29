@@ -183,7 +183,7 @@ pub fn fit_dims(
     window: (f32, f32),
 ) -> (f32, f32) {
     let (inner_w, inner_h) = window;
-    let max_w = inner_w - if multiple { 76.0 } else { 24.0 } * 2.0;
+    let max_w = f32::mul_add((if multiple { 76.0 } else { 24.0 }), -2.0, inner_w);
     let max_h = inner_h - 176.0;
     if w <= 0.0 || h <= 0.0 {
         return (max_w.max(0.0), max_h.max(0.0));
@@ -193,7 +193,7 @@ pub fn fit_dims(
         w,
         h,
         inner_w - 544.0,
-        inner_h - if multiple { 88.0 } else { 36.0 } * 2.0,
+        f32::mul_add((if multiple { 88.0 } else { 36.0 }), -2.0, inner_h),
     );
     if wide.0 >= narrow.0 { wide } else { narrow }
 }
@@ -286,10 +286,9 @@ impl Spring {
         let mut remaining = dt.min(0.25);
         while remaining > 0.0 {
             let h = remaining.min(1.0 / 240.0);
-            let acceleration = -Self::TENSION * (self.value - self.goal)
-                - Self::FRICTION * self.velocity;
-            self.velocity += acceleration * h;
-            self.value += self.velocity * h;
+            let acceleration = f32::mul_add(Self::FRICTION, -self.velocity, -Self::TENSION * (self.value - self.goal));
+            self.velocity = acceleration.mul_add(h, self.velocity);
+            self.value = self.velocity.mul_add(h, self.value);
             remaining -= h;
         }
         if self.at_rest() {
@@ -752,7 +751,7 @@ impl Widget for ZoomImageWidget {
                     let delta = (x - zoom.last.0, y - zoom.last.1);
                     zoom.last = (*x, *y);
 
-                    if (x - zoom.press.0).powi(2) + (y - zoom.press.1).powi(2)
+                    if (y - zoom.press.1).mul_add(y - zoom.press.1, (x - zoom.press.0).powi(2))
                         >= CLICK_SLOP_SQ
                     {
                         zoom.moved = true;

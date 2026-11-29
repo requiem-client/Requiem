@@ -261,7 +261,7 @@ impl CapturePipeline {
         let options = &self.settings.mode_options;
         let voiced = if options.auto_threshold {
             if level < self.floor_db {
-                self.floor_db = self.floor_db * 0.8 + level * 0.2;
+                self.floor_db = level.mul_add(0.2, self.floor_db * 0.8);
             } else {
                 self.floor_db = (self.floor_db + 0.03).min(level);
             }

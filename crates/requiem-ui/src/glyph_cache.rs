@@ -248,8 +248,8 @@ impl Renderer for SkiaDecorationRenderer<'_> {
         let mut paint = Paint::default();
         paint.set_color(to_skia_color(color));
         let rect = Rect::from_xywh(
-            self.origin.0 + x as f32 * self.scale,
-            self.origin.1 + y as f32 * self.scale,
+            (x as f32).mul_add(self.scale, self.origin.0),
+            (y as f32).mul_add(self.scale, self.origin.1),
             w as f32 * self.scale,
             h as f32 * self.scale,
         );

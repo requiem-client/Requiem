@@ -39,8 +39,8 @@ impl Widget for DimWidget {
         if let Some(cutout) = self.cutout {
             let hole = Path::circle(
                 (
-                    rect.x + cutout.cx * rect.width,
-                    rect.y + cutout.cy * rect.height,
+                    f32::mul_add(cutout.cx, rect.width, rect.x),
+                    f32::mul_add(cutout.cy, rect.height, rect.y),
                 ),
                 cutout.r * rect.width,
                 None,

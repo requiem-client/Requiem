@@ -46,7 +46,7 @@ const SETTLED_AGE: Duration = Duration::from_secs(2);
 #[must_use]
 pub fn ease_out(t: f32) -> f32 {
     let inv = 1.0 - t;
-    1.0 - inv * inv * inv
+    (inv * inv).mul_add(-inv, 1.0)
 }
 
 #[must_use]
@@ -58,10 +58,10 @@ pub fn lerp_color(
     let a = Color4f::from(from);
     let b = Color4f::from(to);
     Color4f::new(
-        a.r + (b.r - a.r) * t,
-        a.g + (b.g - a.g) * t,
-        a.b + (b.b - a.b) * t,
-        a.a + (b.a - a.a) * t,
+        f32::mul_add((b.r - a.r), t, a.r),
+        f32::mul_add((b.g - a.g), t, a.g),
+        f32::mul_add((b.b - a.b), t, a.b),
+        f32::mul_add((b.a - a.a), t, a.a),
     )
     .to_color()
 }
@@ -72,7 +72,7 @@ pub fn lerp(
     to: f32,
     t: f32,
 ) -> f32 {
-    from + (to - from) * t
+    (to - from).mul_add(t, from)
 }
 
 #[must_use]
@@ -116,17 +116,15 @@ pub fn cubic_bezier(
 
     let sample_x = |p: f32| {
         let inv = 1.0 - p;
-        3.0 * inv * inv * p * x1 + 3.0 * inv * p * p * x2 + p * p * p
+        (p * p).mul_add(p, (3.0 * inv * p * p).mul_add(x2, 3.0 * inv * inv * p * x1))
     };
     let sample_y = |p: f32| {
         let inv = 1.0 - p;
-        3.0 * inv * inv * p * y1 + 3.0 * inv * p * p * y2 + p * p * p
+        (p * p).mul_add(p, (3.0 * inv * p * p).mul_add(y2, 3.0 * inv * inv * p * y1))
     };
     let sample_dx = |p: f32| {
         let inv = 1.0 - p;
-        3.0 * inv * inv * x1
-            + 6.0 * inv * p * (x2 - x1)
-            + 3.0 * p * p * (1.0 - x2)
+        (3.0 * p * p).mul_add(1.0 - x2, (6.0 * inv * p).mul_add(x2 - x1, 3.0 * inv * inv * x1))
     };
 
     let mut p = t;

@@ -162,9 +162,9 @@ fn progress_phase(progress: Progress) -> Phase {
 
     let overall = match progress.stage {
         Stage::Manifest => 0.02,
-        Stage::Chunks => 0.02 + 0.68 * part(progress.done, progress.total),
-        Stage::Files => 0.70 + 0.18 * part(progress.done, progress.total),
-        Stage::Fonts => 0.88 + 0.12 * part(progress.done, progress.total),
+        Stage::Chunks => 0.68f32.mul_add(part(progress.done, progress.total), 0.02),
+        Stage::Files => 0.18f32.mul_add(part(progress.done, progress.total), 0.70),
+        Stage::Fonts => 0.12f32.mul_add(part(progress.done, progress.total), 0.88),
     };
     let label = match progress.stage {
         Stage::Manifest => requiem_i18n::t!("splash-starting"),
