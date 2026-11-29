@@ -1021,13 +1021,13 @@ pub fn build_drop_overlay(
 
         let title = match (&channel_name, state.shift_held.get()) {
             (_, true) => {
-                requiem_i18n::t!("attachments-insta-upload-mode").to_string()
+                requiem_i18n::t!("attachments-insta-upload-mode")
             }
             (Some(name), false) => {
                 requiem_i18n::t!("attachments-upload-to-channel", name = name)
             }
             (None, false) => {
-                requiem_i18n::t!("attachments-upload-to").to_string()
+                requiem_i18n::t!("attachments-upload-to")
             }
         };
         let white = Color::WHITE;
@@ -1327,7 +1327,7 @@ pub fn build_modify_modal(
         }
     };
     let filename = FormItemProps::default()
-        .title(requiem_i18n::t!("attachments-filename").to_string())
+        .title(requiem_i18n::t!("attachments-filename"))
         .children(input(
             state.modify.filename.borrow().clone(),
             "",
@@ -1346,7 +1346,7 @@ pub fn build_modify_modal(
             FormItemProps::default()
                 .title(
                     requiem_i18n::t!("attachments-description-alt-text")
-                        .to_string(),
+                        ,
                 )
                 .children(input(
                     state
@@ -1370,7 +1370,7 @@ pub fn build_modify_modal(
                 .track(state.modify.spoiler.get()),
             move |on: bool| draft.set(on),
         )
-        .label(requiem_i18n::t!("attachments-mark-as-spoiler").to_string())
+        .label(requiem_i18n::t!("attachments-mark-as-spoiler"))
         .build()
     };
     let body = StackProps::vertical()
@@ -1386,14 +1386,14 @@ pub fn build_modify_modal(
     };
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("attachments-cancel").to_string())
+        .label(requiem_i18n::t!("attachments-cancel"))
         .on_click(close.clone())
         .build();
     let save = {
         let state = state.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("attachments-save").to_string())
+            .label(requiem_i18n::t!("attachments-save"))
             .on_click(move || state.save_modify())
             .build()
     };

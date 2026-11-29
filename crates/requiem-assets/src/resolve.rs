@@ -286,10 +286,10 @@ impl Build {
                 continue;
             }
             match icon.to_svg() {
-                Ok(_) => inv.icons.push(name.clone()),
+                Ok(_) => inv.icons.push(name),
                 Err(why) => inv
                     .icon_failures
-                    .push((name.clone(), why.to_string())),
+                    .push((name, why.to_string())),
             }
         }
         for font in &self.fonts {

@@ -508,7 +508,7 @@ mod tests {
         let after = client.query::<u32, _, String>(
             "k",
             DEFAULT_STALE_TIME,
-            spawn(next.clone()),
+            spawn(next),
         );
         assert_eq!(
             after.data.as_deref(),

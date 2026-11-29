@@ -145,7 +145,7 @@ fn profile_label(profile: InputProfile) -> String {
             requiem_i18n::t!("voice-settings-profile-custom")
         }
     }
-    .to_string()
+    
 }
 
 fn device_submenu(
@@ -157,11 +157,11 @@ fn device_submenu(
     } else {
         requiem_i18n::t!("voice-output-device")
     };
-    let default_label = requiem_i18n::t!("voice-default-device").to_string();
+    let default_label = requiem_i18n::t!("voice-default-device");
     ContextItem::action(label, || {})
         .subtitle(
             chosen
-                .clone()
+                
                 .unwrap_or_else(|| default_label.clone()),
         )
         .submenu(move || {

@@ -416,13 +416,13 @@ pub fn select(mut props: SelectProps) -> Node {
             props.on_toggle.0.clone(),
             props.on_toggle.0.clone(),
         );
-        let (active, rows) = (search.active, rows_for_keys.clone());
+        let (active, rows) = (search.active, rows_for_keys);
         let input = TextInputProps::new()
             .text(
                 search
                     .query
                     .clone()
-                    .or(searchable_label.clone())
+                    .or(searchable_label)
                     .unwrap_or_default(),
             )
             .placeholder(props.placeholder.clone())
@@ -690,7 +690,7 @@ pub fn select(mut props: SelectProps) -> Node {
                         content: requiem_i18n::t!("ui-select-no-results"),
                         size: 14.0,
                         color: TEXT_MUTED,
-                        fonts: Some(fonts.clone()),
+                        fonts: Some(fonts),
                         ..Default::default()
                     })),
             );

@@ -777,7 +777,7 @@ pub fn build_channel_header(
 ) -> Node {
     let header_label = match channel.and_then(|c| c.name.as_deref()) {
         Some(name) => name.to_string(),
-        None => requiem_i18n::t!("message-list-select-a-channel").to_string(),
+        None => requiem_i18n::t!("message-list-select-a-channel"),
     };
     let mut header = div()
         .class(message_list::CHANNEL_HEADER)
@@ -1385,7 +1385,7 @@ fn append_content(
         };
         let edited_label = message.edited_unix().map(|unix| {
             (
-                requiem_i18n::t!("message-edited").to_string(),
+                requiem_i18n::t!("message-edited"),
                 timestamp::format(unix, Some('F')).unwrap_or_default(),
             )
         });
@@ -2174,7 +2174,7 @@ fn mount_jump_to_present(
     let jump = ButtonProps::default()
         .variant(ButtonVariant::Primary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("message-list-jump-to-present").to_string())
+        .label(requiem_i18n::t!("message-list-jump-to-present"))
         .on_click(move || {
             let request = virtualization::PRESENT_REQUESTS.with(|n| {
                 n.set(n.get() + 1);
@@ -2186,7 +2186,7 @@ fn mount_jump_to_present(
         .build();
     let label = TextProps::styled(
         requiem_i18n::t!("message-list-you-re-viewing-older-messages")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(colors.text_default)
@@ -3385,7 +3385,7 @@ fn ephemeral_footer(
         .build()
         .child(
             TextProps::styled(
-                requiem_i18n::t!("reply-dismiss").to_string(),
+                requiem_i18n::t!("reply-dismiss"),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(colors::TEXT_ANCHOR)
@@ -3794,7 +3794,7 @@ pub fn autocomplete_triggers(
         mentions.push(AutocompleteCandidate {
             display: "time".to_string(),
             subtitle: Some(
-                requiem_i18n::t!("time-panel-mention-description").to_string(),
+                requiem_i18n::t!("time-panel-mention-description"),
             ),
             section: 1,
             on_select: Some(Rc::new(move || {
@@ -3814,7 +3814,7 @@ pub fn autocomplete_triggers(
         ] {
             mentions.push(AutocompleteCandidate {
                 display: name.to_string(),
-                subtitle: Some(description.to_string()),
+                subtitle: Some(description),
                 section: 1,
                 ..Default::default()
             });
@@ -3840,7 +3840,7 @@ pub fn autocomplete_triggers(
             mentions.push(AutocompleteCandidate {
                 display: role.name.clone(),
                 subtitle: Some(
-                    requiem_i18n::t!("message-list-mention-role").to_string(),
+                    requiem_i18n::t!("message-list-mention-role"),
                 ),
                 section: 2,
                 name_color: color,
@@ -3867,7 +3867,7 @@ pub fn autocomplete_triggers(
             only_at_message_start: false,
             chip_background: Some(colors.mention_chip_background),
             chip_text_color: colors.mention_chip_text,
-            popup_label: requiem_i18n::t!("message-list-members").to_string(),
+            popup_label: requiem_i18n::t!("message-list-members"),
             multi_word: false,
             whole_text: false,
         },
@@ -3877,7 +3877,7 @@ pub fn autocomplete_triggers(
             only_at_message_start: false,
             chip_background: Some(colors.mention_chip_background),
             chip_text_color: colors.mention_chip_text,
-            popup_label: requiem_i18n::t!("message-list-channels").to_string(),
+            popup_label: requiem_i18n::t!("message-list-channels"),
             multi_word: false,
             whole_text: false,
         },
@@ -3921,7 +3921,7 @@ fn build_composer(
     if !permissions.contains(Permissions::SEND_MESSAGES) {
         let reason = TextProps::styled(
             requiem_i18n::t!("message-list-you-do-not-have-permission-to")
-                .to_string(),
+                ,
             TextVariant::TEXT_MD_NORMAL,
         )
         .line_height(22.0_f32)
@@ -3997,7 +3997,7 @@ fn build_composer(
                 name = name
             ),
             (None, None) => {
-                requiem_i18n::t!("message-list-message-2").to_string()
+                requiem_i18n::t!("message-list-message-2")
             }
         };
 
@@ -4278,8 +4278,8 @@ fn build_composer(
             Node::new("div", primitives::TopLayerWidget)
                 .class(classes_commands_panel::CMD_PANEL_HOLDER)
                 .child(time_panel::panel(
-                    time_ctx.clone(),
-                    command_frame.clone(),
+                    time_ctx,
+                    command_frame,
                 )),
         );
     }

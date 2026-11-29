@@ -251,7 +251,7 @@ pub fn build(
         .build()
         .child(icon(COPY, TEXT_SECONDARY).class(cls::COPY_ICON));
     let copy = TooltipProps::default()
-        .text(requiem_i18n::t!("account-popout-copy-username").to_string())
+        .text(requiem_i18n::t!("account-popout-copy-username"))
         .state(ui.copy_tooltip.clone())
         .build(copy);
     let copy = div()

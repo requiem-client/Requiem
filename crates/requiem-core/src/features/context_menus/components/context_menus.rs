@@ -476,10 +476,10 @@ pub fn confirm_delete(
 ) {
     let env = env.clone();
     menu::confirm(ConfirmRequest {
-        title: requiem_i18n::t!("context-menus-delete-message").to_string(),
+        title: requiem_i18n::t!("context-menus-delete-message"),
         body: requiem_i18n::t!("context-menus-are-you-sure-you-want-to")
-            .to_string(),
-        confirm_label: requiem_i18n::t!("context-menus-delete").to_string(),
+            ,
+        confirm_label: requiem_i18n::t!("context-menus-delete"),
         on_confirm: Rc::new(move || delete_now(&env, channel_id, message_id)),
         critical: true,
         content: Some(Rc::new(move || {
@@ -557,7 +557,7 @@ pub fn attachment_items(
         ));
         if let Some(on_save) = env.on_save.clone() {
             let (images, image_url, filename) =
-                (env.images.clone(), url.clone(), attachment.filename.clone());
+                (env.images.clone(), url, attachment.filename.clone());
             items.push(ContextItem::action(
                 requiem_i18n::t!("context-menus-save-image"),
                 move || match images.get_or_request(&image_url) {
@@ -676,13 +676,13 @@ pub fn file_actions(
             );
             menu::confirm(ConfirmRequest {
                 title: requiem_i18n::t!("context-menus-delete-attachment")
-                    .to_string(),
+                    ,
                 body: requiem_i18n::t!(
                     "context-menus-are-you-sure-you-want-to-2"
                 )
-                .to_string(),
+                ,
                 confirm_label: requiem_i18n::t!("context-menus-delete")
-                    .to_string(),
+                    ,
                 on_confirm: Rc::new(move || {
                     let Some(http) = http.clone() else { return };
                     let remaining: Vec<AttachmentPatch> = message
@@ -1620,7 +1620,7 @@ pub fn guild_header_items(
         != guild.owner_id
     {
         let (queries, http, name) =
-            (queries.clone(), http.clone(), guild.name.clone());
+            (queries.clone(), http.clone(), guild.name);
         groups.push(vec![lead(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-leave-server"),
@@ -1658,7 +1658,7 @@ fn confirm_leave(
         ),
         body: requiem_i18n::t!("context-menus-leave-server-body", name = name),
         confirm_label: requiem_i18n::t!("context-menus-leave-server")
-            .to_string(),
+            ,
         on_confirm: Rc::new(move || {
             let http = http.clone();
             run_with_toast(

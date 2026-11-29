@@ -71,7 +71,7 @@ pub fn describe_error(error: &RestError) -> String {
                 (Some(message), _) => message,
                 (None, 413) => {
                     requiem_i18n::t!("uploads-the-file-is-too-large")
-                        .to_string()
+                        
                 }
                 (None, code) => {
                     requiem_i18n::t!("uploads-server-rejected", code = code)

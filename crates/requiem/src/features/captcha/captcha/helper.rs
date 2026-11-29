@@ -148,7 +148,7 @@ pub fn run() -> i32 {
         format!("{}/robots.txt", request.origin.trim_end_matches('/'));
     let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_background_color(BACKGROUND)
-        .with_url(origin_url.clone())
+        .with_url(origin_url)
         .with_on_page_load_handler({
             let proxy = proxy.clone();
             move |event, url| {
@@ -179,7 +179,7 @@ pub fn run() -> i32 {
     };
 
     thread::spawn({
-        let proxy = proxy.clone();
+        let proxy = proxy;
         move || {
             thread::sleep(ORIGIN_TIMEOUT);
             let _ = proxy.send_event(Msg::OriginTimeout);

@@ -169,12 +169,12 @@ pub fn tile(
     )
 }
 
-pub fn can_exfiltrate<'a>(
-    granted: impl Iterator<Item = &'a str> + Clone
-) -> bool {
-    granted.clone().any(|p| {
+pub fn can_exfiltrate<'a>(granted: impl Iterator<Item = &'a str>) -> bool {
+    // FIXME: don't collect into vec here
+    let it = Vec::from_iter(granted);
+    it.iter().any(|p| {
         p.starts_with("messages.read") || p.starts_with("messages.intercept")
-    }) && granted
-        .clone()
+    }) && it
+        .iter()
         .any(|p| p.starts_with("network:"))
 }

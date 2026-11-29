@@ -673,7 +673,7 @@ fn templates_step() -> Node {
 
     let join = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("create-guild-join-a-server").to_string())
+        .label(requiem_i18n::t!("create-guild-join-a-server"))
         .full_width(true)
         .on_click(|| go_to(Step::Join))
         .build();
@@ -883,7 +883,7 @@ fn customize_step(env: &HomeEnv) -> Node {
         let env = create_button_env.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("create-guild-create").to_string())
+            .label(requiem_i18n::t!("create-guild-create"))
             .loading(busy)
             .min_width(100.0_f32)
             .on_click(move || create(&env))
@@ -1010,7 +1010,7 @@ fn join_step(env: &HomeEnv) -> Node {
         let env = join_env.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("create-guild-join-server").to_string())
+            .label(requiem_i18n::t!("create-guild-join-server"))
             .loading(busy)
             .on_click(move || join(&env))
             .build()
@@ -1060,7 +1060,7 @@ fn create(env: &HomeEnv) {
     if name.chars().count() < 2 {
         set_error(Some(
             requiem_i18n::t!("create-guild-must-be-between-2-and-100")
-                .to_string(),
+                ,
         ));
         return;
     }
@@ -1104,7 +1104,7 @@ fn join(env: &HomeEnv) {
     let Some(code) = invites::invite_code(&input) else {
         set_error(Some(
             requiem_i18n::t!("create-guild-please-enter-a-valid-invite-link")
-                .to_string(),
+                ,
         ));
         return;
     };

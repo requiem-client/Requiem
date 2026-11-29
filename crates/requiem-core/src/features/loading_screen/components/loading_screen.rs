@@ -217,7 +217,7 @@ fn build(
     tip: &[Piece],
 ) -> Node {
     let title = TextProps::styled(
-        requiem_i18n::t!("loading-screen-did-you-know").to_string(),
+        requiem_i18n::t!("loading-screen-did-you-know"),
         TextVariant::TEXT_XS_SEMIBOLD,
     )
     .color(TEXT_STRONG)
@@ -241,7 +241,7 @@ fn build(
 
     let problems_text = TextProps::styled(
         requiem_i18n::t!("loading-screen-connection-problems-let-us-know")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -301,7 +301,7 @@ pub fn mount(
                 fading.clone(),
                 gone.clone(),
                 problems.clone(),
-                problems_timer.clone(),
+                problems_timer,
             );
             move |_tree| {
                 if ready.get() {

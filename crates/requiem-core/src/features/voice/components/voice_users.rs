@@ -361,7 +361,7 @@ fn state_icons(voice: &VoiceState) -> Node {
         };
         icons = icons.child(tip(
             icon(glyph, color).class(cls::VOICE_USER_ICON),
-            label.to_string(),
+            label,
         ));
     }
     if voice.deaf || voice.self_deaf {
@@ -380,7 +380,7 @@ fn state_icons(voice: &VoiceState) -> Node {
         };
         icons = icons.child(tip(
             icon(glyph, color).class(cls::VOICE_USER_ICON),
-            label.to_string(),
+            label,
         ));
     }
     icons

@@ -164,7 +164,7 @@ mod tests {
         }
         fs::write(&path, file).unwrap();
         let db = Db::open_in_memory().unwrap();
-        let kv = KvStore::open(db.clone(), "p", path.clone(), 4);
+        let kv = KvStore::open(db, "p", path.clone(), 4);
         assert_eq!(kv.get("k").as_deref(), Some(&b"v"[..]));
         assert_eq!(kv.get("n").as_deref(), Some(&b"12"[..]));
         assert!(!path.exists(), "the old file was set aside");

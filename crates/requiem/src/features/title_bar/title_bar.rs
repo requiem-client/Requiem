@@ -313,7 +313,7 @@ pub fn build(
         tree.mount(
             title_id,
             text(TextProps {
-                content: title.to_string(),
+                content: title,
                 size: 14.0,
                 color: TEXT_DEFAULT,
                 line_clamp: Some(1),

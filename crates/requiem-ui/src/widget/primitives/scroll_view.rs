@@ -1086,7 +1086,7 @@ mod wheel_tests {
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
-        let mut rebuilt = view().with_wheel_carry(carry.clone());
+        let mut rebuilt = view().with_wheel_carry(carry);
         notch(&mut rebuilt, -100.0, false);
         thread::sleep(Duration::from_millis(600));
         rebuilt.update_scroll_bounds((300.0, 400.0), (300.0, 2000.0), &[]);

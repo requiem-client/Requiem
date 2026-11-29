@@ -1845,7 +1845,7 @@ impl TextInputWidget {
                     };
                     let index = emoji_images.len();
                     emoji_images.push((
-                        image.clone(),
+                        image,
                         Rect::from_xywh(src.0, src.1, src.2, src.3),
                     ));
                     let emoji_font_size = self.font_size * EMOJI_SCALE;

@@ -411,7 +411,7 @@ mod tests {
     ) -> GatewayEvent {
         let mut value = event.value().clone();
         edit(&mut value);
-        GatewayEvent::new(event.name.clone(), value)
+        GatewayEvent::new(event.name, value)
     }
 
     fn event(

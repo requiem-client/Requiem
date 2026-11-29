@@ -380,7 +380,7 @@ pub fn modal_search_box(
         TEXT_DEFAULT,
         placeholder_color,
         fonts.font_system.clone(),
-        fonts.glyph_cache.clone(),
+        fonts.glyph_cache,
         false,
     );
     div()

@@ -287,7 +287,7 @@ fn build(
             TooltipProps::default()
                 .text(
                     requiem_i18n::t!("message-toolbar-add-reaction")
-                        .to_string(),
+                        ,
                 )
                 .position(TooltipPosition::Top),
         ));
@@ -357,7 +357,7 @@ fn build(
     bar = bar.child(tooltip(
         more,
         TooltipProps::default()
-            .text(requiem_i18n::t!("message-toolbar-more").to_string())
+            .text(requiem_i18n::t!("message-toolbar-more"))
             .position(TooltipPosition::Top),
     ));
 

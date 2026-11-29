@@ -110,7 +110,7 @@ pub fn form_section(props: FormSectionProps) -> Node {
             content: description,
             size: 14.0,
             color: Color::from_rgb(0xEF, 0xEF, 0xF1),
-            fonts: Some(fonts.clone()),
+            fonts: Some(fonts),
             ..Default::default()
         }));
     }

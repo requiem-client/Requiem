@@ -155,7 +155,7 @@ pub fn switch(props: SwitchProps) -> Node {
             content: description,
             size: 14.0,
             color: TEXT_SECONDARY,
-            fonts: Some(fonts.clone()),
+            fonts: Some(fonts),
             ..Default::default()
         }));
     }

@@ -188,7 +188,7 @@ pub fn placeholder_for(
         })
     }) {
         Some(name) => requiem_i18n::t!("search-search-server", name = name),
-        None => requiem_i18n::t!("search-search").to_string(),
+        None => requiem_i18n::t!("search-search"),
     }
 }
 
@@ -247,7 +247,7 @@ pub fn candidates(
                             display,
                             user.username.clone(),
                             user.discriminator.clone(),
-                            user.avatar.clone(),
+                            user.avatar,
                         ));
                     }
                 }
@@ -417,7 +417,7 @@ pub fn build_bar(
     let scope = channel.map(scope_for);
     let placeholder = channel
         .map(|c| placeholder_for(state, c))
-        .unwrap_or_else(|| requiem_i18n::t!("search-search").to_string());
+        .unwrap_or_else(|| requiem_i18n::t!("search-search"));
     let env = ActionEnv {
         search: search.clone(),
         scope,
@@ -1222,9 +1222,9 @@ fn build_results_header(
     let count_label = match (loading, failed, total) {
         (true, _, _) => String::new(),
         (_, true, _) | (_, _, 0) => {
-            requiem_i18n::t!("search-no-results").to_string()
+            requiem_i18n::t!("search-no-results")
         }
-        (_, _, 1) => requiem_i18n::t!("search-1-result").to_string(),
+        (_, _, 1) => requiem_i18n::t!("search-1-result"),
         (_, _, n) => requiem_i18n::t!("search-n-results", count = n),
     };
     let filters = params.filter_count();
@@ -1246,10 +1246,10 @@ fn build_results_header(
     let sort_button = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("search-sort").to_string())
+        .label(requiem_i18n::t!("search-sort"))
         .icon(ARROWS_UP_DOWN)
         .on_click({
-            let sort_open = sort_open.clone();
+            let sort_open = sort_open;
             move || sort_open.set(!sort_open.peek())
         })
         .build()

@@ -480,7 +480,7 @@ pub(super) fn build_content_header(
             );
             title_children.push(
                 TextProps::styled(
-                    sub_page.title().to_string(),
+                    sub_page.title(),
                     TextVariant::TEXT_MD_MEDIUM,
                 )
                 .color(TEXT_DEFAULT)
@@ -682,7 +682,7 @@ fn build_section_group(
 
 fn build_unverified_email_banner() -> Node {
     let title = TextProps::styled(
-        requiem_i18n::t!("settings-modal-unverified-email").to_string(),
+        requiem_i18n::t!("settings-modal-unverified-email"),
         TextVariant::TEXT_MD_MEDIUM,
     )
     .color(TEXT_STRONG)
@@ -690,7 +690,7 @@ fn build_unverified_email_banner() -> Node {
 
     let body = TextProps::styled(
         requiem_i18n::t!("settings-modal-please-check-your-email-and-follow")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -837,14 +837,14 @@ fn build_devices_row(
                 }
                 (None, true) => String::new(),
                 (None, false) => {
-                    requiem_i18n::t!("settings-modal-manage").to_string()
+                    requiem_i18n::t!("settings-modal-manage")
                 }
             }
         }
 
         None => match queries.peek::<SessionsResponse>(SESSIONS_QUERY_KEY) {
             Some(sessions) => device_count_label(sessions.user_sessions.len()),
-            None => requiem_i18n::t!("settings-modal-manage").to_string(),
+            None => requiem_i18n::t!("settings-modal-manage"),
         },
     };
 
@@ -874,14 +874,14 @@ fn build_devices_page(
     let heading = TextProps::new(
         SettingsSubPage::LoggedInDevices
             .title()
-            .to_string(),
+            ,
         24.0_f32,
     )
     .color(TEXT_STRONG)
     .build();
     let description = TextProps::styled(
         requiem_i18n::t!("settings-modal-these-are-all-the-devices-that")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(TEXT_SECONDARY)
@@ -955,7 +955,7 @@ fn build_devices_page(
             children.push(
                 TextProps::styled(
                     requiem_i18n::t!("settings-modal-loading-your-devices")
-                        .to_string(),
+                        ,
                     TextVariant::TEXT_MD_NORMAL,
                 )
                 .color(TEXT_SECONDARY)
@@ -1020,7 +1020,7 @@ fn build_device_row(
         .os
         .clone()
         .unwrap_or_else(|| {
-            requiem_i18n::t!("settings-modal-unknown").to_string()
+            requiem_i18n::t!("settings-modal-unknown")
         });
     let mut title_children = vec![
         TextProps::styled(os, TextVariant::TEXT_MD_SEMIBOLD)
@@ -1053,7 +1053,7 @@ fn build_device_row(
         .location
         .clone()
         .unwrap_or_else(|| {
-            requiem_i18n::t!("settings-modal-unknown-location").to_string()
+            requiem_i18n::t!("settings-modal-unknown-location")
         });
     let subtitle =
         TextProps::styled(subtitle_text, TextVariant::TEXT_SM_NORMAL)
@@ -1089,20 +1089,20 @@ fn build_older_devices_note() -> Node {
         .class(settings_modal::SETTINGS_DEVICE_ICON);
     let title = TextProps::styled(
         requiem_i18n::t!("settings-modal-some-older-devices-may-not-be")
-            .to_string(),
+            ,
         TextVariant::TEXT_MD_SEMIBOLD,
     )
     .color(TEXT_STRONG)
     .build();
 
     let lead = TextProps::styled(
-        requiem_i18n::t!("settings-modal-to-log-them-out-please").to_string(),
+        requiem_i18n::t!("settings-modal-to-log-them-out-please"),
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(TEXT_MUTED)
     .build();
     let link = TextProps::styled(
-        requiem_i18n::t!("settings-modal-change-your-password").to_string(),
+        requiem_i18n::t!("settings-modal-change-your-password"),
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(TEXT_ANCHOR)
@@ -1128,13 +1128,13 @@ fn build_logout_all_section(
 ) -> Node {
     let title = TextProps::styled(
         requiem_i18n::t!("settings-modal-log-out-of-all-known-devices")
-            .to_string(),
+            ,
         TextVariant::TEXT_MD_MEDIUM,
     )
     .color(TEXT_STRONG)
     .build();
     let body = TextProps::styled(
-        requiem_i18n::t!("settings-modal-you-ll-have-to-log-back").to_string(),
+        requiem_i18n::t!("settings-modal-you-ll-have-to-log-back"),
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(TEXT_MUTED)
@@ -1152,7 +1152,7 @@ fn build_logout_all_section(
         .size(ButtonSize::Small)
         .label(
             requiem_i18n::t!("settings-modal-log-out-all-known-devices")
-                .to_string(),
+                ,
         )
         .on_click(move || on_click())
         .build();
@@ -1164,7 +1164,7 @@ fn build_logout_all_section(
 
 fn device_count_label(count: usize) -> String {
     if count == 1 {
-        requiem_i18n::t!("settings-modal-1-device").to_string()
+        requiem_i18n::t!("settings-modal-1-device")
     } else {
         requiem_i18n::t!("settings-modal-n-devices", count = count)
     }
@@ -1189,10 +1189,10 @@ fn build_accessibility_page() -> Node {
             scroll_animation::set_smooth_scrolling(on);
             value.set(on);
         })
-        .label(requiem_i18n::t!("settings-modal-smooth-scrolling").to_string())
+        .label(requiem_i18n::t!("settings-modal-smooth-scrolling"))
         .description(
             requiem_i18n::t!("settings-modal-glide-when-you-scroll-with-the")
-                .to_string(),
+                ,
         )
         .build()
     });
@@ -1217,7 +1217,7 @@ fn build_appearance_page(settings_ui: &Signal<SettingsUiState>) -> Node {
     .map(|(value, label)| {
         RadioOption::new(
             value,
-            label.to_string(),
+            label,
             ToggleState::new(current == value),
         )
     })
@@ -1233,7 +1233,7 @@ fn build_appearance_page(settings_ui: &Signal<SettingsUiState>) -> Node {
         });
         settings_ui.update(|_| {});
     })
-    .label(requiem_i18n::t!("settings-modal-theme").to_string())
+    .label(requiem_i18n::t!("settings-modal-theme"))
     .options(options)
     .build();
     div()
@@ -1259,10 +1259,10 @@ fn build_developer_page() -> Node {
             prefs::set_developer_mode(on);
             value.set(on);
         })
-        .label(requiem_i18n::t!("settings-modal-developer-mode").to_string())
+        .label(requiem_i18n::t!("settings-modal-developer-mode"))
         .description(
             requiem_i18n::t!("settings-modal-developer-mode-description")
-                .to_string(),
+                ,
         )
         .build()
     });
@@ -1414,7 +1414,7 @@ fn pick_plugin_folder(install: &Signal<plugin_install::PluginInstallState>) {
 fn build_unimplemented_page(category: &str) -> Node {
     let body = TextProps::styled(
         requiem_i18n::t!("settings-modal-this-settings-page-hasn-t-been")
-            .to_string(),
+            ,
         TextVariant::TEXT_MD_NORMAL,
     )
     .color(TEXT_SECONDARY)
@@ -1597,7 +1597,7 @@ fn build_header(
                 .color(TEXT_STRONG)
                 .build(),
             TextProps::styled(
-                requiem_i18n::t!("settings-modal-edit-profiles").to_string(),
+                requiem_i18n::t!("settings-modal-edit-profiles"),
                 TextVariant::TEXT_SM_NORMAL,
             )
             .color(TEXT_MUTED)

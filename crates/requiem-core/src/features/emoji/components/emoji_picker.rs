@@ -139,7 +139,7 @@ fn emoji_glyph_with(
     match tile(emoji) {
         Some((image, (x, y, w, h))) => Node::new(
             "div",
-            ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+            ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
         )
         .class(size_class),
         None => text(TextProps {
@@ -170,7 +170,7 @@ pub fn emoji_lookup(
 ) -> primitives::DynamicAutocomplete {
     primitives::DynamicAutocomplete {
         trigger_char: ':',
-        popup_label: requiem_i18n::t!("emoji-picker-emoji").to_string(),
+        popup_label: requiem_i18n::t!("emoji-picker-emoji"),
         min_query_len: 2,
         search: Rc::new(move |query| {
             let mut matches = custom
@@ -840,7 +840,7 @@ fn build_emoji_tab(
     let body = {
         let signals = signals.clone();
         let (search, custom, placeholder) =
-            (search.clone(), custom.clone(), placeholder.clone());
+            (search, custom, placeholder);
         Node::reactive(move || {
             let grid = build_grid(&signals, &search, on_pick.clone(), &custom);
             let rail = build_rail(&signals.category_jump, &grid.active_flags, &custom);
@@ -1722,7 +1722,7 @@ fn category_header(
             .map(|(name, _)| name)
             .unwrap_or_default(),
         (PickerCategory::TopEmoji, Some(source)) => source.top_label(),
-        _ => cat.label().to_string(),
+        _ => cat.label(),
     };
     let collapsed_signal = signals.collapsed.clone();
     let button = ButtonProps::default()

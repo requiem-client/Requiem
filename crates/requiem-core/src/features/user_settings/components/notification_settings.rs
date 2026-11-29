@@ -1135,7 +1135,7 @@ fn override_row(
     let names = div()
         .class(cls::NAME_TEXT)
         .child(
-            TextProps::styled(name.clone(), TextVariant::TEXT_MD_SEMIBOLD)
+            TextProps::styled(name, TextVariant::TEXT_MD_SEMIBOLD)
                 .color(colors::TEXT_STRONG)
                 .line_clamp(1_u32)
                 .build(),

@@ -301,12 +301,12 @@ pub fn preview(
         })
         .class(line_clamp_class(1)),
         Snippet::Attachment => text(
-            requiem_i18n::t!("reply-click-to-see-attachment").to_string(),
+            requiem_i18n::t!("reply-click-to-see-attachment"),
             ui::TEXT_DEFAULT,
             true,
         ),
         Snippet::Deleted => text(
-            requiem_i18n::t!("reply-original-message-was-deleted").to_string(),
+            requiem_i18n::t!("reply-original-message-was-deleted"),
             muted,
             true,
         ),
@@ -361,7 +361,7 @@ pub fn used_line(
     }
     line.child(
         TextProps::styled(
-            requiem_i18n::t!("reply-used").to_string(),
+            requiem_i18n::t!("reply-used"),
             TextVariant::TEXT_SM_NORMAL,
         )
         .color(Color::from_argb(163, 0xFB, 0xFB, 0xFB))

@@ -584,7 +584,7 @@ fn profile_page(
 ) -> Node {
     let f = &env.fonts;
     let s = gs::state();
-    let draft = s.profile.clone();
+    let draft = s.profile;
     let can_edit = env
         .state
         .permissions
@@ -635,7 +635,7 @@ fn profile_page(
             .size(ButtonSize::Small)
             .label(
                 requiem_i18n::t!("guild-settings-change-server-icon")
-                    .to_string(),
+                    ,
             )
             .disabled(!can_edit)
             .on_click(move || {
@@ -723,12 +723,12 @@ fn profile_page(
     let description_field = {
         let draft = draft.clone();
         let area = text_area(
-            input_props(d.description.clone())
+            input_props(d.description)
                 .placeholder(
                     requiem_i18n::t!(
                         "guild-settings-tell-the-world-a-bit-about"
                     )
-                    .to_string(),
+                    ,
                 )
                 .max_length(300_usize)
                 .rows(3_u32)
@@ -745,12 +745,12 @@ fn profile_page(
 
     let games = form_section(
         FormSectionProps::default()
-            .title(requiem_i18n::t!("guild-settings-games").to_string())
+            .title(requiem_i18n::t!("guild-settings-games"))
             .description(
                 requiem_i18n::t!(
                     "guild-settings-what-games-does-your-server-play"
                 )
-                .to_string(),
+                ,
             )
             .children(vec![
                 input_props(String::new())
@@ -760,7 +760,7 @@ fn profile_page(
     );
 
     let private = {
-        let draft = draft.clone();
+        let draft = draft;
 
         let toggle = Rc::new(Cell::new(ToggleState::new(draft.peek().private)));
         Node::reactive(move || {
@@ -774,13 +774,13 @@ fn profile_page(
                 })
                 .label(
                     requiem_i18n::t!("guild-settings-private-profile")
-                        .to_string(),
+                        ,
                 )
                 .description(
                     requiem_i18n::t!(
                         "guild-settings-when-enabled-only-server-members-can"
                     )
-                    .to_string(),
+                    ,
                 )
                 .disabled(!can_edit)
                 .build()
@@ -896,7 +896,7 @@ fn profile_preview(
     profile: &guilds::GuildProfile,
 ) -> Node {
     let (env, guild, draft) =
-        (env.clone(), guild.clone(), gs::state().profile.clone());
+        (env.clone(), guild.clone(), gs::state().profile);
     let (online, members) = (profile.online_count, profile.member_count);
     Node::reactive(move || {
         let d = draft.get();
@@ -1097,7 +1097,7 @@ fn roles_page(
             (env.queries.clone(), env.http.clone(), env.state.clone());
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("guild-settings-create-role").to_string())
+            .label(requiem_i18n::t!("guild-settings-create-role"))
             .on_click(move || {
                 gs::create_role(&queries, &http, &state, guild_id);
             })
@@ -1113,7 +1113,7 @@ fn roles_page(
 
     let table = {
         let (env, counts, roles, guild) =
-            (env.clone(), counts.clone(), roles.clone(), guild.clone());
+            (env.clone(), counts, roles, guild.clone());
         Node::reactive(move || {
             let query = ROLE_QUERY
                 .with(Signal::get)
@@ -1341,9 +1341,9 @@ fn confirm_delete_role(
         role.name.clone(),
     );
     menu::confirm(ConfirmRequest {
-        title: requiem_i18n::t!("guild-settings-delete-role").to_string(),
+        title: requiem_i18n::t!("guild-settings-delete-role"),
         body: requiem_i18n::t!("guild-settings-delete-role-body", name = name),
-        confirm_label: requiem_i18n::t!("guild-settings-delete").to_string(),
+        confirm_label: requiem_i18n::t!("guild-settings-delete"),
         on_confirm: Rc::new(move || {
             gs::delete_role(&queries, &http, guild_id, role_id);
         }),
@@ -1375,7 +1375,7 @@ fn confirm_delete_server(
             name = name
         ),
         confirm_label: requiem_i18n::t!("guild-settings-delete-server")
-            .to_string(),
+            ,
         on_confirm: Rc::new(move || {
             gs::close();
             let http = http.clone();
@@ -1710,7 +1710,7 @@ const PRESETS: [[u32; 10]; 2] = [
 ];
 
 fn role_color_control(locked: bool) -> Node {
-    let draft = gs::state().draft.clone();
+    let draft = gs::state().draft;
     Node::reactive(move || {
         let current = draft
             .get()
@@ -1961,8 +1961,8 @@ fn role_style(
 ) -> Node {
     let enhanced = guild.has_feature("ENHANCED_ROLE_COLORS")
         || env::var_os("REQUIEM_SPOOF_BOOST").is_some();
-    let draft = gs::state().draft.clone();
-    let Some(current) = draft.get().map(|d| d.current.clone()) else {
+    let draft = gs::state().draft;
+    let Some(current) = draft.get().map(|d| d.current) else {
         return div();
     };
     let selected_style = RoleStyle::of(current.secondary, current.tertiary);
@@ -2087,7 +2087,7 @@ fn role_style(
             .icon(BOOST_GEM)
             .label(
                 requiem_i18n::t!("guild-settings-unlock-with-boosting")
-                    .to_string(),
+                    ,
             )
             .build();
         parts.push(
@@ -2133,7 +2133,7 @@ fn role_icon_section() -> Node {
         .child(icon(IMAGE_PLUS, TEXT_SECONDARY).class(c::ROLE_ICON_GLYPH));
     let choose = ButtonProps::default()
         .variant(ButtonVariant::Primary)
-        .label(requiem_i18n::t!("guild-settings-choose-image").to_string())
+        .label(requiem_i18n::t!("guild-settings-choose-image"))
         .build();
     div().class(c::ROLE_ICON).children([
         title,
@@ -2212,14 +2212,14 @@ fn display_tab(
     role: &Role,
     locked: bool,
 ) -> Node {
-    let draft = gs::state().draft.clone();
+    let draft = gs::state().draft;
 
     let name = {
         let draft = draft.clone();
         TextInputProps::new()
             .text(role.name.clone())
             .placeholder(
-                requiem_i18n::t!("guild-settings-new-role").to_string(),
+                requiem_i18n::t!("guild-settings-new-role"),
             )
             .max_length(100_usize)
             .disabled(locked)
@@ -2343,7 +2343,7 @@ fn permissions_tab(
     guild: &Guild,
     locked: bool,
 ) -> Node {
-    let draft = gs::state().draft.clone();
+    let draft = gs::state().draft;
     let clear = {
         let draft = draft.clone();
         Node::reactive(move || {
@@ -2355,7 +2355,7 @@ fn permissions_tab(
             TextLinkProps::default()
                 .label(
                     requiem_i18n::t!("guild-settings-clear-permissions")
-                        .to_string(),
+                        ,
                 )
                 .disabled(locked || !any)
                 .on_click(move || {
@@ -2370,7 +2370,7 @@ fn permissions_tab(
     };
 
     let sections = {
-        let (env, guild, draft) = (env.clone(), guild.clone(), draft.clone());
+        let (env, guild, draft) = (env.clone(), guild.clone(), draft);
         Node::reactive(move || {
             let shown =
                 permission_spec::filtered(&PERMISSION_QUERY.with(Signal::get));
@@ -2474,7 +2474,7 @@ fn members_search(
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Small)
-            .label(requiem_i18n::t!("guild-settings-add-members").to_string())
+            .label(requiem_i18n::t!("guild-settings-add-members"))
             .disabled(locked)
             .on_click(move || {
                 ADD_QUERY.with(|q| q.set(String::new()));
@@ -2557,7 +2557,7 @@ fn members_tab(
                             requiem_i18n::t!(
                                 "guild-settings-add-members-to-this-role"
                             )
-                            .to_string(),
+                            ,
                         )
                         .on_click(move || {
                             ADD_QUERY.with(|q| q.set(String::new()));
@@ -2622,7 +2622,7 @@ fn member_identity(
         user.username.clone(),
         id,
         user.avatar.clone(),
-        user.discriminator.clone(),
+        user.discriminator,
     ))
 }
 
@@ -2734,7 +2734,7 @@ fn save_bar(
         let reset = {
             let s = s.clone();
             TextLinkProps::default()
-                .label(requiem_i18n::t!("guild-settings-reset").to_string())
+                .label(requiem_i18n::t!("guild-settings-reset"))
                 .on_click(move || {
                     if on_roles {
                         s.draft.update(|d| {
@@ -2757,7 +2757,7 @@ fn save_bar(
                 .variant(ButtonVariant::Active)
                 .size(ButtonSize::Small)
                 .label(
-                    requiem_i18n::t!("guild-settings-save-changes").to_string(),
+                    requiem_i18n::t!("guild-settings-save-changes"),
                 )
                 .on_click(move || {
                     if on_roles {
@@ -2836,7 +2836,7 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                 &requiem_i18n::t!("guild-settings-search-members"),
                 move |text| query.set(text.to_string()),
             );
-            let picked = s.picked.clone();
+            let picked = s.picked;
             let list = {
                 let picked = picked.clone();
                 Node::reactive(move || {
@@ -2898,19 +2898,19 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                 .children([search, list]);
             let cancel = ButtonProps::default()
                 .variant(ButtonVariant::Secondary)
-                .label(requiem_i18n::t!("guild-settings-cancel").to_string())
+                .label(requiem_i18n::t!("guild-settings-cancel"))
                 .on_click(close)
                 .build();
             let add = {
                 let (queries, http, picked, role_id) = (
                     env.queries.clone(),
                     env.http.clone(),
-                    picked.clone(),
+                    picked,
                     role.id,
                 );
                 ButtonProps::default()
                     .variant(ButtonVariant::Primary)
-                    .label(requiem_i18n::t!("guild-settings-add").to_string())
+                    .label(requiem_i18n::t!("guild-settings-add"))
                     .on_click(move || {
                         let ids = picked.peek();
                         if !ids.is_empty() {
@@ -2932,7 +2932,7 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                         .color(TEXT_STRONG)
                         .build(),
                     )
-                    .subtitle(role.name.clone())
+                    .subtitle(role.name)
                     .dismissable(true)
                     .on_dismiss(move || {
                         let s = gs::state();

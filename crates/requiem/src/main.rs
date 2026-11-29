@@ -573,7 +573,7 @@ fn run() -> Result<(), RunError> {
         videos: services.videos.clone(),
         signals: signals.clone(),
         auth_state: auth_state.clone(),
-        ui_effects: ui_effects.clone(),
+        ui_effects: ui_effects,
         auth_ctx: auth_ctx.clone(),
     });
 
@@ -597,7 +597,7 @@ fn run() -> Result<(), RunError> {
         signals: signals.clone(),
         open_home: shell::open_home(&state, &signals),
         devtools: devtools::DevtoolsContext {
-            fonts: fonts.clone(),
+            fonts: fonts,
             state: state.clone(),
         },
         modal_open: modal_open.clone(),

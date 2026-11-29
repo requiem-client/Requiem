@@ -1517,7 +1517,7 @@ mod viewer_tests {
             typeface: make_typeface(Weight::MEDIUM),
             text_fonts: TextFonts::new(1024 * 1024),
         };
-        font_system::install_ambient(fonts.text_fonts.clone());
+        font_system::install_ambient(fonts.text_fonts);
         let tick = signal::signal(0u64);
         let nodes = attachment_images(
             &message.attachments,

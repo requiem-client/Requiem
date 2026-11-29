@@ -395,7 +395,7 @@ pub(crate) fn register_popouts(signals: &RootSignals) {
     popouts::register(
         "member profile",
         {
-            let o = overlays.clone();
+            let o = overlays;
             move || o.member_target.peek().is_some()
         },
         move || member.member_target.set(None),

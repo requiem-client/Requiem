@@ -497,7 +497,7 @@ pub fn popout_rows(
             Vec::new()
         } else {
             vec![PopoutRow::Header {
-                label: kind.group_label().to_string(),
+                label: kind.group_label(),
                 clear_history: false,
             }]
         };
@@ -521,7 +521,7 @@ pub fn popout_rows(
         rows.push(PopoutRow::Item(PopoutItem {
             icon: RowIcon::More,
             title: requiem_i18n::t!("search-state-add-search-filters")
-                .to_string(),
+                ,
             title_suffix: None,
             subtitle: None,
             avatar: None,
@@ -531,7 +531,7 @@ pub fn popout_rows(
         let mut group = |kind: FilterKind, items: Vec<PopoutItem>| {
             if !items.is_empty() {
                 rows.push(PopoutRow::Header {
-                    label: kind.group_label().to_string(),
+                    label: kind.group_label(),
                     clear_history: false,
                 });
                 rows.extend(items.into_iter().map(PopoutRow::Item));
@@ -571,17 +571,17 @@ pub fn popout_rows(
     }
 
     rows.push(PopoutRow::Header {
-        label: requiem_i18n::t!("search-state-filters").to_string(),
+        label: requiem_i18n::t!("search-state-filters"),
         clear_history: false,
     });
     for kind in FilterKind::SUGGESTED {
         rows.push(PopoutRow::Item(PopoutItem {
             icon: RowIcon::Filter(kind),
-            title: kind.title().to_string(),
+            title: kind.title(),
             title_suffix: None,
             subtitle: Some((
                 format!("{}:", kind.keyword()),
-                kind.hint().to_string(),
+                kind.hint(),
             )),
             avatar: None,
             query: None,
@@ -590,12 +590,12 @@ pub fn popout_rows(
     }
     rows.push(PopoutRow::Item(PopoutItem {
         icon: RowIcon::More,
-        title: requiem_i18n::t!("search-state-more-filters").to_string(),
+        title: requiem_i18n::t!("search-state-more-filters"),
         title_suffix: None,
         subtitle: Some((
             String::new(),
             requiem_i18n::t!("search-state-dates-author-type-and-more")
-                .to_string(),
+                ,
         )),
         avatar: None,
         query: None,
@@ -604,7 +604,7 @@ pub fn popout_rows(
     if !history.is_empty() {
         rows.push(PopoutRow::Divider);
         rows.push(PopoutRow::Header {
-            label: requiem_i18n::t!("search-state-history").to_string(),
+            label: requiem_i18n::t!("search-state-history"),
             clear_history: true,
         });
         for (i, query) in history.iter().enumerate() {
@@ -633,7 +633,7 @@ fn with_prefix(
         item.query = Some(Query {
             segments: vec![Segment::Filter(Token {
                 kind,
-                answer: Some(answer.clone()),
+                answer: Some(answer),
             })],
             text: String::new(),
         });

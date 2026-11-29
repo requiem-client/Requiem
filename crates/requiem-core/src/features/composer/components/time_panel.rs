@@ -306,7 +306,7 @@ pub fn bar() -> Node {
     let failed = FAILED.with(Signal::get);
     let note = if failed {
         TextProps::styled(
-            requiem_i18n::t!("time-panel-pick-a-time").to_string(),
+            requiem_i18n::t!("time-panel-pick-a-time"),
             TextVariant::TEXT_XS_MEDIUM,
         )
         .line_height(16.0_f32)
@@ -314,7 +314,7 @@ pub fn bar() -> Node {
         .build()
     } else {
         TextProps::styled(
-            requiem_i18n::t!("time-panel-mention-description").to_string(),
+            requiem_i18n::t!("time-panel-mention-description"),
             TextVariant::TEXT_XS_MEDIUM,
         )
         .line_height(16.0_f32)
@@ -353,10 +353,10 @@ pub fn panel(
         let picks = selectable(&rows);
         let selected = selected.min(picks.len().saturating_sub(1));
         let heading = if query.trim().is_empty() {
-            requiem_i18n::t!("time-panel-formats").to_string()
+            requiem_i18n::t!("time-panel-formats")
         } else {
             requiem_i18n::t!("time-panel-formats-for", query = query.trim())
-                .to_string()
+                
         };
         let mut list = div()
             .class(time_panel_cls::TIME_LIST)

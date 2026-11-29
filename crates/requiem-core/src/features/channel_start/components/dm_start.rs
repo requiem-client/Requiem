@@ -94,7 +94,7 @@ pub fn build(
         );
     }
     let description =
-        requiem_i18n::md!("dm-start-description", name = title.clone());
+        requiem_i18n::md!("dm-start-description", name = title);
     root = root.child(
         message_text(MessageTextProps {
             content: description,
@@ -148,7 +148,7 @@ pub fn build(
     match state.relationships.kind_of(user_id) {
         Some(1) => {
             actions = actions.child(button(
-                requiem_i18n::t!("home-remove-friend").to_string(),
+                requiem_i18n::t!("home-remove-friend"),
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
@@ -160,7 +160,7 @@ pub fn build(
         }
         None => {
             actions = actions.child(button(
-                requiem_i18n::t!("home-add-friend").to_string(),
+                requiem_i18n::t!("home-add-friend"),
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
@@ -180,7 +180,7 @@ pub fn build(
         let (overlays, name) =
             (popout.overlays.clone(), state.users.display_name(&user));
         actions = actions.child(button(
-            requiem_i18n::t!("home-block").to_string(),
+            requiem_i18n::t!("home-block"),
             Box::new(move || {
                 overlays.confirm_block(
                     user_id,

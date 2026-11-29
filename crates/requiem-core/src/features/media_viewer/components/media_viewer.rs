@@ -1083,7 +1083,7 @@ fn more_menu(
             .build()
             .child(
                 TextProps::styled(
-                    requiem_i18n::t!("media-viewer-view-details").to_string(),
+                    requiem_i18n::t!("media-viewer-view-details"),
                     TextVariant::TEXT_SM_MEDIUM,
                 )
                 .color(TEXT_STRONG)
@@ -1385,7 +1385,7 @@ fn build_view(
     let scrim = Node::new(
         "div",
         ClickAreaWidget::new().with_on_click({
-            let s = close_state.clone();
+            let s = close_state;
             move || s.close()
         }),
     )

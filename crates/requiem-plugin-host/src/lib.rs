@@ -423,7 +423,7 @@ impl PluginHost {
             name: manifest.name.clone(),
             version: manifest.version.clone(),
             description: manifest.description.clone(),
-            authors: manifest.authors.clone(),
+            authors: manifest.authors,
             permissions,
             installed_version: installed.map(|e| e.manifest.version.clone()),
         })

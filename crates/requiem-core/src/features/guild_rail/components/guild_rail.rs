@@ -519,7 +519,7 @@ fn folder_item(
         .build()
         .child(content);
     let badge = {
-        let open = open.clone();
+        let open = open;
         Node::reactive(move || {
             let count = pings();
             if count == 0 || open.get() {

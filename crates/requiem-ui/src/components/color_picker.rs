@@ -500,7 +500,7 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
 
     let hex_row = Node::reactive({
         let (shared, fonts, plain, autofocus) =
-            (shared.clone(), fonts.clone(), props.plain, props.autofocus);
+            (shared.clone(), fonts, props.plain, props.autofocus);
         move || {
             let leading = text(TextProps {
                 content: "#".to_string(),

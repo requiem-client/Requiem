@@ -42,7 +42,7 @@ fn welcome(
     user: &str,
 ) -> String {
     let index = timestamp_ms.rem_euclid(WELCOMES) + 1;
-    requiem_i18n::t!(&format!("join-message-{index}"), user = user).to_string()
+    requiem_i18n::t!(&format!("join-message-{index}"), user = user)
 }
 
 pub fn system_body(

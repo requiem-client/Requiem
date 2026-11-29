@@ -312,7 +312,7 @@ fn notice_row(
                 .class(css::NOTICE_AVATAR),
         );
     let name = TextProps::styled(
-        requiem_i18n::t!("pending-uploads-clyde").to_string(),
+        requiem_i18n::t!("pending-uploads-clyde"),
         TextVariant::TEXT_MD_MEDIUM,
     )
     .line_height(22.0_f32)
@@ -369,7 +369,7 @@ fn notice_row(
         .child(
             TextProps::styled(
                 requiem_i18n::t!("pending-uploads-only-you-can-see-this")
-                    .to_string(),
+                    ,
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_MUTED)

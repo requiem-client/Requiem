@@ -80,7 +80,7 @@ pub fn process_crate(
         if root
             .icons
             .insert(
-                name.clone(),
+                name,
                 (
                     "remote.txt".to_string(),
                     IconSource::Remote(format!("icon/{stem}")),

@@ -498,7 +498,7 @@ fn guild_header(
                 div().class(cls::GUILD_HEADER).child(
                     TextProps::styled(
                         requiem_i18n::t!("channel-sidebar-no-server-selected")
-                            .to_string(),
+                            ,
                         TextVariant::TEXT_MD_SEMIBOLD,
                     )
                     .color(TEXT_STRONG)

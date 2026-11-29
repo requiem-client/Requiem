@@ -723,7 +723,7 @@ mod tests {
         let watched = signal(0);
         let unwatched = signal(0);
         let runs = Rc::new(RefCell::new(0));
-        let (runs_write, watched_read) = (runs.clone(), watched.clone());
+        let (runs_write, watched_read) = (runs.clone(), watched);
         let _effect = create_effect(
             move |_tree| {
                 *runs_write.borrow_mut() += 1;

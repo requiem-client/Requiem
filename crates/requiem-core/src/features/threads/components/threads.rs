@@ -714,7 +714,7 @@ fn message_count_label(thread: &Channel) -> String {
     const COUNT_TRACKED_SINCE: u64 = 992_549_565_104_128_000;
     let count = thread.message_count;
     if count == 0 {
-        return requiem_i18n::t!("threads-see-thread").to_string();
+        return requiem_i18n::t!("threads-see-thread");
     }
     let shown = if count >= 50 && thread.id.get() <= COUNT_TRACKED_SINCE {
         "50+".to_string()
@@ -724,9 +724,9 @@ fn message_count_label(thread: &Channel) -> String {
         count.to_string()
     };
     if shown == "1" {
-        requiem_i18n::t!("threads-one-message").to_string()
+        requiem_i18n::t!("threads-one-message")
     } else {
-        requiem_i18n::t!("threads-messages", count = shown).to_string()
+        requiem_i18n::t!("threads-messages", count = shown)
     }
 }
 
@@ -761,16 +761,16 @@ pub fn ago(unix_ms: i64) -> String {
     match seconds {
         s if s < 3_600 => {
             requiem_i18n::t!("threads-ago-minutes", count = (s / 60).max(1))
-                .to_string()
+                
         }
         s if s < 86_400 => {
-            requiem_i18n::t!("threads-ago-hours", count = s / 3_600).to_string()
+            requiem_i18n::t!("threads-ago-hours", count = s / 3_600)
         }
         s if s < 2_592_000 => {
-            requiem_i18n::t!("threads-ago-days", count = s / 86_400).to_string()
+            requiem_i18n::t!("threads-ago-days", count = s / 86_400)
         }
         s if s < 31_104_000 => {
-            requiem_i18n::t!("threads-ago-months").to_string()
+            requiem_i18n::t!("threads-ago-months")
         }
         _ => chrono::DateTime::from_timestamp_millis(unix_ms)
             .map(|time| time::date_long(&time.with_timezone(&chrono::Local)))
@@ -801,12 +801,12 @@ fn card_bottom_line(
     };
     if thread.is_archived_thread() {
         return line.child(text(
-            requiem_i18n::t!("threads-card-no-recent").to_string(),
+            requiem_i18n::t!("threads-card-no-recent"),
         ));
     }
     if thread.message_count == 0 {
         return line
-            .child(text(requiem_i18n::t!("threads-card-empty").to_string()));
+            .child(text(requiem_i18n::t!("threads-card-empty")));
     }
     match env
         .state
@@ -815,7 +815,7 @@ fn card_bottom_line(
         .last()
     {
         None => line
-            .child(text(requiem_i18n::t!("threads-card-no-recent").to_string()))
+            .child(text(requiem_i18n::t!("threads-card-no-recent")))
             .child(time()),
         Some(latest) => line
             .child(recent_message(env, thread, latest))

@@ -263,7 +263,7 @@ fn plugin_card(
     card = card.child(div().class(cls::PANEL).child(content));
 
     let remove = {
-        let id = id.clone();
+        let id = id;
         ButtonProps::new(
             ButtonVariant::CriticalSecondary,
             requiem_i18n::t!("plugins-remove"),

@@ -241,7 +241,7 @@ mod tests {
         );
         assert!(parse_keys(&doc(&[])).is_err(), "no keys");
         assert!(
-            parse_keys(&doc(&vec![good.clone(); 5])).is_err(),
+            parse_keys(&doc(&vec![good; 5])).is_err(),
             "too many keys"
         );
         assert!(

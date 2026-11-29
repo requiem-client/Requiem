@@ -200,7 +200,7 @@ pub fn build(
                 .build(),
         )
         .child(
-            TextProps::styled(description.clone(), TextVariant::TEXT_SM_NORMAL)
+            TextProps::styled(description, TextVariant::TEXT_SM_NORMAL)
                 .line_height(18.0_f32)
                 .color(TEXT_DEFAULT)
                 .build(),

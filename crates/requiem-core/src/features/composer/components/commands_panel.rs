@@ -185,7 +185,7 @@ fn sections(
         .map(|entry| Row {
             title: format!("/{}", entry.display()),
             description: entry.description.clone(),
-            source: requiem_i18n::t!("commands-panel-built-in").to_string(),
+            source: requiem_i18n::t!("commands-panel-built-in"),
             required: entry
                 .options
                 .iter()
@@ -202,7 +202,7 @@ fn sections(
         .collect();
     if !built_in.is_empty() {
         sections.push(Section {
-            name: requiem_i18n::t!("commands-panel-built-in").to_string(),
+            name: requiem_i18n::t!("commands-panel-built-in"),
             app: None,
             rows: built_in,
         });
@@ -449,7 +449,7 @@ pub fn panel(
                                     "commands-panel-optional",
                                     count = row.optional
                                 )
-                                .to_string(),
+                                ,
                                 TextVariant::TEXT_SM_NORMAL,
                             )
                             .line_height(18.0_f32)

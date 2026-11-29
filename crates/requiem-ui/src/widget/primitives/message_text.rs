@@ -1094,7 +1094,7 @@ impl MessageTextWidget {
             }
             let index = emoji_images.len();
             emoji_images.push((
-                Some(image.clone()),
+                Some(image),
                 Rect::from_xywh(x, y, w, h),
                 None,
                 grapheme.to_string(),
@@ -1304,7 +1304,7 @@ impl MessageTextWidget {
                         if !self.highlights.is_empty() {
                             let base = visible.start;
                             for (piece, hit) in
-                                self.split_highlights(&text[visible.clone()])
+                                self.split_highlights(&text[visible])
                             {
                                 let piece_attrs = if hit {
                                     run_attrs
@@ -1330,13 +1330,13 @@ impl MessageTextWidget {
                         }
                         if attrs.code || self.emoji_provider.is_none() {
                             spans.push((
-                                &text[visible.clone()],
+                                &text[visible],
                                 run_attrs.clone(),
                             ));
                             continue;
                         }
                         self.push_text_with_emoji(
-                            &text[visible.clone()],
+                            &text[visible],
                             &run_attrs,
                             &mut spans,
                             &mut emoji_images,

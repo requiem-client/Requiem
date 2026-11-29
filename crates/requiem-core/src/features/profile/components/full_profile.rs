@@ -601,7 +601,7 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
             ButtonProps::default()
                 .size(ButtonSize::Small)
                 .label(
-                    requiem_i18n::t!("full-profile-edit-profile").to_string(),
+                    requiem_i18n::t!("full-profile-edit-profile"),
                 )
                 .icon(PENCIL)
                 .on_click(move || {
@@ -629,7 +629,7 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
                 ButtonProps::default()
                     .size(ButtonSize::Small)
                     .label(
-                        requiem_i18n::t!("full-profile-add-friend").to_string(),
+                        requiem_i18n::t!("full-profile-add-friend"),
                     )
                     .icon(USER_PLUS)
                     .on_click(move || {
@@ -756,7 +756,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
         ));
         if ctx.relationship == Some(BLOCKED) {
             let (q, h, u) =
-                (ctx.queries.clone(), ctx.http.cloned(), ui.clone());
+                (ctx.queries.clone(), ctx.http.cloned(), ui);
             items.push(MenuItem::danger(
                 requiem_i18n::t!("full-profile-unblock"),
                 move || {
@@ -977,7 +977,7 @@ fn note_field(ctx: &Ctx<'_>) -> Node {
     let field = TextInputProps::default()
         .text(initial)
         .placeholder(
-            requiem_i18n::t!("full-profile-click-to-add-a-note").to_string(),
+            requiem_i18n::t!("full-profile-click-to-add-a-note"),
         )
         .font_size(14.0_f32)
         .color(TEXT_DEFAULT)
@@ -1501,13 +1501,13 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         let friends_label = if friend_count > 0 {
             requiem_i18n::t!("mutual-friends", count = friend_count)
         } else {
-            requiem_i18n::t!("full-profile-no-mutual-friends").to_string()
+            requiem_i18n::t!("full-profile-no-mutual-friends")
         };
         items.push(TabItem::new(TAB_FRIENDS, friends_label));
         let servers_label = if server_count > 0 {
             requiem_i18n::t!("mutual-servers", count = server_count)
         } else {
-            requiem_i18n::t!("full-profile-no-mutual-servers").to_string()
+            requiem_i18n::t!("full-profile-no-mutual-servers")
         };
         items.push(TabItem::new(TAB_SERVERS, servers_label));
         items
@@ -1590,7 +1590,7 @@ fn activity(ctx: &Ctx<'_>) -> Node {
     let message = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-message").to_string())
+        .label(requiem_i18n::t!("full-profile-message"))
         .icon(CHAT)
         .build();
     let buttons = StackProps::horizontal()
@@ -1721,7 +1721,7 @@ fn board(ctx: &Ctx<'_>) -> Node {
 fn wishlist() -> Node {
     let shop = ButtonProps::default()
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-explore-the-shop").to_string())
+        .label(requiem_i18n::t!("full-profile-explore-the-shop"))
         .icon(SHOP)
         .build();
     let buttons = StackProps::horizontal()
@@ -1736,7 +1736,7 @@ fn wishlist() -> Node {
         .build()
         .child(
             TextProps::styled(
-                requiem_i18n::t!("full-profile-no-hearts-yet").to_string(),
+                requiem_i18n::t!("full-profile-no-hearts-yet"),
                 TextVariant::TEXT_MD_MEDIUM,
             )
             .color(TEXT_STRONG)
@@ -1746,7 +1746,7 @@ fn wishlist() -> Node {
         title = title.child(
             Node::new(
                 "div",
-                ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+                ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
             )
             .class(full_profile::EMPTY_TITLE_EMOJI),
         );
@@ -1972,7 +1972,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
     let message = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-message").to_string())
+        .label(requiem_i18n::t!("full-profile-message"))
         .icon(CHAT)
         .build();
     let header = div()
@@ -2161,7 +2161,7 @@ pub fn build_block_modal(
     .build();
     let subtitle = TextProps::styled(
         requiem_i18n::t!("full-profile-stop-direct-contact-and-limit-what")
-            .to_string(),
+            ,
         TextVariant::TEXT_MD_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -2233,7 +2233,7 @@ pub fn build_block_modal(
         ButtonProps::default()
             .variant(ButtonVariant::Secondary)
             .size(ButtonSize::Small)
-            .label(requiem_i18n::t!("full-profile-view-details").to_string())
+            .label(requiem_i18n::t!("full-profile-view-details"))
             .on_click(move || {
                 overlays.close_block_confirm();
                 let Some(http) = http.clone() else { return };
@@ -2258,7 +2258,7 @@ pub fn build_block_modal(
                 requiem_i18n::t!(
                     "full-profile-get-space-from-them-without-letting"
                 )
-                .to_string(),
+                ,
                 TextVariant::TEXT_XS_MEDIUM,
             )
             .color(TEXT_SECONDARY)
@@ -2286,7 +2286,7 @@ pub fn build_block_modal(
         .child(ignore_card);
     let guide = TextLinkProps::default()
         .label(
-            requiem_i18n::t!("full-profile-explore-feature-guide").to_string(),
+            requiem_i18n::t!("full-profile-explore-feature-guide"),
         )
         .variant(TextLinkVariant::Anchor)
         .on_click(|| link::open_url(BLOCK_GUIDE_URL))
@@ -2317,7 +2317,7 @@ pub fn build_block_modal(
             (overlays.clone(), queries.clone(), http.cloned());
         ButtonProps::default()
             .variant(ButtonVariant::CriticalPrimary)
-            .label(requiem_i18n::t!("full-profile-block").to_string())
+            .label(requiem_i18n::t!("full-profile-block"))
             .on_click(move || {
                 overlays.close_block_confirm();
                 let Some(http) = http.clone() else { return };
@@ -2329,7 +2329,7 @@ pub fn build_block_modal(
     };
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("full-profile-cancel").to_string())
+        .label(requiem_i18n::t!("full-profile-cancel"))
         .on_click(close)
         .build();
     let footer = div()

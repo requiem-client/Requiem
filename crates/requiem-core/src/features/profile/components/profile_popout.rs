@@ -409,7 +409,7 @@ fn partial_notice() -> Node {
     HelpMessageProps::default()
         .content(
             TextProps::styled(
-                requiem_i18n::t!("full-profile-load-partial").to_string(),
+                requiem_i18n::t!("full-profile-load-partial"),
                 TextVariant::TEXT_SM_MEDIUM,
             )
             .color(TEXT_DEFAULT)
@@ -428,7 +428,7 @@ fn known_profile(
         user: user_profile::ProfileUser {
             id: user_id,
             username: user.as_ref().map_or_else(
-                || requiem_i18n::t!("home-unknown").to_string(),
+                || requiem_i18n::t!("home-unknown"),
                 |u| u.username.clone(),
             ),
             discriminator: user
@@ -876,7 +876,7 @@ pub fn build(
             }
             let label =
                 requiem_i18n::t!("mutual-servers", count = mutual_guild_count);
-            let open = open_full_tab.clone();
+            let open = open_full_tab;
             let section = StackProps::horizontal()
                 .align(Align::Center)
                 .gap(4)
@@ -947,7 +947,7 @@ pub fn build(
         let button = ButtonProps::default()
             .size(ButtonSize::Small)
             .full_width(true)
-            .label(requiem_i18n::t!("profile-popout-edit-profile").to_string())
+            .label(requiem_i18n::t!("profile-popout-edit-profile"))
             .icon(PENCIL)
             .on_click(move || {
                 close_popouts(&close_state);
@@ -1206,7 +1206,7 @@ pub fn more_menu(
     ));
 
     if relationship == Some(BLOCKED) {
-        let (q, h, c) = (queries.clone(), http.cloned(), close.clone());
+        let (q, h, c) = (queries.clone(), http.cloned(), close);
         items.push(MenuItem::danger(
             requiem_i18n::t!("profile-popout-unblock"),
             move || {
@@ -1304,7 +1304,7 @@ pub fn build_webhook(
         .child(icon(MORE_HORIZONTAL, Color::WHITE).class(cls::BANNER_BTN_ICON));
     let buttons = div().class(cls::BANNER_BUTTONS).child(
         TooltipProps::default()
-            .text(requiem_i18n::t!("profile-popout-more").to_string())
+            .text(requiem_i18n::t!("profile-popout-more"))
             .build(more),
     );
 
@@ -1489,7 +1489,7 @@ pub fn build_role_section(
     let add_button = if assigned.is_empty() {
         add_button.child(
             TextProps::styled(
-                requiem_i18n::t!("profile-popout-add-role").to_string(),
+                requiem_i18n::t!("profile-popout-add-role"),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_SECONDARY)
@@ -1547,11 +1547,11 @@ fn role_picker(
             role_search.clone(),
             visible.clone(),
             any_visible.clone(),
-            names.clone(),
+            names,
         );
         TextInputProps::new()
             .text(role_search.peek())
-            .placeholder(requiem_i18n::t!("profile-popout-role").to_string())
+            .placeholder(requiem_i18n::t!("profile-popout-role"))
             .autofocus(true)
             .on_change(move |text: &str| {
                 let query = text.to_lowercase();
@@ -1645,7 +1645,7 @@ fn role_picker(
         )
         .child(
             TextProps::styled(
-                requiem_i18n::t!("profile-popout-no-items-to-show").to_string(),
+                requiem_i18n::t!("profile-popout-no-items-to-show"),
                 TextVariant::TEXT_MD_MEDIUM,
             )
             .color(TEXT_DEFAULT)

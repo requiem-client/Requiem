@@ -517,7 +517,7 @@ pub fn text_input(props: TextInputProps) -> Node {
                 content: helper,
                 size: 12.0,
                 color: TEXT_SECONDARY,
-                fonts: Some(fonts.clone()),
+                fonts: Some(fonts),
                 ..Default::default()
             }));
         }

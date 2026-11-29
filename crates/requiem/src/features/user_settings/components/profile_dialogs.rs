@@ -82,11 +82,11 @@ pub fn build(
         ProfileDialog::Image { target, upload } => {
             let body = image_preview(target, &upload, state, fonts);
             let apply = {
-                let (close, draft) = (close.clone(), draft.clone());
+                let (close, draft) = (close.clone(), draft);
                 ButtonProps::default()
                     .variant(ButtonVariant::Primary)
                     .label(
-                        requiem_i18n::t!("profile-dialogs-apply").to_string(),
+                        requiem_i18n::t!("profile-dialogs-apply"),
                     )
                     .on_click(move || {
                         let upload = upload.clone();
@@ -125,7 +125,7 @@ pub fn build(
     let heading = HeadingProps::default()
         .level(HeadingLevel::H1)
         .variant(TextVariant::HEADING_LG_SEMIBOLD)
-        .content(title.to_string())
+        .content(title)
         .color(TEXT_STRONG)
         .build();
     let dismiss = close.clone();

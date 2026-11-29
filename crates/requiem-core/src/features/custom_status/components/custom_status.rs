@@ -204,7 +204,7 @@ impl ClearAfter {
             }
             Self::Never => {
                 return requiem_i18n::t!("custom-status-don-t-clear")
-                    .to_string();
+                    ;
             }
         };
         let at = self
@@ -230,7 +230,7 @@ impl ClearAfter {
         now: DateTime<Local>,
     ) -> String {
         match self.lands_at(now) {
-            None => requiem_i18n::t!("custom-status-don-t-clear").to_string(),
+            None => requiem_i18n::t!("custom-status-don-t-clear"),
             Some(at) if at.date_naive() == now.date_naive() => {
                 requiem_i18n::t!(
                     "custom-status-clear-at",
@@ -489,7 +489,7 @@ fn emoji_image(
         None => twemoji::tile(&emoji.name).map(|(image, (x, y, w, h))| {
             Node::new(
                 "div",
-                ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+                ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
             )
         }),
         Some(id) => images
@@ -856,7 +856,7 @@ pub fn build_modal(
             .build()
     };
     let label = TextProps::styled(
-        requiem_i18n::t!("custom-status-status").to_string(),
+        requiem_i18n::t!("custom-status-status"),
         TextVariant::TEXT_MD_SEMIBOLD,
     )
     .color(TEXT_DEFAULT)
@@ -931,13 +931,13 @@ pub fn build_modal(
     let save_button = {
         let save = save.clone();
         ButtonProps::default()
-            .label(requiem_i18n::t!("custom-status-save").to_string())
+            .label(requiem_i18n::t!("custom-status-save"))
             .on_click(move || save())
             .build()
     };
 
     let title = TextProps::styled(
-        requiem_i18n::t!("custom-status-set-your-status").to_string(),
+        requiem_i18n::t!("custom-status-set-your-status"),
         TextVariant::TEXT_LG_SEMIBOLD,
     )
     .color(TEXT_STRONG)

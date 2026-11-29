@@ -128,7 +128,7 @@ fn dialog() -> Node {
     let toggle_state = DIALOG.with(Dialog::toggle);
     let done = ButtonProps::default()
         .variant(ButtonVariant::Primary)
-        .label(requiem_i18n::t!("keybinds-dialog-done").to_string())
+        .label(requiem_i18n::t!("keybinds-dialog-done"))
         .on_click(close)
         .build();
     ModalProps::default()

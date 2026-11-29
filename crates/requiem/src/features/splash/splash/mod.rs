@@ -174,7 +174,7 @@ fn progress_phase(progress: Progress) -> Phase {
                 percent = (overall * 100.0).round()
             )
         }
-        Stage::Fonts => requiem_i18n::t!("splash-preparing-fonts").to_string(),
+        Stage::Fonts => requiem_i18n::t!("splash-preparing-fonts"),
     };
     Phase::Working {
         label,
@@ -272,7 +272,7 @@ fn build(
                                 .variant(ButtonVariant::Primary)
                                 .label(
                                     requiem_i18n::t!("splash-retry")
-                                        .to_string(),
+                                        ,
                                 )
                                 .on_click({
                                     let retry = actions.retry.clone();
@@ -284,7 +284,7 @@ fn build(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Secondary)
                                 .label(
-                                    requiem_i18n::t!("splash-quit").to_string(),
+                                    requiem_i18n::t!("splash-quit"),
                                 )
                                 .on_click({
                                     let quit = actions.quit.clone();
@@ -405,7 +405,7 @@ pub fn run(config: AssetsConfig) -> i32 {
         typeface: theme::make_typeface(Weight::MEDIUM),
         text_fonts: TextFonts::new(2 * 1024 * 1024),
     };
-    font_system::install_ambient(fonts.text_fonts.clone());
+    font_system::install_ambient(fonts.text_fonts);
 
     let (state, pending) = match first {
         Ok((manifest, source, logo)) => (
@@ -473,7 +473,7 @@ pub fn run(config: AssetsConfig) -> i32 {
         .push(cls::ROOT.to_string());
     let effect = {
         let (state, tick, actions, config) =
-            (state.clone(), tick.clone(), actions.clone(), config.clone());
+            (state.clone(), tick.clone(), actions, config.clone());
         section(&mut tree, root, move || {
             tick.get();
             build(&state.borrow(), &actions, &config)
@@ -482,7 +482,7 @@ pub fn run(config: AssetsConfig) -> i32 {
     cascade::apply_stylesheet(&mut tree, &shell::load_theme());
 
     let on_event = {
-        let (state, tick) = (state.clone(), tick.clone());
+        let (state, tick) = (state, tick);
         move |event: SplashEvent, _tree: &mut WidgetTree| {
             {
                 let mut state = state.borrow_mut();
@@ -517,8 +517,8 @@ pub fn run(config: AssetsConfig) -> i32 {
 
     if let Some((manifest, source)) = pending {
         runtime.spawn(second_stage(
-            http.clone(),
-            config.clone(),
+            http,
+            config,
             manifest,
             source,
             send.clone(),

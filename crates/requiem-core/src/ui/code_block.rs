@@ -1348,7 +1348,7 @@ mod tests {
         };
         let lang = Lang::from_alias(&block.lang);
         let widget =
-            CodeBlockWidget::new(block.code.clone(), lang, &fonts, None);
+            CodeBlockWidget::new(block.code, lang, &fonts, None);
         let known = Size {
             width: None,
             height: None,

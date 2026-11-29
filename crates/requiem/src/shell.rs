@@ -423,7 +423,7 @@ fn guild_header_buttons(
     let pins_button = channel.map(|c| c.id).map(|channel_id| {
         pins::anchor(header_icon_button(
             PIN,
-            requiem_i18n::t!("pins-title").to_string(),
+            requiem_i18n::t!("pins-title"),
             pins::is_open_for(channel_id),
             move || pins::toggle(channel_id),
         ))
@@ -454,7 +454,7 @@ fn guild_header_buttons(
         };
         toolbar = toolbar.child(header_icon_button(
             GROUP,
-            label.to_string(),
+            label,
             showing,
             move || {
                 let show = !open.peek();
@@ -477,19 +477,19 @@ fn dm_header_buttons(
     toolbar = toolbar.children([
         header_icon_button(
             PHONE_CALL,
-            requiem_i18n::t!("home-start-voice-call").to_string(),
+            requiem_i18n::t!("home-start-voice-call"),
             false,
             || {},
         ),
         header_icon_button(
             VIDEO,
-            requiem_i18n::t!("home-start-video-call").to_string(),
+            requiem_i18n::t!("home-start-video-call"),
             false,
             || {},
         ),
         pins::anchor(header_icon_button(
             PIN,
-            requiem_i18n::t!("dm-header-pinned-messages").to_string(),
+            requiem_i18n::t!("dm-header-pinned-messages"),
             pins::is_open_for(dm.id),
             {
                 let channel_id = dm.id;
@@ -498,7 +498,7 @@ fn dm_header_buttons(
         )),
         header_icon_button(
             GROUP_PLUS,
-            requiem_i18n::t!("dm-header-add-friends-to-dm").to_string(),
+            requiem_i18n::t!("dm-header-add-friends-to-dm"),
             false,
             || {},
         ),
@@ -523,7 +523,7 @@ fn dm_header_buttons(
     };
     toolbar = toolbar.child(header_icon_button(
         glyph,
-        label.to_string(),
+        label,
         showing,
         move || open.set(!open.peek()),
     ));

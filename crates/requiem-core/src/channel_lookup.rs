@@ -96,7 +96,7 @@ fn name_of(
 }
 
 fn no_access() -> String {
-    requiem_i18n::t!("channel-mention-no-access").to_string()
+    requiem_i18n::t!("channel-mention-no-access")
 }
 
 fn fetch(

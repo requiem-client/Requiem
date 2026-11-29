@@ -539,7 +539,7 @@ fn split_button(
         requiem_i18n::t!("voice-output-options")
     };
     let chevron = TooltipProps::default()
-        .text(label.to_string())
+        .text(label)
         .build(chevron);
 
     div()
@@ -711,7 +711,7 @@ pub fn build(
         Some(on_toggle_mute),
         mute_toggle.on,
         Kind::Input,
-        mute_tip.to_string(),
+        mute_tip,
     );
 
     let deafen_icon = DeafenIconWidget::new(deafen_toggle);
@@ -728,7 +728,7 @@ pub fn build(
         Some(on_toggle_deafen),
         deafen_toggle.on,
         Kind::Output,
-        deafen_tip.to_string(),
+        deafen_tip,
     );
 
     let settings_glyph = Node::new("span", SettingsIconWidget::new())
@@ -741,7 +741,7 @@ pub fn build(
         .build()
         .on_context_menu({
             let (user, avatar, fonts) =
-                (user.clone(), avatar_image.clone(), fonts.clone());
+                (user.clone(), avatar_image, fonts.clone());
             move |x: f32, y: f32| {
                 let (user, avatar, fonts) =
                     (user.clone(), avatar.clone(), fonts.clone());
@@ -760,7 +760,7 @@ pub fn build(
         })
         .child(settings_glyph);
     let settings_btn = TooltipProps::default()
-        .text(requiem_i18n::t!("voice-user-settings").to_string())
+        .text(requiem_i18n::t!("voice-user-settings"))
         .build(settings_btn);
 
     let panel = div()

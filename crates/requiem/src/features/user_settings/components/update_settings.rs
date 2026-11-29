@@ -329,7 +329,7 @@ fn review_step(review: Review) -> Node {
 
     let ready = review.armed && page().host_matches.get();
     let use_it = {
-        let review = review.clone();
+        let review = review;
         ButtonProps::new(
             ButtonVariant::CriticalPrimary,
             requiem_i18n::t!("update-settings-use-server"),

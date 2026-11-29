@@ -113,7 +113,7 @@ fn wire_channel_selection(
 ) {
     let selected_channel = signals.selected_channel.clone();
     signals.on_select_channel = {
-        let selected_channel = selected_channel.clone();
+        let selected_channel = selected_channel;
         let select_tx = select_tx.clone();
         let state = state.clone();
         Rc::new(move |channel_id: Id<ChannelMarker>| {
@@ -163,9 +163,9 @@ fn wire_voice_toggles(signals: &mut RootSignals) {
     };
     signals.on_toggle_deafen = {
         let (mute_toggle, deafen_toggle, mute_choice) = (
-            mute_toggle.clone(),
-            deafen_toggle.clone(),
-            mute_choice.clone(),
+            mute_toggle,
+            deafen_toggle,
+            mute_choice,
         );
         Rc::new(move || {
             let next = !deafen_toggle.peek().on;
@@ -207,7 +207,7 @@ fn wire_settings(
     };
     signals.account_popout.on_edit_profile = {
         let settings_modal_open = settings_modal_open.clone();
-        let settings_ui = settings_ui.clone();
+        let settings_ui = settings_ui;
         Rc::new(move || {
             settings_ui.update(|ui| {
                 ui.category = profile_settings::PROFILES_CATEGORY.to_string();
@@ -217,7 +217,7 @@ fn wire_settings(
         })
     };
     signals.on_close_settings = {
-        let settings_modal_open = settings_modal_open.clone();
+        let settings_modal_open = settings_modal_open;
         Rc::new(move || settings_modal_open.update(|t| *t = t.set(false)))
     };
 
@@ -265,7 +265,7 @@ fn wire_presence(
     let arm_expiry: Rc<dyn Fn()> = {
         let (own_custom, timer, set_custom) = (
             state.presence.custom_status.clone(),
-            expiry_timer.clone(),
+            expiry_timer,
             set_custom.clone(),
         );
         Rc::new(move || {
@@ -330,7 +330,7 @@ fn wire_profile_overlays(
         .account_popout
         .on_view_full_profile = {
         let (state, overlays, selected_channel) =
-            (state.clone(), overlays.clone(), selected_channel.clone());
+            (state.clone(), overlays, selected_channel);
         Rc::new(move || {
             let Some(user_id) = state
                 .users
@@ -412,7 +412,7 @@ fn install_context_menu(
         toasts: toasts.clone(),
         open_profile: {
             let (overlays, state, selected_channel) =
-                (overlays.clone(), state.clone(), selected_channel.clone());
+                (overlays.clone(), state.clone(), selected_channel);
             Rc::new(move |user_id, guild_id, focus_note| {
                 let guild_id = guild_id.or_else(|| {
                     ui::resolve_selected_guild(&state, selected_channel.peek())
@@ -427,7 +427,7 @@ fn install_context_menu(
             })
         },
         confirm_block: {
-            let overlays = overlays.clone();
+            let overlays = overlays;
             Rc::new(move |user_id, name, location| {
                 overlays.confirm_block(user_id, name, location);
             })
@@ -443,7 +443,7 @@ fn install_context_menu(
         },
         open_settings: {
             let (settings_ui, open) =
-                (settings_ui.clone(), settings_modal_open.clone());
+                (settings_ui.clone(), settings_modal_open);
             Rc::new(move |page: &str| {
                 settings_ui.update(|ui| {
                     ui.category = page.to_string();
@@ -479,7 +479,7 @@ fn install_context_menu(
             })
         },
         log_out: {
-            let settings_ui = settings_ui.clone();
+            let settings_ui = settings_ui;
             Rc::new(move || {
                 settings_ui.update(|ui| {
                     ui.logout_confirm = ui.logout_confirm.set(true);

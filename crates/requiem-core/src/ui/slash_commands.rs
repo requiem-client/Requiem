@@ -145,7 +145,7 @@ pub fn candidates(
                         begin_app.clone(),
                     );
                 })),
-                subtitle: Some(entry.description.clone()),
+                subtitle: Some(entry.description),
                 avatar_color: Some(super::default_avatar_color(
                     Id::new(app_id.max(1)),
                     "0",
@@ -460,7 +460,7 @@ pub fn dispatch(
         &env.queries,
         Vec::new(),
         String::new(),
-        requiem_i18n::t!("slash-commands-did-not-respond").to_string(),
+        requiem_i18n::t!("slash-commands-did-not-respond"),
         move || async move { commands::send_interaction(&http, &body).await },
     );
     true

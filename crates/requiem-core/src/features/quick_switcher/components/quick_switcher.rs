@@ -673,7 +673,7 @@ fn results_list(env: &HomeEnv) -> Node {
         list = list.child(
             TextProps::styled(
                 requiem_i18n::t!("quick-switcher-previous-channels")
-                    .to_string(),
+                    ,
                 TextVariant::TEXT_XS_SEMIBOLD,
             )
             .color(TEXT_SECONDARY)
@@ -779,7 +779,7 @@ fn results_list(env: &HomeEnv) -> Node {
                 Node::new("div", NoResultsArt).class(cls::EMPTY_ART),
                 TextProps::styled(
                     requiem_i18n::t!("quick-switcher-can-t-seem-to-find-what")
-                        .to_string(),
+                        ,
                     TextVariant::TEXT_MD_MEDIUM,
                 )
                 .color(TEXT_SUBTLE)

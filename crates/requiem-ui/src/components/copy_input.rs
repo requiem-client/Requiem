@@ -95,7 +95,7 @@ pub fn copy_input(props: CopyInputProps) -> Node {
             TEXT_DEFAULT,
             INPUT_PLACEHOLDER,
             fonts.font_system.clone(),
-            fonts.glyph_cache.clone(),
+            fonts.glyph_cache,
             false,
         )
         .with_read_only()
