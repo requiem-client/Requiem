@@ -154,6 +154,7 @@ mod desktop {
     use std::process::{Command, Stdio};
 
     use requiem_core::notifications::Notification;
+    use super::APP_NAME;
 
     #[cfg(target_os = "macos")]
     fn applescript_string(text: &str) -> String {

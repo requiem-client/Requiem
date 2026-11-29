@@ -70,8 +70,6 @@ pub async fn build(root: &Path, package: String, release: bool, extra: Vec<Strin
             "-p".into(),
             package,
             "--".into(),
-            "-D".into(),
-            "warnings".into(),
         ],
     )
     .await

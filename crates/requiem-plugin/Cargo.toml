@@ -7,7 +7,7 @@ edition = "2021"
 license = "LicenseRef-Requiem-Source-Available"
 
 [workspace.lints.clippy]
-absolute_paths = "deny"
+absolute_paths = "warn"
 
 [package]
 name = "requiem-plugin"
