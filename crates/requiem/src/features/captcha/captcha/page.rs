@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use requiem_core::ui;
 use serde_json::json;
 
@@ -66,11 +67,13 @@ pub fn html(
         "graphic": request.graphic.is_some(),
         "theme": theme,
     });
-    let fonts: String = request
+    let fonts = request
         .fonts
         .iter()
-        .map(|font| format!("@font-face {{ font-family: \"gg sans\"; font-weight: {}; src: url(data:font/woff2;base64,{}) format(\"woff2\"); }}\n", font.weight, font.woff2))
-        .collect();
+        .fold(String::new(), |mut acc, font| {
+            write!(acc, "@font-face {{ font-family: \"gg sans\"; font-weight: {}; src: url(data:font/woff2;base64,{}) format(\"woff2\"); }}\n", font.weight, font.woff2);
+            acc
+        });
     let graphic = request
         .graphic
         .as_ref()

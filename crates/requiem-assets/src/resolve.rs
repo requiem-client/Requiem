@@ -1,10 +1,11 @@
 use std::{
-    collections,
     collections::{
+        BTreeMap,
         BTreeSet,
         HashMap,
         HashSet,
     },
+    fmt::Write as _,
     mem,
     str,
 };
@@ -130,9 +131,9 @@ pub struct Inventory {
 
     pub lottie: Vec<String>,
 
-    pub fonts: collections::BTreeMap<String, Vec<String>>,
+    pub fonts: BTreeMap<String, Vec<String>>,
 
-    pub files: collections::BTreeMap<String, Vec<(Option<String>, String)>>,
+    pub files: BTreeMap<String, Vec<(Option<String>, String)>>,
 }
 
 #[derive(Default)]
@@ -1043,8 +1044,9 @@ pub(crate) fn path_tokens(d: &str) -> Vec<String> {
 
 #[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(256 * 2);
+    for byte in Sha256::digest(bytes) {
+        write!(&mut buf, "{byte:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }
