@@ -227,11 +227,17 @@ fn main() {
 
     updater::on_start(&argv);
 
-    if env::args().any(|arg| arg == splash::FLAG) {
+    if argv
+        .iter()
+        .any(|arg| arg == splash::FLAG)
+    {
         process::exit(splash::run(requiem::assets_config()));
     }
 
-    if env::args().any(|arg| arg == captcha::FLAG) {
+    if argv
+        .iter()
+        .any(|arg| arg == captcha::FLAG)
+    {
         process::exit(captcha::run());
     }
 
