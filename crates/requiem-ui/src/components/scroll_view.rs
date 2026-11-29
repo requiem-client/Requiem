@@ -15,7 +15,7 @@ pub struct OnScroll(pub Option<Box<dyn FnMut(f32, f32)>>);
 
 impl<F: FnMut(f32, f32) + 'static> From<F> for OnScroll {
     fn from(f: F) -> Self {
-        OnScroll(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 #[derive(Clone)]
@@ -26,13 +26,13 @@ pub enum TopFade {
 
 impl From<Color> for TopFade {
     fn from(color: Color) -> Self {
-        TopFade::Color(color)
+        Self::Color(color)
     }
 }
 
 impl From<&'static str> for TopFade {
     fn from(token: &'static str) -> Self {
-        TopFade::Token(token)
+        Self::Token(token)
     }
 }
 

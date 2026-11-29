@@ -110,7 +110,7 @@ enum IconSource {
 #[derive(Default)]
 struct Module {
     icons: BTreeMap<String, (String, IconSource)>,
-    children: BTreeMap<String, Module>,
+    children: BTreeMap<String, Self>,
 }
 
 fn remote_stems(manifest_dir: &Path) -> Vec<String> {

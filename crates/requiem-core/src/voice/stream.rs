@@ -25,7 +25,7 @@ pub enum StreamKey {
 }
 
 impl StreamKey {
-    pub fn parse(s: &str) -> Option<StreamKey> {
+    pub fn parse(s: &str) -> Option<Self> {
         let mut parts = s.split(':');
         match (
             parts.next(),
@@ -35,14 +35,14 @@ impl StreamKey {
             parts.next(),
         ) {
             (Some("guild"), Some(guild), Some(channel), Some(owner), None) => {
-                Some(StreamKey::Guild {
+                Some(Self::Guild {
                     guild_id: guild.parse().ok()?,
                     channel_id: channel.parse().ok()?,
                     owner_id: owner.parse().ok()?,
                 })
             }
             (Some("call"), Some(channel), Some(owner), None, _) => {
-                Some(StreamKey::Call {
+                Some(Self::Call {
                     channel_id: channel.parse().ok()?,
                     owner_id: owner.parse().ok()?,
                 })
@@ -53,12 +53,12 @@ impl StreamKey {
 
     pub fn to_string(&self) -> String {
         match *self {
-            StreamKey::Guild {
+            Self::Guild {
                 guild_id,
                 channel_id,
                 owner_id,
             } => format!("guild:{guild_id}:{channel_id}:{owner_id}"),
-            StreamKey::Call {
+            Self::Call {
                 channel_id,
                 owner_id,
             } => format!("call:{channel_id}:{owner_id}"),
@@ -75,8 +75,8 @@ pub enum StreamType {
 impl StreamType {
     pub fn as_str(self) -> &'static str {
         match self {
-            StreamType::Guild => "guild",
-            StreamType::Call => "call",
+            Self::Guild => "guild",
+            Self::Call => "call",
         }
     }
 }

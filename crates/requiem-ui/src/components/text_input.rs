@@ -52,7 +52,7 @@ pub struct OnChange(pub Option<Box<dyn FnMut(&str)>>);
 
 impl<F: FnMut(&str) + 'static> From<F> for OnChange {
     fn from(f: F) -> Self {
-        OnChange(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -62,7 +62,7 @@ pub struct OnSubmit(pub Option<Box<dyn FnMut(String)>>);
 
 impl<F: FnMut(String) + 'static> From<F> for OnSubmit {
     fn from(f: F) -> Self {
-        OnSubmit(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -72,7 +72,7 @@ pub struct OnFocusChange(pub Option<Box<dyn FnMut(bool)>>);
 
 impl<F: FnMut(bool) + 'static> From<F> for OnFocusChange {
     fn from(f: F) -> Self {
-        OnFocusChange(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -86,7 +86,7 @@ impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F>
     for KeyHook
 {
     fn from(f: F) -> Self {
-        KeyHook(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 

@@ -32,11 +32,11 @@ pub struct Component {
 
     /// Children of a row, section, or container.
     #[serde(default)]
-    pub components: Vec<Component>,
+    pub components: Vec<Self>,
 
     /// A section's button or thumbnail.
     #[serde(default)]
-    pub accessory: Option<Box<Component>>,
+    pub accessory: Option<Box<Self>>,
 
     /// Text display markdown.
     #[serde(default)]

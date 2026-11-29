@@ -41,7 +41,7 @@ pub struct CommandOption {
     pub choices: Vec<CommandChoice>,
 
     #[serde(default)]
-    pub options: Vec<CommandOption>,
+    pub options: Vec<Self>,
     #[serde(default)]
     pub autocomplete: bool,
 }

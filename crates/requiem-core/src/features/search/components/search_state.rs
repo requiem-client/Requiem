@@ -51,72 +51,72 @@ pub enum FilterKind {
 }
 
 impl FilterKind {
-    pub const SUGGESTED: [FilterKind; 4] = [
-        FilterKind::From,
-        FilterKind::In,
-        FilterKind::Has,
-        FilterKind::Mentions,
+    pub const SUGGESTED: [Self; 4] = [
+        Self::From,
+        Self::In,
+        Self::Has,
+        Self::Mentions,
     ];
 
-    pub const ALL: [FilterKind; 9] = [
-        FilterKind::From,
-        FilterKind::In,
-        FilterKind::Mentions,
-        FilterKind::Has,
-        FilterKind::Before,
-        FilterKind::During,
-        FilterKind::After,
-        FilterKind::Pinned,
-        FilterKind::AuthorType,
+    pub const ALL: [Self; 9] = [
+        Self::From,
+        Self::In,
+        Self::Mentions,
+        Self::Has,
+        Self::Before,
+        Self::During,
+        Self::After,
+        Self::Pinned,
+        Self::AuthorType,
     ];
 
     pub fn keyword(self) -> &'static str {
         match self {
-            FilterKind::From => "from",
-            FilterKind::In => "in",
-            FilterKind::Mentions => "mentions",
-            FilterKind::Has => "has",
-            FilterKind::Before => "before",
-            FilterKind::During => "during",
-            FilterKind::After => "after",
-            FilterKind::Pinned => "pinned",
-            FilterKind::AuthorType => "author_type",
+            Self::From => "from",
+            Self::In => "in",
+            Self::Mentions => "mentions",
+            Self::Has => "has",
+            Self::Before => "before",
+            Self::During => "during",
+            Self::After => "after",
+            Self::Pinned => "pinned",
+            Self::AuthorType => "author_type",
         }
     }
 
     pub fn from_keyword(word: &str) -> Option<Self> {
-        FilterKind::ALL
+        Self::ALL
             .into_iter()
             .find(|k| k.keyword().eq_ignore_ascii_case(word))
     }
 
     pub fn title(self) -> String {
         match self {
-            FilterKind::From => {
+            Self::From => {
                 requiem_i18n::t!("search-state-from-a-specific-user")
             }
-            FilterKind::In => {
+            Self::In => {
                 requiem_i18n::t!("search-state-sent-in-a-specific-channel")
             }
-            FilterKind::Has => requiem_i18n::t!(
+            Self::Has => requiem_i18n::t!(
                 "search-state-includes-a-specific-type-of-data"
             ),
-            FilterKind::Mentions => {
+            Self::Mentions => {
                 requiem_i18n::t!("search-state-mentions-a-specific-user")
             }
-            FilterKind::Before => {
+            Self::Before => {
                 requiem_i18n::t!("search-state-before-a-specific-date")
             }
-            FilterKind::During => {
+            Self::During => {
                 requiem_i18n::t!("search-state-during-a-specific-date")
             }
-            FilterKind::After => {
+            Self::After => {
                 requiem_i18n::t!("search-state-after-a-specific-date")
             }
-            FilterKind::Pinned => {
+            Self::Pinned => {
                 requiem_i18n::t!("search-state-pinned-messages")
             }
-            FilterKind::AuthorType => {
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-from-a-type-of-author")
             }
         }
@@ -124,20 +124,20 @@ impl FilterKind {
 
     pub fn hint(self) -> String {
         match self {
-            FilterKind::From | FilterKind::Mentions => {
+            Self::From | Self::Mentions => {
                 requiem_i18n::t!("search-state-hint-user")
             }
-            FilterKind::In => requiem_i18n::t!("search-state-hint-channel"),
-            FilterKind::Has => {
+            Self::In => requiem_i18n::t!("search-state-hint-channel"),
+            Self::Has => {
                 requiem_i18n::t!("search-state-link-embed-or-file")
             }
-            FilterKind::Before | FilterKind::During | FilterKind::After => {
+            Self::Before | Self::During | Self::After => {
                 requiem_i18n::t!("search-state-hint-date")
             }
-            FilterKind::Pinned => {
+            Self::Pinned => {
                 requiem_i18n::t!("search-state-true-or-false")
             }
-            FilterKind::AuthorType => {
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-user-bot-or-webhook")
             }
         }
@@ -145,19 +145,19 @@ impl FilterKind {
 
     pub fn group_label(self) -> String {
         match self {
-            FilterKind::From => requiem_i18n::t!("search-state-from-user"),
-            FilterKind::In => requiem_i18n::t!("search-state-in-channel"),
-            FilterKind::Mentions => {
+            Self::From => requiem_i18n::t!("search-state-from-user"),
+            Self::In => requiem_i18n::t!("search-state-in-channel"),
+            Self::Mentions => {
                 requiem_i18n::t!("search-state-mentions-user")
             }
-            FilterKind::Has => {
+            Self::Has => {
                 requiem_i18n::t!("search-state-message-contains")
             }
-            FilterKind::Before => requiem_i18n::t!("search-state-before-date"),
-            FilterKind::During => requiem_i18n::t!("search-state-during-date"),
-            FilterKind::After => requiem_i18n::t!("search-state-after-date"),
-            FilterKind::Pinned => requiem_i18n::t!("search-state-pinned"),
-            FilterKind::AuthorType => {
+            Self::Before => requiem_i18n::t!("search-state-before-date"),
+            Self::During => requiem_i18n::t!("search-state-during-date"),
+            Self::After => requiem_i18n::t!("search-state-after-date"),
+            Self::Pinned => requiem_i18n::t!("search-state-pinned"),
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-author-type")
             }
         }
@@ -166,7 +166,7 @@ impl FilterKind {
     pub fn is_date(self) -> bool {
         matches!(
             self,
-            FilterKind::Before | FilterKind::During | FilterKind::After
+            Self::Before | Self::During | Self::After
         )
     }
 }
@@ -982,7 +982,7 @@ pub struct FiltersDraft {
 
 impl FiltersDraft {
     pub fn from_query(query: &Query) -> (Self, Vec<(FilterKind, String)>) {
-        let mut draft = FiltersDraft::default();
+        let mut draft = Self::default();
         let mut dates = Vec::new();
         for segment in &query.segments {
             let Segment::Filter(Token {

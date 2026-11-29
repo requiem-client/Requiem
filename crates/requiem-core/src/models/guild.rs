@@ -144,9 +144,9 @@ impl RoleStyle {
         solid: i64,
     ) -> (i64, Option<i64>, Option<i64>) {
         match self {
-            RoleStyle::Solid => (solid, None, None),
-            RoleStyle::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
-            RoleStyle::Holographic => {
+            Self::Solid => (solid, None, None),
+            Self::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
+            Self::Holographic => {
                 (0xA9C9FF, Some(0xFFBBEC), Some(0xFFC3A0))
             }
         }
@@ -157,9 +157,9 @@ impl RoleStyle {
         tertiary: Option<i64>,
     ) -> Self {
         match (secondary, tertiary) {
-            (_, Some(_)) => RoleStyle::Holographic,
-            (Some(_), None) => RoleStyle::Gradient,
-            _ => RoleStyle::Solid,
+            (_, Some(_)) => Self::Holographic,
+            (Some(_), None) => Self::Gradient,
+            _ => Self::Solid,
         }
     }
 }

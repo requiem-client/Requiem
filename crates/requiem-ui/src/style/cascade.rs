@@ -200,7 +200,7 @@ impl StyleIndex {
             }
         }
         crate::install_theme_tokens(custom_properties.clone());
-        StyleIndex {
+        Self {
             rules,
             resolved: RefCell::new(ResolvedTheme {
                 resolved,

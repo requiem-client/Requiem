@@ -300,14 +300,14 @@ pub struct PluginHost {
     db: requiem_db::Db,
     state: Mutex<PersistedState>,
     timers: timers::Timers,
-    me: Weak<PluginHost>,
+    me: Weak<Self>,
 }
 
 impl PluginHost {
     pub fn new(
         root: impl Into<PathBuf>,
         services: Arc<dyn HostServices>,
-    ) -> Result<Arc<PluginHost>, Error> {
+    ) -> Result<Arc<Self>, Error> {
         let root = root.into();
         fs::create_dir_all(&root)
             .map_err(|err| Error::Io(format!("{}: {err}", root.display())))?;
@@ -325,7 +325,7 @@ impl PluginHost {
         root: impl Into<PathBuf>,
         db: requiem_db::Db,
         services: Arc<dyn HostServices>,
-    ) -> Result<Arc<PluginHost>, Error> {
+    ) -> Result<Arc<Self>, Error> {
         let root = root.into();
         fs::create_dir_all(root.join("installed"))
             .map_err(|err| Error::Io(format!("{}: {err}", root.display())))?;
@@ -351,7 +351,7 @@ impl PluginHost {
             .document(STATE_DOCUMENT)
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
-        let host = Arc::new_cyclic(|me: &Weak<PluginHost>| PluginHost {
+        let host = Arc::new_cyclic(|me: &Weak<Self>| Self {
             root,
             db,
             engine,

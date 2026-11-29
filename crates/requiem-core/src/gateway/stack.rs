@@ -8,26 +8,26 @@ pub enum Stack {
 }
 
 impl Stack {
-    pub const ORDER: [Stack; 3] = [Stack::Desktop, Stack::Web, Stack::Plain];
+    pub const ORDER: [Self; 3] = [Self::Desktop, Self::Web, Self::Plain];
 
     pub fn query(self) -> &'static str {
         match self {
-            Stack::Desktop => "encoding=etf&v=9&compress=zstd-stream",
-            Stack::Web => "encoding=json&v=9&compress=zlib-stream",
-            Stack::Plain => "encoding=json&v=9",
+            Self::Desktop => "encoding=etf&v=9&compress=zstd-stream",
+            Self::Web => "encoding=json&v=9&compress=zlib-stream",
+            Self::Plain => "encoding=json&v=9",
         }
     }
 
     fn key(self) -> &'static str {
         match self {
-            Stack::Desktop => "desktop",
-            Stack::Web => "web",
-            Stack::Plain => "plain",
+            Self::Desktop => "desktop",
+            Self::Web => "web",
+            Self::Plain => "plain",
         }
     }
 
-    fn from_key(key: &str) -> Option<Stack> {
-        Stack::ORDER
+    fn from_key(key: &str) -> Option<Self> {
+        Self::ORDER
             .into_iter()
             .find(|s| s.key() == key)
     }

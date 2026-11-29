@@ -65,9 +65,9 @@ pub enum TooltipColor {
 impl TooltipColor {
     fn class(self) -> &'static str {
         match self {
-            TooltipColor::Primary => classes_tooltip::PRIMARY,
-            TooltipColor::Green => classes_tooltip::GREEN,
-            TooltipColor::Brand => classes_tooltip::BRAND,
+            Self::Primary => classes_tooltip::PRIMARY,
+            Self::Green => classes_tooltip::GREEN,
+            Self::Brand => classes_tooltip::BRAND,
         }
     }
 }
@@ -232,7 +232,7 @@ impl TooltipState {
     fn schedule(
         &self,
         delay: Duration,
-        f: impl FnOnce(&TooltipState) + 'static,
+        f: impl FnOnce(&Self) + 'static,
     ) {
         let this = self.clone();
         let handle = set_timeout(delay, move || f(&this));

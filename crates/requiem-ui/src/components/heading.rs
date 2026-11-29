@@ -25,23 +25,23 @@ pub enum HeadingLevel {
 impl HeadingLevel {
     pub fn default_variant(self) -> TextVariant {
         match self {
-            HeadingLevel::H1 => TextVariant::HEADING_XXL_BOLD,
-            HeadingLevel::H2 => TextVariant::HEADING_XL_BOLD,
-            HeadingLevel::H3 => TextVariant::HEADING_LG_BOLD,
-            HeadingLevel::H4 => TextVariant::HEADING_MD_BOLD,
-            HeadingLevel::H5 => TextVariant::HEADING_SM_BOLD,
-            HeadingLevel::H6 => TextVariant::HEADING_SM_SEMIBOLD,
+            Self::H1 => TextVariant::HEADING_XXL_BOLD,
+            Self::H2 => TextVariant::HEADING_XL_BOLD,
+            Self::H3 => TextVariant::HEADING_LG_BOLD,
+            Self::H4 => TextVariant::HEADING_MD_BOLD,
+            Self::H5 => TextVariant::HEADING_SM_BOLD,
+            Self::H6 => TextVariant::HEADING_SM_SEMIBOLD,
         }
     }
 
     fn tag(self) -> &'static str {
         match self {
-            HeadingLevel::H1 => "h1",
-            HeadingLevel::H2 => "h2",
-            HeadingLevel::H3 => "h3",
-            HeadingLevel::H4 => "h4",
-            HeadingLevel::H5 => "h5",
-            HeadingLevel::H6 => "h6",
+            Self::H1 => "h1",
+            Self::H2 => "h2",
+            Self::H3 => "h3",
+            Self::H4 => "h4",
+            Self::H5 => "h5",
+            Self::H6 => "h6",
         }
     }
 }

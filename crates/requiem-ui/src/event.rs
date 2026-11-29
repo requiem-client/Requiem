@@ -98,14 +98,14 @@ pub enum UiEvent {
 impl UiEvent {
     pub fn point(&self) -> (f32, f32) {
         match *self {
-            UiEvent::MouseMoved { x, y } => (x, y),
-            UiEvent::MouseDown { x, y, .. } => (x, y),
-            UiEvent::MouseUp { x, y, .. } => (x, y),
-            UiEvent::Scroll { x, y, .. } => (x, y),
-            UiEvent::TextInput { .. }
-            | UiEvent::KeyDown { .. }
-            | UiEvent::ImePreedit { .. }
-            | UiEvent::ImeSyncState { .. } => {
+            Self::MouseMoved { x, y } => (x, y),
+            Self::MouseDown { x, y, .. } => (x, y),
+            Self::MouseUp { x, y, .. } => (x, y),
+            Self::Scroll { x, y, .. } => (x, y),
+            Self::TextInput { .. }
+            | Self::KeyDown { .. }
+            | Self::ImePreedit { .. }
+            | Self::ImeSyncState { .. } => {
                 unreachable!(
                     "keyboard events are routed by focus, not hit-tested"
                 )
@@ -116,10 +116,10 @@ impl UiEvent {
     pub fn is_pointer(&self) -> bool {
         matches!(
             self,
-            UiEvent::MouseMoved { .. }
-                | UiEvent::MouseDown { .. }
-                | UiEvent::MouseUp { .. }
-                | UiEvent::Scroll { .. }
+            Self::MouseMoved { .. }
+                | Self::MouseDown { .. }
+                | Self::MouseUp { .. }
+                | Self::Scroll { .. }
         )
     }
 }

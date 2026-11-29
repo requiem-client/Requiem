@@ -38,7 +38,7 @@ pub enum Resource {
 }
 
 impl Resource {
-    pub fn for_url(url: &str) -> Option<Resource> {
+    pub fn for_url(url: &str) -> Option<Self> {
         let path = url
             .split(['?', '#'])
             .next()
@@ -50,24 +50,24 @@ impl Resource {
             .1
             .to_ascii_lowercase();
         Some(match extension.as_str() {
-            "js" => Resource::Script,
+            "js" => Self::Script,
             "svg" | "png" | "jpg" | "jpeg" | "gif" | "webp" | "avif"
-            | "apng" | "ico" => Resource::Image,
-            "mp3" | "ogg" | "wav" | "m4a" | "flac" | "opus" => Resource::Audio,
-            "webm" | "mp4" | "mov" => Resource::Video,
-            "woff2" | "woff" | "ttf" | "otf" => Resource::Font,
+            | "apng" | "ico" => Self::Image,
+            "mp3" | "ogg" | "wav" | "m4a" | "flac" | "opus" => Self::Audio,
+            "webm" | "mp4" | "mov" => Self::Video,
+            "woff2" | "woff" | "ttf" | "otf" => Self::Font,
             _ => return None,
         })
     }
 
     pub fn http2_weight(self) -> u16 {
         match self {
-            Resource::Font => 256,
-            Resource::Upload => 220,
-            Resource::Image
-            | Resource::Video
-            | Resource::Audio
-            | Resource::Script => 147,
+            Self::Font => 256,
+            Self::Upload => 220,
+            Self::Image
+            | Self::Video
+            | Self::Audio
+            | Self::Script => 147,
         }
     }
 }

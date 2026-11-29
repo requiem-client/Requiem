@@ -33,7 +33,7 @@ pub struct SwitchOnChange(pub Rc<dyn Fn(bool)>);
 
 impl<F: Fn(bool) + 'static> From<F> for SwitchOnChange {
     fn from(f: F) -> Self {
-        SwitchOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 

@@ -33,13 +33,13 @@ pub struct CheckboxOnChange(pub Rc<dyn Fn(bool)>);
 
 impl Default for CheckboxOnChange {
     fn default() -> Self {
-        CheckboxOnChange(Rc::new(|_| {}))
+        Self(Rc::new(|_| {}))
     }
 }
 
 impl<F: Fn(bool) + 'static> From<F> for CheckboxOnChange {
     fn from(f: F) -> Self {
-        CheckboxOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 

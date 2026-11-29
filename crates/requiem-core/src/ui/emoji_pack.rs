@@ -87,8 +87,8 @@ pub struct EmojiPack(usize);
 const BUILT_IN: usize = 2;
 
 impl EmojiPack {
-    pub const TWEMOJI: EmojiPack = EmojiPack(0);
-    pub const NATIVE: EmojiPack = EmojiPack(1);
+    pub const TWEMOJI: Self = Self(0);
+    pub const NATIVE: Self = Self(1);
 
     fn count() -> usize {
         BUILT_IN + vendors().len()
@@ -102,7 +102,7 @@ impl EmojiPack {
         vendors().get(self.0.checked_sub(BUILT_IN)?)
     }
 
-    pub fn available() -> Vec<EmojiPack> {
+    pub fn available() -> Vec<Self> {
         (0..Self::count())
             .map(EmojiPack)
             .filter(|pack| {
@@ -194,11 +194,11 @@ struct PackFile {
 }
 
 impl PackFile {
-    fn open(pack: EmojiPack) -> Option<PackFile> {
+    fn open(pack: EmojiPack) -> Option<Self> {
         let mut file = File::open(pack.pack_path()?).ok()?;
         let header =
             requiem_emoji::Header::read(&mut BufReader::new(&mut file)).ok()?;
-        Some(PackFile {
+        Some(Self {
             header,
             file: RefCell::new(file),
         })

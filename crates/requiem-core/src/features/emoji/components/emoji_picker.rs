@@ -252,40 +252,40 @@ pub const ALL_CATEGORIES: [PickerCategory; 8] = [
 impl PickerCategory {
     fn groups(self) -> &'static [Group] {
         match self {
-            PickerCategory::People => {
+            Self::People => {
                 &[Group::SmileysAndEmotion, Group::PeopleAndBody]
             }
-            PickerCategory::Nature => &[Group::AnimalsAndNature],
-            PickerCategory::Food => &[Group::FoodAndDrink],
-            PickerCategory::Activities => &[Group::Activities],
-            PickerCategory::Travel => &[Group::TravelAndPlaces],
-            PickerCategory::Objects => &[Group::Objects],
-            PickerCategory::Symbols => &[Group::Symbols],
-            PickerCategory::Flags => &[Group::Flags],
-            PickerCategory::Frequent
-            | PickerCategory::TopEmoji
-            | PickerCategory::Guild(_) => &[],
+            Self::Nature => &[Group::AnimalsAndNature],
+            Self::Food => &[Group::FoodAndDrink],
+            Self::Activities => &[Group::Activities],
+            Self::Travel => &[Group::TravelAndPlaces],
+            Self::Objects => &[Group::Objects],
+            Self::Symbols => &[Group::Symbols],
+            Self::Flags => &[Group::Flags],
+            Self::Frequent
+            | Self::TopEmoji
+            | Self::Guild(_) => &[],
         }
     }
 
     fn label(self) -> String {
         match self {
-            PickerCategory::People => requiem_i18n::t!("emoji-picker-people"),
-            PickerCategory::Nature => requiem_i18n::t!("emoji-picker-nature"),
-            PickerCategory::Food => requiem_i18n::t!("emoji-picker-food-drink"),
-            PickerCategory::Activities => {
+            Self::People => requiem_i18n::t!("emoji-picker-people"),
+            Self::Nature => requiem_i18n::t!("emoji-picker-nature"),
+            Self::Food => requiem_i18n::t!("emoji-picker-food-drink"),
+            Self::Activities => {
                 requiem_i18n::t!("emoji-picker-activities")
             }
-            PickerCategory::Travel => {
+            Self::Travel => {
                 requiem_i18n::t!("emoji-picker-travel-places")
             }
-            PickerCategory::Objects => requiem_i18n::t!("emoji-picker-objects"),
-            PickerCategory::Symbols => requiem_i18n::t!("emoji-picker-symbols"),
-            PickerCategory::Flags => requiem_i18n::t!("emoji-picker-flags"),
-            PickerCategory::Frequent => {
+            Self::Objects => requiem_i18n::t!("emoji-picker-objects"),
+            Self::Symbols => requiem_i18n::t!("emoji-picker-symbols"),
+            Self::Flags => requiem_i18n::t!("emoji-picker-flags"),
+            Self::Frequent => {
                 requiem_i18n::t!("emoji-picker-frequently-used")
             }
-            PickerCategory::TopEmoji | PickerCategory::Guild(_) => {
+            Self::TopEmoji | Self::Guild(_) => {
                 String::new()
             }
         }
@@ -293,17 +293,17 @@ impl PickerCategory {
 
     fn icon_path(self) -> Icon {
         match self {
-            PickerCategory::People => EMOJI_SLIGHTLY_SMILING_FACE,
-            PickerCategory::Nature => NATURE,
-            PickerCategory::Food => FOOD,
-            PickerCategory::Activities => GAME_CONTROLLER,
-            PickerCategory::Travel => BICYCLE,
-            PickerCategory::Objects => OBJECT,
-            PickerCategory::Symbols => HEART,
-            PickerCategory::Flags => FLAG,
-            PickerCategory::Frequent => CLOCK,
-            PickerCategory::TopEmoji => TROPHY,
-            PickerCategory::Guild(_) => EMOJI_SLIGHTLY_SMILING_FACE,
+            Self::People => EMOJI_SLIGHTLY_SMILING_FACE,
+            Self::Nature => NATURE,
+            Self::Food => FOOD,
+            Self::Activities => GAME_CONTROLLER,
+            Self::Travel => BICYCLE,
+            Self::Objects => OBJECT,
+            Self::Symbols => HEART,
+            Self::Flags => FLAG,
+            Self::Frequent => CLOCK,
+            Self::TopEmoji => TROPHY,
+            Self::Guild(_) => EMOJI_SLIGHTLY_SMILING_FACE,
         }
     }
 }
@@ -571,8 +571,8 @@ pub enum Tile {
 impl Tile {
     fn key(&self) -> usize {
         match self {
-            Tile::Unicode(e) => *e as *const Emoji as usize,
-            Tile::Custom(c) => ((c.emoji.id.get() as usize) << 1) | 1,
+            Self::Unicode(e) => *e as *const Emoji as usize,
+            Self::Custom(c) => ((c.emoji.id.get() as usize) << 1) | 1,
         }
     }
 }
@@ -947,7 +947,7 @@ mod session {
     impl Marker {
         pub fn new() -> Self {
             ALIVE.with(|alive| alive.set(alive.get() + 1));
-            Marker
+            Self
         }
     }
 

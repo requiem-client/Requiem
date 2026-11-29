@@ -215,50 +215,50 @@ enum Lang {
 }
 
 impl Lang {
-    fn from_alias(alias: &str) -> Option<Lang> {
+    fn from_alias(alias: &str) -> Option<Self> {
         match alias {
-            "rust" | "rs" => Some(Lang::Rust),
+            "rust" | "rs" => Some(Self::Rust),
             "javascript" | "js" | "jsx" | "mjs" | "cjs" | "node" => {
-                Some(Lang::JavaScript)
+                Some(Self::JavaScript)
             }
-            "typescript" | "ts" => Some(Lang::TypeScript),
-            "tsx" => Some(Lang::Tsx),
-            "python" | "py" | "python3" => Some(Lang::Python),
-            "json" => Some(Lang::Json),
-            "bash" | "sh" | "shell" | "zsh" | "ksh" => Some(Lang::Bash),
-            "c" | "h" => Some(Lang::C),
-            "cpp" | "c++" | "cc" | "cxx" | "hpp" | "hxx" => Some(Lang::Cpp),
-            "csharp" | "cs" | "c#" | "c-sharp" => Some(Lang::CSharp),
-            "css" => Some(Lang::Css),
-            "html" | "xml" | "xhtml" | "htm" | "svg" => Some(Lang::Html),
-            "go" | "golang" => Some(Lang::Go),
-            "java" => Some(Lang::Java),
-            "yaml" | "yml" => Some(Lang::Yaml),
-            "diff" | "patch" => Some(Lang::Diff),
+            "typescript" | "ts" => Some(Self::TypeScript),
+            "tsx" => Some(Self::Tsx),
+            "python" | "py" | "python3" => Some(Self::Python),
+            "json" => Some(Self::Json),
+            "bash" | "sh" | "shell" | "zsh" | "ksh" => Some(Self::Bash),
+            "c" | "h" => Some(Self::C),
+            "cpp" | "c++" | "cc" | "cxx" | "hpp" | "hxx" => Some(Self::Cpp),
+            "csharp" | "cs" | "c#" | "c-sharp" => Some(Self::CSharp),
+            "css" => Some(Self::Css),
+            "html" | "xml" | "xhtml" | "htm" | "svg" => Some(Self::Html),
+            "go" | "golang" => Some(Self::Go),
+            "java" => Some(Self::Java),
+            "yaml" | "yml" => Some(Self::Yaml),
+            "diff" | "patch" => Some(Self::Diff),
             _ => None,
         }
     }
 
     fn language(self) -> tree_sitter::Language {
         match self {
-            Lang::Rust => tree_sitter_rust::LANGUAGE.into(),
-            Lang::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
-            Lang::TypeScript => {
+            Self::Rust => tree_sitter_rust::LANGUAGE.into(),
+            Self::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
+            Self::TypeScript => {
                 tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()
             }
-            Lang::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
-            Lang::Python => tree_sitter_python::LANGUAGE.into(),
-            Lang::Json => tree_sitter_json::LANGUAGE.into(),
-            Lang::Bash => tree_sitter_bash::LANGUAGE.into(),
-            Lang::C => tree_sitter_c::LANGUAGE.into(),
-            Lang::Cpp => tree_sitter_cpp::LANGUAGE.into(),
-            Lang::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
-            Lang::Css => tree_sitter_css::LANGUAGE.into(),
-            Lang::Html => tree_sitter_html::LANGUAGE.into(),
-            Lang::Go => tree_sitter_go::LANGUAGE.into(),
-            Lang::Java => tree_sitter_java::LANGUAGE.into(),
-            Lang::Yaml => tree_sitter_yaml::LANGUAGE.into(),
-            Lang::Diff => tree_sitter_yaml::LANGUAGE.into(),
+            Self::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
+            Self::Python => tree_sitter_python::LANGUAGE.into(),
+            Self::Json => tree_sitter_json::LANGUAGE.into(),
+            Self::Bash => tree_sitter_bash::LANGUAGE.into(),
+            Self::C => tree_sitter_c::LANGUAGE.into(),
+            Self::Cpp => tree_sitter_cpp::LANGUAGE.into(),
+            Self::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
+            Self::Css => tree_sitter_css::LANGUAGE.into(),
+            Self::Html => tree_sitter_html::LANGUAGE.into(),
+            Self::Go => tree_sitter_go::LANGUAGE.into(),
+            Self::Java => tree_sitter_java::LANGUAGE.into(),
+            Self::Yaml => tree_sitter_yaml::LANGUAGE.into(),
+            Self::Diff => tree_sitter_yaml::LANGUAGE.into(),
         }
     }
 }

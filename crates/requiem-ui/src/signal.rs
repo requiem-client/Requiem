@@ -153,7 +153,7 @@ pub struct Signal<T>(Rc<RefCell<SignalInner<T>>>);
 
 impl<T> Clone for Signal<T> {
     fn clone(&self) -> Self {
-        Signal(self.0.clone())
+        Self(self.0.clone())
     }
 }
 
@@ -168,7 +168,7 @@ impl<T> std_fmt::Debug for Signal<T> {
 
 impl<T> Signal<T> {
     pub fn new(value: T) -> Self {
-        Signal(Rc::new(RefCell::new(SignalInner {
+        Self(Rc::new(RefCell::new(SignalInner {
             value,
             subscribers: Vec::new(),
         })))

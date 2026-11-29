@@ -40,14 +40,14 @@ pub enum BadgeVariant {
 impl BadgeVariant {
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
-            "default" => BadgeVariant::Default,
-            "brand" => BadgeVariant::Brand,
-            "expressive" => BadgeVariant::Expressive,
-            "common" => BadgeVariant::Common,
-            "rare" => BadgeVariant::Rare,
-            "epic" => BadgeVariant::Epic,
-            "mythic" => BadgeVariant::Mythic,
-            "critical" => BadgeVariant::Critical,
+            "default" => Self::Default,
+            "brand" => Self::Brand,
+            "expressive" => Self::Expressive,
+            "common" => Self::Common,
+            "rare" => Self::Rare,
+            "epic" => Self::Epic,
+            "mythic" => Self::Mythic,
+            "critical" => Self::Critical,
             _ => return None,
         })
     }

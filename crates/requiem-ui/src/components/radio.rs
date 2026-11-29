@@ -98,7 +98,7 @@ pub struct RadioOnChange(pub Rc<dyn Fn(String)>);
 
 impl<F: Fn(String) + 'static> From<F> for RadioOnChange {
     fn from(f: F) -> Self {
-        RadioOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 

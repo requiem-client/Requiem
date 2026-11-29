@@ -55,25 +55,25 @@ pub enum Group {
 }
 
 impl Group {
-    pub const ALL: [Group; 5] = [
-        Group::Navigation,
-        Group::Chat,
-        Group::VoiceAndVideo,
-        Group::Miscellaneous,
-        Group::Message,
+    pub const ALL: [Self; 5] = [
+        Self::Navigation,
+        Self::Chat,
+        Self::VoiceAndVideo,
+        Self::Miscellaneous,
+        Self::Message,
     ];
 
     pub fn title(self) -> String {
         match self {
-            Group::Navigation => requiem_i18n::t!("keybinds-group-navigation"),
-            Group::Chat => requiem_i18n::t!("keybinds-group-chat"),
-            Group::VoiceAndVideo => {
+            Self::Navigation => requiem_i18n::t!("keybinds-group-navigation"),
+            Self::Chat => requiem_i18n::t!("keybinds-group-chat"),
+            Self::VoiceAndVideo => {
                 requiem_i18n::t!("keybinds-group-voice-and-video")
             }
-            Group::Miscellaneous => {
+            Self::Miscellaneous => {
                 requiem_i18n::t!("keybinds-group-miscellaneous")
             }
-            Group::Message => requiem_i18n::t!("keybinds-group-messages"),
+            Self::Message => requiem_i18n::t!("keybinds-group-messages"),
         }
     }
 }

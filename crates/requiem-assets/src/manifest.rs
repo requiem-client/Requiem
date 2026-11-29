@@ -101,10 +101,10 @@ impl Manifest {
     }
 
     pub fn compose(
-        base: &Manifest,
-        overlay: &Manifest,
-    ) -> Manifest {
-        let mut out = Manifest {
+        base: &Self,
+        overlay: &Self,
+    ) -> Self {
+        let mut out = Self {
             schema: SCHEMA,
             client: overlay.client.clone(),
             asset_base: overlay.asset_base.clone(),
@@ -120,7 +120,7 @@ impl Manifest {
             .map(|e| e.name.as_str())
             .collect();
 
-        let mut add = |source: &Manifest, entry: &Entry, out: &mut Manifest| {
+        let mut add = |source: &Self, entry: &Entry, out: &mut Self| {
             let build = &source.builds[entry.build as usize];
             let build_index = *builds
                 .entry(build.build_id.clone())

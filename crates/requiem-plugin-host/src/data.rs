@@ -155,7 +155,7 @@ pub struct MessageData {
     pub mentions_everyone: bool,
     pub mentions_me: bool,
     pub reply_to: Option<MessageId>,
-    pub referenced: Option<Box<MessageData>>,
+    pub referenced: Option<Box<Self>>,
     pub pinned: bool,
     pub webhook_id: Option<WebhookId>,
 
@@ -286,12 +286,12 @@ pub enum IncomingSource {
 impl IncomingSource {
     pub fn as_str(self) -> &'static str {
         match self {
-            IncomingSource::GatewayCreate => "gateway-create",
-            IncomingSource::GatewayUpdate => "gateway-update",
-            IncomingSource::GatewayDelete => "gateway-delete",
-            IncomingSource::History => "history",
-            IncomingSource::Search => "search",
-            IncomingSource::Jump => "jump",
+            Self::GatewayCreate => "gateway-create",
+            Self::GatewayUpdate => "gateway-update",
+            Self::GatewayDelete => "gateway-delete",
+            Self::History => "history",
+            Self::Search => "search",
+            Self::Jump => "jump",
         }
     }
 }
@@ -347,7 +347,7 @@ pub struct IncomingOutcome {
 
 impl IncomingOutcome {
     pub fn is_unchanged(&self) -> bool {
-        *self == IncomingOutcome::default()
+        *self == Self::default()
     }
 
     pub fn retain_plugins(
@@ -470,7 +470,7 @@ pub struct EventData {
 
 impl EventData {
     pub fn new(kind: impl Into<String>) -> Self {
-        EventData {
+        Self {
             kind: kind.into(),
             data: "{}".to_string(),
             ..Default::default()

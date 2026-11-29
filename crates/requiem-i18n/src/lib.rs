@@ -140,22 +140,22 @@ pub enum Value {
 
 impl From<&str> for Value {
     fn from(text: &str) -> Self {
-        Value::Text(text.to_string())
+        Self::Text(text.to_string())
     }
 }
 impl From<String> for Value {
     fn from(text: String) -> Self {
-        Value::Text(text)
+        Self::Text(text)
     }
 }
 impl From<&String> for Value {
     fn from(text: &String) -> Self {
-        Value::Text(text.clone())
+        Self::Text(text.clone())
     }
 }
 impl From<Cow<'_, str>> for Value {
     fn from(text: Cow<'_, str>) -> Self {
-        Value::Text(text.into_owned())
+        Self::Text(text.into_owned())
     }
 }
 macro_rules! number_from {
@@ -166,7 +166,7 @@ number_from!(i8, i16, i32, i64, u8, u16, u32, u64, usize, f32, f64);
 pub struct Markdown(pub String);
 impl From<Markdown> for Value {
     fn from(markdown: Markdown) -> Self {
-        Value::Markdown(markdown.0)
+        Self::Markdown(markdown.0)
     }
 }
 

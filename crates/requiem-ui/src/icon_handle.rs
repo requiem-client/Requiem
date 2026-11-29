@@ -36,8 +36,8 @@ pub enum Icon {
 impl Icon {
     pub fn path(&self) -> &'static str {
         match self {
-            Icon::Local(data) => data,
-            Icon::Named(name) => RESOLVER
+            Self::Local(data) => data,
+            Self::Named(name) => RESOLVER
                 .get()
                 .and_then(|resolve| resolve(name))
                 .unwrap_or(""),
@@ -48,8 +48,8 @@ impl Icon {
 impl Icon {
     pub fn svg(&self) -> Option<&'static str> {
         match self {
-            Icon::Local(_) => None,
-            Icon::Named(name) => SVG_RESOLVER
+            Self::Local(_) => None,
+            Self::Named(name) => SVG_RESOLVER
                 .get()
                 .and_then(|resolve| resolve(name)),
         }
@@ -72,7 +72,7 @@ impl AsRef<str> for Icon {
 }
 
 impl From<Icon> for String {
-    fn from(icon: Icon) -> String {
+    fn from(icon: Icon) -> Self {
         icon.path().to_string()
     }
 }
@@ -87,28 +87,28 @@ pub enum IconSpec {
 
 impl From<Icon> for IconSpec {
     fn from(icon: Icon) -> Self {
-        IconSpec::Handle(icon)
+        Self::Handle(icon)
     }
 }
 
 impl From<String> for IconSpec {
     fn from(path: String) -> Self {
-        IconSpec::Path(path)
+        Self::Path(path)
     }
 }
 
 impl From<&str> for IconSpec {
     fn from(path: &str) -> Self {
-        IconSpec::Path(path.to_string())
+        Self::Path(path.to_string())
     }
 }
 
 impl IconPath for IconSpec {
     fn art(&self) -> Option<rc::Rc<svg_icon::ParsedSvg>> {
         match self {
-            IconSpec::Handle(icon) => icon.art(),
-            IconSpec::Path(path) => svg_icon::from_path_data(path),
-            IconSpec::Svg(svg) => svg_icon::parse(svg),
+            Self::Handle(icon) => icon.art(),
+            Self::Path(path) => svg_icon::from_path_data(path),
+            Self::Svg(svg) => svg_icon::parse(svg),
         }
     }
 }

@@ -23,15 +23,15 @@ pub enum PopoverSide {
 impl PopoverSide {
     fn opposite(self) -> Self {
         match self {
-            PopoverSide::Top => PopoverSide::Bottom,
-            PopoverSide::Bottom => PopoverSide::Top,
-            PopoverSide::Left => PopoverSide::Right,
-            PopoverSide::Right => PopoverSide::Left,
+            Self::Top => Self::Bottom,
+            Self::Bottom => Self::Top,
+            Self::Left => Self::Right,
+            Self::Right => Self::Left,
         }
     }
 
     fn horizontal(self) -> bool {
-        matches!(self, PopoverSide::Top | PopoverSide::Bottom)
+        matches!(self, Self::Top | Self::Bottom)
     }
 }
 

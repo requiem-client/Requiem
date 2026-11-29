@@ -41,9 +41,9 @@ pub enum BuildSelector {
 impl BuildSelector {
     pub fn parse(value: &str) -> Self {
         if value == "latest" {
-            BuildSelector::Latest
+            Self::Latest
         } else {
-            BuildSelector::Existing(value.to_string())
+            Self::Existing(value.to_string())
         }
     }
 }
@@ -60,9 +60,9 @@ pub enum ClientSelector {
 impl ClientSelector {
     pub fn parse(value: &str) -> Self {
         match value {
-            "same" => ClientSelector::SameAsAssets,
-            "keep" => ClientSelector::KeepBase,
-            other => ClientSelector::Build(BuildSelector::parse(other)),
+            "same" => Self::SameAsAssets,
+            "keep" => Self::KeepBase,
+            other => Self::Build(BuildSelector::parse(other)),
         }
     }
 }

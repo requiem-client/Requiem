@@ -25,9 +25,9 @@ impl KvStore {
         plugin: &str,
         legacy: PathBuf,
         quota_kib: u32,
-    ) -> KvStore {
+    ) -> Self {
         import_legacy(&db, plugin, &legacy);
-        KvStore {
+        Self {
             db,
             plugin: plugin.to_string(),
             quota: quota_kib as usize * 1024,

@@ -115,16 +115,16 @@ enum Tab {
 impl Tab {
     fn id(self) -> &'static str {
         match self {
-            Tab::Unreads => "unreads",
-            Tab::Mentions => "mentions",
+            Self::Unreads => "unreads",
+            Self::Mentions => "mentions",
         }
     }
 
     fn from_id(id: &str) -> Self {
         if id == "mentions" {
-            Tab::Mentions
+            Self::Mentions
         } else {
-            Tab::Unreads
+            Self::Unreads
         }
     }
 }

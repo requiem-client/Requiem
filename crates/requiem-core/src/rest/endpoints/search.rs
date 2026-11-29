@@ -35,22 +35,22 @@ pub enum SortMode {
 }
 
 impl SortMode {
-    pub const ALL: [SortMode; 3] =
-        [SortMode::Newest, SortMode::Oldest, SortMode::MostRelevant];
+    pub const ALL: [Self; 3] =
+        [Self::Newest, Self::Oldest, Self::MostRelevant];
 
     pub fn label(self) -> &'static str {
         match self {
-            SortMode::Newest => "Newest",
-            SortMode::Oldest => "Oldest",
-            SortMode::MostRelevant => "Most Relevant",
+            Self::Newest => "Newest",
+            Self::Oldest => "Oldest",
+            Self::MostRelevant => "Most Relevant",
         }
     }
 
     fn params(self) -> (&'static str, &'static str) {
         match self {
-            SortMode::Newest => ("timestamp", "desc"),
-            SortMode::Oldest => ("timestamp", "asc"),
-            SortMode::MostRelevant => ("relevance", "desc"),
+            Self::Newest => ("timestamp", "desc"),
+            Self::Oldest => ("timestamp", "asc"),
+            Self::MostRelevant => ("relevance", "desc"),
         }
     }
 }

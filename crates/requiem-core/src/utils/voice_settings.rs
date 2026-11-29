@@ -32,17 +32,17 @@ pub enum InputProfile {
 }
 
 impl InputProfile {
-    pub const ALL: [InputProfile; 3] = [
-        InputProfile::VoiceIsolation,
-        InputProfile::Studio,
-        InputProfile::Custom,
+    pub const ALL: [Self; 3] = [
+        Self::VoiceIsolation,
+        Self::Studio,
+        Self::Custom,
     ];
 
     pub fn as_str(self) -> &'static str {
         match self {
-            InputProfile::VoiceIsolation => "VOICE_ISOLATION",
-            InputProfile::Studio => "STUDIO",
-            InputProfile::Custom => "CUSTOM",
+            Self::VoiceIsolation => "VOICE_ISOLATION",
+            Self::Studio => "STUDIO",
+            Self::Custom => "CUSTOM",
         }
     }
 
@@ -66,13 +66,13 @@ pub enum AudioSubsystem {
 impl AudioSubsystem {
     pub fn as_str(self) -> &'static str {
         match self {
-            AudioSubsystem::Standard => "STANDARD",
-            AudioSubsystem::Asio => "ASIO",
+            Self::Standard => "STANDARD",
+            Self::Asio => "ASIO",
         }
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        [AudioSubsystem::Standard, AudioSubsystem::Asio]
+        [Self::Standard, Self::Asio]
             .into_iter()
             .find(|s| s.as_str() == value)
     }
@@ -212,7 +212,7 @@ impl VoiceSettings {
             .any(|s| s == sound)
     }
 
-    pub fn effective(&self) -> VoiceSettings {
+    pub fn effective(&self) -> Self {
         let mut out = self.clone();
         match self.active_input_profile {
             None | Some(InputProfile::Custom) => {}

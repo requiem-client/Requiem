@@ -42,11 +42,11 @@ pub enum TextLinkVariant {
 impl TextLinkVariant {
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
-            "primary" => TextLinkVariant::Primary,
-            "secondary" => TextLinkVariant::Secondary,
-            "always-white" => TextLinkVariant::AlwaysWhite,
-            "critical" => TextLinkVariant::Critical,
-            "anchor" => TextLinkVariant::Anchor,
+            "primary" => Self::Primary,
+            "secondary" => Self::Secondary,
+            "always-white" => Self::AlwaysWhite,
+            "critical" => Self::Critical,
+            "anchor" => Self::Anchor,
             _ => return None,
         })
     }

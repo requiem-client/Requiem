@@ -44,7 +44,7 @@ pub struct Header {
 }
 
 impl Header {
-    pub fn read(reader: &mut impl Read) -> io::Result<Header> {
+    pub fn read(reader: &mut impl Read) -> io::Result<Self> {
         let bad = |what: &str| {
             io::Error::new(io::ErrorKind::InvalidData, what.to_string())
         };
@@ -74,7 +74,7 @@ impl Header {
         let offsets = (0..=count)
             .map(|_| next(reader))
             .collect::<io::Result<Vec<u32>>>()?;
-        Ok(Header {
+        Ok(Self {
             index,
             offsets,
             tiles_start: 12 + index_len as u64 + (count as u64 + 1) * 4,

@@ -70,11 +70,11 @@ impl Platform {
     /// The OS this build is running on.
     pub fn host() -> Self {
         if cfg!(target_os = "windows") {
-            Platform::Windows
+            Self::Windows
         } else if cfg!(target_os = "macos") {
-            Platform::MacOs
+            Self::MacOs
         } else {
-            Platform::Linux
+            Self::Linux
         }
     }
 
@@ -88,45 +88,45 @@ impl Platform {
 
     fn presented_for(host: Self) -> Self {
         match host {
-            Platform::Linux => Platform::Windows,
+            Self::Linux => Self::Windows,
             other => other,
         }
     }
 
     fn key(self) -> &'static str {
         match self {
-            Platform::Windows => "windows",
-            Platform::MacOs => "osx",
-            Platform::Linux => "linux",
+            Self::Windows => "windows",
+            Self::MacOs => "osx",
+            Self::Linux => "linux",
         }
     }
 
     fn user_agent_os(self) -> &'static str {
         match self {
-            Platform::Windows => "Windows NT 10.0; Win64; x64",
-            Platform::MacOs => "Macintosh; Intel Mac OS X 10_15_7",
-            Platform::Linux => "X11; Linux x86_64",
+            Self::Windows => "Windows NT 10.0; Win64; x64",
+            Self::MacOs => "Macintosh; Intel Mac OS X 10_15_7",
+            Self::Linux => "X11; Linux x86_64",
         }
     }
 
     pub(crate) fn client_hint_platform(self) -> &'static str {
         match self {
-            Platform::Windows => "\"Windows\"",
-            Platform::MacOs => "\"macOS\"",
-            Platform::Linux => "\"Linux\"",
+            Self::Windows => "\"Windows\"",
+            Self::MacOs => "\"macOS\"",
+            Self::Linux => "\"Linux\"",
         }
     }
 
     pub(crate) fn wreq(self) -> wreq_util::Platform {
         match self {
-            Platform::Windows => wreq_util::Platform::Windows,
-            Platform::MacOs => wreq_util::Platform::MacOS,
-            Platform::Linux => wreq_util::Platform::Linux,
+            Self::Windows => wreq_util::Platform::Windows,
+            Self::MacOs => wreq_util::Platform::MacOS,
+            Self::Linux => wreq_util::Platform::Linux,
         }
     }
 
     fn has_native_build_number(self) -> bool {
-        self == Platform::Windows
+        self == Self::Windows
     }
 }
 

@@ -140,21 +140,21 @@ pub enum ClearAfter {
 }
 
 impl ClearAfter {
-    pub const ALL: [ClearAfter; 5] = [
-        ClearAfter::Hours24,
-        ClearAfter::Hours4,
-        ClearAfter::Hour1,
-        ClearAfter::Minutes30,
-        ClearAfter::Never,
+    pub const ALL: [Self; 5] = [
+        Self::Hours24,
+        Self::Hours4,
+        Self::Hour1,
+        Self::Minutes30,
+        Self::Never,
     ];
 
     fn key(self) -> &'static str {
         match self {
-            ClearAfter::Hours24 => "24h",
-            ClearAfter::Hours4 => "4h",
-            ClearAfter::Hour1 => "1h",
-            ClearAfter::Minutes30 => "30m",
-            ClearAfter::Never => "never",
+            Self::Hours24 => "24h",
+            Self::Hours4 => "4h",
+            Self::Hour1 => "1h",
+            Self::Minutes30 => "30m",
+            Self::Never => "never",
         }
     }
 
@@ -166,11 +166,11 @@ impl ClearAfter {
 
     fn duration(self) -> Option<ChronoDuration> {
         match self {
-            ClearAfter::Hours24 => Some(ChronoDuration::hours(24)),
-            ClearAfter::Hours4 => Some(ChronoDuration::hours(4)),
-            ClearAfter::Hour1 => Some(ChronoDuration::hours(1)),
-            ClearAfter::Minutes30 => Some(ChronoDuration::minutes(30)),
-            ClearAfter::Never => None,
+            Self::Hours24 => Some(ChronoDuration::hours(24)),
+            Self::Hours4 => Some(ChronoDuration::hours(4)),
+            Self::Hour1 => Some(ChronoDuration::hours(1)),
+            Self::Minutes30 => Some(ChronoDuration::minutes(30)),
+            Self::Never => None,
         }
     }
 
@@ -194,13 +194,13 @@ impl ClearAfter {
         now: DateTime<Local>,
     ) -> String {
         let span = match self {
-            ClearAfter::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
-            ClearAfter::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
-            ClearAfter::Hour1 => requiem_i18n::t!("custom-status-1-hour"),
-            ClearAfter::Minutes30 => {
+            Self::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
+            Self::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
+            Self::Hour1 => requiem_i18n::t!("custom-status-1-hour"),
+            Self::Minutes30 => {
                 requiem_i18n::t!("custom-status-30-minutes")
             }
-            ClearAfter::Never => {
+            Self::Never => {
                 return requiem_i18n::t!("custom-status-don-t-clear")
                     .to_string();
             }

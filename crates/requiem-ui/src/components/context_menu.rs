@@ -108,7 +108,7 @@ impl ContextItem {
         label: impl Into<String>,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        ContextItem::Action(ContextAction {
+        Self::Action(ContextAction {
             label: label.into(),
             subtitle: None,
             icon: None,
@@ -133,7 +133,7 @@ impl ContextItem {
         mut self,
         f: impl FnOnce(&mut ContextAction),
     ) -> Self {
-        if let ContextItem::Action(action) = &mut self {
+        if let Self::Action(action) = &mut self {
             f(action);
         }
         self
@@ -183,9 +183,9 @@ impl ContextItem {
 
     pub fn submenu(
         self,
-        items: impl Fn() -> Vec<ContextItem> + 'static,
+        items: impl Fn() -> Vec<Self> + 'static,
     ) -> Self {
-        let items: Rc<dyn Fn() -> Vec<ContextItem>> = Rc::new(items);
+        let items: Rc<dyn Fn() -> Vec<Self>> = Rc::new(items);
         self.edit(move |a| {
             a.trailing = Trailing::Caret;
             a.submenu = Some(items);
@@ -193,7 +193,7 @@ impl ContextItem {
     }
 
     pub fn header(label: impl Into<String>) -> Self {
-        ContextItem::Header(label.into())
+        Self::Header(label.into())
     }
 
     pub fn checkbox(

@@ -333,7 +333,7 @@ pub struct ChatColors {
 
 impl ChatColors {
     pub fn desktop() -> Self {
-        ChatColors {
+        Self {
             text_default: TEXT_DEFAULT,
             text_muted: TEXT_SUBTLE,
             text_strong: TEXT_STRONG,

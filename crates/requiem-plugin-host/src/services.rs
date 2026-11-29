@@ -19,7 +19,7 @@ impl HostError {
         code: &str,
         message: impl Into<String>,
     ) -> Self {
-        HostError {
+        Self {
             code: code.to_string(),
             message: message.into(),
         }

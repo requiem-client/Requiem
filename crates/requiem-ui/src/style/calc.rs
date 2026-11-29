@@ -21,8 +21,8 @@ impl Val {
     fn scale(
         self,
         k: f32,
-    ) -> Val {
-        Val {
+    ) -> Self {
+        Self {
             lin: Linear {
                 pct: self.lin.pct * k,
                 px: self.lin.px * k,

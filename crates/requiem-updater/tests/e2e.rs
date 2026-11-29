@@ -106,7 +106,7 @@ struct Backend {
 impl Backend {
     async fn start(
         make_files: impl FnOnce(&str) -> HashMap<String, Vec<u8>>
-    ) -> Backend {
+    ) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0")
             .await
             .unwrap();
@@ -174,7 +174,7 @@ impl Backend {
                 });
             }
         });
-        Backend { base, log, cut }
+        Self { base, log, cut }
     }
 
     fn zip_requests(&self) -> Vec<(String, Option<String>)> {

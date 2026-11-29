@@ -186,8 +186,8 @@ fn content_span(
 }
 
 impl Anchors {
-    pub fn leak(count: usize) -> &'static Anchors {
-        Box::leak(Box::new(Anchors {
+    pub fn leak(count: usize) -> &'static Self {
+        Box::leak(Box::new(Self {
             container: signal(Default::default()),
             categories: (0..count)
                 .map(|_| signal(Default::default()))

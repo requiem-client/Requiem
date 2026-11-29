@@ -20,19 +20,19 @@ pub enum OwnStatus {
 }
 
 impl OwnStatus {
-    pub const ALL: [OwnStatus; 4] = [
-        OwnStatus::Online,
-        OwnStatus::Idle,
-        OwnStatus::Dnd,
-        OwnStatus::Invisible,
+    pub const ALL: [Self; 4] = [
+        Self::Online,
+        Self::Idle,
+        Self::Dnd,
+        Self::Invisible,
     ];
 
     pub fn as_str(self) -> &'static str {
         match self {
-            OwnStatus::Online => "online",
-            OwnStatus::Idle => "idle",
-            OwnStatus::Dnd => "dnd",
-            OwnStatus::Invisible => "invisible",
+            Self::Online => "online",
+            Self::Idle => "idle",
+            Self::Dnd => "dnd",
+            Self::Invisible => "invisible",
         }
     }
 
@@ -44,19 +44,19 @@ impl OwnStatus {
 
     pub fn label(self) -> String {
         match self {
-            OwnStatus::Online => requiem_i18n::t!("presence-online"),
-            OwnStatus::Idle => requiem_i18n::t!("presence-idle"),
-            OwnStatus::Dnd => requiem_i18n::t!("presence-do-not-disturb"),
-            OwnStatus::Invisible => requiem_i18n::t!("presence-invisible"),
+            Self::Online => requiem_i18n::t!("presence-online"),
+            Self::Idle => requiem_i18n::t!("presence-idle"),
+            Self::Dnd => requiem_i18n::t!("presence-do-not-disturb"),
+            Self::Invisible => requiem_i18n::t!("presence-invisible"),
         }
     }
 
     pub fn description(self) -> Option<String> {
         match self {
-            OwnStatus::Dnd => Some(requiem_i18n::t!(
+            Self::Dnd => Some(requiem_i18n::t!(
                 "presence-you-will-not-receive-desktop-notificatio"
             )),
-            OwnStatus::Invisible => {
+            Self::Invisible => {
                 Some(requiem_i18n::t!("presence-you-will-appear-offline"))
             }
             _ => None,
@@ -65,10 +65,10 @@ impl OwnStatus {
 
     pub fn indicator(self) -> PresenceStatus {
         match self {
-            OwnStatus::Online => PresenceStatus::Online,
-            OwnStatus::Idle => PresenceStatus::Idle,
-            OwnStatus::Dnd => PresenceStatus::Dnd,
-            OwnStatus::Invisible => PresenceStatus::Offline,
+            Self::Online => PresenceStatus::Online,
+            Self::Idle => PresenceStatus::Idle,
+            Self::Dnd => PresenceStatus::Dnd,
+            Self::Invisible => PresenceStatus::Offline,
         }
     }
 }
@@ -115,7 +115,7 @@ impl CustomStatus {
                 animated: e.animated,
             })
         });
-        let status = CustomStatus {
+        let status = Self {
             text,
             emoji,
             expires_at_ms: None,

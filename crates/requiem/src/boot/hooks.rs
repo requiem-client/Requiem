@@ -674,7 +674,7 @@ impl KeyEnv {
     /// Escape closes the topmost settings-related surface: color popouts, popouts, guild settings,
     /// attachment dialogs, profile dialogs and the settings modal itself.
     fn dismiss_settings_surfaces(&self) -> bool {
-        let KeyEnv {
+        let Self {
             fullscreen_video,
             overlays,
             custom_status,

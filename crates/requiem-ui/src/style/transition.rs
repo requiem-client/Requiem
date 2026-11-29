@@ -36,9 +36,9 @@ impl TransitionProperty {
 
     fn covers(
         self,
-        other: TransitionProperty,
+        other: Self,
     ) -> bool {
-        self == TransitionProperty::All || self == other
+        self == Self::All || self == other
     }
 }
 
@@ -49,15 +49,15 @@ pub enum Easing {
 }
 
 impl Easing {
-    pub const EASE: Easing = Easing::CubicBezier(0.25, 0.1, 0.25, 1.0);
+    pub const EASE: Self = Self::CubicBezier(0.25, 0.1, 0.25, 1.0);
 
     pub(super) fn parse(token: &str) -> Option<Self> {
         Some(match token {
-            "linear" => Easing::Linear,
-            "ease" => Easing::EASE,
-            "ease-in" => Easing::CubicBezier(0.42, 0.0, 1.0, 1.0),
-            "ease-out" => Easing::CubicBezier(0.0, 0.0, 0.58, 1.0),
-            "ease-in-out" => Easing::CubicBezier(0.42, 0.0, 0.58, 1.0),
+            "linear" => Self::Linear,
+            "ease" => Self::EASE,
+            "ease-in" => Self::CubicBezier(0.42, 0.0, 1.0, 1.0),
+            "ease-out" => Self::CubicBezier(0.0, 0.0, 0.58, 1.0),
+            "ease-in-out" => Self::CubicBezier(0.42, 0.0, 0.58, 1.0),
             _ => {
                 let inner = token
                     .strip_prefix("cubic-bezier(")?
@@ -69,7 +69,7 @@ impl Easing {
                 if n.len() != 4 {
                     return None;
                 }
-                Easing::CubicBezier(n[0], n[1], n[2], n[3])
+                Self::CubicBezier(n[0], n[1], n[2], n[3])
             }
         })
     }
@@ -80,8 +80,8 @@ impl Easing {
     ) -> f32 {
         let t = t.clamp(0.0, 1.0);
         match self {
-            Easing::Linear => t,
-            Easing::CubicBezier(x1, y1, x2, y2) => {
+            Self::Linear => t,
+            Self::CubicBezier(x1, y1, x2, y2) => {
                 let bez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
                     3.0 * inv * inv * s * a + 3.0 * inv * s * s * b + s * s * s

@@ -62,7 +62,7 @@ impl ApiError {
         status: u16,
         body: &str,
     ) -> Self {
-        let mut error = ApiError {
+        let mut error = Self {
             status,
             ..Default::default()
         };

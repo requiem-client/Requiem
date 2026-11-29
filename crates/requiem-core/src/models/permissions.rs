@@ -90,7 +90,7 @@ permission_bits! {
 }
 
 impl Permissions {
-    pub const NONE: Permissions = Permissions(0);
+    pub const NONE: Self = Self(0);
 
     pub fn names(self) -> Vec<String> {
         Self::NAMED
@@ -102,32 +102,32 @@ impl Permissions {
 
     pub const fn contains(
         self,
-        other: Permissions,
+        other: Self,
     ) -> bool {
         self.0 & other.0 == other.0
     }
 
     pub const fn union(
         self,
-        other: Permissions,
-    ) -> Permissions {
-        Permissions(self.0 | other.0)
+        other: Self,
+    ) -> Self {
+        Self(self.0 | other.0)
     }
 
     pub const fn without(
         self,
-        other: Permissions,
-    ) -> Permissions {
-        Permissions(self.0 & !other.0)
+        other: Self,
+    ) -> Self {
+        Self(self.0 & !other.0)
     }
 }
 
 impl ops::BitOr for Permissions {
-    type Output = Permissions;
+    type Output = Self;
     fn bitor(
         self,
-        rhs: Permissions,
-    ) -> Permissions {
+        rhs: Self,
+    ) -> Self {
         self.union(rhs)
     }
 }
@@ -188,8 +188,8 @@ impl Serialize for OverwriteKind {
         serializer: S,
     ) -> Result<S::Ok, S::Error> {
         serializer.serialize_u8(match self {
-            OverwriteKind::Role => 0,
-            OverwriteKind::Member => 1,
+            Self::Role => 0,
+            Self::Member => 1,
         })
     }
 }
@@ -199,8 +199,8 @@ impl<'de> Deserialize<'de> for OverwriteKind {
         deserializer: D
     ) -> Result<Self, D::Error> {
         Ok(match deserialize_raw_id(deserializer)? {
-            1 => OverwriteKind::Member,
-            _ => OverwriteKind::Role,
+            1 => Self::Member,
+            _ => Self::Role,
         })
     }
 }

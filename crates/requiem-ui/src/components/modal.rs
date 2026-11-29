@@ -49,7 +49,7 @@ pub struct OnDismiss(pub Rc<dyn Fn()>);
 
 impl<F: Fn() + 'static> From<F> for OnDismiss {
     fn from(f: F) -> Self {
-        OnDismiss(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 

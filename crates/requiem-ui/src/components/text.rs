@@ -26,13 +26,13 @@ pub struct TextWeight(pub Weight);
 
 impl Default for TextWeight {
     fn default() -> Self {
-        TextWeight(Weight::NORMAL)
+        Self(Weight::NORMAL)
     }
 }
 
 impl From<Weight> for TextWeight {
     fn from(weight: Weight) -> Self {
-        TextWeight(weight)
+        Self(weight)
     }
 }
 

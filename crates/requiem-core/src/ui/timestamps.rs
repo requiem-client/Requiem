@@ -992,9 +992,9 @@ impl Period {
     ) -> bool {
         let (a, b) = (a.date_naive(), b.date_naive());
         match self {
-            Period::Day => a == b,
-            Period::Week => start_of_week(a) == start_of_week(b),
-            Period::Year => a.year() == b.year(),
+            Self::Day => a == b,
+            Self::Week => start_of_week(a) == start_of_week(b),
+            Self::Year => a.year() == b.year(),
         }
     }
 
@@ -1004,9 +1004,9 @@ impl Period {
         by: i64,
     ) -> DateTime<Local> {
         match self {
-            Period::Day => time + Duration::days(by),
-            Period::Week => time + Duration::days(7 * by),
-            Period::Year => {
+            Self::Day => time + Duration::days(by),
+            Self::Week => time + Duration::days(7 * by),
+            Self::Year => {
                 let months = Months::new(12);
                 if by >= 0 {
                     time.checked_add_months(months)
@@ -1021,17 +1021,17 @@ impl Period {
 
     fn names(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Period::Day => (
+            Self::Day => (
                 "time-panel-yesterday",
                 "time-panel-today",
                 "time-panel-tomorrow",
             ),
-            Period::Week => (
+            Self::Week => (
                 "time-panel-last-week",
                 "time-panel-this-week",
                 "time-panel-next-week",
             ),
-            Period::Year => (
+            Self::Year => (
                 "time-panel-last-year",
                 "time-panel-this-year",
                 "time-panel-next-year",

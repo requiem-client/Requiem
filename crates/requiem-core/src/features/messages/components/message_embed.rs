@@ -198,7 +198,7 @@ impl ViewerLink {
     }
 
     fn menu_on(
-        viewer: Option<&ViewerLink>,
+        viewer: Option<&Self>,
         node: Node,
         attachment: &Attachment,
     ) -> Node {

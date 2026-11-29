@@ -9,7 +9,7 @@ pub struct Transform {
 }
 
 impl Transform {
-    pub const IDENTITY: Transform = Transform {
+    pub const IDENTITY: Self = Self {
         scale_x: 1.0,
         scale_y: 1.0,
         translate_x: 0.0,
@@ -18,12 +18,12 @@ impl Transform {
     };
 
     pub fn lerp(
-        a: Transform,
-        b: Transform,
+        a: Self,
+        b: Self,
         t: f32,
-    ) -> Transform {
+    ) -> Self {
         let l = |x: f32, y: f32| x + (y - x) * t;
-        Transform {
+        Self {
             scale_x: l(a.scale_x, b.scale_x),
             scale_y: l(a.scale_y, b.scale_y),
             translate_x: l(a.translate_x, b.translate_x),

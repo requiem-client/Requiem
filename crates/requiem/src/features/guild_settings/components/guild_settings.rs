@@ -1846,14 +1846,14 @@ impl NameFill {
     fn of(edit: &RoleEdit) -> Self {
         let hex = |rgb: i64| rgb_color(rgb as u32);
         match (edit.color, edit.secondary, edit.tertiary) {
-            (0, None, None) => NameFill::Theme,
-            (primary, None, None) => NameFill::Solid(hex(primary)),
+            (0, None, None) => Self::Theme,
+            (primary, None, None) => Self::Solid(hex(primary)),
             (primary, secondary, tertiary) => {
                 let mut colors = vec![hex(primary)];
                 colors.extend(secondary.map(hex));
                 colors.extend(tertiary.map(hex));
                 colors.push(hex(primary));
-                NameFill::Gradient(colors)
+                Self::Gradient(colors)
             }
         }
     }
@@ -1863,14 +1863,14 @@ impl NameFill {
         edit: &RoleEdit,
     ) -> Self {
         match style {
-            RoleStyle::Solid => NameFill::of(&RoleEdit {
+            RoleStyle::Solid => Self::of(&RoleEdit {
                 secondary: None,
                 tertiary: None,
                 ..edit.clone()
             }),
             other => {
                 let (primary, secondary, tertiary) = other.defaults(0);
-                NameFill::of(&RoleEdit {
+                Self::of(&RoleEdit {
                     color: primary,
                     secondary,
                     tertiary,

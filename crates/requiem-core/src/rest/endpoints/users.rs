@@ -30,14 +30,14 @@ impl ProfileView {
         guild_id: Option<Id<GuildMarker>>,
     ) -> String {
         let (kind, guilds, friends, friends_count) = match self {
-            ProfileView::Popout { is_self, is_bot } => {
+            Self::Popout { is_self, is_bot } => {
                 (Some("popout"), !is_self, !is_bot && !is_self, false)
             }
-            ProfileView::Modal { is_bot } => {
+            Self::Modal { is_bot } => {
                 (Some("modal"), true, false, !is_bot)
             }
-            ProfileView::Sidebar => (Some("sidebar"), true, true, false),
-            ProfileView::Plain => (None, false, false, false),
+            Self::Sidebar => (Some("sidebar"), true, true, false),
+            Self::Plain => (None, false, false, false),
         };
         let mut parts = Vec::new();
         if let Some(kind) = kind {

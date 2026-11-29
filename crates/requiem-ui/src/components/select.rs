@@ -139,7 +139,7 @@ pub struct OnToggle(pub Rc<dyn Fn()>);
 
 impl<F: Fn() + 'static> From<F> for OnToggle {
     fn from(f: F) -> Self {
-        OnToggle(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -148,7 +148,7 @@ pub struct OnSelect(pub Rc<dyn Fn(String)>);
 
 impl<F: Fn(String) + 'static> From<F> for OnSelect {
     fn from(f: F) -> Self {
-        OnSelect(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 

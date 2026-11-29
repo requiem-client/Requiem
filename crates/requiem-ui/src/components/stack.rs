@@ -8,19 +8,19 @@ use crate::{
 pub struct Space(pub f32);
 
 impl Space {
-    pub const ZERO: Space = Space(0.0);
-    pub const XXS: Space = Space(4.0);
-    pub const XS: Space = Space(8.0);
-    pub const SM: Space = Space(12.0);
-    pub const MD: Space = Space(16.0);
-    pub const LG: Space = Space(20.0);
-    pub const XL: Space = Space(24.0);
-    pub const XXL: Space = Space(32.0);
+    pub const ZERO: Self = Self(0.0);
+    pub const XXS: Self = Self(4.0);
+    pub const XS: Self = Self(8.0);
+    pub const SM: Self = Self(12.0);
+    pub const MD: Self = Self(16.0);
+    pub const LG: Self = Self(20.0);
+    pub const XL: Self = Self(24.0);
+    pub const XXL: Self = Self(32.0);
 }
 
 impl From<i32> for Space {
     fn from(px: i32) -> Self {
-        Space(px as f32)
+        Self(px as f32)
     }
 }
 
@@ -139,13 +139,13 @@ impl Padding {
 
 impl From<Space> for Padding {
     fn from(space: Space) -> Self {
-        Padding::all(space)
+        Self::all(space)
     }
 }
 
 impl From<i32> for Padding {
     fn from(px: i32) -> Self {
-        Padding::all(px)
+        Self::all(px)
     }
 }
 

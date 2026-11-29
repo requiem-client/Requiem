@@ -68,7 +68,7 @@ pub struct Message {
     pub message_reference: Option<MessageReference>,
 
     #[serde(default)]
-    pub referenced_message: Option<Box<Message>>,
+    pub referenced_message: Option<Box<Self>>,
 
     #[serde(default)]
     pub thread: Option<Box<super::Channel>>,
@@ -202,7 +202,7 @@ impl Message {
 
     pub fn starts_group_after(
         &self,
-        last: &Message,
+        last: &Self,
     ) -> bool {
         if self.has_flag(message_flags::HAS_THREAD) || self.is_command() {
             return true;

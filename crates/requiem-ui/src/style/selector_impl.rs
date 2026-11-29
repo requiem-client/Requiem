@@ -32,7 +32,7 @@ pub struct CssString(pub String);
 
 impl<'a> From<&'a str> for CssString {
     fn from(value: &'a str) -> Self {
-        CssString(value.to_owned())
+        Self(value.to_owned())
     }
 }
 
@@ -78,10 +78,10 @@ impl ToCss for PseudoClass {
         dest: &mut W,
     ) -> fmt::Result {
         dest.write_str(match self {
-            PseudoClass::Hover => ":hover",
-            PseudoClass::Active => ":active",
-            PseudoClass::Focus => ":focus",
-            PseudoClass::FocusWithin => ":focus-within",
+            Self::Hover => ":hover",
+            Self::Active => ":active",
+            Self::Focus => ":focus",
+            Self::FocusWithin => ":focus-within",
         })
     }
 }
@@ -90,7 +90,7 @@ impl parser::NonTSPseudoClass for PseudoClass {
     type Impl = WidgetSelectorImpl;
 
     fn is_active_or_hover(&self) -> bool {
-        matches!(self, PseudoClass::Hover | PseudoClass::Active)
+        matches!(self, Self::Hover | Self::Active)
     }
 
     fn is_user_action_state(&self) -> bool {

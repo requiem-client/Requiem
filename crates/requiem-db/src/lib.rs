@@ -87,12 +87,12 @@ impl Db {
         paths::data_root()
     }
 
-    pub fn shared() -> &'static Db {
+    pub fn shared() -> &'static Self {
         static SHARED: OnceLock<Db> = OnceLock::new();
         SHARED.get_or_init(|| {
             Self::config_dir()
                 .map(|dir| dir.join("app.db"))
-                .and_then(|path| match Db::open(&path) {
+                .and_then(|path| match Self::open(&path) {
                     Ok(db) => Some(db),
                     Err(err) => {
                         log::warn!(
@@ -102,32 +102,32 @@ impl Db {
                         None
                     }
                 })
-                .unwrap_or_else(|| Db::open_in_memory().expect("an in-memory database opens"))
+                .unwrap_or_else(|| Self::open_in_memory().expect("an in-memory database opens"))
         })
     }
 
-    pub fn open(path: &Path) -> Result<Db> {
+    pub fn open(path: &Path) -> Result<Self> {
         if let Some(dir) = path.parent() {
             let _ = fs::create_dir_all(dir);
         }
         Self::configure(Connection::open(path)?, true)
     }
 
-    pub fn open_in_memory() -> Result<Db> {
+    pub fn open_in_memory() -> Result<Self> {
         Self::configure(Connection::open_in_memory()?, false)
     }
 
     fn configure(
         mut conn: Connection,
         file: bool,
-    ) -> Result<Db> {
+    ) -> Result<Self> {
         conn.busy_timeout(Duration::from_secs(5))?;
         if file {
             conn.pragma_update(None, "journal_mode", "WAL")?;
             conn.pragma_update(None, "synchronous", "NORMAL")?;
         }
         migrate(&mut conn)?;
-        Ok(Db {
+        Ok(Self {
             conn: Arc::new(Mutex::new(conn)),
         })
     }
@@ -167,7 +167,7 @@ impl Db {
     pub fn import_once(
         &self,
         name: &str,
-        import: impl FnOnce(&Db) -> result::Result<(), String>,
+        import: impl FnOnce(&Self) -> result::Result<(), String>,
     ) {
         let key = format!("imported:{name}");
         if self.meta(&key).is_some() {

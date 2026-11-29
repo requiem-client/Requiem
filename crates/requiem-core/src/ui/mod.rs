@@ -293,12 +293,12 @@ pub enum PendingImage {
 
 impl PendingImage {
     pub fn is_changed(&self) -> bool {
-        matches!(self, PendingImage::Set(_) | PendingImage::Removed)
+        matches!(self, Self::Set(_) | Self::Removed)
     }
 
     pub fn shown(&self) -> Option<&PendingUpload> {
         match self {
-            PendingImage::Set(upload) | PendingImage::Saved(upload) => {
+            Self::Set(upload) | Self::Saved(upload) => {
                 Some(upload)
             }
             _ => None,
@@ -348,7 +348,7 @@ impl ProfileDraft {
         theme_colors: Option<(i64, i64)>,
     ) {
         let server = mem::take(&mut self.server);
-        *self = ProfileDraft {
+        *self = Self {
             seeded: true,
             saved_display_name: display_name.clone(),
             saved_pronouns: pronouns.clone(),
@@ -456,28 +456,28 @@ pub enum CatalogKind {
 impl CatalogKind {
     pub fn title(self) -> String {
         match self {
-            CatalogKind::AvatarDecoration => {
+            Self::AvatarDecoration => {
                 requiem_i18n::t!("ui-change-avatar-decoration")
             }
-            CatalogKind::Nameplate => requiem_i18n::t!("ui-change-nameplate"),
-            CatalogKind::ProfileEffect => {
+            Self::Nameplate => requiem_i18n::t!("ui-change-nameplate"),
+            Self::ProfileEffect => {
                 requiem_i18n::t!("ui-change-profile-effect")
             }
-            CatalogKind::ProfileFrame => {
+            Self::ProfileFrame => {
                 requiem_i18n::t!("ui-change-profile-frame")
             }
-            CatalogKind::DisplayNameStyle => {
+            Self::DisplayNameStyle => {
                 requiem_i18n::t!("ui-change-display-name-style")
             }
-            CatalogKind::Widgets => requiem_i18n::t!("ui-add-widgets"),
+            Self::Widgets => requiem_i18n::t!("ui-add-widgets"),
         }
     }
 
     pub fn collectible_type(self) -> Option<i32> {
         match self {
-            CatalogKind::AvatarDecoration => Some(0),
-            CatalogKind::ProfileEffect => Some(1),
-            CatalogKind::Nameplate => Some(2),
+            Self::AvatarDecoration => Some(0),
+            Self::ProfileEffect => Some(1),
+            Self::Nameplate => Some(2),
             _ => None,
         }
     }
@@ -515,7 +515,7 @@ pub enum SettingsSubPage {
 impl SettingsSubPage {
     pub fn title(self) -> String {
         match self {
-            SettingsSubPage::LoggedInDevices => {
+            Self::LoggedInDevices => {
                 requiem_i18n::t!("ui-logged-in-devices")
             }
         }

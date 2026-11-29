@@ -128,7 +128,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits {
+        Self {
             memory_mib: 64,
             storage_kib: 1024,
         }
@@ -139,8 +139,8 @@ const MAX_MEMORY_MIB: u32 = 512;
 const MAX_STORAGE_KIB: u32 = 64 * 1024;
 
 impl Manifest {
-    pub fn parse(text: &str) -> Result<Manifest, Error> {
-        let manifest: Manifest = toml::from_str(text)
+    pub fn parse(text: &str) -> Result<Self, Error> {
+        let manifest: Self = toml::from_str(text)
             .map_err(|err| Error::Manifest(err.to_string()))?;
         manifest.validate()?;
         Ok(manifest)

@@ -41,14 +41,14 @@ pub enum TimeFormat {
 impl TimeFormat {
     pub fn key(self) -> &'static str {
         match self {
-            TimeFormat::Auto => "auto",
-            TimeFormat::Hour12 => "12h",
-            TimeFormat::Hour24 => "24h",
+            Self::Auto => "auto",
+            Self::Hour12 => "12h",
+            Self::Hour24 => "24h",
         }
     }
 
     pub fn from_key(key: &str) -> Option<Self> {
-        [TimeFormat::Auto, TimeFormat::Hour12, TimeFormat::Hour24]
+        [Self::Auto, Self::Hour12, Self::Hour24]
             .into_iter()
             .find(|f| f.key() == key)
     }

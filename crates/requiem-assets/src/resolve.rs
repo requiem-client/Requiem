@@ -93,16 +93,16 @@ pub enum Recipe {
 impl Recipe {
     pub fn name(&self) -> &str {
         match self {
-            Recipe::SvgComponent { name, .. }
-            | Recipe::SvgByPath { name, .. }
-            | Recipe::SvgByMarkup { name, .. }
-            | Recipe::ContextFile { name, .. }
-            | Recipe::AssetFile { name, .. }
-            | Recipe::DefaultedAsset { name, .. }
-            | Recipe::PathLiteral { name, .. }
-            | Recipe::ContentUrl { name, .. }
-            | Recipe::LottieJson { name, .. }
-            | Recipe::FontFace { name, .. } => name,
+            Self::SvgComponent { name, .. }
+            | Self::SvgByPath { name, .. }
+            | Self::SvgByMarkup { name, .. }
+            | Self::ContextFile { name, .. }
+            | Self::AssetFile { name, .. }
+            | Self::DefaultedAsset { name, .. }
+            | Self::PathLiteral { name, .. }
+            | Self::ContentUrl { name, .. }
+            | Self::LottieJson { name, .. }
+            | Self::FontFace { name, .. } => name,
         }
     }
 }

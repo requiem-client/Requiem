@@ -45,7 +45,7 @@ impl MenuItem {
         selected: bool,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        MenuItem::Radio {
+        Self::Radio {
             label: label.into(),
             selected,
             on_click: Rc::new(on_click),
@@ -56,7 +56,7 @@ impl MenuItem {
         label: impl Into<String>,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        MenuItem::Action {
+        Self::Action {
             label: label.into(),
             danger: false,
             on_click: Rc::new(on_click),
@@ -69,7 +69,7 @@ impl MenuItem {
         label: impl Into<String>,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        MenuItem::Action {
+        Self::Action {
             label: label.into(),
             danger: true,
             on_click: Rc::new(on_click),
@@ -82,7 +82,7 @@ impl MenuItem {
         mut self,
         node: Node,
     ) -> Self {
-        if let MenuItem::Action { leading, .. } = &mut self {
+        if let Self::Action { leading, .. } = &mut self {
             *leading = Some(node);
         }
         self
@@ -92,7 +92,7 @@ impl MenuItem {
         mut self,
         text: impl Into<String>,
     ) -> Self {
-        if let MenuItem::Action { subtitle, .. } = &mut self {
+        if let Self::Action { subtitle, .. } = &mut self {
             *subtitle = Some(text.into());
         }
         self

@@ -852,7 +852,7 @@ impl CaptureGuard {
     fn new() -> Self {
         super::engine::set_connection_capturing(true);
         super::ptt::set_in_call(true);
-        CaptureGuard
+        Self
     }
 }
 

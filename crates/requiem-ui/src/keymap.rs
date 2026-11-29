@@ -36,12 +36,12 @@ pub struct Chord {
 }
 
 impl Chord {
-    pub fn parse(bind: &str) -> Option<Chord> {
+    pub fn parse(bind: &str) -> Option<Self> {
         let bind = bind.to_lowercase();
         let (mods, key) = bind
             .rsplit_once('+')
             .unwrap_or(("", bind.as_str()));
-        let mut chord = Chord {
+        let mut chord = Self {
             key: Self::parse_key(key)?,
             ctrl: false,
             shift: false,
@@ -103,7 +103,7 @@ impl Chord {
         unmodified: &Key,
         text: Option<&str>,
         modifiers: ModifiersState,
-    ) -> Option<Chord> {
+    ) -> Option<Self> {
         let key = match unmodified {
             Key::Character(s) => {
                 let mut chars = s.chars();
@@ -145,7 +145,7 @@ impl Chord {
             },
             _ => return None,
         };
-        let chord = Chord {
+        let chord = Self {
             key,
             ctrl: modifiers.control_key(),
             shift: modifiers.shift_key(),

@@ -265,7 +265,7 @@ mod platform {
 
     impl State {
         pub fn capture() -> Self {
-            let none = State {
+            let none = Self {
                 keymap: None,
                 middle_button: false,
             };
@@ -315,7 +315,7 @@ mod platform {
                         &mut win_y,
                         &mut mask,
                     );
-                    State {
+                    Self {
                         keymap: Some(keymap),
                         middle_button: mask & Button2Mask != 0,
                     }

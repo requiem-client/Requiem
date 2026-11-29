@@ -48,16 +48,16 @@ pub enum ButtonVariant {
 impl ButtonVariant {
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
-            "primary" => ButtonVariant::Primary,
-            "secondary" => ButtonVariant::Secondary,
-            "critical-primary" => ButtonVariant::CriticalPrimary,
-            "critical-secondary" => ButtonVariant::CriticalSecondary,
-            "active" => ButtonVariant::Active,
-            "overlay-primary" => ButtonVariant::OverlayPrimary,
-            "overlay-secondary" => ButtonVariant::OverlaySecondary,
-            "expressive" => ButtonVariant::Expressive,
-            "icon-only" => ButtonVariant::IconOnly,
-            "bare" => ButtonVariant::Bare,
+            "primary" => Self::Primary,
+            "secondary" => Self::Secondary,
+            "critical-primary" => Self::CriticalPrimary,
+            "critical-secondary" => Self::CriticalSecondary,
+            "active" => Self::Active,
+            "overlay-primary" => Self::OverlayPrimary,
+            "overlay-secondary" => Self::OverlaySecondary,
+            "expressive" => Self::Expressive,
+            "icon-only" => Self::IconOnly,
+            "bare" => Self::Bare,
             _ => return None,
         })
     }
@@ -76,7 +76,7 @@ pub struct OnClick(pub Option<Box<dyn FnMut()>>);
 
 impl<F: FnMut() + 'static> From<F> for OnClick {
     fn from(f: F) -> Self {
-        OnClick(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -86,7 +86,7 @@ pub struct OnClickShift(pub Option<Box<dyn FnMut(bool)>>);
 
 impl<F: FnMut(bool) + 'static> From<F> for OnClickShift {
     fn from(f: F) -> Self {
-        OnClickShift(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -100,13 +100,13 @@ pub struct OnClickAt(pub Option<Box<dyn FnMut(widget::AbsoluteRect)>>);
 
 impl<F: FnMut(widget::AbsoluteRect) + 'static> From<F> for OnClickAt {
     fn from(f: F) -> Self {
-        OnClickAt(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
 impl<F: FnMut(bool) + 'static> From<F> for OnHoverChange {
     fn from(f: F) -> Self {
-        OnHoverChange(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
