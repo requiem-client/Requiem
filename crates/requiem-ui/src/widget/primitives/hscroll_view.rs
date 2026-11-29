@@ -46,6 +46,7 @@ impl HScrollWidget {
         Self::default()
     }
 
+    #[must_use]
     pub fn with_shared_offset(
         mut self,
         offset: Rc<Cell<f32>>,

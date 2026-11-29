@@ -63,6 +63,7 @@ impl RadioOption {
         }
     }
 
+    #[must_use]
     pub fn with_description(
         mut self,
         description: impl Into<String>,
@@ -71,6 +72,7 @@ impl RadioOption {
         self
     }
 
+    #[must_use]
     pub fn with_icon(
         mut self,
         path: impl Into<icon_handle::IconSpec>,

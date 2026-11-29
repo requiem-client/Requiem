@@ -158,6 +158,7 @@ crate::builder_fields!(ModalProps {
 });
 
 impl ModalProps {
+    #[must_use]
     pub fn heading(
         self,
         text: impl Into<String>,

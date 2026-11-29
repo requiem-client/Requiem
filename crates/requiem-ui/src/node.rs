@@ -116,6 +116,7 @@ impl Node {
         node
     }
 
+    #[must_use]
     pub fn class(
         mut self,
         class: impl Into<String>,
@@ -124,6 +125,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn classes(
         mut self,
         classes: impl IntoIterator<Item = impl Into<String>>,
@@ -133,6 +135,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn style(
         mut self,
         css: impl AsRef<str>,
@@ -172,6 +175,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn reveal_when_requested(
         mut self,
         key: impl Into<String>,
@@ -181,6 +185,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn dom_id(
         mut self,
         id: impl Into<String>,
@@ -198,6 +203,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn children(
         mut self,
         children: impl IntoIterator<Item = Self>,
@@ -223,7 +229,7 @@ impl Node {
         self.focus_ring_host = true;
         self
     }
-
+    #[must_use]
     pub fn bind_class(
         mut self,
         signal: Signal<bool>,
@@ -237,7 +243,7 @@ impl Node {
         });
         self
     }
-
+    #[must_use]
     pub fn bind_image(
         mut self,
         tick: Signal<u64>,
@@ -262,6 +268,7 @@ impl Node {
         node
     }
 
+    #[must_use]
     pub fn on_context_menu(
         mut self,
         handler: impl Fn(f32, f32) + 'static,

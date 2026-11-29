@@ -46,6 +46,7 @@ impl SearchBarProps {
     }
 
     /// The query already typed, for a bar rebuilt while open.
+    #[must_use]
     pub fn text(
         mut self,
         text: impl Into<String>,
@@ -55,6 +56,7 @@ impl SearchBarProps {
     }
 
     /// Enter.
+    #[must_use]
     pub fn on_submit(
         mut self,
         on_submit: impl FnMut(String) + 'static,

@@ -181,6 +181,7 @@ pub struct FileActions {
 pub type AttachmentMenu = Rc<dyn Fn(&Attachment, f32, f32)>;
 
 impl ViewerLink {
+    #[must_use]
     pub fn with_menu(
         mut self,
         menu: AttachmentMenu,

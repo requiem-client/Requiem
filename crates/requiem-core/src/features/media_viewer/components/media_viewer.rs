@@ -376,6 +376,7 @@ impl MediaViewerState {
         self
     }
 
+    #[must_use]
     pub fn with_video_frames(
         mut self,
         source: Rc<dyn Fn(&str) -> Option<Image>>,

@@ -58,6 +58,7 @@ impl ClickAreaWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_click(
         mut self,
         on_click: impl FnMut() + 'static,
@@ -85,6 +86,7 @@ impl ClickAreaWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_hover_path(
         mut self,
         on_change: impl FnMut(bool) + 'static,

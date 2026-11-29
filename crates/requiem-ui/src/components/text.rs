@@ -124,6 +124,7 @@ impl TextProps {
         .variant(variant)
     }
 
+    #[must_use]
     pub fn variant(
         mut self,
         variant: impl Into<TextVariant>,

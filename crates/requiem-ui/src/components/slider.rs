@@ -236,6 +236,7 @@ crate::builder_fields!(SliderProps {
 });
 
 impl SliderProps {
+    #[must_use]
     pub fn on_change(
         mut self,
         on_change: impl Fn(f32) + 'static,
@@ -244,6 +245,7 @@ impl SliderProps {
         self
     }
 
+    #[must_use]
     pub fn overlay(
         mut self,
         overlay: impl Fn() -> f32 + 'static,

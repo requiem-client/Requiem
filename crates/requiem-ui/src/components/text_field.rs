@@ -43,6 +43,7 @@ impl TextFieldProps {
         }
     }
 
+    #[must_use]
     pub fn placeholder(
         mut self,
         placeholder: impl Into<String>,

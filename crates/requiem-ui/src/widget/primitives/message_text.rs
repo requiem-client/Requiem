@@ -448,6 +448,7 @@ impl MessageTextWidget {
         }
     }
 
+    #[must_use]
     pub const fn with_link_style(
         mut self,
         color: Color,
@@ -457,6 +458,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_link_colors(
         mut self,
         colors: Vec<(String, Color)>,
@@ -477,11 +479,12 @@ impl MessageTextWidget {
             .unwrap_or(TEXT_ANCHOR)
     }
 
+    #[must_use]
     pub const fn with_inert(mut self) -> Self {
         self.inert = true;
         self
     }
-
+    #[must_use]
     pub fn with_edited(
         mut self,
         label: String,
@@ -491,6 +494,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_link(
         mut self,
         handler: Rc<dyn Fn(&str, AbsoluteRect)>,
@@ -499,11 +503,13 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_emoji_in_box(mut self) -> Self {
         self.emoji_in_box = true;
         self
     }
 
+    #[must_use]
     pub fn with_on_emoji_click(
         mut self,
         handler: EmojiClickHandler,
@@ -557,6 +563,7 @@ impl MessageTextWidget {
         })
     }
 
+    #[must_use]
     pub fn with_measure_cache(
         mut self,
         cache: Rc<MeasureCache>,
@@ -586,6 +593,7 @@ impl MessageTextWidget {
             .map(|_| TextCacheKey::from_text(&self.text));
     }
 
+    #[must_use]
     pub const fn with_markdown(
         mut self,
         features: MarkdownFeatures,
@@ -594,6 +602,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_weight(
         mut self,
         weight: Weight,
@@ -602,6 +611,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_emoji_scale(
         mut self,
         scale: f32,
@@ -610,6 +620,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_line_height(
         mut self,
         line_height: f32,
@@ -618,6 +629,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_highlights(
         mut self,
         terms: impl IntoIterator<Item = String>,
@@ -662,7 +674,7 @@ impl MessageTextWidget {
         }
         pieces
     }
-
+    #[must_use]
     pub fn with_emoji_provider(
         mut self,
         provider: EmojiProvider,
@@ -711,6 +723,7 @@ impl MessageTextWidget {
         changed
     }
 
+    #[must_use]
     pub fn with_role_mentions(
         mut self,
         roles: Rc<HashMap<u64, (String, Option<Color>)>>,
@@ -719,6 +732,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_mention(
         mut self,
         handler: Rc<dyn Fn(MentionTarget, AbsoluteRect)>,
@@ -727,6 +741,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_special_mentions(
         mut self,
         on: bool,
@@ -735,6 +750,7 @@ impl MessageTextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_custom_emoji(
         mut self,
         resolver: CustomEmojiResolver,

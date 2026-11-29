@@ -52,6 +52,7 @@ impl ControlItemProps {
         }
     }
 
+    #[must_use]
     pub fn on_click(
         mut self,
         on_click: impl Fn() + 'static,

@@ -176,6 +176,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn dom_id(
         mut self,
         id: impl Into<String>,

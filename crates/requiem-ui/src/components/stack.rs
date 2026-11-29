@@ -89,6 +89,7 @@ impl Padding {
         }
     }
 
+    #[must_use]
     pub fn with_top(
         mut self,
         space: impl Into<Space>,
@@ -97,6 +98,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_right(
         mut self,
         space: impl Into<Space>,
@@ -105,6 +107,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_bottom(
         mut self,
         space: impl Into<Space>,
@@ -113,6 +116,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_left(
         mut self,
         space: impl Into<Space>,

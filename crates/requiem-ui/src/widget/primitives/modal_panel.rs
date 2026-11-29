@@ -147,6 +147,7 @@ impl ModalBackdropWidget {
         }
     }
 
+    #[must_use]
     pub fn with_on_click(
         mut self,
         on_click: impl FnMut() + 'static,

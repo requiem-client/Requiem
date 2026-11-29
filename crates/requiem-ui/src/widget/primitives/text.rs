@@ -157,6 +157,7 @@ impl TextWidget {
         }
     }
 
+    #[must_use]
     pub const fn with_letter_spacing(
         mut self,
         em: f32,
@@ -165,11 +166,13 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_italic(mut self) -> Self {
         self.italic = true;
         self
     }
 
+    #[must_use]
     pub fn with_gradient(
         mut self,
         colors: Vec<Color>,
@@ -179,6 +182,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_line_height(
         mut self,
         line_height: f32,
@@ -195,11 +199,12 @@ impl TextWidget {
         )
     }
 
+    #[must_use]
     pub const fn with_center(mut self) -> Self {
         self.centered = true;
         self
     }
-
+    #[must_use]
     pub fn with_strong_range(
         mut self,
         range: ops::Range<usize>,
@@ -209,6 +214,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_hover_color(
         mut self,
         hover_color: Color,
@@ -217,6 +223,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_measure_cache(
         mut self,
         cache: Rc<MeasureCache>,

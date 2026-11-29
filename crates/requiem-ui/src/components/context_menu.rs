@@ -129,6 +129,7 @@ impl ContextItem {
         Self::action(label, || {}).disabled()
     }
 
+    #[must_use]
     fn edit(
         mut self,
         f: impl FnOnce(&mut ContextAction),
@@ -139,6 +140,7 @@ impl ContextItem {
         self
     }
 
+    #[must_use]
     pub fn icon_position(
         self,
         position: impl Into<IconPosition>,
@@ -156,6 +158,7 @@ impl ContextItem {
         self.edit(move |a| a.leading = node.take())
     }
 
+    #[must_use]
     pub fn icon(
         self,
         path: impl Into<icon_handle::IconSpec>,
@@ -163,6 +166,7 @@ impl ContextItem {
         self.edit(|a| a.icon = Some(path.into()))
     }
 
+    #[must_use]
     pub fn subtitle(
         self,
         subtitle: impl Into<String>,
@@ -185,6 +189,7 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Caret)
     }
 
+    #[must_use]
     pub fn submenu(
         self,
         items: impl Fn() -> Vec<Self> + 'static,
@@ -196,6 +201,7 @@ impl ContextItem {
         })
     }
 
+    #[must_use]
     pub fn header(label: impl Into<String>) -> Self {
         Self::Header(label.into())
     }

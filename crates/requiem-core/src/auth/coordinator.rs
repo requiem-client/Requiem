@@ -18,6 +18,7 @@ use crate::{
 const TOKEN_STORE_ACCOUNT: &str = "default";
 
 #[derive(Clone)]
+#[must_use]
 pub struct AuthCoordinator {
     token: Arc<RwLock<String>>,
 
@@ -29,7 +30,6 @@ pub struct AuthCoordinator {
 }
 
 impl AuthCoordinator {
-    #[must_use]
     pub fn new(
         config: BackendConfig,
         initial_token: String,

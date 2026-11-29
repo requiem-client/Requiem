@@ -426,6 +426,7 @@ impl<T: 'static> App<T> {
         self.event_loop.create_proxy()
     }
 
+    #[must_use]
     pub fn with_frame_waker(
         mut self,
         waker: FrameWaker,
@@ -438,6 +439,7 @@ impl<T: 'static> App<T> {
         self.handler.frame_waker.clone()
     }
 
+    #[must_use]
     pub fn with_animation_settle(
         mut self,
         duration: Duration,
@@ -447,6 +449,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_shortcut_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, &Chord) -> bool + 'static,
@@ -455,6 +458,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_mouse_down_hook(
         mut self,
         hook: impl FnMut(&mut WidgetTree, Option<WidgetId>) + 'static,
@@ -463,11 +467,13 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub const fn with_custom_chrome(mut self) -> Self {
         self.handler.custom_chrome = true;
         self
     }
 
+    #[must_use]
     pub const fn with_fixed_window_size(
         mut self,
         width: f32,
@@ -477,11 +483,13 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub const fn with_frameless_window(mut self) -> Self {
         self.handler.frameless = true;
         self
     }
 
+    #[must_use]
     pub fn with_focus_hook(
         mut self,
         hook: impl FnMut(bool) + 'static,
@@ -490,6 +498,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_resize_hook(
         mut self,
         hook: impl FnMut(f32, f32) + 'static,
@@ -498,6 +507,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_named_key_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, NamedKey) -> bool + 'static,
@@ -506,6 +516,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_text_fallback_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, &UiEvent) -> bool + 'static,
@@ -514,6 +525,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_file_drop_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, FileDrop) + 'static,

@@ -60,6 +60,7 @@ impl AvatarProps {
         avatar(self)
     }
 
+    #[must_use]
     pub fn bind_image(
         mut self,
         tick: Signal<u64>,
