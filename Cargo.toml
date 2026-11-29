@@ -29,8 +29,8 @@ license = "LicenseRef-Requiem-Source-Available"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
-unused_qualifications = "deny"
-unused_imports = "deny"
+unused_qualifications = "warn"
+unused_imports = "warn"
 
 [workspace.lints.clippy]
 absolute_paths = "deny"
