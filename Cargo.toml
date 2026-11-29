@@ -187,6 +187,7 @@ field_reassign_with_default = "allow"
 inherent_to_string          = "allow"
 items_after_statements      = "deny"
 large_enum_variant          = "allow"
+missing_errors_doc          = "allow"  # too pedantic for now
 missing_panics_doc          = "allow"  # this is too pedantic
 module_inception            = "allow"
 print_stderr                = "deny"
