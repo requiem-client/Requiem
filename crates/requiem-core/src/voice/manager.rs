@@ -1,56 +1,64 @@
-use std::collections::btree_map::Entry;
-use std::collections::{
-    BTreeMap,
-    HashSet,
-};
-use std::mem;
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::{
+        BTreeMap,
+        HashSet,
+        btree_map::Entry,
+    },
+    mem,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::time;
-use tokio::time::MissedTickBehavior;
+use tokio::{
+    sync::{
+        mpsc,
+        mpsc::UnboundedReceiver,
+    },
+    time,
+    time::MissedTickBehavior,
+};
 
-use super::audio::{
-    AudioInput,
-    AudioOutput,
-};
-use super::dave::{
-    Dave,
-    DaveAction,
-};
-use super::engine::CapturePipeline;
-use super::gateway::{
-    VoiceEvent,
-    VoiceGateway,
-    VoiceGatewayConfig,
-};
-use super::opus::{
-    FRAME_SAMPLES,
-    MAX_PACKET,
-    OpusDecoder,
-    OpusEncoder,
-    STEREO_FRAME_SAMPLES,
-};
-use super::status::{
-    self,
-    RtcState,
-};
-use super::udp::{
-    self,
-    OPUS_PAYLOAD_TYPE,
-    UdpTransport,
-};
 use super::{
+    audio::{
+        AudioInput,
+        AudioOutput,
+    },
+    dave::{
+        Dave,
+        DaveAction,
+    },
+    engine::CapturePipeline,
+    gateway::{
+        VoiceEvent,
+        VoiceGateway,
+        VoiceGatewayConfig,
+    },
     opcodes,
+    opus::{
+        FRAME_SAMPLES,
+        MAX_PACKET,
+        OpusDecoder,
+        OpusEncoder,
+        STEREO_FRAME_SAMPLES,
+    },
+    status::{
+        self,
+        RtcState,
+    },
+    udp::{
+        self,
+        OPUS_PAYLOAD_TYPE,
+        UdpTransport,
+    },
     video,
 };
 use crate::utils::voice_settings;

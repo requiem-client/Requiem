@@ -1,10 +1,10 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
 use std::sync::{
     Arc,
     Mutex,
+    atomic::{
+        AtomicBool,
+        Ordering,
+    },
 };
 
 use winit::window::Window;

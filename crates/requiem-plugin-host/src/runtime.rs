@@ -1,40 +1,40 @@
-use std::collections::{
-    BTreeSet,
-    HashMap,
-};
-use std::path::PathBuf;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicU32,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    RwLock,
-    Weak,
-};
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    SystemTime,
-};
 use std::{
+    collections::{
+        BTreeSet,
+        HashMap,
+    },
+    path::PathBuf,
     sync,
+    sync::{
+        Arc,
+        Mutex,
+        RwLock,
+        Weak,
+        atomic::{
+            AtomicBool,
+            AtomicU32,
+            Ordering,
+        },
+    },
     thread,
+    thread::Builder,
     time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
-use wasmtime::component::{
-    HasSelf,
-    Linker,
-    Resource,
-    ResourceTable,
-};
 use wasmtime::{
     Config,
     Engine,
     StoreLimits,
+    component::{
+        HasSelf,
+        Linker,
+        Resource,
+        ResourceTable,
+    },
 };
 use wasmtime_wasi::{
     WasiCtx,
@@ -43,23 +43,23 @@ use wasmtime_wasi::{
     p2,
 };
 
-use crate::data::*;
-use crate::id::Id;
-use crate::services::{
-    HostError,
-    HostServices,
-};
-use crate::storage::KvStore;
-use crate::view::{
-    KNOWN_COMPONENTS,
-    ViewBuilderState,
-};
 use crate::{
     css,
+    data::*,
     events,
+    id::Id,
     manifest,
+    services::{
+        HostError,
+        HostServices,
+    },
+    storage::KvStore,
     timers,
     view,
+    view::{
+        KNOWN_COMPONENTS,
+        ViewBuilderState,
+    },
 };
 
 pub(crate) mod bindings {

@@ -1,12 +1,12 @@
-use std::ffi::OsString;
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
     cmp,
     env,
+    ffi::OsString,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 #[derive(Debug, Default)]

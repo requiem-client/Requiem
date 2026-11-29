@@ -12,13 +12,13 @@ use oxc_span::{
     SourceType,
 };
 
-use crate::svg::{
-    self,
-    SvgIcon,
-};
 use crate::{
     Error,
     resolve,
+    svg::{
+        self,
+        SvgIcon,
+    },
 };
 
 #[derive(Debug, Clone)]

@@ -1,53 +1,59 @@
-use std::cell::Cell;
-use std::future::Future;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
+    cell::Cell,
     collections,
     env,
+    future::Future,
     mem,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
 
 use requiem_i18n::key;
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
+    widget::anim::ToggleState,
 };
-use requiem_ui::timer;
-use requiem_ui::widget::anim::ToggleState;
 
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Guild,
-    Id,
-    Permissions,
-    Role,
-};
-use crate::query::QueryClient;
-use crate::rest;
-use crate::rest::endpoints::guilds::{
-    self,
-    RoleEdit,
-};
-use crate::rest::endpoints::users;
-use crate::rest::{
-    HttpClient,
-    endpoints,
-};
-use crate::state::{
-    Action,
-    AppState,
-};
-use crate::ui::{
-    PendingImage,
-    PendingUpload,
+use crate::{
+    models::{
+        Guild,
+        Id,
+        Permissions,
+        Role,
+        id::marker::{
+            GuildMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    query::QueryClient,
+    rest,
+    rest::{
+        HttpClient,
+        endpoints,
+        endpoints::{
+            guilds::{
+                self,
+                RoleEdit,
+            },
+            users,
+        },
+    },
+    state::{
+        Action,
+        AppState,
+    },
+    ui::{
+        PendingImage,
+        PendingUpload,
+    },
 };
 
 pub const SERVER_PROFILE_PAGE: &str = requiem_i18n::key!("guild-settings-server-profile");

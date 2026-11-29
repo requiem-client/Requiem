@@ -1,23 +1,27 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use super::badge::{
-    BadgeProps,
-    BadgeVariant,
-    badge,
+use super::{
+    badge::{
+        BadgeProps,
+        BadgeVariant,
+        badge,
+    },
+    container::div,
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use super::container::div;
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::form_section as cls;
-use crate::font_system::TextFonts;
-use crate::node::Node;
 use crate::{
+    classes::form_section as cls,
     font_system,
+    font_system::TextFonts,
     icons,
+    node::Node,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

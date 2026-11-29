@@ -1,18 +1,18 @@
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::sync::{
-    Arc,
-    Mutex,
-    OnceLock,
-    RwLock,
-};
-use std::thread::Builder;
 use std::{
+    collections::HashMap,
     future,
     mem,
     panic,
     path,
+    path::PathBuf,
     slice,
+    sync::{
+        Arc,
+        Mutex,
+        OnceLock,
+        RwLock,
+    },
+    thread::Builder,
 };
 
 use requiem_plugin_host::{
@@ -57,26 +57,30 @@ pub use requiem_plugin_host::{
 use requiem_ui::clipboard;
 use tokio::runtime::Handle;
 
-use crate::auth::TokenStore;
-use crate::gateway::events::GatewayEvent;
-use crate::instances::InstanceStore;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    Message,
-};
-use crate::rest::RestError;
-use crate::rest::endpoints::messages::ReplyTo;
-use crate::rest::endpoints::users;
-use crate::rest::endpoints::users::ProfileView;
 use crate::{
+    auth::TokenStore,
+    gateway::events::GatewayEvent,
+    instances::InstanceStore,
     models,
+    models::{
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
     rest,
+    rest::{
+        RestError,
+        endpoints::{
+            messages::ReplyTo,
+            users,
+            users::ProfileView,
+        },
+    },
 };
 
 #[derive(Clone, Debug)]

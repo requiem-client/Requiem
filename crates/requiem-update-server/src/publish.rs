@@ -1,11 +1,13 @@
-use std::time::SystemTime;
 use std::{
     str,
     time,
+    time::SystemTime,
 };
 
-use axum::body::Body;
-use axum::http::StatusCode;
+use axum::{
+    body::Body,
+    http::StatusCode,
+};
 use requiem_update::{
     Decision,
     Error,
@@ -18,9 +20,9 @@ use requiem_update::{
 use semver::Version;
 use tokio::fs;
 
-use crate::error::ApiError;
 use crate::{
     AppState,
+    error::ApiError,
     store,
 };
 

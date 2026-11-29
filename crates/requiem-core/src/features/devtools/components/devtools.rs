@@ -1,110 +1,116 @@
-use std::cell::Cell;
-use std::collections::HashSet;
-use std::rc::Rc;
-use std::time::Duration;
 use std::{
+    cell::Cell,
     collections,
+    collections::HashSet,
     env,
+    rc::Rc,
+    time::Duration,
 };
 
-use requiem_ui::colors::{
-    TEXT_CRITICAL,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::toast::ToastKind;
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    Justify,
-    MenuItem,
-    Padding,
-    ScrollViewProps,
-    StackProps,
-    SwitchProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    menu,
-    popover_backdrop,
-    scroll_view_with,
-    search_bar,
-    switch,
-    text,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::icons::{
-    CHEVRON_SMALL_DOWN,
-    CHEVRON_SMALL_RIGHT,
-    DOUBLE_CHEVRON_SMALL_RIGHT,
-    EYE_DROPPER,
-    IconPath,
-    REFRESH,
-    STAFF_BADGE,
-    WINDOW_LAUNCH,
-    X_SMALL,
-};
-use requiem_ui::inspect::{
-    self,
-    Details,
-    NodeEntry,
-    Snapshot,
-};
-use requiem_ui::node::Node;
-use requiem_ui::popout::{
-    self,
-    PopoutSpec,
-};
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     app,
     clipboard,
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        Justify,
+        MenuItem,
+        Padding,
+        ScrollViewProps,
+        StackProps,
+        SwitchProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        menu,
+        popover_backdrop,
+        scroll_view_with,
+        search_bar,
+        switch,
+        text,
+        toast::ToastKind,
+    },
+    control::section,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    icons::{
+        CHEVRON_SMALL_DOWN,
+        CHEVRON_SMALL_RIGHT,
+        DOUBLE_CHEVRON_SMALL_RIGHT,
+        EYE_DROPPER,
+        IconPath,
+        REFRESH,
+        STAFF_BADGE,
+        WINDOW_LAUNCH,
+        X_SMALL,
+    },
+    inspect::{
+        self,
+        Details,
+        NodeEntry,
+        Snapshot,
+    },
+    node::Node,
     paint as requiem_ui_paint,
     perf,
+    popout::{
+        self,
+        PopoutSpec,
+    },
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     style,
     timer,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 use serde_json::Value;
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::gateway::events;
-use crate::gateway::events::GatewayEvent;
-use crate::netlog::{
-    self,
-    NetEntry,
-};
-use crate::state::AppState;
-use crate::ui::classes::devtools as css;
-use crate::ui::{
-    Fonts,
-    context_menu,
-    playground,
-};
-use crate::utils::{
-    format,
-    time,
+use crate::{
+    gateway::{
+        events,
+        events::GatewayEvent,
+    },
+    netlog::{
+        self,
+        NetEntry,
+    },
+    state::AppState,
+    ui::{
+        Fonts,
+        classes::devtools as css,
+        context_menu,
+        playground,
+    },
+    utils::{
+        format,
+        time,
+    },
 };
 
 const TABS: [&str; 9] = [

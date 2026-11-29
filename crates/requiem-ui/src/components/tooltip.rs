@@ -1,42 +1,48 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
+    time::Duration,
 };
-use std::rc::Rc;
-use std::time::Duration;
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::{
-    tooltip as classes_tooltip,
-    tooltip as cls,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
-};
-use crate::widget::primitives::{
-    PointerEdge,
-    TooltipAnchorWidget,
-    TooltipPointerWidget,
-    TopLayerWidget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::{
+        tooltip as classes_tooltip,
+        tooltip as cls,
+    },
     clipboard,
     font_system,
+    font_system::TextFonts,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
+    widget::primitives::{
+        PointerEdge,
+        TooltipAnchorWidget,
+        TooltipPointerWidget,
+        TopLayerWidget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

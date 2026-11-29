@@ -1,40 +1,46 @@
-use std::mem;
-use std::rc::Rc;
+use std::{
+    mem,
+    rc::Rc,
+};
 
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::{
-    select as classes_select,
-    select as cls,
-};
-use crate::colors::{
-    INPUT_PLACEHOLDER,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::components::TextInputProps;
-use crate::event::NamedKey;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    CheckboxWidget,
-    ChevronWidget,
-    PopoverPanelWidget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::{
+        select as classes_select,
+        select as cls,
+    },
+    colors::{
+        INPUT_PLACEHOLDER,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::TextInputProps,
+    event::NamedKey,
     font_system,
+    font_system::TextFonts,
     icon_handle,
     icons,
+    node::Node,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            CheckboxWidget,
+            ChevronWidget,
+            PopoverPanelWidget,
+        },
+    },
 };
 
 pub struct SelectOption {

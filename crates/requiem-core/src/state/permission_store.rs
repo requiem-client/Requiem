@@ -1,25 +1,27 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::RefCell,
     cmp,
+    collections::HashMap,
     env,
+    rc::Rc,
+    sync::OnceLock,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::signal::{
-    KeyedSignal,
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_deadline,
+use requiem_ui::{
+    signal::{
+        KeyedSignal,
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_deadline,
+    },
 };
 
 use super::{
@@ -27,26 +29,26 @@ use super::{
     GuildData,
     Store,
 };
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::member::is_timed_out;
-use crate::models::permissions::{
-    MemberContext,
-    compute_base,
-    compute_channel,
-    compute_channel_of_kind,
-    everyone_can,
-    is_thread_kind,
-};
 use crate::models::{
     Channel,
     Guild,
     Id,
     Permissions,
     Role,
+    id::marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
+    member::is_timed_out,
+    permissions::{
+        MemberContext,
+        compute_base,
+        compute_channel,
+        compute_channel_of_kind,
+        everyone_can,
+        is_thread_kind,
+    },
 };
 
 #[derive(Clone)]

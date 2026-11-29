@@ -1,20 +1,21 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::ops::Range;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    ops::Range,
+    rc::Rc,
+    sync::OnceLock,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use cosmic_text::fontdb::Weight as FdWeight;
 use cosmic_text::{
     Attrs,
     Buffer,
@@ -26,8 +27,8 @@ use cosmic_text::{
     Style as FdStyle,
     UnderlineStyle,
     Wrap,
+    fontdb::Weight as FdWeight,
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
@@ -35,6 +36,7 @@ use skia_safe::{
     Paint,
     RRect,
     Rect,
+    font_style::Weight,
     surfaces,
 };
 use taffy::{
@@ -48,46 +50,46 @@ use super::markdown::{
     MarkdownFeatures,
     SpanAttrs,
 };
-use crate::colors::{
-    BACKGROUND_MOD_NORMAL,
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-    MENTION_BACKGROUND,
-    TEXT_ANCHOR,
-    TEXT_MENTION,
-};
-use crate::components::hover_tooltip;
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::font_system::{
-    GG_SANS_MONO_FAMILY,
-    gg_sans_family,
-};
-use crate::glyph_cache::{
-    GlyphCache,
-    SkiaDecorationRenderer,
-    paint_glyph,
-};
-use crate::style::ComputedStyle;
-use crate::text_cache::{
-    MeasureCache,
-    TextCacheKey,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     app,
     colors,
+    colors::{
+        BACKGROUND_MOD_NORMAL,
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+        MENTION_BACKGROUND,
+        TEXT_ANCHOR,
+        TEXT_MENTION,
+    },
+    components::hover_tooltip,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    font_system::{
+        GG_SANS_MONO_FAMILY,
+        gg_sans_family,
+    },
+    glyph_cache::{
+        GlyphCache,
+        SkiaDecorationRenderer,
+        paint_glyph,
+    },
     paint as crate_paint,
     selection,
     style,
+    style::ComputedStyle,
+    text_cache::{
+        MeasureCache,
+        TextCacheKey,
+    },
     timestamp,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub type EmojiProvider = fn(&str) -> Option<(Image, (f32, f32, f32, f32))>;

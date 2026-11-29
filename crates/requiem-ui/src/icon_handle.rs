@@ -1,7 +1,7 @@
-use std::sync::OnceLock;
 use std::{
     fmt as std_fmt,
     rc,
+    sync::OnceLock,
 };
 
 use crate::svg_icon;

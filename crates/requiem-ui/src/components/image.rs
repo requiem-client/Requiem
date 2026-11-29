@@ -1,7 +1,9 @@
 use skia_safe::Image;
 
-use crate::node::Node;
-use crate::widget::primitives::ImageWidget;
+use crate::{
+    node::Node,
+    widget::primitives::ImageWidget,
+};
 
 pub fn image(
     image: Option<Image>,

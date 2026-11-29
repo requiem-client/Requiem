@@ -1,30 +1,38 @@
-use std::io::ErrorKind;
-use std::net::{
-    IpAddr,
-    SocketAddr,
+use std::{
+    io::ErrorKind,
+    net::{
+        IpAddr,
+        SocketAddr,
+    },
+    str,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicU32,
+            Ordering,
+        },
+    },
+    time::Duration,
 };
-use std::str;
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicU32,
-    Ordering,
-};
-use std::time::Duration;
 
-use aes_gcm::Aes256Gcm;
-use aes_gcm::aead::{
-    AeadInPlace,
-    KeyInit,
+use aes_gcm::{
+    Aes256Gcm,
+    aead::{
+        AeadInPlace,
+        KeyInit,
+    },
 };
 use chacha20poly1305::XChaCha20Poly1305;
 use parking_lot::Mutex;
-use tokio::net::UdpSocket;
-use tokio::sync::mpsc::{
-    UnboundedReceiver,
-    unbounded_channel,
+use tokio::{
+    net::UdpSocket,
+    sync::mpsc::{
+        UnboundedReceiver,
+        unbounded_channel,
+    },
+    time,
+    time::Instant,
 };
-use tokio::time;
-use tokio::time::Instant;
 
 use super::opcodes::EncryptionMode;
 use crate::utils::voice_settings;

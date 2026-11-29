@@ -1,8 +1,10 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
 };
-use std::collections::HashMap;
 
 pub mod app;
 #[cfg(debug_assertions)]

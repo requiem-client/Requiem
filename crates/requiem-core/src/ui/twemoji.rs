@@ -1,6 +1,8 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    sync::OnceLock,
+};
 
 use skia_safe::Image;
 

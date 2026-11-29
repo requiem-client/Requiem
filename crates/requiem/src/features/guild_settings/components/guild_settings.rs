@@ -1,149 +1,161 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    env,
+    path::PathBuf,
+    rc::Rc,
 };
-use std::env;
-use std::path::PathBuf;
-use std::rc::Rc;
 
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
+use requiem_core::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Guild,
+        Id,
+        Permissions,
+        Role,
+        RoleStyle,
+        id::marker::{
+            GuildMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::{
+            guilds,
+            guilds::RoleEdit,
+        },
+    },
+    state::AppState,
+    ui,
+    ui::{
+        Fonts,
+        PendingImage,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        context_menu::{
+            self as menu,
+            ConfirmRequest,
+        },
+        emoji_button_icon::EmojiButtonIconWidget,
+        guild_settings::{
+            self as gs,
+            Dialog,
+            RoleTab,
+        },
+        message_list,
+        message_list::PreviewMessage,
+        permission_spec,
+        profile_image,
+    },
+    utils::{
+        guild,
+        time,
+    },
 };
-use requiem_core::models::{
-    Guild,
-    Id,
-    Permissions,
-    Role,
-    RoleStyle,
-};
-use requiem_core::query::QueryClient;
-use requiem_core::rest::HttpClient;
-use requiem_core::rest::endpoints::guilds;
-use requiem_core::rest::endpoints::guilds::RoleEdit;
-use requiem_core::state::AppState;
-use requiem_core::ui;
-use requiem_core::ui::context_menu::{
-    self as menu,
-    ConfirmRequest,
-};
-use requiem_core::ui::emoji_button_icon::EmojiButtonIconWidget;
-use requiem_core::ui::guild_settings::{
-    self as gs,
-    Dialog,
-    RoleTab,
-};
-use requiem_core::ui::message_list::PreviewMessage;
-use requiem_core::ui::{
-    Fonts,
-    PendingImage,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    message_list,
-    permission_spec,
-    profile_image,
-};
-use requiem_core::utils::{
-    guild,
-    time,
-};
-use requiem_ui::colors::{
-    DEFAULT_ROLE,
-    TEXT_CRITICAL,
-    TEXT_MUTED,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    CheckboxProps,
-    ColorPickerProps,
-    ContextItem,
-    FormItemProps,
-    FormSectionProps,
-    HeadingLevel,
-    HeadingProps,
-    HelpMessageProps,
-    IconPosition,
-    InlineNoticeProps,
-    Justify,
-    ModalProps,
-    ModalSize,
-    Padding,
-    StackProps,
-    SwitchProps,
-    TabBarProps,
-    TabItem,
-    TextInputProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    div,
-    form_section,
-    icon,
-    line_clamp_class,
-    rgb_color,
-    scroll_view,
-    search_bar,
-    text_area,
-};
-use requiem_ui::icons::{
-    ARROW_LARGE_LEFT,
-    BOOST_GEM,
-    CHECKMARK_LARGE,
-    CHEVRON_LARGE_RIGHT,
-    CIRCLE_X,
-    DRAG,
-    EYE_DROPPER,
-    GROUP,
-    IMAGE_PLUS,
-    MORE_HORIZONTAL,
-    PLUS_LARGE,
-    SHIELD_USER,
-    TRASH,
-    USER,
-    X_LARGE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    PopoverPanelWidget,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
-use skia_safe::font_style::Weight;
-use skia_safe::gradient::{
-    Interpolation,
-    shaders,
+use requiem_ui::{
+    colors::{
+        DEFAULT_ROLE,
+        TEXT_CRITICAL,
+        TEXT_MUTED,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Align,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        CheckboxProps,
+        ColorPickerProps,
+        ContextItem,
+        FormItemProps,
+        FormSectionProps,
+        HeadingLevel,
+        HeadingProps,
+        HelpMessageProps,
+        IconPosition,
+        InlineNoticeProps,
+        Justify,
+        ModalProps,
+        ModalSize,
+        Padding,
+        StackProps,
+        SwitchProps,
+        TabBarProps,
+        TabItem,
+        TextInputProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        div,
+        form_section,
+        icon,
+        line_clamp_class,
+        rgb_color,
+        scroll_view,
+        search_bar,
+        text_area,
+    },
+    icons::{
+        ARROW_LARGE_LEFT,
+        BOOST_GEM,
+        CHECKMARK_LARGE,
+        CHEVRON_LARGE_RIGHT,
+        CIRCLE_X,
+        DRAG,
+        EYE_DROPPER,
+        GROUP,
+        IMAGE_PLUS,
+        MORE_HORIZONTAL,
+        PLUS_LARGE,
+        SHIELD_USER,
+        TRASH,
+        USER,
+        X_LARGE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ToggleState,
+        primitives::{
+            ImageWidget,
+            PopoverPanelWidget,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
     Color,
     Matrix,
     Paint,
+    font_style::Weight,
+    gradient::{
+        Interpolation,
+        shaders,
+    },
 };
 
-use crate::shell;
-use crate::shell::classes::{
-    guild_settings as classes_guild_settings,
-    guild_settings as c,
-    profile_settings as bar,
+use crate::{
+    shell,
+    shell::classes::{
+        guild_settings as classes_guild_settings,
+        guild_settings as c,
+        profile_settings as bar,
+    },
 };
 
 const NAV: &[(Option<&str>, &[&str])] = &[

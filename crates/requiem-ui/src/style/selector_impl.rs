@@ -1,5 +1,7 @@
-use std::borrow::Borrow;
-use std::fmt;
+use std::{
+    borrow::Borrow,
+    fmt,
+};
 
 use cssparser::{
     CowRcStr,
@@ -8,16 +10,16 @@ use cssparser::{
     ToCss,
 };
 use precomputed_hash::PrecomputedHash;
-use selectors::attr::CaseSensitivity;
-use selectors::parser::SelectorParseErrorKind;
 use selectors::{
     OpaqueElement,
     SelectorImpl,
     attr,
+    attr::CaseSensitivity,
     bloom,
     context,
     matching,
     parser,
+    parser::SelectorParseErrorKind,
 };
 
 use crate::widget::{

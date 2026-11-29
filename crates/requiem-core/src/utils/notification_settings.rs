@@ -1,7 +1,9 @@
-use std::sync::RwLock;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::sync::{
+    RwLock,
+    atomic::{
+        AtomicU64,
+        Ordering,
+    },
 };
 
 use serde::{

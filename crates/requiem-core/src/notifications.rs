@@ -1,28 +1,30 @@
 use requiem_ui::widget::primitives;
 use serde::Deserialize;
 
-use crate::gateway::events::GatewayEvent;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-};
-use crate::presence::OwnStatus;
-use crate::rest::endpoints::relationships;
-use crate::sounds::Sound;
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::home;
-use crate::utils::{
-    notification_settings,
-    voice_settings,
+use crate::{
+    gateway::events::GatewayEvent,
+    models::{
+        Channel,
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    presence::OwnStatus,
+    rest::endpoints::relationships,
+    sounds::Sound,
+    state::AppState,
+    ui,
+    ui::home,
+    utils::{
+        notification_settings,
+        voice_settings,
+    },
 };
 
 const SUPPRESS_NOTIFICATIONS: u64 = 1 << 12;

@@ -1,40 +1,44 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time;
-use std::time::{
-    Duration,
-    SystemTime,
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
 use requiem_core::ui::context_menu::{
     ConfirmRequest,
     confirm,
 };
-use requiem_ui::colors::{
-    TEXT_CRITICAL,
-    TEXT_STRONG,
+use requiem_ui::{
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_STRONG,
+    },
+    components::{
+        AccordionProps,
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        SwitchProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
 };
-use requiem_ui::components::{
-    AccordionProps,
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    SwitchProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_updater::run::State;
 use requiem_updater::{
     KeyEntry,
     custom,
     run,
+    run::State,
 };
 
 use super::settings_page::{
@@ -45,9 +49,11 @@ use super::settings_page::{
     rich,
     setting,
 };
-use crate::shell::classes::update_settings as cls;
-use crate::updater;
-use crate::updater::UpdateEvent;
+use crate::{
+    shell::classes::update_settings as cls,
+    updater,
+    updater::UpdateEvent,
+};
 
 const ARM_DELAY: Duration = Duration::from_secs(10);
 

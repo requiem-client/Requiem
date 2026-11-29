@@ -1,31 +1,35 @@
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::slice;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    slice,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
 use futures_util::future;
 use tokio::time;
 
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Message,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::ChannelMarker,
+    },
+    rest::{
+        HttpClient,
+        RestError,
+        UploadStatus,
+        endpoints::attachments::{
+            self,
+            MessageAttachmentRef,
+            UploadFileRequest,
+        },
+    },
+    ui::reply,
+    utils::backoff::Backoff,
 };
-use crate::rest::endpoints::attachments::{
-    self,
-    MessageAttachmentRef,
-    UploadFileRequest,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
-    UploadStatus,
-};
-use crate::ui::reply;
-use crate::utils::backoff::Backoff;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct UploadFile {
@@ -273,28 +277,32 @@ pub async fn upload_and_send(
 
 #[cfg(test)]
 mod tests {
-    use std::io::{
-        Error,
-        ErrorKind,
-    };
-    use std::sync::Mutex;
     use std::{
         env,
         fs,
+        io::{
+            Error,
+            ErrorKind,
+        },
         process,
+        sync::Mutex,
     };
 
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
+        task,
     };
-    use tokio::net::TcpListener;
-    use tokio::task;
 
     use super::*;
-    use crate::auth::AuthCoordinator;
-    use crate::config::BackendConfig;
-    use crate::instances::Instance;
+    use crate::{
+        auth::AuthCoordinator,
+        config::BackendConfig,
+        instances::Instance,
+    };
 
     fn offline_client() -> HttpClient {
         let backend = BackendConfig {

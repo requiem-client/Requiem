@@ -1,23 +1,29 @@
-use std::sync::Arc;
-use std::time;
-use std::time::SystemTime;
+use std::{
+    sync::Arc,
+    time,
+    time::SystemTime,
+};
 
 use async_trait::async_trait;
-use base64::Engine as _;
-use base64::engine::general_purpose;
+use base64::{
+    Engine as _,
+    engine::general_purpose,
+};
 use jsonwebtoken::{
     Algorithm,
     DecodingKey,
     EncodingKey,
     Header,
 };
-use requiem_update_server::auth::{
-    Authenticator,
-    GithubOidc,
-    KeyProvider,
-    OidcPolicy,
+use requiem_update_server::{
+    auth::{
+        Authenticator,
+        GithubOidc,
+        KeyProvider,
+        OidcPolicy,
+    },
+    error::ApiError,
 };
-use requiem_update_server::error::ApiError;
 use serde_json::{
     Value,
     json,

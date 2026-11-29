@@ -1,21 +1,29 @@
-use std::cell::RefCell;
-use std::time::Duration;
+use std::{
+    cell::RefCell,
+    time::Duration,
+};
 
-use crate::frecency::Frecency;
-use crate::models::Id;
-use crate::models::id::marker::GuildMarker;
-use crate::rest::RestError;
-use crate::rest::endpoints::{
-    emoji_frecency,
-    top_emojis,
+use crate::{
+    frecency::Frecency,
+    models::{
+        Id,
+        id::marker::GuildMarker,
+    },
+    rest::{
+        RestError,
+        endpoints::{
+            emoji_frecency,
+            top_emojis,
+        },
+    },
+    ui::{
+        context_menus::MenuEnv,
+        emoji_names,
+        emoji_skin,
+        reactions,
+    },
+    utils::time,
 };
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::{
-    emoji_names,
-    emoji_skin,
-    reactions,
-};
-use crate::utils::time;
 
 const USED_KEY: &str = "emoji-frecency";
 const TOP_TTL: Duration = Duration::from_secs(300);

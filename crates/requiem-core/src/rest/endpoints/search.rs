@@ -7,13 +7,13 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
 use crate::models::{
     Id,
     Message,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    },
 };
 
 pub const PAGE_SIZE: u32 = 25;

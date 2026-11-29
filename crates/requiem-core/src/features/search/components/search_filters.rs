@@ -1,51 +1,55 @@
 use std::rc::Rc;
 
-use requiem_ui::colors;
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    ModalProps,
-    ModalSize,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
+use requiem_ui::{
+    colors,
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        ModalProps,
+        ModalSize,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    icons::{
+        CALENDAR,
+        PLUS_MEDIUM,
+        TRASH,
+    },
+    node::Node,
+    widget::anim::ToggleState,
 };
-use requiem_ui::icons::{
-    CALENDAR,
-    PLUS_MEDIUM,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::widget::anim::ToggleState;
 
-use crate::models::Channel;
-use crate::rest::endpoints::search as endpoints_search;
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::classes::{
-    search as classes_search,
-    search_filters as cls,
+use crate::{
+    models::Channel,
+    rest::endpoints::search as endpoints_search,
+    state::AppState,
+    ui,
+    ui::{
+        TEXT_DEFAULT,
+        classes::{
+            search as classes_search,
+            search_filters as cls,
+        },
+        search,
+        search_state,
+        search_state::{
+            AUTHOR_TYPES,
+            Answer,
+            FilterKind,
+            HAS_VALUES,
+            SearchState,
+        },
+    },
+    utils::time,
 };
-use crate::ui::search_state::{
-    AUTHOR_TYPES,
-    Answer,
-    FilterKind,
-    HAS_VALUES,
-    SearchState,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    search,
-    search_state,
-};
-use crate::utils::time;
 
 pub struct FilterChoices {
     pub example_user: Option<String>,

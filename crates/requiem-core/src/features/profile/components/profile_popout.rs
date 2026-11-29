@@ -1,60 +1,64 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashSet,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
 };
-use std::collections::HashSet;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
 
 use chrono::{
     TimeZone,
     Utc,
 };
-use requiem_ui::colors::{
-    DEFAULT_ROLE,
-    TEXT_MUTED,
-};
-use requiem_ui::components::{
-    Align,
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    HelpMessageProps,
-    MenuItem,
-    Padding,
-    PopoverProps,
-    PopoverSide,
-    StackProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-    icon,
-    menu,
-    popover_backdrop,
-    skeleton,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::timer;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    PopoverPanelWidget,
-    PresenceStatus,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    colors::{
+        DEFAULT_ROLE,
+        TEXT_MUTED,
+    },
+    components::{
+        Align,
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        HelpMessageProps,
+        MenuItem,
+        Padding,
+        PopoverProps,
+        PopoverSide,
+        StackProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+        icon,
+        menu,
+        popover_backdrop,
+        skeleton,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    timer,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ToggleState,
+        primitives::{
+            ImageWidget,
+            PopoverPanelWidget,
+            PresenceStatus,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -64,72 +68,72 @@ use skia_safe::{
     Rect,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    Role,
-    UserProfile,
-    user_profile,
-};
-use crate::presence::CustomStatus;
-use crate::query::QueryClient;
-use crate::rest::endpoints::messages::send_location;
-use crate::rest::endpoints::relationships::{
-    BLOCKED,
-    location,
-};
-use crate::rest::endpoints::{
-    channels,
-    messages,
-    relationships,
-    users,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
-};
-use crate::ui::classes::{
-    author_style as classes_author_style,
-    profile_popout as cls,
-    profile_popout,
-};
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_picker::{
-    self,
-    EmojiPickerSignals,
-    EmojiPickerState,
-    PickerTab,
-};
-use crate::ui::full_profile::FullProfileState;
-use crate::ui::gif_picker::GifPickerState;
-use crate::ui::profile_card::CardContainer;
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    author_style,
-    avatar_color,
-    context_menu,
-    custom_status,
-    message_list,
-    profile_card,
-};
-use crate::utils::{
-    prefs,
-    time,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    models::{
+        Id,
+        Role,
+        UserProfile,
+        id::marker::{
+            GuildMarker,
+            MessageMarker,
+            RoleMarker,
+            UserMarker,
+        },
+        user_profile,
+    },
+    presence::CustomStatus,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            channels,
+            messages,
+            messages::send_location,
+            relationships,
+            relationships::{
+                BLOCKED,
+                location,
+            },
+            users,
+        },
+    },
     state,
     ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        author_style,
+        avatar_color,
+        classes::{
+            author_style as classes_author_style,
+            profile_popout as cls,
+            profile_popout,
+        },
+        context_menu,
+        custom_status,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerTab,
+        },
+        full_profile::FullProfileState,
+        gif_picker::GifPickerState,
+        message_list,
+        profile_card,
+        profile_card::CardContainer,
+    },
+    utils::{
+        prefs,
+        time,
+    },
 };
 
 #[derive(Clone)]
@@ -1699,25 +1703,27 @@ pub fn toggle_for(
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-    use std::time::Duration;
     use std::{
         env,
         fs,
+        path::Path,
         thread,
+        time::Duration,
     };
 
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
         layout,
         paint as requiem_ui_paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
         widget,
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use skia_safe::surfaces;
     use taffy::{

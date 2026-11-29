@@ -7,20 +7,22 @@ use skia_safe::{
     Rect,
 };
 
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-};
-use crate::icon_handle::Icon;
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    keyframe,
-    lerp_color,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    colors::{
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+    },
+    icon_handle::Icon,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            keyframe,
+            lerp_color,
+        },
+    },
 };
 
 pub struct SwitchWidget {

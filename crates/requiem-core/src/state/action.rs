@@ -1,28 +1,34 @@
 use std::collections;
 
-use serde::Deserialize;
-use serde::de::DeserializeOwned;
+use serde::{
+    Deserialize,
+    de::DeserializeOwned,
+};
 use serde_json::value::RawValue;
 
 use super::wire::*;
-use crate::gateway::events;
-use crate::gateway::events::GatewayEvent;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    CustomEmoji,
-    Guild,
-    Id,
-    Message,
-    ReactionEmoji,
-    Role,
-    User,
+use crate::{
+    gateway::{
+        events,
+        events::GatewayEvent,
+    },
+    models::{
+        Channel,
+        CustomEmoji,
+        Guild,
+        Id,
+        Message,
+        ReactionEmoji,
+        Role,
+        User,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
 };
 
 pub struct GuildData {

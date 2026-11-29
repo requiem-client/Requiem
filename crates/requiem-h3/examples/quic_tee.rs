@@ -1,17 +1,17 @@
 #![allow(clippy::print_stdout)]
 
-use std::net::SocketAddr;
-use std::time::Instant;
 use std::{
     env,
     fs,
+    net::SocketAddr,
     panic,
+    time::Instant,
 };
 
-use quinn_proto::crypto::HeaderKey;
 use quinn_proto::{
     ConnectionId,
     Side,
+    crypto::HeaderKey,
 };
 use requiem_h3::crypto::{
     initial_keys,

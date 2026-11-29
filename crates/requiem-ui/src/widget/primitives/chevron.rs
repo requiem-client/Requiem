@@ -1,10 +1,12 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::f32::consts;
-use std::rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    f32::consts,
+    rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{
@@ -12,16 +14,16 @@ use skia_safe::{
     Color,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::anim::ease_out;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     colors,
     icon_handle,
+    style::ComputedStyle,
     svg_icon,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ease_out,
+    },
 };
 
 pub struct ChevronWidget {

@@ -1,26 +1,28 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    Mutex,
-    Once,
-};
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     mem,
+    sync::{
+        Mutex,
+        Once,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     thread,
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use crate::sounds;
-use crate::sounds::Sound;
-use crate::utils::voice_settings::{
-    self,
-    InputMode,
+use crate::{
+    sounds,
+    sounds::Sound,
+    utils::voice_settings::{
+        self,
+        InputMode,
+    },
 };
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);

@@ -1,14 +1,15 @@
-use std::rc::Rc;
 use std::{
     fmt as std_fmt,
     fs,
     io,
     path,
+    rc::Rc,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
-use skia_safe::canvas::SrcRectConstraint;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use skia_safe::{
     AlphaType,
     ColorType,
@@ -18,6 +19,7 @@ use skia_safe::{
     Paint,
     Rect,
     SamplingOptions,
+    canvas::SrcRectConstraint,
     surfaces,
 };
 

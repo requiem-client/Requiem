@@ -1,6 +1,8 @@
-use std::env;
-use std::path::PathBuf;
-use std::time::Instant;
+use std::{
+    env,
+    path::PathBuf,
+    time::Instant,
+};
 
 use futures_util::future;
 pub use requiem_asset_store::{
@@ -8,15 +10,17 @@ pub use requiem_asset_store::{
     Stage,
 };
 use requiem_db::paths;
-use requiem_ui::fonts::FontFiles;
 use requiem_ui::{
     fonts,
+    fonts::FontFiles,
     icon_handle,
     icons,
 };
 
-use crate::net_profile;
-use crate::net_profile::Resource;
+use crate::{
+    net_profile,
+    net_profile::Resource,
+};
 
 #[derive(Debug, Clone)]
 pub struct AssetsConfig {

@@ -1,8 +1,10 @@
 use super::AbsoluteRect;
-use crate::app;
-use crate::components::{
-    PopoverAlign,
-    PopoverSide,
+use crate::{
+    app,
+    components::{
+        PopoverAlign,
+        PopoverSide,
+    },
 };
 
 pub const VIEWPORT_MARGIN: f32 = 12.0;

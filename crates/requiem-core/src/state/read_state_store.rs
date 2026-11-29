@@ -1,20 +1,24 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    cmp,
+    collections::HashMap,
+    rc::Rc,
+    time::Duration,
 };
-use std::cmp;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::Duration;
 
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
 };
 
 use super::{
@@ -29,24 +33,26 @@ use super::{
     Store,
     UserStore,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Guild,
-    Id,
-    Message,
-    Permissions,
-};
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::utils::time::{
-    now_ms,
-    snowflake_at,
+use crate::{
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Message,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::relationships::BLOCKED,
+    utils::time::{
+        now_ms,
+        snowflake_at,
+    },
 };
 
 type ChannelId = Id<ChannelMarker>;
@@ -1398,8 +1404,10 @@ mod tests {
     };
 
     use super::*;
-    use crate::gateway::events::GatewayEvent;
-    use crate::state::AppState;
+    use crate::{
+        gateway::events::GatewayEvent,
+        state::AppState,
+    };
 
     const JOINED: &str = "2026-01-01T00:00:00+00:00";
     fn joined_ms() -> i64 {

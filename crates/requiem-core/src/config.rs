@@ -1,5 +1,7 @@
-use crate::models;
-use crate::models::marker;
+use crate::{
+    models,
+    models::marker,
+};
 
 #[derive(Clone, Debug)]
 pub struct BackendConfig {

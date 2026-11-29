@@ -1,37 +1,43 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
 };
-use requiem_ui::timer;
 
 use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    Guild,
-    Id,
+use crate::{
+    models::{
+        Guild,
+        Id,
+        id::marker::GuildMarker,
+    },
+    rest::endpoints::user_settings::{
+        self,
+        GuildFolderSettings,
+    },
+    state::wire::LegacyFolderWire,
 };
-use crate::rest::endpoints::user_settings::{
-    self,
-    GuildFolderSettings,
-};
-use crate::state::wire::LegacyFolderWire;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GuildFolder {

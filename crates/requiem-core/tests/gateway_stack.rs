@@ -1,37 +1,41 @@
-use std::io::Write;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
     env,
     fs,
+    io::Write,
     mem,
     process,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
 
 use futures_util::{
     SinkExt,
     StreamExt,
 };
-use requiem_core::config::BackendConfig;
-use requiem_core::gateway::{
-    self,
-    stack,
+use requiem_core::{
+    config::BackendConfig,
+    gateway::{
+        self,
+        stack,
+    },
+    properties::SuperProperties,
+    rest,
 };
-use requiem_core::properties::SuperProperties;
-use requiem_core::rest;
 use requiem_db::paths;
-use tokio::net::TcpListener;
-use tokio::sync::mpsc;
-use tokio::time;
-use tokio_tungstenite::tungstenite::handshake::server::{
-    Request,
-    Response,
+use tokio::{
+    net::TcpListener,
+    sync::mpsc,
+    time,
 };
 use tokio_tungstenite::tungstenite::{
     Message,
+    handshake::server::{
+        Request,
+        Response,
+    },
     protocol,
 };
 

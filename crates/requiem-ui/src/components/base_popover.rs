@@ -1,10 +1,14 @@
-use crate::classes::base_popover as cls;
-use crate::node::Node;
-use crate::widget::AbsoluteRect;
-use crate::widget::primitives::{
-    PointerEdge,
-    PopoverCaretWidget,
-    PopoverPanelWidget,
+use crate::{
+    classes::base_popover as cls,
+    node::Node,
+    widget::{
+        AbsoluteRect,
+        primitives::{
+            PointerEdge,
+            PopoverCaretWidget,
+            PopoverPanelWidget,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

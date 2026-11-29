@@ -1,6 +1,8 @@
-use std::collections;
-use std::collections::VecDeque;
-use std::sync::OnceLock;
+use std::{
+    collections,
+    collections::VecDeque,
+    sync::OnceLock,
+};
 
 use crate::qpack_tables::{
     HUFFMAN,

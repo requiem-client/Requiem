@@ -1,28 +1,23 @@
-use std::f32::consts;
-use std::time;
-use std::time::SystemTime;
+use std::{
+    f32::consts,
+    time,
+    time::SystemTime,
+};
 
-use requiem_ui::components::{
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     colors,
+    components::{
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
     paint as requiem_ui_paint,
-};
-use skia_safe::font_style::Weight;
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 use skia_safe::{
     Canvas,
@@ -31,21 +26,32 @@ use skia_safe::{
     Paint,
     Point,
     TileMode,
+    font_style::Weight,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::classes::typing_bar as cls;
-use crate::ui::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::relationships::BLOCKED,
+    state::AppState,
+    ui,
+    ui::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::typing_bar as cls,
+    },
 };
 
 /// Discord names up to three people, then says "Several people".

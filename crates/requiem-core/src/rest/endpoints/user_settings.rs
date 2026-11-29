@@ -3,26 +3,32 @@ use std::{
     str,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde::Deserialize;
 use serde_json::json;
 
-use super::super::{
-    HttpClient,
-    RestError,
+use super::{
+    super::{
+        HttpClient,
+        RestError,
+    },
+    protobuf::{
+        put_bytes,
+        put_fixed64,
+        read_varint,
+    },
 };
-use super::protobuf::{
-    put_bytes,
-    put_fixed64,
-    read_varint,
+use crate::{
+    presence::{
+        CustomStatus,
+        OwnStatus,
+        StatusEmoji,
+    },
+    utils::time,
 };
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
-    StatusEmoji,
-};
-use crate::utils::time;
 
 const PRELOADED_SETTINGS_TYPE: u8 = 1;
 const FIELD_STATUS_SETTINGS: u64 = 11;

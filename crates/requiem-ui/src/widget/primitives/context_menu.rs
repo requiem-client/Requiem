@@ -1,22 +1,24 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use skia_safe::Canvas;
 
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::primitives::PopoverPanelWidget;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     app,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::PopoverPanelWidget,
+    },
 };
 
 const EDGE_MARGIN: f32 = 8.0;

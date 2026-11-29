@@ -1,29 +1,29 @@
-use std::any::Any;
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::rc::{
-    Rc,
-    Weak,
-};
 use std::{
+    any::Any,
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
     fmt as std_fmt,
     hash,
     mem,
     path,
+    rc::{
+        Rc,
+        Weak,
+    },
 };
 
-use crate::perf::Phase;
-use crate::widget::{
-    Widget,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     paint,
     perf,
+    perf::Phase,
+    widget::{
+        Widget,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 thread_local! {
@@ -464,18 +464,22 @@ pub fn bind<W: Widget, T: Clone + 'static>(
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        rc::Rc,
+    };
 
     use skia_safe::Color;
 
     use super::*;
-    use crate::font_system::make_font_system;
-    use crate::glyph_cache::GlyphCache;
-    use crate::style::ComputedStyle;
-    use crate::widget::primitives::{
-        BoxWidget,
-        TextWidget,
+    use crate::{
+        font_system::make_font_system,
+        glyph_cache::GlyphCache,
+        style::ComputedStyle,
+        widget::primitives::{
+            BoxWidget,
+            TextWidget,
+        },
     };
 
     fn test_tree() -> WidgetTree {

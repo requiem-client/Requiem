@@ -1,9 +1,11 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use requiem_ui::signal::{
     KeyedSignal,
@@ -15,15 +17,15 @@ use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::UserMarker;
-use crate::models::user_profile::{
-    MutualFriend,
-    ProfileUser,
-};
 use crate::models::{
     Id,
     Message,
     User,
+    id::marker::UserMarker,
+    user_profile::{
+        MutualFriend,
+        ProfileUser,
+    },
 };
 
 #[derive(Clone)]

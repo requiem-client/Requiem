@@ -1,55 +1,59 @@
-use std::io::Error;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
     env,
     io,
+    io::Error,
+    path::PathBuf,
     process,
+    rc::Rc,
+    sync::{
+        Arc,
+        OnceLock,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     thread,
+    time::Duration,
 };
 
-use requiem_core::ui::context_menu::{
-    ConfirmRequest,
-    confirm,
-    notify_failure,
+use requiem_core::{
+    ui::context_menu::{
+        ConfirmRequest,
+        confirm,
+        notify_failure,
+    },
+    voice,
+    voice::Call,
 };
-use requiem_core::voice;
-use requiem_core::voice::Call;
 use requiem_ui::signal::{
     Signal,
     signal,
 };
-use requiem_updater::check::Config;
-use requiem_updater::run::{
-    Handle,
-    State,
-    Updater,
-};
-use requiem_updater::staged::Staged;
 use requiem_updater::{
     apply,
+    check::Config,
     custom,
     resume,
     run,
+    run::{
+        Handle,
+        State,
+        Updater,
+    },
     sources,
     staged,
+    staged::Staged,
 };
 use tokio::{
     runtime,
     time,
 };
 
-use crate::features::user_settings::update_settings;
-use crate::uninstall_entry;
+use crate::{
+    features::user_settings::update_settings,
+    uninstall_entry,
+};
 
 const HEALTHY_AFTER: Duration = Duration::from_secs(15);
 

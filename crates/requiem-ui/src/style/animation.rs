@@ -1,29 +1,31 @@
-use std::collections::HashMap;
-use std::mem;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    OnceLock,
-    RwLock,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::HashMap,
+    mem,
+    rc::Rc,
+    sync::{
+        Arc,
+        OnceLock,
+        RwLock,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::Color;
 
-use super::cascade::apply_declaration;
-use super::parser::Declaration;
-use super::transform::Transform;
-use super::transition::{
-    Easing,
-    parse_time,
-    split_tokens,
-    split_top_level,
-};
 use super::{
     ComputedStyle,
+    cascade::apply_declaration,
+    parser::Declaration,
+    transform::Transform,
+    transition::{
+        Easing,
+        parse_time,
+        split_tokens,
+        split_top_level,
+    },
     values,
 };
 use crate::widget::anim::lerp_color;

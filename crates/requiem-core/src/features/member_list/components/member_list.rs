@@ -1,58 +1,66 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
-
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    icon,
-    line_clamp_class,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
 };
-use requiem_ui::icons::CROWN;
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::primitives::PresenceStatus;
+
 use requiem_ui::{
     app,
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        icon,
+        line_clamp_class,
+    },
+    icons::CROWN,
+    node::Node,
     signal,
+    signal::Signal,
     timer,
     widget,
+    widget::primitives::PresenceStatus,
 };
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::config::BackendConfig;
-use crate::gateway::guild_subscriptions;
-use crate::images::ImageCache;
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    Id,
-    Role,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state::AppState;
-use crate::state::member_list::{
-    ListedMember,
-    MemberListRow,
-};
-use crate::state::wire::GroupId;
-use crate::ui;
-use crate::ui::author_style::TagPlace;
-use crate::ui::classes::member_list as cls;
-use crate::ui::{
-    Fonts,
-    author_style,
-    context_menu,
-    context_menus,
-    custom_status,
-    profile_popout,
+use crate::{
+    config::BackendConfig,
+    gateway::guild_subscriptions,
+    images::ImageCache,
+    models::{
+        Id,
+        Role,
+        id::marker::GuildMarker,
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state::{
+        AppState,
+        member_list::{
+            ListedMember,
+            MemberListRow,
+        },
+        wire::GroupId,
+    },
+    ui,
+    ui::{
+        Fonts,
+        author_style,
+        author_style::TagPlace,
+        classes::member_list as cls,
+        context_menu,
+        context_menus,
+        custom_status,
+        profile_popout,
+    },
 };
 
 #[derive(Clone)]

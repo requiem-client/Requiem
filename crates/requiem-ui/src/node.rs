@@ -1,11 +1,13 @@
 use std::rc::Rc;
 
-use crate::signal::Signal;
-use crate::widget::Widget;
-use crate::widget::primitives::BoxWidget;
 use crate::{
     control,
+    signal::Signal,
     widget,
+    widget::{
+        Widget,
+        primitives::BoxWidget,
+    },
 };
 
 #[derive(Clone)]

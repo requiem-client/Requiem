@@ -1,24 +1,26 @@
-use std::collections::{
-    HashMap,
-    VecDeque,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    OnceLock,
-};
 use std::{
+    collections::{
+        HashMap,
+        VecDeque,
+    },
     env,
     fs,
     path,
+    sync::{
+        Arc,
+        Mutex,
+        OnceLock,
+    },
 };
 
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::notifications::Notification;
 use requiem_core::{
     config,
     models,
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    notifications::Notification,
 };
 use skia_safe::surfaces;
 #[cfg(windows)]
@@ -162,10 +164,12 @@ pub fn clear_channel(channel_id: Id<ChannelMarker>) {
 /// child process. They carry no click handler, so they don't jump to the channel.
 #[cfg(not(windows))]
 mod desktop {
-    use std::path::Path;
-    use std::process::{
-        Command,
-        Stdio,
+    use std::{
+        path::Path,
+        process::{
+            Command,
+            Stdio,
+        },
     };
 
     use requiem_core::notifications::Notification;
@@ -231,32 +235,40 @@ mod platform {
         ptr,
     };
 
-    use requiem_core::models::Id;
-    use requiem_core::models::id::marker::ChannelMarker;
-    use requiem_core::notifications::Notification;
-    use windows::Data::Xml::Dom::XmlDocument;
-    use windows::Foundation::TypedEventHandler;
-    use windows::UI::Notifications::{
-        ToastNotification,
-        ToastNotificationManager,
+    use requiem_core::{
+        models::{
+            Id,
+            id::marker::ChannelMarker,
+        },
+        notifications::Notification,
     };
-    use windows::core;
-    use windows::core::HSTRING;
-    use windows_sys::Win32::System::Registry::{
-        HKEY,
-        HKEY_CURRENT_USER,
-        REG_SZ,
-        RegCloseKey,
-        RegCreateKeyW,
-        RegSetValueExW,
+    use windows::{
+        Data::Xml::Dom::XmlDocument,
+        Foundation::TypedEventHandler,
+        UI::Notifications::{
+            ToastNotification,
+            ToastNotificationManager,
+        },
+        core,
+        core::HSTRING,
     };
-    use windows_sys::Win32::UI::Shell::{
-        QUNS_BUSY,
-        QUNS_PRESENTATION_MODE,
-        QUNS_QUIET_TIME,
-        QUNS_RUNNING_D3D_FULL_SCREEN,
-        SHQueryUserNotificationState,
-        SetCurrentProcessExplicitAppUserModelID,
+    use windows_sys::Win32::{
+        System::Registry::{
+            HKEY,
+            HKEY_CURRENT_USER,
+            REG_SZ,
+            RegCloseKey,
+            RegCreateKeyW,
+            RegSetValueExW,
+        },
+        UI::Shell::{
+            QUNS_BUSY,
+            QUNS_PRESENTATION_MODE,
+            QUNS_QUIET_TIME,
+            QUNS_RUNNING_D3D_FULL_SCREEN,
+            SHQueryUserNotificationState,
+            SetCurrentProcessExplicitAppUserModelID,
+        },
     };
 
     use super::{

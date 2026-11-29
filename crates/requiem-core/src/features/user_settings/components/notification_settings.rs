@@ -1,84 +1,86 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+};
 
 use chrono::TimeZone;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    ContextItem,
-    FormItemProps,
-    ModalProps,
-    ModalSize,
-    RadioGroupProps,
-    RadioOption,
-    SelectOption,
-    SelectProps,
-    SelectSearch,
-    StackProps,
-    SwitchProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    checkbox_indicator,
-    div,
-    icon,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::CIRCLE_X;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
-};
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     colors,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        ContextItem,
+        FormItemProps,
+        ModalProps,
+        ModalSize,
+        RadioGroupProps,
+        RadioOption,
+        SelectOption,
+        SelectProps,
+        SelectSearch,
+        StackProps,
+        SwitchProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        checkbox_indicator,
+        div,
+        icon,
+    },
+    control::section,
+    icons::CIRCLE_X,
+    node::Node,
     signal as requiem_ui_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::{
+            ToggleMemo,
+            ToggleState,
+        },
+    },
 };
 use serde_json::{
     Value,
     json,
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::rest::endpoints::user_guild_settings;
-use crate::state::{
-    AppState,
-    ChannelOverride,
-    GuildSettings,
-    Mute,
-};
-use crate::ui::classes::{
-    notification_settings,
-    notification_settings as cls,
-};
-use crate::ui::dialog::Dialog;
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    context_menu as menu,
-    guild_settings,
-};
-use crate::utils::link;
 use crate::{
     models,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    rest::endpoints::user_guild_settings,
+    state::{
+        AppState,
+        ChannelOverride,
+        GuildSettings,
+        Mute,
+    },
     ui,
+    ui::{
+        classes::{
+            notification_settings,
+            notification_settings as cls,
+        },
+        context_menu as menu,
+        dialog::Dialog,
+        guild_settings,
+        home::HomeEnv,
+    },
+    utils::link,
 };
 
 const DURATIONS: [(i64, &str); 6] = [

@@ -1,11 +1,15 @@
 use skia_safe::Color;
 
-use super::container::div;
-use super::text::TextProps;
-use crate::classes::number_badge as cls;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::typography::TextVariant;
+use super::{
+    container::div,
+    text::TextProps,
+};
+use crate::{
+    classes::number_badge as cls,
+    font_system::TextFonts,
+    node::Node,
+    typography::TextVariant,
+};
 
 #[derive(Default)]
 pub struct NumberBadgeProps {

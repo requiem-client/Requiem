@@ -1,10 +1,12 @@
-use super::form_item::{
-    FormItemProps,
-    form_item,
-};
-use super::text_input::{
-    TextInputProps,
-    text_input,
+use super::{
+    form_item::{
+        FormItemProps,
+        form_item,
+    },
+    text_input::{
+        TextInputProps,
+        text_input,
+    },
 };
 use crate::node::Node;
 

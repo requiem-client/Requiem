@@ -1,30 +1,27 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::mem;
-use std::rc::Rc;
-use std::sync::Mutex;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    mem,
+    rc::Rc,
+    sync::Mutex,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::EmojiFrame;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    paint as requiem_ui_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::EmojiFrame,
+    },
 };
-use skia_safe::codec::{
-    Codec,
-    NO_FRAME,
-    Options,
-    Result,
-};
-use skia_safe::image::CachingHint;
 use skia_safe::{
     AlphaType,
     Canvas,
@@ -35,14 +32,21 @@ use skia_safe::{
     Paint,
     QuickReject,
     Rect,
+    codec::{
+        Codec,
+        NO_FRAME,
+        Options,
+        Result,
+    },
+    image::CachingHint,
     images,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
 use crate::{
+    config::BackendConfig,
     decode_pool,
     images as crate_images,
+    images::ImageCache,
 };
 
 const MIN_FRAME_MS: u32 = 20;

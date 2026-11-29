@@ -1,25 +1,27 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use crate::event::{
-    MouseButton,
-    UiEvent,
-};
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     clipboard,
+    event::{
+        MouseButton,
+        UiEvent,
+    },
     paint,
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 const MULTI_CLICK: Duration = Duration::from_millis(500);

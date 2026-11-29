@@ -1,17 +1,20 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        hash_map::DefaultHasher,
+    },
+    hash::{
+        Hash,
+        Hasher,
+    },
+    ops,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::ops;
-use std::rc::Rc;
 
-use cosmic_text::fontdb::Weight as FdWeight;
 use cosmic_text::{
     Align,
     Attrs,
@@ -22,19 +25,20 @@ use cosmic_text::{
     Metrics,
     Shaping,
     Wrap,
-};
-use skia_safe::font_style::Weight;
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+    fontdb::Weight as FdWeight,
 };
 use skia_safe::{
     Canvas,
     Color,
     Paint,
     Rect,
+    font_style::Weight,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
     surfaces,
 };
 use taffy::{
@@ -43,29 +47,29 @@ use taffy::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::event::CursorIcon;
-use crate::font_system::gg_sans_family;
-use crate::glyph_cache::{
-    GlyphCache,
-    SkiaDecorationRenderer,
-    paint_glyph,
-};
-use crate::style::{
-    ComputedStyle,
-    TextLayoutStyle,
-};
-use crate::text_cache::{
-    MeasureCache,
-    TextCacheKey,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     app,
     colors,
+    event::CursorIcon,
+    font_system::gg_sans_family,
+    glyph_cache::{
+        GlyphCache,
+        SkiaDecorationRenderer,
+        paint_glyph,
+    },
     selection,
+    style::{
+        ComputedStyle,
+        TextLayoutStyle,
+    },
+    text_cache::{
+        MeasureCache,
+        TextCacheKey,
+    },
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct TextWidget {
@@ -1103,8 +1107,10 @@ fn draw_buffer(
 #[cfg(test)]
 mod text_layout_tests {
     use super::*;
-    use crate::font_system;
-    use crate::style::TextLayoutStyle;
+    use crate::{
+        font_system,
+        style::TextLayoutStyle,
+    };
 
     const LONG: &str = "a very long role name that will never fit in a narrow chip";
 

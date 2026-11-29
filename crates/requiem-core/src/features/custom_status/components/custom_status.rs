@@ -1,5 +1,7 @@
-use std::rc::Rc;
-use std::sync::OnceLock;
+use std::{
+    rc::Rc,
+    sync::OnceLock,
+};
 
 use chrono::{
     DateTime,
@@ -7,80 +9,84 @@ use chrono::{
     Local,
     TimeZone,
 };
-use requiem_ui::colors::TEXT_MUTED;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    ModalProps,
-    ModalSize,
-    Padding,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    colors::TEXT_MUTED,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        ModalProps,
+        ModalSize,
+        Padding,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+        message_text,
+    },
+    icons::{
+        CIRCLE_PLUS,
+        IconPath,
+        PENCIL,
+        TRASH,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            ImageWidget,
+            MarkdownFeatures,
+            MessageTextWidget,
+            PresenceStatus,
+            TopLayerWidget,
+        },
+    },
 };
-use requiem_ui::icons::{
-    CIRCLE_PLUS,
-    IconPath,
-    PENCIL,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    MarkdownFeatures,
-    MessageTextWidget,
-    PresenceStatus,
-    TopLayerWidget,
-};
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Color,
     Image,
+    font_style::Weight,
     surfaces,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::presence::{
-    CustomStatus,
-    StatusEmoji,
-};
-use crate::ui::classes::custom_status as cls;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_picker::{
-    self,
-    EmojiPickerSignals,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    emoji_button_icon,
-    profile_popout,
-    twemoji,
-};
-use crate::utils::time;
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    presence::{
+        CustomStatus,
+        StatusEmoji,
+    },
     ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::custom_status as cls,
+        emoji_button_icon,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerSignals,
+        },
+        profile_popout,
+        twemoji,
+    },
+    utils::time,
 };
 
 pub const PROMPTS: [&str; 32] = [

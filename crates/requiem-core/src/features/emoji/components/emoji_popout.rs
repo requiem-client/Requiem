@@ -1,54 +1,60 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    MessageTextProps,
-    PopoverAlign,
-    PopoverProps,
-    TextProps,
-    TextVariant,
-    div,
-    message_text,
-    popover_backdrop,
-};
-use requiem_ui::icons;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{
-    EmojiClick,
-    EmojiKind,
-    ImageWidget,
+use requiem_ui::{
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        MessageTextProps,
+        PopoverAlign,
+        PopoverProps,
+        TextProps,
+        TextVariant,
+        div,
+        message_text,
+        popover_backdrop,
+    },
+    icons,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::{
+            EmojiClick,
+            EmojiKind,
+            ImageWidget,
+        },
+    },
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::state::AppState;
-use crate::ui::classes::emoji_popout as cls;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    channel_sidebar,
-    emoji_names,
-    emoji_text,
-    twemoji,
-};
-use crate::utils::guild;
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    state::AppState,
     ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        channel_sidebar,
+        classes::emoji_popout as cls,
+        emoji_names,
+        emoji_text,
+        twemoji,
+    },
+    utils::guild,
 };
 
 const GAP: f32 = 8.0;

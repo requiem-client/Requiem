@@ -1,12 +1,12 @@
-use std::collections::VecDeque;
-use std::fs::OpenOptions;
-use std::io::Write;
-use std::path::PathBuf;
-use std::sync::Mutex;
-use std::time::SystemTime;
 use std::{
+    collections::VecDeque,
     fs,
+    fs::OpenOptions,
+    io::Write,
+    path::PathBuf,
+    sync::Mutex,
     time,
+    time::SystemTime,
 };
 
 use crate::utils::{

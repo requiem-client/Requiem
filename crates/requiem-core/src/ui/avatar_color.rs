@@ -1,14 +1,16 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+};
 
 use requiem_ui::widget::primitives;
-use skia_safe::image::CachingHint;
 use skia_safe::{
     AlphaType,
     Color,
     ColorType,
     Image,
     ImageInfo,
+    image::CachingHint,
 };
 
 const PALETTE_SIZE: usize = 5;

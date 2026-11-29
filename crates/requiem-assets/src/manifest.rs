@@ -1,5 +1,7 @@
-use std::collections;
-use std::collections::HashMap;
+use std::{
+    collections,
+    collections::HashMap,
+};
 
 use serde::{
     Deserialize,

@@ -1,9 +1,11 @@
-use std::sync::{
-    Mutex,
-    OnceLock,
+use std::{
+    sync::{
+        Mutex,
+        OnceLock,
+    },
+    time,
+    time::SystemTime,
 };
-use std::time;
-use std::time::SystemTime;
 
 use tokio::net;
 use wreq::header::{
@@ -13,11 +15,11 @@ use wreq::header::{
     OrigHeaderMap,
 };
 
-use crate::properties::Platform;
-use crate::rest::chromium_headers;
 use crate::{
     properties,
+    properties::Platform,
     rest,
+    rest::chromium_headers,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

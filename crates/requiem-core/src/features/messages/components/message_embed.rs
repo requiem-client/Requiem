@@ -1,105 +1,107 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashSet;
 #[cfg(not(feature = "video"))]
 use std::iter;
 #[cfg(not(feature = "video"))]
 use std::marker::PhantomData;
-use std::mem;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashSet,
+    mem,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::colors::{
-    SURFACE_HIGH,
-    TEXT_ANCHOR,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    StackProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    image,
-    tooltip,
-};
-use requiem_ui::icons::{
-    DOWNLOAD,
-    Icon,
-    PENCIL,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-    MarkdownFeatures,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
+    colors::{
+        SURFACE_HIGH,
+        TEXT_ANCHOR,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        StackProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        image,
+        tooltip,
+    },
+    icons::{
+        DOWNLOAD,
+        Icon,
+        PENCIL,
+        TRASH,
+    },
+    node::Node,
     signal,
+    signal::Signal,
+    style::ComputedStyle,
+    text_cache::MeasureCache,
     timer,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+            MarkdownFeatures,
+        },
+    },
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
     Paint,
     RRect,
     Rect,
+    font_style::Weight,
 };
 
-use crate::images::ImageCache;
-use crate::models::{
-    Attachment,
-    Embed,
-    Message,
-};
-use crate::ui::classes::{
-    message_embed,
-    message_embed as cls,
-    message_embed as css,
-};
-use crate::ui::media_viewer::{
-    MediaItem,
-    MediaViewerState,
-    ViewerAuthor,
-};
 #[cfg(feature = "video")]
 use crate::ui::video_player;
 #[cfg(feature = "video")]
 use crate::ui::video_player::Poster;
-use crate::ui::{
-    attachments,
-    context_menu,
-    emoji_text,
-    twemoji,
-};
-use crate::utils::{
-    format,
-    link,
-};
 #[cfg(feature = "video")]
 use crate::video;
 use crate::{
     config,
+    images::ImageCache,
     models,
+    models::{
+        Attachment,
+        Embed,
+        Message,
+    },
     ui,
+    ui::{
+        attachments,
+        classes::{
+            message_embed,
+            message_embed as cls,
+            message_embed as css,
+        },
+        context_menu,
+        emoji_text,
+        media_viewer::{
+            MediaItem,
+            MediaViewerState,
+            ViewerAuthor,
+        },
+        twemoji,
+    },
+    utils::{
+        format,
+        link,
+    },
 };
 
 fn cached_text(
@@ -1266,24 +1268,26 @@ fn embed_card(
 mod viewer_tests {
     use std::sync::OnceLock;
 
-    use requiem_ui::event::{
-        CursorIcon,
-        MouseButton,
-        UiEvent,
-    };
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::theme::make_typeface;
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
+        event::{
+            CursorIcon,
+            MouseButton,
+            UiEvent,
+        },
         font_system,
+        font_system::TextFonts,
         layout,
         paint as requiem_ui_paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        theme::make_typeface,
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use skia_safe::font_style::Weight;
     use taffy::{
@@ -1293,11 +1297,13 @@ mod viewer_tests {
     use tokio::runtime::Runtime;
 
     use super::*;
-    use crate::models::{
-        Id,
-        User,
+    use crate::{
+        models::{
+            Id,
+            User,
+        },
+        ui::Fonts,
     };
-    use crate::ui::Fonts;
 
     fn attachment(
         name: &str,

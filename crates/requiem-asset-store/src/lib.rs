@@ -1,40 +1,46 @@
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
-use std::io::Error as IoError;
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
+    collections::{
+        HashMap,
+        hash_map::Entry,
+    },
     fs,
     io,
+    io::Error as IoError,
+    path::{
+        Path,
+        PathBuf,
+    },
     result,
     sync,
+    sync::{
+        Arc,
+        OnceLock,
+    },
+    time::Duration,
 };
 
-use requiem_assets::extract::{
-    chunk_of,
-    extract_svg_verified,
-    extract_text_verified,
-    verify_chunk,
-};
-use requiem_assets::manifest::{
-    ChunkRef,
-    ClientInfo,
-};
 pub use requiem_assets::manifest::{
     EntryKind,
     Manifest,
 };
-use requiem_assets::sha256_hex;
-use tokio::fs as tokio_fs;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
+use requiem_assets::{
+    extract::{
+        chunk_of,
+        extract_svg_verified,
+        extract_text_verified,
+        verify_chunk,
+    },
+    manifest::{
+        ChunkRef,
+        ClientInfo,
+    },
+    sha256_hex,
+};
+use tokio::{
+    fs as tokio_fs,
+    sync::Semaphore,
+    task::JoinSet,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

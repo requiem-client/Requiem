@@ -1,33 +1,39 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use requiem_ui::components::{
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
+use std::{
+    cell::RefCell,
+    rc::Rc,
 };
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::MarkdownFeatures;
+
 use requiem_ui::{
     colors,
     components,
+    components::{
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    widget::primitives::MarkdownFeatures,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use crate::ui;
-use crate::ui::classes::message_confirm as cls;
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    emoji_text,
-    message_list,
-    twemoji,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        classes::message_confirm as cls,
+        emoji_text,
+        home::HomeEnv,
+        message_list,
+        twemoji,
+    },
 };
 
 thread_local! {

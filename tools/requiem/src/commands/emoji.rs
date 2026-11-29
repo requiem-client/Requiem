@@ -1,10 +1,12 @@
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::Arc,
+    time::Duration,
 };
-use std::sync::Arc;
-use std::time::Duration;
 
 use anyhow::{
     Context,
@@ -24,9 +26,11 @@ use serde_json::{
     Value,
     json,
 };
-use tokio::sync::Semaphore;
-use tokio::task;
-use tokio::task::JoinSet;
+use tokio::{
+    sync::Semaphore,
+    task,
+    task::JoinSet,
+};
 use webp::Encoder;
 
 use crate::util::{

@@ -1,35 +1,39 @@
-use std::ffi::{
-    CStr,
-    CString,
-};
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Condvar,
-    Mutex,
-};
-use std::thread::Builder;
-use std::time::Duration;
 use std::{
+    ffi::{
+        CStr,
+        CString,
+    },
     ptr,
     slice,
+    sync::{
+        Arc,
+        Condvar,
+        Mutex,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
+    thread::Builder,
+    time::Duration,
 };
 
-use ffmpeg_next::codec::context::Context as CodecContext;
-use ffmpeg_next::ffi::AVMediaType;
-use ffmpeg_next::format::Pixel;
-use ffmpeg_next::format::context::Input;
-use ffmpeg_next::frame::Video as VideoFrame;
-use ffmpeg_next::media::Type;
-use ffmpeg_next::software::scaling::Context as ScaleCtx;
-use ffmpeg_next::software::scaling::flag::Flags;
 use ffmpeg_next::{
     Dictionary,
+    codec::context::Context as CodecContext,
     decoder,
     ffi,
+    ffi::AVMediaType,
+    format::{
+        Pixel,
+        context::Input,
+    },
+    frame::Video as VideoFrame,
+    media::Type,
+    software::scaling::{
+        Context as ScaleCtx,
+        flag::Flags,
+    },
 };
 use xcap::Monitor;
 
@@ -296,19 +300,21 @@ impl FrameSource for ScreenSource {
 }
 
 pub mod preview {
-    use std::sync::atomic::{
-        AtomicBool,
-        AtomicU64,
-        Ordering,
-    };
-    use std::sync::{
-        Arc,
-        Mutex,
-    };
-    use std::thread::Builder;
-    use std::time::{
-        Duration,
-        Instant,
+    use std::{
+        sync::{
+            Arc,
+            Mutex,
+            atomic::{
+                AtomicBool,
+                AtomicU64,
+                Ordering,
+            },
+        },
+        thread::Builder,
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
     use super::{

@@ -1,16 +1,22 @@
-use std::cell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives::PresenceStatus,
+    },
 };
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::PresenceStatus;
 
 use super::{
     Action,
@@ -18,31 +24,31 @@ use super::{
     GuildData,
     Store,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-};
-use crate::models::{
-    Channel,
-    Guild,
-    Id,
-    Role,
-};
-use crate::plugins::{
-    ByPlugin,
-    GuildSnapshot,
-    IncomingOutcome,
-    PluginEvent,
-    PluginInfo,
-    Registrations,
-    SurfaceRequest,
-};
-use crate::state::member_list::MemberListRow;
-use crate::ui::context_menu;
 use crate::{
     models,
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Role,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
     plugins,
+    plugins::{
+        ByPlugin,
+        GuildSnapshot,
+        IncomingOutcome,
+        PluginEvent,
+        PluginInfo,
+        Registrations,
+        SurfaceRequest,
+    },
+    state::member_list::MemberListRow,
+    ui::context_menu,
 };
 
 #[derive(Clone, Debug)]

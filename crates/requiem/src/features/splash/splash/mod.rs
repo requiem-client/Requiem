@@ -1,83 +1,89 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
-};
 use std::{
+    cell::RefCell,
     panic,
     process,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
-use requiem_core::assets::{
-    self,
-    AssetsConfig,
-    Progress,
-    Stage,
-};
-use requiem_core::logo_video::LogoFrames;
-use requiem_core::ui::logo::{
-    Logo,
-    LogoWidget,
-};
-use requiem_core::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
 use requiem_core::{
+    assets::{
+        self,
+        AssetsConfig,
+        Progress,
+        Stage,
+    },
     logo_video,
+    logo_video::LogoFrames,
     rest,
-};
-use requiem_ui::app::{
-    App,
-    WindowAction,
-    request_window_action,
-};
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::{
-    ComputedStyle,
-    cascade,
-};
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetTree,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        logo::{
+            Logo,
+            LogoWidget,
+        },
+    },
 };
 use requiem_ui::{
+    app::{
+        App,
+        WindowAction,
+        request_window_action,
+    },
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    control::section,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::{
+        ComputedStyle,
+        cascade,
+    },
     theme,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetTree,
+        primitives::BoxWidget,
+    },
 };
-use skia_safe::Canvas;
-use skia_safe::font_style::Weight;
-use tokio::runtime::Runtime;
-use tokio::task;
+use skia_safe::{
+    Canvas,
+    font_style::Weight,
+};
+use tokio::{
+    runtime::Runtime,
+    task,
+};
 use winit::event_loop::EventLoopProxy;
 
-use crate::shell;
-use crate::shell::classes::splash as cls;
+use crate::{
+    shell,
+    shell::classes::splash as cls,
+};
 
 pub const FLAG: &str = "--assets-splash";
 

@@ -1,47 +1,47 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::backtrace::Backtrace;
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::fmt::Write as _;
-use std::fs::OpenOptions;
-use std::path::PathBuf;
-use std::process::Command;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
+    backtrace::Backtrace,
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
     env,
     fmt as std_fmt,
+    fmt::Write as _,
     fs,
+    fs::OpenOptions,
     future,
     io,
     panic,
+    path::PathBuf,
     process,
+    process::Command,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
     thread,
+    time::Duration,
 };
 
-use requiem::features::auth::{
-    AuthOutcome,
-    AuthState,
-};
-use requiem::features::{
-    auth as features_auth,
-    captcha,
-    splash,
-};
 use requiem::{
     console,
+    features::{
+        auth as features_auth,
+        auth::{
+            AuthOutcome,
+            AuthState,
+        },
+        captcha,
+        splash,
+    },
     notifications as requiem_notifications,
     notifications as toasts,
     shift_state,
@@ -49,73 +49,73 @@ use requiem::{
     system_idle,
     updater,
 };
-use requiem_core::notifications::{
-    Context,
-    Outcome,
-};
-use requiem_core::ui::context_menu::EditorCommand;
-use requiem_core::ui::{
-    avatar_color,
-    devtools,
-    emoji_skin,
-    language_settings,
-    link_warning,
-    reply,
-    requiem_emoji,
-    timestamps,
-};
-use requiem_core::utils::backoff::Backoff;
-use requiem_core::utils::{
-    notification_settings,
-    prefs,
-    time,
-};
-use requiem_core::voice::{
-    diag,
-    status,
-};
 use requiem_core::{
     assets,
     net_profile,
     notifications as decide,
+    notifications::{
+        Context,
+        Outcome,
+    },
     plugins,
     presence_local,
     properties,
     typing_local,
     ui,
+    ui::{
+        avatar_color,
+        context_menu::EditorCommand,
+        devtools,
+        emoji_skin,
+        language_settings,
+        link_warning,
+        reply,
+        requiem_emoji,
+        timestamps,
+    },
+    utils::{
+        backoff::Backoff,
+        notification_settings,
+        prefs,
+        time,
+    },
     voice,
+    voice::{
+        diag,
+        status,
+    },
 };
-use requiem_ui::app::WindowAction;
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::widget::primitives;
 use requiem_ui::{
     app,
+    app::WindowAction,
     emoji_display,
     font_system,
+    font_system::TextFonts,
     paint,
     perf,
     signal as requiem_ui_signal,
     theme,
     timer,
     timestamp,
+    widget::primitives,
 };
 use serde_json::value::RawValue;
 use skia_safe::font_style::Weight;
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
 use tokio::{
     runtime,
+    runtime::Runtime,
     sync,
+    sync::mpsc,
     task,
     time as tokio_time,
 };
 use tracing::field;
-use tracing_subscriber::layer::SubscriberExt;
-use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{
     Layer,
     fmt,
     layer,
+    layer::SubscriberExt,
+    util::SubscriberInitExt,
 };
 use winit::error;
 #[global_allocator]
@@ -129,53 +129,63 @@ use boot::{
     SessionEnv,
 };
 use requiem::shell;
-use requiem_core::config::BackendConfig;
-use requiem_core::gateway::events::GatewayEvent;
-use requiem_core::images::ImageCache;
-use requiem_core::instances::{
-    Instance,
-    InstanceStore,
-};
-use requiem_core::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use requiem_core::models::{
-    Channel,
-    Id,
-    Message,
-};
-use requiem_core::presence::{
-    PresenceField,
-    PresenceUpdate,
-};
-use requiem_core::properties::SuperProperties;
-use requiem_core::rest::HttpClient;
-use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
-use requiem_core::rest::endpoints::gifs::GifResult;
-use requiem_core::sounds::{
-    self,
-};
-use requiem_core::state::AppState;
-use requiem_core::ui::Fonts;
-use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::uploads::{
-    self,
-    UploadFile,
-    UploadProgress,
-};
 use requiem_core::{
     auth,
+    config::BackendConfig,
     gateway,
+    gateway::events::GatewayEvent,
+    images::ImageCache,
+    instances::{
+        Instance,
+        InstanceStore,
+    },
+    models::{
+        Channel,
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    presence::{
+        PresenceField,
+        PresenceUpdate,
+    },
+    properties::SuperProperties,
     rest,
+    rest::{
+        HttpClient,
+        endpoints::{
+            favorite_gifs::FavoriteGifs,
+            gifs::GifResult,
+        },
+    },
+    sounds::{
+        self,
+    },
+    state::AppState,
+    ui::{
+        Fonts,
+        attachments::AttachmentsState,
+    },
+    uploads::{
+        self,
+        UploadFile,
+        UploadProgress,
+    },
 };
-use requiem_ui::app::App;
-use requiem_ui::event::UiEvent;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::WidgetTree;
-use requiem_ui::widget::primitives::BoxWidget;
+use requiem_ui::{
+    app::App,
+    event::UiEvent,
+    signal::Signal,
+    style::ComputedStyle,
+    widget::{
+        WidgetTree,
+        primitives::BoxWidget,
+    },
+};
 use winit::event_loop::EventLoopProxy;
 
 mod boot;

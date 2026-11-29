@@ -1,76 +1,82 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    MessageTextProps,
-    PopoverProps,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    popover_backdrop,
-    scroll_view_with,
-};
-use requiem_ui::icons::{
-    PIN,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{
-    HoverBoxWidget,
-    ImageWidget,
-    PulsingEllipsisWidget,
-};
 use requiem_ui::{
     app,
     colors,
     components,
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        MessageTextProps,
+        PopoverProps,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        popover_backdrop,
+        scroll_view_with,
+    },
+    icons::{
+        PIN,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::{
+            HoverBoxWidget,
+            ImageWidget,
+            PulsingEllipsisWidget,
+        },
+    },
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-    Permissions,
-};
-use crate::rest::endpoints;
-use crate::rest::endpoints::pins;
-use crate::ui::classes::pins as cls;
-use crate::ui::context_menu::{
-    self as menu,
-    ConfirmRequest,
-};
-use crate::ui::search::ResultsEnv;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    author_style,
-    guild_settings,
-    message_confirm,
-    message_list,
-    profile_popout,
-    search,
-};
 use crate::{
+    models::{
+        Channel,
+        Id,
+        Message,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
     query,
     rest,
+    rest::{
+        endpoints,
+        endpoints::pins,
+    },
     state,
     ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        author_style,
+        classes::pins as cls,
+        context_menu::{
+            self as menu,
+            ConfirmRequest,
+        },
+        guild_settings,
+        message_confirm,
+        message_list,
+        profile_popout,
+        search,
+        search::ResultsEnv,
+    },
 };
 
 const WIDTH: f32 = 420.0;

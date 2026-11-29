@@ -1,99 +1,103 @@
-use std::cell::{
-    Cell,
-    OnceCell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        OnceCell,
+        RefCell,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    HeadingLevel,
-    HeadingProps,
-    ModalProps,
-    ModalSize,
-    RadioGroupProps,
-    RadioOption,
-    SlideShow,
-    StackProps,
-    SwitchProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    anchored_popover_backdrop,
-    checkbox_indicator,
-    div,
-    field_error,
-    input_leading_icon,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::NamedKey;
-use requiem_ui::icons::{
-    FORUM,
-    FORUM_LOCK,
-    LOCK,
-    SHIELD_USER,
-    TEXT,
-    TEXT_LOCK,
-    VOICE_LOCK,
-    VOICE_NORMAL,
-    X_LARGE,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
-};
-use requiem_ui::widget::primitives::PopoverPanelWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     colors,
     components,
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        HeadingLevel,
+        HeadingProps,
+        ModalProps,
+        ModalSize,
+        RadioGroupProps,
+        RadioOption,
+        SlideShow,
+        StackProps,
+        SwitchProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        anchored_popover_backdrop,
+        checkbox_indicator,
+        div,
+        field_error,
+        input_leading_icon,
+    },
+    control::section,
+    event::NamedKey,
     icon_handle,
+    icons::{
+        FORUM,
+        FORUM_LOCK,
+        LOCK,
+        SHIELD_USER,
+        TEXT,
+        TEXT_LOCK,
+        VOICE_LOCK,
+        VOICE_NORMAL,
+        X_LARGE,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::{
+            ToggleMemo,
+            ToggleState,
+        },
+        primitives::PopoverPanelWidget,
+    },
 };
 
-use crate::gateway::member_requests;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::permissions::OverwriteKind;
-use crate::models::{
-    Id,
-    PermissionOverwrite,
-    Permissions,
-};
-use crate::rest::RestError;
-use crate::rest::endpoints::channels;
-use crate::state::NavEvent;
-use crate::ui::classes::{
-    create_channel,
-    create_channel as cls,
-};
-use crate::ui::dialog::Dialog;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    emoji_picker,
-};
 use crate::{
+    gateway::member_requests,
     models,
+    models::{
+        Id,
+        PermissionOverwrite,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            RoleMarker,
+            UserMarker,
+        },
+        permissions::OverwriteKind,
+    },
+    rest::{
+        RestError,
+        endpoints::channels,
+    },
+    state::NavEvent,
     ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        classes::{
+            create_channel,
+            create_channel as cls,
+        },
+        dialog::Dialog,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker,
+        home::HomeEnv,
+    },
 };
 
 const KIND_TEXT: u8 = 0;

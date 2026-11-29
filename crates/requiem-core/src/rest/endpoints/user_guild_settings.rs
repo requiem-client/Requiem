@@ -1,9 +1,13 @@
 use serde_json::Value;
 
 use super::super::HttpClient;
-use crate::models::Id;
-use crate::models::id::marker::GuildMarker;
-use crate::state::wire::UserGuildSettingsEntry;
+use crate::{
+    models::{
+        Id,
+        id::marker::GuildMarker,
+    },
+    state::wire::UserGuildSettingsEntry,
+};
 
 pub async fn update(
     http: &HttpClient,

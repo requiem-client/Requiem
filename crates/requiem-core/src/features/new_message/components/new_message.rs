@@ -1,50 +1,56 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    checkbox_indicator,
-    div,
-    scroll_view,
-};
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        checkbox_indicator,
+        div,
+        scroll_view,
+    },
+    control::section,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
-use crate::rest::RestError;
-use crate::rest::endpoints::channels;
-use crate::state::NavEvent;
-use crate::ui::classes::new_message as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{
-    HomeEnv,
-    user_name,
-};
-use crate::ui::{
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
 use crate::{
     models,
+    models::{
+        Id,
+        id::marker::UserMarker,
+    },
+    rest::{
+        RestError,
+        endpoints::channels,
+    },
+    state::NavEvent,
     ui,
+    ui::{
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::new_message as cls,
+        dialog::Dialog,
+        home::{
+            HomeEnv,
+            user_name,
+        },
+    },
 };
 
 const MAX_OTHERS: usize = 24;

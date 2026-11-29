@@ -1,7 +1,7 @@
-use std::path::PathBuf;
 use std::{
     env,
     fs,
+    path::PathBuf,
 };
 
 use requiem_asset_store::{

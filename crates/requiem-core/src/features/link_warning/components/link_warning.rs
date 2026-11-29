@@ -1,31 +1,37 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    CheckboxProps,
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        CheckboxProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::ToggleState,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
 use skia_safe::font_style::Weight;
 
-use crate::ui::classes::link_warning as cls;
-use crate::ui::context_menu::{
-    ConfirmRequest,
-    confirm_labeled,
+use crate::{
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_SUBTLE,
+        classes::link_warning as cls,
+        context_menu::{
+            ConfirmRequest,
+            confirm_labeled,
+        },
+    },
+    utils::{
+        link::open_url,
+        prefs,
+    },
 };
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_SUBTLE,
-};
-use crate::utils::link::open_url;
-use crate::utils::prefs;
 
 /// Hosts that never need the warning.
 const ALWAYS_TRUSTED: [&str; 3] = ["discord.com", "discordapp.com", "discord.gg"];

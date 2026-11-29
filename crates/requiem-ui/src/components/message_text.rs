@@ -1,36 +1,42 @@
-use std::borrow::Cow;
-use std::cell::Cell;
-use std::collections::HashMap;
-use std::rc::Rc;
+use std::{
+    borrow::Cow,
+    cell::Cell,
+    collections::HashMap,
+    rc::Rc,
+};
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
 use super::text::TextProps;
-use crate::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::text_cache::MeasureCache;
-use crate::widget::primitives;
-use crate::widget::primitives::markdown_blocks::{
-    self,
-    Block,
-    List,
-};
-use crate::widget::primitives::{
-    BoxWidget,
-    EmojiProvider,
-    MessageTextWidget,
-};
 use crate::{
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
     emoji_display,
     font_system,
+    font_system::TextFonts,
+    node::Node,
     signal,
+    text_cache::MeasureCache,
     widget,
+    widget::{
+        primitives,
+        primitives::{
+            BoxWidget,
+            EmojiProvider,
+            MessageTextWidget,
+            markdown_blocks::{
+                self,
+                Block,
+                List,
+            },
+        },
+    },
 };
 
 #[derive(Default)]

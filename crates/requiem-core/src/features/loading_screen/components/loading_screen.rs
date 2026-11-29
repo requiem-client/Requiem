@@ -1,52 +1,58 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    icon_rotated,
-    message_text,
-};
-use requiem_ui::icons::{
-    IconPath,
-    SCREEN_ARROW,
-    USER_CIRCLE_STATUS,
-    X_NEUTRAL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    create_effect,
-    signal,
-};
-use requiem_ui::timer;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        icon_rotated,
+        message_text,
+    },
+    icons::{
+        IconPath,
+        SCREEN_ARROW,
+        USER_CIRCLE_STATUS,
+        X_NEUTRAL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        create_effect,
+        signal,
+    },
+    timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 use super::loading_tips::Piece;
-use crate::ui::classes::{
-    loading_screen,
-    loading_screen as css,
+use crate::{
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        classes::{
+            loading_screen,
+            loading_screen as css,
+        },
+        emoji_button_icon,
+        logo,
+        logo::Logo,
+    },
+    utils::link as utils_link,
 };
-use crate::ui::logo::Logo;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    emoji_button_icon,
-    logo,
-};
-use crate::utils::link as utils_link;
 
 const CONTAINER_FADE: Duration = Duration::from_millis(200);
 
@@ -330,26 +336,26 @@ pub fn mount(
 #[cfg(test)]
 mod tests {
 
-    use std::path::Path;
     use std::{
         env,
         fs,
+        path::Path,
         thread,
     };
 
-    use requiem_ui::components::ButtonProps;
-    use requiem_ui::event::CursorIcon;
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
+        components::ButtonProps,
+        event::CursorIcon,
+        font_system::TextFonts,
         layout,
         paint,
         signal as requiem_ui_signal,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::primitives::BoxWidget,
     };
     use skia_safe::surfaces;
     use taffy::{

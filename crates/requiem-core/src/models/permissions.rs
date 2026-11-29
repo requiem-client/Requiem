@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::ops;
+use std::{
+    collections::HashMap,
+    ops,
+};
 
 use serde::{
     Deserialize,
@@ -8,11 +10,13 @@ use serde::{
     Serializer,
 };
 
-use super::id::Id;
-use super::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

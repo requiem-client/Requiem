@@ -7,65 +7,73 @@ pub use wasapi::AudioOut;
 
 #[cfg(windows)]
 mod wasapi {
-    use std::sync::atomic::{
-        AtomicBool,
-        Ordering,
-    };
-    use std::sync::{
-        Arc,
-        mpsc,
-    };
-    use std::thread::{
-        Builder,
-        JoinHandle,
-    };
     use std::{
         ptr,
         slice,
+        sync::{
+            Arc,
+            atomic::{
+                AtomicBool,
+                Ordering,
+            },
+            mpsc,
+        },
+        thread::{
+            Builder,
+            JoinHandle,
+        },
     };
 
     use cpal::traits::{
         DeviceTrait,
         HostTrait,
     };
-    use windows::Win32::Foundation::{
-        CloseHandle,
-        HANDLE,
-    };
-    use windows::Win32::Media::Audio::{
-        AUDCLNT_SHAREMODE_SHARED,
-        AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-        IAudioClient,
-        IAudioClock,
-        IAudioRenderClient,
-        IMMDeviceEnumerator,
-        MMDeviceEnumerator,
-        WAVEFORMATEX,
-        WAVEFORMATEXTENSIBLE,
-        eConsole,
-        eRender,
-    };
-    use windows::Win32::Media::Multimedia::KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
-    use windows::Win32::System::Com::{
-        CLSCTX_ALL,
-        COINIT_MULTITHREADED,
-        CoCreateInstance,
-        CoInitializeEx,
-        CoTaskMemFree,
-        CoUninitialize,
-    };
-    use windows::Win32::System::Performance::{
-        QueryPerformanceCounter,
-        QueryPerformanceFrequency,
-    };
-    use windows::Win32::System::Threading::{
-        CreateEventA,
-        WaitForSingleObject,
-    };
-    use windows::core;
-    use windows::core::{
-        Error,
-        PCSTR,
+    use windows::{
+        Win32::{
+            Foundation::{
+                CloseHandle,
+                HANDLE,
+            },
+            Media::{
+                Audio::{
+                    AUDCLNT_SHAREMODE_SHARED,
+                    AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+                    IAudioClient,
+                    IAudioClock,
+                    IAudioRenderClient,
+                    IMMDeviceEnumerator,
+                    MMDeviceEnumerator,
+                    WAVEFORMATEX,
+                    WAVEFORMATEXTENSIBLE,
+                    eConsole,
+                    eRender,
+                },
+                Multimedia::KSDATAFORMAT_SUBTYPE_IEEE_FLOAT,
+            },
+            System::{
+                Com::{
+                    CLSCTX_ALL,
+                    COINIT_MULTITHREADED,
+                    CoCreateInstance,
+                    CoInitializeEx,
+                    CoTaskMemFree,
+                    CoUninitialize,
+                },
+                Performance::{
+                    QueryPerformanceCounter,
+                    QueryPerformanceFrequency,
+                },
+                Threading::{
+                    CreateEventA,
+                    WaitForSingleObject,
+                },
+            },
+        },
+        core,
+        core::{
+            Error,
+            PCSTR,
+        },
     };
 
     use super::FillFn;
@@ -387,13 +395,15 @@ mod wasapi {
 
 #[cfg(not(windows))]
 mod fallback {
-    use std::cell::{
-        Cell,
-        RefCell,
-    };
-    use std::sync::{
-        Arc,
-        Mutex,
+    use std::{
+        cell::{
+            Cell,
+            RefCell,
+        },
+        sync::{
+            Arc,
+            Mutex,
+        },
     };
 
     use cpal::traits::{

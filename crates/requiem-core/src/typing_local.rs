@@ -1,7 +1,9 @@
-use std::sync::Mutex;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    sync::Mutex,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use requiem_ui::timer;

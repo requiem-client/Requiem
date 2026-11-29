@@ -1,5 +1,7 @@
-use std::env;
-use std::time::Duration;
+use std::{
+    env,
+    time::Duration,
+};
 
 use requiem_db::Db;
 use requiem_update::{
@@ -151,11 +153,13 @@ mod tests {
         KeyEntry,
         sign_key_from_seed,
     };
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
     };
-    use tokio::net::TcpListener;
 
     use super::*;
 

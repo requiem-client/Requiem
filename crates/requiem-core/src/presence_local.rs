@@ -1,18 +1,22 @@
-use std::collections::VecDeque;
-use std::sync::Mutex;
+use std::{
+    collections::VecDeque,
+    sync::Mutex,
+};
 
 use serde_json::{
     Value,
     json,
 };
 
-use crate::gateway;
-use crate::gateway::opcodes;
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
+use crate::{
+    gateway,
+    gateway::opcodes,
+    presence::{
+        CustomStatus,
+        OwnStatus,
+    },
+    utils::time,
 };
-use crate::utils::time;
 
 pub const IDLE_DURATION_MS: u64 = 10 * 60 * 1000;
 

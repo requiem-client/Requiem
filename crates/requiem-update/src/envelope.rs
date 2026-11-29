@@ -1,15 +1,17 @@
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine as _,
+    engine::general_purpose::STANDARD,
+};
 use ed25519_dalek::{
     Signature,
     Signer,
     SigningKey,
     Verifier,
 };
-use serde::de::DeserializeOwned;
 use serde::{
     Deserialize,
     Serialize,
+    de::DeserializeOwned,
 };
 
 use crate::{

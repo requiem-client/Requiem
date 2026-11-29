@@ -6,24 +6,28 @@ use skia_safe::{
     Rect,
 };
 
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::style::transition::NodeTransitions;
-use crate::widget::anim::ColorTransition;
-use crate::widget::primitives::container::{
-    corner_radii,
-    has_any_corner_radius,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    paint as crate_paint,
+    style::{
+        ComputedStyle,
+        transition::NodeTransitions,
+    },
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ColorTransition,
+        primitives::container::{
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 
 pub struct ButtonWidget {

@@ -1,12 +1,14 @@
 use std::rc::Rc;
 
-use crate::event::{
-    EventResult,
-    UiEvent,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        EventResult,
+        UiEvent,
+    },
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct DismissBackdropWidget {

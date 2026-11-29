@@ -1,33 +1,39 @@
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
-use std::sync::mpsc;
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    collections::{
+        HashMap,
+        hash_map::Entry,
+    },
     mem,
+    sync::mpsc,
     thread,
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::codec::{
-    Id,
-    decoder,
-    encoder,
-};
-use ffmpeg_next::format::Pixel;
-use ffmpeg_next::frame::Video as VideoFrame;
-use ffmpeg_next::packet::Packet;
-use ffmpeg_next::software::scaling::Context as ScaleCtx;
-use ffmpeg_next::software::scaling::flag::Flags;
 use ffmpeg_next::{
     Rational,
+    codec::{
+        Id,
+        context::Context,
+        decoder,
+        encoder,
+    },
     error,
+    format::Pixel,
+    frame::Video as VideoFrame,
+    packet::Packet,
+    software::scaling::{
+        Context as ScaleCtx,
+        flag::Flags,
+    },
 };
-use tokio::sync::mpsc as sync_mpsc;
-use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::{
+    mpsc as sync_mpsc,
+    mpsc::UnboundedReceiver,
+};
 
 use crate::utils::voice_settings;
 
@@ -190,11 +196,15 @@ pub fn spawn_decoder() -> mpsc::Sender<(u64, Vec<u8>)> {
 }
 
 pub mod frames {
-    use std::collections::HashMap;
-    use std::sync::Arc;
-    use std::sync::atomic::{
-        AtomicU64,
-        Ordering,
+    use std::{
+        collections::HashMap,
+        sync::{
+            Arc,
+            atomic::{
+                AtomicU64,
+                Ordering,
+            },
+        },
     };
 
     use parking_lot::Mutex;

@@ -128,11 +128,13 @@ fn parse_keys(bytes: &[u8]) -> Result<Vec<KeyEntry>, String> {
 #[cfg(test)]
 mod tests {
     use requiem_update::sign_key_from_seed;
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
     };
-    use tokio::net::TcpListener;
 
     use super::*;
 

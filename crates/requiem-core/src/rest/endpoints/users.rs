@@ -2,15 +2,15 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::user_profile::MutualFriend;
 use crate::models::{
     Id,
     UserProfile,
+    id::marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
+    user_profile::MutualFriend,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,23 +1,25 @@
 use std::time::Duration;
 
-use requiem_ui::app;
-use requiem_ui::components::div;
-use requiem_ui::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::anim::ColorTransition;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    app,
+    components::div,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ColorTransition,
+    },
 };
 use skia_safe::{
     Canvas,

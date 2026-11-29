@@ -3,21 +3,23 @@ use requiem_ui::signal::{
     signal,
 };
 
-use super::wire::RelationshipWire;
 use super::{
     Action,
     Store,
+    wire::RelationshipWire,
 };
-use crate::models::id::marker::UserMarker;
-use crate::models::{
-    Id,
-    User,
-};
-use crate::rest::endpoints::relationships::{
-    BLOCKED,
-    FRIEND,
-    PENDING_INCOMING,
-    PENDING_OUTGOING,
+use crate::{
+    models::{
+        Id,
+        User,
+        id::marker::UserMarker,
+    },
+    rest::endpoints::relationships::{
+        BLOCKED,
+        FRIEND,
+        PENDING_INCOMING,
+        PENDING_OUTGOING,
+    },
 };
 
 #[derive(Clone, Debug)]

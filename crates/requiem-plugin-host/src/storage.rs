@@ -1,8 +1,10 @@
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 use requiem_db::{

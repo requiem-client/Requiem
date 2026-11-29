@@ -1,16 +1,16 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::rc::Rc;
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
     collections,
+    collections::hash_map::DefaultHasher,
+    hash::{
+        Hash,
+        Hasher,
+    },
     mem,
+    rc::Rc,
 };
 
 use skia_safe::{
@@ -26,22 +26,22 @@ use slotmap::{
     KeyData,
 };
 
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::style::cascade::{
-    self,
-    MatchedRule,
-};
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     paint,
+    signal::{
+        Signal,
+        signal,
+    },
     style,
+    style::cascade::{
+        self,
+        MatchedRule,
+    },
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub const EXCLUDED_DOM_ID: &str = "devtools-panel";

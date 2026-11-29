@@ -1,15 +1,17 @@
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use async_trait::async_trait;
-use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{
     Algorithm,
     DecodingKey,
     Validation,
+    jwk::JwkSet,
 };
 use reqwest::Client;
 use serde::Deserialize;

@@ -1,25 +1,31 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde_json::json;
 
-use super::favorite_gifs::{
-    FRECENCY_SETTINGS_TYPE,
-    SettingsResponse,
+use super::{
+    favorite_gifs::{
+        FRECENCY_SETTINGS_TYPE,
+        SettingsResponse,
+    },
+    protobuf::{
+        Field,
+        Reader,
+        put_bytes,
+        put_uint,
+        put_varint,
+    },
 };
-use super::protobuf::{
-    Field,
-    Reader,
-    put_bytes,
-    put_uint,
-    put_varint,
-};
-use crate::frecency::{
-    Frecency,
-    Item,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
+use crate::{
+    frecency::{
+        Frecency,
+        Item,
+    },
+    rest::{
+        HttpClient,
+        RestError,
+    },
 };
 
 const FIELD_EMOJI_REACTION_FRECENCY: u64 = 13;

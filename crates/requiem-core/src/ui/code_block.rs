@@ -1,9 +1,11 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    ops::Range,
+    rc::Rc,
 };
-use std::ops::Range;
-use std::rc::Rc;
 
 use cosmic_text::{
     Attrs,
@@ -15,26 +17,26 @@ use cosmic_text::{
     Shaping,
     Wrap,
 };
-use requiem_ui::app::current_scale_factor;
-use requiem_ui::event::CursorIcon;
-use requiem_ui::font_system::{
-    GG_SANS_MONO_FAMILY,
-    TextFonts,
-};
-use requiem_ui::glyph_cache::{
-    GlyphCache,
-    paint_glyph,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::CodeHighlighter;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
+    app::current_scale_factor,
     colors,
+    event::CursorIcon,
+    font_system::{
+        GG_SANS_MONO_FAMILY,
+        TextFonts,
+    },
+    glyph_cache::{
+        GlyphCache,
+        paint_glyph,
+    },
+    node::Node,
     selection,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::CodeHighlighter,
+    },
 };
 use skia_safe::{
     Canvas,

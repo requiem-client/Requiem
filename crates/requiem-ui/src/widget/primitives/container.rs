@@ -10,11 +10,13 @@ use skia_safe::{
     Rect,
 };
 
-use crate::icon_handle::Icon;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    icon_handle::Icon,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct BoxWidget;

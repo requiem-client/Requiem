@@ -1,16 +1,18 @@
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time::{
-    Duration,
-    SystemTime,
-};
 use std::{
     fs,
+    path::PathBuf,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     time as std_time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
 use requiem_update::{
@@ -18,26 +20,28 @@ use requiem_update::{
     extract_zip,
 };
 use semver::Version;
-use tokio::sync::Notify;
 use tokio::{
     runtime,
+    sync::Notify,
     task,
     time,
 };
 
-use crate::check::{
-    self,
-    Checked,
-    Config,
-};
-use crate::download::{
-    self,
-    DownloadError,
-};
-use crate::sources::Source;
-use crate::staged::{
-    self,
-    Staged,
+use crate::{
+    check::{
+        self,
+        Checked,
+        Config,
+    },
+    download::{
+        self,
+        DownloadError,
+    },
+    sources::Source,
+    staged::{
+        self,
+        Staged,
+    },
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]

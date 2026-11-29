@@ -3,8 +3,10 @@ use std::rc::Rc;
 use requiem_ui::widget::primitives::CustomEmojiResolver;
 
 use super::twemoji;
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+};
 
 const MAX_JUMBO_EMOJI: usize = 30;
 

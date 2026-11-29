@@ -1,31 +1,37 @@
-use std::collections::HashMap;
-use std::rc::Rc;
-
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    collections::HashMap,
+    rc::Rc,
 };
-use requiem_ui::widget::primitives;
 
-use super::member_list::MemberList;
-use super::wire::{
-    ListOpKind,
-    MemberListUpdate,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives,
 };
+
 use super::{
     Action,
     Store,
+    member_list::MemberList,
+    wire::{
+        ListOpKind,
+        MemberListUpdate,
+    },
 };
-use crate::gateway::member_requests;
-use crate::models::id::marker::{
-    GuildMarker,
-    UserMarker,
+use crate::{
+    gateway::member_requests,
+    models::{
+        GuildMember,
+        Id,
+        id::marker::{
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    presence,
 };
-use crate::models::{
-    GuildMember,
-    Id,
-};
-use crate::presence;
 
 #[derive(Clone)]
 pub struct MemberStore {

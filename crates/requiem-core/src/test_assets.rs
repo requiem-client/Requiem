@@ -1,9 +1,9 @@
-use std::path::PathBuf;
-use std::sync::OnceLock;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
+    sync::OnceLock,
 };
 
 use requiem_asset_store::{

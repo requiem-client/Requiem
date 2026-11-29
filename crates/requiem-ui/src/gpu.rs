@@ -1,57 +1,61 @@
-use std::cmp::Reverse;
-use std::ffi::CString;
-use std::num::NonZeroU32;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cmp::Reverse,
     env,
+    ffi::CString,
+    num::NonZeroU32,
     ptr,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use gl::types;
-use glutin::config::{
-    ConfigTemplateBuilder,
-    GlConfig,
-};
-use glutin::context::{
-    ContextApi,
-    ContextAttributesBuilder,
-    NotCurrentGlContext,
-    PossiblyCurrentContext,
-    PossiblyCurrentGlContext,
-};
-use glutin::display::{
-    GetGlDisplay,
-    GlDisplay,
-};
-use glutin::prelude::GlSurface;
-use glutin::surface::{
-    Surface as GlutinSurface,
-    SurfaceAttributesBuilder,
-    SwapInterval,
-    WindowSurface,
+use glutin::{
+    config::{
+        ConfigTemplateBuilder,
+        GlConfig,
+    },
+    context::{
+        ContextApi,
+        ContextAttributesBuilder,
+        NotCurrentGlContext,
+        PossiblyCurrentContext,
+        PossiblyCurrentGlContext,
+    },
+    display::{
+        GetGlDisplay,
+        GlDisplay,
+    },
+    prelude::GlSurface,
+    surface::{
+        Surface as GlutinSurface,
+        SurfaceAttributesBuilder,
+        SwapInterval,
+        WindowSurface,
+    },
 };
 use glutin_winit::DisplayBuilder;
 use raw_window_handle::HasWindowHandle;
-use skia_safe::gpu::gl::FramebufferInfo;
-use skia_safe::gpu::{
-    self,
-    DirectContext,
-    SurfaceOrigin,
-    backend_render_targets,
-    direct_contexts,
-};
 use skia_safe::{
     ColorType,
     Surface as SkSurface,
+    gpu::{
+        self,
+        DirectContext,
+        SurfaceOrigin,
+        backend_render_targets,
+        direct_contexts,
+        gl::FramebufferInfo,
+    },
 };
-use winit::event_loop::ActiveEventLoop;
-use winit::window::{
-    Window,
-    WindowAttributes,
+use winit::{
+    event_loop::ActiveEventLoop,
+    window::{
+        Window,
+        WindowAttributes,
+    },
 };
 
 pub struct GlWindow {

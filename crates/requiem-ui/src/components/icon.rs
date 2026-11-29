@@ -1,9 +1,13 @@
 use skia_safe::Color;
 
-use crate::icon_handle::IconPath;
-use crate::node::Node;
-use crate::widget::primitives;
-use crate::widget::primitives::IconWidget;
+use crate::{
+    icon_handle::IconPath,
+    node::Node,
+    widget::{
+        primitives,
+        primitives::IconWidget,
+    },
+};
 
 pub fn icon(
     icon: impl IconPath,

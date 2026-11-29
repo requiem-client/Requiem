@@ -1,16 +1,18 @@
-use std::fs::{
-    self,
-    File,
-};
-use std::io::{
-    self,
-    Read,
-    Write,
-};
-use std::path::{
-    Component,
-    Path,
-    PathBuf,
+use std::{
+    fs::{
+        self,
+        File,
+    },
+    io::{
+        self,
+        Read,
+        Write,
+    },
+    path::{
+        Component,
+        Path,
+        PathBuf,
+    },
 };
 
 use crate::{

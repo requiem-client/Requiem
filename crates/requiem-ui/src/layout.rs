@@ -1,5 +1,7 @@
-use std::slice;
-use std::time::Instant;
+use std::{
+    slice,
+    time::Instant,
+};
 
 use slotmap::{
     Key,
@@ -35,15 +37,15 @@ use taffy::{
     round_layout,
 };
 
-use crate::style::calc;
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     paint,
     perf,
     reveal,
+    style::calc,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub(crate) fn node_id(id: WidgetId) -> NodeId {
@@ -422,23 +424,29 @@ impl RoundTree for WidgetTree {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        rc::Rc,
+    };
 
-    use skia_safe::Color;
-    use skia_safe::font_style::Weight;
+    use skia_safe::{
+        Color,
+        font_style::Weight,
+    };
     use taffy::{
         AlignItems,
         FlexDirection,
     };
 
     use super::*;
-    use crate::font_system;
-    use crate::glyph_cache::GlyphCache;
-    use crate::style::ComputedStyle;
-    use crate::widget::primitives::{
-        BoxWidget,
-        TextWidget,
+    use crate::{
+        font_system,
+        glyph_cache::GlyphCache,
+        style::ComputedStyle,
+        widget::primitives::{
+            BoxWidget,
+            TextWidget,
+        },
     };
 
     #[test]
@@ -502,8 +510,10 @@ mod tests {
 
 #[cfg(test)]
 mod overflow_tests {
-    use std::cell::RefCell;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        rc::Rc,
+    };
 
     use skia_safe::Color;
     use taffy::{
@@ -514,16 +524,20 @@ mod overflow_tests {
     };
 
     use super::*;
-    use crate::font_system;
-    use crate::glyph_cache::GlyphCache;
-    use crate::style::{
-        ComputedStyle,
-        TextLayoutStyle,
-    };
-    use crate::widget::Widget;
-    use crate::widget::primitives::{
-        BoxWidget,
-        TextWidget,
+    use crate::{
+        font_system,
+        glyph_cache::GlyphCache,
+        style::{
+            ComputedStyle,
+            TextLayoutStyle,
+        },
+        widget::{
+            Widget,
+            primitives::{
+                BoxWidget,
+                TextWidget,
+            },
+        },
     };
 
     #[test]
@@ -578,12 +592,16 @@ mod calc_tests {
     };
 
     use super::*;
-    use crate::style::ComputedStyle;
-    use crate::style::values::{
-        parse_dimension,
-        parse_margin_token,
+    use crate::{
+        style::{
+            ComputedStyle,
+            values::{
+                parse_dimension,
+                parse_margin_token,
+            },
+        },
+        widget::primitives::BoxWidget,
     };
-    use crate::widget::primitives::BoxWidget;
 
     #[test]
     fn calc_with_percentages_resolves_during_layout() {
@@ -612,13 +630,15 @@ mod calc_tests {
 
 #[cfg(test)]
 mod wrap_edge_tests {
-    use std::cell::RefCell;
-    use std::collections::BTreeSet;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        collections::BTreeSet,
+        rc::Rc,
+    };
 
-    use skia_safe::font_style::Weight as Font_styleWeight;
     use skia_safe::{
         Color,
+        font_style::Weight as Font_styleWeight,
         surfaces,
     };
     use taffy::{
@@ -628,13 +648,17 @@ mod wrap_edge_tests {
     };
 
     use super::*;
-    use crate::font_system;
-    use crate::glyph_cache::GlyphCache;
-    use crate::style::ComputedStyle;
-    use crate::widget::primitives;
-    use crate::widget::primitives::{
-        BoxWidget,
-        TextWidget,
+    use crate::{
+        font_system,
+        glyph_cache::GlyphCache,
+        style::ComputedStyle,
+        widget::{
+            primitives,
+            primitives::{
+                BoxWidget,
+                TextWidget,
+            },
+        },
     };
 
     #[test]

@@ -1,15 +1,19 @@
 use std::path::Path;
 
-use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::format::Pixel;
-use ffmpeg_next::frame::Video;
-use ffmpeg_next::media::Type;
-use ffmpeg_next::software::scaling;
-use ffmpeg_next::software::scaling::Context as ScalingContext;
-use ffmpeg_next::software::scaling::flag::Flags;
 use ffmpeg_next::{
+    codec::context::Context,
     decoder,
     format,
+    format::Pixel,
+    frame::Video,
+    media::Type,
+    software::{
+        scaling,
+        scaling::{
+            Context as ScalingContext,
+            flag::Flags,
+        },
+    },
 };
 
 pub struct LogoFrames {

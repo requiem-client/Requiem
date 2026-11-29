@@ -1,45 +1,49 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use skia_safe::Color;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::text_input as classes_text_input;
-use crate::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::Signal;
-use crate::widget::primitives::{
-    AutocompleteTrigger,
-    ButtonWidget,
-    DynamicAutocomplete,
-    EmojiProvider,
-    MarkdownFeatures,
-    TextInputWidget,
-    TextWidget,
-};
-use crate::widget::{
-    Widget,
-    primitives,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::text_input as classes_text_input,
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     event,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
     paint as crate_paint,
+    signal::Signal,
     style,
     widget,
+    widget::{
+        Widget,
+        primitives,
+        primitives::{
+            AutocompleteTrigger,
+            ButtonWidget,
+            DynamicAutocomplete,
+            EmojiProvider,
+            MarkdownFeatures,
+            TextInputWidget,
+            TextWidget,
+        },
+    },
 };
 
 #[derive(Default)]

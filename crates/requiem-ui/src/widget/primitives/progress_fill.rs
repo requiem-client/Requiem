@@ -1,8 +1,10 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{
@@ -13,11 +15,13 @@ use skia_safe::{
     Rect,
 };
 
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 const FILL_TRANSITION: Duration = Duration::from_millis(200);

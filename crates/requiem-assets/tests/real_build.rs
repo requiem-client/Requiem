@@ -1,23 +1,23 @@
-use std::collections::HashMap;
 use std::{
     collections,
+    collections::HashMap,
     env,
     fs,
 };
 
-use requiem_assets::extract::extract_svg;
-use requiem_assets::manifest::{
-    BuildRef,
-    EntryKind,
-};
-use requiem_assets::resolve::{
-    Build,
-    Recipe,
-    resolve,
-};
 use requiem_assets::{
     extract,
+    extract::extract_svg,
+    manifest::{
+        BuildRef,
+        EntryKind,
+    },
     recipes,
+    resolve::{
+        Build,
+        Recipe,
+        resolve,
+    },
 };
 
 fn load() -> Option<(Vec<u8>, Build)> {

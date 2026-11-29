@@ -1,7 +1,9 @@
-use std::time as std_time;
-use std::time::{
-    Duration,
-    SystemTime,
+use std::{
+    time as std_time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
 use futures_util::{
@@ -13,17 +15,21 @@ use serde_json::{
     Value,
     json,
 };
-use tokio::sync::mpsc::{
-    UnboundedReceiver,
-    UnboundedSender,
-    unbounded_channel,
+use tokio::{
+    sync::mpsc::{
+        UnboundedReceiver,
+        UnboundedSender,
+        unbounded_channel,
+    },
+    time,
+    time::MissedTickBehavior,
 };
-use tokio::time;
-use tokio::time::MissedTickBehavior;
-use wreq::ws;
-use wreq::ws::message::{
-    CloseFrame,
-    Message as WsMessage,
+use wreq::{
+    ws,
+    ws::message::{
+        CloseFrame,
+        Message as WsMessage,
+    },
 };
 
 use super::opcodes::{

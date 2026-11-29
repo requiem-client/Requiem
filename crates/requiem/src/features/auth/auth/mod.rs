@@ -1,61 +1,63 @@
 mod forms;
 mod instance;
 
-use std::sync::Arc;
-use std::time::Duration;
 use std::{
     fmt,
     future,
+    sync::Arc,
+    time::Duration,
 };
 
-use requiem_core::auth::{
-    self,
-    ApiError,
-    AuthRequestError,
-    CaptchaChallenge,
-    CaptchaSolution,
-    LoginError,
-    RegisterForm,
-};
-use requiem_core::instances::{
-    Instance,
-    InstanceStore,
-};
-use requiem_core::properties::SuperProperties;
-use requiem_core::ui::Fonts;
 use requiem_core::{
+    auth::{
+        self,
+        ApiError,
+        AuthRequestError,
+        CaptchaChallenge,
+        CaptchaSolution,
+        LoginError,
+        RegisterForm,
+    },
     config,
+    instances::{
+        Instance,
+        InstanceStore,
+    },
+    properties::SuperProperties,
     rest,
     ui,
-};
-use requiem_ui::components::div;
-use requiem_ui::control::section;
-use requiem_ui::form::Form;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::style::cascade;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+    ui::Fonts,
 };
 use requiem_ui::{
+    components::div,
+    control::section,
     form,
+    form::Form,
+    node::Node,
     paint,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    style::cascade,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::ImageWidget,
+    },
 };
 use tokio::runtime;
 
-use crate::features::{
-    captcha,
-    title_bar,
+use crate::{
+    features::{
+        captcha,
+        title_bar,
+    },
+    shell,
+    shell::classes::auth_screen as cls,
 };
-use crate::shell;
-use crate::shell::classes::auth_screen as cls;
 
 const BACKGROUND_PX: (u32, u32) = (1920, 1200);
 const WORDMARK_PX: (u32, u32) = (248, 48);

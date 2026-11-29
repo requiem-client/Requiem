@@ -1,8 +1,10 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{

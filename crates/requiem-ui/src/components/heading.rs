@@ -4,10 +4,12 @@ use super::text::{
     TextProps,
     text,
 };
-use crate::colors;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::typography::TextVariant;
+use crate::{
+    colors,
+    font_system::TextFonts,
+    node::Node,
+    typography::TextVariant,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum HeadingLevel {

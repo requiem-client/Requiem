@@ -9,13 +9,13 @@ use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
 use crate::models::{
     Id,
     Message,
+    id::marker::{
+        ChannelMarker,
+        MessageMarker,
+    },
 };
 
 #[derive(Clone, Debug)]

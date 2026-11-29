@@ -1,21 +1,29 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
 };
-use requiem_ui::widget::primitives::PresenceStatus;
 
-use super::wire::PresenceWire;
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::PresenceStatus,
+};
+
 use super::{
     Action,
     Store,
+    wire::PresenceWire,
 };
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
-use crate::presence::CustomStatus;
+use crate::{
+    models::{
+        Id,
+        id::marker::UserMarker,
+    },
+    presence::CustomStatus,
+};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UserPresence {

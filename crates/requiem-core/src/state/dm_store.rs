@@ -5,19 +5,19 @@ use requiem_ui::signal::{
     signal,
 };
 
-use super::wire::ChannelWire;
 use super::{
     Action,
     Store,
-};
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-    UserMarker,
+    wire::ChannelWire,
 };
 use crate::models::{
     Channel,
     Id,
+    id::marker::{
+        ChannelMarker,
+        MessageMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug)]

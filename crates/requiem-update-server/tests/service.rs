@@ -1,16 +1,18 @@
-use std::path::PathBuf;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
 };
 
-use axum::body;
-use axum::body::Body;
-use axum::http::{
-    Method,
-    Request,
-    StatusCode,
+use axum::{
+    body,
+    body::Body,
+    http::{
+        Method,
+        Request,
+        StatusCode,
+    },
 };
 use requiem_update::{
     Artifact,
@@ -24,10 +26,10 @@ use requiem_update::{
     sha256_hex,
     sign_key_from_seed,
 };
-use requiem_update_server::auth::StaticToken;
 use requiem_update_server::{
     AppState,
     Config,
+    auth::StaticToken,
     router,
 };
 use tower::ServiceExt;

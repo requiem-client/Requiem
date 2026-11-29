@@ -1,32 +1,42 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use requiem_ui::colors::TEXT_ANCHOR;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::paint;
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    cell::RefCell,
+    rc::Rc,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
+use requiem_ui::{
+    colors::TEXT_ANCHOR,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    paint,
+    signal::{
+        Signal,
+        signal,
+    },
 };
-use crate::ui::classes::message_edit as cls;
-use crate::ui::emoji_picker;
-use crate::ui::message_list::{
-    ChatColors,
-    chat_input_with,
+
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    ui::{
+        classes::message_edit as cls,
+        emoji_picker,
+        message_list::{
+            ChatColors,
+            chat_input_with,
+        },
+    },
 };
 
 const INPUT_DOM_ID: &str = "message-edit-input";

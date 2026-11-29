@@ -1,8 +1,8 @@
-use std::path::PathBuf;
 use std::{
     fs,
     iter,
     path,
+    path::PathBuf,
 };
 
 use requiem_db::paths;
@@ -11,8 +11,10 @@ use serde::{
     Serialize,
 };
 
-use crate::config::BackendConfig;
-use crate::utils::time;
+use crate::{
+    config::BackendConfig,
+    utils::time,
+};
 
 const API_PATH: &str = "/api/v9";
 

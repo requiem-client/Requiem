@@ -1,10 +1,12 @@
-use crate::data::*;
-use crate::id::{
-    ChannelId,
-    GuildId,
-    MessageId,
-    RoleId,
-    UserId,
+use crate::{
+    data::*,
+    id::{
+        ChannelId,
+        GuildId,
+        MessageId,
+        RoleId,
+        UserId,
+    },
 };
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostError {

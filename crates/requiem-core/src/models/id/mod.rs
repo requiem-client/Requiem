@@ -1,33 +1,35 @@
 pub mod marker;
 
-use std::cmp::Ordering;
-use std::fmt::{
-    Debug,
-    Display,
-    Formatter,
-    Result as FmtResult,
-};
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::marker::PhantomData;
-use std::num::ParseIntError;
-use std::str::FromStr;
 use std::{
     any,
+    cmp::Ordering,
+    fmt::{
+        Debug,
+        Display,
+        Formatter,
+        Result as FmtResult,
+    },
+    hash::{
+        Hash,
+        Hasher,
+    },
+    marker::PhantomData,
     num,
+    num::ParseIntError,
+    str::FromStr,
 };
 
-use serde::Deserialize;
-use serde::de::{
-    Deserializer,
-    Error as DeError,
-    Visitor,
-};
-use serde::ser::{
-    Serialize,
-    Serializer,
+use serde::{
+    Deserialize,
+    de::{
+        Deserializer,
+        Error as DeError,
+        Visitor,
+    },
+    ser::{
+        Serialize,
+        Serializer,
+    },
 };
 
 #[repr(transparent)]
@@ -245,8 +247,10 @@ impl<'de, T> Deserialize<'de> for Id<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::Id;
-    use super::marker::UserMarker;
+    use super::{
+        Id,
+        marker::UserMarker,
+    };
 
     #[test]
     fn serialize_is_string() {

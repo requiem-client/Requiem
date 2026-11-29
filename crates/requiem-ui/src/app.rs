@@ -1,118 +1,120 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::sync::OnceLock;
-use std::sync::atomic::{
-    AtomicIsize,
-    Ordering,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
     env,
     mem,
     path,
     process,
+    sync::{
+        OnceLock,
+        atomic::{
+            AtomicIsize,
+            Ordering,
+        },
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 #[cfg(windows)]
 use raw_window_handle::HasWindowHandle;
 #[cfg(windows)]
 use raw_window_handle::RawWindowHandle;
-use skia_safe::font_style::Weight;
-use skia_safe::region::RegionOp;
 use skia_safe::{
     Color,
     Font,
+    font_style::Weight,
     graphics,
+    region::RegionOp,
 };
 use taffy::{
     AvailableSpace,
     Size as TaffySize,
 };
-use winit::application::ApplicationHandler;
-use winit::dpi::{
-    PhysicalPosition,
-    PhysicalSize,
-};
-use winit::event::{
-    ElementState,
-    Ime,
-    MouseButton as EventMouseButton,
-    MouseScrollDelta,
-    StartCause,
-    TouchPhase,
-    WindowEvent,
-};
-use winit::event_loop::{
-    ActiveEventLoop,
-    ControlFlow,
-    EventLoop,
-    EventLoopProxy,
-};
-use winit::keyboard::{
-    Key,
-    ModifiersState,
-};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 #[cfg(windows)]
 use winit::platform::windows::WindowAttributesExtWindows;
-use winit::window::{
-    CursorIcon,
-    CursorIcon as C,
-    Fullscreen,
-    ResizeDirection as D,
-    UserAttentionType,
-    Window,
-    WindowId,
-};
 use winit::{
+    application::ApplicationHandler,
+    dpi::{
+        PhysicalPosition,
+        PhysicalSize,
+    },
     error,
     event as winit_event,
+    event::{
+        ElementState,
+        Ime,
+        MouseButton as EventMouseButton,
+        MouseScrollDelta,
+        StartCause,
+        TouchPhase,
+        WindowEvent,
+    },
+    event_loop::{
+        ActiveEventLoop,
+        ControlFlow,
+        EventLoop,
+        EventLoopProxy,
+    },
+    keyboard::{
+        Key,
+        ModifiersState,
+    },
+    platform::modifier_supplement::KeyEventExtModifierSupplement,
     window,
+    window::{
+        CursorIcon,
+        CursorIcon as C,
+        Fullscreen,
+        ResizeDirection as D,
+        UserAttentionType,
+        Window,
+        WindowId,
+    },
 };
 
 #[cfg(debug_assertions)]
 use crate::automation;
 #[cfg(debug_assertions)]
 use crate::automation::AutomationServer;
-use crate::event::{
-    self,
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::gpu::SkiaGl;
-use crate::keymap::Chord;
-use crate::perf::Phase;
-use crate::popout::{
-    Outcome,
-    PopoutWindow,
-};
-use crate::style::{
-    cascade,
-    values,
-};
-use crate::waker::FrameWaker;
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use crate::{
+    event::{
+        self,
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    gpu::SkiaGl,
     inspect,
     keymap,
+    keymap::Chord,
     layout,
     paint,
     perf,
+    perf::Phase,
     popout,
+    popout::{
+        Outcome,
+        PopoutWindow,
+    },
     scroll_animation,
     signal,
+    style::{
+        cascade,
+        values,
+    },
     theme,
     timer,
+    waker::FrameWaker,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        primitives,
+    },
 };
 
 const TARGET_FRAME_SECONDS: f32 = 1.0 / 60.0;

@@ -1,51 +1,57 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    path::PathBuf,
+    rc::Rc,
 };
-use std::path::PathBuf;
-use std::rc::Rc;
 
-use requiem::features::auth as features_auth;
-use requiem::features::auth::{
-    AuthOutcome,
-    AuthState,
-};
 use requiem::{
+    features::{
+        auth as features_auth,
+        auth::{
+            AuthOutcome,
+            AuthState,
+        },
+    },
     notifications as requiem_notifications,
     shell,
     updater,
 };
-use requiem_core::gateway::events::GatewayEvent;
-use requiem_core::images::ImageCache;
-use requiem_core::instances::Instance;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::state::{
-    AppState,
-    NavEvent,
-};
-use requiem_core::ui::context_menu::EditorCommand;
-use requiem_core::ui::{
-    RootSignals,
-    create_channel,
-    create_guild,
-    home,
-};
 use requiem_core::{
     auth,
+    gateway::events::GatewayEvent,
+    images::ImageCache,
+    instances::Instance,
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
     plugins,
+    state::{
+        AppState,
+        NavEvent,
+    },
+    ui::{
+        RootSignals,
+        context_menu::EditorCommand,
+        create_channel,
+        create_guild,
+        home,
+    },
 };
-use requiem_ui::app::WindowAction;
-use requiem_ui::components::toast;
-use requiem_ui::event::{
-    NamedKey,
-    UiEvent,
-};
-use requiem_ui::style::cascade;
-use requiem_ui::widget::WidgetTree;
 use requiem_ui::{
     app,
+    app::WindowAction,
+    components::toast,
+    event::{
+        NamedKey,
+        UiEvent,
+    },
     paint,
+    style::cascade,
+    widget::WidgetTree,
 };
 
 use crate::{

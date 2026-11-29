@@ -1,7 +1,9 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::sync::Arc;
+use std::{
+    env,
+    sync::Arc,
+};
 
 use requiem_h3::transport::Transport;
 use wreq::IntoEmulation;

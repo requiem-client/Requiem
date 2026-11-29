@@ -1,20 +1,16 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
-};
 use skia_safe::{
     Canvas,
     Color,
@@ -25,38 +21,44 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
 use super::box_paint::paint_background;
-use crate::colors::{
-    SCROLLBAR_AUTO_THUMB,
-    SCROLLBAR_THIN_THUMB,
-};
-use crate::components::TopFade;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::scroll_animation::{
-    SpringScroll,
-    WheelAnimation,
-    smooth_scrolling,
-};
-use crate::style::{
-    ComputedStyle,
-    ScrollbarKind,
-    ScrollbarStyle,
-};
-use crate::widget::{
-    AbsoluteRect,
-    ScrollChild,
-    Widget,
-};
 use crate::{
     colors,
+    colors::{
+        SCROLLBAR_AUTO_THUMB,
+        SCROLLBAR_THIN_THUMB,
+    },
+    components::TopFade,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     paint as crate_paint,
     scroll_animation,
+    scroll_animation::{
+        SpringScroll,
+        WheelAnimation,
+        smooth_scrolling,
+    },
+    style::{
+        ComputedStyle,
+        ScrollbarKind,
+        ScrollbarStyle,
+    },
+    widget::{
+        AbsoluteRect,
+        ScrollChild,
+        Widget,
+    },
 };
 
 const THUMB_MIN_HEIGHT: f32 = 40.0;
@@ -884,9 +886,11 @@ impl ScrollViewWidget {
 
 #[cfg(test)]
 mod wheel_tests {
-    use std::sync::Mutex;
-    use std::thread;
-    use std::time::Duration;
+    use std::{
+        sync::Mutex,
+        thread,
+        time::Duration,
+    };
 
     use skia_safe::surfaces;
 
@@ -1265,17 +1269,19 @@ mod scrollbar_tests {
     };
 
     use super::*;
-    use crate::components::div;
-    use crate::node::Node;
-    use crate::style::{
-        cascade,
-        parser,
-    };
-    use crate::widget::WidgetTree;
-    use crate::widget::primitives::BoxWidget;
     use crate::{
+        components::div,
         layout,
+        node::Node,
         paint as crate_paint,
+        style::{
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
 
     fn content_width(scroller_css: &str) -> f32 {

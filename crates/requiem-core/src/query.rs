@@ -1,17 +1,17 @@
-use std::any::Any;
-use std::collections::HashMap;
-use std::future::Future;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     any,
+    any::Any,
+    collections::HashMap,
     fmt,
+    future::Future,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use tokio::runtime::Handle;
@@ -273,9 +273,9 @@ impl QueryClient {
 mod tests {
     use std::thread;
 
-    use tokio::runtime::Builder;
     use tokio::{
         runtime,
+        runtime::Builder,
         time,
     };
 

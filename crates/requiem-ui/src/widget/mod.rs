@@ -2,15 +2,15 @@ pub mod anchor;
 pub mod anim;
 pub mod primitives;
 
-use std::any::Any;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
 use std::{
     any,
+    any::Any,
+    collections::{
+        HashMap,
+        HashSet,
+    },
     path,
+    rc::Rc,
 };
 
 use skia_safe::Canvas;
@@ -20,34 +20,34 @@ use slotmap::{
 };
 use taffy::prelude::*;
 
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    UiEvent,
-};
-use crate::node::{
-    ClassBinding,
-    ImageBinding,
-    Node,
-    Retain,
-};
-use crate::signal::{
-    Effect,
-    Signal,
-};
-use crate::style::{
-    ComputedStyle,
-    animation,
-    cascade,
-    parser,
-    transition,
-};
 use crate::{
     control,
+    event::{
+        CursorIcon,
+        EventResult,
+        UiEvent,
+    },
     node,
+    node::{
+        ClassBinding,
+        ImageBinding,
+        Node,
+        Retain,
+    },
     perf,
     signal,
+    signal::{
+        Effect,
+        Signal,
+    },
     style,
+    style::{
+        ComputedStyle,
+        animation,
+        cascade,
+        parser,
+        transition,
+    },
 };
 
 new_key_type! { pub struct WidgetId; }

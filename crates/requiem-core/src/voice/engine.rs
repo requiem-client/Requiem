@@ -1,15 +1,19 @@
-use std::sync::OnceLock;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicU32,
-    AtomicU64,
-    Ordering,
-};
-use std::thread;
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    sync::{
+        OnceLock,
+        atomic::{
+            AtomicBool,
+            AtomicU32,
+            AtomicU64,
+            Ordering,
+        },
+    },
+    thread,
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use sonora::config::{
@@ -21,11 +25,13 @@ use sonora::config::{
 };
 use tokio::sync::mpsc::error::TryRecvError;
 
-use super::audio::{
-    AudioInput,
-    AudioOutput,
+use super::{
+    audio::{
+        AudioInput,
+        AudioOutput,
+    },
+    opus::FRAME_SAMPLES,
 };
-use super::opus::FRAME_SAMPLES;
 use crate::utils::voice_settings::{
     self,
     InputMode,

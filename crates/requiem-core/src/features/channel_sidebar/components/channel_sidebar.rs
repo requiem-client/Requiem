@@ -1,68 +1,70 @@
-use std::cell::Cell;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::Duration;
 use std::{
     cell,
+    cell::Cell,
     cmp,
     collections,
+    collections::HashMap,
     env,
     fs,
+    rc::Rc,
+    time::Duration,
 };
 
-use requiem_ui::colors;
-use requiem_ui::colors::SPINE_DEFAULT;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    NumberBadgeProps,
-    Padding,
-    ScrollViewProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-    icon,
-    icon_with_hover,
-    line_clamp_class,
-    number_badge,
-};
-use requiem_ui::icon_handle::{
-    Icon,
-    IconSpec,
-};
-use requiem_ui::icons::{
-    CHEVRON_SMALL_DOWN,
-    CHEVRON_SMALL_UP,
-    GROUP_PLUS,
-    PLUS_SMALL,
-    THREAD_SPINE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
-};
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-    primitives,
+use requiem_ui::{
+    colors,
+    colors::SPINE_DEFAULT,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        NumberBadgeProps,
+        Padding,
+        ScrollViewProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+        icon,
+        icon_with_hover,
+        line_clamp_class,
+        number_badge,
+    },
+    icon_handle::{
+        Icon,
+        IconSpec,
+    },
+    icons::{
+        CHEVRON_SMALL_DOWN,
+        CHEVRON_SMALL_UP,
+        GROUP_PLUS,
+        PLUS_SMALL,
+        THREAD_SPINE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        primitives,
+        primitives::{
+            ImageWidget,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -75,45 +77,45 @@ use skia_safe::{
     image_filters,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Guild,
-    Id,
-    Permissions,
-    id,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state::{
-    AppState,
-    RtcState,
-};
-use crate::ui::classes::{
-    channel_sidebar,
-    channel_sidebar as cls,
-};
-use crate::ui::invite_modal::location;
-use crate::ui::{
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    context_menu,
-    context_menus,
-    create_channel,
-    invite_modal,
-    sidebar_resize,
-    voice_users,
-};
-use crate::utils::time;
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Permissions,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state::{
+        AppState,
+        RtcState,
+    },
     ui,
+    ui::{
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::{
+            channel_sidebar,
+            channel_sidebar as cls,
+        },
+        context_menu,
+        context_menus,
+        create_channel,
+        invite_modal,
+        invite_modal::location,
+        sidebar_resize,
+        voice_users,
+    },
+    utils::time,
     voice_control,
 };
 

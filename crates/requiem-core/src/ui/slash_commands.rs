@@ -1,7 +1,9 @@
-use std::env;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    env,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use requiem_ui::widget::primitives::AutocompleteCandidate;
 use serde_json::{
@@ -10,25 +12,29 @@ use serde_json::{
 };
 
 use super::context_menus::MenuEnv;
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::session;
-use crate::models;
-use crate::models::application_command::{
-    CommandEntry,
-    CommandIndex,
-    CommandOption,
-    option_type,
+use crate::{
+    gateway::{
+        events::GatewayEvent,
+        session,
+    },
+    models,
+    models::{
+        Channel,
+        Id,
+        application_command::{
+            CommandEntry,
+            CommandIndex,
+            CommandOption,
+            option_type,
+        },
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    rest::endpoints::commands,
+    utils::time,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::rest::endpoints::commands;
-use crate::utils::time;
 
 pub(super) fn spoofed() -> bool {
     cfg!(debug_assertions) && env::var_os("REQUIEM_SPOOF_COMMANDS").is_some()

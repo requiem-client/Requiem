@@ -1,36 +1,35 @@
-use std::collections::{
-    HashMap,
-    VecDeque,
-};
-use std::pin::Pin;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicU8,
-    AtomicU64,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::task::{
-    Context,
-    Poll,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    collections::{
+        HashMap,
+        VecDeque,
+    },
     env,
     error,
     future,
     mem,
+    pin::Pin,
+    sync::{
+        Arc,
+        Mutex,
+        atomic::{
+            AtomicBool,
+            AtomicU8,
+            AtomicU64,
+            Ordering,
+        },
+    },
+    task::{
+        Context,
+        Poll,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use bytes::Bytes;
 use futures_core::Stream;
-use quinn_proto::coding::Codec;
 use quinn_proto::{
     Dir,
     Event,
@@ -38,25 +37,30 @@ use quinn_proto::{
     StreamId,
     VarInt,
     WriteError,
+    coding::Codec,
 };
 use rand::{
     Rng,
     RngExt,
 };
-use tokio::sync::{
-    mpsc,
-    oneshot,
+use tokio::{
+    sync::{
+        mpsc,
+        oneshot,
+    },
+    time,
 };
-use tokio::time;
 
-use crate::driver::{
-    Driver,
-    Error,
-};
-use crate::qpack::{
-    self,
-    Decoder,
-    Section,
+use crate::{
+    driver::{
+        Driver,
+        Error,
+    },
+    qpack::{
+        self,
+        Decoder,
+        Section,
+    },
 };
 
 pub const QPACK_MAX_TABLE_CAPACITY: u64 = 65536;

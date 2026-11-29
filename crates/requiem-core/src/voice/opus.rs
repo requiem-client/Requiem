@@ -1,12 +1,12 @@
-use audiopus::coder::{
-    Decoder,
-    Encoder,
-};
 use audiopus::{
     Application,
     Bitrate,
     Channels,
     SampleRate,
+    coder::{
+        Decoder,
+        Encoder,
+    },
 };
 
 pub const SAMPLE_RATE: u32 = 48_000;

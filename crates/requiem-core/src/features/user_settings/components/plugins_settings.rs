@@ -1,46 +1,52 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    Justify,
-    StackProps,
-    SwitchProps,
-    TabBarProps,
-    TabItem,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
 
-use crate::plugins;
-use crate::plugins::{
-    PluginInfo,
-    PluginStatus,
+use requiem_ui::{
+    components::{
+        Align,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        Justify,
+        StackProps,
+        SwitchProps,
+        TabBarProps,
+        TabItem,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::{
+        ToggleMemo,
+        ToggleState,
+    },
 };
-use crate::state::AppState;
-use crate::ui::classes::plugins_settings as cls;
-use crate::ui::{
-    plugin_parts,
-    plugin_view,
+
+use crate::{
+    plugins,
+    plugins::{
+        PluginInfo,
+        PluginStatus,
+    },
+    state::AppState,
+    ui::{
+        classes::plugins_settings as cls,
+        plugin_parts,
+        plugin_view,
+    },
 };
 
 const TAB_PERMISSIONS: &str = "permissions";

@@ -1,80 +1,82 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::f32::consts;
-use std::rc::Rc;
-use std::time::Instant;
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    f32::consts,
     fs,
     path,
+    rc::Rc,
+    time::Instant,
 };
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    ScrollViewProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    status_indicator,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::NamedKey;
-use requiem_ui::icons::{
-    Icon,
-    TEXT,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::PresenceStatus;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        ScrollViewProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        status_indicator,
+    },
+    control::section,
+    event::NamedKey,
+    icons::{
+        Icon,
+        TEXT,
+    },
+    node::Node,
     paint as requiem_ui_paint,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     style,
     widget,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        primitives::PresenceStatus,
+    },
 };
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::instances::InstanceStore;
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Permissions,
-};
-use crate::ui::classes::{
-    quick_switcher,
-    quick_switcher as cls,
-};
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{
-    HomeEnv,
-    dm_title,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_SUBTLE,
-};
-use crate::utils::{
-    guild,
-    link,
-};
 use crate::{
+    instances::InstanceStore,
     models,
+    models::{
+        Id,
+        Permissions,
+        id::marker::ChannelMarker,
+    },
     ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_SUBTLE,
+        classes::{
+            quick_switcher,
+            quick_switcher as cls,
+        },
+        dialog::Dialog,
+        home::{
+            HomeEnv,
+            dm_title,
+        },
+    },
+    utils::{
+        guild,
+        link,
+    },
 };
 
 const MAX_RESULTS: usize = 8;

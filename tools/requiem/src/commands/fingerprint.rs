@@ -1,8 +1,8 @@
-use std::path::Path;
-use std::process::Command;
 use std::{
     env,
     fs,
+    path::Path,
+    process::Command,
 };
 
 use anyhow::{
@@ -11,11 +11,11 @@ use anyhow::{
     bail,
 };
 use base64::engine::general_purpose;
-use requiem_core::properties::SuperProperties;
-use requiem_core::rest::RequestExtras;
 use requiem_core::{
     properties,
+    properties::SuperProperties,
     rest,
+    rest::RequestExtras,
 };
 use serde_json::{
     Map,
@@ -138,7 +138,9 @@ pub async fn run(
         })
         .filter(|m| !m.is_empty())
     {
-        env::set_var("FINGERPRINT_CHROME_MAJOR", major);
+        unsafe {
+            env::set_var("FINGERPRINT_CHROME_MAJOR", major);
+        };
     }
     capture_ours(&ours_path, &format!("{echo}/all")).await?;
 

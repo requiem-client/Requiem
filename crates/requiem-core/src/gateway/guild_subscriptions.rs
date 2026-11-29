@@ -1,9 +1,13 @@
-use std::collections::HashSet;
-use std::mem;
-use std::sync::Mutex;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
+use std::{
+    collections::HashSet,
+    mem,
+    sync::{
+        Mutex,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
 };
 
 use serde_json::{

@@ -2,16 +2,16 @@ use super::{
     div,
     icon,
 };
-use crate::classes::search_bar as cls;
-use crate::colors::{
-    INPUT_PLACEHOLDER,
-    TEXT_DEFAULT,
-};
-use crate::node::Node;
-use crate::widget::primitives::TextInputWidget;
 use crate::{
+    classes::search_bar as cls,
+    colors::{
+        INPUT_PLACEHOLDER,
+        TEXT_DEFAULT,
+    },
     font_system,
     icons,
+    node::Node,
+    widget::primitives::TextInputWidget,
 };
 
 pub fn search_bar(

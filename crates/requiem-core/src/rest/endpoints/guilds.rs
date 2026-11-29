@@ -2,13 +2,17 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models;
-use crate::models::id::marker;
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    Guild,
-    Id,
-    Role,
+use crate::{
+    models,
+    models::{
+        Guild,
+        Id,
+        Role,
+        id::{
+            marker,
+            marker::GuildMarker,
+        },
+    },
 };
 
 pub async fn get_my_guilds(http: &HttpClient) -> Result<Vec<Guild>, RestError> {

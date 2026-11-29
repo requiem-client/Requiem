@@ -1,10 +1,10 @@
-use std::collections::{
-    BTreeSet,
-    HashMap,
-    HashSet,
-};
 use std::{
     collections,
+    collections::{
+        BTreeSet,
+        HashMap,
+        HashSet,
+    },
     mem,
     str,
 };
@@ -14,24 +14,24 @@ use sha2::{
     Sha256,
 };
 
-use crate::index::{
-    ExportTarget,
-    FunctionInfo,
-    Module,
-    ParamDefault,
-    index_chunk,
-};
-use crate::manifest::{
-    BuildRef,
-    ChunkRef,
-    ClientInfo,
-    Entry,
-    EntryKind,
-    Manifest,
-    SCHEMA,
-};
 use crate::{
     Error,
+    index::{
+        ExportTarget,
+        FunctionInfo,
+        Module,
+        ParamDefault,
+        index_chunk,
+    },
+    manifest::{
+        BuildRef,
+        ChunkRef,
+        ClientInfo,
+        Entry,
+        EntryKind,
+        Manifest,
+        SCHEMA,
+    },
     svg,
 };
 

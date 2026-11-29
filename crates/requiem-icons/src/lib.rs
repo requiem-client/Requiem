@@ -1,11 +1,11 @@
-use std::collections::BTreeMap;
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
+    collections::BTreeMap,
     fs,
     mem,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 #[allow(clippy::print_stdout)]

@@ -1,11 +1,13 @@
-use std::collections::HashMap;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 const REMEMBER_FOR: Duration = Duration::from_secs(10 * 60);

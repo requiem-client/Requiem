@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{
+    collections::HashMap,
+    sync::OnceLock,
+};
 
 use super::emoji_names_data::DISCORD_EMOJI_NAMES;
 

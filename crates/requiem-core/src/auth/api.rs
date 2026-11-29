@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::fmt as std_fmt;
+use std::{
+    collections::HashMap,
+    fmt as std_fmt,
+};
 
 use requiem_ui::form;
 use serde::Serialize;
@@ -10,9 +12,11 @@ use super::captcha::{
     CaptchaChallenge,
     CaptchaSolution,
 };
-use crate::config::BackendConfig;
-use crate::properties::SuperProperties;
-use crate::rest;
+use crate::{
+    config::BackendConfig,
+    properties::SuperProperties,
+    rest,
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct ApiError {

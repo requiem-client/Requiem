@@ -1,15 +1,17 @@
-use std::future;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    future,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use serde::{
     Deserialize,
     Serialize,
 };
-use tokio::sync::Mutex;
 use tokio::{
     runtime,
+    sync::Mutex,
     time,
 };
 
@@ -17,16 +19,18 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    state::AckRequest,
 };
-use crate::models::{
-    Id,
-    Message,
-};
-use crate::state::AckRequest;
 
 #[derive(Serialize)]
 struct AckBody<'a> {

@@ -1,9 +1,11 @@
 use serde::Deserialize;
 
-use super::id::Id;
-use super::id::marker::{
-    ApplicationMarker,
-    CommandMarker,
+use super::id::{
+    Id,
+    marker::{
+        ApplicationMarker,
+        CommandMarker,
+    },
 };
 
 pub mod option_type {

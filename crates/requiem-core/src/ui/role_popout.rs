@@ -1,28 +1,34 @@
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    PopoverAlign,
-    PopoverProps,
-    TextProps,
-    TextVariant,
-    div,
-    popover_backdrop,
+use requiem_ui::{
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        PopoverAlign,
+        PopoverProps,
+        TextProps,
+        TextVariant,
+        div,
+        popover_backdrop,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::AbsoluteRect,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
 
-use super::TEXT_DEFAULT;
-use super::author_style::RoleIcon;
-use super::classes::role_popout as cls;
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::utils::link;
+use super::{
+    TEXT_DEFAULT,
+    author_style::RoleIcon,
+    classes::role_popout as cls,
+};
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    utils::link,
+};
 
 const GAP: f32 = 8.0;
 

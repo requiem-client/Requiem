@@ -1,35 +1,41 @@
 use std::rc::Rc;
 
-use requiem_core::sounds;
-use requiem_core::sounds::Sound;
-use requiem_core::ui::SettingsUiState;
-use requiem_core::utils::notification_settings::{
-    self,
-    NotificationSettings,
-    Reactions,
-    TtsMessages,
+use requiem_core::{
+    sounds,
+    sounds::Sound,
+    ui::SettingsUiState,
+    utils::{
+        notification_settings::{
+            self,
+            NotificationSettings,
+            Reactions,
+            TtsMessages,
+        },
+        voice_settings,
+    },
 };
-use requiem_core::utils::voice_settings;
-use requiem_ui::colors::TEXT_STRONG;
-use requiem_ui::components::{
-    AccordionProps,
-    FormItemProps,
-    RadioGroupProps,
-    RadioOption,
-    SelectOption,
-    SelectProps,
-    SwitchProps,
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    colors::TEXT_STRONG,
+    components::{
+        AccordionProps,
+        FormItemProps,
+        RadioGroupProps,
+        RadioOption,
+        SelectOption,
+        SelectProps,
+        SwitchProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    icons::MICROPHONE,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::ToggleState,
 };
-use requiem_ui::icons::MICROPHONE;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
 
 use super::settings_page::{
     self,

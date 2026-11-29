@@ -1,17 +1,19 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
 use std::sync::{
     Arc,
     RwLock,
+    atomic::{
+        AtomicBool,
+        Ordering,
+    },
 };
 
 use tokio::sync::Mutex as AsyncMutex;
 
-use crate::auth::TokenStore;
-use crate::config::BackendConfig;
-use crate::net_profile;
+use crate::{
+    auth::TokenStore,
+    config::BackendConfig,
+    net_profile,
+};
 
 const TOKEN_STORE_ACCOUNT: &str = "default";
 

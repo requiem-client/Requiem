@@ -3,24 +3,28 @@ pub mod error;
 pub mod publish;
 pub mod store;
 
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::{
+    path::PathBuf,
+    sync::Arc,
+};
 
-use axum::Router;
-use axum::body::Body;
-use axum::extract::{
-    Request,
-    State,
-};
-use axum::http::{
-    HeaderValue,
-    Method,
-    StatusCode,
-    header,
-};
-use axum::response::{
-    IntoResponse,
-    Response,
+use axum::{
+    Router,
+    body::Body,
+    extract::{
+        Request,
+        State,
+    },
+    http::{
+        HeaderValue,
+        Method,
+        StatusCode,
+        header,
+    },
+    response::{
+        IntoResponse,
+        Response,
+    },
 };
 use requiem_update::{
     KeyEntry,
@@ -31,8 +35,10 @@ use tokio::sync::Mutex;
 use tower::ServiceExt;
 use tower_http::services::ServeDir;
 
-use crate::auth::Authenticator;
-use crate::error::ApiError;
+use crate::{
+    auth::Authenticator,
+    error::ApiError,
+};
 
 #[derive(Debug, Clone)]
 pub struct Config {

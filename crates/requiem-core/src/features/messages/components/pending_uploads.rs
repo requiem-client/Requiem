@@ -1,64 +1,70 @@
-use requiem_ui::colors::{
-    TEXT_ANCHOR,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_ANCHOR,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        ProgressBarProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        image,
+        message_text,
+    },
+    icons::{
+        CHECKMARK_SMALL_BOLD,
+        EYE,
+        X_SMALL,
+    },
+    node::Node,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    ProgressBarProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    image,
-    message_text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::icons::{
-    CHECKMARK_SMALL_BOLD,
-    EYE,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    User,
-};
-use crate::ui;
-use crate::ui::attachments::{
-    AttachmentsState,
-    FailureNotice,
-    FileKind,
-    PendingUpload,
-    card_icon,
-};
-use crate::ui::classes::{
-    message_embed as card,
-    message_list as rows,
-    pending_uploads,
-    pending_uploads as css,
-};
-use crate::ui::{
-    Fonts,
-    twemoji,
-};
-use crate::utils::{
-    format,
-    time,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        User,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
+    ui,
+    ui::{
+        Fonts,
+        attachments::{
+            AttachmentsState,
+            FailureNotice,
+            FileKind,
+            PendingUpload,
+            card_icon,
+        },
+        classes::{
+            message_embed as card,
+            message_list as rows,
+            pending_uploads,
+            pending_uploads as css,
+        },
+        twemoji,
+    },
+    utils::{
+        format,
+        time,
+    },
 };
 
 const GROUP_INTERVAL_MS: i64 = 7 * 60 * 1000;

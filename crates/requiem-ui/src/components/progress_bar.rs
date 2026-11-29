@@ -1,8 +1,10 @@
 use super::container::div;
-use crate::classes::progress_bar as cls;
-use crate::node::Node;
-use crate::widget::primitives::ProgressFillWidget;
 pub use crate::widget::primitives::forget_progress;
+use crate::{
+    classes::progress_bar as cls,
+    node::Node,
+    widget::primitives::ProgressFillWidget,
+};
 
 pub struct ProgressBarProps {
     /// Identity for the fill animation. A new key restarts it.

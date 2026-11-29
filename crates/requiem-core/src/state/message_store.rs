@@ -1,9 +1,11 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use requiem_ui::signal::{
     Signal,
@@ -14,21 +16,23 @@ use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::message::message_type;
-use crate::models::{
-    Id,
-    Message,
-    Reaction,
-    ReactionEmoji,
-};
-use crate::rest::endpoints::messages::{
-    INITIAL_PAGE_SIZE,
-    OLDER_PAGE_SIZE,
+use crate::{
+    models::{
+        Id,
+        Message,
+        Reaction,
+        ReactionEmoji,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+            UserMarker,
+        },
+        message::message_type,
+    },
+    rest::endpoints::messages::{
+        INITIAL_PAGE_SIZE,
+        OLDER_PAGE_SIZE,
+    },
 };
 
 pub const MAX_LOADED_MESSAGES: usize = 200;

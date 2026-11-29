@@ -1,17 +1,17 @@
-use std::collections::HashMap;
-use std::io::{
-    Cursor,
-    Write,
-};
-use std::path::PathBuf;
-use std::sync::{
-    Arc,
-    Mutex,
-};
 use std::{
+    collections::HashMap,
     env,
     fs,
+    io::{
+        Cursor,
+        Write,
+    },
+    path::PathBuf,
     process,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
 use requiem_db::Db;
@@ -26,29 +26,33 @@ use requiem_update::{
     sha256_hex,
     sign_key_from_seed,
 };
-use requiem_updater::check::{
-    self,
-    Checked,
-    Config,
+use requiem_updater::{
+    check::{
+        self,
+        Checked,
+        Config,
+    },
+    run::{
+        State,
+        Updater,
+        auto_update,
+        set_auto_update,
+    },
+    sources::Source,
 };
-use requiem_updater::run::{
-    State,
-    Updater,
-    auto_update,
-    set_auto_update,
-};
-use requiem_updater::sources::Source;
 use semver::Version;
-use tokio::io::{
-    AsyncReadExt,
-    AsyncWriteExt,
+use tokio::{
+    io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    },
+    net::TcpListener,
 };
-use tokio::net::TcpListener;
 use wreq::Client;
-use zip::write::SimpleFileOptions;
 use zip::{
     CompressionMethod,
     ZipWriter,
+    write::SimpleFileOptions,
 };
 
 fn key(n: u8) -> SigningKey {

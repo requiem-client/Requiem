@@ -1,36 +1,40 @@
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
 use std::{
     collections,
+    collections::hash_map::DefaultHasher,
     env,
+    hash::{
+        Hash,
+        Hasher,
+    },
 };
 
-use requiem_ui::components::{
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
 
 use super::classes::author_style as cls;
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models;
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models,
+    models::{
+        Id,
+        Role,
+        User,
+        id::marker::{
+            GuildMarker,
+            RoleMarker,
+        },
+    },
+    state::AppState,
 };
-use crate::models::{
-    Id,
-    Role,
-    User,
-};
-use crate::state::AppState;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum NameFill {

@@ -1,33 +1,37 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use super::button::{
-    ButtonProps,
-    ButtonVariant,
+use super::{
+    button::{
+        ButtonProps,
+        ButtonVariant,
+    },
+    container::div,
+    text::TextProps,
 };
-use super::container::div;
-use super::text::TextProps;
-use crate::classes::copy_input as cls;
-use crate::colors::{
-    INPUT_PLACEHOLDER,
-    TEXT_DEFAULT,
-};
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
-};
-use crate::typography::TextVariant;
-use crate::widget::primitives::TextInputWidget;
 use crate::{
+    classes::copy_input as cls,
     clipboard,
+    colors::{
+        INPUT_PLACEHOLDER,
+        TEXT_DEFAULT,
+    },
     font_system,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
+    typography::TextVariant,
+    widget::primitives::TextInputWidget,
 };
 
 const COPIED_FOR: Duration = Duration::from_millis(1000);

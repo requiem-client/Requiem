@@ -7,10 +7,12 @@ use skia_safe::{
 };
 
 use super::tooltip::PointerEdge;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct PopoverCaretWidget {

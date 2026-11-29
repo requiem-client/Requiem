@@ -1,13 +1,15 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    mem,
+    time::Instant,
 };
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::mem;
-use std::time::Instant;
 
 use skia_safe::{
     Canvas,
@@ -21,25 +23,25 @@ use skia_safe::{
 };
 use taffy::Overflow;
 
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use crate::{
     app,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
     perf,
     selection,
     style as crate_style,
     widget,
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+        primitives,
+    },
 };
 
 const DEFAULT_FOCUS_RING_COLOR: Color = Color::from_argb(255, 0x00, 0xB0, 0xF4);
@@ -1720,8 +1722,10 @@ fn dispatch_node(
 #[cfg(test)]
 mod focus_scope_tests {
     use super::*;
-    use crate::style::ComputedStyle;
-    use crate::widget::Widget;
+    use crate::{
+        style::ComputedStyle,
+        widget::Widget,
+    };
 
     struct Focusable;
     impl Widget for Focusable {
@@ -1763,24 +1767,26 @@ mod focus_scope_tests {
 
 #[cfg(test)]
 mod scroll_clip_hit_test_tests {
-    use taffy::prelude::{
-        FlexDirection,
-        length,
-    };
-    use taffy::style::{
-        Display,
-        Style as TaffyStyle,
-    };
     use taffy::{
         AvailableSpace,
         Size as TaffySize,
+        prelude::{
+            FlexDirection,
+            length,
+        },
+        style::{
+            Display,
+            Style as TaffyStyle,
+        },
     };
 
     use super::*;
-    use crate::event::MouseButton;
-    use crate::layout;
-    use crate::style::ComputedStyle;
-    use crate::widget::Widget;
+    use crate::{
+        event::MouseButton,
+        layout,
+        style::ComputedStyle,
+        widget::Widget,
+    };
 
     struct Plain;
     impl Widget for Plain {}
@@ -1906,32 +1912,38 @@ mod scroll_clip_hit_test_tests {
 
 #[cfg(test)]
 mod dismiss_backdrop_tests {
-    use std::cell::Cell;
-    use std::rc::Rc;
+    use std::{
+        cell::Cell,
+        rc::Rc,
+    };
 
-    use taffy::prelude::{
-        FlexDirection,
-        length,
-    };
-    use taffy::style::{
-        Display,
-        Style as TaffyStyle,
-    };
     use taffy::{
         AvailableSpace,
         Size as TaffySize,
+        prelude::{
+            FlexDirection,
+            length,
+        },
+        style::{
+            Display,
+            Style as TaffyStyle,
+        },
     };
 
     use super::*;
-    use crate::event::MouseButton;
-    use crate::layout;
-    use crate::style::ComputedStyle;
-    use crate::widget::Widget;
-    use crate::widget::primitives::{
-        ButtonWidget,
-        ClickAreaWidget,
-        DismissBackdropWidget,
-        TopLayerWidget,
+    use crate::{
+        event::MouseButton,
+        layout,
+        style::ComputedStyle,
+        widget::{
+            Widget,
+            primitives::{
+                ButtonWidget,
+                ClickAreaWidget,
+                DismissBackdropWidget,
+                TopLayerWidget,
+            },
+        },
     };
 
     struct Plain;
@@ -2086,23 +2098,25 @@ mod dismiss_backdrop_tests {
 
 #[cfg(test)]
 mod directional_focus_tests {
-    use taffy::prelude::{
-        FlexDirection,
-        length,
-    };
-    use taffy::style::{
-        Display,
-        Style as TaffyStyle,
-    };
     use taffy::{
         AvailableSpace,
         Size as TaffySize,
+        prelude::{
+            FlexDirection,
+            length,
+        },
+        style::{
+            Display,
+            Style as TaffyStyle,
+        },
     };
 
     use super::*;
-    use crate::layout;
-    use crate::style::ComputedStyle;
-    use crate::widget::Widget;
+    use crate::{
+        layout,
+        style::ComputedStyle,
+        widget::Widget,
+    };
 
     struct Plain;
     impl Widget for Plain {}
@@ -2206,28 +2220,30 @@ mod directional_focus_tests {
 #[cfg(test)]
 mod ellipse_paint_tests {
     use skia_safe::surfaces;
-    use taffy::prelude::{
-        FlexDirection,
-        length,
-    };
-    use taffy::style::{
-        Display,
-        Style as TaffyStyle,
-    };
     use taffy::{
         AvailableSpace,
         Size as TaffySize,
+        prelude::{
+            FlexDirection,
+            length,
+        },
+        style::{
+            Display,
+            Style as TaffyStyle,
+        },
     };
 
     use super::*;
-    use crate::layout;
-    use crate::style::{
-        ComputedStyle,
-        Filter,
-        cascade,
-        parser,
+    use crate::{
+        layout,
+        style::{
+            ComputedStyle,
+            Filter,
+            cascade,
+            parser,
+        },
+        widget::primitives::BoxWidget,
     };
-    use crate::widget::primitives::BoxWidget;
 
     fn sized(
         width: f32,

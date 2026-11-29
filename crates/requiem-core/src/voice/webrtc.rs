@@ -1,59 +1,73 @@
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     future,
     io,
     net,
     pin,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use rtc::interceptor::Registry;
-use rtc::media::Sample;
-use rtc::media_stream::MediaStreamTrack;
-use rtc::peer_connection::configuration::RTCConfigurationBuilder;
-use rtc::peer_connection::configuration::interceptor_registry::register_default_interceptors;
-use rtc::peer_connection::configuration::media_engine::{
-    MIME_TYPE_OPUS,
-    MIME_TYPE_VP8,
-    MediaEngine,
+use rtc::{
+    interceptor::Registry,
+    media::Sample,
+    media_stream::MediaStreamTrack,
+    peer_connection::{
+        configuration::{
+            RTCConfigurationBuilder,
+            interceptor_registry::register_default_interceptors,
+            media_engine::{
+                MIME_TYPE_OPUS,
+                MIME_TYPE_VP8,
+                MediaEngine,
+            },
+        },
+        sdp::RTCSessionDescription,
+    },
+    rtp::{
+        Header,
+        Packet,
+    },
+    rtp_transceiver::rtp_sender::{
+        RTCRtpCodec,
+        RTCRtpCodecParameters,
+        RTCRtpCodingParameters,
+        RTCRtpEncodingParameters,
+        RtpCodecKind,
+    },
 };
-use rtc::peer_connection::sdp::RTCSessionDescription;
-use rtc::rtp::{
-    Header,
-    Packet,
+use tokio::{
+    sync::mpsc::{
+        UnboundedReceiver,
+        UnboundedSender,
+        unbounded_channel,
+    },
+    time,
 };
-use rtc::rtp_transceiver::rtp_sender::{
-    RTCRtpCodec,
-    RTCRtpCodecParameters,
-    RTCRtpCodingParameters,
-    RTCRtpEncodingParameters,
-    RtpCodecKind,
+use webrtc::{
+    media_stream::{
+        track_local::{
+            TrackLocal,
+            static_rtp::TrackLocalStaticRTP,
+            static_sample::TrackLocalStaticSample,
+        },
+        track_remote::{
+            TrackRemote,
+            TrackRemoteEvent,
+        },
+    },
+    peer_connection::{
+        PeerConnection,
+        PeerConnectionBuilder,
+        PeerConnectionEventHandler,
+        RTCIceGatheringState,
+        RTCPeerConnectionState,
+    },
+    runtime,
+    runtime::default_runtime,
 };
-use tokio::sync::mpsc::{
-    UnboundedReceiver,
-    UnboundedSender,
-    unbounded_channel,
-};
-use tokio::time;
-use webrtc::media_stream::track_local::TrackLocal;
-use webrtc::media_stream::track_local::static_rtp::TrackLocalStaticRTP;
-use webrtc::media_stream::track_local::static_sample::TrackLocalStaticSample;
-use webrtc::media_stream::track_remote::{
-    TrackRemote,
-    TrackRemoteEvent,
-};
-use webrtc::peer_connection::{
-    PeerConnection,
-    PeerConnectionBuilder,
-    PeerConnectionEventHandler,
-    RTCIceGatheringState,
-    RTCPeerConnectionState,
-};
-use webrtc::runtime;
-use webrtc::runtime::default_runtime;
 
 use super::sdp::{
     build_fragment,

@@ -1,6 +1,6 @@
-use std::collections::HashMap;
 use std::{
     cell,
+    collections::HashMap,
     rc,
 };
 
@@ -9,20 +9,24 @@ use requiem_ui::signal::{
     signal,
 };
 
-use super::wire::{
-    MuteConfigWire,
-    UserGuildSettingsEntry,
-};
 use super::{
     Action,
     Store,
+    wire::{
+        MuteConfigWire,
+        UserGuildSettingsEntry,
+    },
 };
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    utils::time,
 };
-use crate::utils::time;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GuildSettings {
@@ -446,8 +450,10 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::models;
-    use crate::state::wire;
+    use crate::{
+        models,
+        state::wire,
+    };
 
     fn entry(value: serde_json::Value) -> UserGuildSettingsEntry {
         serde_json::from_str(&value.to_string()).unwrap()

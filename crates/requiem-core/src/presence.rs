@@ -4,9 +4,11 @@ use serde_json::{
     json,
 };
 
-use crate::gateway::opcodes;
-use crate::state::wire;
-use crate::utils::time;
+use crate::{
+    gateway::opcodes,
+    state::wire,
+    utils::time,
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OwnStatus {

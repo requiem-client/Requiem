@@ -1,23 +1,27 @@
-use requiem_ui::components::{
-    ContextItem,
-    SliderProps,
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        ContextItem,
+        SliderProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 
-use crate::ui::classes::voice_users;
-use crate::ui::context_menu as menu;
-use crate::utils::voice_settings::{
-    self,
-    InputMode,
-    InputProfile,
-    slider_to_volume,
-    volume_to_slider,
-};
 use crate::{
     ui,
+    ui::{
+        classes::voice_users,
+        context_menu as menu,
+    },
+    utils::voice_settings::{
+        self,
+        InputMode,
+        InputProfile,
+        slider_to_volume,
+        volume_to_slider,
+    },
     voice_control,
 };
 

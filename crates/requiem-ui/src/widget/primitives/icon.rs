@@ -5,13 +5,15 @@ use skia_safe::{
     Color,
 };
 
-use crate::colors;
-use crate::icon_handle::IconPath;
-use crate::style::ComputedStyle;
-use crate::svg_icon::ParsedSvg;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    colors,
+    icon_handle::IconPath,
+    style::ComputedStyle,
+    svg_icon::ParsedSvg,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct IconWidget {

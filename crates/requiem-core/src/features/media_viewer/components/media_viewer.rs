@@ -1,79 +1,80 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
 #[cfg(feature = "video")]
 use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::components::toast::{
-    ToastKind,
-    ToastState,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    StackProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    tooltip,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::icons::{
-    ARROW_LARGE_LEFT,
-    ARROW_LARGE_RIGHT,
-    CHEVRON_SMALL_RIGHT,
-    COPY,
-    DOWNLOAD,
-    Icon,
-    IconPath,
-    LINK,
-    MAGNIFYING_GLASS_MINUS,
-    MAGNIFYING_GLASS_PLUS,
-    MORE_HORIZONTAL,
-    WINDOW_LAUNCH,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use requiem_ui::{
     app,
     clipboard,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        StackProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        toast::{
+            ToastKind,
+            ToastState,
+        },
+        tooltip,
+    },
+    control::section,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    icons::{
+        ARROW_LARGE_LEFT,
+        ARROW_LARGE_RIGHT,
+        CHEVRON_SMALL_RIGHT,
+        COPY,
+        DOWNLOAD,
+        Icon,
+        IconPath,
+        LINK,
+        MAGNIFYING_GLASS_MINUS,
+        MAGNIFYING_GLASS_PLUS,
+        MORE_HORIZONTAL,
+        WINDOW_LAUNCH,
+        X_SMALL,
+    },
+    node::Node,
     paint as requiem_ui_paint,
     signal as requiem_ui_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
     timer,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        primitives,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+        },
+    },
 };
-use skia_safe::image::CachingHint;
 #[cfg(feature = "video")]
 use skia_safe::images;
 use skia_safe::{
@@ -81,26 +82,29 @@ use skia_safe::{
     Image,
     Paint,
     Rect,
+    image::CachingHint,
 };
 
-use crate::images::ImageCache;
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
-use crate::ui::classes::media_viewer as css;
-use crate::ui::{
-    Fonts,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use crate::utils::{
-    format,
-    link as utils_link,
-};
 #[cfg(feature = "video")]
 use crate::video;
 use crate::{
     config,
+    images::ImageCache,
+    models::{
+        Id,
+        id::marker::UserMarker,
+    },
     ui,
+    ui::{
+        Fonts,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::media_viewer as css,
+    },
+    utils::{
+        format,
+        link as utils_link,
+    },
 };
 
 const ZOOM_SCALE: f32 = 2.5;
@@ -1421,34 +1425,36 @@ pub fn mount(
 
 #[cfg(test)]
 mod tests {
-    use std::io::{
-        Read,
-        Write,
-    };
-    use std::net::TcpListener;
-    use std::path::Path;
     use std::{
         env,
         fs,
+        io::{
+            Read,
+            Write,
+        },
+        net::TcpListener,
+        path::Path,
         thread,
     };
 
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
         font_system,
+        font_system::TextFonts,
         layout,
         paint as requiem_ui_paint,
         signal as requiem_ui_signal,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
         theme,
+        widget::primitives::BoxWidget,
     };
-    use skia_safe::font_style::Weight;
-    use skia_safe::surfaces;
+    use skia_safe::{
+        font_style::Weight,
+        surfaces,
+    };
     use taffy::{
         AvailableSpace,
         Size,

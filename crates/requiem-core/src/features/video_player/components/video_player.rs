@@ -1,53 +1,54 @@
 #![cfg(feature = "video")]
 
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::colors::{
-    BRAND,
-    SURFACE_HIGH,
-    TEXT_STRONG,
-};
-use requiem_ui::components::div;
-use requiem_ui::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::icons::{
-    FULLSCREEN_ENTER,
-    FULLSCREEN_EXIT,
-    IconPath,
-    PAUSE,
-    PLAY,
-    REPLAY,
-    VOICE_LOW,
-    VOICE_NORMAL,
-    VOICE_X,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    primitives,
-};
 use requiem_ui::{
     app,
+    colors::{
+        BRAND,
+        SURFACE_HIGH,
+        TEXT_STRONG,
+    },
+    components::div,
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    icons::{
+        FULLSCREEN_ENTER,
+        FULLSCREEN_EXIT,
+        IconPath,
+        PAUSE,
+        PLAY,
+        REPLAY,
+        VOICE_LOW,
+        VOICE_NORMAL,
+        VOICE_X,
+    },
+    node::Node,
     paint as requiem_ui_paint,
+    signal::Signal,
+    style::ComputedStyle,
     theme,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives,
+    },
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
@@ -58,15 +59,18 @@ use skia_safe::{
     Point,
     RRect,
     Rect,
+    font_style::Weight,
     images as skia_safe_images,
 };
 
-use crate::images;
-use crate::ui::classes::video_player;
-use crate::utils::format;
-use crate::video::{
-    VideoCache,
-    VideoPlayer,
+use crate::{
+    images,
+    ui::classes::video_player,
+    utils::format,
+    video::{
+        VideoCache,
+        VideoPlayer,
+    },
 };
 
 const BAR_VISIBLE_H: f32 = 32.0;

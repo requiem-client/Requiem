@@ -1,58 +1,62 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::colors::{
-    TEXT_CRITICAL,
-    TEXT_POSITIVE,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_POSITIVE,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+        icon,
+    },
+    icons::{
+        HEADPHONES_SLASH,
+        MICROPHONE_SLASH,
+        VIDEO,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-    icon,
-};
-use requiem_ui::icons::{
-    HEADPHONES_SLASH,
-    MICROPHONE_SLASH,
-    VIDEO,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer;
 use skia_safe::Color;
 
-use crate::gateway::member_requests;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    User,
-};
-use crate::state::{
-    AppState,
-    VoiceState,
-};
-use crate::ui::channel_sidebar::SidebarEnv;
-use crate::ui::classes::voice_users as cls;
-use crate::ui::{
-    context_menu,
-    context_menus,
-};
-use crate::utils::time;
 use crate::{
+    gateway::member_requests,
+    models::{
+        Id,
+        User,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    state::{
+        AppState,
+        VoiceState,
+    },
     ui,
+    ui::{
+        channel_sidebar::SidebarEnv,
+        classes::voice_users as cls,
+        context_menu,
+        context_menus,
+    },
+    utils::time,
     voice_control,
 };
 

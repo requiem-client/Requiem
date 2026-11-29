@@ -2,32 +2,42 @@
 //! services and channels, the root signals and their callbacks, the session lifecycle, and finally
 //! the event loop's hooks and user-event handler.
 
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
-use requiem_core::images::ImageCache;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::presence::PresenceUpdate;
-use requiem_core::query::QueryClient;
-use requiem_core::rest;
-use requiem_core::ui::{
-    emoji_anim,
-    requiem_emoji,
+use requiem_core::{
+    images::ImageCache,
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    presence::PresenceUpdate,
+    query::QueryClient,
+    rest,
+    ui::{
+        emoji_anim,
+        requiem_emoji,
+    },
+    video::VideoCache,
 };
-use requiem_core::video::VideoCache;
-use requiem_ui::components::toast;
-use requiem_ui::perf;
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::waker::FrameWaker;
-use tokio::runtime::Runtime;
-use tokio::sync::{
-    Mutex as SyncMutex,
-    mpsc,
+use requiem_ui::{
+    components::toast,
+    perf,
+    text_cache::MeasureCache,
+    waker::FrameWaker,
+};
+use tokio::{
+    runtime::Runtime,
+    sync::{
+        Mutex as SyncMutex,
+        mpsc,
+    },
 };
 use winit::event_loop::EventLoopProxy;
 

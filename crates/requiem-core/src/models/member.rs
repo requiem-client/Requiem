@@ -3,9 +3,13 @@ use serde::{
     Deserializer,
 };
 
-use super::User;
-use super::id::Id;
-use super::id::marker::RoleMarker;
+use super::{
+    User,
+    id::{
+        Id,
+        marker::RoleMarker,
+    },
+};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct GuildMember {

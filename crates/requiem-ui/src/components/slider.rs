@@ -1,5 +1,7 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use skia_safe::{
     Canvas,
@@ -11,18 +13,20 @@ use skia_safe::{
     Rect,
 };
 
-use crate::classes::slider as cls;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::node::Node;
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    classes::slider as cls,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    node::Node,
+    paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 const INSET: f32 = 5.0;

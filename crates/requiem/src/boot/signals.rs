@@ -1,48 +1,54 @@
-use std::collections::HashMap;
-use std::rc::Rc;
 use std::{
+    collections::HashMap,
     fs,
+    rc::Rc,
     thread,
 };
 
 use requiem::shell;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
-use requiem_core::ui::account_popout::AccountPopoutState;
-use requiem_core::ui::attachments::{
-    AttachmentsBackend,
-    AttachmentsState,
+use requiem_core::{
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    rest::endpoints::favorite_gifs::FavoriteGifs,
+    ui::{
+        RootSignals,
+        SettingsUiState,
+        account_popout::AccountPopoutState,
+        attachments::{
+            AttachmentsBackend,
+            AttachmentsState,
+        },
+        emoji_picker::{
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerCategory,
+            PickerTab,
+        },
+        gif_picker::{
+            GifPickerSignals,
+            GifPickerState,
+            GifView,
+        },
+        media_viewer,
+        media_viewer::MediaViewerState,
+        member_list::MemberListState,
+        profile_popout::{
+            ProfileOverlays,
+            ProfilePopoutState,
+        },
+        search_state::SearchState,
+    },
+    uploads::UploadFile,
 };
-use requiem_core::ui::emoji_picker::{
-    EmojiPickerSignals,
-    EmojiPickerState,
-    PickerCategory,
-    PickerTab,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::ToggleState,
 };
-use requiem_core::ui::gif_picker::{
-    GifPickerSignals,
-    GifPickerState,
-    GifView,
-};
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::member_list::MemberListState;
-use requiem_core::ui::profile_popout::{
-    ProfileOverlays,
-    ProfilePopoutState,
-};
-use requiem_core::ui::search_state::SearchState;
-use requiem_core::ui::{
-    RootSignals,
-    SettingsUiState,
-    media_viewer,
-};
-use requiem_core::uploads::UploadFile;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
 
 use super::{
     Senders,

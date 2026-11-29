@@ -1,5 +1,7 @@
-use std::ops::Range;
-use std::sync::OnceLock;
+use std::{
+    ops::Range,
+    sync::OnceLock,
+};
 
 use crate::widget::primitives::markdown;
 

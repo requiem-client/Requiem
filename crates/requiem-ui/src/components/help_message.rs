@@ -1,18 +1,20 @@
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
+use super::{
+    container::div,
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use crate::classes::help_message as cls;
-use crate::colors::WARNING;
-use crate::font_system::TextFonts;
-use crate::node::Node;
 use crate::{
+    classes::help_message as cls,
+    colors::WARNING,
     font_system,
+    font_system::TextFonts,
     icons,
+    node::Node,
 };
 
 #[derive(Default)]

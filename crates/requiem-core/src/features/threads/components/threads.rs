@@ -1,85 +1,89 @@
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+};
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ContextItem,
-    FormItemProps,
-    MessageTextProps,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    SwitchProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    message_text,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::{
-    THREAD,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     colors,
     components,
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ContextItem,
+        FormItemProps,
+        MessageTextProps,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        SwitchProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        message_text,
+    },
+    control::section,
+    icons::{
+        THREAD,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+        anim::ToggleMemo,
+    },
 };
 use serde_json::json;
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-};
-use crate::models::message::message_flags;
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-    id,
-};
-use crate::rest::endpoints;
-use crate::rest::endpoints::{
-    messages,
-    threads,
-};
-use crate::ui::classes::{
-    pins as pins_cls,
-    pins,
-    threads as cls,
-};
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    author_style,
-    context_menu,
-    context_menu as menu,
-    context_menus,
-    guild_settings,
-    profile_popout,
-    thread_browser,
-    twemoji,
-};
-use crate::utils::time;
 use crate::{
     models,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+        message::message_flags,
+    },
+    rest::{
+        endpoints,
+        endpoints::{
+            messages,
+            threads,
+        },
+    },
     state,
     ui,
+    ui::{
+        author_style,
+        classes::{
+            pins as pins_cls,
+            pins,
+            threads as cls,
+        },
+        context_menu,
+        context_menu as menu,
+        context_menus,
+        guild_settings,
+        home::HomeEnv,
+        profile_popout,
+        thread_browser,
+        twemoji,
+    },
+    utils::time,
 };
 
 const ARCHIVE_OPTIONS: [(u32, &str); 4] = [

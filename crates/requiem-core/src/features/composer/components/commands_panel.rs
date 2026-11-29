@@ -3,54 +3,56 @@ use std::cell::{
     RefCell,
 };
 
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    Anchor,
-    AvatarProps,
-    ButtonProps,
-    ButtonVariant,
-    PopoverAlign,
-    PopoverProps,
-    PopoverSide,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::event::NamedKey;
-use requiem_ui::icons::ANGLE_BRACKETS;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::AvatarShape;
 use requiem_ui::{
     colors,
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
     components,
+    components::{
+        Anchor,
+        AvatarProps,
+        ButtonProps,
+        ButtonVariant,
+        PopoverAlign,
+        PopoverProps,
+        PopoverSide,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    event::NamedKey,
+    icons::ANGLE_BRACKETS,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
     widget,
+    widget::primitives::AvatarShape,
 };
 
-use crate::models::application_command::{
-    CommandApp,
-    CommandEntry,
-};
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::ui::classes::commands_panel as cls;
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::{
-    Fonts,
-    built_in_commands,
-    command_composer,
-    slash_commands,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        application_command::{
+            CommandApp,
+            CommandEntry,
+        },
+        id::marker::ChannelMarker,
+    },
+    ui::{
+        Fonts,
+        built_in_commands,
+        classes::commands_panel as cls,
+        command_composer,
+        context_menus::MenuEnv,
+        slash_commands,
+    },
 };
 
 const ROW_HEIGHT: f32 = 56.0;

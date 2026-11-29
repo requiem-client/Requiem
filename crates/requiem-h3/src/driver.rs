@@ -1,10 +1,10 @@
-use std::io::ErrorKind;
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::time::Instant;
 use std::{
     future,
     io,
+    io::ErrorKind,
+    net::SocketAddr,
+    sync::Arc,
+    time::Instant,
 };
 
 use bytes::BytesMut;
@@ -18,9 +18,11 @@ use quinn_proto::{
     Event,
     TransportConfig,
 };
-use tokio::net::UdpSocket;
-use tokio::time;
-use tokio::time::Instant as TimeInstant;
+use tokio::{
+    net::UdpSocket,
+    time,
+    time::Instant as TimeInstant,
+};
 
 use crate::crypto;
 

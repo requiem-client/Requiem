@@ -1,13 +1,13 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::process::Stdio;
-use std::sync::Arc;
 use std::{
     env,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
+    process::Stdio,
+    sync::Arc,
 };
 
 use anyhow::{
@@ -23,12 +23,14 @@ use requiem_plugin_host::{
 use serde_json::Value;
 use tokio::process::Command;
 
-use crate::env::BuildEnv;
-use crate::util::{
-    hint,
-    ok,
-    step,
-    warn,
+use crate::{
+    env::BuildEnv,
+    util::{
+        hint,
+        ok,
+        step,
+        warn,
+    },
 };
 
 const TARGET: &str = "wasm32-wasip2";

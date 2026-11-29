@@ -1,17 +1,21 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    time::Instant,
 };
-use std::collections::HashMap;
-use std::time::Instant;
 
-use requiem_ui::node::Node;
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::AnimatedIconWidget;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    node::Node,
+    paint as requiem_ui_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::AnimatedIconWidget,
+    },
 };
 use skia_safe::{
     Canvas,

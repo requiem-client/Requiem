@@ -9,24 +9,24 @@ use skia_safe::{
     Rect,
 };
 
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-};
-use crate::icon_handle::IconPath;
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    keyframe_eased,
-    lerp_color,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
+    colors::{
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+    },
+    icon_handle::IconPath,
     icons,
+    style::ComputedStyle,
     svg_icon,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            keyframe_eased,
+            lerp_color,
+        },
+    },
 };
 
 pub struct CheckboxWidget {

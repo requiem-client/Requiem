@@ -1,20 +1,24 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
 
-use crate::colors::TEXT_CRITICAL;
-use crate::components::{
-    TextFieldProps,
-    TextInputProps,
-    TextProps,
-};
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
+use crate::{
+    colors::TEXT_CRITICAL,
+    components::{
+        TextFieldProps,
+        TextInputProps,
+        TextProps,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
 };
 
 pub const REQUIRED_MESSAGE: &str = "This field is required";

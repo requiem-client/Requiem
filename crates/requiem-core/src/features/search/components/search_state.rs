@@ -1,29 +1,37 @@
-use std::cell::RefCell;
-use std::ops::Range;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    ops::Range,
+    rc::Rc,
+};
 
 use chrono::{
     Local,
     NaiveDate,
     TimeZone,
 };
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::ToggleState,
 };
-use requiem_ui::widget::anim::ToggleState;
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    rest::endpoints::search::{
+        SearchParams,
+        SearchScope,
+        SortMode,
+    },
+    utils::time::snowflake_at,
 };
-use crate::rest::endpoints::search::{
-    SearchParams,
-    SearchScope,
-    SortMode,
-};
-use crate::utils::time::snowflake_at;
 
 pub const HISTORY_LIMIT: usize = 10;
 

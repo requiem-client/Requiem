@@ -1,9 +1,11 @@
-use std::collections::hash_map::RandomState;
-use std::hash::{
-    BuildHasher,
-    Hasher,
+use std::{
+    collections::hash_map::RandomState,
+    hash::{
+        BuildHasher,
+        Hasher,
+    },
+    io::Read,
 };
-use std::io::Read;
 
 use brotli::Decompressor;
 use reqwest::Client;

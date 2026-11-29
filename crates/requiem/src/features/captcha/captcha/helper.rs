@@ -1,35 +1,37 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
-use std::io::{
-    BufRead,
-    Write,
-};
-use std::time::Duration;
 use std::{
     io,
+    io::{
+        BufRead,
+        Write,
+    },
     process,
     thread,
+    time::Duration,
 };
 
 use requiem_core::utils::prefs;
 use serde::Deserialize;
-use tao::dpi::{
-    LogicalPosition,
-    LogicalSize,
-};
-use tao::event::{
-    Event,
-    WindowEvent,
-};
-use tao::event_loop::{
-    ControlFlow,
-    EventLoopBuilder,
-};
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use tao::platform::unix::WindowExtUnix;
-use tao::window::{
-    Theme,
-    WindowBuilder,
+use tao::{
+    dpi::{
+        LogicalPosition,
+        LogicalSize,
+    },
+    event::{
+        Event,
+        WindowEvent,
+    },
+    event_loop::{
+        ControlFlow,
+        EventLoopBuilder,
+    },
+    window::{
+        Theme,
+        WindowBuilder,
+    },
 };
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use wry::WebViewBuilderExtUnix;

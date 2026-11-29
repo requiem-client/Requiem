@@ -1,69 +1,77 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    SystemTime,
-};
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
     env,
     fs,
     path,
+    path::PathBuf,
     process,
+    rc::Rc,
+    sync::Arc,
     time as std_time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
-use requiem_ui::clipboard;
-use requiem_ui::colors::TEXT_CRITICAL;
-use requiem_ui::components::{
-    ButtonVariant,
-    ModalSize,
-    StackProps,
-    TextVariant,
-    forget_progress,
+use requiem_ui::{
+    clipboard,
+    colors::TEXT_CRITICAL,
+    components::{
+        ButtonVariant,
+        ModalSize,
+        StackProps,
+        TextVariant,
+        forget_progress,
+    },
+    icons::IconPath,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::{
+            ToggleMemo,
+            ToggleState,
+        },
+        primitives::ClickAreaWidget,
+    },
 };
-use requiem_ui::icons::IconPath;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
-};
-use requiem_ui::widget::primitives::ClickAreaWidget;
 use skia_safe::{
     Image,
     images as skia_safe_images,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use crate::rest::endpoints::attachments::MAX_ATTACHMENTS_PER_MESSAGE;
-use crate::ui::classes::{
-    attachments,
-    attachments as css,
-};
-use crate::ui::media_viewer;
-use crate::uploads::{
-    UploadFile,
-    UploadProgress,
-};
-use crate::utils::time;
 #[cfg(feature = "video")]
 use crate::video_thumb;
 use crate::{
     images,
     models,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    rest::endpoints::attachments::MAX_ATTACHMENTS_PER_MESSAGE,
     ui,
+    ui::{
+        classes::{
+            attachments,
+            attachments as css,
+        },
+        media_viewer,
+    },
+    uploads::{
+        UploadFile,
+        UploadProgress,
+    },
+    utils::time,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -716,33 +724,37 @@ impl AttachmentsState {
     }
 }
 
-use requiem_ui::components::{
-    ButtonProps,
-    CheckboxProps,
-    ConfirmModalProps,
-    FormItemProps,
-    ModalProps,
-    TextInputProps,
-    TextProps,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    tooltip,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        CheckboxProps,
+        ConfirmModalProps,
+        FormItemProps,
+        ModalProps,
+        TextInputProps,
+        TextProps,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        tooltip,
+    },
+    icons::{
+        EYE,
+        EYE_SLASH,
+        PENCIL,
+        TRASH,
+    },
+    node::Node,
+    widget::primitives::{
+        HScrollWidget,
+        ImageWidget,
+    },
 };
-use requiem_ui::icons::{
-    EYE,
-    EYE_SLASH,
-    PENCIL,
-    TRASH,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{
-    HScrollWidget,
-    ImageWidget,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
 use crate::ui::{
     TEXT_DEFAULT,
@@ -1255,17 +1267,19 @@ pub fn build_too_many_modal(
 mod tests {
     use std::cell::RefCell;
 
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
+        font_system::TextFonts,
         layout,
         paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use taffy::{
         AvailableSpace,

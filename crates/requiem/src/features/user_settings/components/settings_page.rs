@@ -1,39 +1,43 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ControlItemProps,
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::icons::{
-    CHEVRON_LARGE_RIGHT,
-    Icon,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
-};
 use requiem_ui::{
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        ControlItemProps,
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    icons::{
+        CHEVRON_LARGE_RIGHT,
+        Icon,
+    },
+    node::Node,
     scroll_animation,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        anim::{
+            ToggleMemo,
+            ToggleState,
+        },
+    },
 };
 
 use crate::shell::classes::settings_page as cls;

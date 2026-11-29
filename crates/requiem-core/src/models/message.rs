@@ -13,16 +13,20 @@ use serde::{
     Serialize,
 };
 
-use super::embed::{
-    Attachment,
-    Embed,
+use super::{
+    embed::{
+        Attachment,
+        Embed,
+    },
+    id::{
+        Id,
+        marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    user::User,
 };
-use super::id::Id;
-use super::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use super::user::User;
 use crate::utils::time;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

@@ -1,25 +1,29 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    components::{
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        message_text,
+    },
+    icons::ARROW_SMALL_RIGHT,
+    node::Node,
+    widget::AbsoluteRect,
 };
-use requiem_ui::icons::ARROW_SMALL_RIGHT;
-use requiem_ui::node::Node;
-use requiem_ui::widget::AbsoluteRect;
 use skia_safe::Color;
 
-use crate::models::Message;
-use crate::ui::author_style::NameFill;
-use crate::ui::classes::pins as cls;
-use crate::ui::{
-    TEXT_STRONG,
-    author_style,
-    profile_popout,
+use crate::{
+    models::Message,
+    ui::{
+        TEXT_STRONG,
+        author_style,
+        author_style::NameFill,
+        classes::pins as cls,
+        profile_popout,
+    },
 };
 
 const JOIN_GREEN: Color = Color::from_rgb(0x3D, 0x9E, 0x60);

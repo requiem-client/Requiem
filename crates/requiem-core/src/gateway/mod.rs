@@ -9,10 +9,12 @@ pub mod qos;
 pub mod session;
 pub mod stack;
 
-use std::time as std_time;
-use std::time::{
-    Duration,
-    Instant as TimeInstant,
+use std::{
+    time as std_time,
+    time::{
+        Duration,
+        Instant as TimeInstant,
+    },
 };
 
 use events::GatewayEvent;
@@ -25,18 +27,24 @@ use serde::Deserialize;
 use serde_json::value;
 pub use session::Session;
 use thiserror::Error;
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedSender;
-use tokio::time;
-use tokio::time::Instant;
+use tokio::{
+    sync::{
+        mpsc,
+        mpsc::UnboundedSender,
+    },
+    time,
+    time::Instant,
+};
 use wreq::ws::message::{
     CloseFrame,
     Message as WsMessage,
 };
 
-use crate::config::BackendConfig;
-use crate::properties::SuperProperties;
-use crate::rest;
+use crate::{
+    config::BackendConfig,
+    properties::SuperProperties,
+    rest,
+};
 
 const CLOSE_CODE_AUTHENTICATION_FAILED: u16 = 4004;
 

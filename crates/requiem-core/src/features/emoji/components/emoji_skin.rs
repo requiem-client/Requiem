@@ -1,14 +1,18 @@
-use std::borrow::Cow;
-use std::sync::atomic::{
-    AtomicU8,
-    Ordering,
+use std::{
+    borrow::Cow,
+    sync::atomic::{
+        AtomicU8,
+        Ordering,
+    },
 };
 
 use emojis::SkinTone;
-use requiem_ui::control;
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    control,
+    signal::{
+        Signal,
+        signal,
+    },
 };
 use unicode_segmentation::UnicodeSegmentation;
 

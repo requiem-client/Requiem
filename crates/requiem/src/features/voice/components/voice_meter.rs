@@ -1,23 +1,21 @@
 use std::cell::RefCell;
 
-use requiem_core::voice::capture::preview;
-use requiem_core::voice::engine::{
-    self,
-    SILENCE_DB,
-    meter,
+use requiem_core::voice::{
+    capture::preview,
+    engine::{
+        self,
+        SILENCE_DB,
+        meter,
+    },
 };
-use requiem_ui::node::Node;
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+use requiem_ui::{
+    node::Node,
+    paint as requiem_ui_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 use skia_safe::{
     Canvas,
@@ -28,6 +26,12 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
     images,
 };
 

@@ -2,19 +2,23 @@ use std::rc::Rc;
 
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use crate::classes::control_item as cls;
-use crate::colors::TEXT_STRONG;
-use crate::font_system;
-use crate::icons::CHEVRON_LARGE_DOWN;
-use crate::node::Node;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ChevronWidget,
+use crate::{
+    classes::control_item as cls,
+    colors::TEXT_STRONG,
+    font_system,
+    icons::CHEVRON_LARGE_DOWN,
+    node::Node,
+    widget::primitives::{
+        ButtonWidget,
+        ChevronWidget,
+    },
 };
 
 #[derive(Default)]

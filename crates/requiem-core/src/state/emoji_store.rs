@@ -10,13 +10,13 @@ use super::{
     GuildData,
     Store,
 };
-use crate::models::id::marker::{
-    EmojiMarker,
-    GuildMarker,
-};
 use crate::models::{
     CustomEmoji,
     Id,
+    id::marker::{
+        EmojiMarker,
+        GuildMarker,
+    },
 };
 
 #[derive(Clone)]

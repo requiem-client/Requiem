@@ -1,15 +1,15 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::time::{
-    Duration,
-    SystemTime,
-    UNIX_EPOCH,
-};
 use std::{
     env,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    time::{
+        Duration,
+        SystemTime,
+        UNIX_EPOCH,
+    },
 };
 
 use anyhow::{
@@ -17,8 +17,10 @@ use anyhow::{
     Result,
     bail,
 };
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine as _,
+    engine::general_purpose::STANDARD,
+};
 use requiem_update::{
     Artifact,
     KIND_IDENTITY,

@@ -1,7 +1,9 @@
 use std::str;
 
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine as _,
+    engine::general_purpose::STANDARD,
+};
 use ed25519_dalek::VerifyingKey;
 use serde::{
     Deserialize,

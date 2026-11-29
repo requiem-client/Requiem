@@ -5,64 +5,68 @@ pub mod ratelimit;
 pub use chromium_headers::order_for as wire_order;
 #[cfg(test)]
 mod measured_wire_orders;
-use std::io::SeekFrom;
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     env,
     io,
+    io::SeekFrom,
     net,
     path,
+    sync::{
+        Arc,
+        OnceLock,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use base64::Engine as _;
-use base64::engine::general_purpose;
+use base64::{
+    Engine as _,
+    engine::general_purpose,
+};
 use futures_util::stream;
 use ratelimit::RateLimiter;
 use requiem_h3::transport::Transport;
 use thiserror::Error;
-use tokio::fs::File;
-use tokio::io::{
-    AsyncReadExt,
-    AsyncSeekExt,
-};
-use tokio::time;
-use wreq::header::{
-    HeaderName,
-    HeaderValue,
-};
-use wreq::http2::{
-    StreamDependency,
-    StreamId,
+use tokio::{
+    fs::File,
+    io::{
+        AsyncReadExt,
+        AsyncSeekExt,
+    },
+    time,
 };
 use wreq::{
     IntoEmulation,
     header,
+    header::{
+        HeaderName,
+        HeaderValue,
+    },
+    http2::{
+        StreamDependency,
+        StreamId,
+    },
     ws,
 };
 
-use crate::auth::AuthCoordinator;
-use crate::config::BackendConfig;
-use crate::net_profile::{
-    Resource,
-    UploadShape,
-};
-use crate::properties::{
-    Platform,
-    SuperProperties,
-    api_headers,
-};
-use crate::utils::backoff::Backoff;
 use crate::{
+    auth::AuthCoordinator,
+    config::BackendConfig,
     net_profile,
+    net_profile::{
+        Resource,
+        UploadShape,
+    },
     netlog,
     properties,
+    properties::{
+        Platform,
+        SuperProperties,
+        api_headers,
+    },
+    utils::backoff::Backoff,
 };
 
 pub fn build_client() -> Result<wreq::Client, wreq::Error> {

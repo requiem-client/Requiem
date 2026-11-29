@@ -1,44 +1,48 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use emojis::SkinTone;
-use requiem_ui::app;
-use requiem_ui::components::base_popover::fit;
-use requiem_ui::components::{
-    BasePopoverProps,
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    PopoverAlign,
-    PopoverSide,
-    SelectOption,
-    SelectProps,
-    SelectSearch,
-    TextProps,
-    div,
-    text,
+use requiem_ui::{
+    app,
+    components::{
+        BasePopoverProps,
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        PopoverAlign,
+        PopoverSide,
+        SelectOption,
+        SelectProps,
+        SelectSearch,
+        TextProps,
+        base_popover::fit,
+        div,
+        text,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
 
-use crate::ui::classes::{
-    emoji_style_menu,
-    emoji_style_menu as cls,
-};
-use crate::ui::requiem_emoji::{
-    self,
-    EmojiPack,
-    PackStatus,
-};
 use crate::ui::{
     TEXT_SECONDARY,
+    classes::{
+        emoji_style_menu,
+        emoji_style_menu as cls,
+    },
     emoji_picker,
     emoji_skin,
+    requiem_emoji::{
+        self,
+        EmojiPack,
+        PackStatus,
+    },
 };
 
 pub const PANEL_DOM_ID: &str = "emoji-style-menu";

@@ -8,13 +8,13 @@ use super::{
     GuildData,
     Store,
 };
-use crate::models::id::marker::{
-    GuildMarker,
-    UserMarker,
-};
 use crate::models::{
     Guild,
     Id,
+    id::marker::{
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone)]

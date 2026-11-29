@@ -5,25 +5,27 @@ pub mod qpack;
 mod qpack_tables;
 pub mod transport;
 
-use std::sync::Arc;
-use std::time::Duration;
 use std::{
     collections,
     env,
     net,
     sync,
+    sync::Arc,
+    time::Duration,
 };
 
 use btls::ssl;
 use foreign_types::ForeignType;
-use quinn_proto::coding::Codec;
-use quinn_proto::transport_parameters::TransportParameters;
 use quinn_proto::{
     TransportConfig,
     VarInt,
+    coding::Codec,
+    transport_parameters::TransportParameters,
 };
-use rand::RngExt;
-use rand::seq::SliceRandom;
+use rand::{
+    RngExt,
+    seq::SliceRandom,
+};
 use tokio::time;
 use wreq::tls;
 

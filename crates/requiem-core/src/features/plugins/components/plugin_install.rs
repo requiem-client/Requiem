@@ -1,27 +1,33 @@
-use std::collections::BTreeSet;
-use std::rc::Rc;
-
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    ModalProps,
-    ModalSize,
-    TextProps,
-    TextVariant,
-    div,
+use std::{
+    collections::BTreeSet,
+    rc::Rc,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::anim::ToggleState;
 
-use crate::plugins;
-use crate::plugins::PluginPreview;
-use crate::ui::classes::plugin_install as cls;
-use crate::ui::{
-    plugin_parts,
-    plugins_settings,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        ModalProps,
+        ModalSize,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::Signal,
+    widget::anim::ToggleState,
+};
+
+use crate::{
+    plugins,
+    plugins::PluginPreview,
+    ui::{
+        classes::plugin_install as cls,
+        plugin_parts,
+        plugins_settings,
+    },
 };
 
 #[derive(Clone, Debug)]

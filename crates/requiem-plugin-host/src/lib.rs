@@ -10,36 +10,36 @@ mod timers;
 pub mod view;
 mod worker;
 
-use std::collections::{
-    BTreeMap,
-    BTreeSet,
-    VecDeque,
-};
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicUsize,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    RwLock,
-    Weak,
-    mpsc,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    collections::{
+        BTreeMap,
+        BTreeSet,
+        VecDeque,
+    },
     fs,
     io,
     mem,
+    path::{
+        Path,
+        PathBuf,
+    },
     sync,
+    sync::{
+        Arc,
+        Mutex,
+        RwLock,
+        Weak,
+        atomic::{
+            AtomicBool,
+            AtomicUsize,
+            Ordering,
+        },
+        mpsc,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 pub use data::*;
@@ -56,7 +56,6 @@ pub use id::{
     WebhookId,
 };
 pub use manifest::Manifest;
-use runtime::bindings::requiem::plugin::types::Verdict;
 use runtime::{
     EventRes,
     IncomingChanges,
@@ -68,6 +67,7 @@ use runtime::{
     OutgoingPresenceRes,
     PluginShared,
     State,
+    bindings::requiem::plugin::types::Verdict,
 };
 use serde::{
     Deserialize,
@@ -82,10 +82,12 @@ pub use view::{
     ViewNode,
     ViewTree,
 };
-use wasmtime::Engine;
-use wasmtime::component::{
-    Linker,
-    Resource,
+use wasmtime::{
+    Engine,
+    component::{
+        Linker,
+        Resource,
+    },
 };
 use worker::{
     Job,

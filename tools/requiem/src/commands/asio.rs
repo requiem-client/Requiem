@@ -1,18 +1,20 @@
-use std::fs::{
-    self,
-    File,
+use std::{
+    fs::{
+        self,
+        File,
+    },
+    io::{
+        self,
+        Read,
+        Write,
+    },
+    path::{
+        Component,
+        Path,
+        PathBuf,
+    },
+    time::Duration,
 };
-use std::io::{
-    self,
-    Read,
-    Write,
-};
-use std::path::{
-    Component,
-    Path,
-    PathBuf,
-};
-use std::time::Duration;
 
 use anyhow::{
     Context,

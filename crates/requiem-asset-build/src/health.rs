@@ -1,6 +1,8 @@
-use std::collections::BTreeMap;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    collections::BTreeMap,
+    sync::Arc,
+    time::Duration,
+};
 
 use requiem_assets::manifest::{
     EntryKind,
@@ -10,8 +12,10 @@ use reqwest::{
     Client,
     header,
 };
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
+use tokio::{
+    sync::Semaphore,
+    task::JoinSet,
+};
 
 use crate::{
     Error,
@@ -120,11 +124,13 @@ mod tests {
         ClientInfo,
         Entry,
     };
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
     };
-    use tokio::net::TcpListener;
 
     use super::*;
 

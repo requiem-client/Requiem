@@ -1,11 +1,13 @@
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicU32,
-    Ordering,
-};
 use std::{
     collections,
     fmt,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicU32,
+            Ordering,
+        },
+    },
 };
 
 use cpal::traits::{
@@ -14,15 +16,19 @@ use cpal::traits::{
     StreamTrait,
 };
 use parking_lot::Mutex;
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::{
+    mpsc,
+    mpsc::UnboundedReceiver,
+};
 
 use super::opus::{
     FRAME_SAMPLES,
     SAMPLE_RATE,
 };
-use crate::utils::voice_settings;
-use crate::utils::voice_settings::AudioSubsystem;
+use crate::utils::{
+    voice_settings,
+    voice_settings::AudioSubsystem,
+};
 
 const OUTPUT_BUFFER_SECS: f32 = 0.25;
 

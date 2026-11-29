@@ -8,11 +8,13 @@ use skia_safe::{
     Rect,
 };
 
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 const DOT: f32 = 6.0;

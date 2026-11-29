@@ -1,21 +1,25 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
-
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use crate::classes::badge as cls;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::{
-    BoxWidget,
-    GradientRingWidget,
+
+use super::{
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::badge as cls,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
+    widget::primitives::{
+        BoxWidget,
+        GradientRingWidget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

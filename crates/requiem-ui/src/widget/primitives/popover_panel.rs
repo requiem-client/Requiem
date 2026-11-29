@@ -1,23 +1,27 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::Canvas;
 
 use super::box_paint::paint_box;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::anim::ease_out;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ease_out,
+    },
 };
 
 struct Surface {

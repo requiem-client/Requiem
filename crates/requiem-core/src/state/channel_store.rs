@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::mem;
+use std::{
+    collections::HashMap,
+    mem,
+};
 
 use requiem_ui::signal::KeyedSignal;
 
@@ -9,14 +11,14 @@ use super::{
     Store,
     UserStore,
 };
-use crate::models::channel::ThreadMember;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
 use crate::models::{
     Channel,
     Id,
+    channel::ThreadMember,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    },
 };
 
 #[derive(Clone)]

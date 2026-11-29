@@ -1,6 +1,8 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+};
 
 use skia_safe::{
     Color,
@@ -12,8 +14,10 @@ use skia_safe::{
     PathBuilder,
     PathFillType,
 };
-use usvg::tiny_skia_path;
-use usvg::tiny_skia_path::PathSegment;
+use usvg::{
+    tiny_skia_path,
+    tiny_skia_path::PathSegment,
+};
 
 const TINT: (u8, u8, u8) = (0xFE, 0x00, 0xFE);
 

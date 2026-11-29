@@ -7,12 +7,14 @@ use super::{
     Action,
     Store,
 };
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
+use crate::{
+    presence::{
+        CustomStatus,
+        OwnStatus,
+    },
+    rest::endpoints::user_settings,
+    utils::time,
 };
-use crate::rest::endpoints::user_settings;
-use crate::utils::time;
 
 #[derive(Clone)]
 pub struct SelfPresenceStore {

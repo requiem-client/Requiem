@@ -1,5 +1,7 @@
-use std::cell::RefCell;
-use std::collections::HashSet;
+use std::{
+    cell::RefCell,
+    collections::HashSet,
+};
 
 thread_local! {
     static REQUESTED: RefCell<HashSet<String>> = RefCell::new(HashSet::new());

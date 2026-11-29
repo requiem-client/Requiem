@@ -1,14 +1,18 @@
 use std::rc::Rc;
 
-use super::ModalSize;
-use super::button::{
-    ButtonProps,
-    ButtonVariant,
+use super::{
+    ModalSize,
+    button::{
+        ButtonProps,
+        ButtonVariant,
+    },
+    modal::ModalProps,
+    text::TextProps,
 };
-use super::modal::ModalProps;
-use super::text::TextProps;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
+use crate::{
+    node::Node,
+    widget::anim::ToggleState,
+};
 
 pub struct ConfirmModalProps {
     pub title: String,

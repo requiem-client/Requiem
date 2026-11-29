@@ -1,22 +1,24 @@
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::select::OnToggle;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::disclosure as classes_disclosure;
-use crate::font_system::TextFonts;
-use crate::icons::CHEVRON_LARGE_DOWN;
-use crate::node::Node;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ChevronWidget,
+use super::{
+    container::div,
+    select::OnToggle,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::disclosure as classes_disclosure,
     colors,
     font_system,
+    font_system::TextFonts,
+    icons::CHEVRON_LARGE_DOWN,
+    node::Node,
+    widget::primitives::{
+        ButtonWidget,
+        ChevronWidget,
+    },
 };
 
 pub struct DisclosureProps {

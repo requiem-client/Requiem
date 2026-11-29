@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering;
 use std::sync::{
     Arc,
     atomic,
+    atomic::Ordering,
 };
 
 use parking_lot::Mutex;
@@ -14,32 +14,34 @@ use tokio::sync::mpsc::{
     unbounded_channel,
 };
 
-use self::manager::{
-    ConnectionConfig,
-    VoiceFlags,
-};
-use self::status::RtcState;
-use self::stream::{
-    StreamCreate,
-    StreamServerUpdate,
-    StreamType,
-};
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::{
-    events,
-    opcodes as gw,
-};
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    Permissions,
+use self::{
+    manager::{
+        ConnectionConfig,
+        VoiceFlags,
+    },
+    status::RtcState,
+    stream::{
+        StreamCreate,
+        StreamServerUpdate,
+        StreamType,
+    },
 };
 use crate::{
+    gateway::{
+        events,
+        events::GatewayEvent,
+        opcodes as gw,
+    },
     models,
+    models::{
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
     state,
 };
 

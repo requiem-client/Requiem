@@ -1,6 +1,8 @@
 use super::container::div;
-use crate::classes::skeleton as cls;
-use crate::node::Node;
+use crate::{
+    classes::skeleton as cls,
+    node::Node,
+};
 
 pub fn skeleton() -> Node {
     div().class(cls::BAR)
@@ -9,13 +11,17 @@ pub fn skeleton() -> Node {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::{
-        ComputedStyle,
-        cascade,
-        parser,
+    use crate::{
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
-    use crate::widget::WidgetTree;
-    use crate::widget::primitives::BoxWidget;
 
     #[test]
     fn a_skeleton_pulses_through_the_real_cascade() {

@@ -1,11 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    time::Instant,
 };
-use std::collections::HashMap;
-use std::time::Instant;
 
-use skia_safe::canvas::SrcRectConstraint;
 use skia_safe::{
     Canvas,
     CubicResampler,
@@ -17,6 +18,7 @@ use skia_safe::{
     RRect,
     Rect,
     SamplingOptions,
+    canvas::SrcRectConstraint,
     surfaces,
 };
 
@@ -24,14 +26,14 @@ use super::container::{
     corner_radii,
     has_any_corner_radius,
 };
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     app,
     perf,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct ImageWidget {

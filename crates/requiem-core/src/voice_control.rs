@@ -1,17 +1,6 @@
 #[cfg(feature = "voice")]
 use std::sync;
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::state::AppState;
-use crate::utils::voice_settings;
 #[cfg(feature = "voice")]
 use crate::voice;
 #[cfg(feature = "voice")]
@@ -22,6 +11,19 @@ use crate::voice::capture::preview;
 use crate::voice::local_mute;
 #[cfg(feature = "voice")]
 use crate::voice::video::frames;
+use crate::{
+    models::{
+        Channel,
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    state::AppState,
+    utils::voice_settings,
+};
 
 pub fn join(
     state: &AppState,

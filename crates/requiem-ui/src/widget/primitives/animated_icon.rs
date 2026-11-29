@@ -1,10 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{
@@ -14,11 +16,13 @@ use skia_safe::{
     surfaces,
 };
 
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct AnimatedIconWidget {

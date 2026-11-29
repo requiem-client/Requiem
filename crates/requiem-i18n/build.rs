@@ -1,8 +1,8 @@
-use std::fmt::Write as _;
-use std::path::Path;
 use std::{
     env,
+    fmt::Write as _,
     fs,
+    path::Path,
 };
 
 fn main() {

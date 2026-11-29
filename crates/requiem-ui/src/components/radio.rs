@@ -2,27 +2,31 @@ use std::rc::Rc;
 
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::radio;
-use crate::colors::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    RadioWidget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::radio,
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            RadioWidget,
+        },
+    },
 };
 
 pub struct RadioOption {

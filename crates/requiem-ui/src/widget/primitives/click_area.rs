@@ -1,17 +1,19 @@
 use skia_safe::Canvas;
 
 use super::box_paint::paint_box;
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-    anchor,
+use crate::{
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anchor,
+    },
 };
 
 pub struct ClickAreaWidget {

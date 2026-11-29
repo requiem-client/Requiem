@@ -1,45 +1,49 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::colors::BRAND;
-use requiem_ui::components::{
-    AvatarProps,
-    ButtonProps,
-    ButtonVariant,
-    NumberBadgeProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    avatar,
-    div,
-    icon,
-    number_badge,
-    scroll_view,
-    tooltip,
-};
-use requiem_ui::icons::{
-    CIRCLE_PLUS,
-    CLYDE,
-    COMPASS,
-    FOLDER,
-    VOICE_NORMAL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::anim::FloatTransition;
-use requiem_ui::widget::primitives::{
-    AvatarShape,
-    ImageWidget,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    colors::BRAND,
+    components::{
+        AvatarProps,
+        ButtonProps,
+        ButtonVariant,
+        NumberBadgeProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        avatar,
+        div,
+        icon,
+        number_badge,
+        scroll_view,
+        tooltip,
+    },
+    icons::{
+        CIRCLE_PLUS,
+        CLYDE,
+        COMPASS,
+        FOLDER,
+        VOICE_NORMAL,
+    },
+    node::Node,
+    paint as requiem_ui_paint,
+    signal::Signal,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        anim::FloatTransition,
+        primitives::{
+            AvatarShape,
+            ImageWidget,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -50,36 +54,38 @@ use skia_safe::{
     Rect,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Guild,
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    state::{
+        AppState,
+        GuildFolder,
+        RailEntry,
+        RtcState,
+    },
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        classes::{
+            guild_rail,
+            guild_rail as cls,
+        },
+        context_menu,
+        context_menus,
+        create_guild,
+        create_guild::Step,
+        navigation,
+    },
+    utils::guild,
 };
-use crate::models::{
-    Guild,
-    Id,
-};
-use crate::state::{
-    AppState,
-    GuildFolder,
-    RailEntry,
-    RtcState,
-};
-use crate::ui::classes::{
-    guild_rail,
-    guild_rail as cls,
-};
-use crate::ui::create_guild::Step;
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    context_menu,
-    context_menus,
-    create_guild,
-    navigation,
-};
-use crate::utils::guild;
 
 #[allow(clippy::too_many_arguments)]
 pub fn icons_loading(
@@ -674,26 +680,26 @@ impl Widget for RailPillWidget {
 
 #[cfg(test)]
 mod tests {
-    use std::time::Instant;
     use std::{
         mem,
         thread,
+        time::Instant,
     };
 
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
         font_system,
+        font_system::TextFonts,
         layout,
         paint as requiem_ui_paint,
         signal,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
         theme as requiem_ui_theme,
         timer,
+        widget::primitives::BoxWidget,
     };
     use skia_safe::font_style::Weight;
     use taffy::{
@@ -703,14 +709,16 @@ mod tests {
     use tokio::runtime::Runtime;
 
     use super::*;
-    use crate::gateway::events::GatewayEvent;
-    use crate::state::wire::LegacyFolderWire;
-    use crate::state::{
-        Action,
-        AppState,
+    use crate::{
+        gateway::events::GatewayEvent,
+        state::{
+            Action,
+            AppState,
+            wire::LegacyFolderWire,
+        },
+        ui,
+        ui::classes::guild_rail as cls,
     };
-    use crate::ui;
-    use crate::ui::classes::guild_rail as cls;
 
     fn state_with_folder(folder_ids: &[u64]) -> AppState {
         let state = AppState::new();

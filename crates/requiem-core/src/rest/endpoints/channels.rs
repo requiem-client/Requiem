@@ -3,17 +3,19 @@ use super::super::{
     RequestExtras,
     RestError,
 };
-use crate::models;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::permissions::OverwriteKind;
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
+use crate::{
+    models,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+        permissions::OverwriteKind,
+    },
 };
 
 pub async fn get_guild_channels(

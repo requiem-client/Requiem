@@ -1,9 +1,11 @@
 use super::super::HttpClient;
-use crate::models::Id;
-use crate::models::application_command::CommandIndex;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::models::{
+    Id,
+    application_command::CommandIndex,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    },
 };
 
 pub async fn fetch_index(

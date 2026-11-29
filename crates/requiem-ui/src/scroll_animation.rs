@@ -1,13 +1,15 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    sync::atomic::{
+        AtomicBool,
+        Ordering,
+    },
+    time::Instant,
 };
-use std::collections::HashMap;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time::Instant;
 
 pub const WHEEL_NOTCH_PX: f32 = 100.0;
 

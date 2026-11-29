@@ -1,7 +1,9 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::OnceLock;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+    sync::OnceLock,
+};
 
 use cosmic_text::{
     CacheKey,

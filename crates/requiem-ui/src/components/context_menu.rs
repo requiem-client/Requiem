@@ -1,11 +1,15 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
 use super::{
     TextProps,
@@ -14,30 +18,32 @@ use super::{
     icon_with_hover,
     text,
 };
-use crate::classes::context_menu as cls;
-use crate::event::NamedKey as K;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ContextBackdropWidget,
-    ContextPanelWidget,
-    RadioWidget,
-    SubmenuHostWidget,
-    SubmenuPanelWidget,
-};
 use crate::{
     app,
+    classes::context_menu as cls,
     components,
     event,
+    event::NamedKey as K,
     font_system,
+    font_system::TextFonts,
     icon_handle,
     icons,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            ContextBackdropWidget,
+            ContextPanelWidget,
+            RadioWidget,
+            SubmenuHostWidget,
+            SubmenuPanelWidget,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

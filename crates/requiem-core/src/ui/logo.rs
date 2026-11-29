@@ -1,16 +1,19 @@
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    paint as requiem_ui_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
-use skia_safe::canvas::SrcRectConstraint;
 #[cfg(feature = "video")]
 use skia_safe::images;
 #[cfg(feature = "video")]
@@ -27,6 +30,7 @@ use skia_safe::{
     Paint,
     Rect,
     SamplingOptions,
+    canvas::SrcRectConstraint,
 };
 
 #[cfg(feature = "video")]

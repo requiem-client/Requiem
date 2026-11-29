@@ -1,5 +1,7 @@
-use std::fs;
-use std::path::Path;
+use std::{
+    fs,
+    path::Path,
+};
 
 use anyhow::Result;
 use requiem_assets::{
@@ -7,17 +9,19 @@ use requiem_assets::{
     recipes,
 };
 
-use crate::commands::asio;
-use crate::env::BuildEnv;
-use crate::util::{
-    self,
-    DIM,
-    RESET,
-    bad,
-    hint,
-    ok,
-    step,
-    warn,
+use crate::{
+    commands::asio,
+    env::BuildEnv,
+    util::{
+        self,
+        DIM,
+        RESET,
+        bad,
+        hint,
+        ok,
+        step,
+        warn,
+    },
 };
 
 pub async fn run(root: &Path) -> Result<i32> {

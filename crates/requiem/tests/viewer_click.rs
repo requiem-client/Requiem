@@ -1,95 +1,101 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::Path;
-use std::rc::Rc;
-use std::time::Duration;
 use std::{
+    cell::RefCell,
+    collections::HashMap,
     env,
     fs,
+    path::Path,
+    rc::Rc,
     thread,
+    time::Duration,
 };
 
 use requiem::shell;
-use requiem_core::auth::AuthCoordinator;
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::models::{
-    Channel,
-    Guild,
-    Id,
-    Message,
-    User,
-};
-use requiem_core::query::QueryClient;
-use requiem_core::rest::HttpClient;
-use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
-use requiem_core::state::AppState;
-use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::ui::emoji_picker::{
-    EmojiPickerSignals,
-    EmojiPickerState,
-    PickerTab,
-};
-use requiem_core::ui::gif_picker::{
-    GifPickerSignals,
-    GifPickerState,
-    GifView,
-};
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::profile_popout::{
-    ProfileOverlays,
-    ProfilePopoutState,
-};
-use requiem_core::ui::{
-    Fonts,
-    RootContext,
-    RootSignals,
-    SettingsUiState,
-};
-use requiem_core::video::VideoCache;
 use requiem_core::{
+    auth::AuthCoordinator,
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Message,
+        User,
+        id::marker::ChannelMarker,
+    },
+    query::QueryClient,
     rest,
+    rest::{
+        HttpClient,
+        endpoints::favorite_gifs::FavoriteGifs,
+    },
+    state::AppState,
     ui,
-};
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::event::{
-    CursorIcon,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::signal::signal;
-use requiem_ui::style::{
-    ComputedStyle,
-    cascade,
-    parser,
-};
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+    ui::{
+        Fonts,
+        RootContext,
+        RootSignals,
+        SettingsUiState,
+        attachments::AttachmentsState,
+        emoji_picker::{
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerTab,
+        },
+        gif_picker::{
+            GifPickerSignals,
+            GifPickerState,
+            GifView,
+        },
+        media_viewer::MediaViewerState,
+        profile_popout::{
+            ProfileOverlays,
+            ProfilePopoutState,
+        },
+    },
+    video::VideoCache,
 };
 use requiem_ui::{
     app,
+    components::toast::ToastState,
+    event::{
+        CursorIcon,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
     layout as requiem_ui_layout,
     paint,
     signal as requiem_ui_signal,
+    signal::signal,
+    style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    },
+    text_cache::MeasureCache,
     theme,
     timer,
     widget,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::BoxWidget,
+    },
 };
-use skia_safe::font_style::Weight;
-use skia_safe::surfaces;
+use skia_safe::{
+    font_style::Weight,
+    surfaces,
+};
 use taffy::{
     AvailableSpace,
     Size,
 };
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
+use tokio::{
+    runtime::Runtime,
+    sync::mpsc,
+};
 
 fn user(
     id: u64,

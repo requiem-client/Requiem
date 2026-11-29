@@ -1,7 +1,9 @@
 use skia_safe::Color;
 
-use crate::node::Node;
-use crate::widget::primitives::ScrollViewWidget;
+use crate::{
+    node::Node,
+    widget::primitives::ScrollViewWidget,
+};
 
 pub fn scroll_view() -> Node {
     Node::new("div", ScrollViewWidget::new())

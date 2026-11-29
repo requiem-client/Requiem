@@ -6,14 +6,18 @@ use super::{
     TextProps,
     text,
 };
-use crate::classes::menu as cls;
-use crate::font_system;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    PopoverPanelWidget,
-    RadioWidget,
+use crate::{
+    classes::menu as cls,
+    font_system,
+    node::Node,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            PopoverPanelWidget,
+            RadioWidget,
+        },
+    },
 };
 
 pub enum MenuItem {

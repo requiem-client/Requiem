@@ -1,20 +1,24 @@
-use std::borrow::Cow;
-use std::ops;
-use std::rc::Rc;
+use std::{
+    borrow::Cow,
+    ops,
+    rc::Rc,
+};
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::classes::text as classes_text;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::text_cache::MeasureCache;
-use crate::typography::TextVariant;
-use crate::widget::primitives::TextWidget;
 use crate::{
+    classes::text as classes_text,
     colors,
     emoji_display,
     font_system,
+    font_system::TextFonts,
+    node::Node,
+    text_cache::MeasureCache,
+    typography::TextVariant,
+    widget::primitives::TextWidget,
 };
 
 #[derive(Clone, Copy)]

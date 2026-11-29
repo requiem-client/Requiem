@@ -34,12 +34,14 @@ mod imp {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 mod imp {
-    use std::cell::RefCell;
-    use std::os::raw::{
-        c_int,
-        c_uint,
+    use std::{
+        cell::RefCell,
+        os::raw::{
+            c_int,
+            c_uint,
+        },
+        ptr,
     };
-    use std::ptr;
 
     use x11_dl::xlib::{
         Display,
@@ -118,11 +120,15 @@ mod imp {
 
 #[cfg(all(test, unix, not(target_os = "macos")))]
 mod tests {
-    use std::os::raw::c_ulong;
-    use std::ptr;
+    use std::{
+        os::raw::c_ulong,
+        ptr,
+    };
 
-    use x11_dl::keysym::XK_Shift_L;
-    use x11_dl::xlib::Xlib;
+    use x11_dl::{
+        keysym::XK_Shift_L,
+        xlib::Xlib,
+    };
 
     #[test]
     fn x11_reports_a_faked_shift_press() {

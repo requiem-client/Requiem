@@ -1,11 +1,13 @@
-use std::collections::{
-    BTreeMap,
-    HashMap,
-};
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    collections::{
+        BTreeMap,
+        HashMap,
+    },
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 pub fn process_crate(

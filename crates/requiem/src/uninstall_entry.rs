@@ -32,19 +32,21 @@ mod imp {
         null_mut,
     };
 
-    use windows_sys::Win32::Foundation::ERROR_SUCCESS;
-    use windows_sys::Win32::System::Registry::{
-        HKEY,
-        HKEY_CURRENT_USER,
-        KEY_ENUMERATE_SUB_KEYS,
-        KEY_QUERY_VALUE,
-        KEY_SET_VALUE,
-        REG_SZ,
-        RegCloseKey,
-        RegEnumKeyExW,
-        RegOpenKeyExW,
-        RegQueryValueExW,
-        RegSetValueExW,
+    use windows_sys::Win32::{
+        Foundation::ERROR_SUCCESS,
+        System::Registry::{
+            HKEY,
+            HKEY_CURRENT_USER,
+            KEY_ENUMERATE_SUB_KEYS,
+            KEY_QUERY_VALUE,
+            KEY_SET_VALUE,
+            REG_SZ,
+            RegCloseKey,
+            RegEnumKeyExW,
+            RegOpenKeyExW,
+            RegQueryValueExW,
+            RegSetValueExW,
+        },
     };
 
     pub const UNINSTALL_ROOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";

@@ -1,32 +1,34 @@
 use std::sync::Arc;
 
-use requiem_assets::manifest::{
-    BuildRef,
-    ClientInfo,
-    EntryKind,
-    Manifest,
-};
-use requiem_assets::recipes;
-use requiem_assets::resolve::{
-    Build,
-    Recipe,
-    resolve,
-    sha256_hex,
+use requiem_assets::{
+    manifest::{
+        BuildRef,
+        ClientInfo,
+        EntryKind,
+        Manifest,
+    },
+    recipes,
+    resolve::{
+        Build,
+        Recipe,
+        resolve,
+        sha256_hex,
+    },
 };
 use tokio::{
     fs,
     task,
 };
 
-use crate::cache::{
-    Cache,
-    DISCORD_ORIGIN,
-    DownloadReport,
-};
-use crate::discord::BuildInfo;
 use crate::{
     Error,
     Result,
+    cache::{
+        Cache,
+        DISCORD_ORIGIN,
+        DownloadReport,
+    },
+    discord::BuildInfo,
 };
 
 #[derive(Debug, Clone)]

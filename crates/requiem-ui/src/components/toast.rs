@@ -1,10 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::VecDeque,
+    rc::Rc,
+    time::Duration,
 };
-use std::collections::VecDeque;
-use std::rc::Rc;
-use std::time::Duration;
 
 use skia_safe::Color;
 
@@ -13,21 +15,21 @@ use super::{
     div,
     icon,
 };
-use crate::classes::toast as css;
-use crate::control::section;
-use crate::node::Node;
-use crate::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
+    classes::toast as css,
+    control::section,
     icons,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 const DURATION: Duration = Duration::from_millis(3000);
@@ -178,12 +180,12 @@ pub fn mount(
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-    use std::time::Instant;
     use std::{
         env,
         fs,
+        path::Path,
         thread,
+        time::Instant,
     };
 
     use skia_safe::surfaces;
@@ -193,18 +195,18 @@ mod tests {
     };
 
     use super::*;
-    use crate::font_system::TextFonts;
-    use crate::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use crate::widget::primitives::BoxWidget;
     use crate::{
         app,
+        font_system::TextFonts,
         layout,
         paint,
         signal as crate_signal,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::primitives::BoxWidget,
     };
 
     fn settle(

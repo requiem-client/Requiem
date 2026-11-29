@@ -1,35 +1,35 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::hash::Hash;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    hash::Hash,
     panic,
     path,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use crate::node::Node;
-use crate::signal::{
-    Effect,
-    Signal,
-    create_effect,
-};
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
+    node::Node,
     perf,
     signal,
+    signal::{
+        Effect,
+        Signal,
+        create_effect,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 fn recompute_if_styled(tree: &mut WidgetTree) {
@@ -253,8 +253,10 @@ fn short_file(location: &panic::Location<'_>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::ComputedStyle;
-    use crate::widget::primitives::BoxWidget;
+    use crate::{
+        style::ComputedStyle,
+        widget::primitives::BoxWidget,
+    };
 
     fn test_tree() -> WidgetTree {
         WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default())

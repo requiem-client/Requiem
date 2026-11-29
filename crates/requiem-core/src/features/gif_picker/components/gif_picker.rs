@@ -1,48 +1,54 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    ScrollViewProps,
-    StackProps,
-    TextProps,
-    div,
-    icon,
-    text,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        ScrollViewProps,
+        StackProps,
+        TextProps,
+        div,
+        icon,
+        text,
+    },
+    icons::{
+        ANALYTICS,
+        ARROW_SMALL_LEFT,
+        Icon,
+        STAR,
+        STAR_OUTLINE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::icons::{
-    ANALYTICS,
-    ARROW_SMALL_LEFT,
-    Icon,
-    STAR,
-    STAR_OUTLINE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::font_style::Weight;
 
-use crate::images::ImageCache;
-use crate::rest::endpoints::favorite_gifs::{
-    FavoriteGif,
-    FavoriteGifs,
-    GIF_TYPE_IMAGE,
-};
-use crate::rest::endpoints::gifs::{
-    GifCategory,
-    GifResult,
-};
-use crate::ui::classes::{
-    emoji_picker as classes_emoji_picker,
-    gif_picker as cls,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    emoji_picker,
+use crate::{
+    images::ImageCache,
+    rest::endpoints::{
+        favorite_gifs::{
+            FavoriteGif,
+            FavoriteGifs,
+            GIF_TYPE_IMAGE,
+        },
+        gifs::{
+            GifCategory,
+            GifResult,
+        },
+    },
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        classes::{
+            emoji_picker as classes_emoji_picker,
+            gif_picker as cls,
+        },
+        emoji_picker,
+    },
 };
 
 const EMPTY_HINTS: [&str; 5] = [

@@ -1,50 +1,56 @@
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Align,
+        StackProps,
+        TextLinkProps,
+        TextLinkVariant,
+        TextProps,
+        div,
+        icon,
+        scroll_view,
+        search_bar,
+        text,
+    },
+    control::section,
+    icons::{
+        CHEVRON_SMALL_RIGHT,
+        COPY,
+        SETTINGS,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        primitives::{
+            ButtonWidget,
+            ClickAreaWidget,
+        },
+    },
 };
-use requiem_ui::components::{
-    Align,
-    StackProps,
-    TextLinkProps,
-    TextLinkVariant,
-    TextProps,
-    div,
-    icon,
-    scroll_view,
-    search_bar,
-    text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::control::section;
-use requiem_ui::icons::{
-    CHEVRON_SMALL_RIGHT,
-    COPY,
-    SETTINGS,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::{
-    ButtonWidget,
-    ClickAreaWidget,
-};
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
 use super::playground_stories::{
     self as stories,
     Story,
 };
-use crate::ui::TEXT_STRONG;
-use crate::ui::classes::playground as css;
+use crate::ui::{
+    TEXT_STRONG,
+    classes::playground as css,
+};
 
 pub struct Playground {
     pub name: &'static str,

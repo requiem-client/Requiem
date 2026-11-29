@@ -1,65 +1,71 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::Instant;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    sync::OnceLock,
+    time::Instant,
+};
 
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    line_clamp_class,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        line_clamp_class,
+    },
+    icons::CHEVRON_LARGE_DOWN,
+    node::Node,
+    signal,
+    signal::Signal,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::{
+            AnimatedIconWidget,
+            ChevronWidget,
+            HoverRollWidget,
+            TextWidget,
+        },
+    },
 };
-use requiem_ui::icons::CHEVRON_LARGE_DOWN;
-use requiem_ui::node::Node;
-use requiem_ui::signal;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    AnimatedIconWidget,
-    ChevronWidget,
-    HoverRollWidget,
-    TextWidget,
+use skia_safe::{
+    Canvas,
+    font_style::Weight,
 };
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-};
-use skia_safe::Canvas;
-use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::lottie::{
-    asset_json,
-    fix_mask_gaps,
-    recolor_fills_and_strokes,
-};
-use crate::models::id::marker;
-use crate::state::AppState;
-use crate::ui::audio_menu::Kind;
-use crate::ui::classes::user_panel;
-use crate::ui::{
-    Fonts,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    account_popout,
-    audio_menu,
-    context_menu,
-    context_menus,
-    custom_status,
-    voice_panel,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    lottie::{
+        asset_json,
+        fix_mask_gaps,
+        recolor_fills_and_strokes,
+    },
     models,
+    models::id::marker,
+    state::AppState,
     ui,
+    ui::{
+        Fonts,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        account_popout,
+        audio_menu,
+        audio_menu::Kind,
+        classes::user_panel,
+        context_menu,
+        context_menus,
+        custom_status,
+        voice_panel,
+    },
 };
 
 const MIC_LOTTIE: &str = "lottie/mic";

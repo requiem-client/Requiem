@@ -7,10 +7,12 @@ use skia_safe::{
     Rect,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

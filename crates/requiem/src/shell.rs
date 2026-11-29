@@ -1,123 +1,127 @@
-use std::rc::Rc;
-use std::sync::Mutex;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    rc::Rc,
+    sync::Mutex,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_core::gateway::guild_subscriptions;
-use requiem_core::state::{
-    AppState,
-    DmChannel,
-    FriendsTab,
-};
-use requiem_core::ui::classes::message_list;
-use requiem_core::ui::message_list::{
-    ChatColors,
-    header_icon_button,
-};
-use requiem_core::ui::modal_stack::register;
-use requiem_core::ui::{
-    Destination,
-    ProfileTab,
-    RootContext,
-    RootSignals,
-    account_popout,
-    attachments,
-    borrow_images,
-    borrow_queries,
-    call_view,
-    channel_sidebar,
-    context_menu,
-    context_menus,
-    create_channel,
-    create_guild,
-    custom_status,
-    detach_only_child,
-    devtools,
-    dm_profile,
-    emoji_popout,
-    full_profile,
-    guild_rail,
-    guild_settings as ui_guild_settings,
-    home,
-    inbox,
-    invite_modal,
-    loading_screen,
-    media_viewer,
-    member_list,
-    message_confirm,
-    message_list as ui_message_list,
-    modal_stack,
-    navigation,
-    new_message,
-    notification_settings,
-    pins,
-    playground,
-    plugin_install,
-    plugin_modal,
-    plugin_view,
-    profile_popout,
-    quick_switcher,
-    read_state,
-    resolve_selected_guild,
-    role_popout,
-    search,
-    search_filters,
-    shortcuts_dialog,
-    sidebar_resize,
-    thread_browser,
-    threads,
-    user_panel,
-    video_player,
-};
-use requiem_core::utils::prefs;
 use requiem_core::{
     channel_lookup,
     config,
+    gateway::guild_subscriptions,
     images,
     models,
     plugins,
+    state::{
+        AppState,
+        DmChannel,
+        FriendsTab,
+    },
     ui,
+    ui::{
+        Destination,
+        ProfileTab,
+        RootContext,
+        RootSignals,
+        account_popout,
+        attachments,
+        borrow_images,
+        borrow_queries,
+        call_view,
+        channel_sidebar,
+        classes::message_list,
+        context_menu,
+        context_menus,
+        create_channel,
+        create_guild,
+        custom_status,
+        detach_only_child,
+        devtools,
+        dm_profile,
+        emoji_popout,
+        full_profile,
+        guild_rail,
+        guild_settings as ui_guild_settings,
+        home,
+        inbox,
+        invite_modal,
+        loading_screen,
+        media_viewer,
+        member_list,
+        message_confirm,
+        message_list as ui_message_list,
+        message_list::{
+            ChatColors,
+            header_icon_button,
+        },
+        modal_stack,
+        modal_stack::register,
+        navigation,
+        new_message,
+        notification_settings,
+        pins,
+        playground,
+        plugin_install,
+        plugin_modal,
+        plugin_view,
+        profile_popout,
+        quick_switcher,
+        read_state,
+        resolve_selected_guild,
+        role_popout,
+        search,
+        search_filters,
+        shortcuts_dialog,
+        sidebar_resize,
+        thread_browser,
+        threads,
+        user_panel,
+        video_player,
+    },
+    utils::prefs,
 };
-use requiem_ui::components::{
-    div,
-    toast,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::{
-    CLYDE,
-    FRIENDS,
-    GROUP,
-    GROUP_PLUS,
-    PHONE_CALL,
-    PIN,
-    USER_CIRCLE_STATUS,
-    VIDEO,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal;
-use requiem_ui::style::{
-    ComputedStyle,
-    cascade,
-    parser,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    components::{
+        div,
+        toast,
+    },
+    control::section,
+    icons::{
+        CLYDE,
+        FRIENDS,
+        GROUP,
+        GROUP_PLUS,
+        PHONE_CALL,
+        PIN,
+        USER_CIRCLE_STATUS,
+        VIDEO,
+    },
+    node::Node,
+    signal,
+    style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::BoxWidget,
+    },
 };
 
-use crate::features::user_settings::{
-    profile_dialogs,
-    profile_settings,
-    settings_modal,
-};
-use crate::features::voice::voice_settings;
 use crate::features::{
     guild_settings,
     title_bar,
+    user_settings::{
+        profile_dialogs,
+        profile_settings,
+        settings_modal,
+    },
+    voice::voice_settings,
 };
 
 fn own_avatar_pending(
@@ -1632,22 +1636,24 @@ pub fn mount_root(
 
 #[cfg(test)]
 mod frame_layout_tests {
-    use requiem_ui::components::{
-        TextProps,
-        TextVariant,
-        div,
-    };
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade as style_cascade,
-    };
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
         app,
+        components::{
+            TextProps,
+            TextVariant,
+            div,
+        },
+        font_system::TextFonts,
         layout,
         paint,
+        style::{
+            ComputedStyle,
+            cascade as style_cascade,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use taffy::{
         AvailableSpace,

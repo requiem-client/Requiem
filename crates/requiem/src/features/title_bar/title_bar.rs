@@ -1,80 +1,88 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use requiem_core::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    state::AppState,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        devtools,
+        inbox,
+    },
+    utils::guild,
 };
-use requiem_core::state::AppState;
-use requiem_core::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    devtools,
-    inbox,
-};
-use requiem_core::utils::guild;
-use requiem_ui::app::{
-    WindowAction,
-    request_window_action,
-};
-use requiem_ui::colors::{
-    GREEN_360,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-};
-use requiem_ui::components::{
-    Align,
-    AvatarProps,
-    ButtonProps,
-    ButtonVariant,
-    Justify,
-    StackProps,
-    TextProps,
-    TooltipPosition,
-    TooltipProps,
-    avatar,
-    div,
-    icon,
-    text,
-    tooltip,
-};
-use requiem_ui::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::icons::{
-    ARROW_SMALL_LEFT,
-    ARROW_SMALL_RIGHT,
-    CIRCLE_QUESTION,
-    DOWNLOAD,
-    INBOX,
-    Icon,
-    STAFF_BADGE,
-    WIN_CLOSE,
-    WIN_MAXIMIZE,
-    WIN_MINIMIZE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::AvatarShape;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-    primitives,
+use requiem_ui::{
+    app::{
+        WindowAction,
+        request_window_action,
+    },
+    colors::{
+        GREEN_360,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+    },
+    components::{
+        Align,
+        AvatarProps,
+        ButtonProps,
+        ButtonVariant,
+        Justify,
+        StackProps,
+        TextProps,
+        TooltipPosition,
+        TooltipProps,
+        avatar,
+        div,
+        icon,
+        text,
+        tooltip,
+    },
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    icons::{
+        ARROW_SMALL_LEFT,
+        ARROW_SMALL_RIGHT,
+        CIRCLE_QUESTION,
+        DOWNLOAD,
+        INBOX,
+        Icon,
+        STAFF_BADGE,
+        WIN_CLOSE,
+        WIN_MAXIMIZE,
+        WIN_MINIMIZE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        primitives,
+        primitives::AvatarShape,
+    },
 };
 use requiem_updater::run::State;
 use skia_safe::{
@@ -82,8 +90,10 @@ use skia_safe::{
     Color,
 };
 
-use crate::shell::classes::title_bar as classes;
-use crate::updater;
+use crate::{
+    shell::classes::title_bar as classes,
+    updater,
+};
 
 const FALLBACK_BACKGROUND: Color = Color::from_argb(255, 0x1A, 0x1A, 0x1E);
 

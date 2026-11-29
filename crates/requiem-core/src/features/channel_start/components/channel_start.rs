@@ -1,27 +1,33 @@
-use requiem_ui::components::{
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    components::{
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        message_text,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 use skia_safe::font_style::Weight;
 
-use crate::models::{
-    Channel,
-    Permissions,
-    Role,
-};
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::classes::channel_start as cls;
-use crate::ui::message_list::ChatColors;
-use crate::ui::profile_popout;
-use crate::ui::profile_popout::{
-    DEFAULT_ROLE_COLOR,
-    accent_to_color,
+use crate::{
+    models::{
+        Channel,
+        Permissions,
+        Role,
+    },
+    state::AppState,
+    ui,
+    ui::{
+        classes::channel_start as cls,
+        message_list::ChatColors,
+        profile_popout,
+        profile_popout::{
+            DEFAULT_ROLE_COLOR,
+            accent_to_color,
+        },
+    },
 };
 
 pub fn build(

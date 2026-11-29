@@ -1,20 +1,20 @@
 pub mod paths;
 
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    MutexGuard,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
     fmt,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     result,
+    sync::{
+        Arc,
+        Mutex,
+        MutexGuard,
+        OnceLock,
+    },
+    time::Duration,
 };
 
 pub use rusqlite::{

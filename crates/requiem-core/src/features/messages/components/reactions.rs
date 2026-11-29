@@ -1,81 +1,87 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashSet,
+    rc::Rc,
 };
-use std::collections::HashSet;
-use std::rc::Rc;
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    Padding,
-    PopoverProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::icons::EMOJI_SLIGHTLY_SMILING_FACE;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     app,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        Padding,
+        PopoverProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    icons::EMOJI_SLIGHTLY_SMILING_FACE,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::ImageWidget,
+    },
 };
 use skia_safe::{
     Canvas,
     Color,
 };
 
-use crate::config::BackendConfig;
-use crate::frecency::Frecency;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    config::BackendConfig,
+    frecency::Frecency,
+    images::ImageCache,
+    models::{
+        Id,
+        Message,
+        Reaction,
+        ReactionEmoji,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    rest::{
+        RestError,
+        endpoints::{
+            emoji_frecency,
+            reactions,
+        },
+    },
+    ui::{
+        classes::reactions as cls,
+        context_menu,
+        context_menus::{
+            MenuEnv,
+            run_with_toast,
+        },
+        emoji_anim::EmojiImageWidget,
+        emoji_names,
+        emoji_picker,
+        emoji_picker::CustomEmojiSource,
+        emoji_skin,
+        message_toolbar,
+        twemoji,
+    },
+    utils::time,
 };
-use crate::models::{
-    Id,
-    Message,
-    Reaction,
-    ReactionEmoji,
-};
-use crate::rest::RestError;
-use crate::rest::endpoints::{
-    emoji_frecency,
-    reactions,
-};
-use crate::ui::classes::reactions as cls;
-use crate::ui::context_menus::{
-    MenuEnv,
-    run_with_toast,
-};
-use crate::ui::emoji_anim::EmojiImageWidget;
-use crate::ui::emoji_picker::CustomEmojiSource;
-use crate::ui::{
-    context_menu,
-    emoji_names,
-    emoji_picker,
-    emoji_skin,
-    message_toolbar,
-    twemoji,
-};
-use crate::utils::time;
 
 const FRECENCY_KEY: &str = "reaction-frecency";
 

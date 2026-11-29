@@ -55,14 +55,18 @@ pub fn idle_ms() -> Option<u64> {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 mod x11 {
-    use std::cell::RefCell;
-    use std::ptr;
-
-    use x11_dl::xlib::{
-        Display,
-        Xlib,
+    use std::{
+        cell::RefCell,
+        ptr,
     };
-    use x11_dl::xss::Xss;
+
+    use x11_dl::{
+        xlib::{
+            Display,
+            Xlib,
+        },
+        xss::Xss,
+    };
 
     struct Connection {
         xlib: Xlib,

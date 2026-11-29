@@ -1,10 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 struct Pending {

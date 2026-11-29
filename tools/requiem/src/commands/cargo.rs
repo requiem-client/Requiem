@@ -6,13 +6,15 @@ use anyhow::{
 };
 use tokio::process::Command;
 
-use crate::commands::asio;
-use crate::env::BuildEnv;
-use crate::util::{
-    DIM,
-    RESET,
-    step,
-    warn,
+use crate::{
+    commands::asio,
+    env::BuildEnv,
+    util::{
+        DIM,
+        RESET,
+        step,
+        warn,
+    },
 };
 
 const DESKTOP: &str = "requiem";

@@ -1,12 +1,14 @@
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    StatusCutout,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            StatusCutout,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,

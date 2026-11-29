@@ -1,65 +1,71 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    MenuItem,
-    Padding,
-    PopoverProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    TooltipState,
-    div,
-    icon,
-    menu,
-    popover_backdrop,
-    status_indicator,
+use requiem_ui::{
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        MenuItem,
+        Padding,
+        PopoverProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        TooltipState,
+        div,
+        icon,
+        menu,
+        popover_backdrop,
+        status_indicator,
+    },
+    icons::{
+        CHEVRON_SMALL_RIGHT,
+        COPY,
+        PENCIL,
+        USER_CIRCLE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
+    widget::primitives::HoverFlag,
 };
-use requiem_ui::icons::{
-    CHEVRON_SMALL_RIGHT,
-    COPY,
-    PENCIL,
-    USER_CIRCLE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
-};
-use requiem_ui::widget::primitives::HoverFlag;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state::AppState;
-use crate::ui::classes::account_popout as cls;
-use crate::ui::custom_status::{
-    self,
-    BubbleActions,
-    CustomStatusModalState,
-};
-use crate::ui::profile_card::CardContainer;
-use crate::ui::profile_popout::ProfileSurface;
-use crate::ui::{
-    Fonts,
-    TEXT_SECONDARY,
-    profile_card,
-    profile_popout,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    presence::{
+        CustomStatus,
+        OwnStatus,
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state::AppState,
+    ui::{
+        Fonts,
+        TEXT_SECONDARY,
+        classes::account_popout as cls,
+        custom_status::{
+            self,
+            BubbleActions,
+            CustomStatusModalState,
+        },
+        profile_card,
+        profile_card::CardContainer,
+        profile_popout,
+        profile_popout::ProfileSurface,
+    },
 };
 
 const HOVER_LINGER: Duration = Duration::from_millis(500);

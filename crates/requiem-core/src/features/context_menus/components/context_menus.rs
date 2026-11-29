@@ -1,113 +1,117 @@
-use std::fmt::Display;
-use std::future::Future;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    fmt::Display,
+    future::Future,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
-use std::time::Duration;
 
-use requiem_ui::classes::context_menu as classes_context_menu;
-use requiem_ui::components::{
-    ContextItem,
-    IconPosition,
-    SliderProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::icons::{
-    APPS,
-    BELL,
-    BOOST_GEM,
-    CALENDAR_PLUS,
-    CIRCLE_PLUS,
-    DOOR_EXIT,
-    FOLDER_PLUS,
-    GROUP_PLUS,
-    Icon,
-    SETTINGS,
-    SHIELD,
-};
 use requiem_ui::{
     app,
+    classes::context_menu as classes_context_menu,
+    components::{
+        ContextItem,
+        IconPosition,
+        SliderProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
     icons,
+    icons::{
+        APPS,
+        BELL,
+        BOOST_GEM,
+        CALENDAR_PLUS,
+        CIRCLE_PLUS,
+        DOOR_EXIT,
+        FOLDER_PLUS,
+        GROUP_PLUS,
+        Icon,
+        SETTINGS,
+        SHIELD,
+    },
     node,
     timer,
     widget,
 };
 
-use crate::config::BackendConfig;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::{
-    Attachment,
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::messages::{
-    AttachmentPatch,
-    edit_message_attachments,
-};
-use crate::rest::endpoints::relationships::{
-    self,
-    BLOCKED,
-    FRIEND,
-    PENDING_OUTGOING,
-};
-use crate::rest::endpoints::{
-    guilds,
-    messages,
-};
-use crate::ui::classes::voice_users as classes_voice_users;
-use crate::ui::context_menu::{
-    self as menu,
-    ConfirmRequest,
-    EditorCommand,
-};
-use crate::ui::invite_modal::location;
-use crate::ui::profile_popout::relationship_kind;
-use crate::ui::{
-    attachments,
-    create_channel,
-    emoji_skin,
-    guild_settings,
-    invite_modal,
-    media_viewer,
-    message_confirm,
-    message_edit,
-    message_embed,
-    notification_settings,
-    pins,
-    playground,
-    plugin_view,
-    reactions,
-    reply,
-    threads,
-    voice_users,
-};
-use crate::utils::voice_settings::{
-    slider_to_volume,
-    volume_to_slider,
-};
-use crate::utils::{
-    link,
-    prefs,
-};
 use crate::{
+    config::BackendConfig,
     images,
     models,
+    models::{
+        Attachment,
+        Channel,
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
     plugins,
+    query::QueryClient,
     rest,
+    rest::{
+        HttpClient,
+        endpoints::{
+            guilds,
+            messages,
+            messages::{
+                AttachmentPatch,
+                edit_message_attachments,
+            },
+            relationships::{
+                self,
+                BLOCKED,
+                FRIEND,
+                PENDING_OUTGOING,
+            },
+        },
+    },
     state,
     ui,
+    ui::{
+        attachments,
+        classes::voice_users as classes_voice_users,
+        context_menu::{
+            self as menu,
+            ConfirmRequest,
+            EditorCommand,
+        },
+        create_channel,
+        emoji_skin,
+        guild_settings,
+        invite_modal,
+        invite_modal::location,
+        media_viewer,
+        message_confirm,
+        message_edit,
+        message_embed,
+        notification_settings,
+        pins,
+        playground,
+        plugin_view,
+        profile_popout::relationship_kind,
+        reactions,
+        reply,
+        threads,
+        voice_users,
+    },
+    utils::{
+        link,
+        prefs,
+        voice_settings::{
+            slider_to_volume,
+            volume_to_slider,
+        },
+    },
     voice_control,
 };
 

@@ -1,15 +1,17 @@
 use std::str;
 
-use crate::Error;
-use crate::manifest::{
-    Entry,
-    EntryKind,
-    Manifest,
-};
-use crate::resolve::sha256_hex;
-use crate::svg::{
-    self,
-    SvgIcon,
+use crate::{
+    Error,
+    manifest::{
+        Entry,
+        EntryKind,
+        Manifest,
+    },
+    resolve::sha256_hex,
+    svg::{
+        self,
+        SvgIcon,
+    },
 };
 
 pub struct VerifiedChunk<'a> {

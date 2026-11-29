@@ -3,8 +3,10 @@ use super::super::{
     RequestExtras,
     RestError,
 };
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
+use crate::models::{
+    Id,
+    id::marker::UserMarker,
+};
 
 pub const FRIEND: u8 = 1;
 pub const BLOCKED: u8 = 2;

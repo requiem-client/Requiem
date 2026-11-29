@@ -1,6 +1,8 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
 use skia_safe::{
     Canvas,
@@ -11,15 +13,15 @@ use taffy::{
     Size,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::anim::FloatTransition;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     paint as crate_paint,
     style,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::FloatTransition,
+    },
 };
 
 #[derive(Clone, Default)]

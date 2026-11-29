@@ -6,11 +6,13 @@ use skia_safe::{
     Point,
 };
 
-use crate::components::tooltip::TooltipState;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    components::tooltip::TooltipState,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct TooltipAnchorWidget {

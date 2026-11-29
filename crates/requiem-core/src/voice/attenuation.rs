@@ -1,9 +1,13 @@
-use std::sync::Once;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
+use std::{
+    sync::{
+        Once,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
+    thread::Builder,
 };
-use std::thread::Builder;
 
 use crate::utils::voice_settings;
 
@@ -38,31 +42,37 @@ fn wanted() -> Option<f32> {
 
 #[cfg(windows)]
 mod platform {
-    use std::collections::HashMap;
-    use std::time::Duration;
     use std::{
+        collections::HashMap,
         ptr,
         thread,
+        time::Duration,
     };
 
-    use windows::Win32::Media::Audio::{
-        IAudioSessionControl2,
-        IAudioSessionManager2,
-        IMMDeviceEnumerator,
-        ISimpleAudioVolume,
-        MMDeviceEnumerator,
-        eConsole,
-        eRender,
+    use windows::{
+        Win32::{
+            Media::Audio::{
+                IAudioSessionControl2,
+                IAudioSessionManager2,
+                IMMDeviceEnumerator,
+                ISimpleAudioVolume,
+                MMDeviceEnumerator,
+                eConsole,
+                eRender,
+            },
+            System::{
+                Com::{
+                    CLSCTX_ALL,
+                    COINIT_MULTITHREADED,
+                    CoCreateInstance,
+                    CoInitializeEx,
+                },
+                Threading::GetCurrentProcessId,
+            },
+        },
+        core,
+        core::Interface,
     };
-    use windows::Win32::System::Com::{
-        CLSCTX_ALL,
-        COINIT_MULTITHREADED,
-        CoCreateInstance,
-        CoInitializeEx,
-    };
-    use windows::Win32::System::Threading::GetCurrentProcessId;
-    use windows::core;
-    use windows::core::Interface;
 
     type Ducked = HashMap<u32, f32>;
 
@@ -159,12 +169,14 @@ mod platform {
 /// are driven with `pactl`, so no audio library is linked.
 #[cfg(all(unix, not(target_os = "macos")))]
 mod platform {
-    use std::collections::HashMap;
-    use std::process::{
-        Command,
-        Stdio,
+    use std::{
+        collections::HashMap,
+        process::{
+            Command,
+            Stdio,
+        },
+        time::Duration,
     };
-    use std::time::Duration;
 
     /// Sink-input index to the volume it had before it was ducked.
     type Ducked = HashMap<u64, u64>;

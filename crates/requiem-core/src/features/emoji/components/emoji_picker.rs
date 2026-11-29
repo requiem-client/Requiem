@@ -1,66 +1,70 @@
-use std::cell::{
-    Cell,
-    OnceCell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::sync::OnceLock;
 use std::{
+    cell::{
+        Cell,
+        OnceCell,
+        RefCell,
+    },
     cmp,
+    collections::{
+        HashMap,
+        HashSet,
+    },
     env,
     ptr,
+    rc::Rc,
+    sync::OnceLock,
 };
 
 use emojis::{
     Emoji,
     Group,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    PopoverProps,
-    ScrollViewProps,
-    TextInputProps,
-    TextProps,
-    div,
-    icon,
-    input_leading_icon,
-    text,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        PopoverProps,
+        ScrollViewProps,
+        TextInputProps,
+        TextProps,
+        div,
+        icon,
+        input_leading_icon,
+        text,
+    },
+    control,
+    icons::{
+        BICYCLE,
+        CHEVRON_SMALL_DOWN,
+        CHEVRON_SMALL_RIGHT,
+        CLOCK,
+        EMOJI_SLIGHTLY_SMILING_FACE,
+        FLAG,
+        FOOD,
+        GAME_CONTROLLER,
+        HEART,
+        Icon,
+        LOCK,
+        MAGNIFYING_GLASS,
+        NATURE,
+        OBJECT,
+        TROPHY,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        Widget,
+        primitives,
+        primitives::ImageWidget,
+    },
 };
-use requiem_ui::control;
-use requiem_ui::icons::{
-    BICYCLE,
-    CHEVRON_SMALL_DOWN,
-    CHEVRON_SMALL_RIGHT,
-    CLOCK,
-    EMOJI_SLIGHTLY_SMILING_FACE,
-    FLAG,
-    FOOD,
-    GAME_CONTROLLER,
-    HEART,
-    Icon,
-    LOCK,
-    MAGNIFYING_GLASS,
-    NATURE,
-    OBJECT,
-    TROPHY,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{
-    Widget,
-    primitives,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 use taffy::{
     AvailableSpace,
     Size,
@@ -72,42 +76,42 @@ use virtualization::{
     TILE_ROW_HEIGHT,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    CustomEmoji,
-    Id,
-};
-use crate::ui::classes::{
-    emoji_picker as cls,
-    emoji_picker,
-};
-use crate::ui::emoji_anim::EmojiImageWidget;
-use crate::ui::gif_picker::{
-    self,
-    GifPickerState,
-};
-use crate::ui::guild_rail::RailPillWidget;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    context_menus,
-    emoji_anim,
-    emoji_names,
-    emoji_skin,
-    emoji_style_menu,
-    emoji_usage,
-    twemoji,
-};
-use crate::utils::{
-    guild,
-    time,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    models::{
+        CustomEmoji,
+        Id,
+        id::marker::GuildMarker,
+    },
     state,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::{
+            emoji_picker as cls,
+            emoji_picker,
+        },
+        context_menus,
+        emoji_anim,
+        emoji_anim::EmojiImageWidget,
+        emoji_names,
+        emoji_skin,
+        emoji_style_menu,
+        emoji_usage,
+        gif_picker::{
+            self,
+            GifPickerState,
+        },
+        guild_rail::RailPillWidget,
+        twemoji,
+    },
+    utils::{
+        guild,
+        time,
+    },
 };
 
 pub(super) fn emoji_glyph(
@@ -846,10 +850,12 @@ fn build_header(
 }
 
 mod session {
-    use std::cell::Cell;
-    use std::time::{
-        Duration,
-        Instant,
+    use std::{
+        cell::Cell,
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
     use requiem_ui::widget::Widget;

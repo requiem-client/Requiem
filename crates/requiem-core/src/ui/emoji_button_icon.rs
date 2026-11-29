@@ -1,16 +1,20 @@
-use std::cell::Cell;
-use std::sync::OnceLock;
-use std::time::{
-    Instant,
-    SystemTime,
-    UNIX_EPOCH,
+use std::{
+    cell::Cell,
+    sync::OnceLock,
+    time::{
+        Instant,
+        SystemTime,
+        UNIX_EPOCH,
+    },
 };
 
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    primitives,
+use requiem_ui::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives,
+    },
 };
 use skia_safe::{
     Canvas,

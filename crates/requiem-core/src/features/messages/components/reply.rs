@@ -1,41 +1,44 @@
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::Mutex;
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    sync::Mutex,
+};
 
-use requiem_ui::colors;
-use requiem_ui::colors::TEXT_ANCHOR;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    line_clamp_class,
-    message_text,
+use requiem_ui::{
+    colors,
+    colors::TEXT_ANCHOR,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        line_clamp_class,
+        message_text,
+    },
+    icons::{
+        AT,
+        CIRCLE_X,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+            MarkdownFeatures,
+        },
+    },
 };
-use requiem_ui::icons::{
-    AT,
-    CIRCLE_X,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-    MarkdownFeatures,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    primitives,
-};
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
@@ -43,24 +46,27 @@ use skia_safe::{
     PaintStyle,
     PathBuilder,
     Rect,
+    font_style::Weight,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::rest::endpoints::messages::ReplyTo;
-use crate::ui::classes::reply as cls;
-use crate::ui::{
-    author_style,
-    twemoji,
-};
 use crate::{
     models,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::messages::ReplyTo,
     ui,
+    ui::{
+        author_style,
+        classes::reply as cls,
+        twemoji,
+    },
 };
 
 #[derive(Clone)]
@@ -394,17 +400,19 @@ impl Widget for ConnectorWidget {
 
 #[cfg(test)]
 mod tests {
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
+        font_system::TextFonts,
         layout,
         paint as requiem_ui_paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use taffy::{
         AvailableSpace,

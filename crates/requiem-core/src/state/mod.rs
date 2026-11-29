@@ -96,17 +96,21 @@ pub use voice_state_store::{
     VoiceStateStore,
 };
 
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::member_requests;
-use crate::models;
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Message,
-    Permissions,
-    permissions,
+use crate::{
+    gateway::{
+        events::GatewayEvent,
+        member_requests,
+    },
+    models,
+    models::{
+        Id,
+        Message,
+        Permissions,
+        id::marker::ChannelMarker,
+        permissions,
+    },
+    ui::devtools,
 };
-use crate::ui::devtools;
 
 pub trait Store {
     fn handle(
@@ -355,16 +359,18 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::models::id::marker::{
-        ChannelMarker,
-        GuildMarker,
+    use crate::{
+        models::{
+            Id,
+            Message,
+            Permissions as P,
+            id::marker::{
+                ChannelMarker,
+                GuildMarker,
+            },
+        },
+        state::message_store::TRUNCATED_VIEW_SIZE,
     };
-    use crate::models::{
-        Id,
-        Message,
-        Permissions as P,
-    };
-    use crate::state::message_store::TRUNCATED_VIEW_SIZE;
 
     fn edited(
         event: GatewayEvent,

@@ -1,7 +1,9 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::time::Duration;
+use std::{
+    env,
+    time::Duration,
+};
 
 use futures_util::StreamExt;
 use requiem_h3::connection::{

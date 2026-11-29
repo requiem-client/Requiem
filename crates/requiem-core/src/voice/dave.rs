@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::num::NonZeroU16;
+use std::{
+    collections::HashMap,
+    num::NonZeroU16,
+};
 
 use davey::{
     DaveSession,

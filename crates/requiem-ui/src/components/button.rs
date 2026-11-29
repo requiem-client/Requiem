@@ -1,21 +1,23 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
 use super::text::{
     TextProps,
     text,
 };
-use crate::classes::button as classes_button;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::{
-    ButtonWidget,
-    PulsingEllipsisWidget,
-};
 use crate::{
+    classes::button as classes_button,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
     widget,
+    widget::primitives::{
+        ButtonWidget,
+        PulsingEllipsisWidget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

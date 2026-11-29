@@ -1,46 +1,48 @@
-use std::cell::RefCell;
-use std::collections::hash_map::DefaultHasher;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::path::Path;
-use std::rc::Rc;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+        hash_map::DefaultHasher,
+    },
     env,
     fs,
+    hash::{
+        Hash,
+        Hasher,
+    },
     mem,
     path,
+    path::Path,
     process,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+        atomic::{
+            AtomicU64,
+            Ordering,
+        },
+    },
+    time::Duration,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use requiem_ui::perf;
-use skia_safe::image::CachingHint;
 use skia_safe::{
+    image::CachingHint,
     images,
     surfaces,
 };
 use tokio::runtime::Handle;
 
-use crate::net_profile::Resource;
 use crate::{
     decode_pool,
     net_profile,
+    net_profile::Resource,
     ui,
 };
 
@@ -583,9 +585,11 @@ fn decode_thumbhash(base64_hash: &str) -> Option<skia_safe::Image> {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::AtomicUsize;
-    use std::thread;
-    use std::time::Instant;
+    use std::{
+        sync::atomic::AtomicUsize,
+        thread,
+        time::Instant,
+    };
 
     use tokio::runtime::Builder;
 

@@ -6,8 +6,10 @@ use skia_safe::{
     Rect,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::AbsoluteRect;
+use crate::{
+    style::ComputedStyle,
+    widget::AbsoluteRect,
+};
 
 pub(super) fn paint_background(
     canvas: &Canvas,

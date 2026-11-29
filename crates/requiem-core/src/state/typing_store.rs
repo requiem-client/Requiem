@@ -1,21 +1,27 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::signal::KeyedSignal;
-use requiem_ui::timer::set_timeout;
+use requiem_ui::{
+    signal::KeyedSignal,
+    timer::set_timeout,
+};
 
 use super::{
     Action,
     Store,
 };
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    UserMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        UserMarker,
+    },
 };
 
 /// How long a `TYPING_START` counts: Discord shows someone as typing for ten seconds unless

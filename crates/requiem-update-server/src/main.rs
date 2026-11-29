@@ -1,32 +1,34 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
-use std::sync::Arc;
-use std::time::Duration;
 use std::{
     env,
     process,
+    sync::Arc,
+    time::Duration,
 };
 
 use env_logger::{
     Builder,
     Env,
 };
-use requiem_update_server::auth::{
-    Authenticator,
-    GithubJwks,
-    GithubOidc,
-    OidcPolicy,
-    StaticToken,
-};
 use requiem_update_server::{
     AppState,
     Config,
+    auth::{
+        Authenticator,
+        GithubJwks,
+        GithubOidc,
+        OidcPolicy,
+        StaticToken,
+    },
     router,
     store,
 };
 use reqwest::Client;
-use tokio::net::TcpListener;
-use tokio::signal;
+use tokio::{
+    net::TcpListener,
+    signal,
+};
 
 fn env(name: &str) -> Option<String> {
     env::var(name).ok().filter(|v| !v.trim().is_empty())

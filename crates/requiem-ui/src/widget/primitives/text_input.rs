@@ -1,22 +1,25 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::mem;
-use std::ops::Range;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        hash_map::DefaultHasher,
+    },
+    hash::{
+        Hash,
+        Hasher,
+    },
+    mem,
+    ops::Range,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use cosmic_text::fontdb::Weight as FdWeight;
 use cosmic_text::{
     Attrs,
     Buffer,
@@ -28,6 +31,7 @@ use cosmic_text::{
     Shaping,
     UnderlineStyle,
     Wrap,
+    fontdb::Weight as FdWeight,
 };
 use skia_safe::{
     Canvas,
@@ -45,57 +49,59 @@ use taffy::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::markdown::{
-    self,
-    MarkdownFeatures,
-    SpanAttrs,
-};
-use super::message_text::{
-    CustomEmojiResolver,
-    EMOJI_PLACEHOLDER,
-    EMOJI_SCALE,
-    EmojiProvider,
-    custom_emoji_tokens,
-};
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-    SURFACE_HIGH,
-    TEXT_ANCHOR,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::font_system::{
-    GG_SANS_MONO_FAMILY,
-    gg_sans_family,
-};
-use crate::glyph_cache::{
-    GlyphCache,
-    SkiaDecorationRenderer,
-    paint_glyph,
-};
-use crate::icon_handle::IconPath;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use super::{
+    markdown::{
+        self,
+        MarkdownFeatures,
+        SpanAttrs,
+    },
+    message_text::{
+        CustomEmojiResolver,
+        EMOJI_PLACEHOLDER,
+        EMOJI_SCALE,
+        EmojiProvider,
+        custom_emoji_tokens,
+    },
 };
 use crate::{
     app,
     clipboard,
     colors,
+    colors::{
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+        SURFACE_HIGH,
+        TEXT_ANCHOR,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    font_system::{
+        GG_SANS_MONO_FAMILY,
+        gg_sans_family,
+    },
+    glyph_cache::{
+        GlyphCache,
+        SkiaDecorationRenderer,
+        paint_glyph,
+    },
+    icon_handle::IconPath,
     icons,
     paint as crate_paint,
     signal,
+    style::ComputedStyle,
     timestamp,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 const MARKDOWN_CODE_FONT_SCALE: f32 = 0.85;
@@ -4490,18 +4496,20 @@ mod selection_tests {
     };
 
     use super::*;
-    use crate::node::Node;
-    use crate::signal::{
-        flush,
-        signal,
-    };
-    use crate::style::ComputedStyle;
-    use crate::widget::WidgetTree;
-    use crate::widget::primitives::BoxWidget;
     use crate::{
         control,
         font_system,
+        node::Node,
         paint as crate_paint,
+        signal::{
+            flush,
+            signal,
+        },
+        style::ComputedStyle,
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
 
     fn plain_widget() -> TextInputWidget {
@@ -5366,8 +5374,10 @@ mod selection_tests {
 #[cfg(test)]
 mod layout_invariant_tests {
     use super::*;
-    use crate::font_system;
-    use crate::widget::Widget;
+    use crate::{
+        font_system,
+        widget::Widget,
+    };
 
     const LINE: f32 = 22.0;
     const WIDTHS: [f32; 4] = [180.0, 320.0, 560.0, 1000.0];

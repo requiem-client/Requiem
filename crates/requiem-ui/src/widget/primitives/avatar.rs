@@ -14,15 +14,15 @@ use skia_safe::{
     surfaces,
 };
 
-use crate::icon_handle::IconPath;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     icon_handle,
+    icon_handle::IconPath,
+    style::ComputedStyle,
     svg_icon,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]

@@ -6,10 +6,14 @@ use super::wire::{
     ListOpKind,
     MemberListUpdate,
 };
-use crate::models;
-use crate::models::GuildMember;
-use crate::models::id::marker;
-use crate::presence::CustomStatus;
+use crate::{
+    models,
+    models::{
+        GuildMember,
+        id::marker,
+    },
+    presence::CustomStatus,
+};
 
 #[derive(Clone, Debug)]
 pub enum MemberListRow {

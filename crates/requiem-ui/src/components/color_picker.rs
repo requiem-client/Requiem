@@ -1,12 +1,8 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+use std::{
+    cell::Cell,
+    rc::Rc,
 };
+
 use skia_safe::{
     Canvas,
     Color,
@@ -17,44 +13,52 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use super::text_input::{
-    TextInputProps,
-    input_accessory,
-};
-use crate::classes::color_picker as cls;
-use crate::colors::INPUT_PLACEHOLDER;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::style::ComputedStyle;
-use crate::widget::primitives::{
-    ButtonWidget,
-    corner_radii,
-    has_any_corner_radius,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
+    text_input::{
+        TextInputProps,
+        input_accessory,
+    },
 };
 use crate::{
+    classes::color_picker as cls,
+    colors::INPUT_PLACEHOLDER,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
     icons,
+    node::Node,
     paint as crate_paint,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            ButtonWidget,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 
 pub fn parse_hex_color(text: &str) -> Option<u32> {

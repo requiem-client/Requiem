@@ -1,30 +1,38 @@
 //! Names for channels mentioned as `<#id>`, for any channel the account can reach: in the
 //! store when it's there, otherwise fetched once.
 
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::sync::Mutex;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::{
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    sync::{
+        Mutex,
+        atomic::{
+            AtomicU64,
+            Ordering,
+        },
+    },
 };
 
 use requiem_ui::widget::primitives;
 
-use crate::models::{
-    Id,
-    Permissions,
+use crate::{
+    models::{
+        Id,
+        Permissions,
+    },
+    rest::{
+        RequestExtras,
+        RestError,
+    },
+    ui,
+    ui::{
+        home,
+        home::HomeEnv,
+    },
 };
-use crate::rest::{
-    RequestExtras,
-    RestError,
-};
-use crate::ui;
-use crate::ui::home;
-use crate::ui::home::HomeEnv;
 
 /// What a fetch found: the name, or that the channel exists but isn't open to this
 /// account. A channel that doesn't exist is recorded as `None`.

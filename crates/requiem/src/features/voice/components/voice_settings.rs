@@ -1,88 +1,96 @@
-use std::cell::Cell;
-use std::fs;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    fs,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_core::sounds::Sound;
-use requiem_core::state::AppState;
-use requiem_core::ui::SettingsUiState;
-use requiem_core::ui::dialog::Dialog;
-use requiem_core::utils::link;
-use requiem_core::utils::voice_settings::{
-    self,
-    AudioSubsystem,
-    InputMode,
-    InputProfile,
-    MAX_PTT_RELEASE_DELAY,
-    VoiceSettings,
-    slider_to_volume,
-    volume_to_slider,
-};
 use requiem_core::{
     models,
     sounds,
+    sounds::Sound,
+    state::AppState,
+    ui::{
+        SettingsUiState,
+        dialog::Dialog,
+    },
+    utils::{
+        link,
+        voice_settings::{
+            self,
+            AudioSubsystem,
+            InputMode,
+            InputProfile,
+            MAX_PTT_RELEASE_DELAY,
+            VoiceSettings,
+            slider_to_volume,
+            volume_to_slider,
+        },
+    },
     voice,
-};
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    AccordionProps,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    ControlItemProps,
-    FormItemProps,
-    MessageTextProps,
-    RadioGroupProps,
-    RadioOption,
-    SelectOption,
-    SelectProps,
-    SliderProps,
-    SwitchProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::BELL;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
 };
 use requiem_ui::{
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        AccordionProps,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        ControlItemProps,
+        FormItemProps,
+        MessageTextProps,
+        RadioGroupProps,
+        RadioOption,
+        SelectOption,
+        SelectProps,
+        SliderProps,
+        SwitchProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+    },
+    control::section,
+    icons::BELL,
+    node::Node,
     signal as requiem_ui_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
 use super::voice_meter;
-use crate::features::user_settings::settings_page::{
-    self,
-    Anchors,
-    Switches,
-    category,
-    plain,
-    rich,
-    setting,
-};
-use crate::shell::classes::{
-    settings_page as settings_page_cls,
-    voice_settings as cls,
+use crate::{
+    features::user_settings::settings_page::{
+        self,
+        Anchors,
+        Switches,
+        category,
+        plain,
+        rich,
+        setting,
+    },
+    shell::classes::{
+        settings_page as settings_page_cls,
+        voice_settings as cls,
+    },
 };
 
 const TROUBLESHOOTING_URL: &str = "https://support.discord.com/hc/en-us/articles/360045138471?utm_source=discord&utm_medium=blog&utm_campaign=2020-06_help-voice-video&utm_content=--t%3Apm";

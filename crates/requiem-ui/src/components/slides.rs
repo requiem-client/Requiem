@@ -1,22 +1,24 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
+    time::Instant,
 };
-use std::rc::Rc;
-use std::time::Instant;
 
 use super::container::div;
-use crate::classes::slides;
-use crate::node::Node;
-use crate::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use crate::widget::WidgetTree;
 use crate::{
+    classes::slides,
+    node::Node,
     signal as crate_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::WidgetTree,
 };
 
 const MASS: f32 = 1.0;

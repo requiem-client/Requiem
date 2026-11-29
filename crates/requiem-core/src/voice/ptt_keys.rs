@@ -206,13 +206,15 @@ mod platform {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 mod platform {
-    use std::cell::RefCell;
-    use std::os::raw::{
-        c_char,
-        c_int,
-        c_uint,
+    use std::{
+        cell::RefCell,
+        os::raw::{
+            c_char,
+            c_int,
+            c_uint,
+        },
+        ptr,
     };
-    use std::ptr;
 
     use x11_dl::xlib::{
         Button2Mask,

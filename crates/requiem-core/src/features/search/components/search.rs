@@ -1,141 +1,149 @@
-use std::collections::{
-    BTreeMap,
-    HashMap,
-    HashSet,
+use std::{
+    collections::{
+        BTreeMap,
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    time::Duration,
 };
-use std::rc::Rc;
-use std::time::Duration;
 
 use chrono::{
     Datelike,
     NaiveDate,
 };
-use requiem_ui::colors::{
-    INPUT_PLACEHOLDER,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
+use requiem_ui::{
+    colors::{
+        INPUT_PLACEHOLDER,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+    },
+    components::{
+        Align,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        MenuItem,
+        MessageTextProps,
+        Padding,
+        ScrollViewProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        menu,
+        message_text,
+    },
+    event::NamedKey,
+    icons::{
+        ARROW_ANGLE_RIGHT_UP,
+        ARROWS_UP_DOWN,
+        AT,
+        ATTACHMENT,
+        CHEVRON_SMALL_LEFT,
+        CHEVRON_SMALL_RIGHT,
+        EMBED,
+        FILE,
+        FILTERS_HORIZONTAL,
+        FOLDER,
+        IMAGE,
+        Icon,
+        LINK,
+        MAGNIFYING_GLASS,
+        POLLS,
+        SOUNDBOARD,
+        STICKER,
+        TEXT,
+        TRASH,
+        USER,
+        VIDEO,
+        X_SMALL,
+    },
+    node::Node,
+    signal::Signal,
+    widget::primitives::{
+        DecorationStyle,
+        Decorator,
+        MarkdownFeatures,
+        PopoverPanelWidget,
+        PulsingEllipsisWidget,
+        TextDecoration,
+        TextInputWidget,
+    },
 };
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    MenuItem,
-    MessageTextProps,
-    Padding,
-    ScrollViewProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    menu,
-    message_text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::event::NamedKey;
-use requiem_ui::icons::{
-    ARROW_ANGLE_RIGHT_UP,
-    ARROWS_UP_DOWN,
-    AT,
-    ATTACHMENT,
-    CHEVRON_SMALL_LEFT,
-    CHEVRON_SMALL_RIGHT,
-    EMBED,
-    FILE,
-    FILTERS_HORIZONTAL,
-    FOLDER,
-    IMAGE,
-    Icon,
-    LINK,
-    MAGNIFYING_GLASS,
-    POLLS,
-    SOUNDBOARD,
-    STICKER,
-    TEXT,
-    TRASH,
-    USER,
-    VIDEO,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::primitives::{
-    DecorationStyle,
-    Decorator,
-    MarkdownFeatures,
-    PopoverPanelWidget,
-    PulsingEllipsisWidget,
-    TextDecoration,
-    TextInputWidget,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::search::{
-    self as search_api,
-    PAGE_SIZE,
-    SearchPage,
-    SearchScope,
-    SortMode,
-};
-use crate::state::AppState;
-use crate::ui::classes::{
-    message_embed as classes_message_embed,
-    search as classes_search,
-    search as cls,
-};
-use crate::ui::message_embed::ViewerLink;
-use crate::ui::search_state::{
-    Answer,
-    Candidates,
-    FilterKind,
-    ItemAction,
-    NO_ROW,
-    PageItem,
-    PopoutItem,
-    PopoutRow,
-    RowIcon,
-    SearchState,
-    Segment,
-    Submitted,
-    answer_kind,
-    parse,
-    popout_rows,
-    with_answer,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    context_menus,
-    emoji_text,
-    media_viewer,
-    message_components,
-    message_embed,
-    message_list,
-    search_art,
-    search_state,
-    twemoji,
-};
-use crate::utils::time;
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Id,
+        Message,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            UserMarker,
+        },
+    },
     query,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::search::{
+            self as search_api,
+            PAGE_SIZE,
+            SearchPage,
+            SearchScope,
+            SortMode,
+        },
+    },
+    state::AppState,
     ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::{
+            message_embed as classes_message_embed,
+            search as classes_search,
+            search as cls,
+        },
+        context_menus,
+        emoji_text,
+        media_viewer,
+        message_components,
+        message_embed,
+        message_embed::ViewerLink,
+        message_list,
+        search_art,
+        search_state,
+        search_state::{
+            Answer,
+            Candidates,
+            FilterKind,
+            ItemAction,
+            NO_ROW,
+            PageItem,
+            PopoutItem,
+            PopoutRow,
+            RowIcon,
+            SearchState,
+            Segment,
+            Submitted,
+            answer_kind,
+            parse,
+            popout_rows,
+            with_answer,
+        },
+        twemoji,
+    },
+    utils::time,
 };
 
 pub const BAR_DOM_ID: &str = "search-bar";

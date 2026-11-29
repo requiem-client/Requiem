@@ -1,70 +1,76 @@
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-    popover_backdrop,
-};
-use requiem_ui::icons;
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    PresenceStatus,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+        popover_backdrop,
+    },
+    icons,
+    node::Node,
+    widget::primitives::{
+        ImageWidget,
+        PresenceStatus,
+    },
 };
 use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models;
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::relationships::{
-    FRIEND,
-    location,
-};
-use crate::state::{
-    AppState,
-    DmChannel,
-};
-use crate::ui::classes::{
-    dm_profile as cls,
-    member_list as member_list_cls,
-    profile_popout,
-};
-use crate::ui::member_list::MemberListState;
-use crate::ui::profile_popout::{
-    ColorBoxWidget,
-    FullProfileTab,
-    FullProfileTarget,
-    ProfilePopoutState,
-    ProfileSurface,
-    badges_row,
-    banner_buttons,
-    banner_color,
-    friend_menu,
-    load_profile,
-    more_menu,
-    separator_dot,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    channel_sidebar,
-    profile_card,
-    user_avatar_props,
-};
-use crate::utils::{
-    guild,
-    time,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::relationships::{
+            FRIEND,
+            location,
+        },
+    },
+    state::{
+        AppState,
+        DmChannel,
+    },
+    ui::{
+        Fonts,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        channel_sidebar,
+        classes::{
+            dm_profile as cls,
+            member_list as member_list_cls,
+            profile_popout,
+        },
+        member_list::MemberListState,
+        profile_card,
+        profile_popout::{
+            ColorBoxWidget,
+            FullProfileTab,
+            FullProfileTarget,
+            ProfilePopoutState,
+            ProfileSurface,
+            badges_row,
+            banner_buttons,
+            banner_color,
+            friend_menu,
+            load_profile,
+            more_menu,
+            separator_dot,
+        },
+        user_avatar_props,
+    },
+    utils::{
+        guild,
+        time,
+    },
 };
 
 #[allow(clippy::too_many_arguments)]

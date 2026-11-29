@@ -1,115 +1,123 @@
-use std::path::PathBuf;
-use std::rc::Rc;
 use std::{
     env,
     mem,
+    path::PathBuf,
+    rc::Rc,
     sync,
 };
 
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::GuildMarker;
-use requiem_core::models::{
-    Id,
-    User,
-    UserProfile,
-};
-use requiem_core::query::QueryClient;
-use requiem_core::rest::endpoints::users;
-use requiem_core::rest::endpoints::users::{
-    AccountUpdate,
-    ProfileUpdate,
-    ProfileView,
-};
-use requiem_core::rest::{
-    HttpClient,
-    RestError,
-};
-use requiem_core::state::AppState;
-use requiem_core::ui;
-use requiem_core::ui::account_popout::AccountPopoutState;
-use requiem_core::ui::custom_status::BubbleActions;
-use requiem_core::ui::emoji_button_icon::EmojiButtonIconWidget;
-use requiem_core::ui::emoji_picker::{
-    self,
-    EmojiPickerState,
-};
-use requiem_core::ui::profile_card::{
-    CardContainer,
-    CardParts,
-    CardStatus,
-    ProfileCardView,
-    footer_slot,
-    profile_card,
-};
-use requiem_core::ui::profile_image::prepare_upload;
-use requiem_core::ui::profile_popout::profile_query_key;
-use requiem_core::ui::{
-    CatalogKind,
-    ColorTarget,
-    Fonts,
-    ImageTarget,
-    NITRO_PRESETS as PRESETS,
-    PendingImage,
-    ProfileDialog,
-    ProfileDraft,
-    ProfileTab,
-    ServerDraft,
-    SettingsUiState,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    devtools,
-    message_list,
-};
-use requiem_ui::colors::INPUT_PLACEHOLDER;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ColorPickerProps,
-    FeatureTag,
-    FormSectionProps,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    TabBarProps,
-    TabItem,
-    TextInputProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    form_section,
-    icon,
-    premium_section_tags,
-    rgb_color,
-    tab_bar,
-};
-use requiem_ui::icons::{
-    HEART_OUTLINE,
-    NITRO_WHEEL,
-    PENCIL,
-    REFRESH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::primitives::{
-    PopoverPanelWidget,
-    PresenceStatus,
+use requiem_core::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        User,
+        UserProfile,
+        id::marker::GuildMarker,
+    },
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            users,
+            users::{
+                AccountUpdate,
+                ProfileUpdate,
+                ProfileView,
+            },
+        },
+    },
+    state::AppState,
+    ui,
+    ui::{
+        CatalogKind,
+        ColorTarget,
+        Fonts,
+        ImageTarget,
+        NITRO_PRESETS as PRESETS,
+        PendingImage,
+        ProfileDialog,
+        ProfileDraft,
+        ProfileTab,
+        ServerDraft,
+        SettingsUiState,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        account_popout::AccountPopoutState,
+        custom_status::BubbleActions,
+        devtools,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerState,
+        },
+        message_list,
+        profile_card::{
+            CardContainer,
+            CardParts,
+            CardStatus,
+            ProfileCardView,
+            footer_slot,
+            profile_card,
+        },
+        profile_image::prepare_upload,
+        profile_popout::profile_query_key,
+    },
 };
 use requiem_ui::{
+    colors::INPUT_PLACEHOLDER,
     components,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ColorPickerProps,
+        FeatureTag,
+        FormSectionProps,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        TabBarProps,
+        TabItem,
+        TextInputProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        form_section,
+        icon,
+        premium_section_tags,
+        rgb_color,
+        tab_bar,
+    },
+    icons::{
+        HEART_OUTLINE,
+        NITRO_WHEEL,
+        PENCIL,
+        REFRESH,
+    },
+    node::Node,
     signal,
+    signal::Signal,
+    widget::primitives::{
+        PopoverPanelWidget,
+        PresenceStatus,
+    },
 };
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::shell;
-use crate::shell::classes::profile_settings as c;
+use crate::{
+    shell,
+    shell::classes::profile_settings as c,
+};
 
 pub const PROFILES_CATEGORY: &str = requiem_i18n::key!("settings-modal-profiles");
 

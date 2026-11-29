@@ -1,32 +1,36 @@
 use std::rc::Rc;
 
-use super::container::div;
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::modal as classes_modal;
-use crate::colors::{
-    TEXT_DEFAULT,
-    TEXT_PLACEHOLDER,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::icons::TEXT;
-use crate::node::Node;
-use crate::typography::TextVariant;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ModalBackdropWidget,
-    ModalPanelWidget,
-    TextInputWidget,
+use super::{
+    container::div,
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::modal as classes_modal,
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_PLACEHOLDER,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     font_system,
+    font_system::TextFonts,
     icons,
+    icons::TEXT,
+    node::Node,
+    typography::TextVariant,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            ModalBackdropWidget,
+            ModalPanelWidget,
+            TextInputWidget,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

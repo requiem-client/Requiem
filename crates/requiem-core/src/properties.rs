@@ -1,22 +1,24 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    OnceLock,
-    RwLock,
-};
-use std::time::{
-    Duration,
-    SystemTime,
-};
 use std::{
     collections,
+    sync::{
+        OnceLock,
+        RwLock,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     time as std_time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use requiem_updater::sources;
 use serde::Serialize;
 use serde_json::{
@@ -29,9 +31,11 @@ use wreq::header::{
     HeaderValue,
 };
 
-use crate::gateway::qos;
-use crate::net_profile;
-use crate::utils::prefs;
+use crate::{
+    gateway::qos,
+    net_profile,
+    utils::prefs,
+};
 
 pub const RELEASE_CHANNEL: &str = "stable";
 

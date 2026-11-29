@@ -1,90 +1,94 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    path::PathBuf,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem::features::auth::AuthState;
-use requiem::features::{
-    auth as features_auth,
-    guild_settings as features_guild_settings,
-};
 use requiem::{
+    features::{
+        auth as features_auth,
+        auth::AuthState,
+        guild_settings as features_guild_settings,
+    },
     notifications as requiem_notifications,
     shell,
     shortcuts,
 };
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use requiem_core::state::AppState;
-use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::profile_popout::ProfileOverlays;
-use requiem_core::ui::search_state::SearchState;
-use requiem_core::ui::{
-    MessageListScroll,
-    RootSignals,
-    SettingsUiState,
-    attachments,
-    commands_panel,
-    context_menu,
-    create_channel,
-    create_guild,
-    custom_status,
-    emoji_style_menu,
-    guild_settings,
-    inbox,
-    invite_modal,
-    message_edit,
-    message_keys,
-    message_keys as ui_message_keys,
-    message_list,
-    new_message,
-    pins,
-    plugin_install,
-    popouts,
-    profile_popout,
-    quick_switcher,
-    reactions,
-    reply,
-    search,
-    shortcuts_dialog,
-    video_player,
-};
 use requiem_core::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
     presence_local,
     properties,
+    state::AppState,
     ui,
-};
-use requiem_ui::app::{
-    App,
-    FileDrop,
-};
-use requiem_ui::event::{
-    NamedKey,
-    NamedKey as Key,
-    UiEvent,
-};
-use requiem_ui::signal::Signal;
-use requiem_ui::waker::FrameWaker;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+    ui::{
+        MessageListScroll,
+        RootSignals,
+        SettingsUiState,
+        attachments,
+        attachments::AttachmentsState,
+        commands_panel,
+        context_menu,
+        create_channel,
+        create_guild,
+        custom_status,
+        emoji_style_menu,
+        guild_settings,
+        inbox,
+        invite_modal,
+        media_viewer::MediaViewerState,
+        message_edit,
+        message_keys,
+        message_keys as ui_message_keys,
+        message_list,
+        new_message,
+        pins,
+        plugin_install,
+        popouts,
+        profile_popout,
+        profile_popout::ProfileOverlays,
+        quick_switcher,
+        reactions,
+        reply,
+        search,
+        search_state::SearchState,
+        shortcuts_dialog,
+        video_player,
+    },
 };
 use requiem_ui::{
+    app::{
+        App,
+        FileDrop,
+    },
     components,
+    event::{
+        NamedKey,
+        NamedKey as Key,
+        UiEvent,
+    },
     paint,
+    signal::Signal,
     timer,
+    waker::FrameWaker,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
 use super::EventHandler;

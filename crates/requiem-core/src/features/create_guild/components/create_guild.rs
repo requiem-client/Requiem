@@ -1,94 +1,104 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    f32::consts,
+    path::PathBuf,
+    rc::Rc,
+    time::Instant,
 };
-use std::f32::consts;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::time::Instant;
 
-use requiem_ui::colors::TEXT_MUTED;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    Justify,
-    MessageTextProps,
-    ModalProps,
-    ModalSize,
-    Padding,
-    StackProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-    field_error,
-    icon,
-    message_text,
-    scroll_view,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::{
-    CHEVRON_LARGE_RIGHT,
-    Icon,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    create_effect,
-    signal,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
+    colors::TEXT_MUTED,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        Justify,
+        MessageTextProps,
+        ModalProps,
+        ModalSize,
+        Padding,
+        StackProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+        field_error,
+        icon,
+        message_text,
+        scroll_view,
+    },
+    control::section,
+    icons::{
+        CHEVRON_LARGE_RIGHT,
+        Icon,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        create_effect,
+        signal,
+    },
     style,
     timer,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+    },
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Color,
     Image,
     Paint,
     PaintStyle,
     Path,
+    font_style::Weight,
 };
 
-use crate::models::Id;
-use crate::models::id::marker;
-use crate::models::id::marker::GuildMarker;
-use crate::rest::RestError;
-use crate::rest::endpoints::guild_templates::{
-    self,
-    GuildTemplate,
-};
-use crate::rest::endpoints::{
-    guilds,
-    invites,
-};
-use crate::state::{
-    AppState,
-    NavEvent,
-};
-use crate::ui;
-use crate::ui::classes::{
-    create_guild,
-    create_guild as cls,
-};
-use crate::ui::dialog::Dialog;
-use crate::ui::home::HomeEnv;
-use crate::ui::profile_image::prepare_upload;
-use crate::ui::{
-    ImageTarget,
-    PendingUpload,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
+use crate::{
+    models::{
+        Id,
+        id::{
+            marker,
+            marker::GuildMarker,
+        },
+    },
+    rest::{
+        RestError,
+        endpoints::{
+            guild_templates::{
+                self,
+                GuildTemplate,
+            },
+            guilds,
+            invites,
+        },
+    },
+    state::{
+        AppState,
+        NavEvent,
+    },
+    ui,
+    ui::{
+        ImageTarget,
+        PendingUpload,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::{
+            create_guild,
+            create_guild as cls,
+        },
+        dialog::Dialog,
+        home::HomeEnv,
+        profile_image::prepare_upload,
+    },
 };
 
 const STEP_WIDTH: f32 = 438.0;

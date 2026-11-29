@@ -1,19 +1,23 @@
 use std::cmp::Reverse;
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde::Deserialize;
 use serde_json::json;
 
-use super::super::{
-    HttpClient,
-    RestError,
-};
-use super::protobuf::{
-    Field,
-    Reader,
-    put_bytes,
-    put_uint,
+use super::{
+    super::{
+        HttpClient,
+        RestError,
+    },
+    protobuf::{
+        Field,
+        Reader,
+        put_bytes,
+        put_uint,
+    },
 };
 
 pub(super) const FRECENCY_SETTINGS_TYPE: u8 = 2;

@@ -9,8 +9,10 @@ use super::{
     Action,
     Store,
 };
-use crate::models::Id;
-use crate::models::id::marker::ChannelMarker;
+use crate::models::{
+    Id,
+    id::marker::ChannelMarker,
+};
 
 #[derive(Clone)]
 pub struct DraftStore {

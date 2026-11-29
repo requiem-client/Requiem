@@ -1,12 +1,9 @@
-use std::cell::Cell;
-use std::collections::HashMap;
+use std::{
+    cell::Cell,
+    collections::HashMap,
+};
 
 use skia_safe::Color;
-use taffy::style_helpers::{
-    FromFr,
-    FromLength,
-    TaffyAuto,
-};
 use taffy::{
     Dimension,
     GridTemplateComponent,
@@ -14,6 +11,11 @@ use taffy::{
     LengthPercentageAuto,
     Rect,
     TrackSizingFunction,
+    style_helpers::{
+        FromFr,
+        FromLength,
+        TaffyAuto,
+    },
 };
 
 use super::calc::{

@@ -1,19 +1,23 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
 };
-use std::collections::HashMap;
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    state::AppState,
 };
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::state::AppState;
 
 type ChannelId = Id<ChannelMarker>;
 type GuildId = Id<GuildMarker>;

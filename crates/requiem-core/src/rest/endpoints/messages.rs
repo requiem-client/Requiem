@@ -1,5 +1,7 @@
-use std::time;
-use std::time::SystemTime;
+use std::{
+    time,
+    time::SystemTime,
+};
 
 use serde::Serialize;
 
@@ -7,19 +9,21 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    plugins,
+    plugins::IncomingSource,
+    rest::RequestExtras,
 };
-use crate::models::{
-    Id,
-    Message,
-    id,
-};
-use crate::plugins;
-use crate::plugins::IncomingSource;
-use crate::rest::RequestExtras;
 
 async fn history(messages: Vec<Message>) -> Result<Vec<Message>, RestError> {
     plugins::transform(&messages, IncomingSource::History).await;

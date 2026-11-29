@@ -1,14 +1,14 @@
 #[cfg(test)]
 use std::env;
-use std::path::{
-    Path,
-    PathBuf,
-};
 #[cfg(test)]
 use std::process;
 use std::{
     fs,
     io,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 use semver::Version;

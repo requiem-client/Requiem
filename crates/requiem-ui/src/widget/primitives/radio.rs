@@ -5,19 +5,21 @@ use skia_safe::{
     PaintStyle,
 };
 
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-};
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    keyframe_eased,
-    lerp_color,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    colors::{
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            keyframe_eased,
+            lerp_color,
+        },
+    },
 };
 
 pub struct RadioWidget {

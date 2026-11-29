@@ -1,60 +1,66 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
 
-use requiem_ui::app;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    tooltip,
+use requiem_ui::{
+    app,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        tooltip,
+    },
+    icons::{
+        ARROW_ANGLE_LEFT_UP,
+        ARROW_ANGLE_RIGHT_UP,
+        CHAT_MARK_UNREAD,
+        EMOJI_SLIGHTLY_SMILING_FACE,
+        ID,
+        Icon,
+        LINK,
+        MORE_HORIZONTAL,
+        PENCIL,
+        PIN,
+        TRASH,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::AbsoluteRect,
 };
-use requiem_ui::icons::{
-    ARROW_ANGLE_LEFT_UP,
-    ARROW_ANGLE_RIGHT_UP,
-    CHAT_MARK_UNREAD,
-    EMOJI_SLIGHTLY_SMILING_FACE,
-    ID,
-    Icon,
-    LINK,
-    MORE_HORIZONTAL,
-    PENCIL,
-    PIN,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
 
-use crate::models::Permissions;
-use crate::rest::endpoints::reactions as endpoints_reactions;
-use crate::ui;
-use crate::ui::classes::{
-    message_list,
-    message_list as cls,
+use crate::{
+    models::Permissions,
+    rest::endpoints::reactions as endpoints_reactions,
+    ui,
+    ui::{
+        classes::{
+            message_list,
+            message_list as cls,
+        },
+        context_menu as menu,
+        context_menus,
+        context_menus::{
+            MenuEnv,
+            MessageTarget,
+            message_items,
+        },
+        message_edit,
+        pins,
+        reactions,
+    },
+    utils::prefs,
 };
-use crate::ui::context_menus::{
-    MenuEnv,
-    MessageTarget,
-    message_items,
-};
-use crate::ui::{
-    context_menu as menu,
-    context_menus,
-    message_edit,
-    pins,
-    reactions,
-};
-use crate::utils::prefs;
 
 thread_local! {
 

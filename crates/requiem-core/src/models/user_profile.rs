@@ -2,11 +2,13 @@ use std::collections;
 
 use serde::Deserialize;
 
-use super::id::Id;
-use super::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug, Deserialize)]

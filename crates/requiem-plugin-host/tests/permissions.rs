@@ -1,9 +1,9 @@
-use std::path::PathBuf;
-use std::sync::Arc;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
+    sync::Arc,
 };
 
 use requiem_plugin_host::{

@@ -1,16 +1,18 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    env,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_h3::driver::Driver;
 use requiem_h3::{
     chrome_transport_config,
     crypto,
+    driver::Driver,
 };
 use tokio::{
     net,

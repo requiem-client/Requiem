@@ -3,8 +3,10 @@ use serde::{
     Serialize,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
+use crate::models::{
+    Id,
+    id::marker::UserMarker,
+};
 
 pub mod op {
     pub const IDENTIFY: u8 = 0;

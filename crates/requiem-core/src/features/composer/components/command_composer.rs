@@ -1,92 +1,98 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::mem;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    mem,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    AvatarProps,
-    ButtonProps,
-    ButtonVariant,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::event::{
-    CursorIcon,
-    NamedKey,
-};
-use requiem_ui::icons::{
-    ANGLE_BRACKETS,
-    CIRCLE_X,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{
-    AutocompleteCandidate,
-    AutocompleteTrigger,
-    AvatarShape,
-    ClickAreaWidget,
-};
 use requiem_ui::{
     clipboard,
     colors,
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        AvatarProps,
+        ButtonProps,
+        ButtonVariant,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    event::{
+        CursorIcon,
+        NamedKey,
+    },
+    icons::{
+        ANGLE_BRACKETS,
+        CIRCLE_X,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::{
+            AutocompleteCandidate,
+            AutocompleteTrigger,
+            AvatarShape,
+            ClickAreaWidget,
+        },
+    },
 };
 use serde_json::{
     Value,
     json,
 };
 
-use crate::models::application_command::{
-    CommandApp,
-    CommandEntry,
-    CommandOption,
-    option_type,
-};
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::ui;
-use crate::ui::author_style::NameFill;
-use crate::ui::classes::{
-    command_composer,
-    command_composer as cls,
-    message_list as classes_message_list,
-};
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::slash_commands::{
-    self,
-    Invocation,
-    ParseError,
-};
-use crate::ui::{
-    Fonts,
-    author_style,
-    built_in_commands,
-    commands_panel,
-    context_menu,
-    emoji_picker,
-    message_list,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        application_command::{
+            CommandApp,
+            CommandEntry,
+            CommandOption,
+            option_type,
+        },
+        id::marker::ChannelMarker,
+    },
+    ui,
+    ui::{
+        Fonts,
+        author_style,
+        author_style::NameFill,
+        built_in_commands,
+        classes::{
+            command_composer,
+            command_composer as cls,
+            message_list as classes_message_list,
+        },
+        commands_panel,
+        context_menu,
+        context_menus::MenuEnv,
+        emoji_picker,
+        message_list,
+        slash_commands::{
+            self,
+            Invocation,
+            ParseError,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

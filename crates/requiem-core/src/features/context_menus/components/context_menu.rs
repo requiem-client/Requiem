@@ -1,40 +1,44 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::components::toast::{
-    ToastKind,
-    ToastState,
-};
-use requiem_ui::components::{
-    ConfirmModalProps,
-    ContextItem,
-    ModalSize,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     clipboard,
     components,
+    components::{
+        ConfirmModalProps,
+        ContextItem,
+        ModalSize,
+        div,
+        toast::{
+            ToastKind,
+            ToastState,
+        },
+    },
+    control::section,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,22 +1,26 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::Signal,
+    text_cache::MeasureCache,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::text_cache::MeasureCache;
 
 use super::message_embed::{
     MosaicItem,
@@ -29,20 +33,26 @@ use super::message_embed::{
     mosaic,
     viewable_row,
 };
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::Message;
-use crate::models::component::{
-    Component,
-    button_style,
-    component_type,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Message,
+        component::{
+            Component,
+            button_style,
+            component_type,
+        },
+    },
+    ui::classes::{
+        message_components,
+        message_components as cls,
+    },
+    utils::{
+        format::file_size,
+        link,
+    },
 };
-use crate::ui::classes::{
-    message_components,
-    message_components as cls,
-};
-use crate::utils::format::file_size;
-use crate::utils::link;
 
 const TEXT_LINE_HEIGHT: f32 = 19.25;
 const THUMBNAIL_SIZE: f32 = 85.0;

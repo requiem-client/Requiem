@@ -1,15 +1,17 @@
-use std::cell::OnceCell;
-use std::collections;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
+use std::{
+    cell::OnceCell,
+    collections,
+    sync::atomic::{
+        AtomicBool,
+        Ordering,
+    },
 };
 
 use serde::de::DeserializeOwned;
-use serde_json::value::RawValue;
 use serde_json::{
     Value,
     value as serde_json_value,
+    value::RawValue,
 };
 
 use crate::state::Action;

@@ -248,12 +248,14 @@ pub fn order_for(
 
 #[cfg(test)]
 mod tests {
-    use super::super::measured_wire_orders::{
-        NAMES,
-        ORDERS,
-        TAIL,
+    use super::{
+        super::measured_wire_orders::{
+            NAMES,
+            ORDERS,
+            TAIL,
+        },
+        *,
     };
-    use super::*;
 
     fn names(list: &str) -> Vec<String> {
         list.split(',').map(str::to_string).collect()

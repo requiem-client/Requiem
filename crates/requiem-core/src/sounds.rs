@@ -168,21 +168,25 @@ fn convert(
 
 #[cfg(feature = "sound")]
 mod player {
-    use std::io::{
-        Cursor,
-        ErrorKind,
-    };
-    use std::sync::Arc;
-    use std::sync::atomic::{
-        AtomicBool,
-        AtomicUsize,
-        Ordering,
-    };
-    use std::thread;
-    use std::thread::Builder;
-    use std::time::{
-        Duration,
-        Instant,
+    use std::{
+        io::{
+            Cursor,
+            ErrorKind,
+        },
+        sync::{
+            Arc,
+            atomic::{
+                AtomicBool,
+                AtomicUsize,
+                Ordering,
+            },
+        },
+        thread,
+        thread::Builder,
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
     use cpal::traits::{
@@ -190,14 +194,18 @@ mod player {
         HostTrait,
         StreamTrait,
     };
-    use symphonia::core::audio::SampleBuffer;
-    use symphonia::core::codecs::DecoderOptions;
-    use symphonia::core::errors::Error as SymphoniaError;
-    use symphonia::core::formats::FormatOptions;
-    use symphonia::core::io::MediaSourceStream;
-    use symphonia::core::meta::MetadataOptions;
-    use symphonia::core::probe::Hint;
-    use symphonia::default;
+    use symphonia::{
+        core::{
+            audio::SampleBuffer,
+            codecs::DecoderOptions,
+            errors::Error as SymphoniaError,
+            formats::FormatOptions,
+            io::MediaSourceStream,
+            meta::MetadataOptions,
+            probe::Hint,
+        },
+        default,
+    };
 
     use super::{
         Pcm,

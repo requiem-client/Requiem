@@ -3,8 +3,10 @@ use serde::{
     Serialize,
 };
 use serde_json::Value;
-use wreq::header;
-use wreq::header::HeaderValue;
+use wreq::{
+    header,
+    header::HeaderValue,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

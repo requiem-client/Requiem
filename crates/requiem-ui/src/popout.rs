@@ -1,12 +1,14 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::mem;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    mem,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::Color;
@@ -14,48 +16,52 @@ use taffy::{
     AvailableSpace,
     Size as TaffySize,
 };
-use winit::dpi::LogicalSize;
-use winit::event;
-use winit::event::{
-    ElementState,
-    Ime,
-    MouseButton as EventMouseButton,
-    MouseScrollDelta,
-    WindowEvent,
-};
-use winit::event_loop::ActiveEventLoop;
-use winit::keyboard::{
-    Key,
-    ModifiersState,
-};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
-use winit::window::{
-    Window,
-    WindowId,
+use winit::{
+    dpi::LogicalSize,
+    event,
+    event::{
+        ElementState,
+        Ime,
+        MouseButton as EventMouseButton,
+        MouseScrollDelta,
+        WindowEvent,
+    },
+    event_loop::ActiveEventLoop,
+    keyboard::{
+        Key,
+        ModifiersState,
+    },
+    platform::modifier_supplement::KeyEventExtModifierSupplement,
+    window::{
+        Window,
+        WindowId,
+    },
 };
 
-use crate::classes::popout;
-use crate::event::{
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::gpu::SkiaGl;
-use crate::node::Node;
-use crate::style::cascade::StyleIndex;
-use crate::style::{
-    ComputedStyle,
-    cascade,
-};
-use crate::widget::WidgetTree;
-use crate::widget::primitives::BoxWidget;
 use crate::{
     app,
+    classes::popout,
+    event::{
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    gpu::SkiaGl,
     keymap,
     layout,
+    node::Node,
     paint,
     scroll_animation,
     signal,
+    style::{
+        ComputedStyle,
+        cascade,
+        cascade::StyleIndex,
+    },
+    widget::{
+        WidgetTree,
+        primitives::BoxWidget,
+    },
 };
 
 pub struct PopoutSpec {

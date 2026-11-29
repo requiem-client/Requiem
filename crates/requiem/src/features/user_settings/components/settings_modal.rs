@@ -1,129 +1,135 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::User;
-use requiem_core::query::QueryClient;
-use requiem_core::rest::endpoints::auth;
-use requiem_core::rest::endpoints::auth::{
-    AuthSession,
-    SessionsResponse,
-};
-use requiem_core::rest::{
-    HttpClient,
-    RestError,
-};
-use requiem_core::state::AppState;
-use requiem_core::ui::{
-    Fonts,
-    SettingsSubPage,
-    SettingsUiState,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    account_popout,
-    context_menu,
-    emoji_picker,
-    language_settings as ls,
-    plugin_install,
-    plugins_settings,
-};
-use requiem_core::utils::time::TimeFormat;
-use requiem_core::utils::{
-    link,
-    prefs,
-};
 use requiem_core::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::User,
     plugins,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            auth,
+            auth::{
+                AuthSession,
+                SessionsResponse,
+            },
+        },
+    },
+    state::AppState,
     ui,
-};
-use requiem_ui::classes::modal;
-use requiem_ui::colors::{
-    TEXT_ANCHOR,
-    TEXT_LINK,
-    TEXT_MUTED,
-};
-use requiem_ui::components::{
-    Align,
-    BadgeProps,
-    BadgeVariant,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    FormItemProps,
-    HeadingLevel,
-    HeadingProps,
-    HelpMessageProps,
-    Justify,
-    ModalProps,
-    ModalSize,
-    Padding,
-    RadioGroupProps,
-    RadioOption,
-    ScrollViewProps,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    SwitchProps,
-    TextProps,
-    TextVariant,
-    badge,
-    div,
-    help_message_warning,
-    icon,
-    modal_search_box,
-    scroll_view,
-    scroll_view_with,
-};
-use requiem_ui::icons::{
-    ACCESSIBILITY,
-    ANGLE_BRACKETS,
-    APPS,
-    ARROW_SMALL_LEFT,
-    BELL,
-    BOOST_GEM,
-    CHEVRON_LARGE_RIGHT,
-    CIRCLE_QUESTION,
-    CREDIT_CARD,
-    DOOR_EXIT,
-    DOWNLOAD,
-    GIFT,
-    Icon,
-    KEYBOARD,
-    LANGUAGE,
-    LINK,
-    MICROPHONE,
-    NITRO_WHEEL,
-    PAINT_PALETTE,
-    PUZZLE_PIECE,
-    SCREEN,
-    SHIELD_LOCK,
-    SHIELD_USER,
-    SUBSCRIPTION,
-    USER,
-    USER_PLATFORM,
-    X_LARGE,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
+    ui::{
+        Fonts,
+        SettingsSubPage,
+        SettingsUiState,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        account_popout,
+        context_menu,
+        emoji_picker,
+        language_settings as ls,
+        plugin_install,
+        plugins_settings,
+    },
+    utils::{
+        link,
+        prefs,
+        time::TimeFormat,
+    },
 };
 use requiem_ui::{
+    classes::modal,
+    colors::{
+        TEXT_ANCHOR,
+        TEXT_LINK,
+        TEXT_MUTED,
+    },
+    components::{
+        Align,
+        BadgeProps,
+        BadgeVariant,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        FormItemProps,
+        HeadingLevel,
+        HeadingProps,
+        HelpMessageProps,
+        Justify,
+        ModalProps,
+        ModalSize,
+        Padding,
+        RadioGroupProps,
+        RadioOption,
+        ScrollViewProps,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        SwitchProps,
+        TextProps,
+        TextVariant,
+        badge,
+        div,
+        help_message_warning,
+        icon,
+        modal_search_box,
+        scroll_view,
+        scroll_view_with,
+    },
+    icons::{
+        ACCESSIBILITY,
+        ANGLE_BRACKETS,
+        APPS,
+        ARROW_SMALL_LEFT,
+        BELL,
+        BOOST_GEM,
+        CHEVRON_LARGE_RIGHT,
+        CIRCLE_QUESTION,
+        CREDIT_CARD,
+        DOOR_EXIT,
+        DOWNLOAD,
+        GIFT,
+        Icon,
+        KEYBOARD,
+        LANGUAGE,
+        LINK,
+        MICROPHONE,
+        NITRO_WHEEL,
+        PAINT_PALETTE,
+        PUZZLE_PIECE,
+        SCREEN,
+        SHIELD_LOCK,
+        SHIELD_USER,
+        SUBSCRIPTION,
+        USER,
+        USER_PLATFORM,
+        X_LARGE,
+        X_SMALL,
+    },
+    node::Node,
     reveal,
     scroll_animation,
     signal as requiem_ui_signal,
+    signal::Signal,
+    widget::anim::{
+        ToggleMemo,
+        ToggleState,
+    },
 };
 use skia_safe::Color;
 
-use crate::features::voice::voice_settings;
-use crate::shell::classes::{
-    profile_settings,
-    settings_modal,
+use crate::{
+    features::voice::voice_settings,
+    shell::classes::{
+        profile_settings,
+        settings_modal,
+    },
 };
 
 const SESSIONS_QUERY_KEY: &str = "auth/sessions";
@@ -1707,35 +1713,41 @@ fn build_subnav(
 
 #[cfg(test)]
 mod wrap_tests {
-    use std::collections::BTreeSet;
-    use std::rc::Rc;
+    use std::{
+        collections::BTreeSet,
+        rc::Rc,
+    };
 
-    use requiem_core::models::Id;
-    use requiem_core::ui::emoji_picker::{
-        EmojiPickerSignals,
-        EmojiPickerState,
-        PickerTab,
-    };
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::signal::signal;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-    };
-    use requiem_ui::widget::anim::ToggleState;
-    use requiem_ui::widget::primitives::BoxWidget;
-    use requiem_ui::widget::{
-        WidgetTree,
-        primitives,
+    use requiem_core::{
+        models::Id,
+        ui::emoji_picker::{
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerTab,
+        },
     };
     use requiem_ui::{
         font_system,
+        font_system::TextFonts,
         layout,
         paint,
+        signal::signal,
+        style::{
+            ComputedStyle,
+            cascade,
+        },
         theme,
+        widget::{
+            WidgetTree,
+            anim::ToggleState,
+            primitives,
+            primitives::BoxWidget,
+        },
     };
-    use skia_safe::font_style::Weight;
-    use skia_safe::surfaces;
+    use skia_safe::{
+        font_style::Weight,
+        surfaces,
+    };
     use taffy::{
         AvailableSpace,
         Size,
@@ -1860,34 +1872,36 @@ mod wrap_tests {
 #[cfg(test)]
 mod composer_fuzz_tests {
 
-    use std::cell::RefCell;
-    use std::panic;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        panic,
+        rc::Rc,
+    };
 
     use requiem_core::ui::{
         emoji_picker as ui_emoji_picker,
         twemoji,
     };
-    use requiem_ui::event::{
-        MouseButton,
-        NamedKey,
-        UiEvent,
-    };
-    use requiem_ui::glyph_cache::GlyphCache;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::primitives::{
-        BoxWidget,
-        MarkdownFeatures,
-        TextInputWidget,
-    };
-    use requiem_ui::widget::{
-        AbsoluteRect,
-        WidgetTree,
-    };
     use requiem_ui::{
+        event::{
+            MouseButton,
+            NamedKey,
+            UiEvent,
+        },
         font_system,
+        glyph_cache::GlyphCache,
         layout,
         paint,
+        style::ComputedStyle,
+        widget::{
+            AbsoluteRect,
+            WidgetTree,
+            primitives::{
+                BoxWidget,
+                MarkdownFeatures,
+                TextInputWidget,
+            },
+        },
     };
     use skia_safe::surfaces;
     use taffy::{

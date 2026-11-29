@@ -1,24 +1,30 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    ModalProps,
-    ModalSize,
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        ModalProps,
+        ModalSize,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 
-use crate::plugins;
-use crate::state::{
-    AppState,
-    PLUGIN_MODAL_CONTEXT,
-    PluginSurface,
-};
-use crate::ui::full_profile;
-use crate::ui::plugin_view::{
-    self,
-    ViewEnv,
+use crate::{
+    plugins,
+    state::{
+        AppState,
+        PLUGIN_MODAL_CONTEXT,
+        PluginSurface,
+    },
+    ui::{
+        full_profile,
+        plugin_view::{
+            self,
+            ViewEnv,
+        },
+    },
 };
 
 pub fn current(state: &AppState) -> Option<PluginSurface> {

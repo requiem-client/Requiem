@@ -1,5 +1,7 @@
-use std::time;
-use std::time::SystemTime;
+use std::{
+    time,
+    time::SystemTime,
+};
 
 use requiem_update::{
     Artifact,

@@ -1,92 +1,98 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-
-use requiem_ui::colors;
-use requiem_ui::components::{
-    AvatarProps,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    CopyInputProps,
-    FormItemProps,
-    ModalProps,
-    ModalSize,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    SwitchProps,
-    TextInputProps,
-    TextLinkProps,
-    TextLinkVariant,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    icon,
-    input_leading_icon,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::MAGNIFYING_GLASS;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::primitives::PresenceStatus;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use requiem_ui::{
+    colors,
+    components::{
+        AvatarProps,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        CopyInputProps,
+        FormItemProps,
+        ModalProps,
+        ModalSize,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        SwitchProps,
+        TextInputProps,
+        TextLinkProps,
+        TextLinkVariant,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        icon,
+        input_leading_icon,
+    },
+    control::section,
+    icons::MAGNIFYING_GLASS,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleMemo,
+        primitives::PresenceStatus,
+    },
 };
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-    User,
+
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        User,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::{
+        channels,
+        invites::{
+            self,
+            InviteSettings,
+            Validate,
+        },
+        messages,
+        messages::send_location,
+        relationships,
+    },
+    state::DmChannel,
+    ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        classes::invite_modal as cls,
+        dialog::Dialog,
+        guild_settings,
+        home,
+        home::{
+            HomeEnv,
+            dm_title,
+            user_name,
+        },
+    },
+    utils::link,
 };
-use crate::rest::endpoints::invites::{
-    self,
-    InviteSettings,
-    Validate,
-};
-use crate::rest::endpoints::messages::send_location;
-use crate::rest::endpoints::{
-    channels,
-    messages,
-    relationships,
-};
-use crate::state::DmChannel;
-use crate::ui;
-use crate::ui::classes::invite_modal as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{
-    HomeEnv,
-    dm_title,
-    user_name,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    guild_settings,
-    home,
-};
-use crate::utils::link;
 
 pub mod location {
 

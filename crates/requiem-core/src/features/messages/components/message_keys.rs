@@ -1,34 +1,36 @@
 use std::cell::RefCell;
 
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     app,
     paint,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use crate::models::message::message_type;
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-    Permissions,
-};
-use crate::state::AppState;
-use crate::ui::classes::message_list;
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::{
-    context_menu,
-    context_menus,
-    message_edit,
-    message_list as ui_message_list,
-    reactions,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Message,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+        message::message_type,
+    },
+    state::AppState,
+    ui::{
+        classes::message_list,
+        context_menu,
+        context_menus,
+        context_menus::MenuEnv,
+        message_edit,
+        message_list as ui_message_list,
+        reactions,
+    },
 };
 
 thread_local! {

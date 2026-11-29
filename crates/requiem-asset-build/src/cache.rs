@@ -1,26 +1,28 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::Arc;
 use std::{
     fs,
     io,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::Arc,
 };
 
 use reqwest::Client;
-use tokio::fs as tokio_fs;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
-
-use crate::discord::{
-    self,
-    BuildInfo,
-    ChunkFile,
+use tokio::{
+    fs as tokio_fs,
+    sync::Semaphore,
+    task::JoinSet,
 };
+
 use crate::{
     Error,
     Result,
+    discord::{
+        self,
+        BuildInfo,
+        ChunkFile,
+    },
 };
 
 pub const DISCORD_ORIGIN: &str = "https://discord.com";

@@ -1,31 +1,37 @@
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::Arc,
 };
-use std::sync::Arc;
 
 use anyhow::{
     Context,
     Result,
     bail,
 };
-use requiem_asset_build::Error;
-use requiem_asset_build::cache::Cache;
-use requiem_asset_build::compose::{
-    BuildSelector,
-    ClientSelector,
-    Composition,
-    compose_manifest,
+use requiem_asset_build::{
+    Error,
+    cache::Cache,
+    compose::{
+        BuildSelector,
+        ClientSelector,
+        Composition,
+        compose_manifest,
+    },
+    discord::BuildInfo,
+    health::{
+        check_urls,
+        manifest_urls,
+    },
 };
-use requiem_asset_build::discord::BuildInfo;
-use requiem_asset_build::health::{
-    check_urls,
-    manifest_urls,
+use requiem_assets::{
+    manifest::Manifest,
+    resolve::Build,
 };
-use requiem_assets::manifest::Manifest;
-use requiem_assets::resolve::Build;
 
 use crate::util::{
     DIM,

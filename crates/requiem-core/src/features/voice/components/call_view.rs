@@ -1,42 +1,44 @@
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+};
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-    icon,
-};
-use requiem_ui::icons::{
-    APPS,
-    CHEVRON_SMALL_DOWN,
-    FULLSCREEN_ENTER,
-    GROUP_PLUS,
-    Icon,
-    MICROPHONE_SLASH,
-    MORE_HORIZONTAL,
-    WINDOW_LAUNCH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+        icon,
+    },
+    icons::{
+        APPS,
+        CHEVRON_SMALL_DOWN,
+        FULLSCREEN_ENTER,
+        GROUP_PLUS,
+        Icon,
+        MICROPHONE_SLASH,
+        MORE_HORIZONTAL,
+        WINDOW_LAUNCH,
+    },
+    node::Node,
     paint as requiem_ui_paint,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 #[cfg(feature = "voice")]
 use skia_safe::images;
@@ -48,33 +50,35 @@ use skia_safe::{
     Rect,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    User,
-};
-use crate::state::{
-    AppState,
-    RtcState,
-    VoiceState,
-};
-use crate::ui::classes::call_view as cls;
-use crate::ui::{
-    context_menu,
-    context_menus,
-    invite_modal,
-    lottie_icon,
-    voice_users,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Id,
+        User,
+        id::{
+            marker,
+            marker::{
+                GuildMarker,
+                UserMarker,
+            },
+        },
+    },
+    state::{
+        AppState,
+        RtcState,
+        VoiceState,
+    },
     ui,
+    ui::{
+        classes::call_view as cls,
+        context_menu,
+        context_menus,
+        invite_modal,
+        lottie_icon,
+        voice_users,
+    },
     voice_control,
 };
 

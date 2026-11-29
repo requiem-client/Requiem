@@ -1,43 +1,45 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::fs::File;
-use std::io::{
-    BufReader,
-    Read,
-    Seek,
-    SeekFrom,
-};
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicUsize,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
+    cell::RefCell,
+    collections::HashMap,
     env,
     fs,
+    fs::File,
+    io::{
+        BufReader,
+        Read,
+        Seek,
+        SeekFrom,
+    },
+    path::PathBuf,
+    rc::Rc,
+    sync::{
+        Arc,
+        OnceLock,
+        atomic::{
+            AtomicBool,
+            AtomicUsize,
+            Ordering,
+        },
+    },
+    time::Duration,
 };
 
 use futures_util::StreamExt;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
 use requiem_ui::{
     control,
+    signal::{
+        Signal,
+        signal,
+    },
     timer,
 };
 use skia_safe::Image;
 use tokio::fs as tokio_fs;
 
-use crate::images::ImageCache;
-use crate::utils::prefs;
+use crate::{
+    images::ImageCache,
+    utils::prefs,
+};
 
 static VENDORS_JSON: &str = include_str!("../../assets/emoji-packs/vendors.json");
 

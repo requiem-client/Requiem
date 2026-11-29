@@ -1,43 +1,55 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
-use requiem::features::auth as features_auth;
-use requiem::features::auth::AuthState;
 use requiem::{
+    features::{
+        auth as features_auth,
+        auth::AuthState,
+    },
     notifications as requiem_notifications,
     shell,
 };
-use requiem_core::instances::Instance;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::query::QueryClient;
-use requiem_core::rest::HttpClient;
-use requiem_core::state::AppState;
-use requiem_core::ui::{
-    Fonts,
-    RootContext,
-    RootSignals,
-    context_menu,
-    navigation,
-};
-use requiem_core::video::VideoCache;
 use requiem_core::{
     auth,
+    instances::Instance,
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
     plugins,
+    query::QueryClient,
     rest,
+    rest::HttpClient,
+    state::AppState,
+    ui::{
+        Fonts,
+        RootContext,
+        RootSignals,
+        context_menu,
+        navigation,
+    },
+    video::VideoCache,
 };
-use requiem_ui::signal as requiem_ui_signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::WidgetTree;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::BoxWidget;
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
+use requiem_ui::{
+    signal as requiem_ui_signal,
+    style::ComputedStyle,
+    widget::{
+        WidgetTree,
+        anim::ToggleState,
+        primitives::BoxWidget,
+    },
+};
+use tokio::{
+    runtime::Runtime,
+    sync::mpsc,
+};
 
 use super::Services;
 use crate::{

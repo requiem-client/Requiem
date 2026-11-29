@@ -1,8 +1,12 @@
-use std::collections::VecDeque;
-use std::sync::Mutex;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::{
+    collections::VecDeque,
+    sync::{
+        Mutex,
+        atomic::{
+            AtomicU64,
+            Ordering,
+        },
+    },
 };
 
 use crate::utils::time;

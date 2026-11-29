@@ -5,11 +5,13 @@ use std::{
 
 use serde_json::Value;
 use wreq::ws::message::Message as WsMessage;
-use zstd::stream::raw;
-use zstd::stream::raw::{
-    InBuffer,
-    Operation,
-    OutBuffer,
+use zstd::stream::{
+    raw,
+    raw::{
+        InBuffer,
+        Operation,
+        OutBuffer,
+    },
 };
 
 use super::etf;

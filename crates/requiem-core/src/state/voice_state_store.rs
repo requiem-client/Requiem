@@ -1,10 +1,12 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    time::Instant,
 };
-use std::rc::Rc;
-use std::time::Instant;
 
 use requiem_ui::signal::{
     Signal,
@@ -12,19 +14,23 @@ use requiem_ui::signal::{
 };
 use serde::Deserialize;
 
-use super::wire::MemberItem;
 use super::{
     Action,
     Store,
+    wire::MemberItem,
 };
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    sounds,
+    sounds::Sound,
 };
-use crate::sounds;
-use crate::sounds::Sound;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum RtcState {
@@ -467,9 +473,11 @@ pub struct ChannelInfoPatch {
 mod tests {
     use serde_json::json;
 
-    use crate::gateway::events::GatewayEvent;
-    use crate::models::Id as ModelsId;
-    use crate::state::AppState;
+    use crate::{
+        gateway::events::GatewayEvent,
+        models::Id as ModelsId,
+        state::AppState,
+    };
 
     fn user(id: u64) -> serde_json::Value {
         json!({ "id": id.to_string(), "username": format!("u{id}"), "discriminator": "0", "global_name": null, "avatar": null })

@@ -5,8 +5,10 @@ use std::time::{
 
 use skia_safe::Color;
 
-use super::ComputedStyle;
-use super::transform::Transform;
+use super::{
+    ComputedStyle,
+    transform::Transform,
+};
 use crate::widget::anim::lerp_color;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

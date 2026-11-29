@@ -1,130 +1,138 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::env;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    OnceLock,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    env,
+    rc::Rc,
+    sync::{
+        Arc,
+        OnceLock,
+    },
 };
 
-use requiem_ui::classes::modal;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    Justify,
-    MenuItem,
-    Padding,
-    StackProps,
-    TabBarProps,
-    TabItem,
-    TextInputProps,
-    TextLinkProps,
-    TextLinkVariant,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-    menu,
-    scroll_view,
+use requiem_ui::{
+    classes::modal,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        Justify,
+        MenuItem,
+        Padding,
+        StackProps,
+        TabBarProps,
+        TabItem,
+        TextInputProps,
+        TextLinkProps,
+        TextLinkVariant,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+        menu,
+        scroll_view,
+    },
+    icons::{
+        CHAT,
+        CIRCLE_CHECK,
+        CIRCLE_PLUS,
+        CLYDE,
+        DENY,
+        Icon,
+        MORE_HORIZONTAL,
+        PENCIL,
+        SHOP,
+        USER_PLUS,
+        WARNING,
+        WINDOW_LAUNCH,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+            ModalBackdropWidget,
+            ModalPanelWidget,
+            PresenceStatus,
+            StatusCutout,
+        },
+    },
 };
-use requiem_ui::icons::{
-    CHAT,
-    CIRCLE_CHECK,
-    CIRCLE_PLUS,
-    CLYDE,
-    DENY,
-    Icon,
-    MORE_HORIZONTAL,
-    PENCIL,
-    SHOP,
-    USER_PLUS,
-    WARNING,
-    WINDOW_LAUNCH,
-    X_SMALL,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-    ModalBackdropWidget,
-    ModalPanelWidget,
-    PresenceStatus,
-    StatusCutout,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::UserMarker;
-use crate::models::user_profile::{
-    ConnectedAccount,
-    MutualFriend,
-};
-use crate::models::{
-    Id,
-    Role,
-    UserProfile,
-};
-use crate::query::QueryClient;
-use crate::rest::endpoints::relationships::{
-    BLOCKED,
-    location,
-};
-use crate::rest::endpoints::{
-    relationships,
-    users,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
-};
-use crate::state::AppState;
-use crate::ui::classes::{
-    full_profile,
-    full_profile as cls,
-};
-use crate::ui::custom_status::BubbleContent;
-use crate::ui::profile_popout::{
-    self,
-    ColorBoxWidget,
-    FullProfileTab,
-    FullProfileTarget,
-    ProfileOverlays,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    author_style,
-    channel_sidebar,
-    custom_status,
-    dim,
-    media_viewer,
-    profile_card as ui_profile_card,
-    twemoji,
-};
-use crate::utils::{
-    guild,
-    link,
-    time,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    models::{
+        Id,
+        Role,
+        UserProfile,
+        id::marker::UserMarker,
+        user_profile::{
+            ConnectedAccount,
+            MutualFriend,
+        },
+    },
     presence,
     query,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            relationships,
+            relationships::{
+                BLOCKED,
+                location,
+            },
+            users,
+        },
+    },
+    state::AppState,
     ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        author_style,
+        channel_sidebar,
+        classes::{
+            full_profile,
+            full_profile as cls,
+        },
+        custom_status,
+        custom_status::BubbleContent,
+        dim,
+        media_viewer,
+        profile_card as ui_profile_card,
+        profile_popout::{
+            self,
+            ColorBoxWidget,
+            FullProfileTab,
+            FullProfileTarget,
+            ProfileOverlays,
+        },
+        twemoji,
+    },
+    utils::{
+        guild,
+        link,
+        time,
+    },
 };
 
 const BLOCK_GUIDE_URL: &str = "https://support.discord.com/hc/en-us/articles/217916488";

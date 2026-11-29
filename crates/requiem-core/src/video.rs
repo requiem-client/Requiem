@@ -1,79 +1,85 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    VecDeque,
-};
-use std::fs::File;
-use std::io::Write as _;
-use std::path::PathBuf;
-use std::rc::Rc;
 #[cfg(windows)]
 use std::sync::Once;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicU32,
-    AtomicU64,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    mpsc,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        VecDeque,
+    },
     env,
     fs,
+    fs::File,
+    io::Write as _,
+    path::PathBuf,
     process,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+        atomic::{
+            AtomicBool,
+            AtomicU32,
+            AtomicU64,
+            Ordering,
+        },
+        mpsc,
+    },
     thread,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::format::sample::Type as SampleType;
-use ffmpeg_next::format::{
-    Pixel,
-    Sample,
-    context,
-};
-use ffmpeg_next::frame::{
-    Audio,
-    Video,
-};
-use ffmpeg_next::media::Type;
-use ffmpeg_next::software::resampling::Context as ResamplingContext;
-use ffmpeg_next::software::scaling::context::Context as ContextContext;
-use ffmpeg_next::software::scaling::flag::Flags;
-use ffmpeg_next::software::{
-    resampling,
-    scaling,
-};
 use ffmpeg_next::{
+    codec::context::Context,
     decoder,
     ffi,
     format,
+    format::{
+        Pixel,
+        Sample,
+        context,
+        sample::Type as SampleType,
+    },
+    frame::{
+        Audio,
+        Video,
+    },
+    media::Type,
+    software::{
+        resampling,
+        resampling::Context as ResamplingContext,
+        scaling,
+        scaling::{
+            context::Context as ContextContext,
+            flag::Flags,
+        },
+    },
 };
 use futures_util::StreamExt;
 use requiem_ui::{
     timer,
     waker,
 };
-use tokio::runtime::Handle;
-use tokio::task;
+use tokio::{
+    runtime::Handle,
+    task,
+};
 #[cfg(windows)]
 use windows::Win32::Media;
 
-use crate::audio_out;
-use crate::audio_out::AudioOut;
-use crate::net_profile::{
-    Resource,
-    get,
-    get_from,
+use crate::{
+    audio_out,
+    audio_out::AudioOut,
+    net_profile::{
+        Resource,
+        get,
+        get_from,
+    },
 };
 
 const FRAME_SKIP_THRESHOLD: Duration = Duration::from_millis(80);

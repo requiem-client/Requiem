@@ -1,15 +1,15 @@
 use serde::Deserialize;
 
 use super::super::HttpClient;
-use crate::models::channel::ThreadMember;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
 use crate::models::{
     Channel,
     Id,
     Message,
+    channel::ThreadMember,
+    id::marker::{
+        ChannelMarker,
+        MessageMarker,
+    },
 };
 
 #[derive(Clone, Debug, Default, Deserialize)]

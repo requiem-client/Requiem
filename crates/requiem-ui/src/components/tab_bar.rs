@@ -1,21 +1,25 @@
 use std::rc::Rc;
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
-
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
+
 use super::{
     ButtonProps,
     ButtonVariant,
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use crate::classes::tab_bar as cls;
-use crate::font_system;
-use crate::font_system::TextFonts;
-use crate::node::Node;
+use crate::{
+    classes::tab_bar as cls,
+    font_system,
+    font_system::TextFonts,
+    node::Node,
+};
 
 #[derive(Clone)]
 pub struct TabItem {

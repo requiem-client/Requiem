@@ -3,10 +3,12 @@ use serde::{
     Serialize,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

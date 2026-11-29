@@ -1,54 +1,58 @@
-use std::collections::BTreeSet;
-use std::collections::hash_map::DefaultHasher;
-use std::fs;
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::path::PathBuf;
-use std::sync::atomic::Ordering;
-use std::sync::{
-    Arc,
-    RwLock,
-    Weak,
-    mpsc,
-};
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::{
+        BTreeSet,
+        hash_map::DefaultHasher,
+    },
+    fs,
+    hash::{
+        Hash,
+        Hasher,
+    },
+    path::PathBuf,
+    sync::{
+        Arc,
+        RwLock,
+        Weak,
+        atomic::Ordering,
+        mpsc,
+    },
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use sha2::{
     Digest,
     Sha256,
 };
-use wasmtime::component::{
-    Component,
-    Linker,
-    ResourceTable,
-};
 use wasmtime::{
     Engine,
     Store,
     StoreLimitsBuilder,
+    component::{
+        Component,
+        Linker,
+        ResourceTable,
+    },
 };
 
-use crate::manifest::Manifest;
-use crate::runtime::bindings::{
-    Plugin,
-    PluginPre,
-};
-use crate::runtime::{
-    EPOCH_TICK,
-    PluginShared,
-    State,
-};
-use crate::storage::KvStore;
 use crate::{
     Error,
     HostServices,
+    manifest::Manifest,
     runtime,
+    runtime::{
+        EPOCH_TICK,
+        PluginShared,
+        State,
+        bindings::{
+            Plugin,
+            PluginPre,
+        },
+    },
+    storage::KvStore,
 };
 
 pub(crate) type Job = Box<dyn FnOnce(&mut Worker) + Send>;

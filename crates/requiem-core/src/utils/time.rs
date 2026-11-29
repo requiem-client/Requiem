@@ -1,9 +1,11 @@
-use std::sync::atomic::{
-    AtomicU8,
-    Ordering,
+use std::{
+    sync::atomic::{
+        AtomicU8,
+        Ordering,
+    },
+    time,
+    time::SystemTime,
 };
-use std::time;
-use std::time::SystemTime;
 
 use chrono::{
     DateTime,

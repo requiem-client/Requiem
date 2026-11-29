@@ -1,220 +1,224 @@
-use std::cell::Cell;
-use std::collections::hash_map::DefaultHasher;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::ops::Range;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::Cell,
     cmp,
+    collections::{
+        HashMap,
+        HashSet,
+        hash_map::DefaultHasher,
+    },
     env,
+    hash::{
+        Hash,
+        Hasher,
+    },
+    ops::Range,
+    rc::Rc,
+    sync::OnceLock,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::colors::{
-    MENTION_BACKGROUND,
-    TEXT_MENTION,
-};
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    MessageTextProps,
-    TextInputProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    hover_tooltip,
-    icon,
-    line_clamp_class,
-    message_text,
-    popover_backdrop,
-    scroll_view,
-};
-use requiem_ui::event::NamedKey;
-use requiem_ui::icon_handle::IconSpec;
-use requiem_ui::icons::{
-    APPS,
-    CHAT_CHECK,
-    FILE_UP,
-    Icon,
-    IconPath,
-    PLUS_LARGE,
-    POLLS,
-    TEXT,
-    THREAD_PLUS,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    AnimatedIconWidget,
-    AutocompleteCandidate,
-    AutocompleteTrigger,
-    HoverBoxWidget,
-    ImageWidget,
-    MarkdownFeatures,
-    MentionTarget,
-    PresenceStatus,
-    ScrollPosition,
-    ScrollViewWidget,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use requiem_ui::{
     app,
     colors,
+    colors::{
+        MENTION_BACKGROUND,
+        TEXT_MENTION,
+    },
     components,
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        MessageTextProps,
+        TextInputProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        hover_tooltip,
+        icon,
+        line_clamp_class,
+        message_text,
+        popover_backdrop,
+        scroll_view,
+    },
     control,
+    event::NamedKey,
+    icon_handle::IconSpec,
+    icons::{
+        APPS,
+        CHAT_CHECK,
+        FILE_UP,
+        Icon,
+        IconPath,
+        PLUS_LARGE,
+        POLLS,
+        TEXT,
+        THREAD_PLUS,
+    },
+    node::Node,
     signal,
+    signal::Signal,
+    style::ComputedStyle,
+    text_cache::MeasureCache,
     timer,
     timestamp,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            AnimatedIconWidget,
+            AutocompleteCandidate,
+            AutocompleteTrigger,
+            HoverBoxWidget,
+            ImageWidget,
+            MarkdownFeatures,
+            MentionTarget,
+            PresenceStatus,
+            ScrollPosition,
+            ScrollViewWidget,
+        },
+    },
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
+    font_style::Weight,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use crate::config::BackendConfig;
-use crate::gateway::events::GatewayEvent;
-use crate::images::ImageCache;
-use crate::lottie::{
-    asset_json,
-    fix_mask_gaps,
-    recolor_fills_and_strokes,
-};
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    ChannelMarker,
-    UserMarker,
-};
-use crate::models::message::{
-    message_flags,
-    message_type,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::{
-    messages,
-    reactions as endpoints_reactions,
-};
-use crate::state::{
-    AppState,
-    NavEvent,
-    NewMarker,
-};
-use crate::ui::attachments::{
-    self,
-    AttachmentsState,
-};
-use crate::ui::author_style::{
-    NameFill,
-    TagPlace,
-};
-use crate::ui::classes::{
-    author_style as classes_author_style,
-    commands_panel as classes_commands_panel,
-    message_embed as classes_message_embed,
-    message_list as cls,
-    message_list,
-    pins,
-    profile_popout as classes_profile_popout,
-    reply as reply_cls,
-    threads as classes_threads,
-};
-use crate::ui::code_block::Segment;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_picker::{
-    self,
-    EmojiPickerState,
-};
-use crate::ui::message_embed::ViewerLink;
-use crate::ui::profile_popout::{
-    self,
-    ProfilePopoutState,
-};
-use crate::ui::reply::{
-    AuthorPart,
-    Snippet,
-};
-use crate::ui::{
-    Fonts,
-    MessageListScroll,
-    TEXT_DEFAULT,
-    TEXT_PLACEHOLDER,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    author_style,
-    channel_start,
-    code_block,
-    command_composer,
-    commands_panel,
-    context_menu,
-    context_menus,
-    dm_start,
-    emoji_popout,
-    emoji_skin,
-    emoji_text,
-    home,
-    invite_embed,
-    join_message,
-    media_viewer,
-    message_components,
-    message_edit,
-    message_embed,
-    message_keys,
-    message_toolbar,
-    pending_uploads,
-    pins as ui_pins,
-    reactions,
-    reply,
-    role_popout,
-    slash_commands,
-    threads,
-    time_panel,
-    twemoji,
-    typing_bar,
-};
-use crate::utils::{
-    prefs,
-    time as utils_time,
-};
 use crate::{
     channel_lookup,
+    config::BackendConfig,
+    gateway::events::GatewayEvent,
+    images::ImageCache,
+    lottie::{
+        asset_json,
+        fix_mask_gaps,
+        recolor_fills_and_strokes,
+    },
     models,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::{
+            marker,
+            marker::{
+                ChannelMarker,
+                UserMarker,
+            },
+        },
+        message::{
+            message_flags,
+            message_type,
+        },
+    },
     plugins,
     query,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::{
+            messages,
+            reactions as endpoints_reactions,
+        },
+    },
+    state::{
+        AppState,
+        NavEvent,
+        NewMarker,
+    },
     typing_local,
     ui,
+    ui::{
+        Fonts,
+        MessageListScroll,
+        TEXT_DEFAULT,
+        TEXT_PLACEHOLDER,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        attachments::{
+            self,
+            AttachmentsState,
+        },
+        author_style,
+        author_style::{
+            NameFill,
+            TagPlace,
+        },
+        channel_start,
+        classes::{
+            author_style as classes_author_style,
+            commands_panel as classes_commands_panel,
+            message_embed as classes_message_embed,
+            message_list as cls,
+            message_list,
+            pins,
+            profile_popout as classes_profile_popout,
+            reply as reply_cls,
+            threads as classes_threads,
+        },
+        code_block,
+        code_block::Segment,
+        command_composer,
+        commands_panel,
+        context_menu,
+        context_menus,
+        dm_start,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerState,
+        },
+        emoji_popout,
+        emoji_skin,
+        emoji_text,
+        home,
+        invite_embed,
+        join_message,
+        media_viewer,
+        message_components,
+        message_edit,
+        message_embed,
+        message_embed::ViewerLink,
+        message_keys,
+        message_toolbar,
+        pending_uploads,
+        pins as ui_pins,
+        profile_popout::{
+            self,
+            ProfilePopoutState,
+        },
+        reactions,
+        reply,
+        reply::{
+            AuthorPart,
+            Snippet,
+        },
+        role_popout,
+        slash_commands,
+        threads,
+        time_panel,
+        twemoji,
+        typing_bar,
+    },
+    utils::{
+        prefs,
+        time as utils_time,
+    },
 };
 
 const GIF_BUTTON_LOTTIE: &str = "lottie/gif_button";
@@ -338,23 +342,27 @@ impl ChatColors {
 const MESSAGE_LINE_HEIGHT: f32 = 22.0;
 
 mod virtualization {
-    use std::cell::{
-        Cell,
-        RefCell as CellRefCell,
-    };
-    use std::collections::HashMap as CollectionsHashMap;
-    use std::rc::Rc as RcRc;
     use std::{
         cell,
+        cell::{
+            Cell,
+            RefCell as CellRefCell,
+        },
         collections,
+        collections::HashMap as CollectionsHashMap,
+        rc::Rc as RcRc,
         time,
     };
 
-    use requiem_ui::signal;
-    use requiem_ui::widget::primitives;
+    use requiem_ui::{
+        signal,
+        widget::primitives,
+    };
 
-    use crate::models;
-    use crate::models::id::marker;
+    use crate::{
+        models,
+        models::id::marker,
+    };
 
     pub const ROW_HEIGHT_START: f32 = 48.0;
 
@@ -436,14 +444,18 @@ impl Widget for MessageRowPlaceholder {
 }
 
 mod skeleton {
-    use std::cell::RefCell;
-    use std::collections::HashMap;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        collections::HashMap,
+        rc::Rc,
+    };
 
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::{
-        AbsoluteRect,
-        Widget,
+    use requiem_ui::{
+        style::ComputedStyle,
+        widget::{
+            AbsoluteRect,
+            Widget,
+        },
     };
     use skia_safe::{
         Canvas,

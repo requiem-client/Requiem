@@ -1,14 +1,20 @@
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    create_effect,
+use requiem_ui::{
+    signal::{
+        Effect,
+        Signal,
+        create_effect,
+    },
+    widget::WidgetTree,
 };
-use requiem_ui::widget::WidgetTree;
 
-use crate::models::Id;
-use crate::models::id::marker::ChannelMarker;
-use crate::net_profile;
-use crate::state::AppState;
+use crate::{
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    net_profile,
+    state::AppState,
+};
 
 pub fn track_displayed_channel(
     tree: &mut WidgetTree,

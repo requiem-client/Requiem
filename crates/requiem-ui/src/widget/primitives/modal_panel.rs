@@ -7,21 +7,23 @@ use skia_safe::{
 };
 
 use super::box_paint::paint_box;
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    cubic_bezier,
-    ease_out,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            cubic_bezier,
+            ease_out,
+        },
+    },
 };
 
 const DURATION: Duration = Duration::from_millis(300);

@@ -1,11 +1,17 @@
 use serde::Deserialize;
 
-use crate::models::Id;
-use crate::models::id::marker;
-use crate::models::id::marker::GuildMarker;
-use crate::rest::{
-    HttpClient,
-    RestError,
+use crate::{
+    models::{
+        Id,
+        id::{
+            marker,
+            marker::GuildMarker,
+        },
+    },
+    rest::{
+        HttpClient,
+        RestError,
+    },
 };
 
 #[derive(Deserialize)]

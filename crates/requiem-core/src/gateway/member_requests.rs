@@ -1,8 +1,10 @@
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    sync::Mutex,
 };
-use std::sync::Mutex;
 
 use serde_json::{
     Value,

@@ -1,12 +1,16 @@
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+};
 
-use cosmic_text::FontSystem;
-use cosmic_text::fontdb::Weight;
+use cosmic_text::{
+    FontSystem,
+    fontdb::Weight,
+};
 
-use crate::glyph_cache::GlyphCache;
 use crate::{
     fonts,
+    glyph_cache::GlyphCache,
     perf,
 };
 

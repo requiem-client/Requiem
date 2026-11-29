@@ -1,9 +1,11 @@
-use std::cell::Cell;
-use std::mem;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    cell::Cell,
+    mem,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
 use requiem_ui::signal::{
@@ -15,11 +17,13 @@ use super::{
     Action,
     Store,
 };
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug)]

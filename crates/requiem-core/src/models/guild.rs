@@ -3,12 +3,14 @@ use serde::{
     Serialize,
 };
 
-use super::id::Id;
-use super::id::marker::{
-    EmojiMarker,
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        EmojiMarker,
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

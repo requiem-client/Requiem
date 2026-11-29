@@ -1,29 +1,30 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
 use std::{
+    cell::RefCell,
     cmp,
+    collections::{
+        HashMap,
+        HashSet,
+    },
     mem,
+    rc::Rc,
 };
 
 use cssparser::ToCss;
-use selectors::context::{
-    MatchingContext,
-    MatchingForInvalidation,
-    MatchingMode,
-    NeedsSelectorFlags,
-    QuirksMode,
-    SelectorCaches,
+use selectors::{
+    context::{
+        MatchingContext,
+        MatchingForInvalidation,
+        MatchingMode,
+        NeedsSelectorFlags,
+        QuirksMode,
+        SelectorCaches,
+    },
+    matching::matches_selector,
+    parser::{
+        Combinator,
+        Component,
+    },
 };
-use selectors::matching::matches_selector;
-use selectors::parser::{
-    Combinator,
-    Component,
-};
-use taffy::style::Dimension;
 use taffy::{
     AlignItems,
     Display,
@@ -35,24 +36,27 @@ use taffy::{
     Position,
     Rect as TaffyRect,
     Size as TaffySize,
+    style::Dimension,
 };
 
-use super::parser::StyleRule;
-use super::selector_impl::{
-    ElementRef,
-    PseudoClass,
-};
 use super::{
     ComputedStyle,
     ScrollbarKind,
+    parser::StyleRule,
+    selector_impl::{
+        ElementRef,
+        PseudoClass,
+    },
     values,
 };
-use crate::event::CursorIcon;
-use crate::perf;
-use crate::perf::Phase;
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
+use crate::{
+    event::CursorIcon,
+    perf,
+    perf::Phase,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub fn apply_stylesheet(
@@ -1038,8 +1042,10 @@ fn parse_justify_content(value: &str) -> Option<JustifyContent> {
 #[cfg(test)]
 mod hover_incremental_tests {
     use super::*;
-    use crate::style::parser;
-    use crate::widget::Widget;
+    use crate::{
+        style::parser,
+        widget::Widget,
+    };
 
     struct Plain;
     impl Widget for Plain {}
@@ -1158,8 +1164,10 @@ mod justify_content_tests {
 #[cfg(test)]
 mod theme_token_tests {
     use super::*;
-    use crate::style::parser;
-    use crate::widget::primitives;
+    use crate::{
+        style::parser,
+        widget::primitives,
+    };
 
     #[test]
     fn the_selected_theme_overrides_the_default_tokens() {

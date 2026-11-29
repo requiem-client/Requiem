@@ -1,54 +1,60 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+};
 
-use requiem_ui::colors::{
-    TEXT_CRITICAL,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonVariant,
-    PopoverAlign,
-    PopoverProps,
-    PopoverSide,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::event::{
-    CursorIcon,
-    NamedKey,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ClickAreaWidget;
 use requiem_ui::{
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonVariant,
+        PopoverAlign,
+        PopoverProps,
+        PopoverSide,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    event::{
+        CursorIcon,
+        NamedKey,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
     timestamp,
     widget,
+    widget::primitives::ClickAreaWidget,
 };
 
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::ui::classes::{
-    command_composer as cls,
-    time_panel as time_panel_cls,
-};
-use crate::ui::command_composer;
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::timestamps::{
-    self,
-    Row,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        id::marker::ChannelMarker,
+    },
+    ui::{
+        classes::{
+            command_composer as cls,
+            time_panel as time_panel_cls,
+        },
+        command_composer,
+        context_menus::MenuEnv,
+        timestamps::{
+            self,
+            Row,
+        },
+    },
 };
 
 #[derive(Clone, Debug, PartialEq)]

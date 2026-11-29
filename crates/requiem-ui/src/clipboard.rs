@@ -1,5 +1,7 @@
-use std::borrow::Cow;
-use std::path;
+use std::{
+    borrow::Cow,
+    path,
+};
 
 pub fn get_text() -> Option<String> {
     arboard::Clipboard::new().ok()?.get_text().ok()

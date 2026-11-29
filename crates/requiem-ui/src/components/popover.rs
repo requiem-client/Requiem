@@ -1,11 +1,13 @@
 use std::rc::Rc;
 
-use crate::classes::popover as classes_popover;
-use crate::node::Node;
 pub use crate::widget::anchor::Anchor;
-use crate::widget::primitives::{
-    ClickAreaWidget,
-    DismissBackdropWidget,
+use crate::{
+    classes::popover as classes_popover,
+    node::Node,
+    widget::primitives::{
+        ClickAreaWidget,
+        DismissBackdropWidget,
+    },
 };
 
 #[derive(Default)]

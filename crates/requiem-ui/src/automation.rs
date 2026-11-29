@@ -1,46 +1,48 @@
-use std::collections::HashMap;
-use std::io::{
-    BufRead,
-    BufReader,
-    Write,
-};
-use std::net::{
-    TcpListener,
-    TcpStream,
-};
-use std::sync::mpsc::{
-    self,
-    Receiver,
-    Sender,
-};
 use std::{
+    collections::HashMap,
     env,
+    io::{
+        BufRead,
+        BufReader,
+        Write,
+    },
+    net::{
+        TcpListener,
+        TcpStream,
+    },
+    sync::mpsc::{
+        self,
+        Receiver,
+        Sender,
+    },
     thread,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use serde_json::{
     Value,
     json,
 };
 use slotmap::Key;
 
-use crate::app::FileDrop;
-use crate::event::{
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::keymap::Chord;
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     app,
+    app::FileDrop,
+    event::{
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    keymap::Chord,
     paint,
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub const DEFAULT_PORT: u16 = 9231;

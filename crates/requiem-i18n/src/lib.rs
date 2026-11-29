@@ -1,14 +1,16 @@
-use std::borrow::Cow;
-use std::sync::{
-    Arc,
-    RwLock,
+use std::{
+    borrow::Cow,
+    sync::{
+        Arc,
+        RwLock,
+    },
 };
 
-use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{
     FluentArgs,
     FluentResource,
     FluentValue,
+    concurrent::FluentBundle,
 };
 use unic_langid::LanguageIdentifier;
 
@@ -314,12 +316,12 @@ macro_rules! md {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
-    use std::path::Path;
-    use std::sync::Mutex;
     use std::{
+        collections::BTreeSet,
         fs,
         path,
+        path::Path,
+        sync::Mutex,
     };
 
     use super::*;

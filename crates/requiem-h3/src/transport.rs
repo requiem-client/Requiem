@@ -1,35 +1,36 @@
-use std::collections::HashMap;
-use std::pin::Pin;
-use std::sync::atomic::{
-    AtomicUsize,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    Mutex as StdMutex,
-};
-use std::time::{
-    Duration,
-    Instant,
-    SystemTime,
-    UNIX_EPOCH,
-};
 use std::{
+    collections::HashMap,
     error,
+    pin::Pin,
     sync,
+    sync::{
+        Arc,
+        Mutex as StdMutex,
+        atomic::{
+            AtomicUsize,
+            Ordering,
+        },
+    },
+    time::{
+        Duration,
+        Instant,
+        SystemTime,
+        UNIX_EPOCH,
+    },
 };
 
 use futures_core::Stream;
-use futures_util::StreamExt;
-use futures_util::future::BoxFuture;
+use futures_util::{
+    StreamExt,
+    future::BoxFuture,
+};
 use http::HeaderMap;
-use tokio::sync::watch;
-use tokio::time::Instant as TimeInstant;
 use tokio::{
     net,
+    sync::watch,
     time,
+    time::Instant as TimeInstant,
 };
-use wreq::tls::TlsOptions;
 use wreq::{
     Http3Body,
     Http3Head,
@@ -37,6 +38,7 @@ use wreq::{
     Http3Session,
     Http3Transport,
     tls,
+    tls::TlsOptions,
 };
 
 use crate::connection::{

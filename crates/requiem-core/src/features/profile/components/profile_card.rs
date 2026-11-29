@@ -1,37 +1,33 @@
 use std::rc::Rc;
 
-use requiem_ui::components;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    Padding,
-    StackProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    MarkdownFeatures,
-    PresenceStatus,
-    StatusCutout,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+use requiem_ui::{
+    components,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        Padding,
+        StackProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+    },
+    node::Node,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            ImageWidget,
+            MarkdownFeatures,
+            PresenceStatus,
+            StatusCutout,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -42,40 +38,48 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::UserMarker;
-use crate::models::{
-    Id,
-    UserProfile,
-};
-use crate::presence::CustomStatus;
-use crate::ui::author_style::TagPlace;
-use crate::ui::classes::{
-    profile_popout,
-    profile_popout as cls,
-};
-use crate::ui::custom_status::{
-    BubbleActions,
-    BubbleContent,
-    bubble,
-};
-use crate::ui::profile_popout::{
-    ColorBoxWidget,
-    badges_row,
-    separator_dot,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    author_style,
-    dim,
-    emoji_text,
-    twemoji,
-    user_avatar_props,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        UserProfile,
+        id::marker::UserMarker,
+    },
+    presence::CustomStatus,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        author_style,
+        author_style::TagPlace,
+        classes::{
+            profile_popout,
+            profile_popout as cls,
+        },
+        custom_status::{
+            BubbleActions,
+            BubbleContent,
+            bubble,
+        },
+        dim,
+        emoji_text,
+        profile_popout::{
+            ColorBoxWidget,
+            badges_row,
+            separator_dot,
+        },
+        twemoji,
+        user_avatar_props,
+    },
 };
 
 pub struct GradientBoxWidget {

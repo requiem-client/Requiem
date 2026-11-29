@@ -1,17 +1,21 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    env,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use futures_util::StreamExt;
-use requiem_h3::SessionStore;
-use requiem_h3::connection::{
-    RequestBody,
-    RequestHead,
+use requiem_h3::{
+    SessionStore,
+    connection::{
+        RequestBody,
+        RequestHead,
+    },
 };
 use tokio::{
     net,

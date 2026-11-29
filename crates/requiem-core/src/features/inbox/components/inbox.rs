@@ -1,95 +1,101 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::cmp;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    cmp,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    ContextItem,
-    NumberBadgeProps,
-    ScrollViewProps,
-    TabBarProps,
-    TabItem,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    confirm_modal,
-    div,
-    icon,
-    number_badge,
-    popover_backdrop,
-    scroll_view_with,
-    tab_bar,
-    tooltip,
-};
-use requiem_ui::icons::Icon;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::anim::{
-    ToggleState,
-    ease_out,
-    lerp,
-};
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    PulsingEllipsisWidget,
-};
 use requiem_ui::{
     app,
     colors,
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        ContextItem,
+        NumberBadgeProps,
+        ScrollViewProps,
+        TabBarProps,
+        TabItem,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        confirm_modal,
+        div,
+        icon,
+        number_badge,
+        popover_backdrop,
+        scroll_view_with,
+        tab_bar,
+        tooltip,
+    },
     icons,
+    icons::Icon,
+    node::Node,
     scroll_animation,
+    signal::{
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        AbsoluteRect,
+        anim::{
+            ToggleState,
+            ease_out,
+            lerp,
+        },
+        primitives::{
+            ImageWidget,
+            PulsingEllipsisWidget,
+        },
+    },
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-};
-use crate::models::{
-    Channel,
-    Guild,
-    Id,
-    Message,
-};
-use crate::rest::endpoints::messages::get_channel_messages_after;
-use crate::rest::endpoints::read_states::{
-    MENTIONS_PAGE,
-    MentionsFilter,
-    recent_mentions,
-};
-use crate::ui::classes::inbox as cls;
-use crate::ui::search::ResultsEnv;
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    context_menu,
-    home,
-    search,
-};
-use crate::utils::guild;
 use crate::{
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
     query,
+    rest::endpoints::{
+        messages::get_channel_messages_after,
+        read_states::{
+            MENTIONS_PAGE,
+            MentionsFilter,
+            recent_mentions,
+        },
+    },
     ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::inbox as cls,
+        context_menu,
+        home,
+        search,
+        search::ResultsEnv,
+    },
+    utils::guild,
 };
 
 const EAGER_CARDS: usize = 4;

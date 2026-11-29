@@ -4,11 +4,15 @@ use serde::{
 };
 use thiserror::Error;
 
-use super::api::ApiError;
-use super::captcha::CaptchaSolution;
-use crate::config::BackendConfig;
-use crate::properties::SuperProperties;
-use crate::rest;
+use super::{
+    api::ApiError,
+    captcha::CaptchaSolution,
+};
+use crate::{
+    config::BackendConfig,
+    properties::SuperProperties,
+    rest,
+};
 
 #[derive(Debug, Error)]
 pub enum LoginError {

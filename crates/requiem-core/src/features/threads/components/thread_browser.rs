@@ -3,80 +3,86 @@
 //! active threads come from the store; older (archived) threads and name
 //! searches come from `/threads/search`.
 
-use std::cell::Cell;
-use std::cmp;
-use std::collections::HashMap;
+use std::{
+    cell::Cell,
+    cmp,
+    collections::HashMap,
+};
 
-use requiem_ui::components::{
-    Align,
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    PopoverAlign,
-    PopoverProps,
-    PopoverSide,
-    ScrollViewProps,
-    SearchBarProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    popover_backdrop,
-    scroll_view_with,
-};
-use requiem_ui::icons::{
-    THREAD,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::ImageWidget;
 use requiem_ui::{
     app,
     colors,
     components,
+    components::{
+        Align,
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        PopoverAlign,
+        PopoverProps,
+        PopoverSide,
+        ScrollViewProps,
+        SearchBarProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        popover_backdrop,
+        scroll_view_with,
+    },
+    icons::{
+        THREAD,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::ImageWidget,
+    },
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-    Permissions,
-    id,
-};
-use crate::rest::endpoints::threads as endpoints_threads;
-use crate::rest::endpoints::threads::{
-    ThreadSearch,
-    ThreadSearchQuery,
-};
-use crate::ui::classes::thread_browser as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    author_style,
-    context_menu,
-    context_menus,
-    guild_settings,
-    message_list,
-    threads,
-};
-use crate::utils::time;
 use crate::{
     models,
+    models::{
+        Channel,
+        Id,
+        Message,
+        Permissions,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    rest::endpoints::{
+        threads as endpoints_threads,
+        threads::{
+            ThreadSearch,
+            ThreadSearchQuery,
+        },
+    },
     state,
     ui,
+    ui::{
+        author_style,
+        classes::thread_browser as cls,
+        context_menu,
+        context_menus,
+        dialog::Dialog,
+        guild_settings,
+        home::HomeEnv,
+        message_list,
+        threads,
+    },
+    utils::time,
 };
 
 /// The virtual list loads the next archived page this close to the end.

@@ -1,23 +1,27 @@
 mod helper;
 mod page;
 
-use std::io::Write;
-use std::process::{
-    Command,
-    Stdio,
-};
 use std::{
     env,
     fmt,
+    io::Write,
+    process::{
+        Command,
+        Stdio,
+    },
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
-use requiem_core::auth::{
-    CaptchaChallenge,
-    CaptchaSolution,
+use base64::{
+    Engine,
+    engine::general_purpose,
 };
-use requiem_core::ui;
+use requiem_core::{
+    auth::{
+        CaptchaChallenge,
+        CaptchaSolution,
+    },
+    ui,
+};
 use serde::{
     Deserialize,
     Serialize,

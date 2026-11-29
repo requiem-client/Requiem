@@ -1,96 +1,100 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ContextItem,
-    HeadingLevel,
-    HeadingProps,
-    NumberBadgeProps,
-    ScrollViewProps,
-    StackProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    icon,
-    line_clamp_class,
-    scroll_view,
-};
-use requiem_ui::icons::{
-    CHAT,
-    CHECKMARK_SMALL_BOLD,
-    FRIENDS,
-    IconPath,
-    MAGNIFYING_GLASS,
-    MORE_HORIZONTAL,
-    NITRO_WHEEL,
-    PLUS_SMALL,
-    QUESTS,
-    SHOP,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::PresenceStatus;
 use requiem_ui::{
     app,
     components,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ContextItem,
+        HeadingLevel,
+        HeadingProps,
+        NumberBadgeProps,
+        ScrollViewProps,
+        StackProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        icon,
+        line_clamp_class,
+        scroll_view,
+    },
+    icons::{
+        CHAT,
+        CHECKMARK_SMALL_BOLD,
+        FRIENDS,
+        IconPath,
+        MAGNIFYING_GLASS,
+        MORE_HORIZONTAL,
+        NITRO_WHEEL,
+        PLUS_SMALL,
+        QUESTS,
+        SHOP,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
     widget,
+    widget::primitives::PresenceStatus,
 };
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    User,
-};
-use crate::query::QueryClient;
-use crate::rest::endpoints::{
-    channels,
-    relationships as rels,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
-};
-use crate::state::{
-    AppState,
-    DmChannel,
-    FriendsTab,
-    NavEvent,
-    Relationship,
-};
-use crate::ui;
-use crate::ui::classes::{
-    home as cls,
-    message_list,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    context_menu,
-    context_menu as menu,
-    custom_status,
-    new_message,
-    quick_switcher,
-    sidebar_resize,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        User,
+        id::marker::{
+            ChannelMarker,
+            UserMarker,
+        },
+    },
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            channels,
+            relationships as rels,
+        },
+    },
+    state::{
+        AppState,
+        DmChannel,
+        FriendsTab,
+        NavEvent,
+        Relationship,
+    },
+    ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::{
+            home as cls,
+            message_list,
+        },
+        context_menu,
+        context_menu as menu,
+        custom_status,
+        new_message,
+        quick_switcher,
+        sidebar_resize,
+    },
 };
 
 #[derive(Clone)]

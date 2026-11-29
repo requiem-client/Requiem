@@ -7,12 +7,14 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Message,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::ChannelMarker,
+    },
+    rest::RequestExtras,
 };
-use crate::rest::RequestExtras;
 
 pub const MAX_ATTACHMENTS_PER_MESSAGE: usize = 10;
 

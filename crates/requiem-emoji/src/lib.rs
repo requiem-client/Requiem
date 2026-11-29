@@ -1,7 +1,9 @@
-use std::collections::HashMap;
-use std::io::{
-    self,
-    Read,
+use std::{
+    collections::HashMap,
+    io::{
+        self,
+        Read,
+    },
 };
 
 pub const MAGIC: &[u8; 4] = b"EMP1";

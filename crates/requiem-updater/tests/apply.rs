@@ -1,10 +1,10 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
     env,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
 };
 
@@ -153,13 +153,15 @@ fn a_report_is_read_once_and_a_pending_journal_is_committed_by_the_app() {
 
 #[cfg(windows)]
 mod running_processes {
-    use std::process::{
-        Command,
-        Stdio,
-    };
-    use std::time::{
-        Duration,
-        Instant,
+    use std::{
+        process::{
+            Command,
+            Stdio,
+        },
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
     use super::*;

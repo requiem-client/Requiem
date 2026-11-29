@@ -1,69 +1,73 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
+    time::Duration,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::Duration;
 
 use requiem_plugin_host::css;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    FormItemProps,
-    HeadingLevel,
-    HeadingProps,
-    Justify,
-    Space,
-    StackProps,
-    SwitchProps,
-    TabItem,
-    TextFieldProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-};
-use requiem_ui::icons::Icon;
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::values;
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-    PresenceStatus,
-};
 use requiem_ui::{
     colors,
     components,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        FormItemProps,
+        HeadingLevel,
+        HeadingProps,
+        Justify,
+        Space,
+        StackProps,
+        SwitchProps,
+        TabItem,
+        TextFieldProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+    },
+    icons::Icon,
+    node::Node,
+    signal::Signal,
+    style::values,
     timer,
+    widget::{
+        anim::ToggleMemo,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+            PresenceStatus,
+        },
+    },
 };
 use serde_json::Value;
 
-use crate::images::ImageCache;
-use crate::models::Id;
-use crate::plugins::{
-    ViewNode,
-    ViewTree,
-};
-use crate::ui::classes::full_profile as classes_full_profile;
-use crate::ui::{
-    Fonts,
-    dim,
-    full_profile,
-    media_viewer,
-};
-use crate::utils::guild;
 use crate::{
+    images::ImageCache,
+    models::Id,
     plugins,
+    plugins::{
+        ViewNode,
+        ViewTree,
+    },
     ui,
+    ui::{
+        Fonts,
+        classes::full_profile as classes_full_profile,
+        dim,
+        full_profile,
+        media_viewer,
+    },
+    utils::guild,
 };
 
 #[derive(Clone)]

@@ -1,100 +1,100 @@
-pub use crate::features::channel_start::{
-    channel_start,
-    dm_start,
-};
-pub use crate::features::composer::{
-    command_composer,
-    commands_panel,
-    time_panel,
-};
-pub use crate::features::context_menus::{
-    context_menu,
-    context_menus,
-};
-pub use crate::features::emoji::{
-    emoji_picker,
-    emoji_popout,
-    emoji_skin,
-    emoji_style_menu,
-    emoji_usage,
-};
-pub use crate::features::invite::{
-    invite_embed,
-    invite_modal,
-};
-pub use crate::features::link_warning::link_warning;
-pub use crate::features::messages::{
-    attachments,
-    join_message,
-    message_components,
-    message_confirm,
-    message_edit,
-    message_embed,
-    message_keys,
-    message_list,
-    message_toolbar,
-    pending_uploads,
-    pins,
-    reactions,
-    reply,
-};
-pub use crate::features::plugins::{
-    plugin_install,
-    plugin_modal,
-    plugin_parts,
-    plugin_view,
-};
-pub use crate::features::profile::{
-    dm_profile,
-    full_profile,
-    profile_card,
-    profile_image,
-    profile_popout,
-};
-pub use crate::features::search::{
-    search,
-    search_art,
-    search_filters,
-    search_state,
-};
-pub use crate::features::shortcuts::shortcuts_dialog;
-pub use crate::features::threads::{
-    thread_browser,
-    threads,
-};
-pub use crate::features::typing::typing_bar;
-pub use crate::features::user_settings::{
-    language_settings,
-    notification_settings,
-    plugins_settings,
-};
 #[cfg(feature = "video")]
 pub use crate::features::video_player;
-pub use crate::features::voice::{
-    audio_menu,
-    call_view,
-    voice_panel,
-    voice_users,
-};
 pub use crate::features::{
     account_popout,
     channel_sidebar,
+    channel_start::{
+        channel_start,
+        dm_start,
+    },
+    composer::{
+        command_composer,
+        commands_panel,
+        time_panel,
+    },
+    context_menus::{
+        context_menu,
+        context_menus,
+    },
     create_channel,
     create_guild,
     custom_status,
     devtools,
+    emoji::{
+        emoji_picker,
+        emoji_popout,
+        emoji_skin,
+        emoji_style_menu,
+        emoji_usage,
+    },
     gif_picker,
     guild_rail,
     guild_settings,
     home,
     inbox,
+    invite::{
+        invite_embed,
+        invite_modal,
+    },
+    link_warning::link_warning,
     loading_screen,
     media_viewer,
     member_list,
+    messages::{
+        attachments,
+        join_message,
+        message_components,
+        message_confirm,
+        message_edit,
+        message_embed,
+        message_keys,
+        message_list,
+        message_toolbar,
+        pending_uploads,
+        pins,
+        reactions,
+        reply,
+    },
     new_message,
     playground,
+    plugins::{
+        plugin_install,
+        plugin_modal,
+        plugin_parts,
+        plugin_view,
+    },
+    profile::{
+        dm_profile,
+        full_profile,
+        profile_card,
+        profile_image,
+        profile_popout,
+    },
     quick_switcher,
+    search::{
+        search,
+        search_art,
+        search_filters,
+        search_state,
+    },
+    shortcuts::shortcuts_dialog,
+    threads::{
+        thread_browser,
+        threads,
+    },
+    typing::typing_bar,
     user_panel,
+    user_settings::{
+        language_settings,
+        notification_settings,
+        plugins_settings,
+    },
+    voice::{
+        audio_menu,
+        call_view,
+        voice_panel,
+        voice_users,
+    },
 };
 pub mod author_style;
 pub mod avatar_color;
@@ -124,13 +124,13 @@ pub mod slash_commands;
 pub mod timestamps;
 pub mod twemoji;
 mod twemoji_atlas_data;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
 use std::{
     cell,
+    cell::RefCell,
+    collections::HashMap,
     fmt as std_fmt,
     mem,
+    rc::Rc,
     sync,
 };
 
@@ -142,60 +142,68 @@ pub use requiem_ui::colors::{
     TEXT_STRONG,
     TEXT_SUBTLE,
 };
-use requiem_ui::components::AvatarProps;
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::icons::{
-    CLYDE,
-    Icon,
-};
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    AvatarShape,
-    BoxWidget,
-    ScrollPosition,
-};
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use requiem_ui::{
+    components::{
+        AvatarProps,
+        toast::ToastState,
+    },
     font_system,
     icons as i,
+    icons::{
+        CLYDE,
+        Icon,
+    },
     node,
     signal,
+    signal::Signal,
     text_cache,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            AvatarShape,
+            BoxWidget,
+            ScrollPosition,
+        },
+    },
 };
-use resvg::tiny_skia::{
-    Pixmap,
-    Transform,
+use resvg::{
+    tiny_skia::{
+        Pixmap,
+        Transform,
+    },
+    usvg::Tree,
 };
-use resvg::usvg::Tree;
 use skia_safe::{
     Typeface,
     images,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state;
-use crate::state::AppState;
 #[cfg(feature = "video")]
 use crate::video;
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::{
+            marker,
+            marker::{
+                ChannelMarker,
+                GuildMarker,
+            },
+        },
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state,
+    state::AppState,
+};
 
 #[derive(Clone, Debug)]
 pub struct MessageListScroll {
@@ -901,10 +909,10 @@ pub fn user_avatar_props(
 #[cfg(test)]
 mod asset_raster_tests {
 
-    use std::path::PathBuf;
     use std::{
         env,
         fs,
+        path::PathBuf,
     };
 
     use skia_safe::surfaces;

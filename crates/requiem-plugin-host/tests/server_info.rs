@@ -1,14 +1,14 @@
-use std::path::PathBuf;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
+    sync::{
+        Arc,
+        Mutex,
+    },
     thread,
+    time::Duration,
 };
 
 use requiem_plugin_host::{

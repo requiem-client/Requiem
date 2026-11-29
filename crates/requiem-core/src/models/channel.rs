@@ -3,12 +3,14 @@ use serde::{
     Serialize,
 };
 
-use super::id::Id;
-use super::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        ChannelMarker,
+        GuildMarker,
+        MessageMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

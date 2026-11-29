@@ -1,45 +1,51 @@
 use std::rc::Rc;
 
-use requiem_core::keybinds::{
-    self,
-    Action,
+use requiem_core::{
+    keybinds::{
+        self,
+        Action,
+    },
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    state::AppState,
+    ui,
+    ui::{
+        RootSignals,
+        context_menu,
+        context_menus,
+        create_guild,
+        create_guild::Step,
+        devtools,
+        emoji_picker::PickerTab,
+        inbox,
+        message_keys,
+        message_list,
+        navigation::{
+            self,
+            Place,
+        },
+        new_message,
+        popouts,
+        quick_switcher,
+        shortcuts_dialog,
+    },
+    utils::link,
 };
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use requiem_ui::{
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    keymap::Chord,
+    paint,
+    widget::WidgetTree,
 };
-use requiem_core::state::AppState;
-use requiem_core::ui;
-use requiem_core::ui::create_guild::Step;
-use requiem_core::ui::emoji_picker::PickerTab;
-use requiem_core::ui::navigation::{
-    self,
-    Place,
-};
-use requiem_core::ui::{
-    RootSignals,
-    context_menu,
-    context_menus,
-    create_guild,
-    devtools,
-    inbox,
-    message_keys,
-    message_list,
-    new_message,
-    popouts,
-    quick_switcher,
-    shortcuts_dialog,
-};
-use requiem_core::utils::link;
-use requiem_ui::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::keymap::Chord;
-use requiem_ui::paint;
-use requiem_ui::widget::WidgetTree;
 
 use crate::features::title_bar;
 

@@ -1,49 +1,55 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    env,
+    path::PathBuf,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
-use std::env;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 
-use requiem::features::title_bar;
-use requiem::features::user_settings::profile_settings;
-use requiem::features::voice::voice_settings;
 use requiem::{
+    features::{
+        title_bar,
+        user_settings::profile_settings,
+        voice::voice_settings,
+    },
     notifications as requiem_notifications,
     shell,
 };
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::presence::{
-    CustomStatus,
-    OwnStatus,
-    PresenceField,
-    PresenceUpdate,
-};
-use requiem_core::sounds::{
-    self,
-    Sound,
-};
-use requiem_core::state::AppState;
-use requiem_core::ui::{
-    RootSignals,
-    context_menu,
-    create_guild,
-    custom_status,
-    media_viewer,
-    message_list,
-    navigation,
-    profile_popout,
-};
-use requiem_core::utils::time;
 use requiem_core::{
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    presence::{
+        CustomStatus,
+        OwnStatus,
+        PresenceField,
+        PresenceUpdate,
+    },
+    sounds::{
+        self,
+        Sound,
+    },
+    state::AppState,
     ui,
+    ui::{
+        RootSignals,
+        context_menu,
+        create_guild,
+        custom_status,
+        media_viewer,
+        message_list,
+        navigation,
+        profile_popout,
+    },
+    utils::time,
     voice,
 };
 use requiem_ui::timer;

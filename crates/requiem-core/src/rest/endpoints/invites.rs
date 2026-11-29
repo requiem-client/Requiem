@@ -8,11 +8,15 @@ use super::super::{
     HttpClient,
     RequestExtras,
 };
-use crate::gateway::session;
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::{
+    gateway::session,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
 };
 
 #[derive(Clone, Debug, Default)]

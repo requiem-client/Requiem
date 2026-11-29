@@ -1,13 +1,17 @@
-use std::sync::Mutex;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time;
-use std::time::{
-    Duration,
-    Instant,
-    SystemTime,
+use std::{
+    sync::{
+        Mutex,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
+    time,
+    time::{
+        Duration,
+        Instant,
+        SystemTime,
+    },
 };
 
 use serde_json::{

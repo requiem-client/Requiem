@@ -1,5 +1,7 @@
-use std::mem;
-use std::sync::RwLock;
+use std::{
+    mem,
+    sync::RwLock,
+};
 
 use serde_json::{
     Value,
