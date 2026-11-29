@@ -13,7 +13,7 @@ use super::id::{
     },
 };
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Guild {
     pub id: Id<GuildMarker>,
     pub name: String,

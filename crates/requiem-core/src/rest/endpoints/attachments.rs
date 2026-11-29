@@ -18,7 +18,7 @@ use crate::{
 
 pub const MAX_ATTACHMENTS_PER_MESSAGE: usize = 10;
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct UploadFileRequest {
     pub id: String,
     pub filename: String,
@@ -66,7 +66,7 @@ pub async fn create_upload_urls(
         .attachments)
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct MessageAttachmentRef {
     pub id: String,
     pub filename: String,

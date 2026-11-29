@@ -172,7 +172,7 @@ pub struct Reaction {
     pub emoji: ReactionEmoji,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MessageReference {
     #[serde(default, rename = "type")]
     pub kind: Option<u8>,

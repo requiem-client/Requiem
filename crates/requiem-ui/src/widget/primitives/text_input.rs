@@ -181,7 +181,7 @@ pub struct DynamicAutocomplete {
     pub search: Rc<dyn Fn(&str) -> Vec<DynamicMatch>>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DynamicMatch {
     pub label: String,
 

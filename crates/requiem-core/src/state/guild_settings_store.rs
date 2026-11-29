@@ -28,7 +28,7 @@ use crate::{
     utils::time,
 };
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GuildSettings {
     pub muted: Mute,
 
@@ -64,7 +64,7 @@ impl Default for GuildSettings {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChannelOverride {
     pub muted: Mute,
 

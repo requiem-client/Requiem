@@ -40,7 +40,7 @@ pub struct Context {
     pub selected_channel: Option<Id<ChannelMarker>>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notification {
     pub channel_id: Id<ChannelMarker>,
     pub guild_id: Option<Id<GuildMarker>>,
@@ -52,7 +52,7 @@ pub struct Notification {
     pub icon_url: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Nothing,
 

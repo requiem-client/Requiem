@@ -22,7 +22,7 @@ pub mod option_type {
     pub const ATTACHMENT: u8 = 11;
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct CommandChoice {
     pub name: String,
     pub value: serde_json::Value,
@@ -66,7 +66,7 @@ pub struct ApplicationCommand {
     pub version: Option<Id<CommandMarker>>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct CommandApp {
     pub id: Id<ApplicationMarker>,
     pub name: String,

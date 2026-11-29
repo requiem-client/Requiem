@@ -303,7 +303,7 @@ pub struct PendingUpload {
     pub created_ms: i64,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FailureNotice {
     pub id: u64,
     pub channel: Id<ChannelMarker>,
@@ -313,7 +313,7 @@ pub struct FailureNotice {
     pub time: String,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct AddResult {
     pub added: usize,
 

@@ -25,7 +25,7 @@ use crate::{
     presence::CustomStatus,
 };
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct UserPresence {
     pub status: PresenceStatus,
     pub custom_status: Option<CustomStatus>,

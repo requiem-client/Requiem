@@ -40,7 +40,7 @@ pub enum SvgNode {
     Text(String),
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SvgPath {
     pub d: String,
     pub fill_rule: Option<String>,

@@ -36,14 +36,14 @@ use crate::{
     state::AppState,
 };
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NameFill {
     Solid(Color),
 
     Gradient(Vec<Color>),
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RoleIcon {
     Emoji(String),
     Image {
@@ -52,14 +52,14 @@ pub enum RoleIcon {
     },
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GuildTag {
     pub guild_id: Id<GuildMarker>,
     pub tag: String,
     pub badge: Option<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AuthorStyle {
     pub fill: Option<NameFill>,
     pub icon: Option<RoleIcon>,

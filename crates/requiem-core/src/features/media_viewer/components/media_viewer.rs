@@ -115,7 +115,7 @@ const CLICK_SLOP_SQ: f32 = 400.0;
 
 const FADE: Duration = Duration::from_millis(200);
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ViewerAuthor {
     pub id: Id<UserMarker>,
     pub discriminator: String,
@@ -125,7 +125,7 @@ pub struct ViewerAuthor {
     pub timestamp: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MediaItem {
     pub url: String,
 

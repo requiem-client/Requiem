@@ -81,7 +81,7 @@ fn relative(seconds_from_now: i64) -> String {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Parsed {
     pub time: DateTime<Local>,
     pub hour: bool,
@@ -969,7 +969,7 @@ fn fallback(
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Row {
     Format {
         unix: i64,

@@ -23,7 +23,7 @@ use crate::{
 
 pub const REQUIRED_MESSAGE: &str = "This field is required";
 
-#[derive(Clone, Default, PartialEq, Debug)]
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct FormErrors {
     pub fields: HashMap<String, String>,
     pub general: Option<String>,

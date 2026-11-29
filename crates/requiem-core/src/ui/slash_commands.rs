@@ -167,7 +167,7 @@ pub const fn is_structural(option: &CommandOption) -> bool {
     )
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ParseError {
     Unknown,
     Missing(String),

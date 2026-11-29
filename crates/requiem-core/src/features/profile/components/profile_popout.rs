@@ -269,7 +269,7 @@ impl Default for ProfileOverlays {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FullProfileTarget {
     pub user_id: Id<UserMarker>,
     pub guild_id: Option<Id<GuildMarker>>,

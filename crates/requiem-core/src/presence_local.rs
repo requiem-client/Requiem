@@ -113,7 +113,7 @@ impl IdleState {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Presence {
     pub status: &'static str,
     pub since: u64,

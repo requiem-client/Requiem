@@ -31,7 +31,7 @@ use crate::{
     utils::backoff::Backoff,
 };
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadFile {
     pub local_id: u64,
     pub path: PathBuf,
@@ -44,13 +44,13 @@ pub struct UploadFile {
     pub uploaded_filename: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UploadProgress {
     pub sent: u64,
     pub total: u64,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadError {
     pub reason: String,
 

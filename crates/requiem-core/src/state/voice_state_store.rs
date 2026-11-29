@@ -128,7 +128,7 @@ impl VoiceState {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChannelVoiceInfo {
     pub status: Option<String>,
 
