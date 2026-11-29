@@ -14,12 +14,12 @@ wit-bindgen = { version = "0.62", default-features = false, features = ["macros"
 workspace = true
 
 [workspace]
-resolver = "2"
+resolver = "3"
 members  = [".", "build-support", "examples/*"]
 
 [workspace.package]
-edition = "2021"
-license = "LicenseRef-Requiem-Source-Available"
+edition = "2024"
+license = "GPL-3.0-or-later"
 
 [workspace.lints.clippy]
 absolute_paths = "warn"

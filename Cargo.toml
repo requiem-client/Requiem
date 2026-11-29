@@ -1,5 +1,5 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members  = [
   "crates/requiem",
   "crates/requiem-asset-build",
@@ -21,8 +21,8 @@ members  = [
 ]
 
 [workspace.package]
-edition = "2021"
-license = "LicenseRef-Requiem-Source-Available"
+edition = "2024"
+license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 # Workspace crates
@@ -175,10 +175,14 @@ tracing-log        = "0.2"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["ansi", "env-filter", "fmt", "std"] }
 
 [workspace.lints.clippy]
+nursery  = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
 absolute_paths              = "warn"
 assertions_on_constants     = "allow"
 await_holding_lock          = "allow"
 dbg_macro                   = "deny"
+expect_used                 = "deny"
 field_reassign_with_default = "allow"
 inherent_to_string          = "allow"
 items_after_statements      = "deny"
@@ -190,9 +194,9 @@ result_large_err            = "allow"
 result_unit_err             = "allow"
 should_implement_trait      = "allow"
 too_many_arguments          = "allow"
-# Readability opinions the code base does not follow.
 type_complexity             = "allow"
 undocumented_unsafe_blocks  = "deny"
+unwrap_used                 = "deny"
 upper_case_acronyms         = "allow"
 
 [workspace.lints.rust]
