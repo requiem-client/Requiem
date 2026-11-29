@@ -131,10 +131,12 @@ pub fn on_event(event: UpdateEvent) {
                     }));
                     updater::arm_after(ARM_DELAY);
                 }
-                Err(reason) => page.add.set(Add::Failed(requiem_i18n::t!(
-                    "update-settings-fetch-failed",
-                    reason = reason
-                ))),
+                Err(reason) => page
+                    .add
+                    .set(Add::Failed(requiem_i18n::t!(
+                        "update-settings-fetch-failed",
+                        reason = reason
+                    ))),
             }
         }
         UpdateEvent::Armed => {
@@ -172,7 +174,9 @@ fn updates_category() -> Node {
     let db = requiem_db::Db::shared();
     let auto = run::auto_update(db);
     let mut switch = SwitchProps::new(
-        page().switches.state("auto-update", auto),
+        page()
+            .switches
+            .state("auto-update", auto),
         move |on: bool| {
             run::set_auto_update(requiem_db::Db::shared(), on);
             if let Some(handle) = updater::handle() {
@@ -280,7 +284,10 @@ fn address_step(error: Option<String>) -> Node {
         },
     )
     .build();
-    div().class(cls::STEPS).child(field).child(next)
+    div()
+        .class(cls::STEPS)
+        .child(field)
+        .child(next)
 }
 
 fn review_step(review: Review) -> Node {
@@ -377,14 +384,25 @@ fn review_step(review: Review) -> Node {
             .color(TEXT_STRONG)
             .build(),
         )
-        .child(div().class(cls::FINGERPRINTS).children(fingerprints))
+        .child(
+            div()
+                .class(cls::FINGERPRINTS)
+                .children(fingerprints),
+        )
         .child(rich(requiem_i18n::t!("update-settings-review-hint"), None))
         .child(field)
-        .child(div().class(cls::ACTIONS).child(use_it).child(cancel))
+        .child(
+            div()
+                .class(cls::ACTIONS)
+                .child(use_it)
+                .child(cancel),
+        )
 }
 
 fn danger_category() -> Node {
-    let mut content = div().class(cls::STEPS).child(warning_box());
+    let mut content = div()
+        .class(cls::STEPS)
+        .child(warning_box());
     content = content.child(match page().add.get() {
         Add::Idle => address_step(None),
         Add::Failed(reason) => address_step(Some(reason)),

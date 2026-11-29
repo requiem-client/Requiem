@@ -54,14 +54,19 @@ pub fn request_animation_frame(callback: impl FnOnce() + 'static) -> TimeoutHand
 }
 
 pub fn clear_timeout(handle: TimeoutHandle) {
-    QUEUE.with(|q| q.borrow_mut().retain(|p| p.id != handle.0));
+    QUEUE.with(|q| {
+        q.borrow_mut()
+            .retain(|p| p.id != handle.0)
+    });
 }
 
 pub fn run_due() -> bool {
     let now = Instant::now();
     let mut due: Vec<Pending> = QUEUE.with(|q| {
         let mut q = q.borrow_mut();
-        let (due, rest): (Vec<_>, Vec<_>) = q.drain(..).partition(|p| p.deadline <= now);
+        let (due, rest): (Vec<_>, Vec<_>) = q
+            .drain(..)
+            .partition(|p| p.deadline <= now);
         *q = rest;
         due
     });
@@ -74,7 +79,12 @@ pub fn run_due() -> bool {
 }
 
 pub(crate) fn next_deadline() -> Option<Instant> {
-    QUEUE.with(|q| q.borrow().iter().map(|p| p.deadline).min())
+    QUEUE.with(|q| {
+        q.borrow()
+            .iter()
+            .map(|p| p.deadline)
+            .min()
+    })
 }
 
 #[cfg(test)]

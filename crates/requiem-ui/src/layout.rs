@@ -114,7 +114,11 @@ fn reveal_requested(tree: &mut WidgetTree) -> bool {
     for (id, padding) in pending {
         let mut scroller = tree.nodes[id].parent;
         while let Some(parent) = scroller {
-            if tree.nodes[parent].widget.scroll_offset().is_some() {
+            if tree.nodes[parent]
+                .widget
+                .scroll_offset()
+                .is_some()
+            {
                 break;
             }
             scroller = tree.nodes[parent].parent;
@@ -134,7 +138,9 @@ fn reveal_requested(tree: &mut WidgetTree) -> bool {
             padding,
         );
         if wanted != offset {
-            tree.nodes[scroller].widget.scroll_to_offset(wanted);
+            tree.nodes[scroller]
+                .widget
+                .scroll_to_offset(wanted);
             moved = true;
         }
     }
@@ -175,7 +181,10 @@ impl WidgetTree {
                         format!(
                             "MEASURE {}.{}",
                             widget_node.tag,
-                            widget_node.classes.first().map_or("", String::as_str)
+                            widget_node
+                                .classes
+                                .first()
+                                .map_or("", String::as_str)
                         )
                     });
                     let mut output =
@@ -232,14 +241,20 @@ impl TraversePartialTree for WidgetTree {
         &self,
         parent: NodeId,
     ) -> Self::ChildIter<'_> {
-        ChildIds(self.nodes[widget_id(parent)].children.iter())
+        ChildIds(
+            self.nodes[widget_id(parent)]
+                .children
+                .iter(),
+        )
     }
 
     fn child_count(
         &self,
         parent: NodeId,
     ) -> usize {
-        self.nodes[widget_id(parent)].children.len()
+        self.nodes[widget_id(parent)]
+            .children
+            .len()
     }
 
     fn get_child_id(
@@ -299,7 +314,9 @@ impl CacheTree for WidgetTree {
         node: NodeId,
         input: &LayoutInput,
     ) -> Option<LayoutOutput> {
-        self.nodes[widget_id(node)].layout_cache.get(input)
+        self.nodes[widget_id(node)]
+            .layout_cache
+            .get(input)
     }
 
     fn cache_store(
@@ -317,7 +334,9 @@ impl CacheTree for WidgetTree {
         &mut self,
         node: NodeId,
     ) {
-        self.nodes[widget_id(node)].layout_cache.clear();
+        self.nodes[widget_id(node)]
+            .layout_cache
+            .clear();
     }
 }
 
@@ -709,7 +728,9 @@ mod wrap_edge_tests {
         let mut heights = BTreeSet::new();
         for step in 0..=3200 {
             let width = 500.0 + step as f32 * 0.25;
-            let mut root_style = tree.nodes[tree.root].layout_style.clone();
+            let mut root_style = tree.nodes[tree.root]
+                .layout_style
+                .clone();
             root_style.size.width = Dimension::length(width);
             tree.set_layout_style(tree.root, root_style);
             compute_layout(

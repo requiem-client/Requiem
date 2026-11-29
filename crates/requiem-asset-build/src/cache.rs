@@ -144,7 +144,10 @@ impl Cache {
         for name in todo {
             let (cache, permits) = (self.clone(), permits.clone());
             set.spawn(async move {
-                let _permit = permits.acquire_owned().await.expect("semaphore open");
+                let _permit = permits
+                    .acquire_owned()
+                    .await
+                    .expect("semaphore open");
                 let result = cache
                     .ensure(&name)
                     .await

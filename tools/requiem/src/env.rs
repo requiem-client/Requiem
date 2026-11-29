@@ -47,7 +47,12 @@ impl BuildEnv {
         let mut path_front: Vec<PathBuf> = Vec::new();
 
         if let Some(msvc) = &self.msvc {
-            path_front.push(msvc.root.join("bin").join("Hostx64").join("x64"));
+            path_front.push(
+                msvc.root
+                    .join("bin")
+                    .join("Hostx64")
+                    .join("x64"),
+            );
         }
         if let Some(ffmpeg) = &self.ffmpeg {
             path_front.push(ffmpeg.join("bin"));
@@ -101,7 +106,14 @@ fn version_dirs(dir: &Path) -> Vec<(String, PathBuf)> {
         .flatten()
         .flatten()
         .filter(|e| e.path().is_dir())
-        .map(|e| (e.file_name().to_string_lossy().to_string(), e.path()))
+        .map(|e| {
+            (
+                e.file_name()
+                    .to_string_lossy()
+                    .to_string(),
+                e.path(),
+            )
+        })
         .collect();
     found.sort_by_key(|(name, _)| cmp::Reverse(version_key(name)));
     found
@@ -123,13 +135,16 @@ fn find_msvc() -> Option<Msvc> {
                     .join("VC")
                     .join("Tools")
                     .join("MSVC");
-                if let Some((version, root)) = version_dirs(&tools).into_iter().find(|(_, root)| {
-                    root.join("bin")
-                        .join("Hostx64")
-                        .join("x64")
-                        .join("link.exe")
-                        .is_file()
-                }) {
+                if let Some((version, root)) = version_dirs(&tools)
+                    .into_iter()
+                    .find(|(_, root)| {
+                        root.join("bin")
+                            .join("Hostx64")
+                            .join("x64")
+                            .join("link.exe")
+                            .is_file()
+                    })
+                {
                     return Some(Msvc { version, root });
                 }
             }

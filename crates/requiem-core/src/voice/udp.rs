@@ -115,7 +115,9 @@ impl Cipher {
         packet: &[u8],
         header_len: usize,
     ) -> Option<Vec<u8>> {
-        let body_end = packet.len().checked_sub(TAG_LEN + NONCE_LEN)?;
+        let body_end = packet
+            .len()
+            .checked_sub(TAG_LEN + NONCE_LEN)?;
         if body_end < header_len {
             return None;
         }
@@ -218,8 +220,13 @@ fn parse_discovery(
         return None;
     }
     let ip = &packet[8..72];
-    let end = ip.iter().position(|&b| b == 0).unwrap_or(ip.len());
-    let ip = str::from_utf8(&ip[..end]).ok()?.to_string();
+    let end = ip
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(ip.len());
+    let ip = str::from_utf8(&ip[..end])
+        .ok()?
+        .to_string();
     Some((ip, u16::from_be_bytes([packet[72], packet[73]])))
 }
 
@@ -317,7 +324,11 @@ impl UdpTransport {
         ssrc: u32,
         payload: &[u8],
     ) -> Result<(), String> {
-        let cipher = self.cipher.lock().clone().ok_or("no key yet")?;
+        let cipher = self
+            .cipher
+            .lock()
+            .clone()
+            .ok_or("no key yet")?;
         let mut packet = Vec::with_capacity(12 + payload.len() + TAG_LEN + NONCE_LEN);
         packet.push(0x80);
         packet.push(payload_type | if marker { 0x80 } else { 0 });
@@ -325,9 +336,16 @@ impl UdpTransport {
         packet.extend_from_slice(&timestamp.to_be_bytes());
         packet.extend_from_slice(&ssrc.to_be_bytes());
         packet.extend_from_slice(payload);
-        let counter = self.counter.fetch_add(1, Ordering::Relaxed);
-        cipher.seal(&mut packet, 12, counter).ok_or("seal failed")?;
-        self.socket.send(&packet).await.map_err(|e| e.to_string())?;
+        let counter = self
+            .counter
+            .fetch_add(1, Ordering::Relaxed);
+        cipher
+            .seal(&mut packet, 12, counter)
+            .ok_or("seal failed")?;
+        self.socket
+            .send(&packet)
+            .await
+            .map_err(|e| e.to_string())?;
         Ok(())
     }
 
@@ -415,7 +433,9 @@ mod tests {
     ) {
         let cipher = Cipher::new(mode, &KEY).unwrap();
         let mut packet = PLAIN.to_vec();
-        cipher.seal(&mut packet, 12, 0xFEFF_FFFF).unwrap();
+        cipher
+            .seal(&mut packet, 12, 0xFEFF_FFFF)
+            .unwrap();
         assert_eq!(packet, hex(expected));
         let rtp = parse_rtp(&cipher, &packet).unwrap();
         assert_eq!(rtp.payload, &PLAIN[12..]);

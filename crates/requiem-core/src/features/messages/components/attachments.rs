@@ -94,7 +94,10 @@ pub enum FileKind {
 
 pub fn file_kind(filename: &str) -> FileKind {
     let name = filename.to_lowercase();
-    let ends = |exts: &[&str]| exts.iter().any(|e| name.ends_with(&format!(".{e}")));
+    let ends = |exts: &[&str]| {
+        exts.iter()
+            .any(|e| name.ends_with(&format!(".{e}")))
+    };
 
     if ends(&["psd"]) {
         return FileKind::Photoshop;
@@ -443,7 +446,8 @@ impl AttachmentsState {
         }
         if self.count(channel) + added.len() > MAX_ATTACHMENTS_PER_MESSAGE {
             result.over_limit = added.len();
-            self.too_many_open.set(ToggleState::new(false).set(true));
+            self.too_many_open
+                .set(ToggleState::new(false).set(true));
             return result;
         }
         let added: Vec<PendingAttachment> = added
@@ -472,8 +476,11 @@ impl AttachmentsState {
             .collect();
         result.added = added.len();
         if !added.is_empty() {
-            self.pending
-                .update(|all| all.entry(channel).or_default().extend(added));
+            self.pending.update(|all| {
+                all.entry(channel)
+                    .or_default()
+                    .extend(added)
+            });
         }
         result
     }
@@ -529,18 +536,27 @@ impl AttachmentsState {
         id: u64,
     ) {
         let Some(file) = self.pending.with_untracked(|all| {
-            all.get(&channel)
-                .and_then(|list| list.iter().find(|a| a.id == id).cloned())
+            all.get(&channel).and_then(|list| {
+                list.iter()
+                    .find(|a| a.id == id)
+                    .cloned()
+            })
         }) else {
             return;
         };
         *self.modify.filename.borrow_mut() = file.filename;
         *self.modify.description.borrow_mut() = file.description;
         self.modify.spoiler.set(file.spoiler);
-        self.modify.spoiler_toggle.reset(file.spoiler);
+        self.modify
+            .spoiler_toggle
+            .reset(file.spoiler);
         self.modify.sent.set(None);
-        self.modify.target.set(Some((channel, id)));
-        self.modify.open.set(ToggleState::new(false).set(true));
+        self.modify
+            .target
+            .set(Some((channel, id)));
+        self.modify
+            .open
+            .set(ToggleState::new(false).set(true));
     }
 
     pub fn open_modify_sent(
@@ -554,22 +570,40 @@ impl AttachmentsState {
             .unwrap_or(&attachment.filename)
             .to_string();
         *self.modify.filename.borrow_mut() = name;
-        *self.modify.description.borrow_mut() = attachment.description.clone().unwrap_or_default();
-        self.modify.spoiler.set(attachment.is_spoiler());
-        self.modify.spoiler_toggle.reset(attachment.is_spoiler());
+        *self.modify.description.borrow_mut() = attachment
+            .description
+            .clone()
+            .unwrap_or_default();
+        self.modify
+            .spoiler
+            .set(attachment.is_spoiler());
+        self.modify
+            .spoiler_toggle
+            .reset(attachment.is_spoiler());
         *self.modify.sent_save.borrow_mut() = Some(on_save);
         self.modify.target.set(None);
-        self.modify.sent.set(Some(attachment.filename.clone()));
-        self.modify.open.set(ToggleState::new(false).set(true));
+        self.modify
+            .sent
+            .set(Some(attachment.filename.clone()));
+        self.modify
+            .open
+            .set(ToggleState::new(false).set(true));
     }
 
     pub fn close_modify(&self) {
-        self.modify.open.update(|t| *t = t.set(false));
+        self.modify
+            .open
+            .update(|t| *t = t.set(false));
     }
 
     pub fn save_modify(&self) {
         if self.modify.sent.peek().is_some() {
-            let filename = self.modify.filename.borrow().trim().to_string();
+            let filename = self
+                .modify
+                .filename
+                .borrow()
+                .trim()
+                .to_string();
             let description = self.modify.description.borrow().clone();
 
             let filename = if self.modify.spoiler.peek() {
@@ -581,7 +615,12 @@ impl AttachmentsState {
                 save(filename, description);
             }
         } else if let Some((channel, id)) = self.modify.target.peek() {
-            let filename = self.modify.filename.borrow().trim().to_string();
+            let filename = self
+                .modify
+                .filename
+                .borrow()
+                .trim()
+                .to_string();
             let description = self.modify.description.borrow().clone();
             let spoiler = self.modify.spoiler.peek();
             self.update_file(channel, id, |a| {
@@ -596,7 +635,8 @@ impl AttachmentsState {
     }
 
     pub fn close_too_many(&self) {
-        self.too_many_open.update(|t| *t = t.set(false));
+        self.too_many_open
+            .update(|t| *t = t.set(false));
     }
 
     pub fn begin_send(
@@ -613,7 +653,10 @@ impl AttachmentsState {
         let created_ms = time::now_ms() as i64;
 
         let nonce = time::snowflake_at(created_ms) | (self.next_id() & 0x3F_FFFF);
-        let uploads: Vec<UploadFile> = files.iter().map(PendingAttachment::to_upload).collect();
+        let uploads: Vec<UploadFile> = files
+            .iter()
+            .map(PendingAttachment::to_upload)
+            .collect();
         let total = files
             .iter()
             .filter(|f| f.uploaded_filename.is_none())
@@ -639,7 +682,10 @@ impl AttachmentsState {
         progress: UploadProgress,
     ) {
         self.uploads.update(|list| {
-            if let Some(upload) = list.iter_mut().find(|u| u.nonce == nonce) {
+            if let Some(upload) = list
+                .iter_mut()
+                .find(|u| u.nonce == nonce)
+            {
                 upload.sent = progress.sent;
                 upload.total = progress.total;
             }
@@ -650,11 +696,13 @@ impl AttachmentsState {
         &self,
         nonce: u64,
     ) -> Option<PendingUpload> {
-        let index = self
-            .uploads
-            .with_untracked(|list| list.iter().position(|u| u.nonce == nonce))?;
+        let index = self.uploads.with_untracked(|list| {
+            list.iter()
+                .position(|u| u.nonce == nonce)
+        })?;
         let mut taken = None;
-        self.uploads.update(|list| taken = Some(list.remove(index)));
+        self.uploads
+            .update(|list| taken = Some(list.remove(index)));
         forget_progress(nonce);
         taken
     }
@@ -679,7 +727,8 @@ impl AttachmentsState {
         &self,
         nonce: u64,
     ) -> Option<(Id<ChannelMarker>, String)> {
-        self.take_upload(nonce).map(|u| (u.channel, u.content))
+        self.take_upload(nonce)
+            .map(|u| (u.channel, u.content))
     }
 
     pub fn failed(
@@ -695,12 +744,16 @@ impl AttachmentsState {
             after,
             time: time::clock(&chrono::Local::now()),
         };
-        self.notices.update(|list| list.push(notice));
+        self.notices
+            .update(|list| list.push(notice));
         let restored: Vec<PendingAttachment> = upload
             .files
             .into_iter()
             .map(|mut file| {
-                if let Some((_, name)) = uploaded.iter().find(|(id, _)| *id == file.id) {
+                if let Some((_, name)) = uploaded
+                    .iter()
+                    .find(|(id, _)| *id == file.id)
+                {
                     file.uploaded_filename = Some(name.clone());
                 }
                 file
@@ -720,7 +773,8 @@ impl AttachmentsState {
         &self,
         id: u64,
     ) {
-        self.notices.update(|list| list.retain(|n| n.id != id));
+        self.notices
+            .update(|list| list.retain(|n| n.id != id));
     }
 }
 
@@ -809,14 +863,24 @@ impl TrayViewer {
         };
         let url = format!(
             "file:///{}",
-            file.path.display().to_string().replace('\\', "/")
+            file.path
+                .display()
+                .to_string()
+                .replace('\\', "/")
         );
-        self.images.insert_local(&url, Arc::from(bytes));
+        self.images
+            .insert_local(&url, Arc::from(bytes));
         let item = media_viewer::MediaItem {
             url,
             video_url: None,
-            width: file.thumbnail.as_ref().map(|i| i.width() as u32),
-            height: file.thumbnail.as_ref().map(|i| i.height() as u32),
+            width: file
+                .thumbnail
+                .as_ref()
+                .map(|i| i.width() as u32),
+            height: file
+                .thumbnail
+                .as_ref()
+                .map(|i| i.height() as u32),
             placeholder: None,
             filename: Some(file.filename.clone()),
             size: Some(file.size),
@@ -836,9 +900,11 @@ pub fn build_tray(
 ) -> Node {
     let state = state.clone();
     Node::reactive(move || {
-        let files = state
-            .pending
-            .with(|all| all.get(&channel).cloned().unwrap_or_default());
+        let files = state.pending.with(|all| {
+            all.get(&channel)
+                .cloned()
+                .unwrap_or_default()
+        });
         if files.is_empty() {
             return div();
         }
@@ -877,7 +943,10 @@ pub fn paste_from_clipboard(
     let Some(path) = write_pasted_png(width, height, &rgba) else {
         return false;
     };
-    state.add_paths(channel, vec![path]).added > 0
+    state
+        .add_paths(channel, vec![path])
+        .added
+        > 0
 }
 
 fn write_pasted_png(
@@ -936,11 +1005,14 @@ pub fn build_drop_overlay(
         .center(true)
         .build();
         let icon_node = |asset: &'static str, class: &'static str| {
-            div().class(css::DROP_ICON).class(class).child(Node::new(
-                "div",
-                ImageWidget::new(ui::asset_svg(asset, ICON_PX.0, ICON_PX.1))
-                    .with_intrinsic_size(72.0, 96.0),
-            ))
+            div()
+                .class(css::DROP_ICON)
+                .class(class)
+                .child(Node::new(
+                    "div",
+                    ImageWidget::new(ui::asset_svg(asset, ICON_PX.0, ICON_PX.1))
+                        .with_intrinsic_size(72.0, 96.0),
+                ))
         };
 
         let icons = div()
@@ -956,9 +1028,15 @@ pub fn build_drop_overlay(
                     .class(css::DROP_MODAL_INNER)
                     .child(icons)
                     .child(heading)
-                    .child(div().class(css::DROP_INSTRUCTIONS).child(instructions)),
+                    .child(
+                        div()
+                            .class(css::DROP_INSTRUCTIONS)
+                            .child(instructions),
+                    ),
             );
-        div().class(css::DROP_OVERLAY).child(modal)
+        div()
+            .class(css::DROP_OVERLAY)
+            .child(modal)
     })
     .class(css::DROP_OVERLAY_HOST)
     .bind_class(idle, "", css::DROP_OVERLAY_HOST_IDLE)
@@ -972,7 +1050,11 @@ pub fn spoiler_pill() -> Node {
         .build();
     div()
         .class(css::SPOILER_PILL_HOLDER)
-        .child(div().class(css::SPOILER_PILL).child(label))
+        .child(
+            div()
+                .class(css::SPOILER_PILL)
+                .child(label),
+        )
 }
 
 fn action_button(
@@ -1034,13 +1116,17 @@ fn build_card(
                 )
                 .child(holder);
             }
-            div().class(css::ATTACHMENT_MEDIA).child(holder)
+            div()
+                .class(css::ATTACHMENT_MEDIA)
+                .child(holder)
         }
         None => {
-            let mut icon_box = div().class(css::ATTACHMENT_ICON_BOX).child(Node::new(
-                "div",
-                ImageWidget::new(card_icon(file.kind)).with_intrinsic_size(72.0, 96.0),
-            ));
+            let mut icon_box = div()
+                .class(css::ATTACHMENT_ICON_BOX)
+                .child(Node::new(
+                    "div",
+                    ImageWidget::new(card_icon(file.kind)).with_intrinsic_size(72.0, 96.0),
+                ));
             if file.spoiler {
                 let tag = TextProps::styled(
                     requiem_i18n::t!("common-spoiler"),
@@ -1050,9 +1136,11 @@ fn build_card(
                 .color(Color::BLACK)
                 .build();
                 icon_box = icon_box.child(
-                    div()
-                        .class(css::ATTACHMENT_TAGS)
-                        .child(div().class(css::ATTACHMENT_TAG).child(tag)),
+                    div().class(css::ATTACHMENT_TAGS).child(
+                        div()
+                            .class(css::ATTACHMENT_TAG)
+                            .child(tag),
+                    ),
                 );
             }
 
@@ -1096,18 +1184,24 @@ fn build_card(
         )
     };
 
-    let actions = div().class(css::ATTACHMENT_ACTIONS).child(
-        div()
-            .class(css::ATTACHMENT_ACTIONS_WRAPPER)
-            .child(spoiler)
-            .child(modify)
-            .child(remove),
-    );
+    let actions = div()
+        .class(css::ATTACHMENT_ACTIONS)
+        .child(
+            div()
+                .class(css::ATTACHMENT_ACTIONS_WRAPPER)
+                .child(spoiler)
+                .child(modify)
+                .child(remove),
+        );
 
     let inner = div()
         .class(css::ATTACHMENT_INNER)
         .child(media)
-        .child(div().class(css::ATTACHMENT_FILENAME_BOX).child(filename))
+        .child(
+            div()
+                .class(css::ATTACHMENT_FILENAME_BOX)
+                .child(filename),
+        )
         .child(actions);
     div()
         .class(css::ATTACHMENT_CARD)
@@ -1123,8 +1217,11 @@ pub fn build_modify_modal(
         (Some(name), _) => (None, file_kind(&name)),
         (None, Some((channel, id))) => {
             let file = state.pending.with_untracked(|all| {
-                all.get(&channel)
-                    .and_then(|list| list.iter().find(|a| a.id == id).cloned())
+                all.get(&channel).and_then(|list| {
+                    list.iter()
+                        .find(|a| a.id == id)
+                        .cloned()
+                })
             })?;
             (file.thumbnail.clone(), file.kind)
         }
@@ -1157,7 +1254,10 @@ pub fn build_modify_modal(
             .placeholder(placeholder.to_string())
             .on_change(move |text: &str| *sink.borrow_mut() = text.to_string());
         if multiline {
-            props.multiline(true).rows(3_u32).build_area()
+            props
+                .multiline(true)
+                .rows(3_u32)
+                .build_area()
         } else {
             let save = state.clone();
 
@@ -1188,7 +1288,11 @@ pub fn build_modify_modal(
             FormItemProps::default()
                 .title(requiem_i18n::t!("attachments-description-alt-text").to_string())
                 .children(input(
-                    state.modify.description.borrow().clone(),
+                    state
+                        .modify
+                        .description
+                        .borrow()
+                        .clone(),
                     &requiem_i18n::t!("attachments-add-a-description"),
                     true,
                     state.modify.description.clone(),
@@ -1316,8 +1420,16 @@ mod tests {
                     .borrow_mut()
                     .push(format!("send {nonce} {content:?} {}", files.len()))
             }),
-            cancel: Rc::new(move |nonce| cancels.borrow_mut().push(format!("cancel {nonce}"))),
-            delete_upload: Rc::new(move |name| deletes.borrow_mut().push(format!("delete {name}"))),
+            cancel: Rc::new(move |nonce| {
+                cancels
+                    .borrow_mut()
+                    .push(format!("cancel {nonce}"))
+            }),
+            delete_upload: Rc::new(move |name| {
+                deletes
+                    .borrow_mut()
+                    .push(format!("delete {name}"))
+            }),
         };
         (AttachmentsState::new(backend), log)
     }
@@ -1379,9 +1491,21 @@ mod tests {
     fn a_batch_past_ten_files_is_refused_whole() {
         let (s, _) = recording();
         let channel = Id::new(1);
-        let names: Vec<String> = (0..11).map(|i| format!("f{i}.txt")).collect();
-        let (dir, paths) = temp_files("cap", &names.iter().map(String::as_str).collect::<Vec<_>>());
-        assert_eq!(s.add_paths(channel, paths[..3].to_vec()).added, 3);
+        let names: Vec<String> = (0..11)
+            .map(|i| format!("f{i}.txt"))
+            .collect();
+        let (dir, paths) = temp_files(
+            "cap",
+            &names
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+        );
+        assert_eq!(
+            s.add_paths(channel, paths[..3].to_vec())
+                .added,
+            3
+        );
         let result = s.add_paths(channel, paths[3..].to_vec());
         assert_eq!(
             (result.added, result.over_limit),
@@ -1391,7 +1515,8 @@ mod tests {
         assert_eq!(s.count(channel), 3);
         assert!(s.too_many_open.peek().on, "the dialog opens");
         assert_eq!(
-            s.add_paths(channel, paths[3..10].to_vec()).added,
+            s.add_paths(channel, paths[3..10].to_vec())
+                .added,
             7,
             "exactly 10 is fine"
         );
@@ -1419,9 +1544,14 @@ mod tests {
         let channel = Id::new(3);
         let (dir, paths) = temp_files("modify", &["cat.png"]);
         s.add_paths(channel, paths);
-        let id = s.pending.with_untracked(|all| all[&channel][0].id);
+        let id = s
+            .pending
+            .with_untracked(|all| all[&channel][0].id);
         s.toggle_spoiler(channel, id);
-        assert!(s.pending.with_untracked(|all| all[&channel][0].spoiler));
+        assert!(
+            s.pending
+                .with_untracked(|all| all[&channel][0].spoiler)
+        );
 
         s.open_modify(channel, id);
         assert!(s.modify.open.peek().on);
@@ -1430,7 +1560,9 @@ mod tests {
         *s.modify.description.borrow_mut() = "a dog".into();
         s.modify.spoiler.set(false);
         s.save_modify();
-        let file = s.pending.with_untracked(|all| all[&channel][0].clone());
+        let file = s
+            .pending
+            .with_untracked(|all| all[&channel][0].clone());
         assert_eq!(
             (
                 file.filename.as_str(),
@@ -1458,8 +1590,14 @@ mod tests {
         let channel = Id::new(4);
         let (dir, paths) = temp_files("send", &["a.txt", "b.txt"]);
         s.add_paths(channel, paths);
-        s.toggle_spoiler(channel, s.pending.with_untracked(|all| all[&channel][0].id));
-        let (nonce, files) = s.begin_send(channel, "hi".into()).expect("files queued");
+        s.toggle_spoiler(
+            channel,
+            s.pending
+                .with_untracked(|all| all[&channel][0].id),
+        );
+        let (nonce, files) = s
+            .begin_send(channel, "hi".into())
+            .expect("files queued");
         assert_eq!(s.count(channel), 0, "the tray empties straight away");
         assert_eq!(files.len(), 2);
         assert!(files[0].spoiler);
@@ -1478,7 +1616,8 @@ mod tests {
             "the real message replaces the pending row"
         );
         assert!(
-            s.begin_send(channel, "x".into()).is_none(),
+            s.begin_send(channel, "x".into())
+                .is_none(),
             "nothing left to send"
         );
         fs::remove_dir_all(dir).ok();
@@ -1490,7 +1629,9 @@ mod tests {
         let channel = Id::new(5);
         let (dir, paths) = temp_files("cancel", &["a.txt"]);
         s.add_paths(channel, paths);
-        let (nonce, _) = s.begin_send(channel, "draft".into()).unwrap();
+        let (nonce, _) = s
+            .begin_send(channel, "draft".into())
+            .unwrap();
         assert_eq!(s.cancelled(nonce), Some((channel, "draft".to_string())));
         assert_eq!(s.count(channel), 0);
         assert!(s.uploads.with_untracked(Vec::is_empty));
@@ -1504,7 +1645,9 @@ mod tests {
         let channel = Id::new(6);
         let (dir, paths) = temp_files("fail", &["a.txt", "b.txt"]);
         s.add_paths(channel, paths);
-        let (nonce, files) = s.begin_send(channel, "retry me".into()).unwrap();
+        let (nonce, files) = s
+            .begin_send(channel, "retry me".into())
+            .unwrap();
         let after = Some(Id::new(99));
         let restored = s.failed(
             nonce,
@@ -1512,7 +1655,9 @@ mod tests {
             after,
         );
         assert_eq!(restored, Some((channel, "retry me".to_string())));
-        let tray = s.pending.with_untracked(|all| all[&channel].clone());
+        let tray = s
+            .pending
+            .with_untracked(|all| all[&channel].clone());
         assert_eq!(tray.len(), 2);
         assert_eq!(
             tray[0].uploaded_filename.as_deref(),
@@ -1525,7 +1670,9 @@ mod tests {
             (1, channel, after)
         );
 
-        let (_, again) = s.begin_send(channel, String::new()).unwrap();
+        let (_, again) = s
+            .begin_send(channel, String::new())
+            .unwrap();
         assert_eq!(
             again[0].uploaded_filename.as_deref(),
             Some("uploads/1/a.txt")
@@ -1563,7 +1710,9 @@ mod tests {
         s.add_paths(channel, paths);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         tree.mount(root, build_tray(&s, channel, None));
         let theme =
             parser::parse_stylesheet(&format!("{}\n{}", requiem_ui::BUNDLED_CSS, ui::THEME_CSS));
@@ -1576,9 +1725,12 @@ mod tests {
             },
         );
         let rects = paint::all_absolute_rects(&tree);
-        let ids: Vec<u64> = s
-            .pending
-            .with_untracked(|all| all[&channel].iter().map(|a| a.id).collect());
+        let ids: Vec<u64> = s.pending.with_untracked(|all| {
+            all[&channel]
+                .iter()
+                .map(|a| a.id)
+                .collect()
+        });
         for id in ids {
             let card_id = paint::find_by_dom_id(&tree, &format!("attachment-card-{id}")).unwrap();
             let card = rects[&card_id];
@@ -1586,7 +1738,10 @@ mod tests {
             let inner_id = tree.nodes[card_id].children[0];
             let inner = rects[&inner_id];
             assert_eq!((inner.x - card.x, inner.y - card.y), (9.0, 9.0));
-            let bar_id = *tree.nodes[inner_id].children.last().unwrap();
+            let bar_id = *tree.nodes[inner_id]
+                .children
+                .last()
+                .unwrap();
             let bar = rects[&bar_id];
             assert_eq!((bar.width, bar.height), (96.0, 32.0));
             assert_eq!(

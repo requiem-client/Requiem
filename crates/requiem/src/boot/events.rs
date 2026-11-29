@@ -100,7 +100,9 @@ impl EventHandler {
             AppEvent::ChannelHistory {
                 channel_id,
                 messages,
-            } => self.state.set_initial_history(channel_id, messages),
+            } => self
+                .state
+                .set_initial_history(channel_id, messages),
             AppEvent::Wake => self.on_wake(tree),
             AppEvent::InsertComposerText(text) => {
                 paint::focus_by_dom_id(tree, "composer-input");
@@ -127,9 +129,10 @@ impl EventHandler {
             AppEvent::FilesPicked { channel_id, paths } => {
                 self.on_files_picked(channel_id, paths, tree)
             }
-            AppEvent::UploadProgress { nonce, progress } => {
-                self.signals.attachments.progress(nonce, progress)
-            }
+            AppEvent::UploadProgress { nonce, progress } => self
+                .signals
+                .attachments
+                .progress(nonce, progress),
             AppEvent::UploadSent { nonce, message } => {
                 self.state.insert_message(*message);
                 self.signals.attachments.sent(nonce);
@@ -138,7 +141,11 @@ impl EventHandler {
                 self.on_upload_failed(nonce, &uploaded, tree)
             }
             AppEvent::UploadCancelled { nonce } => {
-                if let Some((channel_id, text)) = self.signals.attachments.cancelled(nonce) {
+                if let Some((channel_id, text)) = self
+                    .signals
+                    .attachments
+                    .cancelled(nonce)
+                {
                     self.restore_composer(tree, channel_id, text);
                 }
             }
@@ -154,9 +161,13 @@ impl EventHandler {
                 .signals
                 .favorites
                 .set(favorites),
-            AppEvent::GifSearchResults(results) => {
-                self.signals.emoji_picker.gif.signals.results.set(results)
-            }
+            AppEvent::GifSearchResults(results) => self
+                .signals
+                .emoji_picker
+                .gif
+                .signals
+                .results
+                .set(results),
         }
     }
 
@@ -227,7 +238,9 @@ impl EventHandler {
                 app_state,
                 selected_channel_for_sounds.peek(),
                 &event,
-                images_for_notifications.borrow().as_ref(),
+                images_for_notifications
+                    .borrow()
+                    .as_ref(),
             );
             let nonce = event
                 .parse::<NonceOnly>()
@@ -263,7 +276,10 @@ impl EventHandler {
             match event {
                 NavEvent::FriendRequestSent { username, error } => {
                     let (message, ok) = home::friend_request_message(&username, error.as_deref());
-                    app_state.nav.add_friend_result.set(Some((message, ok)));
+                    app_state
+                        .nav
+                        .add_friend_result
+                        .set(Some((message, ok)));
                 }
                 NavEvent::GuildFlow {
                     guild_id, error, ..
@@ -290,7 +306,10 @@ impl EventHandler {
             }
         }
 
-        for restore in app_state.plugins.apply_events(plugins::take_events()) {
+        for restore in app_state
+            .plugins
+            .apply_events(plugins::take_events())
+        {
             restore_composer_text(
                 tree,
                 app_state,
@@ -334,12 +353,19 @@ impl EventHandler {
         let selected_channel_for_restore = &self.signals.selected_channel;
         let channel = attachments
             .uploads
-            .with_untracked(|list| list.iter().find(|u| u.nonce == nonce).map(|u| u.channel));
+            .with_untracked(|list| {
+                list.iter()
+                    .find(|u| u.nonce == nonce)
+                    .map(|u| u.channel)
+            });
         let after = channel.and_then(|channel| {
             app_state
                 .messages
                 .by_channel
-                .with_untracked(|by| by.get(&channel).and_then(|list| list.last().map(|m| m.id)))
+                .with_untracked(|by| {
+                    by.get(&channel)
+                        .and_then(|list| list.last().map(|m| m.id))
+                })
         });
         if let Some((channel_id, text)) = attachments.failed(nonce, uploaded, after) {
             restore_composer_text(

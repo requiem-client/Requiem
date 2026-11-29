@@ -81,11 +81,13 @@ pub fn track(
     let mut list = used(env);
     list.track(&key, time::now_ms());
     WORKING.with(|w| *w.borrow_mut() = Some(list.clone()));
-    env.queries.set_data(USED_KEY, list.clone());
+    env.queries
+        .set_data(USED_KEY, list.clone());
     if let Some(http) = env.http.clone() {
-        env.queries.mutate(Vec::new(), move || async move {
-            emoji_frecency::set_used_frecency(&http, &list, time::now_ms()).await
-        });
+        env.queries
+            .mutate(Vec::new(), move || async move {
+                emoji_frecency::set_used_frecency(&http, &list, time::now_ms()).await
+            });
     }
 }
 
@@ -96,12 +98,17 @@ pub fn top_emoji_ids(
     let Some(http) = env.http.clone() else {
         return Vec::new();
     };
-    let loaded = env.queries.query::<Vec<u64>, _, RestError>(
-        &format!("top-emojis:{guild_id}"),
-        TOP_TTL,
-        move || async move { top_emojis::get_top_emojis(&http, guild_id).await },
-    );
-    loaded.data.map(|ids| (*ids).clone()).unwrap_or_default()
+    let loaded = env
+        .queries
+        .query::<Vec<u64>, _, RestError>(
+            &format!("top-emojis:{guild_id}"),
+            TOP_TTL,
+            move || async move { top_emojis::get_top_emojis(&http, guild_id).await },
+        );
+    loaded
+        .data
+        .map(|ids| (*ids).clone())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

@@ -178,18 +178,24 @@ fn prejoin(
     if !members.is_empty() {
         let tiles = members.iter().take(5).map(|m| {
             let (_, user) = voice_users::display_of(state, guild_id, m);
-            let mut tile = div().class(cls::CALL_PREJOIN_TILE).child(avatar(
-                m.user_id,
-                user.as_ref(),
-                env,
-                cls::CALL_PREJOIN_AVATAR,
-            ));
+            let mut tile = div()
+                .class(cls::CALL_PREJOIN_TILE)
+                .child(avatar(
+                    m.user_id,
+                    user.as_ref(),
+                    env,
+                    cls::CALL_PREJOIN_AVATAR,
+                ));
             if let Some(color) = tile_color(m.user_id, user.as_ref()) {
                 tile = tile.style(format!("background-color: {}", css_color(color)));
             }
             tile
         });
-        page = page.child(div().class(cls::CALL_PREJOIN_TILES).children(tiles));
+        page = page.child(
+            div()
+                .class(cls::CALL_PREJOIN_TILES)
+                .children(tiles),
+        );
     }
     let name = channel.name.clone().unwrap_or_default();
     page = page.child(
@@ -244,7 +250,10 @@ fn call(
             let members = state.voice.in_channel(channel_id);
             let speaking = state.voice.speaking.get();
             let video = state.voice.video.get();
-            let me = state.users.current.with(|u| u.as_ref().map(|u| u.id));
+            let me = state
+                .users
+                .current
+                .with(|u| u.as_ref().map(|u| u.id));
             let size = stage_size.get();
             let alone = members.len() <= 1;
             let count = members.len() + usize::from(alone);
@@ -283,10 +292,17 @@ fn call(
                 rows.push(
                     div()
                         .class(cls::CALL_TILE_ROW)
-                        .children(nodes.by_ref().take(cols).collect::<Vec<_>>()),
+                        .children(
+                            nodes
+                                .by_ref()
+                                .take(cols)
+                                .collect::<Vec<_>>(),
+                        ),
                 );
             }
-            div().class(cls::CALL_TILES).children(rows)
+            div()
+                .class(cls::CALL_TILES)
+                .children(rows)
         })
     };
     let stage = div()
@@ -421,10 +437,18 @@ fn controls(
 ) -> Node {
     let channel_id = channel.id;
     let mine = state.voice.mine();
-    let camera_on = mine.as_ref().is_some_and(|s| s.self_video);
-    let streaming = mine.as_ref().is_some_and(|s| s.self_stream);
+    let camera_on = mine
+        .as_ref()
+        .is_some_and(|s| s.self_video);
+    let streaming = mine
+        .as_ref()
+        .is_some_and(|s| s.self_stream);
 
-    let tip = |node: Node, label: String| TooltipProps::default().text(label).build(node);
+    let tip = |node: Node, label: String| {
+        TooltipProps::default()
+            .text(label)
+            .build(node)
+    };
     let edge_icon = |glyph, label: String, on_click: Rc<dyn Fn()>| {
         tip(
             ButtonProps::default()
@@ -435,11 +459,13 @@ fn controls(
             label,
         )
     };
-    let left = div().class(cls::CALL_EDGE).child(edge_icon(
-        GROUP_PLUS,
-        requiem_i18n::t!("voice-invite").to_string(),
-        Rc::new(move || invite_modal::open_channel(guild_id, channel_id)),
-    ));
+    let left = div()
+        .class(cls::CALL_EDGE)
+        .child(edge_icon(
+            GROUP_PLUS,
+            requiem_i18n::t!("voice-invite").to_string(),
+            Rc::new(move || invite_modal::open_channel(guild_id, channel_id)),
+        ));
     let right = div()
         .class(cls::CALL_EDGE)
         .class(cls::CALL_EDGE_END)
@@ -523,35 +549,39 @@ fn controls(
             Rc::new(move || voice_control::set_camera(!camera_on)),
         ))
         .child(caret());
-    let first = div().class(cls::CALL_SECTION).children([mic, camera]);
-    let second = div().class(cls::CALL_SECTION).children([
-        button(
-            lottie_icon::toggle(
-                "call-screen",
-                lottie_icon::SCREENSHARE,
-                streaming,
-                Color::WHITE,
-                Color::WHITE,
-                20.0,
+    let first = div()
+        .class(cls::CALL_SECTION)
+        .children([mic, camera]);
+    let second = div()
+        .class(cls::CALL_SECTION)
+        .children([
+            button(
+                lottie_icon::toggle(
+                    "call-screen",
+                    lottie_icon::SCREENSHARE,
+                    streaming,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                ),
+                requiem_i18n::t!("voice-share-screen").to_string(),
+                None,
+                Rc::new(move || voice_control::toggle_stream(guild_id, channel_id)),
             ),
-            requiem_i18n::t!("voice-share-screen").to_string(),
-            None,
-            Rc::new(move || voice_control::toggle_stream(guild_id, channel_id)),
-        ),
-        button(
-            still(APPS),
-            requiem_i18n::t!("voice-start-activity").to_string(),
-            None,
-            Rc::new(|| {}),
-        ),
-        button(
-            lottie_icon::hover(lottie_icon::SOUNDBOARD, Color::WHITE, Color::WHITE, 20.0),
-            requiem_i18n::t!("voice-open-soundboard").to_string(),
-            None,
-            Rc::new(|| {}),
-        ),
-        button(still(MORE_HORIZONTAL), String::new(), None, Rc::new(|| {})),
-    ]);
+            button(
+                still(APPS),
+                requiem_i18n::t!("voice-start-activity").to_string(),
+                None,
+                Rc::new(|| {}),
+            ),
+            button(
+                lottie_icon::hover(lottie_icon::SOUNDBOARD, Color::WHITE, Color::WHITE, 20.0),
+                requiem_i18n::t!("voice-open-soundboard").to_string(),
+                None,
+                Rc::new(|| {}),
+            ),
+            button(still(MORE_HORIZONTAL), String::new(), None, Rc::new(|| {})),
+        ]);
     let hangup = tip(
         ButtonProps::default()
             .variant(ButtonVariant::Bare)

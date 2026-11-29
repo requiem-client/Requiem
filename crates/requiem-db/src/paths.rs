@@ -117,7 +117,10 @@ mod tests {
             .join("data");
         assert!(writable(&dir));
         assert!(
-            fs::read_dir(&dir).unwrap().next().is_none(),
+            fs::read_dir(&dir)
+                .unwrap()
+                .next()
+                .is_none(),
             "the probe file is removed"
         );
         let _ = fs::remove_dir_all(dir.parent().unwrap());

@@ -103,7 +103,9 @@ struct Backend {
 
 impl Backend {
     async fn start(make_files: impl FnOnce(&str) -> HashMap<String, Vec<u8>>) -> Backend {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let files = make_files(&base);
         let log = Arc::new(Log::default());
@@ -118,7 +120,11 @@ impl Backend {
                     let mut buf = vec![0u8; 8192];
                     let n = stream.read(&mut buf).await.unwrap_or(0);
                     let request = String::from_utf8_lossy(&buf[..n]).to_string();
-                    let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+                    let path = request
+                        .split_whitespace()
+                        .nth(1)
+                        .unwrap_or("/")
+                        .to_string();
                     let range = request.lines().find_map(|l| {
                         l.to_ascii_lowercase()
                             .strip_prefix("range: bytes=")
@@ -285,7 +291,10 @@ fn release() -> Release {
 async fn a_newer_release_is_downloaded_verified_unpacked_and_staged() {
     let s = setup("happy", &release(), "1.1.0", |_, _| {}).await;
     let (seen, on_state) = states();
-    let result = s.updater.run_once(&sources(&s), &on_state).await;
+    let result = s
+        .updater
+        .run_once(&sources(&s), &on_state)
+        .await;
     let State::Ready(staged) = result else {
         panic!("{result:?}")
     };
@@ -294,7 +303,12 @@ async fn a_newer_release_is_downloaded_verified_unpacked_and_staged() {
         staged.notes_url.as_deref(),
         Some("https://example.test/notes")
     );
-    assert_eq!(fs::read(staged.dir.join("app.exe")).unwrap().len(), 20_000);
+    assert_eq!(
+        fs::read(staged.dir.join("app.exe"))
+            .unwrap()
+            .len(),
+        20_000
+    );
     assert!(staged.dir.join("codec.dll").is_file());
 
     assert!(!s.root.join("1.2.0.zip").exists());
@@ -309,7 +323,9 @@ async fn a_newer_release_is_downloaded_verified_unpacked_and_staged() {
 
     let before = s.backend.zip_requests().len();
     assert!(matches!(
-        s.updater.run_once(&sources(&s), &|_| {}).await,
+        s.updater
+            .run_once(&sources(&s), &|_| {})
+            .await,
         State::Ready(_)
     ));
     assert_eq!(s.backend.zip_requests().len(), before);
@@ -320,7 +336,9 @@ async fn an_up_to_date_client_downloads_nothing() {
     for current in ["1.2.0", "2.0.0"] {
         let s = setup("uptodate", &release(), current, |_, _| {}).await;
         assert_eq!(
-            s.updater.run_once(&sources(&s), &|_| {}).await,
+            s.updater
+                .run_once(&sources(&s), &|_| {})
+                .await,
             State::UpToDate
         );
         assert!(s.backend.zip_requests().is_empty());
@@ -335,7 +353,10 @@ async fn an_interrupted_download_resumes_with_a_range_request() {
         .lock()
         .unwrap()
         .insert(ZIP_PATH.to_string(), 10_000);
-    let first = s.updater.run_once(&sources(&s), &|_| {}).await;
+    let first = s
+        .updater
+        .run_once(&sources(&s), &|_| {})
+        .await;
     assert!(matches!(first, State::Failed(_)), "{first:?}");
     let part = s.root.join("1.2.0.zip.part");
     assert_eq!(
@@ -345,7 +366,9 @@ async fn an_interrupted_download_resumes_with_a_range_request() {
     );
 
     assert!(matches!(
-        s.updater.run_once(&sources(&s), &|_| {}).await,
+        s.updater
+            .run_once(&sources(&s), &|_| {})
+            .await,
         State::Ready(_)
     ));
     let requests = s.backend.zip_requests();
@@ -366,7 +389,10 @@ async fn a_tampered_zip_is_rejected_and_nothing_is_staged() {
         files.insert(ZIP_PATH.to_string(), tampered);
     })
     .await;
-    let result = s.updater.run_once(&sources(&s), &|_| {}).await;
+    let result = s
+        .updater
+        .run_once(&sources(&s), &|_| {})
+        .await;
     assert!(matches!(result, State::Failed(_)), "{result:?}");
     assert!(s.updater.staged().is_none());
     assert!(
@@ -384,7 +410,10 @@ async fn a_zip_that_hashes_right_but_is_hostile_is_rejected() {
         serial: 5,
     };
     let s = setup("hostile", &hostile, "1.1.0", |_, _| {}).await;
-    let result = s.updater.run_once(&sources(&s), &|_| {}).await;
+    let result = s
+        .updater
+        .run_once(&sources(&s), &|_| {})
+        .await;
     assert!(
         matches!(&result, State::Failed(m) if m.contains("rejected")),
         "{result:?}"
@@ -405,7 +434,9 @@ async fn a_dead_first_mirror_falls_through_to_the_next() {
     })
     .await;
     assert!(matches!(
-        s.updater.run_once(&sources(&s), &|_| {}).await,
+        s.updater
+            .run_once(&sources(&s), &|_| {})
+            .await,
         State::Ready(_)
     ));
 }
@@ -420,7 +451,10 @@ async fn a_feed_signed_by_another_key_is_ignored() {
         );
     })
     .await;
-    let result = s.updater.run_once(&sources(&s), &|_| {}).await;
+    let result = s
+        .updater
+        .run_once(&sources(&s), &|_| {})
+        .await;
     assert!(matches!(result, State::Failed(_)), "{result:?}");
     assert!(
         s.backend.zip_requests().is_empty(),

@@ -319,13 +319,19 @@ async fn run_inner(
     event_tx: &UnboundedSender<VoiceEvent>,
     rx: &mut UnboundedReceiver<Outgoing>,
 ) -> Result<(), GatewayError> {
-    let upgrade = voice_websocket(client, url).send().await?;
+    let upgrade = voice_websocket(client, url)
+        .send()
+        .await?;
     let ws = upgrade.into_websocket().await?;
     let (mut write, mut read) = ws.split();
 
     let hello_text = time::timeout(Duration::from_secs(20), async {
         loop {
-            match read.next().await.ok_or(GatewayError::ClosedBeforeHello)?? {
+            match read
+                .next()
+                .await
+                .ok_or(GatewayError::ClosedBeforeHello)??
+            {
                 WsMessage::Close(_) => return Err(GatewayError::ClosedBeforeHello),
                 WsMessage::Text(text) => return Ok(text.to_string()),
                 _ => continue,
@@ -344,7 +350,10 @@ async fn run_inner(
         .get("heartbeat_interval")
         .and_then(Value::as_u64)
         .unwrap_or(13_750);
-    let version = hello_d.get("v").and_then(Value::as_u64).unwrap_or(0) as u8;
+    let version = hello_d
+        .get("v")
+        .and_then(Value::as_u64)
+        .unwrap_or(0) as u8;
     let _ = event_tx.send(VoiceEvent::Hello {
         v: version,
         heartbeat_interval,
@@ -531,7 +540,11 @@ fn handle_text(
         }
         opcodes::recv::CLIENTS_CONNECT => {
             if let Ok(w) = serde_json::from_value::<opcodes::ClientsConnect>(d) {
-                let ids: Vec<u64> = w.user_ids.iter().map(|id| id.get()).collect();
+                let ids: Vec<u64> = w
+                    .user_ids
+                    .iter()
+                    .map(|id| id.get())
+                    .collect();
                 let _ = tx.send(VoiceEvent::ClientsConnect(ids));
             }
         }
@@ -570,7 +583,10 @@ fn handle_text(
             }
         }
         opcodes::recv::HEARTBEAT_ACK => {
-            let t = d.get("t").and_then(Value::as_u64).or_else(|| d.as_u64());
+            let t = d
+                .get("t")
+                .and_then(Value::as_u64)
+                .or_else(|| d.as_u64());
             let rtt_ms = t.map(|t| unix_millis().saturating_sub(t));
             log::debug!("voice: heartbeat ack rtt={rtt_ms:?}");
             let _ = tx.send(VoiceEvent::HeartbeatAck { rtt_ms });
@@ -665,7 +681,12 @@ fn opcode_name(op: u8) -> &'static str {
 fn keys_of(value: &Value) -> String {
     value
         .as_object()
-        .map(|map| map.keys().map(String::as_str).collect::<Vec<_>>().join(","))
+        .map(|map| {
+            map.keys()
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .join(",")
+        })
         .unwrap_or_else(|| value.to_string())
 }
 

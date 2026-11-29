@@ -31,7 +31,9 @@ use tokio::{
 };
 
 fn env(name: &str) -> Option<String> {
-    env::var(name).ok().filter(|v| !v.trim().is_empty())
+    env::var(name)
+        .ok()
+        .filter(|v| !v.trim().is_empty())
 }
 
 fn required(name: &str) -> String {
@@ -43,7 +45,10 @@ fn required(name: &str) -> String {
 
 async fn healthcheck() -> ! {
     let listen = env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
-    let port = listen.rsplit(':').next().unwrap_or("8080");
+    let port = listen
+        .rsplit(':')
+        .next()
+        .unwrap_or("8080");
     let prefix = env("UPDATE_SERVER_PUBLIC_BASE")
         .map(|base| requiem_update_server::prefix_of(&base).to_string())
         .unwrap_or_default();
@@ -90,7 +95,9 @@ async fn main() {
         None => {
             let policy = OidcPolicy {
                 issuer: "https://token.actions.githubusercontent.com".into(),
-                audience: public_base.trim_end_matches('/').to_string(),
+                audience: public_base
+                    .trim_end_matches('/')
+                    .to_string(),
                 repository: required("UPDATE_SERVER_GITHUB_REPOSITORY"),
                 environment: match env::var("UPDATE_SERVER_ENVIRONMENT") {
                     Ok(v) => Some(v).filter(|v| !v.trim().is_empty()),
@@ -138,10 +145,12 @@ async fn main() {
     }
     let state = AppState::new(config.clone(), keys, auth);
     let listen = env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
-    let listener = TcpListener::bind(&listen).await.unwrap_or_else(|e| {
-        eprintln!("requiem-update-server: cannot listen on {listen}: {e}");
-        process::exit(1);
-    });
+    let listener = TcpListener::bind(&listen)
+        .await
+        .unwrap_or_else(|e| {
+            eprintln!("requiem-update-server: cannot listen on {listen}: {e}");
+            process::exit(1);
+        });
     log::info!(
         "serving {} from {} on {listen}",
         public_base,

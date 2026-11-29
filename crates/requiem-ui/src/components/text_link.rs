@@ -112,9 +112,15 @@ pub fn text_link(props: TextLinkProps) -> Node {
     } else {
         (16.0, Weight::MEDIUM)
     };
-    let line_height = props.inline_variant.map(|variant| variant.line_height);
+    let line_height = props
+        .inline_variant
+        .map(|variant| variant.line_height);
     let mut widget = ButtonWidget::new();
-    if let Some(on_click) = props.on_click.0.filter(|_| !props.disabled) {
+    if let Some(on_click) = props
+        .on_click
+        .0
+        .filter(|_| !props.disabled)
+    {
         widget = widget.with_on_click(on_click);
     }
     let mut node = Node::new("button", widget)

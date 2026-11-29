@@ -32,12 +32,14 @@ pub async fn run(root: &Path) -> Result<i32> {
         .ok()
         .and_then(|t| {
             t.lines().find_map(|l| {
-                l.trim().strip_prefix("channel").map(|r| {
-                    r.trim_start_matches([' ', '='])
-                        .trim()
-                        .trim_matches('"')
-                        .to_string()
-                })
+                l.trim()
+                    .strip_prefix("channel")
+                    .map(|r| {
+                        r.trim_start_matches([' ', '='])
+                            .trim()
+                            .trim_matches('"')
+                            .to_string()
+                    })
             })
         });
     match util::command_output("rustc", &["--version"]).await {
@@ -123,7 +125,9 @@ pub async fn run(root: &Path) -> Result<i32> {
     } else {
         warn(".env missing");
     }
-    let manifest_path = root.join("assets").join("manifest.json");
+    let manifest_path = root
+        .join("assets")
+        .join("manifest.json");
     match fs::read_to_string(&manifest_path)
         .ok()
         .and_then(|t| serde_json::from_str::<manifest::Manifest>(&t).ok())

@@ -256,7 +256,9 @@ mod platform {
         factor: f32,
     ) {
         for input in inputs() {
-            let original = *ducked.entry(input.index).or_insert(input.volume);
+            let original = *ducked
+                .entry(input.index)
+                .or_insert(input.volume);
             let target = (original as f32 * factor) as u64;
             if input.volume.abs_diff(target) > 300 {
                 set_volume(input.index, target);
@@ -265,7 +267,10 @@ mod platform {
     }
 
     fn restore(ducked: &mut Ducked) {
-        let present: Vec<u64> = inputs().into_iter().map(|input| input.index).collect();
+        let present: Vec<u64> = inputs()
+            .into_iter()
+            .map(|input| input.index)
+            .collect();
         for (index, original) in ducked.drain() {
             if present.contains(&index) {
                 set_volume(index, original);

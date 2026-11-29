@@ -45,7 +45,10 @@ pub fn current() -> SkinTone {
 }
 
 pub fn number(tone: SkinTone) -> u8 {
-    TONES.iter().position(|t| *t == tone).unwrap_or(0) as u8
+    TONES
+        .iter()
+        .position(|t| *t == tone)
+        .unwrap_or(0) as u8
 }
 
 pub fn picked() -> Signal<u8> {
@@ -53,7 +56,10 @@ pub fn picked() -> Signal<u8> {
 }
 
 pub fn init() {
-    let saved = prefs::load().emoji_skin_tone.unwrap_or(0).min(5);
+    let saved = prefs::load()
+        .emoji_skin_tone
+        .unwrap_or(0)
+        .min(5);
     CURRENT.store(saved, Ordering::Relaxed);
     PICKED.with(|picked| picked.set(saved));
 }

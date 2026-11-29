@@ -136,11 +136,14 @@ pub fn build(
     let Some(open) = OPEN.with(Signal::get) else {
         return layer;
     };
-    let nitro = state.users.current.with_untracked(|user| {
-        user.as_ref()
-            .and_then(|u| u.premium_type)
-            .is_some_and(|t| t > 0)
-    });
+    let nitro = state
+        .users
+        .current
+        .with_untracked(|user| {
+            user.as_ref()
+                .and_then(|u| u.premium_type)
+                .is_some_and(|t| t > 0)
+        });
 
     let (content, name, info, source) = match &open.kind {
         EmojiKind::Unicode(emoji) => {
@@ -202,9 +205,12 @@ pub fn build(
                 .color(TEXT_DEFAULT)
                 .build(),
         );
-    let mut section = div()
-        .class(cls::SECTION)
-        .child(div().class(cls::ROW).child(emoji).child(text));
+    let mut section = div().class(cls::SECTION).child(
+        div()
+            .class(cls::ROW)
+            .child(emoji)
+            .child(text),
+    );
     if info.get_nitro {
         section = section.child(
             div().class(cls::CTA).child(
@@ -277,7 +283,11 @@ fn guild_section(
         .build()
         .child(icon);
     let mut name = div().class(cls::GUILD_NAME);
-    if guild.features.iter().any(|f| f == "VERIFIED") {
+    if guild
+        .features
+        .iter()
+        .any(|f| f == "VERIFIED")
+    {
         name = name.child(
             div()
                 .class(cls::GUILD_BADGE)
@@ -298,7 +308,11 @@ fn guild_section(
             .child(title),
     );
     let mut text = div().class(cls::GUILD_TEXT).child(name);
-    if !guild.features.iter().any(|f| f == "DISCOVERABLE") {
+    if !guild
+        .features
+        .iter()
+        .any(|f| f == "DISCOVERABLE")
+    {
         text = text.child(
             TextProps::styled(
                 requiem_i18n::t!("emoji-popout-invite-only"),
@@ -321,7 +335,12 @@ fn guild_section(
             .build()
             .class(cls::GUILD_TITLE),
         )
-        .child(div().class(cls::GUILD_ROW).child(icon).child(text))
+        .child(
+            div()
+                .class(cls::GUILD_ROW)
+                .child(icon)
+                .child(text),
+        )
 }
 
 #[cfg(test)]

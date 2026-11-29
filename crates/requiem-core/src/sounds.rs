@@ -100,12 +100,16 @@ impl Sound {
             Sound::Message => "message1",
             Sound::Message3 => "message3",
             Sound::Mention => "mention1",
-            other => other.asset().trim_start_matches("sound/"),
+            other => other
+                .asset()
+                .trim_start_matches("sound/"),
         }
     }
 
     pub fn from_id(id: &str) -> Option<Sound> {
-        Sound::ALL.into_iter().find(|s| s.id() == id)
+        Sound::ALL
+            .into_iter()
+            .find(|s| s.id() == id)
     }
 }
 
@@ -223,11 +227,13 @@ mod player {
             log::debug!("sound {}: asset not available", sound.asset());
             return;
         };
-        let spawned = Builder::new().name("ui-sound".into()).spawn(move || {
-            if let Err(why) = play_bytes(&bytes) {
-                log::warn!("sound {}: {why}", sound.asset());
-            }
-        });
+        let spawned = Builder::new()
+            .name("ui-sound".into())
+            .spawn(move || {
+                if let Err(why) = play_bytes(&bytes) {
+                    log::warn!("sound {}: {why}", sound.asset());
+                }
+            });
         if let Err(err) = spawned {
             log::warn!("sound {}: could not start a thread: {err}", sound.asset());
         }
@@ -247,7 +253,9 @@ mod player {
             )
             .map_err(|e| format!("not an mp3: {e}"))?;
         let mut format = probed.format;
-        let track = format.default_track().ok_or("no audio track")?;
+        let track = format
+            .default_track()
+            .ok_or("no audio track")?;
         let track_id = track.id;
         let mut decoder = default::get_codecs()
             .make(&track.codec_params, &DecoderOptions::default())
@@ -276,7 +284,8 @@ mod player {
                     pcm.channels = spec.channels.count();
                     let mut samples = SampleBuffer::<f32>::new(buffer.capacity() as u64, spec);
                     samples.copy_interleaved_ref(buffer);
-                    pcm.samples.extend_from_slice(samples.samples());
+                    pcm.samples
+                        .extend_from_slice(samples.samples());
                 }
 
                 Err(SymphoniaError::DecodeError(_)) => continue,
@@ -327,7 +336,10 @@ mod player {
                     move |data: &mut [$sample], _| {
                         let start = position.load(Ordering::Relaxed);
                         for (i, out) in data.iter_mut().enumerate() {
-                            let value = samples.get(start + i).copied().unwrap_or(0.0);
+                            let value = samples
+                                .get(start + i)
+                                .copied()
+                                .unwrap_or(0.0);
                             *out = $convert(value);
                         }
                         let next = start + data.len();

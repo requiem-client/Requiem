@@ -78,7 +78,9 @@ pub fn editor(
     on_save: Rc<dyn Fn(String)>,
 ) -> Node {
     let save_from_input = on_save.clone();
-    let tick = custom.as_ref().map(|c| c.image_tick.clone());
+    let tick = custom
+        .as_ref()
+        .map(|c| c.image_tick.clone());
     let input = chat_input_with(TextInputProps::default(), custom.as_ref())
         .text(DRAFT.with(|d| d.borrow().clone()))
         .font_size(16.0_f32)

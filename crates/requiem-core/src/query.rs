@@ -73,14 +73,19 @@ impl QueryClient {
         E: fmt::Display,
         Fut: Future<Output = Result<T, E>> + Send + 'static,
     {
-        let mut entries = self.entries.lock().expect("query cache mutex poisoned");
-        let entry = entries.entry(key.to_string()).or_insert_with(|| Entry {
-            data: None,
-            error: None,
-            updated_at: None,
-            fetching: false,
-            type_name: any::type_name::<T>(),
-        });
+        let mut entries = self
+            .entries
+            .lock()
+            .expect("query cache mutex poisoned");
+        let entry = entries
+            .entry(key.to_string())
+            .or_insert_with(|| Entry {
+                data: None,
+                error: None,
+                updated_at: None,
+                fetching: false,
+                type_name: any::type_name::<T>(),
+            });
 
         assert!(
             entry.type_name == any::type_name::<T>(),
@@ -109,7 +114,10 @@ impl QueryClient {
             self.spawn_fetch(key.to_string(), fetch);
         }
 
-        let data = data.map(|any| any.downcast::<T>().expect("query entry type checked above"));
+        let data = data.map(|any| {
+            any.downcast::<T>()
+                .expect("query entry type checked above")
+        });
 
         QueryResult {
             data,
@@ -143,7 +151,10 @@ impl QueryClient {
         &self,
         key: &str,
     ) {
-        let mut entries = self.entries.lock().expect("query cache mutex poisoned");
+        let mut entries = self
+            .entries
+            .lock()
+            .expect("query cache mutex poisoned");
         if let Some(entry) = entries.get_mut(key) {
             entry.updated_at = None;
         }
@@ -166,7 +177,10 @@ impl QueryClient {
         &self,
         key: &str,
     ) -> Option<Arc<T>> {
-        let entries = self.entries.lock().expect("query cache mutex poisoned");
+        let entries = self
+            .entries
+            .lock()
+            .expect("query cache mutex poisoned");
         let entry = entries.get(key)?;
 
         entry.data.clone()?.downcast::<T>().ok()
@@ -177,14 +191,19 @@ impl QueryClient {
         key: &str,
         value: T,
     ) {
-        let mut entries = self.entries.lock().expect("query cache mutex poisoned");
-        let entry = entries.entry(key.to_string()).or_insert_with(|| Entry {
-            data: None,
-            error: None,
-            updated_at: None,
-            fetching: false,
-            type_name: any::type_name::<T>(),
-        });
+        let mut entries = self
+            .entries
+            .lock()
+            .expect("query cache mutex poisoned");
+        let entry = entries
+            .entry(key.to_string())
+            .or_insert_with(|| Entry {
+                data: None,
+                error: None,
+                updated_at: None,
+                fetching: false,
+                type_name: any::type_name::<T>(),
+            });
         assert!(
             entry.type_name == any::type_name::<T>(),
             "query key {key:?} holds {} but is being set as {} — one key must always map to one type",
@@ -214,7 +233,9 @@ impl QueryClient {
                 log::warn!("mutation failed: {err}");
             }
             {
-                let mut entries = entries.lock().expect("query cache mutex poisoned");
+                let mut entries = entries
+                    .lock()
+                    .expect("query cache mutex poisoned");
                 for key in &invalidates {
                     if let Some(entry) = entries.get_mut(key) {
                         entry.updated_at = None;
@@ -241,14 +262,18 @@ impl QueryClient {
             let outcome = fetch().await;
 
             {
-                let mut entries = entries.lock().expect("query cache mutex poisoned");
-                let entry = entries.entry(key.clone()).or_insert_with(|| Entry {
-                    data: None,
-                    error: None,
-                    updated_at: None,
-                    fetching: false,
-                    type_name: any::type_name::<T>(),
-                });
+                let mut entries = entries
+                    .lock()
+                    .expect("query cache mutex poisoned");
+                let entry = entries
+                    .entry(key.clone())
+                    .or_insert_with(|| Entry {
+                        data: None,
+                        error: None,
+                        updated_at: None,
+                        fetching: false,
+                        type_name: any::type_name::<T>(),
+                    });
                 entry.fetching = false;
 
                 entry.updated_at = Some(Instant::now());
@@ -296,7 +321,9 @@ mod tests {
         key: &str,
     ) -> bool {
         let entries = client.entries.lock().expect("mutex");
-        entries.get(key).is_some_and(|e| !e.fetching)
+        entries
+            .get(key)
+            .is_some_and(|e| !e.fetching)
     }
 
     fn wait_settled(

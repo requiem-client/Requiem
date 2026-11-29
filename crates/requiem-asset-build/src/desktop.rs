@@ -29,7 +29,11 @@ pub struct DesktopInfo {
 
 impl DesktopInfo {
     pub fn chrome_major(&self) -> Option<u32> {
-        self.chrome_version.split('.').next()?.parse().ok()
+        self.chrome_version
+            .split('.')
+            .next()?
+            .parse()
+            .ok()
     }
 }
 
@@ -183,7 +187,9 @@ mod tests {
     #[tokio::test]
     #[ignore = "downloads the desktop host package"]
     async fn probes_the_live_host_package() {
-        let info = probe(&Client::new(), "stable").await.unwrap();
+        let info = probe(&Client::new(), "stable")
+            .await
+            .unwrap();
         println!("{info:?}");
         assert!(info.chrome_major().is_some());
     }

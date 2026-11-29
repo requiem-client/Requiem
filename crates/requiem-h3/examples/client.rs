@@ -30,7 +30,11 @@ async fn main() {
             .unwrap();
         let version = response.version();
         let status = response.status();
-        let cookies = response.headers().get_all("set-cookie").iter().count();
+        let cookies = response
+            .headers()
+            .get_all("set-cookie")
+            .iter()
+            .count();
         let body = response.text().await.unwrap();
         println!(
             "round {round}: {version:?} {status} set-cookie={cookies} body={} bytes (decompressed): {}",

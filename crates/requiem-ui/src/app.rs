@@ -230,7 +230,11 @@ pub(crate) fn run_named_key_hook(
     if key == NamedKey::Escape && paint::dismiss_top_popover(tree) {
         return true;
     }
-    NAMED_KEY_HOOK.with(|h| h.borrow_mut().as_mut().is_some_and(|hook| hook(tree, key)))
+    NAMED_KEY_HOOK.with(|h| {
+        h.borrow_mut()
+            .as_mut()
+            .is_some_and(|hook| hook(tree, key))
+    })
 }
 
 #[cfg(debug_assertions)]
@@ -292,7 +296,10 @@ thread_local! {
 const LIVE_RESIZE_WINDOW: Duration = Duration::from_millis(250);
 
 pub fn live_resizing() -> bool {
-    RESIZING_UNTIL.with(|c| c.get().is_some_and(|until| Instant::now() < until))
+    RESIZING_UNTIL.with(|c| {
+        c.get()
+            .is_some_and(|until| Instant::now() < until)
+    })
 }
 
 fn note_resized() {
@@ -630,14 +637,18 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         skia.gl.window.set_ime_allowed(true);
         #[cfg(windows)]
         {
-            if let Ok(RawWindowHandle::Win32(handle)) =
-                skia.gl.window.window_handle().map(|h| h.as_raw())
+            if let Ok(RawWindowHandle::Win32(handle)) = skia
+                .gl
+                .window
+                .window_handle()
+                .map(|h| h.as_raw())
             {
                 NATIVE_WINDOW.store(handle.hwnd.get(), Ordering::Release);
             }
         }
         self.frame_interval = monitor_frame_interval(&skia.gl.window);
-        self.frame_waker.attach(Some(skia.gl.window.clone()));
+        self.frame_waker
+            .attach(Some(skia.gl.window.clone()));
         self.skia = Some(skia);
 
         self.arm_animation_window();
@@ -714,7 +725,11 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
     ) {
         self.finish_user_events(event_loop);
 
-        if self.popouts.iter().any(|p| p.window_id() == id) {
+        if self
+            .popouts
+            .iter()
+            .any(|p| p.window_id() == id)
+        {
             self.popout_event(event_loop, id, event);
             return;
         }
@@ -881,7 +896,8 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         self.fling_velocity_y = 0.0;
                         self.fling_last_tick = None;
                         self.touch_velocity_samples.clear();
-                        self.touch_velocity_samples.push((Instant::now(), y));
+                        self.touch_velocity_samples
+                            .push((Instant::now(), y));
 
                         paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x, y });
                         self.defer_rebuilds = true;
@@ -930,7 +946,8 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         }
 
                         let now = Instant::now();
-                        self.touch_velocity_samples.push((now, y));
+                        self.touch_velocity_samples
+                            .push((now, y));
                         self.touch_velocity_samples
                             .retain(|&(when, _)| now.duration_since(when) <= FLING_SAMPLE_WINDOW);
                     }
@@ -955,7 +972,9 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                             self.touch_velocity_samples.first(),
                             self.touch_velocity_samples.last(),
                         ) {
-                            let dt = newest_t.duration_since(oldest_t).as_secs_f32();
+                            let dt = newest_t
+                                .duration_since(oldest_t)
+                                .as_secs_f32();
                             if dt > 0.0 {
                                 let velocity = (newest_y - oldest_y) / dt;
                                 if velocity.abs() >= MIN_FLING_VELOCITY {
@@ -1205,7 +1224,11 @@ impl<T: 'static> AppHandler<T> {
             .get_or_init(|| env::var_os("UI_MEM_LOG").is_some())
             .then(|| self.last_mem_log + Duration::from_secs(10));
         let now = Instant::now();
-        let next_region = self.pending_regions.iter().map(|&(_, at)| at).min();
+        let next_region = self
+            .pending_regions
+            .iter()
+            .map(|&(_, at)| at)
+            .min();
         let animating = keep_polling
             || now < self.redraw_until
             || self.force_full_repaint
@@ -1260,7 +1283,9 @@ impl<T: 'static> AppHandler<T> {
                     .iter()
                     .enumerate()
                     .min_by(|(_, a), (_, b)| {
-                        (*a - self.zoom).abs().total_cmp(&(*b - self.zoom).abs())
+                        (*a - self.zoom)
+                            .abs()
+                            .total_cmp(&(*b - self.zoom).abs())
                     })
                     .map(|(i, _)| i)
                     .unwrap_or(0)
@@ -1362,7 +1387,9 @@ impl<T: 'static> AppHandler<T> {
             self.current_cursor = wanted;
 
             if let Some(skia) = self.skia.as_ref() {
-                skia.gl.window.set_cursor(map_cursor_icon(wanted));
+                skia.gl
+                    .window
+                    .set_cursor(map_cursor_icon(wanted));
             }
         }
     }
@@ -1380,7 +1407,11 @@ impl<T: 'static> AppHandler<T> {
         event_loop: &ActiveEventLoop,
     ) {
         for id in popout::take_close_requests() {
-            if let Some(index) = self.popouts.iter().position(|p| p.id == id) {
+            if let Some(index) = self
+                .popouts
+                .iter()
+                .position(|p| p.id == id)
+            {
                 let mut popout = self.popouts.remove(index);
                 if let Some(on_close) = popout.take_on_close() {
                     on_close();
@@ -1412,7 +1443,11 @@ impl<T: 'static> AppHandler<T> {
         event: WindowEvent,
     ) {
         let rules = self.tree.rules.clone();
-        let Some(index) = self.popouts.iter().position(|p| p.window_id() == id) else {
+        let Some(index) = self
+            .popouts
+            .iter()
+            .position(|p| p.window_id() == id)
+        else {
             return;
         };
         self.popouts[index].sync_rules(rules);
@@ -1661,7 +1696,9 @@ impl<T: 'static> AppHandler<T> {
 
         if let Some(last_tick) = self.fling_last_tick {
             let now = Instant::now();
-            let dt = now.duration_since(last_tick).as_secs_f32();
+            let dt = now
+                .duration_since(last_tick)
+                .as_secs_f32();
             if dt > 0.0 {
                 let delta_y = self.fling_velocity_y * dt;
                 let (x, y) = self.cursor_pos;
@@ -1762,14 +1799,15 @@ impl<T: 'static> AppHandler<T> {
         if woken {
             due_regions.append(&mut self.wake_regions);
         }
-        self.pending_regions.retain(|&(rect, at)| {
-            if at <= now {
-                due_regions.push(rect);
-                false
-            } else {
-                true
-            }
-        });
+        self.pending_regions
+            .retain(|&(rect, at)| {
+                if at <= now {
+                    due_regions.push(rect);
+                    false
+                } else {
+                    true
+                }
+            });
         let skia = self
             .skia
             .as_mut()
@@ -1856,7 +1894,11 @@ impl<T: 'static> AppHandler<T> {
                 .set_fullscreen(fullscreen);
         }
 
-        self.last_frame_ms = self.previous_frame_start.elapsed().as_secs_f64() * 1000.0;
+        self.last_frame_ms = self
+            .previous_frame_start
+            .elapsed()
+            .as_secs_f64()
+            * 1000.0;
         self.update_fps();
     }
 

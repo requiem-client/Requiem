@@ -67,7 +67,11 @@ impl Widget for RadioWidget {
         rect: AbsoluteRect,
         _style: &ComputedStyle,
     ) {
-        let elapsed = self.state.changed_at.elapsed().as_secs_f32();
+        let elapsed = self
+            .state
+            .changed_at
+            .elapsed()
+            .as_secs_f32();
 
         let cx = rect.x + rect.width / 2.0;
         let cy = rect.y + rect.height / 2.0;

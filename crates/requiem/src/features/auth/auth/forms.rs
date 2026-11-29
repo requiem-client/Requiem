@@ -211,14 +211,22 @@ fn login(
             .build(),
         );
 
-    div().class(cls::BOX).class(cls::BOX_EXPANDED).child(
-        StackProps::horizontal()
-            .align(Align::Center)
-            .gap(64)
-            .build()
-            .child(div().class(cls::MAIN).child(header).child(form))
-            .child(qr),
-    )
+    div()
+        .class(cls::BOX)
+        .class(cls::BOX_EXPANDED)
+        .child(
+            StackProps::horizontal()
+                .align(Align::Center)
+                .gap(64)
+                .build()
+                .child(
+                    div()
+                        .class(cls::MAIN)
+                        .child(header)
+                        .child(form),
+                )
+                .child(qr),
+        )
 }
 
 fn dob_select(
@@ -295,7 +303,11 @@ fn register(
         move || submit_register(&state, &ctx)
     };
     let (dob, dob_open) = (state.dob.get(), state.dob_open.get());
-    let dob_invalid = state.form.errors().field("date_of_birth").is_some();
+    let dob_invalid = state
+        .form
+        .errors()
+        .field("date_of_birth")
+        .is_some();
 
     let dob_row = StackProps::horizontal()
         .gap(10)
@@ -377,7 +389,10 @@ fn register(
         .child(form_item(FormItemProps {
             title: Some(requiem_i18n::t!("forms-date-of-birth")),
             required: true,
-            error: state.form.errors().field("date_of_birth"),
+            error: state
+                .form
+                .errors()
+                .field("date_of_birth"),
             children: dob_row,
             ..Default::default()
         }))
@@ -404,14 +419,17 @@ fn register(
     div()
         .class(cls::BOX)
         .child(
-            StackProps::vertical().align(Align::Center).build().child(
-                HeadingProps::new(
-                    HeadingLevel::H1,
-                    requiem_i18n::t!("forms-create-an-account"),
-                )
-                .variant(TextVariant::HEADING_XL_SEMIBOLD)
-                .build(),
-            ),
+            StackProps::vertical()
+                .align(Align::Center)
+                .build()
+                .child(
+                    HeadingProps::new(
+                        HeadingLevel::H1,
+                        requiem_i18n::t!("forms-create-an-account"),
+                    )
+                    .variant(TextVariant::HEADING_XL_SEMIBOLD)
+                    .build(),
+                ),
         )
         .child(form)
 }
@@ -488,7 +506,10 @@ fn mfa(
                 ),
         );
 
-    div().class(cls::BOX).child(header).child(form)
+    div()
+        .class(cls::BOX)
+        .child(header)
+        .child(form)
 }
 
 pub(super) fn reset_notice(

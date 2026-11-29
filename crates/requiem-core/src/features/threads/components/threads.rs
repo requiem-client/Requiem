@@ -127,7 +127,8 @@ pub fn env() -> Option<HomeEnv> {
 }
 
 pub fn sidebar() -> Option<Node> {
-    OPEN.with(Signal::get).then(create_sidebar)
+    OPEN.with(Signal::get)
+        .then(create_sidebar)
 }
 
 pub fn open_create(
@@ -161,13 +162,19 @@ fn create() {
         return;
     };
     let Some(env) = env() else { return };
-    let name = NAME.with(|name| name.peek()).trim().to_string();
+    let name = NAME
+        .with(|name| name.peek())
+        .trim()
+        .to_string();
     if name.is_empty() {
         return;
     }
     let private = PRIVATE.with(|private| private.peek());
     let archive = ARCHIVE.with(|archive| archive.peek());
-    let first_message = MESSAGE.with(|message| message.peek()).trim().to_string();
+    let first_message = MESSAGE
+        .with(|message| message.peek())
+        .trim()
+        .to_string();
     let (http, state, select) = (
         env.http.clone(),
         env.state.clone(),
@@ -195,14 +202,18 @@ fn create() {
                     .await
                     .map_err(|error| endpoints::error_message(&error))?;
             }
-            thread.guild_id.get_or_insert(target.guild_id);
+            thread
+                .guild_id
+                .get_or_insert(target.guild_id);
             Ok(thread)
         },
         move |result| {
             close_create();
             match result {
                 Ok(mut thread) => {
-                    thread.guild_id.get_or_insert(target.guild_id);
+                    thread
+                        .guild_id
+                        .get_or_insert(target.guild_id);
                     let id = thread.id;
                     state.channels.upsert(thread, false);
                     select(id);
@@ -218,12 +229,16 @@ fn create_sidebar() -> Node {
         return div();
     };
     let env = env().unwrap();
-    let private_allowed = env.state.guilds.find(target.guild_id).is_some_and(|guild| {
-        env.state
-            .permissions
-            .guild_permissions(&guild)
-            .contains(Permissions::CREATE_PRIVATE_THREADS)
-    });
+    let private_allowed = env
+        .state
+        .guilds
+        .find(target.guild_id)
+        .is_some_and(|guild| {
+            env.state
+                .permissions
+                .guild_permissions(&guild)
+                .contains(Permissions::CREATE_PRIVATE_THREADS)
+        });
     let name = TextInputProps::new()
         .text(NAME.with(|name| name.peek()))
         .placeholder(requiem_i18n::t!("threads-name-placeholder"))
@@ -246,7 +261,11 @@ fn create_sidebar() -> Node {
             .map(|&(minutes, key)| SelectOption::new(minutes.to_string(), requiem_i18n::t!(key)))
             .collect::<Vec<_>>(),
     )
-    .selected(ARCHIVE.with(|archive| archive.peek()).to_string())
+    .selected(
+        ARCHIVE
+            .with(|archive| archive.peek())
+            .to_string(),
+    )
     .open(SELECT_OPEN.with(|open| open.peek()))
     .build();
     let mut settings = StackProps::vertical()
@@ -261,7 +280,11 @@ fn create_sidebar() -> Node {
         ]);
     if private_allowed && target.message_id.is_none() {
         let switch = SwitchProps::new(
-            SWITCH.with(|switch| switch.borrow().track(PRIVATE.with(|private| private.get()))),
+            SWITCH.with(|switch| {
+                switch
+                    .borrow()
+                    .track(PRIVATE.with(|private| private.get()))
+            }),
             |on: bool| PRIVATE.with(|private| private.set(on)),
         )
         .build();
@@ -309,7 +332,9 @@ fn create_sidebar() -> Node {
                 .build()
                 .child(icon(X_SMALL, colors::TEXT_MUTED).style("width: 20px; height: 20px;")),
         ]),
-        div().class(cls::BODY).children([settings, composer]),
+        div()
+            .class(cls::BODY)
+            .children([settings, composer]),
     ])
 }
 
@@ -511,7 +536,10 @@ pub fn system_body(
         message.id,
         message.author.id,
         message.channel_id,
-        message.thread.as_ref().map(|thread| thread.id),
+        message
+            .thread
+            .as_ref()
+            .map(|thread| thread.id),
     );
     let popout = profile_popout.clone();
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
@@ -538,7 +566,9 @@ pub fn system_body(
         on_link: Some(on_link),
         ..Default::default()
     });
-    let mut body = div().class(pins::SYSTEM_BODY).child(text);
+    let mut body = div()
+        .class(pins::SYSTEM_BODY)
+        .child(text);
     if let Some(time) = message.format_header_timestamp() {
         body = body.child(
             TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
@@ -548,9 +578,15 @@ pub fn system_body(
                 .class(pins_cls::SYSTEM_TIME),
         );
     }
-    let mut column = div().class(cls::SYSTEM_COLUMN).child(body);
+    let mut column = div()
+        .class(cls::SYSTEM_COLUMN)
+        .child(body);
     if let Some(card) = card {
-        column = column.child(div().class(cls::SYSTEM_CARD_SLOT).child(card));
+        column = column.child(
+            div()
+                .class(cls::SYSTEM_CARD_SLOT)
+                .child(card),
+        );
     }
     column
 }
@@ -583,7 +619,10 @@ pub fn thread_card(
     let thread = ui::find_channel(&env.state, message.id.cast())
         .map(|(_, thread)| thread)
         .or_else(|| message.thread.as_deref().cloned())
-        .filter(|thread| env.state.can(thread, Permissions::VIEW_CHANNEL))?;
+        .filter(|thread| {
+            env.state
+                .can(thread, Permissions::VIEW_CHANNEL)
+        })?;
     let thread_id = thread.id;
 
     let top = div()
@@ -659,7 +698,9 @@ pub fn last_activity_ms(
     let last_message = state
         .read_states
         .last_message_id(thread.id)
-        .or(thread.last_message_id.map(|id| id.get()));
+        .or(thread
+            .last_message_id
+            .map(|id| id.get()));
     let created = thread
         .thread_metadata
         .as_ref()
@@ -715,7 +756,12 @@ fn card_bottom_line(
     if thread.message_count == 0 {
         return line.child(text(requiem_i18n::t!("threads-card-empty").to_string()));
     }
-    match env.state.messages.in_channel(thread.id).last() {
+    match env
+        .state
+        .messages
+        .in_channel(thread.id)
+        .last()
+    {
         None => line
             .child(text(requiem_i18n::t!("threads-card-no-recent").to_string()))
             .child(time()),
@@ -734,10 +780,14 @@ pub fn recent_message(
 ) -> Node {
     let author = env.state.users.resolve(&message.author);
     let mut avatar = ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
-    if let Some(image) = author.avatar.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.avatar_url(author.id, hash))
-    }) {
+    if let Some(image) = author
+        .avatar
+        .as_deref()
+        .and_then(|hash| {
+            env.images
+                .get_or_decode_image(&env.backend.avatar_url(author.id, hash))
+        })
+    {
         avatar = avatar.image(image);
     }
     let roles = thread

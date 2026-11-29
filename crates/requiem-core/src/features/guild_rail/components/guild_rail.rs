@@ -93,13 +93,21 @@ pub fn icons_loading(
     images: &ImageCache,
     backend: &BackendConfig,
 ) -> bool {
-    state.guilds.list.get().iter().any(|guild| {
-        let Some(hash) = guild.icon.as_deref() else {
-            return false;
-        };
-        let url = backend.guild_icon_url(guild.id, hash);
-        images.get_or_decode_image(&url).is_none() && images.is_loading(&url)
-    })
+    state
+        .guilds
+        .list
+        .get()
+        .iter()
+        .any(|guild| {
+            let Some(hash) = guild.icon.as_deref() else {
+                return false;
+            };
+            let url = backend.guild_icon_url(guild.id, hash);
+            images
+                .get_or_decode_image(&url)
+                .is_none()
+                && images.is_loading(&url)
+        })
 }
 
 pub fn build(
@@ -118,7 +126,9 @@ pub fn build(
 
     let home_icon = icon(CLYDE, TEXT_DEFAULT).class(guild_rail::HOME_ICON);
     let home_selected = selected_guild_id.is_none();
-    let mut home_button = div().class(guild_rail::HOME_BUTTON).child(home_icon);
+    let mut home_button = div()
+        .class(guild_rail::HOME_BUTTON)
+        .child(home_icon);
     if home_selected {
         home_button = home_button.class(guild_rail::HOME_BUTTON_SELECTED);
     }
@@ -129,9 +139,11 @@ pub fn build(
             (state.read_states.dm_mentions(), state.relationships.clone());
         Rc::new(move || {
             dm_mentions.get()
-                + relationships
-                    .list
-                    .with(|list| list.iter().filter(|r| r.is_incoming()).count() as u32)
+                + relationships.list.with(|list| {
+                    list.iter()
+                        .filter(|r| r.is_incoming())
+                        .count() as u32
+                })
         })
     };
     tree.mount(
@@ -225,12 +237,14 @@ fn guild_item(
         })
         .class(guild_rail::GUILD_ICON),
         None => {
-            let mut tile = div().class(guild_rail::GUILD_FALLBACK).child(
-                TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_MD_MEDIUM)
-                    .color(TEXT_DEFAULT)
-                    .build()
-                    .class(guild_rail::GUILD_FALLBACK_TEXT),
-            );
+            let mut tile = div()
+                .class(guild_rail::GUILD_FALLBACK)
+                .child(
+                    TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_MD_MEDIUM)
+                        .color(TEXT_DEFAULT)
+                        .build()
+                        .class(guild_rail::GUILD_FALLBACK_TEXT),
+                );
             if selected {
                 tile = tile.class(guild_rail::GUILD_FALLBACK_SELECTED);
             }
@@ -360,7 +374,9 @@ fn folder_group(
             }
         })
         .collect();
-    let mut preview = div().class(cls::FOLDER_TILE).children(mini);
+    let mut preview = div()
+        .class(cls::FOLDER_TILE)
+        .children(mini);
     if let Some(style) = tint(CLOSED_TINT_ALPHA) {
         preview = preview.style(&style);
     }
@@ -376,12 +392,13 @@ fn folder_group(
         .bind_class(open.clone(), cls::FOLDER_COLUMN_OPEN, "")
         .child(header)
         .child(preview);
-    let viewport = div().class(cls::FOLDER_VIEWPORT).child(column);
+    let viewport = div()
+        .class(cls::FOLDER_VIEWPORT)
+        .child(column);
 
-    let mut background =
-        div()
-            .class(cls::FOLDER_TINT)
-            .bind_class(open.clone(), cls::FOLDER_TINT_OPEN, "");
+    let mut background = div()
+        .class(cls::FOLDER_TINT)
+        .bind_class(open.clone(), cls::FOLDER_TINT_OPEN, "");
     if let Some(style) = tint(OPEN_TINT_ALPHA) {
         background = background.style(&style);
     }
@@ -454,10 +471,12 @@ fn folder_item(
                 classes.push(cls::RAIL_PILL_OFF.to_string());
             } else if selected {
                 classes.push(cls::RAIL_PILL_SELECTED.to_string());
-            } else if ids
-                .iter()
-                .any(|id| state.read_states.guild_unread(*id).get())
-            {
+            } else if ids.iter().any(|id| {
+                state
+                    .read_states
+                    .guild_unread(*id)
+                    .get()
+            }) {
                 classes.push(cls::RAIL_PILL_UNREAD.to_string());
             }
             Node::new("div", RailPillWidget::new()).classes(classes)
@@ -468,7 +487,13 @@ fn folder_item(
         let (state, ids) = (state.clone(), ids.to_vec());
         Rc::new(move || {
             ids.iter()
-                .map(|id| state.read_states.guild_badge(*id).get().mentions)
+                .map(|id| {
+                    state
+                        .read_states
+                        .guild_badge(*id)
+                        .get()
+                        .mentions
+                })
                 .sum()
         })
     };
@@ -531,7 +556,9 @@ fn voice_badge(
         if connected {
             badge = badge.class(cls::RAIL_VOICE_BADGE_CONNECTED);
         }
-        div().class(cls::RAIL_VOICE_RING).child(badge)
+        div()
+            .class(cls::RAIL_VOICE_RING)
+            .child(badge)
     })
     .class(cls::RAIL_BADGE_ANCHOR)
 }
@@ -588,7 +615,9 @@ fn rail_item(
             .class(guild_rail::RAIL_BADGE_ANCHOR),
         );
     }
-    div().class(guild_rail::RAIL_ITEM).children(children)
+    div()
+        .class(guild_rail::RAIL_ITEM)
+        .children(children)
 }
 
 pub struct RailPillWidget {
@@ -656,8 +685,12 @@ impl Widget for RailPillWidget {
             .with_a(alpha.round().clamp(0.0, 255.0) as u8);
         let bounds = Rect::from_xywh(rect.x + shift, top, rect.width, height);
 
-        let tl = style.corner_radius_top_left.unwrap_or(style.corner_radius);
-        let tr = style.corner_radius_top_right.unwrap_or(style.corner_radius);
+        let tl = style
+            .corner_radius_top_left
+            .unwrap_or(style.corner_radius);
+        let tr = style
+            .corner_radius_top_right
+            .unwrap_or(style.corner_radius);
         let br = style
             .corner_radius_bottom_right
             .unwrap_or(style.corner_radius);
@@ -743,7 +776,10 @@ mod tests {
             id: Some(7),
             name: Some("Folder".into()),
             color: None,
-            guild_ids: folder_ids.iter().map(|id| Id::new(*id)).collect(),
+            guild_ids: folder_ids
+                .iter()
+                .map(|id| Id::new(*id))
+                .collect(),
         }]));
         state
     }
@@ -790,7 +826,9 @@ mod tests {
         };
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let on_select: Rc<dyn Fn(Id<ChannelMarker>)> = Rc::new(|_| {});
         let on_home: Rc<dyn Fn()> = Rc::new(|| {});
         build(
@@ -824,7 +862,11 @@ mod tests {
         let rail = tree
             .nodes
             .iter()
-            .find(|(_, n)| n.classes.iter().any(|c| c == guild_rail::GUILD_RAIL))
+            .find(|(_, n)| {
+                n.classes
+                    .iter()
+                    .any(|c| c == guild_rail::GUILD_RAIL)
+            })
             .map(|(id, _)| rects[&id])
             .expect("the rail is mounted");
         let mut out = Vec::new();
@@ -852,14 +894,19 @@ mod tests {
         laid: &'a [Laid],
         class: &str,
     ) -> Vec<&'a Laid> {
-        laid.iter().filter(|l| l.class == class).collect()
+        laid.iter()
+            .filter(|l| l.class == class)
+            .collect()
     }
 
     fn rects(
         laid: &[Laid],
         class: &str,
     ) -> Vec<[f32; 4]> {
-        of(laid, class).iter().map(|l| l.rect).collect()
+        of(laid, class)
+            .iter()
+            .map(|l| l.rect)
+            .collect()
     }
 
     // Reference values from the web client: 40px icons on a 48px pitch, a 48px closed
@@ -989,7 +1036,11 @@ mod tests {
             thread::sleep(Duration::from_millis(4));
         }
         assert_eq!(seen.last(), Some(&96.0), "{seen:?}");
-        assert!(seen.iter().any(|h| *h > 0.0 && *h < 96.0), "{seen:?}");
+        assert!(
+            seen.iter()
+                .any(|h| *h > 0.0 && *h < 96.0),
+            "{seen:?}"
+        );
         let group = rects(&laid_out(&tree), cls::FOLDER_GROUP);
         assert_eq!(group[0][3], 144.0, "the whole group grew with its list");
     }
@@ -997,7 +1048,10 @@ mod tests {
     #[test]
     fn the_closed_folder_shows_unread_for_any_server_inside() {
         let state = state_with_folder(&[10, 20]);
-        state.read_states.guild_unread(Id::new(20)).set(true);
+        state
+            .read_states
+            .guild_unread(Id::new(20))
+            .set(true);
         let laid = rail(&state, None);
         let unread: Vec<[f32; 4]> = of(&laid, cls::RAIL_PILL_UNREAD)
             .iter()
@@ -1015,7 +1069,11 @@ mod tests {
         let rail_id = tree
             .nodes
             .iter()
-            .find(|(_, n)| n.classes.iter().any(|c| c == cls::GUILD_RAIL))
+            .find(|(_, n)| {
+                n.classes
+                    .iter()
+                    .any(|c| c == cls::GUILD_RAIL)
+            })
             .map(|(id, _)| id)
             .expect("the rail is mounted");
         let (_, extent) = requiem_ui_paint::content_extent(&tree, rail_id);

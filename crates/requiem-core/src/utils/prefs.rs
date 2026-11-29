@@ -72,7 +72,8 @@ fn db() -> &'static requiem_db::Db {
         else {
             return Err("not an object".into());
         };
-        db.set_prefs(&map).map_err(|e| e.to_string())?;
+        db.set_prefs(&map)
+            .map_err(|e| e.to_string())?;
         let _ = fs::rename(&path, path.with_extension("json.imported"));
         Ok(())
     });
@@ -99,7 +100,9 @@ pub fn set_developer_mode(on: bool) {
 }
 
 pub fn theme() -> String {
-    load().theme.unwrap_or_else(|| "dark".to_string())
+    load()
+        .theme
+        .unwrap_or_else(|| "dark".to_string())
 }
 
 pub fn set_theme(theme: &str) {
@@ -126,7 +129,9 @@ pub fn export_logs() -> Option<PathBuf> {
     let mut out = String::new();
     for path in [
         dir.join("requiem.log"),
-        config_dir()?.join("voice-logs").join("voice.log"),
+        config_dir()?
+            .join("voice-logs")
+            .join("voice.log"),
     ] {
         let Ok(text) = fs::read_to_string(&path) else {
             continue;

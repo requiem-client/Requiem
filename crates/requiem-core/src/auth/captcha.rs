@@ -64,7 +64,8 @@ impl CaptchaChallenge {
         };
         Some(Self {
             service: CaptchaService::from_wire(
-                body.get("captcha_service").and_then(Value::as_str),
+                body.get("captcha_service")
+                    .and_then(Value::as_str),
             )?,
             sitekey: text("captcha_sitekey"),
             rqdata: text("captcha_rqdata"),

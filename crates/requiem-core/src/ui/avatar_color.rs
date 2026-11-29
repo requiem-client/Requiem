@@ -28,7 +28,10 @@ pub fn primary_color(
         return color;
     }
     let color = dominant_color(image);
-    CACHE.with(|c| c.borrow_mut().insert(url.to_string(), color));
+    CACHE.with(|c| {
+        c.borrow_mut()
+            .insert(url.to_string(), color)
+    });
     color
 }
 
@@ -537,13 +540,19 @@ mod tests {
             rgba.extend_from_slice(&px);
         }
         let pixels = sample_pixels(&rgba, 1);
-        assert!(pixels.iter().all(|p| *p == [200, 40, 40]));
+        assert!(
+            pixels
+                .iter()
+                .all(|p| *p == [200, 40, 40])
+        );
     }
 
     fn lcg_pixels(seed: u32) -> Vec<[u8; 3]> {
         let mut state = seed;
         let mut rand = move || {
-            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            state = state
+                .wrapping_mul(1_664_525)
+                .wrapping_add(1_013_904_223);
             state
         };
         let n = 50 + rand() % 3000;

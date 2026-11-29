@@ -39,7 +39,11 @@ fn bad(msg: impl Into<String>) -> Error {
 }
 
 fn is_reserved(name: &str) -> bool {
-    let stem = name.split('.').next().unwrap_or("").to_ascii_uppercase();
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .to_ascii_uppercase();
     matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
         || ((stem.starts_with("COM") || stem.starts_with("LPT"))
             && stem.len() == 4
@@ -92,7 +96,9 @@ pub fn extract_zip(
     let mut entries = Vec::new();
     let mut total = 0u64;
     for index in 0..archive.len() {
-        let entry = archive.by_index(index).map_err(|e| bad(e.to_string()))?;
+        let entry = archive
+            .by_index(index)
+            .map_err(|e| bad(e.to_string()))?;
         if entry.is_symlink() {
             return Err(bad(format!("`{}` is a symlink", entry.name())));
         }
@@ -116,7 +122,10 @@ pub fn extract_zip(
         });
     }
 
-    let strip = match entries.first().and_then(|e| e.parts.first()) {
+    let strip = match entries
+        .first()
+        .and_then(|e| e.parts.first())
+    {
         Some(first)
             if entries
                 .iter()
@@ -144,7 +153,9 @@ pub fn extract_zip(
             {
                 return Err(bad(format!("`{}` writes into `{}`", rel.join("/"), rel[0])));
             }
-            let target = rel.iter().fold(partial.clone(), |p, part| p.join(part));
+            let target = rel
+                .iter()
+                .fold(partial.clone(), |p, part| p.join(part));
             if entry.is_dir {
                 fs::create_dir_all(&target).map_err(io)?;
                 continue;

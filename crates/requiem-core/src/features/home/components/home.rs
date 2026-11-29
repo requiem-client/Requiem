@@ -123,7 +123,11 @@ pub fn dm_title(
     state: &AppState,
     dm: &DmChannel,
 ) -> String {
-    if let Some(name) = dm.name.as_deref().filter(|n| !n.is_empty()) {
+    if let Some(name) = dm
+        .name
+        .as_deref()
+        .filter(|n| !n.is_empty())
+    {
         return name.to_string();
     }
     let names: Vec<String> = dm
@@ -176,17 +180,18 @@ fn open_dm(
         return;
     }
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let channel = channels::create_dm(&http, user_id, None).await?;
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::DmOpened {
-                channel_id: channel.id,
-                recipients: vec![user_id],
-            });
-        Ok::<(), RestError>(())
-    });
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let channel = channels::create_dm(&http, user_id, None).await?;
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::DmOpened {
+                    channel_id: channel.id,
+                    recipients: vec![user_id],
+                });
+            Ok::<(), RestError>(())
+        });
 }
 
 #[derive(Clone, Copy)]
@@ -335,7 +340,9 @@ pub fn sidebar(
             .line_clamp(1_u32)
             .build(),
         );
-    let search = div().class(cls::SEARCH_AREA).child(search_button);
+    let search = div()
+        .class(cls::SEARCH_AREA)
+        .child(search_button);
 
     let on_open_friends = env.on_open_friends.clone();
     let rows = [
@@ -424,66 +431,78 @@ fn dm_row(
     dm: &DmChannel,
     selected: bool,
 ) -> Node {
-    let content = {
-        let (env, dm) = (env.clone(), dm.clone());
-        let badge = env.state.read_states.badge(dm.id);
-        Node::reactive(move || {
-            let read = badge.get();
-            let muted = env.state.guild_settings.is_channel_muted(None, dm.id, None);
-            let first = dm
-                .recipients
-                .first()
-                .and_then(|id| env.state.users.get(*id));
-            let avatar = match &first {
-                Some(user) => {
-                    let status = (!dm.is_group())
-                        .then(|| env.state.user_presence.of(user.id).status)
-                        .filter(|s| *s != PresenceStatus::Offline);
-                    user_avatar(&env, user, Some(AvatarStatusSize::Px32), status)
+    let content =
+        {
+            let (env, dm) = (env.clone(), dm.clone());
+            let badge = env.state.read_states.badge(dm.id);
+            Node::reactive(move || {
+                let read = badge.get();
+                let muted = env
+                    .state
+                    .guild_settings
+                    .is_channel_muted(None, dm.id, None);
+                let first = dm
+                    .recipients
+                    .first()
+                    .and_then(|id| env.state.users.get(*id));
+                let avatar = match &first {
+                    Some(user) => {
+                        let status = (!dm.is_group())
+                            .then(|| {
+                                env.state
+                                    .user_presence
+                                    .of(user.id)
+                                    .status
+                            })
+                            .filter(|s| *s != PresenceStatus::Offline);
+                        user_avatar(&env, user, Some(AvatarStatusSize::Px32), status)
+                    }
+                    None => div(),
                 }
-                None => div(),
-            }
-            .class(cls::DM_AVATAR);
-            let avatar = if muted {
-                avatar.class(cls::DM_AVATAR_MUTED)
-            } else {
-                avatar
-            };
+                .class(cls::DM_AVATAR);
+                let avatar = if muted {
+                    avatar.class(cls::DM_AVATAR_MUTED)
+                } else {
+                    avatar
+                };
 
-            let name_color = if read.unread && !selected {
-                TEXT_STRONG
-            } else {
-                TEXT_SUBTLE
-            };
-            let mut text = div().class(cls::DM_TEXT).child(
-                TextProps::styled(dm_title(&env.state, &dm), TextVariant::TEXT_MD_MEDIUM)
-                    .color(name_color)
-                    .line_clamp(1_u32)
-                    .build()
-                    .class(cls::DM_NAME),
-            );
-            if dm.is_group() {
-                text = text.child(
-                    TextProps::styled(
-                        requiem_i18n::t!("home-group-members", count = dm.recipients.len() + 1),
-                        TextVariant::TEXT_XS_NORMAL,
-                    )
-                    .color(TEXT_SUBTLE)
-                    .line_clamp(1_u32)
-                    .build()
-                    .class(cls::DM_SUBTEXT),
+                let name_color = if read.unread && !selected {
+                    TEXT_STRONG
+                } else {
+                    TEXT_SUBTLE
+                };
+                let mut text = div().class(cls::DM_TEXT).child(
+                    TextProps::styled(dm_title(&env.state, &dm), TextVariant::TEXT_MD_MEDIUM)
+                        .color(name_color)
+                        .line_clamp(1_u32)
+                        .build()
+                        .class(cls::DM_NAME),
                 );
-            }
-            let mut inner = div().class(cls::DM_ROW_INNER).child(avatar).child(text);
-            if read.mentions > 0 {
-                inner = inner.child(div().class(cls::DM_BADGE).child(components::number_badge(
-                    NumberBadgeProps::new(read.mentions),
-                )));
-            }
-            inner
-        })
-        .class(cls::DM_ROW_REACTIVE)
-    };
+                if dm.is_group() {
+                    text = text.child(
+                        TextProps::styled(
+                            requiem_i18n::t!("home-group-members", count = dm.recipients.len() + 1),
+                            TextVariant::TEXT_XS_NORMAL,
+                        )
+                        .color(TEXT_SUBTLE)
+                        .line_clamp(1_u32)
+                        .build()
+                        .class(cls::DM_SUBTEXT),
+                    );
+                }
+                let mut inner = div()
+                    .class(cls::DM_ROW_INNER)
+                    .child(avatar)
+                    .child(text);
+                if read.mentions > 0 {
+                    inner = inner.child(div().class(cls::DM_BADGE).child(
+                        components::number_badge(NumberBadgeProps::new(read.mentions)),
+                    ));
+                }
+                inner
+            })
+            .class(cls::DM_ROW_REACTIVE)
+        };
 
     let mut classes = vec![cls::DM_ROW.to_string()];
     if selected {
@@ -518,12 +537,15 @@ pub fn friends_page(env: &HomeEnv) -> Node {
     })
     .class(cls::FILL_COL);
 
-    div().class(cls::FRIENDS_PAGE).child(header).child(
-        div()
-            .class(cls::FRIENDS_BODY)
-            .child(people)
-            .child(active_now()),
-    )
+    div()
+        .class(cls::FRIENDS_PAGE)
+        .child(header)
+        .child(
+            div()
+                .class(cls::FRIENDS_BODY)
+                .child(people)
+                .child(active_now()),
+        )
 }
 
 fn tab_label(tab: FriendsTab) -> String {
@@ -538,14 +560,20 @@ fn tab_label(tab: FriendsTab) -> String {
 
 fn friends_header(env: &HomeEnv) -> Node {
     let current = env.state.nav.friends_tab.get();
-    let (pending, blocked) = env.state.relationships.list.with(|list| {
-        (
-            list.iter()
-                .filter(|r| r.is_incoming() || r.is_outgoing())
-                .count(),
-            list.iter().filter(|r| r.is_blocked()).count(),
-        )
-    });
+    let (pending, blocked) = env
+        .state
+        .relationships
+        .list
+        .with(|list| {
+            (
+                list.iter()
+                    .filter(|r| r.is_incoming() || r.is_outgoing())
+                    .count(),
+                list.iter()
+                    .filter(|r| r.is_blocked())
+                    .count(),
+            )
+        });
 
     let mut tabs = vec![FriendsTab::Online, FriendsTab::All];
     if pending > 0 || current == FriendsTab::Pending {
@@ -556,20 +584,22 @@ fn friends_header(env: &HomeEnv) -> Node {
     }
     tabs.push(FriendsTab::AddFriend);
 
-    let mut header = div().class(cls::FRIENDS_HEADER).children([
-        div()
-            .class(cls::FRIENDS_HEADER_ICON_BOX)
-            .child(icon(FRIENDS, TEXT_SUBTLE).class(cls::FRIENDS_HEADER_ICON)),
-        TextProps::styled(
-            requiem_i18n::t!("home-friends"),
-            TextVariant::TEXT_MD_MEDIUM,
-        )
-        .color(TEXT_STRONG)
-        .line_clamp(1_u32)
-        .build()
-        .class(cls::FRIENDS_TITLE),
-        div().class(cls::FRIENDS_HEADER_DOT),
-    ]);
+    let mut header = div()
+        .class(cls::FRIENDS_HEADER)
+        .children([
+            div()
+                .class(cls::FRIENDS_HEADER_ICON_BOX)
+                .child(icon(FRIENDS, TEXT_SUBTLE).class(cls::FRIENDS_HEADER_ICON)),
+            TextProps::styled(
+                requiem_i18n::t!("home-friends"),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build()
+            .class(cls::FRIENDS_TITLE),
+            div().class(cls::FRIENDS_HEADER_DOT),
+        ]);
     for tab in tabs {
         let mut classes = vec![cls::TAB.to_string()];
         let selected = tab == current;
@@ -622,16 +652,21 @@ fn people_column(
         .on_change(move |text: &str| search_signal.set(text.to_string()))
         .build()
         .class(cls::PEOPLE_SEARCH_INPUT);
-    let search = div().class(cls::PEOPLE_SEARCH).children([
-        div()
-            .class(cls::PEOPLE_SEARCH_GLYPH)
-            .child(icon(MAGNIFYING_GLASS, TEXT_SECONDARY).class(cls::PEOPLE_SEARCH_GLYPH_ICON)),
-        field,
-    ]);
+    let search = div()
+        .class(cls::PEOPLE_SEARCH)
+        .children([
+            div()
+                .class(cls::PEOPLE_SEARCH_GLYPH)
+                .child(icon(MAGNIFYING_GLASS, TEXT_SECONDARY).class(cls::PEOPLE_SEARCH_GLYPH_ICON)),
+            field,
+        ]);
 
     let list_env = env.clone();
     let list = Node::reactive(move || people_list(&list_env, tab)).class(cls::LIST_SLOT);
-    div().class(cls::PEOPLE_COLUMN).child(search).child(list)
+    div()
+        .class(cls::PEOPLE_COLUMN)
+        .child(search)
+        .child(list)
 }
 
 fn empty_text(
@@ -654,7 +689,13 @@ fn people_list(
     env: &HomeEnv,
     tab: FriendsTab,
 ) -> Node {
-    let query = env.state.nav.friends_search.get().trim().to_lowercase();
+    let query = env
+        .state
+        .nav
+        .friends_search
+        .get()
+        .trim()
+        .to_lowercase();
     let relationships = env.state.relationships.list.get();
 
     let mut people: Vec<(&Relationship, String, String, PresenceStatus)> =
@@ -677,7 +718,11 @@ fn people_list(
         let key = name.to_lowercase();
         if !query.is_empty()
             && !key.contains(&query)
-            && !r.user.username.to_lowercase().contains(&query)
+            && !r
+                .user
+                .username
+                .to_lowercase()
+                .contains(&query)
         {
             continue;
         }
@@ -735,18 +780,16 @@ fn people_list(
         let first = window_band.get();
         let start = first.saturating_sub(FRIEND_OVERSCAN);
         let end = (first + visible + FRIEND_OVERSCAN).min(window_people.len());
-        let mut rows = div().class(cls::FRIENDS_WINDOW).child(div().style(format!(
-            "height: {}px; flex-shrink: 0",
-            start as f32 * FRIEND_PITCH
-        )));
+        let mut rows = div()
+            .class(cls::FRIENDS_WINDOW)
+            .child(div().style(format!(
+                "height: {}px; flex-shrink: 0",
+                start as f32 * FRIEND_PITCH
+            )));
         for (rel, name, status) in &window_people[start.min(end)..end] {
-            rows = rows.child(div().class(cls::ROW_DIVIDER)).child(friend_row(
-                &window_env,
-                rel,
-                name,
-                *status,
-                tab,
-            ));
+            rows = rows
+                .child(div().class(cls::ROW_DIVIDER))
+                .child(friend_row(&window_env, rel, name, *status, tab));
         }
         rows.child(div().style(format!(
             "height: {}px; flex-shrink: 0",
@@ -875,7 +918,9 @@ fn friend_row(
                 .build(),
         }
     };
-    let text = div().class(cls::FRIEND_TEXT).children([name_row, subtext]);
+    let text = div()
+        .class(cls::FRIEND_TEXT)
+        .children([name_row, subtext]);
 
     let mut main = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -937,7 +982,11 @@ fn friend_row(
     div()
         .class(cls::FRIEND_ROW)
         .child(main)
-        .child(div().class(cls::FRIEND_ACTIONS).children(actions))
+        .child(
+            div()
+                .class(cls::FRIEND_ACTIONS)
+                .children(actions),
+        )
         .on_context_menu(move |x, y| {
             let (env, name) = (menu_env.clone(), menu_name.clone());
             context_menu::open(x, y, move || person_menu(&env, user_id, &name, false));
@@ -952,25 +1001,30 @@ fn active_now() -> Node {
         .color(TEXT_STRONG)
         .build()
         .class(cls::ACTIVE_NOW_TITLE);
-    let card = div().class(cls::ACTIVE_NOW_CARD).children([
-        TextProps::styled(
-            requiem_i18n::t!("home-it-s-quiet-for-now").to_string(),
-            TextVariant::TEXT_MD_SEMIBOLD,
-        )
-        .color(TEXT_STRONG)
-        .center(true)
-        .build()
-        .class(cls::ACTIVE_NOW_CARD_TITLE),
-        TextProps::styled(
-            requiem_i18n::t!("home-when-a-friend-starts-an-activity").to_string(),
-            TextVariant::TEXT_SM_NORMAL,
-        )
-        .color(TEXT_SUBTLE)
-        .center(true)
-        .build()
-        .class(cls::ACTIVE_NOW_CARD_TEXT),
-    ]);
-    div().class(cls::ACTIVE_NOW).child(heading).child(card)
+    let card = div()
+        .class(cls::ACTIVE_NOW_CARD)
+        .children([
+            TextProps::styled(
+                requiem_i18n::t!("home-it-s-quiet-for-now").to_string(),
+                TextVariant::TEXT_MD_SEMIBOLD,
+            )
+            .color(TEXT_STRONG)
+            .center(true)
+            .build()
+            .class(cls::ACTIVE_NOW_CARD_TITLE),
+            TextProps::styled(
+                requiem_i18n::t!("home-when-a-friend-starts-an-activity").to_string(),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_SUBTLE)
+            .center(true)
+            .build()
+            .class(cls::ACTIVE_NOW_CARD_TEXT),
+        ]);
+    div()
+        .class(cls::ACTIVE_NOW)
+        .child(heading)
+        .child(card)
 }
 
 fn add_friend_form(env: &HomeEnv) -> Node {
@@ -1035,17 +1089,24 @@ fn add_friend_form(env: &HomeEnv) -> Node {
     });
 
     let result_env = env.clone();
-    let result = Node::reactive(move || match result_env.state.nav.add_friend_result.get() {
-        Some((message, ok)) => TextProps::styled(message, TextVariant::TEXT_SM_NORMAL)
-            .color(if ok {
-                Color::from_rgb(0x5E, 0xB4, 0x79)
-            } else {
-                Color::from_rgb(0xF8, 0x7E, 0x7A)
-            })
-            .line_clamp(1_u32)
-            .build()
-            .class(cls::ADD_FRIEND_RESULT),
-        None => div(),
+    let result = Node::reactive(move || {
+        match result_env
+            .state
+            .nav
+            .add_friend_result
+            .get()
+        {
+            Some((message, ok)) => TextProps::styled(message, TextVariant::TEXT_SM_NORMAL)
+                .color(if ok {
+                    Color::from_rgb(0x5E, 0xB4, 0x79)
+                } else {
+                    Color::from_rgb(0xF8, 0x7E, 0x7A)
+                })
+                .line_clamp(1_u32)
+                .build()
+                .class(cls::ADD_FRIEND_RESULT),
+            None => div(),
+        }
     });
 
     let form = div().class(cls::ADD_FRIEND).children([
@@ -1064,10 +1125,14 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         .line_clamp(1_u32)
         .build()
         .class(cls::ADD_FRIEND_HINT),
-        div().class(cls::ADD_FRIEND_FIELD).children([input, button]),
+        div()
+            .class(cls::ADD_FRIEND_FIELD)
+            .children([input, button]),
         result,
     ]);
-    div().class(cls::PEOPLE_COLUMN).child(form)
+    div()
+        .class(cls::PEOPLE_COLUMN)
+        .child(form)
 }
 
 pub fn friend_request_message(
@@ -1094,7 +1159,11 @@ pub fn dm_header(
         .and_then(|id| env.state.users.get(*id));
     let mut header = div().class(message_list::CHANNEL_HEADER);
     if let Some(user) = first.filter(|_| !dm.is_group()) {
-        let status = env.state.user_presence.of(user.id).status;
+        let status = env
+            .state
+            .user_presence
+            .of(user.id)
+            .status;
         header = header.child(
             user_avatar(env, &user, Some(AvatarStatusSize::Px20), Some(status))
                 .class(cls::DM_HEADER_AVATAR),

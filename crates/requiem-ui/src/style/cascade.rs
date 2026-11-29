@@ -131,7 +131,12 @@ impl StyleIndex {
         let mut ancestor_interactive = false;
         let mut sibling_interactive = false;
         for (rule_idx, rule) in rules.iter().enumerate() {
-            for (sel_idx, selector) in rule.selectors.slice().iter().enumerate() {
+            for (sel_idx, selector) in rule
+                .selectors
+                .slice()
+                .iter()
+                .enumerate()
+            {
                 let key = (rule_idx as u32, sel_idx as u32);
                 let (mut class, mut id, mut tag) = (None, None, None);
                 for component in selector.iter() {
@@ -164,7 +169,10 @@ impl StyleIndex {
                     }
                 }
                 match (class, id, tag) {
-                    (Some(class), _, _) => by_class.entry(class).or_default().push(key),
+                    (Some(class), _, _) => by_class
+                        .entry(class)
+                        .or_default()
+                        .push(key),
                     (None, Some(id), _) => by_id.entry(id).or_default().push(key),
                     (None, None, Some(tag)) => by_tag.entry(tag).or_default().push(key),
                     (None, None, None) => universal.push(key),
@@ -325,7 +333,9 @@ fn recompute_nodes(
             index.candidates(tree, id, &mut candidates);
             matched_keys.clear();
             for &(rule_idx, sel_idx) in &candidates {
-                let selector = &index.rules[rule_idx as usize].selectors.slice()[sel_idx as usize];
+                let selector = &index.rules[rule_idx as usize]
+                    .selectors
+                    .slice()[sel_idx as usize];
                 let mut ctx = MatchingContext::new(
                     MatchingMode::Normal,
                     None,
@@ -396,7 +406,8 @@ fn recompute_nodes(
             .widget
             .apply_text_style(&computed.text_layout);
         let node = &mut tree.nodes[id];
-        node.transitions.update(&node.style, &computed);
+        node.transitions
+            .update(&node.style, &computed);
         node.animations
             .update(&computed.animations, &index.resolved.borrow().keyframes);
         node.style = computed;
@@ -455,7 +466,9 @@ pub(crate) fn matched_rules(
     let mut caches = SelectorCaches::default();
     let mut matched: Vec<(u32, u32, u32)> = Vec::new();
     for &(rule_idx, sel_idx) in &candidates {
-        let selector = &index.rules[rule_idx as usize].selectors.slice()[sel_idx as usize];
+        let selector = &index.rules[rule_idx as usize]
+            .selectors
+            .slice()[sel_idx as usize];
         let mut ctx = MatchingContext::new(
             MatchingMode::Normal,
             None,
@@ -521,11 +534,15 @@ pub(crate) fn matched_rules(
 fn collect_custom_properties(rules: &[StyleRule]) -> HashMap<String, String> {
     let mut props = HashMap::new();
     for rule in rules {
-        let theme = rule.selectors.slice().iter().any(|selector| {
-            selector.iter().any(|component| {
+        let theme = rule
+            .selectors
+            .slice()
+            .iter()
+            .any(|selector| {
+                selector.iter().any(|component| {
                 matches!(component, Component::Class(name) if name.0.starts_with("theme-"))
             })
-        });
+            });
         if theme {
             continue;
         }
@@ -545,11 +562,15 @@ pub fn custom_properties_for(
     let mut props = collect_custom_properties(rules);
     let class = format!("theme-{theme}");
     for rule in rules {
-        let matches = rule.selectors.slice().iter().any(|selector| {
-            selector
-                .iter()
-                .any(|component| matches!(component, Component::Class(name) if name.0 == class))
-        });
+        let matches = rule
+            .selectors
+            .slice()
+            .iter()
+            .any(|selector| {
+                selector
+                    .iter()
+                    .any(|component| matches!(component, Component::Class(name) if name.0 == class))
+            });
         if !matches {
             continue;
         }
@@ -588,7 +609,11 @@ pub(super) fn apply_declaration(
             computed.text_layout.ellipsis = value.trim() == "ellipsis";
         }
         "-webkit-line-clamp" | "line-clamp" => {
-            computed.text_layout.line_clamp = value.trim().parse::<u32>().ok().filter(|n| *n > 0);
+            computed.text_layout.line_clamp = value
+                .trim()
+                .parse::<u32>()
+                .ok()
+                .filter(|n| *n > 0);
         }
         "corner-shape" => {
             computed.squircle = value.trim() == "squircle";
@@ -921,7 +946,9 @@ pub(super) fn apply_declaration(
                     top: side,
                     bottom: side,
                 };
-                computed.border_dashed = value.split_whitespace().any(|token| token == "dashed");
+                computed.border_dashed = value
+                    .split_whitespace()
+                    .any(|token| token == "dashed");
             }
         }
         "border-bottom" => {
@@ -1056,8 +1083,12 @@ mod hover_incremental_tests {
         let root = tree.root;
         let row = tree.add_child(root, "div", Box::new(Plain), ComputedStyle::default());
         let child = tree.add_child(row, "div", Box::new(Plain), ComputedStyle::default());
-        tree.nodes[row].classes.push("row".to_string());
-        tree.nodes[child].classes.push("child".to_string());
+        tree.nodes[row]
+            .classes
+            .push("row".to_string());
+        tree.nodes[child]
+            .classes
+            .push("child".to_string());
 
         let sheet = parser::parse_stylesheet(
             ".row:hover { background-color: #ff0000; } .row:hover .child { color: #00ff00; }",
@@ -1179,11 +1210,14 @@ mod theme_token_tests {
         crate::set_theme_name("dark");
         let dark = custom_properties_for(&rules, &crate::theme_name());
         assert_eq!(
-            light.get("background-primary").map(String::as_str),
+            light
+                .get("background-primary")
+                .map(String::as_str),
             Some("#eeeeee")
         );
         assert_eq!(
-            dark.get("background-primary").map(String::as_str),
+            dark.get("background-primary")
+                .map(String::as_str),
             Some("#111111")
         );
     }
@@ -1196,7 +1230,9 @@ mod theme_token_tests {
         );
         let mut tree = WidgetTree::new(Box::new(primitives::BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("box".into());
+        tree.nodes[root]
+            .classes
+            .push("box".into());
         apply_stylesheet(&mut tree, &rules);
         assert_eq!(
             tree.nodes[root].style.background,

@@ -161,7 +161,9 @@ impl Authenticator for GithubOidc {
         if header.alg != Algorithm::RS256 {
             return Err(denied("unexpected algorithm"));
         }
-        let kid = header.kid.ok_or_else(|| denied("no key id"))?;
+        let kid = header
+            .kid
+            .ok_or_else(|| denied("no key id"))?;
         let key = self
             .keys
             .key(&kid)
@@ -190,7 +192,10 @@ impl Authenticator for GithubOidc {
             }
         }
         if !self.policy.workflows.is_empty() {
-            let workflow = claims.job_workflow_ref.as_deref().unwrap_or("");
+            let workflow = claims
+                .job_workflow_ref
+                .as_deref()
+                .unwrap_or("");
             if !self
                 .policy
                 .workflows
@@ -200,6 +205,8 @@ impl Authenticator for GithubOidc {
                 return Err(ApiError::Forbidden("this workflow may not publish".into()));
             }
         }
-        Ok(claims.sub.unwrap_or_else(|| "unknown".into()))
+        Ok(claims
+            .sub
+            .unwrap_or_else(|| "unknown".into()))
     }
 }

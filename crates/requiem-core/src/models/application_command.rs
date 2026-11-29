@@ -115,7 +115,11 @@ impl CommandIndex {
 
     pub fn entries(&self) -> Vec<CommandEntry> {
         let mut entries = Vec::new();
-        for command in self.application_commands.iter().filter(|c| c.kind == 1) {
+        for command in self
+            .application_commands
+            .iter()
+            .filter(|c| c.kind == 1)
+        {
             let has_subcommands = command.options.iter().any(|o| {
                 matches!(
                     o.kind,

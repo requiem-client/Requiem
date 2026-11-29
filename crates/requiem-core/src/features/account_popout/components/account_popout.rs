@@ -128,7 +128,8 @@ impl AccountPopoutState {
         if self.open.peek() {
             self.close();
         } else {
-            self.prompt.set(custom_status::random_prompt());
+            self.prompt
+                .set(custom_status::random_prompt());
             self.open.set(true);
         }
     }
@@ -201,7 +202,9 @@ pub fn build(
     let banner_fallback = profile_popout::banner_color(
         user_id,
         &user.discriminator,
-        profile.as_ref().and_then(|p| p.user.accent_color),
+        profile
+            .as_ref()
+            .and_then(|p| p.user.accent_color),
         user.avatar.as_deref(),
         images,
         backend,
@@ -306,7 +309,9 @@ pub fn build(
             }
         })
     };
-    let card_accounts = div().class(cls::CARD).child(switch_accounts.build(false));
+    let card_accounts = div()
+        .class(cls::CARD)
+        .child(switch_accounts.build(false));
 
     let pronouns = profile
         .as_deref()
@@ -366,7 +371,9 @@ pub fn build(
         backend,
     );
 
-    let mut layer = layer.child(popover_backdrop(move || close())).child(panel);
+    let mut layer = layer
+        .child(popover_backdrop(move || close()))
+        .child(panel);
     if status_menu_open {
         layer = layer.child(status_menu(ui).class(cls::STATUS_MENU));
     }
@@ -454,7 +461,11 @@ impl MenuRow {
             .child(self.icon)
             .child(label);
         if let Some(trailing) = self.trailing {
-            content = content.child(div().class(cls::CARET_WRAP).child(trailing));
+            content = content.child(
+                div()
+                    .class(cls::CARET_WRAP)
+                    .child(trailing),
+            );
         }
         let on_click = self.on_click;
         let mut props = ButtonProps::default()

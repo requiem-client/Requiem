@@ -54,7 +54,11 @@ fn parse_base(base_url: &str) -> Option<ParsedBase> {
     } else {
         (true, trimmed)
     };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or("").trim();
+    let authority = rest
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or("")
+        .trim();
     if authority.is_empty() || authority.contains(char::is_whitespace) {
         return None;
     }
@@ -106,7 +110,9 @@ impl Instance {
     pub fn backend(&self) -> Option<BackendConfig> {
         let derived = derived_urls(&self.base_url).unwrap_or_default();
         let pick = |over: &Option<String>, derived: Option<String>| {
-            over.clone().filter(|s| !s.trim().is_empty()).or(derived)
+            over.clone()
+                .filter(|s| !s.trim().is_empty())
+                .or(derived)
         };
         Some(BackendConfig {
             rest_base_url: pick(&self.overrides.api, derived.api)?,
@@ -149,11 +155,16 @@ impl InstanceStore {
     }
 
     pub fn load(path: Option<PathBuf>) -> Self {
-        let db = path.as_deref().and_then(database_beside);
+        let db = path
+            .as_deref()
+            .and_then(database_beside);
         if let (Some(db), Some(path)) = (&db, &path) {
             db.import_once("instances.json", |db| import_legacy(db, path));
         }
-        let (rows, selected) = db.as_ref().map(|db| db.instances()).unwrap_or_default();
+        let (rows, selected) = db
+            .as_ref()
+            .map(|db| db.instances())
+            .unwrap_or_default();
         let existed = !rows.is_empty() || selected.is_some();
         let custom: Vec<Instance> = rows
             .into_iter()
@@ -192,11 +203,15 @@ impl InstanceStore {
         if id == OFFICIAL_ID {
             return Some(Instance::official());
         }
-        self.custom.iter().find(|i| i.id == id).cloned()
+        self.custom
+            .iter()
+            .find(|i| i.id == id)
+            .cloned()
     }
 
     pub fn selected_instance(&self) -> Instance {
-        self.get(&self.selected).unwrap_or_else(Instance::official)
+        self.get(&self.selected)
+            .unwrap_or_else(Instance::official)
     }
 
     pub fn add(
@@ -273,8 +288,14 @@ fn import_legacy(
             overrides: serde_json::to_string(&i.overrides).unwrap_or_else(|_| "{}".into()),
         })
         .collect();
-    db.set_instances(&rows, stored.selected.as_deref().unwrap_or(OFFICIAL_ID))
-        .map_err(|e| e.to_string())?;
+    db.set_instances(
+        &rows,
+        stored
+            .selected
+            .as_deref()
+            .unwrap_or(OFFICIAL_ID),
+    )
+    .map_err(|e| e.to_string())?;
     let _ = fs::rename(path, path.with_extension("json.imported"));
     Ok(())
 }

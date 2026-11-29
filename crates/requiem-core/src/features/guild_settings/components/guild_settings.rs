@@ -174,8 +174,14 @@ impl ProfileDraft {
         Self {
             name: guild.name.clone(),
             saved_name: guild.name.clone(),
-            description: guild.description.clone().unwrap_or_default(),
-            saved_description: guild.description.clone().unwrap_or_default(),
+            description: guild
+                .description
+                .clone()
+                .unwrap_or_default(),
+            saved_description: guild
+                .description
+                .clone()
+                .unwrap_or_default(),
             traits: vec![String::new(); TRAIT_SLOTS],
             saved_traits: vec![String::new(); TRAIT_SLOTS],
             ..Default::default()
@@ -339,7 +345,9 @@ pub fn run<T, Fut>(
     let writer = slot.clone();
     queries.mutate(Vec::new(), move || async move {
         let result = work().await;
-        *writer.lock().expect("result mutex poisoned") = Some(result);
+        *writer
+            .lock()
+            .expect("result mutex poisoned") = Some(result);
         Ok::<(), String>(())
     });
     poll(slot, Box::new(done), 0);
@@ -351,7 +359,10 @@ fn poll<T: Send + 'static>(
     attempt: u32,
 ) {
     timer::set_timeout(Duration::from_millis(60), move || {
-        let result = slot.lock().expect("result mutex poisoned").take();
+        let result = slot
+            .lock()
+            .expect("result mutex poisoned")
+            .take();
         match result {
             Some(result) => done(result),
             None if attempt < 600 => poll(slot, done, attempt + 1),
@@ -380,7 +391,10 @@ pub fn save_role(
             let s = state();
             match result {
                 Ok(_) => s.draft.update(|d| {
-                    if let Some(d) = d.as_mut().filter(|d| d.role_id == role_id) {
+                    if let Some(d) = d
+                        .as_mut()
+                        .filter(|d| d.role_id == role_id)
+                    {
                         d.saved = sent;
                     }
                 }),
@@ -547,7 +561,10 @@ pub fn seed_profile(profile: &guilds::GuildProfile) {
     }
     s.profile.update(|d| {
         d.seeded = true;
-        d.description = profile.description.clone().unwrap_or_default();
+        d.description = profile
+            .description
+            .clone()
+            .unwrap_or_default();
         d.saved_description = d.description.clone();
         let mut traits: Vec<String> = profile
             .traits
@@ -615,7 +632,10 @@ pub fn save_profile(
         .enumerate()
         .filter(|(_, label)| !label.trim().is_empty())
         .map(|(index, label)| {
-            let kept = d.traits_full.iter().find(|t| t.label == *label);
+            let kept = d
+                .traits_full
+                .iter()
+                .find(|t| t.label == *label);
             guilds::GuildTrait {
                 emoji_id: kept.and_then(|t| t.emoji_id),
                 emoji_name: kept.and_then(|t| t.emoji_name.clone()),
@@ -672,7 +692,9 @@ pub fn can_grant(
     guild: &Guild,
     flag: Permissions,
 ) -> bool {
-    app.permissions.guild_permissions(guild).contains(flag)
+    app.permissions
+        .guild_permissions(guild)
+        .contains(flag)
 }
 
 pub fn everyone_id(guild_id: Id<GuildMarker>) -> Id<RoleMarker> {
@@ -698,7 +720,9 @@ pub fn can_access(
     guild: &Guild,
 ) -> bool {
     let bits = app.permissions.guild_permissions(guild);
-    SETTINGS_ACCESS.iter().any(|flag| bits.contains(*flag))
+    SETTINGS_ACCESS
+        .iter()
+        .any(|flag| bits.contains(*flag))
 }
 
 pub fn can_see_page(

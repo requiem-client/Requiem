@@ -91,7 +91,9 @@ async fn attempt(
     on_progress: &(dyn Fn(u64, u64) + Sync),
 ) -> Result<(), Attempt> {
     let local = |e: io::Error| Attempt::Local(io(e));
-    let mut have = fs::metadata(part).map(|m| m.len()).unwrap_or(0);
+    let mut have = fs::metadata(part)
+        .map(|m| m.len())
+        .unwrap_or(0);
     if have > artifact.size {
         let _ = fs::remove_file(part);
         have = 0;
@@ -117,7 +119,10 @@ async fn attempt(
     match &response {
         Some(r) if r.status().as_u16() == 206 => {
             feed_existing(&mut check, part, have).map_err(local)?;
-            file = OpenOptions::new().append(true).open(part).map_err(local)?;
+            file = OpenOptions::new()
+                .append(true)
+                .open(part)
+                .map_err(local)?;
         }
         Some(r) if r.status().is_success() => {
             file = File::create(part).map_err(local)?;
@@ -125,7 +130,10 @@ async fn attempt(
         Some(r) => return Err(Attempt::Retryable(format!("HTTP {}", r.status().as_u16()))),
         None => {
             feed_existing(&mut check, part, have).map_err(local)?;
-            file = OpenOptions::new().append(true).open(part).map_err(local)?;
+            file = OpenOptions::new()
+                .append(true)
+                .open(part)
+                .map_err(local)?;
         }
     }
 

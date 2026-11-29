@@ -133,7 +133,11 @@ impl Vp8Decoder {
             .send_packet(&Packet::copy(vp8))
             .map_err(|e| e.to_string())?;
         let mut yuv = VideoFrame::empty();
-        if self.decoder.receive_frame(&mut yuv).is_err() {
+        if self
+            .decoder
+            .receive_frame(&mut yuv)
+            .is_err()
+        {
             return Ok(None);
         }
         let (w, h) = (yuv.width(), yuv.height());
@@ -169,26 +173,28 @@ impl Vp8Decoder {
 
 pub fn spawn_decoder() -> mpsc::Sender<(u64, Vec<u8>)> {
     let (tx, rx) = mpsc::channel::<(u64, Vec<u8>)>();
-    let spawned = Builder::new().name("video-decode".into()).spawn(move || {
-        let mut decoders: HashMap<u64, Vp8Decoder> = HashMap::new();
-        while let Ok((user_id, vp8)) = rx.recv() {
-            let decoder = match decoders.entry(user_id) {
-                Entry::Occupied(e) => e.into_mut(),
-                Entry::Vacant(e) => match Vp8Decoder::new() {
-                    Ok(decoder) => e.insert(decoder),
-                    Err(err) => {
-                        log::warn!("voice: {err}");
-                        continue;
-                    }
-                },
-            };
-            match decoder.decode(&vp8) {
-                Ok(Some(rgba)) => frames::publish(user_id, rgba),
-                Ok(None) => {}
-                Err(err) => log::debug!("voice: vp8 decode: {err}"),
+    let spawned = Builder::new()
+        .name("video-decode".into())
+        .spawn(move || {
+            let mut decoders: HashMap<u64, Vp8Decoder> = HashMap::new();
+            while let Ok((user_id, vp8)) = rx.recv() {
+                let decoder = match decoders.entry(user_id) {
+                    Entry::Occupied(e) => e.into_mut(),
+                    Entry::Vacant(e) => match Vp8Decoder::new() {
+                        Ok(decoder) => e.insert(decoder),
+                        Err(err) => {
+                            log::warn!("voice: {err}");
+                            continue;
+                        }
+                    },
+                };
+                match decoder.decode(&vp8) {
+                    Ok(Some(rgba)) => frames::publish(user_id, rgba),
+                    Ok(None) => {}
+                    Err(err) => log::debug!("voice: vp8 decode: {err}"),
+                }
             }
-        }
-    });
+        });
     if let Err(err) = spawned {
         log::warn!("voice: video decode thread: {err}");
     }
@@ -226,7 +232,11 @@ pub mod frames {
     }
 
     pub fn latest(user_id: u64) -> Option<(u64, Arc<PreviewFrame>)> {
-        LATEST.lock().as_ref()?.get(&user_id).cloned()
+        LATEST
+            .lock()
+            .as_ref()?
+            .get(&user_id)
+            .cloned()
     }
 
     pub fn clear(user_id: u64) {
@@ -275,7 +285,9 @@ impl Vp8Encoder {
         video.set_format(Pixel::YUV420P);
         video.set_gop(FRAME_RATE * 4);
         video.set_max_b_frames(0);
-        let encoder = video.open().map_err(|e| e.to_string())?;
+        let encoder = video
+            .open()
+            .map_err(|e| e.to_string())?;
 
         let scaler = ScaleCtx::get(
             Pixel::RGB24,
@@ -321,7 +333,10 @@ impl Vp8Encoder {
 
         let stride = self.rgb_frame.stride(0);
         let data = self.rgb_frame.data_mut(0);
-        for (row, src) in rgb[..expected].chunks_exact(self.row_bytes).enumerate() {
+        for (row, src) in rgb[..expected]
+            .chunks_exact(self.row_bytes)
+            .enumerate()
+        {
             let start = row * stride;
             data[start..start + self.row_bytes].copy_from_slice(src);
         }
@@ -337,7 +352,12 @@ impl Vp8Encoder {
 
         let mut packet = Packet::empty();
         match self.encoder.receive_packet(&mut packet) {
-            Ok(()) => Ok(Some(packet.data().unwrap_or_default().to_vec())),
+            Ok(()) => Ok(Some(
+                packet
+                    .data()
+                    .unwrap_or_default()
+                    .to_vec(),
+            )),
             Err(ffmpeg_next::Error::Other { errno }) if errno == error::EAGAIN => Ok(None),
             Err(e) => Err(e.to_string()),
         }
@@ -473,9 +493,15 @@ mod tests {
     #[test]
     fn decodes_what_the_encoder_made() {
         let mut enc = Vp8Encoder::new(64, 48).expect("libvpx encoder");
-        let vp8 = enc.encode(&vec![0x40u8; 64 * 48 * 3]).unwrap().unwrap();
+        let vp8 = enc
+            .encode(&vec![0x40u8; 64 * 48 * 3])
+            .unwrap()
+            .unwrap();
         let mut dec = Vp8Decoder::new().expect("vp8 decoder");
-        let frame = dec.decode(&vp8).unwrap().expect("a frame");
+        let frame = dec
+            .decode(&vp8)
+            .unwrap()
+            .expect("a frame");
         assert_eq!((frame.width, frame.height), (64, 48));
         assert_eq!(frame.rgba.len(), 64 * 48 * 4);
     }

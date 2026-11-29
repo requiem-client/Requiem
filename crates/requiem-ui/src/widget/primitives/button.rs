@@ -115,7 +115,9 @@ impl Widget for ButtonWidget {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let wanted = style.background.unwrap_or(Color::TRANSPARENT);
+        let wanted = style
+            .background
+            .unwrap_or(Color::TRANSPARENT);
 
         let color = if NodeTransitions::animates_background(style) {
             wanted

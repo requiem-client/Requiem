@@ -141,7 +141,9 @@ pub struct CameraSource {
 
 impl Drop for CameraSource {
     fn drop(&mut self) {
-        self.latest.stop.store(true, Ordering::Release);
+        self.latest
+            .stop
+            .store(true, Ordering::Release);
     }
 }
 
@@ -197,10 +199,15 @@ impl CameraSource {
                     if stream.index() != stream_index {
                         continue;
                     }
-                    *reader.slot.lock().expect("camera packet poisoned") = Some(packet);
+                    *reader
+                        .slot
+                        .lock()
+                        .expect("camera packet poisoned") = Some(packet);
                     reader.ready.notify_one();
                 }
-                reader.ended.store(true, Ordering::Release);
+                reader
+                    .ended
+                    .store(true, Ordering::Release);
                 reader.ready.notify_all();
             })
             .map_err(|e| e.to_string())?;
@@ -214,12 +221,20 @@ impl CameraSource {
     }
 
     fn next_packet(&self) -> Option<ffmpeg_next::Packet> {
-        let mut slot = self.latest.slot.lock().expect("camera packet poisoned");
+        let mut slot = self
+            .latest
+            .slot
+            .lock()
+            .expect("camera packet poisoned");
         loop {
             if let Some(packet) = slot.take() {
                 return Some(packet);
             }
-            if self.latest.ended.load(Ordering::Acquire) {
+            if self
+                .latest
+                .ended
+                .load(Ordering::Acquire)
+            {
                 return None;
             }
             slot = self
@@ -238,11 +253,19 @@ impl FrameSource for CameraSource {
             let Some(packet) = self.next_packet() else {
                 return Err("camera stream ended".into());
             };
-            if self.decoder.send_packet(&packet).is_err() {
+            if self
+                .decoder
+                .send_packet(&packet)
+                .is_err()
+            {
                 continue;
             }
             let mut decoded = VideoFrame::empty();
-            if self.decoder.receive_frame(&mut decoded).is_err() {
+            if self
+                .decoder
+                .receive_frame(&mut decoded)
+                .is_err()
+            {
                 continue;
             }
             let mut rgb = VideoFrame::empty();
@@ -273,7 +296,10 @@ pub struct ScreenSource {
 impl ScreenSource {
     pub fn open() -> Result<Self, String> {
         let monitors = Monitor::all().map_err(|e| e.to_string())?;
-        let monitor = monitors.into_iter().next().ok_or("no display found")?;
+        let monitor = monitors
+            .into_iter()
+            .next()
+            .ok_or("no display found")?;
         log::info!(
             "voice: screen opened ({}x{})",
             monitor.width().unwrap_or(0),
@@ -285,7 +311,10 @@ impl ScreenSource {
 
 impl FrameSource for ScreenSource {
     fn next_frame(&mut self) -> Result<CameraFrame, String> {
-        let img = self.monitor.capture_image().map_err(|e| e.to_string())?;
+        let img = self
+            .monitor
+            .capture_image()
+            .map_err(|e| e.to_string())?;
         let (width, height) = (img.width(), img.height());
 
         let rgba = img.into_raw();
@@ -335,22 +364,31 @@ pub mod preview {
     static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
     pub fn keepalive() {
-        *KEEPALIVE.lock().expect("preview keepalive poisoned") = Some(Instant::now());
+        *KEEPALIVE
+            .lock()
+            .expect("preview keepalive poisoned") = Some(Instant::now());
         if RUNNING.swap(true, Ordering::AcqRel) {
             return;
         }
-        let spawned = Builder::new().name("camera-preview".into()).spawn(|| {
-            run();
-            *LATEST.lock().expect("preview frame poisoned") = None;
-            RUNNING.store(false, Ordering::Release);
-        });
+        let spawned = Builder::new()
+            .name("camera-preview".into())
+            .spawn(|| {
+                run();
+                *LATEST
+                    .lock()
+                    .expect("preview frame poisoned") = None;
+                RUNNING.store(false, Ordering::Release);
+            });
         if spawned.is_err() {
             RUNNING.store(false, Ordering::Release);
         }
     }
 
     pub fn latest() -> Option<(u64, Arc<PreviewFrame>)> {
-        LATEST.lock().expect("preview frame poisoned").clone()
+        LATEST
+            .lock()
+            .expect("preview frame poisoned")
+            .clone()
     }
 
     fn alive() -> bool {
@@ -388,7 +426,9 @@ pub mod preview {
                         rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
                     }
                     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-                    *LATEST.lock().expect("preview frame poisoned") = Some((
+                    *LATEST
+                        .lock()
+                        .expect("preview frame poisoned") = Some((
                         id,
                         Arc::new(PreviewFrame {
                             width: frame.width,

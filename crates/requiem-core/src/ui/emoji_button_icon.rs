@@ -65,7 +65,9 @@ fn tinted(
     let mut surface = surfaces::raster_n32_premul((mask.width(), mask.height()))?;
     let mut paint = Paint::default();
     paint.set_color_filter(color_filters::blend(color, skia_safe::BlendMode::SrcIn));
-    surface.canvas().draw_image(mask, (0, 0), Some(&paint));
+    surface
+        .canvas()
+        .draw_image(mask, (0, 0), Some(&paint));
     Some(surface.image_snapshot())
 }
 
@@ -125,7 +127,8 @@ impl Widget for EmojiButtonIconWidget {
         style: &ComputedStyle,
     ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
-            self.hover_started_at.set(Some(Instant::now()));
+            self.hover_started_at
+                .set(Some(Instant::now()));
             self.hover_tile.set(random_tile());
         } else if !style.is_hovered && self.hover_started_at.take().is_some() {
             IDLE_TILE.with(|tile| tile.set(random_tile()));

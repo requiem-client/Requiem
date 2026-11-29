@@ -281,7 +281,9 @@ impl ToggleState {
         let now = Instant::now();
         Self {
             on,
-            changed_at: now.checked_sub(SETTLED_AGE).unwrap_or(now),
+            changed_at: now
+                .checked_sub(SETTLED_AGE)
+                .unwrap_or(now),
         }
     }
 

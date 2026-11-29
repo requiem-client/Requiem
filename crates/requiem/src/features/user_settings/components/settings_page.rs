@@ -94,7 +94,11 @@ pub fn fieldset(
 ) -> Node {
     div()
         .class(cls::FIELDSET)
-        .child(div().class(cls::LEGEND).children(legend))
+        .child(
+            div()
+                .class(cls::LEGEND)
+                .children(legend),
+        )
         .children(rows)
 }
 
@@ -132,7 +136,9 @@ pub fn panel(categories: Vec<Node>) -> Node {
         }
         children.push(category);
     }
-    div().class(cls::CATEGORIES).children(children)
+    div()
+        .class(cls::CATEGORIES)
+        .children(children)
 }
 
 pub fn page_container(content: Node) -> Node {
@@ -181,7 +187,9 @@ impl Anchors {
     pub fn leak(count: usize) -> &'static Anchors {
         Box::leak(Box::new(Anchors {
             container: signal(Default::default()),
-            categories: (0..count).map(|_| signal(Default::default())).collect(),
+            categories: (0..count)
+                .map(|_| signal(Default::default()))
+                .collect(),
             offset: Cell::new(0.0),
             active: signal(0),
             snapshot: RefCell::new(None),
@@ -227,7 +235,11 @@ impl Anchors {
 
     fn refresh_snapshot(&self) {
         let container = self.container.peek();
-        let rects: Vec<AbsoluteRect> = self.categories.iter().map(|c| c.peek()).collect();
+        let rects: Vec<AbsoluteRect> = self
+            .categories
+            .iter()
+            .map(|c| c.peek())
+            .collect();
         let mut snapshot = self.snapshot.borrow_mut();
         if snapshot
             .as_ref()

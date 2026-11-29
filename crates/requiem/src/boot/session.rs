@@ -258,9 +258,15 @@ fn reset_ui_state(
     videos.clear();
     navigation::reset();
     signals.selected_channel.set(None);
-    signals.message_scroll.set(HashMap::new());
-    signals.settings_modal_open.set(ToggleState::new(false));
-    signals.settings_ui.set(Default::default());
+    signals
+        .message_scroll
+        .set(HashMap::new());
+    signals
+        .settings_modal_open
+        .set(ToggleState::new(false));
+    signals
+        .settings_ui
+        .set(Default::default());
     signals.emoji_picker.open.set(false);
     signals.search.clear();
     signals.search.history.set(Vec::new());
@@ -268,9 +274,24 @@ fn reset_ui_state(
     signals.toasts.reset();
     signals.fullscreen_video.set(None);
     signals.profile_popout.open.set(None);
-    signals.profile_popout.draft.set(String::new());
-    signals.profile_popout.overlays.member_target.set(None);
-    signals.profile_popout.overlays.full_profile.set(None);
-    signals.profile_popout.overlays.block_confirm.set(None);
+    signals
+        .profile_popout
+        .draft
+        .set(String::new());
+    signals
+        .profile_popout
+        .overlays
+        .member_target
+        .set(None);
+    signals
+        .profile_popout
+        .overlays
+        .full_profile
+        .set(None);
+    signals
+        .profile_popout
+        .overlays
+        .block_confirm
+        .set(None);
     signals.account_popout.close();
 }

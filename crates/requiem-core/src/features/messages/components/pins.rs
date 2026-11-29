@@ -124,9 +124,10 @@ fn open(channel_id: Id<ChannelMarker>) {
     OPEN.with(|o| o.set(Some(channel_id)));
     if let Some(env) = message_confirm::env() {
         let http = env.http.clone();
-        env.queries.mutate(Vec::new(), move || async move {
-            pins::ack(&http, channel_id).await
-        });
+        env.queries
+            .mutate(Vec::new(), move || async move {
+                pins::ack(&http, channel_id).await
+            });
     }
 }
 
@@ -148,13 +149,20 @@ fn fetch(
         },
         move |result| match result {
             Ok((page, has_more)) => {
-                let ids: Vec<Id<MessageMarker>> = page.iter().map(|pin| pin.message.id).collect();
+                let ids: Vec<Id<MessageMarker>> = page
+                    .iter()
+                    .map(|pin| pin.message.id)
+                    .collect();
                 state
                     .users
                     .observe_messages(page.iter().map(|pin| &pin.message));
 
-                state.messages.set_pinned(channel_id, &ids, &[], !has_more);
-                state.pins.loaded(channel_id, page, has_more, true);
+                state
+                    .messages
+                    .set_pinned(channel_id, &ids, &[], !has_more);
+                state
+                    .pins
+                    .loaded(channel_id, page, has_more, true);
             }
             Err(_) => state.pins.failed(channel_id),
         },
@@ -168,7 +176,12 @@ pub fn build(env: &ResultsEnv) -> Node {
     };
     let channel = ui::find_channel(env.state, channel_id)
         .map(|(_, c)| c)
-        .or_else(|| env.state.dms.find(channel_id).map(|dm| dm.as_channel()));
+        .or_else(|| {
+            env.state
+                .dms
+                .find(channel_id)
+                .map(|dm| dm.as_channel())
+        });
     let Some(channel) = channel else { return layer };
     if env.state.pins.needs_fetch(channel_id) {
         fetch(env, channel_id);
@@ -207,12 +220,18 @@ pub fn build(env: &ResultsEnv) -> Node {
         .child(header);
     if pins.items.is_empty() {
         if pins.loading || !pins.known {
-            panel = panel.child(div().class(cls::LOADING).child(Node::new(
-                "div",
-                PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
-            )));
+            panel = panel.child(
+                div()
+                    .class(cls::LOADING)
+                    .child(Node::new(
+                        "div",
+                        PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
+                    )),
+            );
         } else {
-            panel = panel.child(empty_state(is_dm)).child(footer(is_dm));
+            panel = panel
+                .child(empty_state(is_dm))
+                .child(footer(is_dm));
         }
     } else {
         panel = panel.child(list(env, &channel, &pins));
@@ -240,10 +259,14 @@ fn list(
         ));
     }
     if pins.loading {
-        column = column.child(div().class(cls::LOADING_MORE).child(Node::new(
-            "div",
-            PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
-        )));
+        column = column.child(
+            div()
+                .class(cls::LOADING_MORE)
+                .child(Node::new(
+                    "div",
+                    PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
+                )),
+        );
     }
     let more = pins.has_more && !pins.loading;
     let (state, queries, http) = (env.state.clone(), env.queries.clone(), env.http.cloned());
@@ -277,8 +300,11 @@ fn load_more(
         return;
     }
     let Some(before) = pins.by_channel.with_untracked(|all| {
-        all.get(&channel_id)
-            .and_then(|p| p.items.last().map(|pin| pin.pinned_at.clone()))
+        all.get(&channel_id).and_then(|p| {
+            p.items
+                .last()
+                .map(|pin| pin.pinned_at.clone())
+        })
     }) else {
         return;
     };
@@ -293,12 +319,19 @@ fn load_more(
         },
         move |result| match result {
             Ok((page, has_more)) => {
-                let ids: Vec<Id<MessageMarker>> = page.iter().map(|pin| pin.message.id).collect();
+                let ids: Vec<Id<MessageMarker>> = page
+                    .iter()
+                    .map(|pin| pin.message.id)
+                    .collect();
                 state
                     .users
                     .observe_messages(page.iter().map(|pin| &pin.message));
-                state.messages.set_pinned(channel_id, &ids, &[], false);
-                state.pins.loaded(channel_id, page, has_more, false);
+                state
+                    .messages
+                    .set_pinned(channel_id, &ids, &[], false);
+                state
+                    .pins
+                    .loaded(channel_id, page, has_more, false);
             }
             Err(_) => state.pins.failed(channel_id),
         },
@@ -312,14 +345,16 @@ fn card(
     hovered: bool,
 ) -> Node {
     let (channel_id, message_id) = (channel.id, message.id);
-    let body = div().class(cls::CARD_MESSAGE).child(search::message_body(
-        env,
-        Some(channel),
-        message,
-        &[],
-        content_width(),
-        false,
-    ));
+    let body = div()
+        .class(cls::CARD_MESSAGE)
+        .child(search::message_body(
+            env,
+            Some(channel),
+            message,
+            &[],
+            content_width(),
+            false,
+        ));
     let mut card = Node::new(
         "div",
         HoverBoxWidget::new(move |inside| {
@@ -346,8 +381,12 @@ fn card(
         )
         .size(ButtonSize::Small)
         .build();
-        let can_unpin = env.state.can(channel, Permissions::MANAGE_MESSAGES)
-            || env.state.can(channel, Permissions::PIN_MESSAGES);
+        let can_unpin = env
+            .state
+            .can(channel, Permissions::MANAGE_MESSAGES)
+            || env
+                .state
+                .can(channel, Permissions::PIN_MESSAGES);
         let mut actions = div()
             .class(cls::ACTIONS)
             .child(div().class(cls::ACTION).child(jump));
@@ -537,7 +576,9 @@ pub fn unpin_now(
                 state
                     .messages
                     .set_pinned(channel_id, &[], &[message_id], false);
-                state.pins.remove(channel_id, message_id);
+                state
+                    .pins
+                    .remove(channel_id, message_id);
             }
             Err(_) => menu::notify_failure(&requiem_i18n::t!("pins-unpin-failed")),
         },
@@ -600,7 +641,9 @@ pub fn system_body(
         on_link: Some(on_link),
         ..Default::default()
     });
-    let mut body = div().class(cls::SYSTEM_BODY).child(text);
+    let mut body = div()
+        .class(cls::SYSTEM_BODY)
+        .child(text);
     if let Some(time) = message.format_header_timestamp() {
         body = body.child(
             TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)

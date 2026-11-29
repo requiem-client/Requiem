@@ -102,12 +102,18 @@ async fn vendor_slugs(client: &Client) -> Result<Vec<String>> {
 
 fn emoji_of(key: &str) -> Option<String> {
     key.split('-')
-        .map(|hex| u32::from_str_radix(hex, 16).ok().and_then(char::from_u32))
+        .map(|hex| {
+            u32::from_str_radix(hex, 16)
+                .ok()
+                .and_then(char::from_u32)
+        })
         .collect()
 }
 
 fn make_tile(fetched: &[u8]) -> Option<Vec<u8>> {
-    let image: RgbaImage = image::load_from_memory(fetched).ok()?.to_rgba8();
+    let image: RgbaImage = image::load_from_memory(fetched)
+        .ok()?
+        .to_rgba8();
     if image.width() == 0 || image.height() == 0 {
         return None;
     }
@@ -133,7 +139,9 @@ pub async fn vendors() -> Result<i32> {
         let latest = fetch_json(&client, &format!("vendors/{slug}/latest.json")).await?;
         println!(
             "  {slug:28} {:5} emoji",
-            latest.as_object().map_or(0, |m| m.len())
+            latest
+                .as_object()
+                .map_or(0, |m| m.len())
         );
     }
     Ok(0)
@@ -170,7 +178,9 @@ pub async fn manifest(
                 .and_then(Value::as_str)
                 .unwrap_or(&slug)
                 .to_string();
-            let count = latest.as_object().map_or(0, |m| m.len());
+            let count = latest
+                .as_object()
+                .map_or(0, |m| m.len());
             let preview = latest
                 .get("1f600")
                 .and_then(Value::as_str)
@@ -188,7 +198,10 @@ pub async fn manifest(
         }
     }
     entries.sort_by_key(|(n, _)| *n);
-    let list: Vec<Value> = entries.into_iter().map(|(_, v)| v).collect();
+    let list: Vec<Value> = entries
+        .into_iter()
+        .map(|(_, v)| v)
+        .collect();
     fs::create_dir_all(&out)?;
     let path = out.join("vendors.json");
     fs::write(&path, serde_json::to_string_pretty(&list)? + "\n")?;
@@ -287,7 +300,12 @@ pub async fn build(
     };
     let mut failed = Vec::new();
     for slug in &slugs {
-        if everything && !force && out.join(format!("{slug}.pack")).is_file() {
+        if everything
+            && !force
+            && out
+                .join(format!("{slug}.pack"))
+                .is_file()
+        {
             println!("  {DIM}{slug}: already built{RESET}");
             continue;
         }

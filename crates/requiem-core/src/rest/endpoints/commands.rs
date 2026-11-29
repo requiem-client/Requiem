@@ -27,7 +27,10 @@ pub async fn fetch_index(
         .request(route, wreq::Method::GET, &path)
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn send_interaction(

@@ -77,8 +77,12 @@ impl MemberStore {
         guild_id: Id<GuildMarker>,
         user_id: Id<UserMarker>,
     ) -> Option<String> {
-        self.by_guild
-            .with_untracked(|all| all.get(&guild_id)?.get(&user_id)?.nick.clone())
+        self.by_guild.with_untracked(|all| {
+            all.get(&guild_id)?
+                .get(&user_id)?
+                .nick
+                .clone()
+        })
     }
 
     pub fn presence_of(
@@ -128,9 +132,14 @@ impl MemberStore {
                 Rc::make_mut(slot).apply(update);
             });
             if update.is_sync()
-                && self.active_ids.with_untracked(|active| {
-                    active.get(&guild_id).map(String::as_str) != Some(list_id)
-                })
+                && self
+                    .active_ids
+                    .with_untracked(|active| {
+                        active
+                            .get(&guild_id)
+                            .map(String::as_str)
+                            != Some(list_id)
+                    })
             {
                 self.active_ids.update(|active| {
                     active.insert(guild_id, list_id.to_string());

@@ -146,7 +146,9 @@ pub struct MediaItem {
 
 impl MediaItem {
     pub fn link(&self) -> &str {
-        self.video_url.as_deref().unwrap_or(&self.url)
+        self.video_url
+            .as_deref()
+            .unwrap_or(&self.url)
     }
 }
 
@@ -301,7 +303,10 @@ pub fn video_frames(videos: video::VideoCache) -> Rc<dyn Fn(&str) -> Option<Imag
         }
         let version = player.frame_version();
         let mut cache = cache.borrow_mut();
-        if cache.get(url).is_none_or(|(v, _)| *v != version) {
+        if cache
+            .get(url)
+            .is_none_or(|(v, _)| *v != version)
+        {
             if let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
@@ -318,7 +323,9 @@ pub fn video_frames(videos: video::VideoCache) -> Rc<dyn Fn(&str) -> Option<Imag
                 }
             }
         }
-        cache.get(url).map(|(_, image)| image.clone())
+        cache
+            .get(url)
+            .map(|(_, image)| image.clone())
     })
 }
 
@@ -407,7 +414,8 @@ impl MediaViewerState {
         self.details_open.set(false);
         self.zoom_command.set(None);
         self.opening.set(true);
-        self.index.set(start.min(items.len() - 1));
+        self.index
+            .set(start.min(items.len() - 1));
         self.shown.set(false);
         self.session.set(Some(ViewerSession {
             items: Rc::new(items),
@@ -541,7 +549,8 @@ impl ZoomImageWidget {
                 return Some(frame);
             }
         }
-        self.images.get_or_decode_image(&self.item.url)
+        self.images
+            .get_or_decode_image(&self.item.url)
     }
 
     fn fitted(
@@ -609,7 +618,8 @@ impl Widget for ZoomImageWidget {
         if let Some(zoomed) = self.state.zoom_command.take() {
             let mut zoom = self.zoom.borrow_mut();
             zoom.zoomed = zoomed;
-            zoom.scale.start(if zoomed { ZOOM_SCALE } else { 1.0 });
+            zoom.scale
+                .start(if zoomed { ZOOM_SCALE } else { 1.0 });
             if !zoomed {
                 zoom.x.start(0.0);
                 zoom.y.start(0.0);
@@ -627,7 +637,10 @@ impl Widget for ZoomImageWidget {
             self.item
                 .placeholder
                 .as_deref()
-                .and_then(|hash| self.images.get_or_decode_placeholder(hash))
+                .and_then(|hash| {
+                    self.images
+                        .get_or_decode_placeholder(hash)
+                })
         } else {
             None
         };
@@ -841,7 +854,8 @@ impl Widget for MenuProbe {
     ) {
         primitives::BoxWidget.paint(canvas, rect, style);
         let window = app::current_window_size();
-        self.left.set(rect.x + rect.width + 4.0 + 188.0 > window.0);
+        self.left
+            .set(rect.x + rect.width + 4.0 + 188.0 > window.0);
     }
 }
 
@@ -909,7 +923,9 @@ fn author_block(
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
-    let avatar = avatar_props.build().class(css::AUTHOR_AVATAR);
+    let avatar = avatar_props
+        .build()
+        .class(css::AUTHOR_AVATAR);
     let name = TextProps::styled(author.username.clone(), TextVariant::TEXT_MD_MEDIUM)
         .line_height(22.0_f32)
         .color(TEXT_STRONG)
@@ -924,7 +940,12 @@ fn author_block(
                 .build(),
         );
     }
-    Some(div().class(css::AUTHOR_ROW).child(avatar).child(column))
+    Some(
+        div()
+            .class(css::AUTHOR_ROW)
+            .child(avatar)
+            .child(column),
+    )
 }
 
 fn is_http(url: &str) -> bool {
@@ -1067,7 +1088,10 @@ fn more_menu(
                 ));
             }
             if let (Some(w), Some(h)) = (item.width, item.height) {
-                let size = item.size.map(format::file_size).unwrap_or_default();
+                let size = item
+                    .size
+                    .map(format::file_size)
+                    .unwrap_or_default();
                 let value = format!("{w}x{h} ({size})");
                 panel = panel.child(detail_row(
                     &requiem_i18n::t!("media-viewer-size"),
@@ -1075,7 +1099,11 @@ fn more_menu(
                     copy(value.clone()),
                 ));
             }
-            if let Some(alt) = item.alt.as_ref().filter(|a| !a.is_empty()) {
+            if let Some(alt) = item
+                .alt
+                .as_ref()
+                .filter(|a| !a.is_empty())
+            {
                 panel = panel.child(detail_row(
                     &requiem_i18n::t!("media-viewer-description-alt-text"),
                     alt,
@@ -1233,7 +1261,12 @@ fn action_bar(
             .class(css::MENU_ANCHOR)
             .child(more_menu(&menu_state, &menu_item_data, &menu_images))
     });
-    bar.child(div().class(css::MORE_WRAP).child(more_button).child(menu))
+    bar.child(
+        div()
+            .class(css::MORE_WRAP)
+            .child(more_button)
+            .child(menu),
+    )
 }
 
 fn gallery(
@@ -1242,15 +1275,20 @@ fn gallery(
     index: usize,
     images: &ImageCache,
 ) -> Node {
-    let mut row = StackProps::horizontal().gap(2).full_width(false).build();
+    let mut row = StackProps::horizontal()
+        .gap(2)
+        .full_width(false)
+        .build();
     let last = items.len().saturating_sub(1);
     for (i, item) in items.iter().enumerate() {
         let active = i == index;
-        let thumbnail = images.get_or_decode_image(&item.url).or_else(|| {
-            item.placeholder
-                .as_deref()
-                .and_then(|hash| images.get_or_decode_placeholder(hash))
-        });
+        let thumbnail = images
+            .get_or_decode_image(&item.url)
+            .or_else(|| {
+                item.placeholder
+                    .as_deref()
+                    .and_then(|hash| images.get_or_decode_placeholder(hash))
+            });
         let (iw, ih) = thumbnail
             .as_ref()
             .map_or((40.0, 40.0), |t| (t.width() as f32, t.height() as f32));
@@ -1380,7 +1418,10 @@ fn build_view(
     .children(chrome)
     .child(close_button);
 
-    div().class(css::VIEWER).child(scrim).child(modal)
+    div()
+        .class(css::VIEWER)
+        .child(scrim)
+        .child(modal)
 }
 
 pub fn mount(
@@ -1694,7 +1735,9 @@ mod tests {
         let state = MediaViewerState::new(Some(Rc::new(|_, _| {})));
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let _effects = mount(&mut tree, root, &state, &fonts, &images, &backend);
         let theme = parser::parse_stylesheet(&format!(
             "{}\n{}\n.root {{ position: relative; width: 1400px; height: 900px; background-color: #242429; }}",

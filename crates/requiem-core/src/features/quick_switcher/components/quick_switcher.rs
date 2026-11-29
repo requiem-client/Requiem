@@ -299,8 +299,10 @@ impl widget::Widget for NoResultsArt {
 const USED_KEY: &str = "quick_switcher_used";
 
 fn legacy_flag() -> Option<path::PathBuf> {
-    InstanceStore::default_path()
-        .and_then(|p| p.parent().map(|dir| dir.join("quick_switcher_used")))
+    InstanceStore::default_path().and_then(|p| {
+        p.parent()
+            .map(|dir| dir.join("quick_switcher_used"))
+    })
 }
 
 thread_local! {
@@ -314,7 +316,8 @@ fn used_before() -> bool {
             let db = requiem_db::Db::shared();
             db.import_once("quick_switcher_used", |db| {
                 if let Some(path) = legacy_flag().filter(|p| p.exists()) {
-                    db.set_meta(USED_KEY, "1").map_err(|e| e.to_string())?;
+                    db.set_meta(USED_KEY, "1")
+                        .map_err(|e| e.to_string())?;
                     let _ = fs::remove_file(path);
                 }
                 Ok(())
@@ -381,7 +384,11 @@ fn entries(
     let matches = |name: &str| needle.is_empty() || name.to_lowercase().contains(&needle);
 
     let mut out = Vec::new();
-    let guilds = env.state.guilds.list.with_untracked(|g| g.clone());
+    let guilds = env
+        .state
+        .guilds
+        .list
+        .with_untracked(|g| g.clone());
     if servers {
         for guild in &guilds {
             if matches(&guild.name) {
@@ -400,7 +407,12 @@ fn entries(
         }
     }
     if people {
-        for dm in env.state.dms.list.with_untracked(|l| l.clone()) {
+        for dm in env
+            .state
+            .dms
+            .list
+            .with_untracked(|l| l.clone())
+        {
             let name = dm_title(&env.state, &dm);
             let user = dm
                 .recipients
@@ -435,29 +447,37 @@ fn entries(
         }
     }
     if channels {
-        env.state.channels.by_guild.with_untracked(|by_guild| {
-            for guild in &guilds {
-                let mut list: Vec<_> = by_guild
-                    .get(&guild.id)
-                    .into_iter()
-                    .flatten()
-                    .filter(|c| c.kind == 0 && env.state.can(c, Permissions::VIEW_CHANNEL))
-                    .collect();
-                list.sort_by_key(|c| c.position.unwrap_or(0));
-                for channel in list {
-                    let name = channel.name.clone().unwrap_or_default();
-                    if matches(&name) {
-                        out.push(Entry {
-                            id: channel.id,
-                            name,
-                            category: requiem_i18n::t!("quick-switcher-text-channels"),
-                            detail: guild.name.clone(),
-                            lead: Lead::Channel(ui::channel_icon(&env.state, channel)),
-                        });
+        env.state
+            .channels
+            .by_guild
+            .with_untracked(|by_guild| {
+                for guild in &guilds {
+                    let mut list: Vec<_> = by_guild
+                        .get(&guild.id)
+                        .into_iter()
+                        .flatten()
+                        .filter(|c| {
+                            c.kind == 0
+                                && env
+                                    .state
+                                    .can(c, Permissions::VIEW_CHANNEL)
+                        })
+                        .collect();
+                    list.sort_by_key(|c| c.position.unwrap_or(0));
+                    for channel in list {
+                        let name = channel.name.clone().unwrap_or_default();
+                        if matches(&name) {
+                            out.push(Entry {
+                                id: channel.id,
+                                name,
+                                category: requiem_i18n::t!("quick-switcher-text-channels"),
+                                detail: guild.name.clone(),
+                                lead: Lead::Channel(ui::channel_icon(&env.state, channel)),
+                            });
+                        }
                     }
                 }
-            }
-        });
+            });
     }
     out.truncate(MAX_RESULTS);
     out
@@ -528,8 +548,11 @@ fn dialog(env: &HomeEnv) -> Node {
                 true
             }
             NamedKey::Enter => {
-                if let Some(id) = LISTED.with(|l| l.borrow().get(INDEX.with(|i| i.peek())).copied())
-                {
+                if let Some(id) = LISTED.with(|l| {
+                    l.borrow()
+                        .get(INDEX.with(|i| i.peek()))
+                        .copied()
+                }) {
                     go(&key_env, id);
                 }
                 true
@@ -549,14 +572,16 @@ fn dialog(env: &HomeEnv) -> Node {
             .color(color)
             .build()
     };
-    let mut hint = div().class(quick_switcher::PROTIP).child(
-        tip(
-            &requiem_i18n::t!("quick-switcher-protip"),
-            Weight::BOLD,
-            Color::from_rgb(0x5E, 0xB4, 0x79),
-        )
-        .class(quick_switcher::PROTIP_LABEL),
-    );
+    let mut hint = div()
+        .class(quick_switcher::PROTIP)
+        .child(
+            tip(
+                &requiem_i18n::t!("quick-switcher-protip"),
+                Weight::BOLD,
+                Color::from_rgb(0x5E, 0xB4, 0x79),
+            )
+            .class(quick_switcher::PROTIP_LABEL),
+        );
     hint = hint.child(
         tip(
             &requiem_i18n::t!("quick-switcher-start-searches-with"),
@@ -566,11 +591,11 @@ fn dialog(env: &HomeEnv) -> Node {
         .class(quick_switcher::TIP_TEXT),
     );
     for symbol in ["@", "#", "!", "*", "$"] {
-        hint = hint.child(div().class(quick_switcher::SYMBOL).child(tip(
-            symbol,
-            Weight::NORMAL,
-            TEXT_DEFAULT,
-        )));
+        hint = hint.child(
+            div()
+                .class(quick_switcher::SYMBOL)
+                .child(tip(symbol, Weight::NORMAL, TEXT_DEFAULT)),
+        );
     }
     hint = hint.child(
         tip(

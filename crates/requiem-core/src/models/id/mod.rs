@@ -80,7 +80,10 @@ impl<T> Debug for Id<T> {
     ) -> FmtResult {
         f.write_str("Id<")?;
         let type_name = any::type_name::<T>();
-        let name = type_name.rsplit("::").next().unwrap_or(type_name);
+        let name = type_name
+            .rsplit("::")
+            .next()
+            .unwrap_or(type_name);
         f.write_str(name)?;
         f.write_str(">(")?;
         Display::fmt(&self.value, f)?;
@@ -276,6 +279,10 @@ mod tests {
     #[test]
     fn cast_preserves_value() {
         let id = Id::<UserMarker>::new(5);
-        assert_eq!(5, id.cast::<super::marker::GuildMarker>().get());
+        assert_eq!(
+            5,
+            id.cast::<super::marker::GuildMarker>()
+                .get()
+        );
     }
 }

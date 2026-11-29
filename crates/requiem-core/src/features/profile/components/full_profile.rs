@@ -269,7 +269,9 @@ pub fn build(
         move || ui.close()
     };
     let backdrop = ModalBackdropWidget::new(open).with_on_click(dismiss);
-    let is_bot = profile.as_ref().is_some_and(|p| p.user.bot);
+    let is_bot = profile
+        .as_ref()
+        .is_some_and(|p| p.user.bot);
     let panel_class = if is_bot { cls::PANEL_BOT } else { cls::PANEL };
     let mut panel = Node::new("div", ModalPanelWidget::new(open))
         .class(cls::PANEL_BASE)
@@ -291,7 +293,11 @@ pub fn build(
         let custom_status = if is_self {
             state.presence.custom_status.get()
         } else {
-            guild_id.and_then(|g| state.members.custom_status_of(g, user_id))
+            guild_id.and_then(|g| {
+                state
+                    .members
+                    .custom_status_of(g, user_id)
+            })
         };
         let all_roles =
             guild_id.map(|guild_id| Arc::new(author_style::guild_roles(state, guild_id)));
@@ -386,7 +392,9 @@ fn avatar_120(
         return avatar.class(class);
     };
     let item = media_viewer::MediaItem {
-        url: ctx.backend.avatar_url_sized(user.id, hash, 1024),
+        url: ctx
+            .backend
+            .avatar_url_sized(user.id, hash, 1024),
         video_url: None,
         width: None,
         height: None,
@@ -431,7 +439,10 @@ fn profile_card(ctx: &Ctx<'_>) -> Node {
                 overlays.full_profile_ui.close();
                 (overlays.on_open_custom_status)(current.clone());
             }),
-            on_clear: ctx.overlays.on_clear_custom_status.clone(),
+            on_clear: ctx
+                .overlays
+                .on_clear_custom_status
+                .clone(),
         };
         let content = match &ctx.custom_status {
             Some(status) => BubbleContent::Status(status),
@@ -511,7 +522,12 @@ fn profile_card(ctx: &Ctx<'_>) -> Node {
 
     if !user.bio.trim().is_empty() {
         let bio = ui_profile_card::bio_text(&user.bio, 14.0, 18.0, ctx.images, ctx.backend);
-        body = body.child(StackProps::vertical().full_width(false).build().child(bio));
+        body = body.child(
+            StackProps::vertical()
+                .full_width(false)
+                .build()
+                .child(bio),
+        );
     }
     body = body.child(section(
         &requiem_i18n::t!("full-profile-member-since"),
@@ -534,7 +550,10 @@ fn profile_card(ctx: &Ctx<'_>) -> Node {
         note_field(ctx),
     ));
 
-    div().class(cls::CARD).child(header).child(body)
+    div()
+        .class(cls::CARD)
+        .child(header)
+        .child(body)
 }
 
 fn profile_buttons(ctx: &Ctx<'_>) -> Node {
@@ -605,7 +624,11 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
         );
     }
 
-    let more_open = ctx.overlays.full_profile_ui.more_open.clone();
+    let more_open = ctx
+        .overlays
+        .full_profile_ui
+        .more_open
+        .clone();
     let toggle = more_open.clone();
     let more = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
@@ -716,7 +739,10 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
             items.push(MenuItem::danger(
                 requiem_i18n::t!("full-profile-block"),
                 move || {
-                    overlays.full_profile_ui.more_open.set(false);
+                    overlays
+                        .full_profile_ui
+                        .more_open
+                        .set(false);
                     overlays.confirm_block(user_id, name.clone(), location::PROFILE_OVERFLOW_MENU);
                 },
             ));
@@ -768,7 +794,11 @@ fn member_since(ctx: &Ctx<'_>) -> Node {
                 .gap(4)
                 .full_width(false)
                 .build()
-                .child(TooltipProps::default().text(&guild.name).build(icon))
+                .child(
+                    TooltipProps::default()
+                        .text(&guild.name)
+                        .build(icon),
+                )
                 .child(
                     TextProps::styled(time::date_label(joined), TextVariant::TEXT_SM_NORMAL)
                         .color(TEXT_DEFAULT)
@@ -796,8 +826,10 @@ fn guild_icon(
     ctx: &Ctx<'_>,
 ) -> Node {
     if let Some(image) = guild.icon.as_deref().and_then(|hash| {
-        ctx.images
-            .get_or_decode_image(&ctx.backend.guild_icon_url(guild.id, hash))
+        ctx.images.get_or_decode_image(
+            &ctx.backend
+                .guild_icon_url(guild.id, hash),
+        )
     }) {
         return Node::new("div", ImageWidget::new(Some(image)));
     }
@@ -883,7 +915,11 @@ fn note_field(ctx: &Ctx<'_>) -> Node {
         ctx.queries.clone(),
         ctx.http.cloned(),
     );
-    let saved_text = saved.as_deref().cloned().flatten().unwrap_or_default();
+    let saved_text = saved
+        .as_deref()
+        .cloned()
+        .flatten()
+        .unwrap_or_default();
     let field = TextInputProps::default()
         .text(initial)
         .placeholder(requiem_i18n::t!("full-profile-click-to-add-a-note").to_string())
@@ -916,7 +952,10 @@ fn note_field(ctx: &Ctx<'_>) -> Node {
 }
 
 fn connected_accounts(ctx: &Ctx<'_>) -> Vec<ConnectedAccount> {
-    if ctx.profile.connected_accounts.is_empty()
+    if ctx
+        .profile
+        .connected_accounts
+        .is_empty()
         && cfg!(debug_assertions)
         && env::var_os("REQUIEM_SPOOF_CONNECTIONS").is_some()
     {
@@ -1122,14 +1161,22 @@ fn connection_metadata(account: &ConnectedAccount) -> Vec<Node> {
             .filter(|v| *v > -1.0)
             .map(|v| v as i64)
     };
-    let flag = |key: &str| m.get(key).map(|v| v == "1").unwrap_or(false);
+    let flag = |key: &str| {
+        m.get(key)
+            .map(|v| v == "1")
+            .unwrap_or(false)
+    };
     let text = |label: String| {
         TextProps::styled(label, TextVariant::TEXT_XXS_NORMAL)
             .color(TEXT_DEFAULT)
             .build()
     };
     let item = |label: String| text(label);
-    let tag = |label: String| div().class(cls::CONNECTION_META_TAG).child(text(label));
+    let tag = |label: String| {
+        div()
+            .class(cls::CONNECTION_META_TAG)
+            .child(text(label))
+    };
     let mut out = Vec::new();
     match account.kind.as_str() {
         "reddit" => {
@@ -1173,10 +1220,12 @@ fn connection_metadata(account: &ConnectedAccount) -> Vec<Node> {
                         .build();
                     if let Some(image) = ui::asset_image(asset) {
                         row = row.child(
-                            TooltipProps::default().text(name).build(
-                                Node::new("div", ImageWidget::new(Some(image)))
-                                    .class(cls::CONNECTION_META_ICON),
-                            ),
+                            TooltipProps::default()
+                                .text(name)
+                                .build(
+                                    Node::new("div", ImageWidget::new(Some(image)))
+                                        .class(cls::CONNECTION_META_ICON),
+                                ),
                         );
                     }
                     out.push(row.child(text(requiem_i18n::t!(
@@ -1336,12 +1385,20 @@ const ACTIVITY_PLATFORMS: [&str; 13] = [
 ];
 
 fn tabs_column(ctx: &Ctx<'_>) -> Node {
-    let friends = ctx.profile.mutual_friends.as_deref().unwrap_or(&[]);
+    let friends = ctx
+        .profile
+        .mutual_friends
+        .as_deref()
+        .unwrap_or(&[]);
     let friend_count = ctx
         .profile
         .mutual_friends_count
         .unwrap_or(friends.len() as u32) as usize;
-    let server_count = ctx.profile.mutual_guilds.as_ref().map_or(0, |g| g.len());
+    let server_count = ctx
+        .profile
+        .mutual_guilds
+        .as_ref()
+        .map_or(0, |g| g.len());
     let items: Vec<TabItem> = if ctx.is_self {
         vec![
             TabItem::new(TAB_BOARD, requiem_i18n::t!("full-profile-board")),
@@ -1411,13 +1468,19 @@ pub fn empty_state(
     line: &str,
     extra: Vec<Node>,
 ) -> Node {
-    let text_block = div().class(cls::EMPTY_TEXT).child(title).child(
-        TextProps::styled(line.to_string(), TextVariant::TEXT_SM_NORMAL)
-            .color(TEXT_DEFAULT)
-            .center(true)
-            .build(),
-    );
-    div().class(cls::EMPTY).child(text_block).children(extra)
+    let text_block = div()
+        .class(cls::EMPTY_TEXT)
+        .child(title)
+        .child(
+            TextProps::styled(line.to_string(), TextVariant::TEXT_SM_NORMAL)
+                .color(TEXT_DEFAULT)
+                .center(true)
+                .build(),
+        );
+    div()
+        .class(cls::EMPTY)
+        .child(text_block)
+        .children(extra)
 }
 
 pub fn empty_title(content: &str) -> Node {
@@ -1548,7 +1611,11 @@ fn board(ctx: &Ctx<'_>) -> Node {
                 on_edit();
             })
             .build()
-            .child(div().class(cls::PLACEHOLDER).child(placeholder))
+            .child(
+                div()
+                    .class(cls::PLACEHOLDER)
+                    .child(placeholder),
+            )
             .child(overlay);
         grid = grid.child(card);
     }
@@ -1622,7 +1689,11 @@ fn mutual_friend_list(ctx: &Ctx<'_>) -> Vec<MutualFriend> {
         .unwrap_or(0);
     if let Some(http) = ctx.http.cloned() {
         let key = format!("mutual-friends:{user_id}");
-        let fetched = if ctx.state.users.should_fetch_mutual_friends(user_id, count) {
+        let fetched = if ctx
+            .state
+            .users
+            .should_fetch_mutual_friends(user_id, count)
+        {
             Some(
                 ctx.queries
                     .query_default::<Vec<MutualFriend>, _, RestError>(&key, move || async move {
@@ -1640,7 +1711,9 @@ fn mutual_friend_list(ctx: &Ctx<'_>) -> Vec<MutualFriend> {
                 })
         };
         if let Some(friends) = fetched.and_then(|result| result.data) {
-            ctx.state.users.set_mutual_friends(user_id, &friends);
+            ctx.state
+                .users
+                .set_mutual_friends(user_id, &friends);
         }
     }
     ctx.state
@@ -1662,19 +1735,30 @@ fn mutual_friends(ctx: &Ctx<'_>) -> Node {
     for friend in &friends {
         let mut props = ui::user_avatar_props(
             friend.id,
-            friend.discriminator.as_deref().unwrap_or("0"),
+            friend
+                .discriminator
+                .as_deref()
+                .unwrap_or("0"),
             ctx.fonts,
         );
-        if let Some(image) = friend.avatar.as_deref().and_then(|hash| {
-            ctx.images
-                .get_or_decode_image(&ctx.backend.avatar_url(friend.id, hash))
-        }) {
+        if let Some(image) = friend
+            .avatar
+            .as_deref()
+            .and_then(|hash| {
+                ctx.images
+                    .get_or_decode_image(&ctx.backend.avatar_url(friend.id, hash))
+            })
+        {
             props = props.image(image);
         }
         let status = ctx
             .target
             .guild_id
-            .and_then(|g| ctx.state.members.presence_of(g, friend.id))
+            .and_then(|g| {
+                ctx.state
+                    .members
+                    .presence_of(g, friend.id)
+            })
             .unwrap_or(PresenceStatus::Offline);
         let avatar =
             avatar_with_status(props, AvatarStatusSize::Px40, Some(status)).class(cls::ROW_AVATAR);
@@ -1723,7 +1807,12 @@ fn mutual_servers(ctx: &Ctx<'_>) -> Node {
         );
     }
     let mut list = scroll_view().class(cls::LIST);
-    for mutual in ctx.profile.mutual_guilds.as_deref().unwrap_or(&[]) {
+    for mutual in ctx
+        .profile
+        .mutual_guilds
+        .as_deref()
+        .unwrap_or(&[])
+    {
         let Some(guild) = ctx.state.guilds.find(mutual.id) else {
             continue;
         };
@@ -1755,7 +1844,11 @@ fn mutual_servers(ctx: &Ctx<'_>) -> Node {
 fn bot_layout(ctx: &Ctx<'_>) -> Node {
     let user = &ctx.profile.user;
 
-    let more_open = ctx.overlays.full_profile_ui.more_open.clone();
+    let more_open = ctx
+        .overlays
+        .full_profile_ui
+        .more_open
+        .clone();
     let toggle = more_open.clone();
     let more = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -1763,11 +1856,13 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
         .on_click(move || toggle.set(!toggle.peek()))
         .build()
         .child(icon(MORE_HORIZONTAL, Color::WHITE).class(cls::BOT_BANNER_BTN_ICON));
-    let mut more_wrap = div().class(cls::BOT_BANNER_BUTTONS).child(
-        TooltipProps::default()
-            .text(requiem_i18n::t!("full-profile-more"))
-            .build(more),
-    );
+    let mut more_wrap = div()
+        .class(cls::BOT_BANNER_BUTTONS)
+        .child(
+            TooltipProps::default()
+                .text(requiem_i18n::t!("full-profile-more"))
+                .build(more),
+        );
     if more_open.get() {
         if let Some(menu) = more_menu(ctx) {
             more_wrap = more_wrap.child(menu.class(cls::BOT_MORE_MENU));
@@ -1785,7 +1880,11 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
         .child(div().class(cls::BOT_AVATAR_RING))
         .child(avatar_120(ctx, cls::BOT_AVATAR))
         .child(more_wrap)
-        .child(div().class(cls::BOT_HEADER_BUTTONS).child(message));
+        .child(
+            div()
+                .class(cls::BOT_HEADER_BUTTONS)
+                .child(message),
+        );
 
     let tag = div().class(cls::BOT_TAG).child(
         TextProps::styled(
@@ -1811,15 +1910,24 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
             .build(),
         )
         .child(tag);
-    let info = div().class(cls::BOT_INFO).child(name_row).child(
-        div().class(cls::BOT_USERNAME_ROW).child(
-            TextProps::styled(user.username.clone(), TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_STRONG)
-                .build(),
-        ),
-    );
+    let info = div()
+        .class(cls::BOT_INFO)
+        .child(name_row)
+        .child(
+            div()
+                .class(cls::BOT_USERNAME_ROW)
+                .child(
+                    TextProps::styled(user.username.clone(), TextVariant::TEXT_SM_NORMAL)
+                        .color(TEXT_STRONG)
+                        .build(),
+                ),
+        );
 
-    let server_count = ctx.profile.mutual_guilds.as_ref().map_or(0, |g| g.len());
+    let server_count = ctx
+        .profile
+        .mutual_guilds
+        .as_ref()
+        .map_or(0, |g| g.len());
     let mut items = vec![TabItem::new(TAB_BIO, requiem_i18n::t!("full-profile-bio"))];
     if server_count > 0 {
         items.push(TabItem::new(
@@ -1877,7 +1985,12 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
     div()
         .class(cls::BOT_INNER)
         .child(header)
-        .child(div().class(cls::BOT_BODY).child(info).child(tabs))
+        .child(
+            div()
+                .class(cls::BOT_BODY)
+                .child(info)
+                .child(tabs),
+        )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1922,7 +2035,11 @@ pub fn build_block_modal(
         .child(icon(DENY, TEXT_SECONDARY).class(cls::BLOCK_BADGE_ICON));
     let avatar = div()
         .class(cls::BLOCK_AVATAR)
-        .child(props.build().class(cls::BLOCK_AVATAR_IMAGE))
+        .child(
+            props
+                .build()
+                .class(cls::BLOCK_AVATAR_IMAGE),
+        )
         .child(badge);
     let title = TextProps::new(
         requiem_i18n::t!("full-profile-block-title", name = name),
@@ -1945,7 +2062,12 @@ pub fn build_block_modal(
         .full_width(false)
         .build()
         .child(avatar)
-        .child(div().class(cls::BLOCK_TITLES).child(title).child(subtitle));
+        .child(
+            div()
+                .class(cls::BLOCK_TITLES)
+                .child(title)
+                .child(subtitle),
+        );
 
     let cell = |glyph: Icon, title: &str, line: &str, last: bool| {
         let texts = div()
@@ -2027,12 +2149,14 @@ pub fn build_block_modal(
             .color(TEXT_SECONDARY)
             .build(),
         );
-    let ignore_card = div().class(cls::BLOCK_IGNORE_CARD).child(
-        div()
-            .class(cls::BLOCK_IGNORE_ROW)
-            .child(ignore_text)
-            .child(ignore),
-    );
+    let ignore_card = div()
+        .class(cls::BLOCK_IGNORE_CARD)
+        .child(
+            div()
+                .class(cls::BLOCK_IGNORE_ROW)
+                .child(ignore_text)
+                .child(ignore),
+        );
     let other = StackProps::vertical()
         .full_width(false)
         .build()
@@ -2050,24 +2174,26 @@ pub fn build_block_modal(
         .variant(TextLinkVariant::Anchor)
         .on_click(|| link::open_url(BLOCK_GUIDE_URL))
         .build();
-    let content = scroll_view().class(cls::BLOCK_CONTENT).child(
-        StackProps::vertical()
-            .gap(16)
-            .full_width(false)
-            .padding(Padding::top(20))
-            .build()
-            .child(heading)
-            .child(cells)
-            .child(other)
-            .child(
-                StackProps::horizontal()
-                    .justify(Justify::Center)
-                    .gap(0)
-                    .full_width(false)
-                    .build()
-                    .child(guide),
-            ),
-    );
+    let content = scroll_view()
+        .class(cls::BLOCK_CONTENT)
+        .child(
+            StackProps::vertical()
+                .gap(16)
+                .full_width(false)
+                .padding(Padding::top(20))
+                .build()
+                .child(heading)
+                .child(cells)
+                .child(other)
+                .child(
+                    StackProps::horizontal()
+                        .justify(Justify::Center)
+                        .gap(0)
+                        .full_width(false)
+                        .build()
+                        .child(guide),
+                ),
+        );
 
     let block = {
         let (overlays, queries, http) = (overlays.clone(), queries.clone(), http.cloned());
@@ -2088,7 +2214,10 @@ pub fn build_block_modal(
         .label(requiem_i18n::t!("full-profile-cancel").to_string())
         .on_click(close)
         .build();
-    let footer = div().class(cls::BLOCK_FOOTER).child(cancel).child(block);
+    let footer = div()
+        .class(cls::BLOCK_FOOTER)
+        .child(cancel)
+        .child(block);
     let panel = Node::new("div", ModalPanelWidget::new(open))
         .class(cls::BLOCK_PANEL)
         .child(content)
@@ -2192,19 +2321,31 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
             )
         });
     if !spec.stats.is_empty() {
-        let stats = spec.stats.into_iter().map(|(text, online)| {
-            let dot = div().class(cls::PLUGIN_STAT_DOT).class(if online {
-                cls::PLUGIN_STAT_ONLINE
-            } else {
-                cls::PLUGIN_STAT_OFFLINE
+        let stats = spec
+            .stats
+            .into_iter()
+            .map(|(text, online)| {
+                let dot = div()
+                    .class(cls::PLUGIN_STAT_DOT)
+                    .class(if online {
+                        cls::PLUGIN_STAT_ONLINE
+                    } else {
+                        cls::PLUGIN_STAT_OFFLINE
+                    });
+                div()
+                    .class(cls::PLUGIN_STAT)
+                    .child(dot)
+                    .child(
+                        TextProps::styled(text, TextVariant::TEXT_SM_NORMAL)
+                            .color(TEXT_STRONG)
+                            .build(),
+                    )
             });
-            div().class(cls::PLUGIN_STAT).child(dot).child(
-                TextProps::styled(text, TextVariant::TEXT_SM_NORMAL)
-                    .color(TEXT_STRONG)
-                    .build(),
-            )
-        });
-        username_row = username_row.child(div().class(cls::PLUGIN_STATS).children(stats));
+        username_row = username_row.child(
+            div()
+                .class(cls::PLUGIN_STATS)
+                .children(stats),
+        );
     }
     username_row = username_row.children(chips);
     let names = StackProps::vertical()
@@ -2217,9 +2358,16 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
         .class(cls::BODY)
         .child(names)
         .children(spec.body);
-    let card = div().class(cls::CARD).child(header).child(body);
+    let card = div()
+        .class(cls::CARD)
+        .child(header)
+        .child(body);
 
-    let items: Vec<TabItem> = spec.tabs.iter().map(|(item, _)| item.clone()).collect();
+    let items: Vec<TabItem> = spec
+        .tabs
+        .iter()
+        .map(|(item, _)| item.clone())
+        .collect();
     let selected = items
         .iter()
         .find(|i| i.id == spec.selected)
@@ -2244,9 +2392,12 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
     if let Some(panel) = panel {
         column = column.child(div().class(cls::TAB_PANEL).child(panel));
     }
-    div()
-        .class(cls::INNER)
-        .child(div().class(cls::COLUMNS).child(card).child(column))
+    div().class(cls::INNER).child(
+        div()
+            .class(cls::COLUMNS)
+            .child(card)
+            .child(column),
+    )
 }
 
 pub fn plugin_profile_modal(

@@ -8,7 +8,11 @@ thread_local! {
 }
 
 pub fn request(key: &str) {
-    REQUESTED.with(|requested| requested.borrow_mut().insert(key.to_string()));
+    REQUESTED.with(|requested| {
+        requested
+            .borrow_mut()
+            .insert(key.to_string())
+    });
 }
 
 pub(crate) fn take(key: &str) -> bool {

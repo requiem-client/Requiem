@@ -25,7 +25,11 @@ pub fn error_message(err: &super::RestError) -> String {
     match err {
         super::RestError::Status { body, .. } => serde_json::from_str::<serde_json::Value>(body)
             .ok()
-            .and_then(|v| v.get("message")?.as_str().map(str::to_owned))
+            .and_then(|v| {
+                v.get("message")?
+                    .as_str()
+                    .map(str::to_owned)
+            })
             .unwrap_or_else(|| "Something went wrong.".to_string()),
         other => other.to_string(),
     }

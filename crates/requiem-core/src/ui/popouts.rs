@@ -45,7 +45,11 @@ pub fn close_open() -> bool {
         }
     }
     if closed {
-        REGISTRY.with(|r| r.borrow_mut().iter_mut().for_each(|p| p.was_open = false));
+        REGISTRY.with(|r| {
+            r.borrow_mut()
+                .iter_mut()
+                .for_each(|p| p.was_open = false)
+        });
     }
     closed
 }
@@ -58,7 +62,10 @@ pub fn reconcile() {
                 .map(|p| (p.name, p.is_open.clone(), p.close.clone(), p.was_open))
                 .collect()
         });
-    let open: Vec<bool> = entries.iter().map(|(_, is_open, _, _)| is_open()).collect();
+    let open: Vec<bool> = entries
+        .iter()
+        .map(|(_, is_open, _, _)| is_open())
+        .collect();
     let someone_opened = entries
         .iter()
         .zip(&open)
@@ -74,7 +81,11 @@ pub fn reconcile() {
         }
     }
     REGISTRY.with(|r| {
-        for (popout, now) in r.borrow_mut().iter_mut().zip(still_open) {
+        for (popout, now) in r
+            .borrow_mut()
+            .iter_mut()
+            .zip(still_open)
+        {
             popout.was_open = now;
         }
     });

@@ -38,7 +38,9 @@ pub struct Chord {
 impl Chord {
     pub fn parse(bind: &str) -> Option<Chord> {
         let bind = bind.to_lowercase();
-        let (mods, key) = bind.rsplit_once('+').unwrap_or(("", bind.as_str()));
+        let (mods, key) = bind
+            .rsplit_once('+')
+            .unwrap_or(("", bind.as_str()));
         let mut chord = Chord {
             key: Self::parse_key(key)?,
             ctrl: false,
@@ -46,7 +48,10 @@ impl Chord {
             alt: false,
             meta: false,
         };
-        for modifier in mods.split('+').filter(|m| !m.is_empty()) {
+        for modifier in mods
+            .split('+')
+            .filter(|m| !m.is_empty())
+        {
             match modifier {
                 "mod" if cfg!(target_os = "macos") => chord.meta = true,
                 "mod" | "ctrl" => chord.ctrl = true,
@@ -240,12 +245,28 @@ mod tests {
 
     #[test]
     fn global_chords() {
-        assert!(Chord::parse("mod+k").unwrap().is_global());
-        assert!(Chord::parse("pageup").unwrap().is_global());
-        assert!(Chord::parse("shift+esc").unwrap().is_global());
+        assert!(
+            Chord::parse("mod+k")
+                .unwrap()
+                .is_global()
+        );
+        assert!(
+            Chord::parse("pageup")
+                .unwrap()
+                .is_global()
+        );
+        assert!(
+            Chord::parse("shift+esc")
+                .unwrap()
+                .is_global()
+        );
         assert!(!Chord::parse("esc").unwrap().is_global());
         assert!(!Chord::parse("up").unwrap().is_global());
-        assert!(!Chord::parse("shift+k").unwrap().is_global());
+        assert!(
+            !Chord::parse("shift+k")
+                .unwrap()
+                .is_global()
+        );
     }
 
     #[test]

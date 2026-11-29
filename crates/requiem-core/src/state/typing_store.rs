@@ -78,13 +78,17 @@ impl TypingStore {
         user_id: Id<UserMarker>,
     ) {
         let until = Instant::now() + TYPING_TIMEOUT;
-        self.channels.update_key(&channel, |all| {
-            let typers = all.entry(channel).or_default();
-            match typers.iter_mut().find(|typer| typer.user_id == user_id) {
-                Some(typer) => typer.until = until,
-                None => typers.push(Typer { user_id, until }),
-            }
-        });
+        self.channels
+            .update_key(&channel, |all| {
+                let typers = all.entry(channel).or_default();
+                match typers
+                    .iter_mut()
+                    .find(|typer| typer.user_id == user_id)
+                {
+                    Some(typer) => typer.until = until,
+                    None => typers.push(Typer { user_id, until }),
+                }
+            });
         let store = self.clone();
         set_timeout(TYPING_TIMEOUT + Duration::from_millis(50), move || {
             store.expire(channel)
@@ -97,15 +101,19 @@ impl TypingStore {
         user_id: Id<UserMarker>,
     ) {
         let typing = self.channels.with_untracked(|all| {
-            all.get(&channel)
-                .is_some_and(|typers| typers.iter().any(|typer| typer.user_id == user_id))
+            all.get(&channel).is_some_and(|typers| {
+                typers
+                    .iter()
+                    .any(|typer| typer.user_id == user_id)
+            })
         });
         if typing {
-            self.channels.update_key(&channel, |all| {
-                if let Some(typers) = all.get_mut(&channel) {
-                    typers.retain(|typer| typer.user_id != user_id);
-                }
-            });
+            self.channels
+                .update_key(&channel, |all| {
+                    if let Some(typers) = all.get_mut(&channel) {
+                        typers.retain(|typer| typer.user_id != user_id);
+                    }
+                });
         }
     }
 
@@ -115,15 +123,19 @@ impl TypingStore {
     ) {
         let now = Instant::now();
         let stale = self.channels.with_untracked(|all| {
-            all.get(&channel)
-                .is_some_and(|typers| typers.iter().any(|typer| typer.until <= now))
+            all.get(&channel).is_some_and(|typers| {
+                typers
+                    .iter()
+                    .any(|typer| typer.until <= now)
+            })
         });
         if stale {
-            self.channels.update_key(&channel, |all| {
-                if let Some(typers) = all.get_mut(&channel) {
-                    typers.retain(|typer| typer.until > now);
-                }
-            });
+            self.channels
+                .update_key(&channel, |all| {
+                    if let Some(typers) = all.get_mut(&channel) {
+                        typers.retain(|typer| typer.until > now);
+                    }
+                });
         }
     }
 }
@@ -182,11 +194,17 @@ mod tests {
         store.stop(channel, Id::new(2));
         assert_eq!(store.typing_in(channel), vec![Id::new(3)]);
 
-        store.channels.update_key(&channel, |all| {
-            for typer in all.get_mut(&channel).into_iter().flatten() {
-                typer.until = Instant::now() - Duration::from_secs(1);
-            }
-        });
+        store
+            .channels
+            .update_key(&channel, |all| {
+                for typer in all
+                    .get_mut(&channel)
+                    .into_iter()
+                    .flatten()
+                {
+                    typer.until = Instant::now() - Duration::from_secs(1);
+                }
+            });
         assert!(
             store.typing_in(channel).is_empty(),
             "expired entries are hidden"

@@ -134,7 +134,10 @@ pub fn sign(args: SignArgs) -> Result<i32> {
     if args.bases.is_empty() && args.artifact_urls.is_empty() {
         bail!("give at least one --base or --artifact-url");
     }
-    let version_text = args.version.trim_start_matches('v').to_string();
+    let version_text = args
+        .version
+        .trim_start_matches('v')
+        .to_string();
     let urls: Vec<String> = args
         .bases
         .iter()
@@ -151,7 +154,10 @@ pub fn sign(args: SignArgs) -> Result<i32> {
         schema: 1,
         channel: args.channel,
         serial: args.serial.unwrap_or(t),
-        version: args.version.trim_start_matches('v').to_string(),
+        version: args
+            .version
+            .trim_start_matches('v')
+            .to_string(),
         released_at: t,
         expires_at: t + args.valid_days * 86_400,
         revoked: args.revoked,
@@ -282,7 +288,10 @@ async fn put(
         {
             Ok(response) => {
                 let status = response.status().as_u16();
-                let text = response.text().await.unwrap_or_default();
+                let text = response
+                    .text()
+                    .await
+                    .unwrap_or_default();
                 if status < 500 {
                     return Ok((status, answer_text(&text)));
                 }
@@ -377,7 +386,10 @@ pub async fn publish(
             &serde_json::json!({ "parts": parts, "size": size, "sha256": sha256 }),
         )?;
 
-        let head = client.head(format!("{base}{path}")).send().await?;
+        let head = client
+            .head(format!("{base}{path}"))
+            .send()
+            .await?;
 
         let on_server = head.status().is_success()
             && head
@@ -404,7 +416,10 @@ pub async fn publish(
             expect_ok(&path, put(&client, token_env, base, &path, bytes).await?)?;
             continue;
         }
-        for (index, chunk) in bytes.chunks(part_size as usize).enumerate() {
+        for (index, chunk) in bytes
+            .chunks(part_size as usize)
+            .enumerate()
+        {
             expect_ok(
                 &format!("{path} part {}/{parts}", index + 1),
                 put(
@@ -436,12 +451,18 @@ pub fn keys_json(out: &Path) -> Result<i32> {
     let keys = requiem_update::official_keys();
     let entries: Vec<KeyEntry> = keys
         .ids()
-        .filter_map(|id| keys.get(id).map(|key| KeyEntry::new(id, key)))
+        .filter_map(|id| {
+            keys.get(id)
+                .map(|key| KeyEntry::new(id, key))
+        })
         .collect();
     if entries.is_empty() {
         bail!("the client has no official keys compiled in");
     }
-    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+    if let Some(dir) = out
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+    {
         fs::create_dir_all(dir)?;
     }
     fs::write(
@@ -486,7 +507,10 @@ fn write_signed(
     out: &Path,
     signed: &Signed,
 ) -> Result<()> {
-    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+    if let Some(dir) = out
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+    {
         fs::create_dir_all(dir)?;
     }
     fs::write(out, signed.to_json()).with_context(|| format!("writing {}", out.display()))

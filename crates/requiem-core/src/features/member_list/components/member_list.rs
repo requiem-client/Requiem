@@ -135,10 +135,15 @@ pub fn build(
         state: state.clone(),
     };
 
-    let rows: &[Option<MemberListRow>] = list.as_ref().map_or(&[], |l| l.rows.as_slice());
+    let rows: &[Option<MemberListRow>] = list
+        .as_ref()
+        .map_or(&[], |l| l.rows.as_slice());
     let heights: Vec<f32> = rows
         .iter()
-        .map(|row| row.as_ref().map_or(PLACEHOLDER_HEIGHT, row_height))
+        .map(|row| {
+            row.as_ref()
+                .map_or(PLACEHOLDER_HEIGHT, row_height)
+        })
         .collect();
     let total: f32 = heights.iter().sum();
     let (_, window_height) = app::current_window_size();
@@ -260,9 +265,15 @@ fn row_height(row: &MemberListRow) -> f32 {
     match row {
         MemberListRow::Group { .. } => 42.0,
         MemberListRow::Member(member) => {
-            let shows_status = member.custom_status.as_ref().is_some_and(|c| {
-                !c.text.is_empty() || c.emoji.as_ref().is_some_and(|e| e.id.is_none())
-            });
+            let shows_status = member
+                .custom_status
+                .as_ref()
+                .is_some_and(|c| {
+                    !c.text.is_empty()
+                        || c.emoji
+                            .as_ref()
+                            .is_some_and(|e| e.id.is_none())
+                });
             if shows_status { 44.0 } else { 42.0 }
         }
     }
@@ -379,17 +390,20 @@ fn member_row(
         name_row = name_row.child(icon(CROWN, Color::WHITE).class(cls::OWNER_ICON));
     }
 
-    let status_line = member.custom_status.as_ref().and_then(|c| {
-        custom_status::inline_status_widget(
-            c,
-            12.0,
-            16.0,
-            14.0,
-            Weight::MEDIUM,
-            ui::TEXT_SUBTLE,
-            fonts,
-        )
-    });
+    let status_line = member
+        .custom_status
+        .as_ref()
+        .and_then(|c| {
+            custom_status::inline_status_widget(
+                c,
+                12.0,
+                16.0,
+                14.0,
+                Weight::MEDIUM,
+                ui::TEXT_SUBTLE,
+                fonts,
+            )
+        });
     let mut names = div().class(cls::NAMES).child(name_row);
     let has_status = status_line.is_some();
     if let Some(line) = status_line {
@@ -399,17 +413,26 @@ fn member_row(
                 .class(line_clamp_class(1)),
         );
     }
-    let inner = div().class(cls::ROW_INNER).child(avatar_wrap).child(names);
+    let inner = div()
+        .class(cls::ROW_INNER)
+        .child(avatar_wrap)
+        .child(names);
 
     let user_id = user.id;
     let status = member.status;
     let (target, on_open) = (ui.popout_target.clone(), ui.on_popout_open.clone());
-    let selected = ui.popout_target.get().is_some_and(|t| t.user_id == user_id);
+    let selected = ui
+        .popout_target
+        .get()
+        .is_some_and(|t| t.user_id == user_id);
     let mut row = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::ROW.to_string()])
         .on_click_at(move |rect: widget::AbsoluteRect| {
-            if target.peek().is_some_and(|t| t.user_id == user_id) {
+            if target
+                .peek()
+                .is_some_and(|t| t.user_id == user_id)
+            {
                 target.set(None);
                 return;
             }

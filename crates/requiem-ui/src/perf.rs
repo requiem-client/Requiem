@@ -172,11 +172,21 @@ thread_local! {
 }
 
 pub fn register_mem_probe(probe: impl Fn() -> String + 'static) {
-    MEM_PROBES.with(|probes| probes.borrow_mut().push(Box::new(probe)));
+    MEM_PROBES.with(|probes| {
+        probes
+            .borrow_mut()
+            .push(Box::new(probe))
+    });
 }
 
 pub fn mem_probe_reports() -> Vec<String> {
-    MEM_PROBES.with(|probes| probes.borrow().iter().map(|probe| probe()).collect())
+    MEM_PROBES.with(|probes| {
+        probes
+            .borrow()
+            .iter()
+            .map(|probe| probe())
+            .collect()
+    })
 }
 
 pub fn mb(bytes: usize) -> String {
@@ -358,7 +368,9 @@ pub fn working_set_breakdown() -> Option<String> {
                     }
                     match info.Type {
                         MEM_IMAGE => {
-                            *modules.entry(info.AllocationBase as usize).or_default() += resident
+                            *modules
+                                .entry(info.AllocationBase as usize)
+                                .or_default() += resident
                         }
                         MEM_MAPPED => mapped += resident,
                         MEM_PRIVATE => private += resident,
@@ -377,7 +389,13 @@ pub fn working_set_breakdown() -> Option<String> {
                     let mut buf = [0u16; 260];
                     let len = GetModuleFileNameW(base as _, buf.as_mut_ptr(), 260) as usize;
                     let name = String::from_utf16_lossy(&buf[..len]);
-                    (bytes, name.rsplit('\\').next().unwrap_or("?").to_string())
+                    (
+                        bytes,
+                        name.rsplit('\\')
+                            .next()
+                            .unwrap_or("?")
+                            .to_string(),
+                    )
                 })
                 .collect();
             named.sort_unstable_by_key(|a| Reverse(a.0));
@@ -427,8 +445,14 @@ pub fn take_widget_paint_report() -> Option<String> {
         if m.is_empty() {
             return None;
         }
-        let mut rows: Vec<(String, f64, u32)> = m.drain().map(|(k, (ms, n))| (k, ms, n)).collect();
-        rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(CmpOrdering::Equal));
+        let mut rows: Vec<(String, f64, u32)> = m
+            .drain()
+            .map(|(k, (ms, n))| (k, ms, n))
+            .collect();
+        rows.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(CmpOrdering::Equal)
+        });
         let plain = rows
             .iter()
             .filter(|r| !r.0.starts_with("SIGNAL-SET"))

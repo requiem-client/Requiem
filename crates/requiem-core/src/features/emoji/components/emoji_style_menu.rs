@@ -96,12 +96,14 @@ fn pack_preview(pack: EmojiPack) -> Node {
     let class = emoji_style_menu::PREVIEW;
     match requiem_emoji::preview(pack) {
         Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(class),
-        None if pack == EmojiPack::NATIVE => div().class(class).child(text(TextProps {
-            content: "\u{1F600}".to_string(),
-            size: 16.0,
-            color: Color::WHITE,
-            ..Default::default()
-        })),
+        None if pack == EmojiPack::NATIVE => div()
+            .class(class)
+            .child(text(TextProps {
+                content: "\u{1F600}".to_string(),
+                size: 16.0,
+                color: Color::WHITE,
+                ..Default::default()
+            })),
         None => div().class(class),
     }
 }

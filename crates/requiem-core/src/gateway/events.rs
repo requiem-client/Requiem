@@ -130,21 +130,28 @@ pub fn summarize(
 }
 
 fn ready_summary(value: &Value) -> String {
-    let guilds = value.get("guilds").and_then(Value::as_array);
+    let guilds = value
+        .get("guilds")
+        .and_then(Value::as_array);
     let (available, unavailable, channels, missing_guild) = guilds.map_or((0, 0, 0, 0), |guilds| {
         let mut available = 0;
         let mut unavailable = 0;
         let mut channels = 0;
         let mut missing_guild = 0;
         for guild in guilds {
-            if guild.get("unavailable").and_then(Value::as_bool) == Some(true)
+            if guild
+                .get("unavailable")
+                .and_then(Value::as_bool)
+                == Some(true)
                 || guild.get("properties").is_none()
             {
                 unavailable += 1;
                 continue;
             }
             available += 1;
-            let list = guild.get("channels").and_then(Value::as_array);
+            let list = guild
+                .get("channels")
+                .and_then(Value::as_array);
             channels += list.map_or(0, Vec::len);
             missing_guild += list.map_or(0, |list| {
                 list.iter()
@@ -160,13 +167,20 @@ fn ready_summary(value: &Value) -> String {
         .map_or(0, Vec::len);
     format!(
         "user={} guilds={available} unavailable={unavailable} guild_channels={channels} channels_without_guild_id={missing_guild} private_channels={private} session={}",
-        id_of(value.get("user").unwrap_or(&Value::Null), "id"),
+        id_of(
+            value
+                .get("user")
+                .unwrap_or(&Value::Null),
+            "id"
+        ),
         present(value, "session_id")
     )
 }
 
 fn guild_summary(value: &Value) -> String {
-    let channels = value.get("channels").and_then(Value::as_array);
+    let channels = value
+        .get("channels")
+        .and_then(Value::as_array);
     let missing = channels.map_or(0, |list| {
         list.iter()
             .filter(|channel| id_of(channel, "guild_id") == "<none>")
@@ -175,7 +189,10 @@ fn guild_summary(value: &Value) -> String {
     let kinds = channels.map_or_else(String::new, |list| {
         let mut counts = collections::BTreeMap::<u64, usize>::new();
         for channel in list {
-            if let Some(kind) = channel.get("type").and_then(Value::as_u64) {
+            if let Some(kind) = channel
+                .get("type")
+                .and_then(Value::as_u64)
+            {
                 *counts.entry(kind).or_default() += 1;
             }
         }

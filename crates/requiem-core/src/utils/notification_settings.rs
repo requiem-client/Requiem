@@ -84,7 +84,9 @@ pub fn get() -> NotificationSettings {
     {
         return settings.clone();
     }
-    let mut slot = SETTINGS.write().expect("notification settings poisoned");
+    let mut slot = SETTINGS
+        .write()
+        .expect("notification settings poisoned");
     slot.get_or_insert_with(|| {
         super::prefs::load()
             .notification_settings
@@ -99,7 +101,9 @@ pub fn version() -> u64 {
 
 pub fn update(change: impl FnOnce(&mut NotificationSettings)) {
     let saved = {
-        let mut slot = SETTINGS.write().expect("notification settings poisoned");
+        let mut slot = SETTINGS
+            .write()
+            .expect("notification settings poisoned");
         let settings = slot.get_or_insert_with(|| {
             super::prefs::load()
                 .notification_settings

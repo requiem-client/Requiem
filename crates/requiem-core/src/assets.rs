@@ -103,8 +103,12 @@ pub async fn prefetch(
         &on_progress,
     )
     .await?;
-    store.warm_files(client, &on_progress).await?;
-    store.warm_fonts(client, &on_progress).await
+    store
+        .warm_files(client, &on_progress)
+        .await?;
+    store
+        .warm_fonts(client, &on_progress)
+        .await
 }
 
 #[tracing::instrument(skip(client, config), fields(release = %config.app_version))]
@@ -154,11 +158,12 @@ async fn install_fonts(client: &wreq::Client) -> Result<(), requiem_asset_store:
         .map(|e| e.name.as_str())
         .filter(|n| n.starts_with("font/"))
         .collect();
-    let loaded = future::try_join_all(
-        names
-            .iter()
-            .map(|name| async move { store.font_ttf(client, name).await.map(|ttf| (*name, ttf)) }),
-    )
+    let loaded = future::try_join_all(names.iter().map(|name| async move {
+        store
+            .font_ttf(client, name)
+            .await
+            .map(|ttf| (*name, ttf))
+    }))
     .await?;
     let mut files = FontFiles::default();
     for (name, ttf) in loaded {
@@ -206,12 +211,17 @@ mod icon_tests {
             let art =
                 svg_icon::parse(svg).unwrap_or_else(|| panic!("{name} does not parse: {svg}"));
             let mut surface = surfaces::raster_n32_premul((48, 48)).expect("surface");
-            surface.canvas().clear(Color::TRANSPARENT);
+            surface
+                .canvas()
+                .clear(Color::TRANSPARENT);
             art.draw_fitted(surface.canvas(), (0.0, 0.0, 48.0, 48.0), Color::WHITE, 1.0);
             let info = skia_safe::ImageInfo::new_n32_premul((48, 48), None);
             let mut pixels = vec![0u8; 48 * 48 * 4];
             assert!(surface.read_pixels(&info, &mut pixels, 48 * 4, (0, 0)));
-            let painted = pixels.chunks(4).filter(|p| p[3] > 0).count();
+            let painted = pixels
+                .chunks(4)
+                .filter(|p| p[3] > 0)
+                .count();
             assert!(painted > 20, "{name} painted only {painted} pixels: {svg}");
             drawn += 1;
         }

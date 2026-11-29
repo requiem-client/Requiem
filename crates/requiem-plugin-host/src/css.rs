@@ -124,7 +124,10 @@ fn scope_declarations(
             value = value
                 .split_whitespace()
                 .map(|word| {
-                    if keyframes.iter().any(|k| k == word.trim_end_matches(',')) {
+                    if keyframes
+                        .iter()
+                        .any(|k| k == word.trim_end_matches(','))
+                    {
                         format!("{prefix}-{word}")
                     } else {
                         word.to_string()
@@ -288,7 +291,13 @@ mod tests {
             "{}",
             scoped.css
         );
-        assert!(scoped.css.contains("position: absolute"), "{}", scoped.css);
+        assert!(
+            scoped
+                .css
+                .contains("position: absolute"),
+            "{}",
+            scoped.css
+        );
         assert!(scoped.css.contains("var(--text-muted)"), "{}", scoped.css);
         assert!(!scoped.css.contains("margin"), "{}", scoped.css);
         assert_eq!(scoped.warnings.len(), 3, "{:?}", scoped.warnings);
@@ -302,7 +311,9 @@ mod tests {
             "@keyframes spin { from { opacity: 0; } to { opacity: 1; } }\n.s { animation: spin 1s linear infinite; }\n@media (x) { .y { color: red; } }",
         );
         assert!(
-            scoped.css.contains(&format!("@keyframes {p}-spin {{")),
+            scoped
+                .css
+                .contains(&format!("@keyframes {p}-spin {{")),
             "{}",
             scoped.css
         );

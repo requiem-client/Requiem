@@ -90,7 +90,10 @@ fn custom_token_len(text: &str) -> Option<usize> {
         return None;
     }
     let body = body[name_len..].strip_prefix(':')?;
-    let id_len = body.bytes().take_while(u8::is_ascii_digit).count();
+    let id_len = body
+        .bytes()
+        .take_while(u8::is_ascii_digit)
+        .count();
     if id_len == 0 || !body[id_len..].starts_with('>') {
         return None;
     }

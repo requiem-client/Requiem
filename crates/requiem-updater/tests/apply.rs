@@ -146,7 +146,12 @@ fn a_report_is_read_once_and_a_pending_journal_is_committed_by_the_app() {
         br#"{"version":"2.0.0","reason":"x"}"#,
     )
     .unwrap();
-    assert_eq!(apply::take_report(&root).unwrap().version, "2.0.0");
+    assert_eq!(
+        apply::take_report(&root)
+            .unwrap()
+            .version,
+        "2.0.0"
+    );
     assert!(apply::take_report(&root).is_none());
     let _: Option<Journal> = None;
 }
@@ -186,7 +191,9 @@ mod running_processes {
         dir: &Path,
         name: &str,
     ) -> u64 {
-        fs::metadata(dir.join(name)).unwrap().len()
+        fs::metadata(dir.join(name))
+            .unwrap()
+            .len()
     }
 
     fn sleeper(

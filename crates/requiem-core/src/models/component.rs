@@ -110,7 +110,9 @@ pub struct ComponentMedia {
 
 impl ComponentMedia {
     pub fn source(&self) -> &str {
-        self.proxy_url.as_deref().unwrap_or(&self.url)
+        self.proxy_url
+            .as_deref()
+            .unwrap_or(&self.url)
     }
 }
 
@@ -147,7 +149,9 @@ fn id_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<S
 
 impl Component {
     pub fn text(&self) -> &str {
-        self.content.as_deref().unwrap_or_default()
+        self.content
+            .as_deref()
+            .unwrap_or_default()
     }
 
     /// Text a component contributes to the message for search and copy.
@@ -155,7 +159,11 @@ impl Component {
         &self,
         out: &mut Vec<String>,
     ) {
-        if let Some(content) = self.content.as_deref().filter(|c| !c.is_empty()) {
+        if let Some(content) = self
+            .content
+            .as_deref()
+            .filter(|c| !c.is_empty())
+        {
             out.push(content.to_string());
         }
         for child in &self.components {

@@ -261,7 +261,10 @@ fn highlight(
         return highlight_diff(code);
     }
     let mut parser = Parser::new();
-    if parser.set_language(&lang.language()).is_err() {
+    if parser
+        .set_language(&lang.language())
+        .is_err()
+    {
         return Vec::new();
     }
     let Some(tree) = parser.parse(code, None) else {
@@ -748,7 +751,10 @@ impl CodeBlockWidget {
             buffers.clear();
             self.theme_seen.set(theme);
         }
-        let index = match buffers.iter().position(|(w, _)| *w == key) {
+        let index = match buffers
+            .iter()
+            .position(|(w, _)| *w == key)
+        {
             Some(index) => index,
             None => {
                 const CACHE_SLOTS: usize = 4;
@@ -763,9 +769,11 @@ impl CodeBlockWidget {
     }
 
     fn extent(buffer: &Buffer) -> (f32, f32) {
-        buffer.layout_runs().fold((0.0f32, 0.0f32), |(w, h), run| {
-            (w.max(run.line_w), h.max(run.line_top + run.line_height))
-        })
+        buffer
+            .layout_runs()
+            .fold((0.0f32, 0.0f32), |(w, h), run| {
+                (w.max(run.line_w), h.max(run.line_top + run.line_height))
+            })
     }
 
     fn natural_width(&self) -> f32 {
@@ -874,11 +882,13 @@ impl Widget for CodeBlockWidget {
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.selection_key().map(|_| CursorIcon::Text)
+        self.selection_key()
+            .map(|_| CursorIcon::Text)
     }
 
     fn selection_key(&self) -> Option<u64> {
-        self.selection_key.filter(|_| !self.code.is_empty())
+        self.selection_key
+            .filter(|_| !self.code.is_empty())
     }
 
     fn selection_offset_at(
@@ -899,9 +909,12 @@ impl Widget for CodeBlockWidget {
     ) -> u64 {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
-            buffer.layout_runs().last().map_or(0, |run| {
-                encode(run.line_i, run.glyphs.last().map_or(0, |g| g.end))
-            })
+            buffer
+                .layout_runs()
+                .last()
+                .map_or(0, |run| {
+                    encode(run.line_i, run.glyphs.last().map_or(0, |g| g.end))
+                })
         })
     }
 
@@ -1003,7 +1016,10 @@ fn offset_at(
         } else {
             runs.last().unwrap_or(first)
         });
-    let mut index = run.glyphs.first().map_or(0, |g| g.start);
+    let mut index = run
+        .glyphs
+        .first()
+        .map_or(0, |g| g.start);
     for glyph in run.glyphs {
         if local_x < glyph.x + glyph.w / 2.0 {
             return encode(run.line_i, glyph.start);
@@ -1046,7 +1062,12 @@ fn selected_text(
 ) -> String {
     let ((start_line, start_index), (end_line, end_index)) = (decode(range.0), decode(range.1));
     let mut out = String::new();
-    for (line, text) in buffer.lines.iter().map(|l| l.text()).enumerate() {
+    for (line, text) in buffer
+        .lines
+        .iter()
+        .map(|l| l.text())
+        .enumerate()
+    {
         if line < start_line || line > end_line {
             continue;
         }
@@ -1222,7 +1243,9 @@ mod tests {
             .map(|(r, h)| (&code[r], h))
             .collect();
         assert!(
-            spans.iter().all(|(text, _)| text.len() < code.len() / 2),
+            spans
+                .iter()
+                .all(|(text, _)| text.len() < code.len() / 2),
             "{spans:?}"
         );
         assert!(

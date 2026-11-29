@@ -62,10 +62,15 @@ fn tile_image(index: usize) -> Option<Image> {
             return image.clone();
         }
         if map.len() >= TILE_CACHE_LIMIT {
-            let mut by_use: Vec<(u64, usize)> =
-                map.iter().map(|(k, (_, used))| (*used, *k)).collect();
+            let mut by_use: Vec<(u64, usize)> = map
+                .iter()
+                .map(|(k, (_, used))| (*used, *k))
+                .collect();
             by_use.sort_unstable();
-            for (_, key) in by_use.into_iter().take(TILE_CACHE_LIMIT / 4) {
+            for (_, key) in by_use
+                .into_iter()
+                .take(TILE_CACHE_LIMIT / 4)
+            {
                 map.remove(&key);
             }
         }

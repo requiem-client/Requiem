@@ -153,7 +153,10 @@ enum Pick {
 }
 
 fn slides() -> Rc<SlideShow> {
-    SLIDES.with(|cell| cell.get_or_init(|| SlideShow::new(STEP_WIDTH)).clone())
+    SLIDES.with(|cell| {
+        cell.get_or_init(|| SlideShow::new(STEP_WIDTH))
+            .clone()
+    })
 }
 
 pub fn is_open() -> bool {
@@ -511,12 +514,16 @@ fn members_slide(env: &HomeEnv) -> Node {
         .color(TEXT_DEFAULT)
         .build(),
     );
-    let controls = div().class(cls::MEMBER_CONTROLS).children([search, hint]);
+    let controls = div()
+        .class(cls::MEMBER_CONTROLS)
+        .children([search, hint]);
     let list_env = env.clone();
     let list = components::scroll_view()
         .class(cls::MEMBER_LIST)
         .child(Node::reactive(move || picker_results(&list_env)).class(cls::MEMBER_ROWS_SLOT));
-    let body = div().class(cls::MEMBER_BODY).children([controls, list]);
+    let body = div()
+        .class(cls::MEMBER_BODY)
+        .children([controls, list]);
 
     let back = ButtonProps::new(
         ButtonVariant::Secondary,
@@ -557,13 +564,25 @@ fn step(
         .align(Align::Start)
         .full_width(true)
         .build()
-        .child(div().class(cls::STEP_TITLE).child(header))
+        .child(
+            div()
+                .class(cls::STEP_TITLE)
+                .child(header),
+        )
         .child(close_button);
     div()
         .class(cls::STEP)
-        .child(div().class(cls::STEP_HEADER).child(header_row))
+        .child(
+            div()
+                .class(cls::STEP_HEADER)
+                .child(header_row),
+        )
         .child(div().class(cls::STEP_BODY).child(body))
-        .child(div().class(cls::STEP_FOOTER).children(footer))
+        .child(
+            div()
+                .class(cls::STEP_FOOTER)
+                .children(footer),
+        )
 }
 
 fn title_block(text: String) -> Node {
@@ -580,7 +599,10 @@ fn title_block(text: String) -> Node {
 
 fn member_query(raw: &str) -> String {
     let trimmed = raw.trim();
-    trimmed.strip_prefix('@').unwrap_or(trimmed).to_string()
+    trimmed
+        .strip_prefix('@')
+        .unwrap_or(trimmed)
+        .to_string()
 }
 
 fn set_query(text: &str) {
@@ -607,9 +629,14 @@ fn search_box(env: &HomeEnv) -> Node {
         .key_hook(|key, _shift, text: &str| picker_key(key, text))
         .build()
         .class(cls::SEARCH_INPUT);
-    let mut tags: Vec<Node> = picked.iter().filter_map(|pick| tag(env, *pick)).collect();
+    let mut tags: Vec<Node> = picked
+        .iter()
+        .filter_map(|pick| tag(env, *pick))
+        .collect();
     tags.push(input);
-    div().class(cls::SEARCH_BOX).children(tags)
+    div()
+        .class(cls::SEARCH_BOX)
+        .children(tags)
 }
 
 fn tag(
@@ -638,7 +665,11 @@ fn tag(
                 .state
                 .members
                 .by_guild
-                .with_untracked(|all| all.get(&guild_id).and_then(|m| m.get(&id)).cloned())?;
+                .with_untracked(|all| {
+                    all.get(&guild_id)
+                        .and_then(|m| m.get(&id))
+                        .cloned()
+                })?;
             (
                 member_avatar(env, &member.user).class(cls::TAG_AVATAR),
                 display_name(&member),
@@ -682,9 +713,13 @@ fn picker_key(
             true
         }
         NamedKey::Enter => {
-            let pick = SELECTED
-                .with(Cell::get)
-                .and_then(|i| ROWS.with(|rows| rows.borrow().get(i).and_then(|(pick, _)| *pick)));
+            let pick = SELECTED.with(Cell::get).and_then(|i| {
+                ROWS.with(|rows| {
+                    rows.borrow()
+                        .get(i)
+                        .and_then(|(pick, _)| *pick)
+                })
+            });
             if let Some(pick) = pick {
                 choose(pick);
             }
@@ -760,7 +795,9 @@ fn rgb(color: skia_safe::Color) -> [u8; 3] {
 }
 
 fn display_name(member: &models::GuildMember) -> String {
-    member.user.display_name(member.nick.as_deref())
+    member
+        .user
+        .display_name(member.nick.as_deref())
 }
 
 fn user_tag(user: &models::User) -> String {
@@ -804,12 +841,19 @@ fn picker_row(
     if disabled {
         check = check.class(cls::ROW_CHECK_DISABLED);
     }
-    let mut group = div().class(cls::ROW_GROUP).child(check).child(body);
+    let mut group = div()
+        .class(cls::ROW_GROUP)
+        .child(check)
+        .child(body);
     if disabled {
         group = group.class(cls::ROW_GROUP_DISABLED);
     }
     let flag = signal(SELECTED.with(Cell::get) == Some(index));
-    let pick = ROWS.with(|rows| rows.borrow().get(index).and_then(|(pick, _)| *pick));
+    let pick = ROWS.with(|rows| {
+        rows.borrow()
+            .get(index)
+            .and_then(|(pick, _)| *pick)
+    });
     ROWS.with(|rows| {
         if let Some(row) = rows.borrow_mut().get_mut(index) {
             row.1 = flag.clone();
@@ -845,11 +889,13 @@ fn picker_row(
 }
 
 fn section_title(text: String) -> Node {
-    div().class(create_channel::SECTION_TITLE).child(
-        TextProps::styled(text, TextVariant::HEADING_SM_SEMIBOLD)
-            .color(TEXT_DEFAULT)
-            .build(),
-    )
+    div()
+        .class(create_channel::SECTION_TITLE)
+        .child(
+            TextProps::styled(text, TextVariant::HEADING_SM_SEMIBOLD)
+                .color(TEXT_DEFAULT)
+                .build(),
+        )
 }
 
 fn matches_query(
@@ -868,7 +914,10 @@ fn picker_results(env: &HomeEnv) -> Node {
     let members_only = raw.trim().starts_with('@');
     let picked = PICKED.with(Signal::get);
 
-    let all_roles = env.state.permissions.guild_roles(guild_id);
+    let all_roles = env
+        .state
+        .permissions
+        .guild_roles(guild_id);
     let roles: Vec<_> = if members_only {
         Vec::new()
     } else {
@@ -877,7 +926,9 @@ fn picker_results(env: &HomeEnv) -> Node {
             .filter(|role| {
                 role.id.get() != guild_id.get()
                     && !role.managed
-                    && !role.permissions.contains(Permissions::ADMINISTRATOR)
+                    && !role
+                        .permissions
+                        .contains(Permissions::ADMINISTRATOR)
                     && matches_query(&role.name, &query)
             })
             .cloned()
@@ -911,16 +962,26 @@ fn picker_results(env: &HomeEnv) -> Node {
     if placeholder {
         order.push(None);
     }
-    order.extend(roles.iter().map(|role| Some(Pick::Role(role.id))));
+    order.extend(
+        roles
+            .iter()
+            .map(|role| Some(Pick::Role(role.id))),
+    );
     order.extend(
         members
             .iter()
             .map(|member| Some(Pick::Member(member.user.id))),
     );
     ROWS.with(|rows| {
-        *rows.borrow_mut() = order.iter().map(|pick| (*pick, signal(false))).collect()
+        *rows.borrow_mut() = order
+            .iter()
+            .map(|pick| (*pick, signal(false)))
+            .collect()
     });
-    if SELECTED.with(Cell::get).is_some_and(|i| i >= order.len()) {
+    if SELECTED
+        .with(Cell::get)
+        .is_some_and(|i| i >= order.len())
+    {
         SELECTED.with(|s| s.set(None));
     }
 
@@ -942,7 +1003,9 @@ fn picker_results(env: &HomeEnv) -> Node {
         .build();
         list = list.child(picker_row(
             index,
-            div().class(cls::ROLE_ICON_BOX).child(shield),
+            div()
+                .class(cls::ROLE_ICON_BOX)
+                .child(shield),
             label,
             None,
             None,
@@ -960,7 +1023,9 @@ fn picker_results(env: &HomeEnv) -> Node {
             .build();
         list = list.child(picker_row(
             index,
-            div().class(cls::ROLE_ICON_BOX).child(shield),
+            div()
+                .class(cls::ROLE_ICON_BOX)
+                .child(shield),
             label,
             None,
             Some(requiem_i18n::t!("create-channel-row-role").to_string()),
@@ -1041,20 +1106,22 @@ fn create(env: &HomeEnv) {
     BUSY.with(|b| b.set(true));
 
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let result =
-            channels::create_guild_channel(&http, guild, &name, kind, parent, &overwrites).await;
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let result =
+                channels::create_guild_channel(&http, guild, &name, kind, parent, &overwrites)
+                    .await;
 
-        let (channel_id, error) = match result {
-            Ok(channel) => ((channel.kind != KIND_CATEGORY).then_some(channel.id), None),
-            Err(message) => (None, Some(message)),
-        };
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::ChannelCreated { channel_id, error });
-        Ok::<(), RestError>(())
-    });
+            let (channel_id, error) = match result {
+                Ok(channel) => ((channel.kind != KIND_CATEGORY).then_some(channel.id), None),
+                Err(message) => (None, Some(message)),
+            };
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::ChannelCreated { channel_id, error });
+            Ok::<(), RestError>(())
+        });
 }
 
 fn private_overwrites(
@@ -1089,7 +1156,11 @@ fn private_overwrites(
         .current
         .with_untracked(|u| u.as_ref().map(|u| u.id));
     let guild_info = env.state.guilds.find(guild);
-    let owner = me.is_some() && guild_info.as_ref().and_then(|g| g.owner_id) == me;
+    let owner = me.is_some()
+        && guild_info
+            .as_ref()
+            .and_then(|g| g.owner_id)
+            == me;
     let admin = guild_info.as_ref().is_some_and(|g| {
         env.state
             .permissions

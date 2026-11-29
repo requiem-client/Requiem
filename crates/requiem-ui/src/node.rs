@@ -126,7 +126,8 @@ impl Node {
         mut self,
         classes: impl IntoIterator<Item = impl Into<String>>,
     ) -> Self {
-        self.classes.extend(classes.into_iter().map(Into::into));
+        self.classes
+            .extend(classes.into_iter().map(Into::into));
         self
     }
 

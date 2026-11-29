@@ -147,9 +147,11 @@ impl AuthState {
         self.form.reset(Some("login"));
         self.dob.set(Dob::default());
         self.dob_open.set(None);
-        self.consent.set(ToggleState::new(false));
+        self.consent
+            .set(ToggleState::new(false));
         self.picker_open.set(false);
-        self.add_open.set(ToggleState::new(false));
+        self.add_open
+            .set(ToggleState::new(false));
         self.add_form.reset(None);
         self.reset_notice
             .set((ToggleState::new(false), String::new()));
@@ -182,7 +184,9 @@ pub fn mount(
 ) -> Vec<Effect> {
     let mut effects = Vec::new();
     let root = tree.root;
-    tree.nodes[root].classes.push(cls::ROOT.to_string());
+    tree.nodes[root]
+        .classes
+        .push(cls::ROOT.to_string());
 
     let background = ui::asset_svg("image/auth_background", BACKGROUND_PX.0, BACKGROUND_PX.1);
     tree.mount(
@@ -345,10 +349,12 @@ fn spawn_request<F, Fut>(
         return;
     }
     let Some(backend) = instance.backend() else {
-        state.form.set_general_error(requiem_i18n::t!(
-            "auth-no-base-url",
-            name = instance.name.as_str()
-        ));
+        state
+            .form
+            .set_general_error(requiem_i18n::t!(
+                "auth-no-base-url",
+                name = instance.name.as_str()
+            ));
         return;
     };
     state.submitting.set(true);
@@ -366,11 +372,17 @@ fn submit_login(
     state: &AuthState,
     ctx: &AuthContext,
 ) {
-    if !state.form.require(&["login", "password"]) {
+    if !state
+        .form
+        .require(&["login", "password"])
+    {
         return;
     }
     let (login, password) = (state.form.value("login"), state.form.value("password"));
-    let instance = state.instances.peek().selected_instance();
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,
@@ -413,7 +425,9 @@ fn submit_register(
     ctx: &AuthContext,
 ) {
     let dob = state.dob.peek();
-    let fields_ok = state.form.require(&["email", "username", "password"]);
+    let fields_ok = state
+        .form
+        .require(&["email", "username", "password"]);
     let (Some(month), Some(day), Some(year)) = (dob.month, dob.day, dob.year) else {
         state
             .form
@@ -436,7 +450,10 @@ fn submit_register(
         state.form.value("password"),
     );
     let date_of_birth = format!("{year:04}-{month:02}-{day:02}");
-    let instance = state.instances.peek().selected_instance();
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,
@@ -514,7 +531,10 @@ fn forgot_password(
         return;
     }
     let login = state.form.value("login");
-    let instance = state.instances.peek().selected_instance();
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,

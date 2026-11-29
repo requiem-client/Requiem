@@ -109,7 +109,11 @@ struct Scanner {
 fn module_id(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::NumericLiteral(n) => Some(format!("{}", n.value as u64)),
-        PropertyKey::StringLiteral(s) if s.value.bytes().all(|b| b.is_ascii_digit()) => {
+        PropertyKey::StringLiteral(s)
+            if s.value
+                .bytes()
+                .all(|b| b.is_ascii_digit()) =>
+        {
             Some(s.value.to_string())
         }
         _ => None,
@@ -196,7 +200,9 @@ fn scan_module_body(
                     match &d.init {
                         Some(Expression::CallExpression(call)) => {
                             if let Some(id) = require_id(call) {
-                                module.requires.insert(name.name.to_string(), id);
+                                module
+                                    .requires
+                                    .insert(name.name.to_string(), id);
                             }
                         }
                         Some(Expression::ObjectExpression(obj)) => {

@@ -163,7 +163,10 @@ pub fn ack_sender(
                     }
                 }
                 AckRequest::Bulk(channels) => {
-                    for (index, chunk) in channels.chunks(BULK_ACK_CHUNK).enumerate() {
+                    for (index, chunk) in channels
+                        .chunks(BULK_ACK_CHUNK)
+                        .enumerate()
+                    {
                         if index > 0 {
                             time::sleep(Duration::from_secs(1)).await;
                         }

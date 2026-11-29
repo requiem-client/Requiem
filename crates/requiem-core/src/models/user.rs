@@ -69,8 +69,12 @@ impl PrimaryGuild {
         }
         Some((
             self.identity_guild_id?,
-            self.tag.as_deref().filter(|t| !t.is_empty())?,
-            self.badge.as_deref().filter(|b| !b.is_empty()),
+            self.tag
+                .as_deref()
+                .filter(|t| !t.is_empty())?,
+            self.badge
+                .as_deref()
+                .filter(|b| !b.is_empty()),
         ))
     }
 }

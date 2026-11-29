@@ -55,7 +55,11 @@ pub fn load(
     let staged: Option<Staged> = fs::read(root.join(MARKER))
         .ok()
         .and_then(|raw| serde_json::from_slice(&raw).ok());
-    let usable = staged.filter(|s| s.dir.is_dir() && s.version().is_some_and(|v| v > *current));
+    let usable = staged.filter(|s| {
+        s.dir.is_dir()
+            && s.version()
+                .is_some_and(|v| v > *current)
+    });
     match &usable {
         Some(staged) => clean(root, Some(&staged.version)),
         None => discard(root),
@@ -71,7 +75,10 @@ pub fn clean(
         return;
     };
     for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().to_string();
+        let name = entry
+            .file_name()
+            .to_string_lossy()
+            .to_string();
         let path = entry.path();
         if path.is_dir() {
             if keep != Some(name.as_str()) {
@@ -166,7 +173,9 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            load(&root, &Version::new(1, 0, 0)).unwrap().version,
+            load(&root, &Version::new(1, 0, 0))
+                .unwrap()
+                .version,
             "1.1.0"
         );
     }

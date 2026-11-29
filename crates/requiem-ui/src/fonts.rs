@@ -18,7 +18,9 @@ pub fn gg_sans() -> &'static [Vec<u8>] {
 }
 
 pub fn gg_sans_mono() -> &'static [Vec<u8>] {
-    FILES.get().map_or(&[], |f| &f.gg_sans_mono)
+    FILES
+        .get()
+        .map_or(&[], |f| &f.gg_sans_mono)
 }
 
 #[cfg(test)]

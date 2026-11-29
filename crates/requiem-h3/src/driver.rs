@@ -94,7 +94,10 @@ impl Driver {
     pub async fn flush(&mut self) -> Result<(), Error> {
         loop {
             while let Some(event) = self.conn.poll_endpoint_events() {
-                if let Some(back) = self.endpoint.handle_event(self.handle, event) {
+                if let Some(back) = self
+                    .endpoint
+                    .handle_event(self.handle, event)
+                {
                     self.conn.handle_event(back);
                 }
             }
@@ -128,7 +131,10 @@ impl Driver {
 
     pub fn process(&mut self) -> Result<Vec<Event>, Error> {
         loop {
-            match self.socket.try_recv_from(&mut self.recv_buf) {
+            match self
+                .socket
+                .try_recv_from(&mut self.recv_buf)
+            {
                 Ok((len, from)) => {
                     let mut response = Vec::new();
                     if let Some(event) = self.endpoint.handle(

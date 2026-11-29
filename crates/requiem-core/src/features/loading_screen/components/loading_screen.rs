@@ -67,7 +67,9 @@ const LOGO_PX: u32 = 256;
 fn random_tip() -> Vec<Piece> {
     let tips = super::loading_tips::tips();
     let index = emoji_button_icon::random_u32() as usize % tips.len();
-    tips.into_iter().nth(index).unwrap_or_default()
+    tips.into_iter()
+        .nth(index)
+        .unwrap_or_default()
 }
 
 fn key_label(key: &str) -> Option<String> {
@@ -156,11 +158,17 @@ fn tip_node(pieces: &[Piece]) -> Node {
                 glue_next = !text.ends_with(char::is_whitespace);
             }
             Piece::Bold(text) => {
-                nodes.extend(text.split_whitespace().map(|w| styled(format!("**{w}**"))));
+                nodes.extend(
+                    text.split_whitespace()
+                        .map(|w| styled(format!("**{w}**"))),
+                );
                 glue_next = true;
             }
             Piece::Strike(text) => {
-                nodes.extend(text.split_whitespace().map(|w| styled(format!("~~{w}~~"))));
+                nodes.extend(
+                    text.split_whitespace()
+                        .map(|w| styled(format!("~~{w}~~"))),
+                );
                 glue_next = true;
             }
             Piece::Keys(shortcut) => {
@@ -169,7 +177,9 @@ fn tip_node(pieces: &[Piece]) -> Node {
             }
         }
     }
-    div().class(css::LOADING_TIP).children(nodes)
+    div()
+        .class(css::LOADING_TIP)
+        .children(nodes)
 }
 
 fn link(
@@ -257,7 +267,12 @@ fn build(
     div()
         .class(css::LOADING_SCREEN)
         .bind_class(fading, css::LOADING_SCREEN_FADE, "")
-        .child(div().class(css::LOADING_CONTENT).child(spinner).child(text))
+        .child(
+            div()
+                .class(css::LOADING_CONTENT)
+                .child(spinner)
+                .child(text),
+        )
         .child(problems_box)
 }
 
@@ -324,11 +339,8 @@ pub fn mount(
 
     tree.mount(
         parent,
-        node.class(loading_screen::LOADING_HOST).bind_class(
-            host_gone,
-            loading_screen::LOADING_HOST_GONE,
-            "",
-        ),
+        node.class(loading_screen::LOADING_HOST)
+            .bind_class(host_gone, loading_screen::LOADING_HOST_GONE, ""),
     );
     effects
 }
@@ -384,7 +396,9 @@ mod tests {
         let ready = signal(false);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let _effects = mount(&mut tree, root, &ready);
         let theme = parser::parse_stylesheet(&format!(
             "{}\n{}\n.root {{ position: relative; width: 1400px; height: 900px; }}",
@@ -437,11 +451,16 @@ mod tests {
         let tips = super::super::loading_tips::tips();
         let rich: Vec<&Vec<Piece>> = tips
             .iter()
-            .filter(|t| t.iter().any(|p| !matches!(p, Piece::Text(_))))
+            .filter(|t| {
+                t.iter()
+                    .any(|p| !matches!(p, Piece::Text(_)))
+            })
             .collect();
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let column = tree.mount(
             root,
             div().style("display: flex; flex-direction: column; gap: 14px; padding: 16px"),
@@ -472,10 +491,13 @@ mod tests {
     }
 
     fn screen_classes(tree: &WidgetTree) -> Option<Vec<String>> {
-        tree.nodes.iter().map(|(_, n)| n.classes.clone()).find(|c| {
-            c.iter()
-                .any(|c| c.starts_with("loading_screen-loading-screen_"))
-        })
+        tree.nodes
+            .iter()
+            .map(|(_, n)| n.classes.clone())
+            .find(|c| {
+                c.iter()
+                    .any(|c| c.starts_with("loading_screen-loading-screen_"))
+            })
     }
 
     #[test]
@@ -508,7 +530,9 @@ mod tests {
         let ready = signal(true);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
 
         let button = ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -559,7 +583,9 @@ mod tests {
         let ready = signal(false);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         tree.mount(
             root,
             ButtonProps::default()

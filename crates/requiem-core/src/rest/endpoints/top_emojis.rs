@@ -39,7 +39,9 @@ pub async fn get_top_emojis(
 }
 
 fn ranked_ids(mut parsed: TopEmojis) -> Vec<u64> {
-    parsed.items.sort_by_key(|item| item.emoji_rank);
+    parsed
+        .items
+        .sort_by_key(|item| item.emoji_rank);
     parsed
         .items
         .iter()

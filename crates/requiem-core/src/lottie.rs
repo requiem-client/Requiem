@@ -35,10 +35,18 @@ pub fn fix_leading_subtract_masks(json: &str) -> serde_json::Result<String> {
     };
     lists.extend(layers);
     if let Some(Value::Array(assets)) = assets {
-        lists.extend(assets.iter_mut().filter_map(|a| a.get_mut("layers")));
+        lists.extend(
+            assets
+                .iter_mut()
+                .filter_map(|a| a.get_mut("layers")),
+        );
     }
     for list in lists {
-        for layer in list.as_array_mut().into_iter().flatten() {
+        for layer in list
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+        {
             let Some(masks) = layer
                 .get_mut("masksProperties")
                 .and_then(Value::as_array_mut)
@@ -141,7 +149,9 @@ fn collapse_one_mask_gap(mask: &mut Value) {
         return;
     };
 
-    let v_points: Vec<Value> = (0..vertex_count).map(|_| first_point.clone()).collect();
+    let v_points: Vec<Value> = (0..vertex_count)
+        .map(|_| first_point.clone())
+        .collect();
     let zero_tangents: Vec<Value> = (0..vertex_count)
         .map(|_| serde_json::json!([0, 0]))
         .collect();
@@ -159,7 +169,10 @@ fn collapse_one_mask_gap(mask: &mut Value) {
     ]);
 
     if let (Value::Object(map), Value::Array(new_kfs)) = (mask, new_keyframes) {
-        if let Some(Value::Array(kfs)) = map.get_mut("pt").and_then(|pt| pt.get_mut("k")) {
+        if let Some(Value::Array(kfs)) = map
+            .get_mut("pt")
+            .and_then(|pt| pt.get_mut("k"))
+        {
             for (offset, kf) in new_kfs.into_iter().enumerate() {
                 kfs.insert(gap_start_idx + 1 + offset, kf);
             }
@@ -268,7 +281,9 @@ mod tests {
     fn leading_subtract_masks_get_a_full_add_mask_in_front() {
         let raw = r#"{"layers":[{"ty":4,"masksProperties":[{"mode":"s","pt":{"a":0,"k":{}}}]},{"ty":4,"masksProperties":[{"mode":"a","pt":{"a":0,"k":{}}}]}]}"#;
         let fixed: Value = serde_json::from_str(&fix_leading_subtract_masks(raw).unwrap()).unwrap();
-        let first = fixed["layers"][0]["masksProperties"].as_array().unwrap();
+        let first = fixed["layers"][0]["masksProperties"]
+            .as_array()
+            .unwrap();
         assert_eq!(first.len(), 2);
         assert_eq!(first[0]["mode"], "a");
         assert_eq!(first[1]["mode"], "s");
@@ -294,12 +309,16 @@ mod tests {
         let cleaned = fix_mask_gaps(raw).expect("valid JSON in, valid JSON out");
         let after: Value = serde_json::from_str(&cleaned).unwrap();
 
-        let comp0 = after["assets"][0]["layers"].as_array().unwrap();
+        let comp0 = after["assets"][0]["layers"]
+            .as_array()
+            .unwrap();
         let mprecomp = comp0
             .iter()
             .find(|l| l["nm"] == "Microphone_precomp")
             .unwrap();
-        let masks = mprecomp["masksProperties"].as_array().unwrap();
+        let masks = mprecomp["masksProperties"]
+            .as_array()
+            .unwrap();
         assert_eq!(
             masks.len(),
             1,
@@ -370,7 +389,9 @@ mod tests {
         let raw = r#"{"masksProperties":[{"mode":"a","pt":{"a":0,"k":{}},"o":{"a":0,"k":100}},{"mode":"s","pt":{"a":0,"k":{}},"o":{"a":0,"k":100}}]}"#;
         let cleaned = fix_mask_gaps(raw).unwrap();
         let after: Value = serde_json::from_str(&cleaned).unwrap();
-        let masks = after["masksProperties"].as_array().unwrap();
+        let masks = after["masksProperties"]
+            .as_array()
+            .unwrap();
         assert_eq!(masks.len(), 1);
         assert_eq!(masks[0]["mode"], "s");
     }
@@ -437,7 +458,9 @@ mod tests {
     ) -> Vec<u8> {
         let animation = skottie::Animation::from_str(json).expect("valid lottie");
         let mut surface = surfaces::raster_n32_premul((size, size)).unwrap();
-        surface.canvas().clear(Color::TRANSPARENT);
+        surface
+            .canvas()
+            .clear(Color::TRANSPARENT);
         animation.seek_frame(frame);
         animation.render(surface.canvas(), Rect::from_wh(size as f32, size as f32));
         let info = ImageInfo::new((size, size), ColorType::RGBA8888, AlphaType::Premul, None);

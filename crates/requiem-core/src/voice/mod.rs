@@ -186,7 +186,9 @@ pub fn join_call(call: Call) {
             call.guild,
             call.channel,
             s.user_id,
-            s.gateway_session.as_deref().unwrap_or("<none>"),
+            s.gateway_session
+                .as_deref()
+                .unwrap_or("<none>"),
             s.outgoing.is_some()
         );
         if s.outgoing.is_none() {
@@ -272,7 +274,10 @@ pub fn is_camera_on() -> bool {
 }
 
 pub fn current_channel() -> Option<(u64, u64)> {
-    with(|s| s.target.and_then(|t| Some((t.guild?, t.channel))))
+    with(|s| {
+        s.target
+            .and_then(|t| Some((t.guild?, t.channel)))
+    })
 }
 
 pub fn current_call() -> Option<Call> {
@@ -311,7 +316,11 @@ pub fn stop_stream(stream_key: &str) {
 }
 
 pub fn own_stream_key() -> Option<String> {
-    with(|s| s.stream.as_ref().map(|stream| stream.key.clone()))
+    with(|s| {
+        s.stream
+            .as_ref()
+            .map(|stream| stream.key.clone())
+    })
 }
 
 pub fn watch_stream(stream_key: &str) {
@@ -408,7 +417,10 @@ fn note_voice_state(event: &GatewayEvent) {
             update.user_id,
             update.guild_id,
             update.channel_id,
-            update.session_id.as_deref().unwrap_or("<none>"),
+            update
+                .session_id
+                .as_deref()
+                .unwrap_or("<none>"),
             s.target
         );
         if !mine {
@@ -446,7 +458,9 @@ fn note_voice_state(event: &GatewayEvent) {
                     log::info!(
                         "voice: own voice state guild={:?} channel={channel} session={}",
                         target.guild,
-                        s.session_id.as_deref().unwrap_or("<none>")
+                        s.session_id
+                            .as_deref()
+                            .unwrap_or("<none>")
                     );
                 } else {
                     log::info!(
@@ -492,7 +506,10 @@ fn note_voice_server(event: &GatewayEvent) {
     log::info!(
         "voice: VOICE_SERVER_UPDATE guild={:?} endpoint={}",
         update.guild_id,
-        update.endpoint.as_deref().unwrap_or("<none>")
+        update
+            .endpoint
+            .as_deref()
+            .unwrap_or("<none>")
     );
     let waiting = with(|s| {
         s.token = Some(update.token);
@@ -523,14 +540,16 @@ fn note_stream_create(event: &GatewayEvent) {
         let server_id = u64::from(create.rtc_server_id);
         let channel_id = u64::from(create.rtc_channel_id);
         let key = create.stream_key.clone();
-        let stream = s.stream.get_or_insert_with(|| PendingStream {
-            key,
-            server_id,
-            channel_id,
-            endpoint: None,
-            token: None,
-            cancel: None,
-        });
+        let stream = s
+            .stream
+            .get_or_insert_with(|| PendingStream {
+                key,
+                server_id,
+                channel_id,
+                endpoint: None,
+                token: None,
+                cancel: None,
+            });
         stream.key = create.stream_key;
         stream.server_id = server_id;
         stream.channel_id = channel_id;
@@ -597,10 +616,11 @@ fn maybe_connect_stream(s: &mut State) {
         guild_id: stream.server_id,
         channel_id: stream.channel_id,
         user_id,
-        session_id: s
-            .session_id
-            .clone()
-            .unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string()),
+        session_id: s.session_id.clone().unwrap_or_else(|| {
+            uuid::Uuid::new_v4()
+                .simple()
+                .to_string()
+        }),
         token,
         endpoint,
         scope_guild,
@@ -773,7 +793,9 @@ mod tests {
             "READY",
             json!({ "user": user, "guilds": [] }),
         ));
-        let everyone = (P::VIEW_CHANNEL | P::CONNECT | P::SPEAK).0.to_string();
+        let everyone = (P::VIEW_CHANNEL | P::CONNECT | P::SPEAK)
+            .0
+            .to_string();
         let no_connect =
             json!([{ "id": "40", "type": 0, "allow": "0", "deny": P::CONNECT.0.to_string() }]);
         state.apply_event(&GatewayEvent::new(
@@ -784,7 +806,10 @@ mod tests {
             .channels
             .by_guild
             .with_untracked(|all| all[&Id::new(40)].clone());
-        let locked = channels.iter().find(|c| c.id.get() == 41).unwrap();
+        let locked = channels
+            .iter()
+            .find(|c| c.id.get() == 41)
+            .unwrap();
         assert!(state.can(locked, P::VIEW_CHANNEL), "still listed");
         assert!(!may_join(&state, locked));
         assert!(!join_channel(&state, 40, locked));
@@ -798,7 +823,10 @@ mod tests {
         );
         assert!(may_join(
             &state,
-            channels.iter().find(|c| c.id.get() == 42).unwrap()
+            channels
+                .iter()
+                .find(|c| c.id.get() == 42)
+                .unwrap()
         ));
     }
 }

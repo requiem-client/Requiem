@@ -73,7 +73,9 @@ impl AvatarProps {
 }
 
 pub fn avatar(props: AvatarProps) -> Node {
-    let typeface = props.typeface.expect("AvatarProps::typeface is required");
+    let typeface = props
+        .typeface
+        .expect("AvatarProps::typeface is required");
     let widget = AvatarWidget::new(
         props.image,
         props.fallback_initial,

@@ -183,7 +183,9 @@ fn resolve_device(
         } else {
             host.output_devices()
         };
-        listed.ok().and_then(|mut devices| devices.next())
+        listed
+            .ok()
+            .and_then(|mut devices| devices.next())
     });
     fallback.ok_or(AudioError::NoDevice(which))
 }
@@ -202,7 +204,11 @@ pub fn device_names(input: bool) -> Vec<String> {
     };
     listed
         .ok()
-        .map(|listed| listed.filter_map(|device| device.name().ok()).collect())
+        .map(|listed| {
+            listed
+                .filter_map(|device| device.name().ok())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -239,7 +245,9 @@ impl AudioInput {
     pub fn start(device: Option<&str>) -> Result<Self, AudioError> {
         let host = current_host();
         let device = resolve_device(&host, device, true)?;
-        let config = device.default_input_config().map_err(cpal_err)?;
+        let config = device
+            .default_input_config()
+            .map_err(cpal_err)?;
         let (rate, channels, format) = (
             config.sample_rate().0,
             config.channels(),
@@ -263,7 +271,10 @@ impl AudioInput {
             push_downmixed_resampled(&mut buf.mono, data, rate, channels, SAMPLE_RATE);
 
             while buf.mono.len() >= FRAME_SAMPLES {
-                let frame: Vec<f32> = buf.mono.drain(..FRAME_SAMPLES).collect();
+                let frame: Vec<f32> = buf
+                    .mono
+                    .drain(..FRAME_SAMPLES)
+                    .collect();
                 let _ = tx.send(frame);
             }
         };
@@ -334,7 +345,9 @@ impl AudioOutput {
     pub fn start(device: Option<&str>) -> Result<Self, AudioError> {
         let host = current_host();
         let device = resolve_device(&host, device, false)?;
-        let config = device.default_output_config().map_err(cpal_err)?;
+        let config = device
+            .default_output_config()
+            .map_err(cpal_err)?;
         let (rate, channels, format) = (
             config.sample_rate().0,
             config.channels(),
@@ -372,7 +385,10 @@ impl AudioOutput {
                 );
                 let len = rendered.len().min(data.len());
                 let gain = f32::from_bits(gain.load(Ordering::Relaxed));
-                for (out, sample) in data[..len].iter_mut().zip(&rendered[..len]) {
+                for (out, sample) in data[..len]
+                    .iter_mut()
+                    .zip(&rendered[..len])
+                {
                     *out = (sample * gain).clamp(-1.0, 1.0);
                 }
                 data[len..].fill(0.0);
@@ -427,7 +443,8 @@ impl AudioOutput {
         &self,
         gain: f32,
     ) {
-        self.gain.store(gain.max(0.0).to_bits(), Ordering::Relaxed);
+        self.gain
+            .store(gain.max(0.0).to_bits(), Ordering::Relaxed);
     }
 
     pub fn push(
@@ -452,12 +469,19 @@ impl AudioOutput {
             .min(buf.stereo.len())
             & !1;
         let overlap = (buf.stereo.len() - at).min(samples.len());
-        for (out, s) in buf.stereo[at..at + overlap].iter_mut().zip(samples) {
+        for (out, s) in buf.stereo[at..at + overlap]
+            .iter_mut()
+            .zip(samples)
+        {
             *out += s * volume;
         }
-        buf.stereo
-            .extend(samples[overlap..].iter().map(|s| s * volume));
-        buf.cursors.insert(source, at + samples.len());
+        buf.stereo.extend(
+            samples[overlap..]
+                .iter()
+                .map(|s| s * volume),
+        );
+        buf.cursors
+            .insert(source, at + samples.len());
 
         let max = (buf.device_rate as f32 * OUTPUT_BUFFER_SECS) as usize * 2;
         if buf.stereo.len() > max {
@@ -515,8 +539,17 @@ fn render_upmixed_resampled(
 ) -> Vec<f32> {
     let to_channels = to_channels.max(1) as usize;
 
-    let left: Vec<f32> = stereo.iter().step_by(2).copied().collect();
-    let right: Vec<f32> = stereo.iter().skip(1).step_by(2).copied().collect();
+    let left: Vec<f32> = stereo
+        .iter()
+        .step_by(2)
+        .copied()
+        .collect();
+    let right: Vec<f32> = stereo
+        .iter()
+        .skip(1)
+        .step_by(2)
+        .copied()
+        .collect();
     let mut l = Vec::new();
     let mut r = Vec::new();
     resample_into(&mut l, &left, from_rate, to_rate);

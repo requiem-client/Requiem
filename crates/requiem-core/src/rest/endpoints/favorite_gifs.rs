@@ -61,10 +61,20 @@ impl FavoriteGifs {
         &mut self,
         mut gif: FavoriteGif,
     ) {
-        if let Some(i) = self.gifs.iter().position(|g| g.url == gif.url) {
+        if let Some(i) = self
+            .gifs
+            .iter()
+            .position(|g| g.url == gif.url)
+        {
             self.gifs.remove(i);
         } else {
-            gif.order = self.gifs.iter().map(|g| g.order).max().unwrap_or(0) + 1;
+            gif.order = self
+                .gifs
+                .iter()
+                .map(|g| g.order)
+                .max()
+                .unwrap_or(0)
+                + 1;
             self.gifs.push(gif);
         }
     }
@@ -85,7 +95,9 @@ pub async fn get_favorite_gifs(http: &HttpClient) -> Result<FavoriteGifs, RestEr
         )
         .await?;
     let parsed: SettingsResponse = response.json().await?;
-    let bytes = STANDARD.decode(parsed.settings.trim()).unwrap_or_default();
+    let bytes = STANDARD
+        .decode(parsed.settings.trim())
+        .unwrap_or_default();
     Ok(decode_frecency_favorites(&bytes))
 }
 
@@ -243,7 +255,9 @@ mod tests {
         };
         favs.toggle(gif("b", 0));
         assert_eq!(
-            favs.sorted().first().map(|g| (g.url.as_str(), g.order)),
+            favs.sorted()
+                .first()
+                .map(|g| (g.url.as_str(), g.order)),
             Some(("b", 6))
         );
         favs.toggle(gif("a", 0));

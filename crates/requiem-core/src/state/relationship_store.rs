@@ -52,7 +52,10 @@ impl Relationship {
     ) -> Option<Self> {
         let user = wire.user.clone().or_else(|| {
             let id = wire.id?;
-            known.iter().find(|user| user.id == id).cloned()
+            known
+                .iter()
+                .find(|user| user.id == id)
+                .cloned()
         })?;
         Some(Self {
             id: user.id,
@@ -85,8 +88,11 @@ impl RelationshipStore {
         &self,
         user_id: Id<UserMarker>,
     ) -> Option<u8> {
-        self.list
-            .with_untracked(|list| list.iter().find(|r| r.id == user_id).map(|r| r.kind))
+        self.list.with_untracked(|list| {
+            list.iter()
+                .find(|r| r.id == user_id)
+                .map(|r| r.kind)
+        })
     }
 
     fn upsert(
@@ -136,7 +142,8 @@ impl Store for RelationshipStore {
             }
             Action::RelationshipRemove(data) => {
                 if let Some(id) = data.id {
-                    self.list.update(|list| list.retain(|r| r.id != id));
+                    self.list
+                        .update(|list| list.retain(|r| r.id != id));
                 }
             }
             _ => {}

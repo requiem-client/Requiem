@@ -359,7 +359,10 @@ mod tests {
         let found = filtered("  MESSAGES");
         let titles: Vec<String> = found
             .iter()
-            .flat_map(|(_, rows)| rows.iter().map(|r| requiem_i18n::text(r.title)))
+            .flat_map(|(_, rows)| {
+                rows.iter()
+                    .map(|r| requiem_i18n::text(r.title))
+            })
             .collect();
         assert!(titles.contains(&"Manage Messages".to_string()));
         assert!(!titles.contains(&"Connect".to_string()));

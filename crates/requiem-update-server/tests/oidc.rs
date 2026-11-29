@@ -111,7 +111,10 @@ fn without(
     mut claims: Value,
     key: &str,
 ) -> Value {
-    claims.as_object_mut().unwrap().remove(key);
+    claims
+        .as_object_mut()
+        .unwrap()
+        .remove(key);
     claims
 }
 
@@ -252,7 +255,13 @@ async fn an_unsigned_or_differently_signed_token_is_refused() {
 
     let genuine = token(&good_claims(), "test-kid");
     let (head, _) = genuine.rsplit_once('.').unwrap();
-    assert_eq!(status(a.authenticate(&format!("{head}.AAAA")).await), 401);
+    assert_eq!(
+        status(
+            a.authenticate(&format!("{head}.AAAA"))
+                .await
+        ),
+        401
+    );
 
     let mut header = Header::new(Algorithm::HS256);
     header.kid = Some("test-kid".into());

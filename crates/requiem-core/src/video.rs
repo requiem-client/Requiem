@@ -214,7 +214,9 @@ impl VideoPlayer {
                 Ok(path) => path,
                 Err(err) => {
                     log::warn!("failed to download video {url}: {err}");
-                    thread_shared.failed.store(true, Ordering::Relaxed);
+                    thread_shared
+                        .failed
+                        .store(true, Ordering::Relaxed);
                     return;
                 }
             };
@@ -247,24 +249,36 @@ impl VideoPlayer {
         &self,
         position_secs: f64,
     ) {
-        self.shared.ended.store(false, Ordering::Relaxed);
-        let _ = self.cmd_tx.send(Command::Seek(position_secs));
-        let _ = self.audio_cmd_tx.send(Command::Seek(position_secs));
+        self.shared
+            .ended
+            .store(false, Ordering::Relaxed);
+        let _ = self
+            .cmd_tx
+            .send(Command::Seek(position_secs));
+        let _ = self
+            .audio_cmd_tx
+            .send(Command::Seek(position_secs));
     }
 
     pub fn is_playing(&self) -> bool {
-        self.shared.playing.load(Ordering::Relaxed)
+        self.shared
+            .playing
+            .load(Ordering::Relaxed)
     }
 
     pub fn has_ended(&self) -> bool {
-        self.shared.ended.load(Ordering::Relaxed)
+        self.shared
+            .ended
+            .load(Ordering::Relaxed)
     }
 
     pub fn set_muted(
         &self,
         muted: bool,
     ) {
-        self.shared.muted.store(muted, Ordering::Relaxed);
+        self.shared
+            .muted
+            .store(muted, Ordering::Relaxed);
     }
 
     pub fn set_volume(
@@ -277,23 +291,35 @@ impl VideoPlayer {
     }
 
     pub fn is_muted(&self) -> bool {
-        self.shared.muted.load(Ordering::Relaxed)
+        self.shared
+            .muted
+            .load(Ordering::Relaxed)
     }
 
     pub fn has_failed(&self) -> bool {
-        self.shared.failed.load(Ordering::Relaxed)
+        self.shared
+            .failed
+            .load(Ordering::Relaxed)
     }
 
     pub fn position_secs(&self) -> f64 {
-        self.shared.position_micros.load(Ordering::Relaxed) as f64 / 1_000_000.0
+        self.shared
+            .position_micros
+            .load(Ordering::Relaxed) as f64
+            / 1_000_000.0
     }
 
     pub fn duration_secs(&self) -> f64 {
-        self.shared.duration_micros.load(Ordering::Relaxed) as f64 / 1_000_000.0
+        self.shared
+            .duration_micros
+            .load(Ordering::Relaxed) as f64
+            / 1_000_000.0
     }
 
     pub fn frame_version(&self) -> u64 {
-        self.shared.frame_version.load(Ordering::Relaxed)
+        self.shared
+            .frame_version
+            .load(Ordering::Relaxed)
     }
 
     pub fn current_frame(&self) -> Option<VideoFrame> {
@@ -337,9 +363,11 @@ fn locate_moov(
         }
         let size = match size32 {
             0 => total.saturating_sub(off),
-            1 if at + 16 <= prefix.len() => {
-                u64::from_be_bytes(prefix[at + 8..at + 16].try_into().unwrap())
-            }
+            1 if at + 16 <= prefix.len() => u64::from_be_bytes(
+                prefix[at + 8..at + 16]
+                    .try_into()
+                    .unwrap(),
+            ),
             1 => return Moov::NeedMore,
             n => n,
         };
@@ -504,8 +532,14 @@ fn audio_thread(
             s.audio_output_latency_micros
                 .store((delay_secs * 1_000_000.0) as u64, Ordering::Relaxed);
         }
-        let channels = s.audio_channels.load(Ordering::Relaxed).max(1) as f64;
-        let rate = s.audio_rate.load(Ordering::Relaxed).max(1) as f64;
+        let channels = s
+            .audio_channels
+            .load(Ordering::Relaxed)
+            .max(1) as f64;
+        let rate = s
+            .audio_rate
+            .load(Ordering::Relaxed)
+            .max(1) as f64;
         let muted = s.muted.load(Ordering::Relaxed);
         let gain = f32::from_bits(s.volume.load(Ordering::Relaxed));
         let mut guard = s
@@ -517,8 +551,13 @@ fn audio_thread(
             return;
         };
 
-        let generation = s.audio_generation.load(Ordering::Relaxed);
-        while queue.front().is_some_and(|c| c.generation != generation) {
+        let generation = s
+            .audio_generation
+            .load(Ordering::Relaxed);
+        while queue
+            .front()
+            .is_some_and(|c| c.generation != generation)
+        {
             queue.pop_front();
         }
         let first_pts = queue
@@ -544,7 +583,8 @@ fn audio_thread(
                 .lock()
                 .expect("video audio clock anchor mutex poisoned") =
                 (pts - delay_secs, Instant::now());
-            s.audio_started.store(true, Ordering::Relaxed);
+            s.audio_started
+                .store(true, Ordering::Relaxed);
         }
     });
     let Some(out) = AudioOut::open(fill) else {
@@ -580,8 +620,12 @@ fn audio_thread(
     shared
         .audio_channels
         .store(out_channels as u32, Ordering::Relaxed);
-    shared.audio_rate.store(out_rate, Ordering::Relaxed);
-    shared.has_audio.store(true, Ordering::Relaxed);
+    shared
+        .audio_rate
+        .store(out_rate, Ordering::Relaxed);
+    shared
+        .has_audio
+        .store(true, Ordering::Relaxed);
 
     let frame_bytes = out_channels as usize * out_rate as usize;
 
@@ -602,7 +646,9 @@ fn audio_thread(
             }
             seek_floor.set(None);
         }
-        let generation = shared.audio_generation.load(Ordering::Relaxed);
+        let generation = shared
+            .audio_generation
+            .load(Ordering::Relaxed);
         if let Some(queue) = shared
             .audio_queue
             .lock()
@@ -617,10 +663,12 @@ fn audio_thread(
             });
         }
         let chunk_secs = samples.len() as f64 / out_channels as f64 / out_rate as f64;
-        shared.audio_newest_queued_pts_micros.store(
-            ((pts_secs + chunk_secs).max(0.0) * 1_000_000.0) as u64,
-            Ordering::Relaxed,
-        );
+        shared
+            .audio_newest_queued_pts_micros
+            .store(
+                ((pts_secs + chunk_secs).max(0.0) * 1_000_000.0) as u64,
+                Ordering::Relaxed,
+            );
     };
 
     let resample_and_push = |resampler: &mut resampling::Context,
@@ -638,7 +686,10 @@ fn audio_thread(
                        shared: &Arc<SharedState>| {
         decoder.send_eof().ok();
         let mut decoded_audio = Audio::empty();
-        while decoder.receive_frame(&mut decoded_audio).is_ok() {
+        while decoder
+            .receive_frame(&mut decoded_audio)
+            .is_ok()
+        {
             resample_and_push(resampler, &decoded_audio, shared);
         }
 
@@ -664,7 +715,9 @@ fn audio_thread(
         if let Some(fresh) = make_resampler() {
             *resampler = fresh;
         }
-        shared.audio_generation.fetch_add(1, Ordering::Relaxed);
+        shared
+            .audio_generation
+            .fetch_add(1, Ordering::Relaxed);
         seek_floor.set(Some(secs.max(0.0)));
         if let Some(queue) = shared
             .audio_queue
@@ -678,14 +731,20 @@ fn audio_thread(
             .audio_newest_queued_pts_micros
             .store((secs * 1_000_000.0).max(0.0) as u64, Ordering::Relaxed);
 
-        shared.audio_started.store(false, Ordering::Relaxed);
+        shared
+            .audio_started
+            .store(false, Ordering::Relaxed);
 
         out.flush();
     };
     let pause = |shared: &Arc<SharedState>| {
         out.set_playing(false);
-        shared.audio_started.store(false, Ordering::Relaxed);
-        shared.audio_ready_to_play.store(false, Ordering::Relaxed);
+        shared
+            .audio_started
+            .store(false, Ordering::Relaxed);
+        shared
+            .audio_ready_to_play
+            .store(false, Ordering::Relaxed);
     };
 
     let mut playing = false;
@@ -695,7 +754,9 @@ fn audio_thread(
                 Ok(Command::Play) => {
                     rendezvous_play_start(&shared.audio_ready_to_play, &shared.video_ready_to_play);
                     playing = true;
-                    shared.audio_started.store(false, Ordering::Relaxed);
+                    shared
+                        .audio_started
+                        .store(false, Ordering::Relaxed);
                     out.set_playing(true);
                 }
                 Ok(Command::Pause) => continue,
@@ -786,7 +847,9 @@ fn audio_thread(
             if !interrupted {
                 thread::sleep(
                     Duration::from_micros(
-                        shared.audio_output_latency_micros.load(Ordering::Relaxed),
+                        shared
+                            .audio_output_latency_micros
+                            .load(Ordering::Relaxed),
                     )
                     .min(Duration::from_millis(500)),
                 );
@@ -804,7 +867,10 @@ fn audio_thread(
             continue;
         }
         let mut decoded_audio = Audio::empty();
-        while decoder.receive_frame(&mut decoded_audio).is_ok() {
+        while decoder
+            .receive_frame(&mut decoded_audio)
+            .is_ok()
+        {
             resample_and_push(&mut resampler, &decoded_audio, &shared);
         }
     }
@@ -853,7 +919,11 @@ fn seek_to(
 }
 
 fn audio_clock_secs(shared: &SharedState) -> Option<f64> {
-    if !shared.has_audio.load(Ordering::Relaxed) || !shared.audio_started.load(Ordering::Relaxed) {
+    if !shared.has_audio.load(Ordering::Relaxed)
+        || !shared
+            .audio_started
+            .load(Ordering::Relaxed)
+    {
         return None;
     }
     let (anchor_pts, anchor_wall) = *shared
@@ -940,7 +1010,10 @@ fn decode_preview_frame(
         if stream.index() != stream_index || decoder.send_packet(&packet).is_err() {
             continue;
         }
-        while decoder.receive_frame(&mut decoded).is_ok() {
+        while decoder
+            .receive_frame(&mut decoded)
+            .is_ok()
+        {
             let pts = decoded
                 .pts()
                 .map_or(target_secs, |p| p as f64 * f64::from(time_base));
@@ -979,12 +1052,17 @@ fn publish_video_frame(
         buf[row * row_bytes..(row + 1) * row_bytes]
             .copy_from_slice(&data[src_start..src_start + row_bytes]);
     }
-    *shared.frame.lock().expect("video frame mutex poisoned") = Some(VideoFrame {
+    *shared
+        .frame
+        .lock()
+        .expect("video frame mutex poisoned") = Some(VideoFrame {
         rgba: buf,
         width,
         height,
     });
-    shared.frame_version.fetch_add(1, Ordering::Relaxed);
+    shared
+        .frame_version
+        .fetch_add(1, Ordering::Relaxed);
     shared
         .position_micros
         .store((pts_secs * 1_000_000.0).max(0.0) as u64, Ordering::Relaxed);
@@ -1002,7 +1080,9 @@ fn decode_thread(
 ) {
     let result = decode_loop(&path, &shared, &cmd_rx, loop_playback);
     if result.is_err() {
-        shared.failed.store(true, Ordering::Relaxed);
+        shared
+            .failed
+            .store(true, Ordering::Relaxed);
     }
     let _ = fs::remove_file(&path);
 }
@@ -1025,8 +1105,11 @@ fn decode_loop(
         .expect("stream_index came from this same ictx")
         .time_base();
 
-    let context_decoder =
-        Context::from_parameters(ictx.stream(stream_index).unwrap().parameters())?;
+    let context_decoder = Context::from_parameters(
+        ictx.stream(stream_index)
+            .unwrap()
+            .parameters(),
+    )?;
     let mut decoder = context_decoder.decoder().video()?;
     let width = decoder.width();
     let height = decoder.height();
@@ -1071,11 +1154,17 @@ fn decode_loop(
                 Ok(Command::Play) => {
                     rendezvous_play_start(&shared.video_ready_to_play, &shared.audio_ready_to_play);
                     playing = true;
-                    shared.playing.store(true, Ordering::Relaxed);
-                    shared.ended.store(false, Ordering::Relaxed);
+                    shared
+                        .playing
+                        .store(true, Ordering::Relaxed);
+                    shared
+                        .ended
+                        .store(false, Ordering::Relaxed);
                     base_instant = Instant::now();
-                    base_position =
-                        shared.position_micros.load(Ordering::Relaxed) as f64 / 1_000_000.0;
+                    base_position = shared
+                        .position_micros
+                        .load(Ordering::Relaxed) as f64
+                        / 1_000_000.0;
                 }
                 Ok(Command::Pause) => continue,
                 Ok(Command::Seek(secs)) => {
@@ -1084,7 +1173,9 @@ fn decode_loop(
                     if let Err(err) = seek_to(&mut ictx, &mut decoder, secs) {
                         log::warn!("video seek failed, ignoring: {err}");
                     } else {
-                        shared.ended.store(false, Ordering::Relaxed);
+                        shared
+                            .ended
+                            .store(false, Ordering::Relaxed);
                         shared
                             .position_micros
                             .store((secs * 1_000_000.0) as u64, Ordering::Relaxed);
@@ -1118,15 +1209,21 @@ fn decode_loop(
         match cmd_rx.try_recv() {
             Ok(Command::Pause) => {
                 playing = false;
-                shared.playing.store(false, Ordering::Relaxed);
-                shared.video_ready_to_play.store(false, Ordering::Relaxed);
+                shared
+                    .playing
+                    .store(false, Ordering::Relaxed);
+                shared
+                    .video_ready_to_play
+                    .store(false, Ordering::Relaxed);
                 continue;
             }
             Ok(Command::Seek(secs)) => {
                 if let Err(err) = seek_to(&mut ictx, &mut decoder, secs) {
                     log::warn!("video seek failed, ignoring: {err}");
                 } else {
-                    shared.ended.store(false, Ordering::Relaxed);
+                    shared
+                        .ended
+                        .store(false, Ordering::Relaxed);
                     shared
                         .position_micros
                         .store((secs * 1_000_000.0) as u64, Ordering::Relaxed);
@@ -1144,7 +1241,9 @@ fn decode_loop(
         let Some((stream, packet)) = ictx.packets().next() else {
             if loop_playback {
                 if seek_to(&mut ictx, &mut decoder, 0.0).is_ok() {
-                    shared.position_micros.store(0, Ordering::Relaxed);
+                    shared
+                        .position_micros
+                        .store(0, Ordering::Relaxed);
                     base_instant = Instant::now();
                     base_position = 0.0;
                 }
@@ -1155,7 +1254,10 @@ fn decode_loop(
                 log::warn!("video decoder send_eof failed, skipping end-of-stream flush: {err}");
             } else {
                 let mut decoded = Video::empty();
-                while decoder.receive_frame(&mut decoded).is_ok() {
+                while decoder
+                    .receive_frame(&mut decoded)
+                    .is_ok()
+                {
                     let pts_secs = decoded
                         .pts()
                         .map_or(base_position, |p| p as f64 * f64::from(time_base));
@@ -1194,9 +1296,15 @@ fn decode_loop(
                     }
                 }
             }
-            shared.ended.store(true, Ordering::Relaxed);
-            shared.playing.store(false, Ordering::Relaxed);
-            shared.video_ready_to_play.store(false, Ordering::Relaxed);
+            shared
+                .ended
+                .store(true, Ordering::Relaxed);
+            shared
+                .playing
+                .store(false, Ordering::Relaxed);
+            shared
+                .video_ready_to_play
+                .store(false, Ordering::Relaxed);
             playing = false;
             continue;
         };
@@ -1209,7 +1317,10 @@ fn decode_loop(
             continue;
         }
         let mut decoded = Video::empty();
-        while decoder.receive_frame(&mut decoded).is_ok() {
+        while decoder
+            .receive_frame(&mut decoded)
+            .is_ok()
+        {
             let pts_secs = decoded
                 .pts()
                 .map_or(base_position, |p| p as f64 * f64::from(time_base));
@@ -1229,13 +1340,19 @@ fn decode_loop(
                 match cmd_rx.recv_timeout(remaining.min(Duration::from_millis(50))) {
                     Ok(Command::Pause) => {
                         playing = false;
-                        shared.playing.store(false, Ordering::Relaxed);
-                        shared.video_ready_to_play.store(false, Ordering::Relaxed);
+                        shared
+                            .playing
+                            .store(false, Ordering::Relaxed);
+                        shared
+                            .video_ready_to_play
+                            .store(false, Ordering::Relaxed);
                         continue 'outer;
                     }
                     Ok(Command::Seek(secs)) => {
                         if seek_to(&mut ictx, &mut decoder, secs).is_ok() {
-                            shared.ended.store(false, Ordering::Relaxed);
+                            shared
+                                .ended
+                                .store(false, Ordering::Relaxed);
                             shared
                                 .position_micros
                                 .store((secs * 1_000_000.0) as u64, Ordering::Relaxed);
@@ -1324,10 +1441,14 @@ impl VideoCache {
             return;
         }
         let (http, owned) = (self.http.clone(), url.to_string());
-        let handle = self
-            .runtime
-            .spawn(async move { fetch_head(&http, &owned, Some(PRELOAD_BYTES)).await.ok() });
-        self.preloads.borrow_mut().insert(url.to_string(), handle);
+        let handle = self.runtime.spawn(async move {
+            fetch_head(&http, &owned, Some(PRELOAD_BYTES))
+                .await
+                .ok()
+        });
+        self.preloads
+            .borrow_mut()
+            .insert(url.to_string(), handle);
     }
 
     pub fn existing(

@@ -62,7 +62,10 @@ pub const GG_SANS_MONO_FAMILY: &str = "gg sans mono";
 pub fn make_font_system() -> FontSystem {
     let mut system = FontSystem::new();
     let db = system.db_mut();
-    for bytes in fonts::gg_sans().iter().chain(fonts::gg_sans_mono()) {
+    for bytes in fonts::gg_sans()
+        .iter()
+        .chain(fonts::gg_sans_mono())
+    {
         db.load_font_data(bytes.clone());
     }
     system

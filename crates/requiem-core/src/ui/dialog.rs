@@ -57,7 +57,8 @@ impl Dialog {
         &self,
         after: impl FnOnce() + 'static,
     ) {
-        self.toggle.update(|t| *t = t.set(false));
+        self.toggle
+            .update(|t| *t = t.set(false));
         self.closing.set(self.closing.get() + 1);
         let ticket = self.closing.get();
         let this = self.clone();

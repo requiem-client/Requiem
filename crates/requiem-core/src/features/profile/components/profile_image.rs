@@ -142,13 +142,15 @@ fn crop_to(
     )
     .ok_or(PrepareError::Encode)?;
     let paint = Paint::default();
-    surface.canvas().draw_image_rect_with_sampling_options(
-        &source,
-        Some((&src, SrcRectConstraint::Strict)),
-        Rect::from_wh(out_w as f32, out_h as f32),
-        SamplingOptions::new(skia_safe::FilterMode::Linear, skia_safe::MipmapMode::Linear),
-        &paint,
-    );
+    surface
+        .canvas()
+        .draw_image_rect_with_sampling_options(
+            &source,
+            Some((&src, SrcRectConstraint::Strict)),
+            Rect::from_wh(out_w as f32, out_h as f32),
+            SamplingOptions::new(skia_safe::FilterMode::Linear, skia_safe::MipmapMode::Linear),
+            &paint,
+        );
     let cropped = surface.image_snapshot();
     let png = cropped
         .encode(None, EncodedImageFormat::PNG, 100)
@@ -168,7 +170,9 @@ mod tests {
         h: i32,
     ) -> Vec<u8> {
         let mut surface = surfaces::raster_n32_premul((w, h)).unwrap();
-        surface.canvas().clear(skia_safe::Color::RED);
+        surface
+            .canvas()
+            .clear(skia_safe::Color::RED);
         surface
             .image_snapshot()
             .encode(None, EncodedImageFormat::PNG, 100)
@@ -184,7 +188,11 @@ mod tests {
             (upload.preview.width(), upload.preview.height()),
             (AVATAR_SIZE, AVATAR_SIZE)
         );
-        assert!(upload.data_uri.starts_with("data:image/png;base64,"));
+        assert!(
+            upload
+                .data_uri
+                .starts_with("data:image/png;base64,")
+        );
     }
 
     #[test]

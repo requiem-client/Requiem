@@ -449,7 +449,12 @@ fn progress_bar_story() -> StoryView {
     let percent = signal("60".to_string());
     let controls = vec![text_control("Percent", &percent)];
     let canvas = canvas(move || {
-        let fraction = percent.get().trim().parse::<f32>().unwrap_or(0.0) / 100.0;
+        let fraction = percent
+            .get()
+            .trim()
+            .parse::<f32>()
+            .unwrap_or(0.0)
+            / 100.0;
         div()
             .style("width: 320px")
             .child(ProgressBarProps::new(0x706C_6179, fraction).build())
@@ -550,10 +555,13 @@ fn radio_group_story() -> StoryView {
             RadioOption::new(
                 value,
                 text,
-                toggles.iter().find(|(v, _)| *v == value).map_or_else(
-                    || ToggleState::new(chosen == value),
-                    |(_, memo)| memo.track(chosen == value),
-                ),
+                toggles
+                    .iter()
+                    .find(|(v, _)| *v == value)
+                    .map_or_else(
+                        || ToggleState::new(chosen == value),
+                        |(_, memo)| memo.track(chosen == value),
+                    ),
             )
         };
         RadioGroupProps::new(move |value: String| target.set(value))
@@ -675,7 +683,12 @@ fn text_area_story() -> StoryView {
     ];
     let canvas = canvas(move || {
         let props = input_props("", &placeholder.get())
-            .rows(rows.get().trim().parse::<u32>().unwrap_or(3))
+            .rows(
+                rows.get()
+                    .trim()
+                    .parse::<u32>()
+                    .unwrap_or(3),
+            )
             .read_only(read_only.get())
             .disabled(disabled.get());
         text_area(props)
@@ -756,7 +769,9 @@ fn select_story() -> StoryView {
             props = props.on_clear(move || clear.set(Vec::new()));
         }
 
-        div().style("width: 300px").child(props.build())
+        div()
+            .style("width: 300px")
+            .child(props.build())
     });
     StoryView { canvas, controls }
 }
@@ -801,7 +816,9 @@ fn field_story() -> StoryView {
         if let Some(error) = non_empty(error.get()) {
             props = props.error(error);
         }
-        div().style("width: 100%").child(props.build())
+        div()
+            .style("width: 100%")
+            .child(props.build())
     });
     StoryView { canvas, controls }
 }

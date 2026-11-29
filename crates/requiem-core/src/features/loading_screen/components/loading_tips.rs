@@ -76,7 +76,10 @@ mod tests {
             tips.iter()
                 .any(|t| t.contains(&Piece::Keys("shift+return".into())))
         );
-        assert!(tips.iter().any(|t| t.contains(&Piece::Bold("bold".into()))));
+        assert!(
+            tips.iter()
+                .any(|t| t.contains(&Piece::Bold("bold".into())))
+        );
         assert!(
             tips.iter()
                 .any(|t| t.contains(&Piece::Strike("secret".into())))

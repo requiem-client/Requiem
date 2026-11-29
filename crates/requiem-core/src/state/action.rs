@@ -490,7 +490,9 @@ fn error_context(
     json: &str,
     column: usize,
 ) -> String {
-    let mut start = column.saturating_sub(160).min(json.len());
+    let mut start = column
+        .saturating_sub(160)
+        .min(json.len());
     while !json.is_char_boundary(start) {
         start -= 1;
     }
@@ -607,25 +609,36 @@ impl Action {
                 }
                 // READY's merged_members runs parallel to `guilds` and its entries carry no guild_id.
                 let mut merged_members = ready.merged_members;
-                for (raw, entries) in ready.guilds.iter().zip(merged_members.iter_mut()) {
+                for (raw, entries) in ready
+                    .guilds
+                    .iter()
+                    .zip(merged_members.iter_mut())
+                {
                     #[derive(Deserialize)]
                     struct IdOnly {
                         id: Id<GuildMarker>,
                     }
                     if let Ok(IdOnly { id }) = serde_json::from_str(raw.get()) {
-                        for entry in entries.iter_mut().filter(|e| e.guild_id.is_none()) {
+                        for entry in entries
+                            .iter_mut()
+                            .filter(|e| e.guild_id.is_none())
+                        {
                             entry.guild_id = Some(id);
                         }
                     }
                 }
                 let extras = ReadyExtras {
-                    legacy_folders: ready.user_settings.and_then(|s| s.guild_folders),
+                    legacy_folders: ready
+                        .user_settings
+                        .and_then(|s| s.guild_folders),
                     users: ready.users,
                     relationships: ready.relationships,
                     private_channels: ready.private_channels,
                     read_state: ready.read_state,
                     user_guild_settings: ready.user_guild_settings,
-                    notification_flags: ready.notification_settings.map(|n| n.flags),
+                    notification_flags: ready
+                        .notification_settings
+                        .map(|n| n.flags),
                     merged_members,
                 };
                 Some(Self::ConnectionOpen {
@@ -927,13 +940,18 @@ mod tests {
     #[test]
     fn handled_events_match_from_gateway() {
         let source = include_str!("action.rs");
-        let body = &source[source.find("match event.name.as_str()").unwrap()..];
+        let body = &source[source
+            .find("match event.name.as_str()")
+            .unwrap()..];
         let body = &body[..body.find("_ => None").unwrap()];
         let mut arms: Vec<&str> = body
             .split('"')
             .skip(1)
             .step_by(2)
-            .filter(|s| s.chars().all(|c| c.is_ascii_uppercase() || c == '_'))
+            .filter(|s| {
+                s.chars()
+                    .all(|c| c.is_ascii_uppercase() || c == '_')
+            })
             .collect();
         arms.sort_unstable();
         arms.dedup();
@@ -980,7 +998,12 @@ mod tests {
         assert_eq!(guilds.len(), 1);
         assert_eq!(guilds[0].guild.id.get(), 20);
         assert_eq!(guilds[0].guild.name, "Lazy");
-        assert_eq!(guilds[0].channels[0].guild_id.map(|id| id.get()), Some(20));
+        assert_eq!(
+            guilds[0].channels[0]
+                .guild_id
+                .map(|id| id.get()),
+            Some(20)
+        );
     }
 
     #[test]
@@ -1034,7 +1057,10 @@ mod tests {
         };
         assert_eq!(user.id.get(), 1);
         assert_eq!(
-            guilds.iter().map(|g| g.guild.id.get()).collect::<Vec<_>>(),
+            guilds
+                .iter()
+                .map(|g| g.guild.id.get())
+                .collect::<Vec<_>>(),
             [10],
             "the stub and the malformed guild are skipped alone"
         );
@@ -1045,7 +1071,10 @@ mod tests {
         );
         assert_eq!(ready.relationships.len(), 1);
         assert_eq!(
-            ready.merged_members[0][0].roles.as_deref().map(<[_]>::len),
+            ready.merged_members[0][0]
+                .roles
+                .as_deref()
+                .map(<[_]>::len),
             Some(1)
         );
         let entry = &ready.read_state.unwrap().entries[0];
@@ -1115,7 +1144,10 @@ mod tests {
         let dm = c.dm().expect("a DM");
         assert_eq!(
             (
-                dm.recipients.iter().map(|r| r.get()).collect::<Vec<_>>(),
+                dm.recipients
+                    .iter()
+                    .map(|r| r.get())
+                    .collect::<Vec<_>>(),
                 dm.last_message_id.map(|m| m.get())
             ),
             (vec![2], Some(9))
@@ -1157,7 +1189,9 @@ mod tests {
             "the malformed member item is dropped alone"
         );
         assert_eq!(
-            u.members().map(|m| m.user.id.get()).collect::<Vec<_>>(),
+            u.members()
+                .map(|m| m.user.id.get())
+                .collect::<Vec<_>>(),
             [3]
         );
     }

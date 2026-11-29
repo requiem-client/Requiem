@@ -47,7 +47,8 @@ pub fn parse(value: &str) -> Option<Transform> {
         if s == "0" {
             Some(0.0)
         } else {
-            s.strip_suffix("px").and_then(|v| v.parse::<f32>().ok())
+            s.strip_suffix("px")
+                .and_then(|v| v.parse::<f32>().ok())
         }
     };
     let deg = |s: &str| {
@@ -78,7 +79,10 @@ pub fn parse(value: &str) -> Option<Transform> {
         let open = rest.find('(')?;
         let close = rest.find(')')?;
         let name = rest[..open].trim();
-        let args: Vec<&str> = rest[open + 1..close].split(',').map(str::trim).collect();
+        let args: Vec<&str> = rest[open + 1..close]
+            .split(',')
+            .map(str::trim)
+            .collect();
         match name {
             "scale" => {
                 let x = num(args[0])?;
@@ -120,7 +124,13 @@ pub fn parse_origin(value: &str) -> Option<(f32, f32)> {
             "top" => (0.0, Some(true)),
             "bottom" => (1.0, Some(true)),
             "center" => (0.5, None),
-            _ => (s.strip_suffix('%')?.parse::<f32>().ok()? / 100.0, None),
+            _ => (
+                s.strip_suffix('%')?
+                    .parse::<f32>()
+                    .ok()?
+                    / 100.0,
+                None,
+            ),
         })
     }
     let parts: Vec<&str> = value.split_whitespace().collect();

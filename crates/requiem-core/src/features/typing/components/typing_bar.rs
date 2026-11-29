@@ -184,11 +184,18 @@ fn display_name(
     user_id: Id<UserMarker>,
 ) -> Option<String> {
     if let Some(guild) = guild {
-        let named = state.members.by_guild.with_untracked(|all| {
-            all.get(&guild)?
-                .get(&user_id)
-                .map(|member| member.user.display_name(member.nick.as_deref()))
-        });
+        let named = state
+            .members
+            .by_guild
+            .with_untracked(|all| {
+                all.get(&guild)?
+                    .get(&user_id)
+                    .map(|member| {
+                        member
+                            .user
+                            .display_name(member.nick.as_deref())
+                    })
+            });
         if named.is_some() {
             return named;
         }
@@ -237,20 +244,24 @@ pub fn build(
         if names.is_empty() {
             return div().class(cls::TYPING_BAR);
         }
-        let pieces = sentence(&names).into_iter().map(|(text, is_name)| {
-            let (weight, color) = if is_name {
-                (Weight::SEMI_BOLD, TEXT_STRONG)
-            } else {
-                (Weight::MEDIUM, TEXT_SECONDARY)
-            };
-            let mut props = TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM).color(color);
-            props.weight = weight.into();
-            props.build()
-        });
+        let pieces = sentence(&names)
+            .into_iter()
+            .map(|(text, is_name)| {
+                let (weight, color) = if is_name {
+                    (Weight::SEMI_BOLD, TEXT_STRONG)
+                } else {
+                    (Weight::MEDIUM, TEXT_SECONDARY)
+                };
+                let mut props = TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM).color(color);
+                props.weight = weight.into();
+                props.build()
+            });
         div().class(cls::TYPING_BAR).children([
             backdrop(),
             Node::new("div", TypingDotsWidget).class(cls::TYPING_DOTS),
-            div().class(cls::TYPING_TEXT).children(pieces),
+            div()
+                .class(cls::TYPING_TEXT)
+                .children(pieces),
         ])
     })
     .style("width: 100%; flex-shrink: 0; margin-top: -24px")

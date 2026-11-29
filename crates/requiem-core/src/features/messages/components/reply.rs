@@ -200,7 +200,9 @@ pub fn bar(
                     Weight::BOLD,
                     color,
                 ));
-            bar = bar.child(toggle).child(div().class(cls::REPLY_DIVIDER));
+            bar = bar
+                .child(toggle)
+                .child(div().class(cls::REPLY_DIVIDER));
         }
         let close = ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -317,7 +319,11 @@ pub fn preview(
     if let Some(tag) = author_tag {
         line = line.child(tag.class(cls::REPLY_TAG));
     }
-    let line = line.child(div().class(cls::REPLY_SNIPPET).child(snippet));
+    let line = line.child(
+        div()
+            .class(cls::REPLY_SNIPPET)
+            .child(snippet),
+    );
     match jump {
         Some(jump) => Node::new("div", ClickAreaWidget::new().with_on_click(move || jump()))
             .class(cls::REPLY_JUMP)
@@ -426,30 +432,40 @@ mod tests {
         TextFonts::install_new(1024 * 1024);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let resolver: primitives::CustomEmojiResolver = Rc::new(|_, _| None);
         let wrap = |node: Node, _part: AuthorPart| node;
-        let body = div().class(message_list_cls::MESSAGE_BODY).child(preview(
-            None,
-            Some(("someone", None)),
-            None,
-            snippet,
-            Some(Rc::new(|| {})),
-            resolver,
-            Rc::default(),
-            Rc::default(),
-            Rc::default(),
-            &wrap,
-        ));
-        let row = div().class(message_list_cls::MESSAGE_ROW).children([
-            div().style("width: 40px; height: 40px; flex-shrink: 0"),
-            body,
-        ]);
+        let body = div()
+            .class(message_list_cls::MESSAGE_BODY)
+            .child(preview(
+                None,
+                Some(("someone", None)),
+                None,
+                snippet,
+                Some(Rc::new(|| {})),
+                resolver,
+                Rc::default(),
+                Rc::default(),
+                Rc::default(),
+                &wrap,
+            ));
+        let row = div()
+            .class(message_list_cls::MESSAGE_ROW)
+            .children([
+                div().style("width: 40px; height: 40px; flex-shrink: 0"),
+                body,
+            ]);
         let frame = tree.mount(
             root,
             div()
                 .class(message_list_cls::CHAT_FRAME)
-                .child(div().class(message_list_cls::MESSAGE_LIST).child(row)),
+                .child(
+                    div()
+                        .class(message_list_cls::MESSAGE_LIST)
+                        .child(row),
+                ),
         );
         tree.mount(
             root,

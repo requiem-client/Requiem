@@ -72,9 +72,15 @@ impl AudioRecording {
         &mut self,
         frame: &[f32],
     ) {
-        self.samples
-            .extend(frame.iter().map(|s| (s.clamp(-1.0, 1.0) * 32767.0) as i16));
-        let excess = self.samples.len().saturating_sub(RECORDING_SAMPLES);
+        self.samples.extend(
+            frame
+                .iter()
+                .map(|s| (s.clamp(-1.0, 1.0) * 32767.0) as i16),
+        );
+        let excess = self
+            .samples
+            .len()
+            .saturating_sub(RECORDING_SAMPLES);
         self.samples.drain(..excess);
     }
 

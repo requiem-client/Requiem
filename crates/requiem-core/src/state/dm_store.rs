@@ -81,8 +81,11 @@ impl DmStore {
         &self,
         id: Id<ChannelMarker>,
     ) -> Option<DmChannel> {
-        self.list
-            .with_untracked(|list| list.iter().find(|c| c.id == id).cloned())
+        self.list.with_untracked(|list| {
+            list.iter()
+                .find(|c| c.id == id)
+                .cloned()
+        })
     }
 
     pub fn with_user(
@@ -97,7 +100,12 @@ impl DmStore {
     }
 
     fn sort(list: &mut [DmChannel]) {
-        list.sort_by_key(|c| cmp::Reverse(c.last_message_id.map_or(c.id.get(), |m| m.get())));
+        list.sort_by_key(|c| {
+            cmp::Reverse(
+                c.last_message_id
+                    .map_or(c.id.get(), |m| m.get()),
+            )
+        });
     }
 
     fn upsert(
@@ -105,7 +113,10 @@ impl DmStore {
         channel: DmChannel,
     ) {
         self.list.update(|list| {
-            match list.iter_mut().find(|c| c.id == channel.id) {
+            match list
+                .iter_mut()
+                .find(|c| c.id == channel.id)
+            {
                 Some(slot) => *slot = channel,
                 None => list.push(channel),
             }
@@ -136,7 +147,8 @@ impl Store for DmStore {
             }
             Action::ChannelDelete(data) => {
                 let id = data.id;
-                self.list.update(|list| list.retain(|c| c.id != id));
+                self.list
+                    .update(|list| list.retain(|c| c.id != id));
             }
             Action::MessageCreate(message) => {
                 if let Some(mut channel) = self.find(message.channel_id) {

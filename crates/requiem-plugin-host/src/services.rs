@@ -164,7 +164,9 @@ pub trait HostServices: Send + Sync + 'static {
         guild_id: GuildId,
         id: RoleId,
     ) -> Option<RoleData> {
-        self.roles(guild_id).into_iter().find(|r| r.id == id)
+        self.roles(guild_id)
+            .into_iter()
+            .find(|r| r.id == id)
     }
     fn roles(
         &self,

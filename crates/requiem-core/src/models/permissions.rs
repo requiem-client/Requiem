@@ -252,9 +252,18 @@ fn raw_base(ctx: &MemberContext) -> Permissions {
         return Permissions::ALL;
     }
     let everyone = Id::<RoleMarker>::new(ctx.guild_id.get());
-    let mut bits = ctx.roles.get(&everyone).copied().unwrap_or_default();
+    let mut bits = ctx
+        .roles
+        .get(&everyone)
+        .copied()
+        .unwrap_or_default();
     for role in ctx.member_roles {
-        bits = bits | ctx.roles.get(role).copied().unwrap_or_default();
+        bits = bits
+            | ctx
+                .roles
+                .get(role)
+                .copied()
+                .unwrap_or_default();
     }
     if bits.contains(Permissions::ADMINISTRATOR) {
         Permissions::ALL
@@ -289,7 +298,8 @@ pub fn compute_channel_of_kind(
     }
     let mut bits = base;
     let apply = |bits: Permissions, overwrite: &PermissionOverwrite| {
-        bits.without(overwrite.deny).union(overwrite.allow)
+        bits.without(overwrite.deny)
+            .union(overwrite.allow)
     };
 
     if let Some(everyone) = overwrites
@@ -300,7 +310,11 @@ pub fn compute_channel_of_kind(
     }
     let (mut allow, mut deny) = (Permissions::NONE, Permissions::NONE);
     for overwrite in overwrites.iter().filter(|o| {
-        o.kind == OverwriteKind::Role && ctx.member_roles.iter().any(|r| r.get() == o.id)
+        o.kind == OverwriteKind::Role
+            && ctx
+                .member_roles
+                .iter()
+                .any(|r| r.get() == o.id)
     }) {
         allow = allow | overwrite.allow;
         deny = deny | overwrite.deny;
@@ -349,7 +363,10 @@ pub fn everyone_can(
     permission: Permissions,
 ) -> bool {
     let everyone = Id::<RoleMarker>::new(guild_id.get());
-    let mut bits = roles.get(&everyone).copied().unwrap_or_default();
+    let mut bits = roles
+        .get(&everyone)
+        .copied()
+        .unwrap_or_default();
     if bits.contains(Permissions::ADMINISTRATOR) {
         return true;
     }
@@ -357,7 +374,9 @@ pub fn everyone_can(
         .iter()
         .find(|o| o.kind == OverwriteKind::Role && o.id == guild_id.get())
     {
-        bits = bits.without(overwrite.deny).union(overwrite.allow);
+        bits = bits
+            .without(overwrite.deny)
+            .union(overwrite.allow);
     }
     bits.contains(permission)
 }

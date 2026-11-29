@@ -183,7 +183,9 @@ pub enum CardContainer {
 }
 
 pub fn footer_slot(child: Node) -> Node {
-    div().class(profile_popout::FOOTER).child(child)
+    div()
+        .class(profile_popout::FOOTER)
+        .child(child)
 }
 
 /// A user's bio with its inline markdown and emoji.
@@ -251,13 +253,17 @@ pub fn profile_card(
                     Node::new(
                         "div",
                         dim::DimWidget {
-                            cutout: view.status.map(|_| StatusCutout::ROUND_80),
+                            cutout: view
+                                .status
+                                .map(|_| StatusCutout::ROUND_80),
                         },
                     )
                     .class(cls::AVATAR_OVERLAY),
                 )
         }
-        None => div().class(cls::AVATAR_WRAP).child(avatar),
+        None => div()
+            .class(cls::AVATAR_WRAP)
+            .child(avatar),
     };
 
     let mut ring = div().class(cls::AVATAR_RING);
@@ -331,12 +337,14 @@ pub fn profile_card(
     if pronouns.is_empty() {
         username_row = username_row.class(cls::USERNAME_ROW_NO_PRONOUNS);
     } else {
-        username_row = username_row.child(separator_dot(TEXT_DEFAULT)).child(
-            TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build(),
-        );
+        username_row = username_row
+            .child(separator_dot(TEXT_DEFAULT))
+            .child(
+                TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
+                    .color(TEXT_STRONG)
+                    .line_clamp(1_u32)
+                    .build(),
+            );
     }
     if let Some(tag) = view
         .badges_from
@@ -359,7 +367,12 @@ pub fn profile_card(
     let mut body = StackProps::vertical()
         .gap(12)
         .full_width(false)
-        .padding(Padding::top(4).with_right(16).with_bottom(8).with_left(16))
+        .padding(
+            Padding::top(4)
+                .with_right(16)
+                .with_bottom(8)
+                .with_left(16),
+        )
         .build();
     if parts.roomy_body {
         body = body.class(cls::BODY_ROOMY);
@@ -404,7 +417,9 @@ pub fn profile_card(
                     .class(cls::PANEL_INLINE)
                     .children(content),
                 Some((primary, accent)) => {
-                    let inner = div().class(cls::THEMED_INNER).children(content);
+                    let inner = div()
+                        .class(cls::THEMED_INNER)
+                        .children(content);
                     Node::new(
                         "div",
                         GradientBoxWidget {

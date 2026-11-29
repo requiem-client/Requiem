@@ -37,8 +37,13 @@ mod tests {
     #[test]
     fn identify_has_the_shape_of_a_real_clients() {
         let payload = build("tok", &SuperProperties::desktop_like());
-        let keys =
-            |v: &serde_json::Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
+        let keys = |v: &serde_json::Value| {
+            v.as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect::<Vec<_>>()
+        };
         let d = &payload["d"];
         assert_eq!(
             keys(d),
@@ -62,7 +67,9 @@ mod tests {
                 "installation_id"
             ]
         );
-        let id = d["properties"]["installation_id"].as_str().unwrap();
+        let id = d["properties"]["installation_id"]
+            .as_str()
+            .unwrap();
         let (snowflake, token) = id.split_once('.').unwrap();
         assert!(snowflake.parse::<u64>().is_ok());
         assert_eq!(token.len(), 43);

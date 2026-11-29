@@ -69,7 +69,9 @@ fn run_effect(
     effect: &Rc<EffectState>,
     tree: &mut WidgetTree,
 ) {
-    effect.generation.set(effect.generation.get() + 1);
+    effect
+        .generation
+        .set(effect.generation.get() + 1);
     RUNNING.with(|stack| stack.borrow_mut().push(effect.clone()));
     (effect.run)(tree);
     RUNNING.with(|stack| {
@@ -113,7 +115,10 @@ fn flush_pending(tree: &mut WidgetTree) -> bool {
             if pending.is_empty() {
                 return Vec::new();
             }
-            pending.drain().map(|(_, effect)| effect).collect()
+            pending
+                .drain()
+                .map(|(_, effect)| effect)
+                .collect()
         });
         if batch.is_empty() {
             break;
@@ -179,10 +184,14 @@ impl<T> Signal<T> {
             match inner
                 .subscribers
                 .iter_mut()
-                .find(|(weak, _)| weak.upgrade().is_some_and(|e| e.id == effect.id))
-            {
+                .find(|(weak, _)| {
+                    weak.upgrade()
+                        .is_some_and(|e| e.id == effect.id)
+                }) {
                 Some(entry) => entry.1 = generation,
-                None => inner.subscribers.push((Rc::downgrade(&effect), generation)),
+                None => inner
+                    .subscribers
+                    .push((Rc::downgrade(&effect), generation)),
             }
         });
     }
@@ -264,10 +273,12 @@ impl<T> Signal<T> {
     fn schedule_subscribers(&self) {
         let mut inner = self.0.borrow_mut();
 
-        inner.subscribers.retain(|(weak, generation)| {
-            weak.upgrade()
-                .is_some_and(|e| e.generation.get() == *generation)
-        });
+        inner
+            .subscribers
+            .retain(|(weak, generation)| {
+                weak.upgrade()
+                    .is_some_and(|e| e.generation.get() == *generation)
+            });
         let live: Vec<Rc<EffectState>> = inner
             .subscribers
             .iter()
@@ -382,12 +393,18 @@ impl<K: hash::Hash + Eq + Clone, V> KeyedSignal<K, V> {
         &self,
         value: HashMap<K, V>,
     ) {
-        self.map.update_silent(|current| *current = value);
+        self.map
+            .update_silent(|current| *current = value);
         self.wake_all();
     }
 
     fn wake_all(&self) {
-        let watched: Vec<Signal<()>> = self.keys.borrow().values().cloned().collect();
+        let watched: Vec<Signal<()>> = self
+            .keys
+            .borrow()
+            .values()
+            .cloned()
+            .collect();
         for watched in watched {
             watched.set(());
         }
@@ -517,7 +534,11 @@ mod tests {
         let seen = Rc::new(RefCell::new(Vec::new()));
         let (seen_write, count_read) = (seen.clone(), count.clone());
         let _effect = create_effect(
-            move |_tree| seen_write.borrow_mut().push(count_read.get()),
+            move |_tree| {
+                seen_write
+                    .borrow_mut()
+                    .push(count_read.get())
+            },
             &mut tree,
         );
         assert_eq!(

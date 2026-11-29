@@ -51,7 +51,10 @@ pub async fn create_guild(
         .request_with_json("POST /guilds", wreq::Method::POST, "/guilds", &body)
         .await
         .map_err(|e| super::error_message(&e))?;
-    let created: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let created: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
     created
         .get("id")
         .and_then(|id| id.as_str()?.parse().ok())
@@ -99,7 +102,10 @@ pub async fn create_role(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn update_role(
@@ -118,7 +124,10 @@ pub async fn update_role(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn delete_role(
@@ -194,7 +203,9 @@ pub async fn update_guild(
         if let Some(value) = value {
             body.insert(
                 key.into(),
-                value.clone().map_or(serde_json::Value::Null, Into::into),
+                value
+                    .clone()
+                    .map_or(serde_json::Value::Null, Into::into),
             );
         }
     }

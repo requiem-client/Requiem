@@ -110,7 +110,10 @@ pub fn build(
         .build()
         .class(cls::POPOUT)
         .children([
-            div().class(cls::ROW).child(icon).child(text),
+            div()
+                .class(cls::ROW)
+                .child(icon)
+                .child(text),
             div().class(cls::CTA).child(learn_more),
         ]);
     layer

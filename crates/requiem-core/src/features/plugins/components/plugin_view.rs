@@ -172,7 +172,10 @@ impl Ctx<'_> {
                 with_color(heading.build(), view)
             }
             "mana:button" => {
-                let on_click = self.tree.action(id, "click").map(|a| self.action(a, true));
+                let on_click = self
+                    .tree
+                    .action(id, "click")
+                    .map(|a| self.action(a, true));
                 let variant = str_prop(view, "variant")
                     .and_then(ButtonVariant::parse)
                     .unwrap_or_default();
@@ -194,7 +197,12 @@ impl Ctx<'_> {
                 if let Some(name) = str_prop(view, "icon") {
                     button = button.icon(named_icon(name));
 
-                    if view.text.as_deref().unwrap_or_default().is_empty() {
+                    if view
+                        .text
+                        .as_deref()
+                        .unwrap_or_default()
+                        .is_empty()
+                    {
                         button.label = None;
                     }
                 }
@@ -214,7 +222,10 @@ impl Ctx<'_> {
                         .or_insert_with(|| ToggleMemo::new(checked))
                         .track(checked)
                 });
-                let on_change = self.tree.action(id, "change").map(|a| self.action(a, true));
+                let on_change = self
+                    .tree
+                    .action(id, "change")
+                    .map(|a| self.action(a, true));
                 let mut switch = SwitchProps::new(state, move |on: bool| {
                     if let Some(on_change) = &on_change {
                         on_change(Some(Value::Bool(on)));
@@ -290,7 +301,11 @@ impl Ctx<'_> {
                     Some("space-around") => Justify::SpaceAround,
                     _ => Justify::Start,
                 };
-                let gap = view.props.get("gap").and_then(Value::as_f64).unwrap_or(0.0) as f32;
+                let gap = view
+                    .props
+                    .get("gap")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(0.0) as f32;
                 stack
                     .gap(Space(gap))
                     .align(align)
@@ -306,9 +321,9 @@ impl Ctx<'_> {
         };
         let node = finish(node, view);
         match str_prop(view, "tooltip") {
-            Some(text) if view.tag != "mana:button" => {
-                TooltipProps::default().text(text.to_string()).build(node)
-            }
+            Some(text) if view.tag != "mana:button" => TooltipProps::default()
+                .text(text.to_string())
+                .build(node),
             _ => node,
         }
     }
@@ -420,7 +435,9 @@ impl Ctx<'_> {
             }
             None => Rc::new(|_| {}),
         };
-        let name = str_prop(view, "name").unwrap_or_default().to_string();
+        let name = str_prop(view, "name")
+            .unwrap_or_default()
+            .to_string();
         let spec = full_profile::PluginProfile {
             banner: str_prop(view, "banner").map(|src| {
                 let picture = self.image_node(env, src);
@@ -516,9 +533,14 @@ impl Ctx<'_> {
     ) -> String {
         if src.starts_with("plugin-image:") {
             let key = format!("{}/{src}", self.plugin_id);
-            if env.images.get_or_decode_image(&key).is_none() {
+            if env
+                .images
+                .get_or_decode_image(&key)
+                .is_none()
+            {
                 if let Some(bytes) = plugins::plugin_image(self.plugin_id, src) {
-                    env.images.insert_local(&key, bytes.into());
+                    env.images
+                        .insert_local(&key, bytes.into());
                 }
             }
             return key;
@@ -532,7 +554,11 @@ impl Ctx<'_> {
         view: &ViewNode,
     ) -> TextInputProps {
         let mut input = TextInputProps::new()
-            .text(str_prop(view, "text").unwrap_or_default().to_string())
+            .text(
+                str_prop(view, "text")
+                    .unwrap_or_default()
+                    .to_string(),
+            )
             .placeholder(
                 str_prop(view, "placeholder")
                     .unwrap_or_default()
@@ -626,7 +652,9 @@ fn str_prop<'a>(
     view: &'a ViewNode,
     name: &str,
 ) -> Option<&'a str> {
-    view.props.get(name).and_then(Value::as_str)
+    view.props
+        .get(name)
+        .and_then(Value::as_str)
 }
 
 fn bool_prop(
@@ -651,7 +679,9 @@ fn u32_prop(
 
 fn text_variant(name: Option<&str>) -> Option<TextVariant> {
     let name = name?;
-    let (family, weight) = name.split_once('/').unwrap_or((name, ""));
+    let (family, weight) = name
+        .split_once('/')
+        .unwrap_or((name, ""));
     Some(match (family, weight) {
         ("text-xxs", "normal") => TextVariant::TEXT_XXS_NORMAL,
         ("text-xxs", "medium") => TextVariant::TEXT_XXS_MEDIUM,

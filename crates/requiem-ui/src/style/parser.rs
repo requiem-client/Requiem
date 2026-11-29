@@ -99,7 +99,9 @@ impl<'i> AtRuleParser<'i> for TopLevelParser {
         input: &mut CssParser<'i, 't>,
     ) -> Result<Self::Prelude, ParseError<'i, Self::Error>> {
         if name.eq_ignore_ascii_case("keyframes") {
-            Ok(input.expect_ident_or_string()?.to_string())
+            Ok(input
+                .expect_ident_or_string()?
+                .to_string())
         } else {
             Err(input.new_error(BasicParseErrorKind::AtRuleInvalid(name)))
         }
@@ -186,7 +188,10 @@ impl<'i> DeclarationParser<'i> for DeclParser {
         let value_start = input.state();
 
         while input.next().is_ok() {}
-        let raw_value = input.slice_from(value_start.position()).trim().to_string();
+        let raw_value = input
+            .slice_from(value_start.position())
+            .trim()
+            .to_string();
         Ok(Declaration {
             name: name.as_ref().to_ascii_lowercase(),
             raw_value,

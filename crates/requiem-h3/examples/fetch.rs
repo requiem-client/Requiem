@@ -17,9 +17,14 @@ use wreq::IntoEmulation;
 async fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let insecure = args.iter().any(|a| a == "--insecure");
-    let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
+    let positional: Vec<&String> = args
+        .iter()
+        .filter(|a| !a.starts_with("--"))
+        .collect();
     let url = positional.first().expect("a URL");
-    let rest = url.strip_prefix("https://").expect("https URL");
+    let rest = url
+        .strip_prefix("https://")
+        .expect("https URL");
     let (host, path) = rest
         .split_once('/')
         .map_or((rest, "/".to_string()), |(h, p)| (h, format!("/{p}")));
@@ -40,7 +45,10 @@ async fn main() {
     let connection = requiem_h3::connect(
         remote,
         host,
-        emulation.tls_options.clone().expect("tls options"),
+        emulation
+            .tls_options
+            .clone()
+            .expect("tls options"),
         !insecure,
         None,
         Duration::from_secs(10),

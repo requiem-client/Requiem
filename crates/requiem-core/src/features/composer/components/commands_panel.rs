@@ -125,7 +125,9 @@ fn sections(
     let matches = |name: &str| {
         let name = name.to_lowercase();
         name.starts_with(&query)
-            || name.split(' ').any(|word| word.starts_with(&query))
+            || name
+                .split(' ')
+                .any(|word| word.starts_with(&query))
             || name.contains(&format!(" {query}"))
     };
     let mut sections: Vec<Section> = Vec::new();
@@ -183,7 +185,11 @@ fn sections(
                 .filter(|o| o.required)
                 .map(|o| o.name.clone())
                 .collect(),
-            optional: entry.options.iter().filter(|o| !o.required).count(),
+            optional: entry
+                .options
+                .iter()
+                .filter(|o| !o.required)
+                .count(),
             action: Action::Begin(Box::new(entry), None),
         })
         .collect();
@@ -227,7 +233,9 @@ pub fn handle_key(
     if rows.is_empty() {
         return false;
     }
-    let selected = SELECTED.with(|s| s.peek()).min(rows.len() - 1);
+    let selected = SELECTED
+        .with(|s| s.peek())
+        .min(rows.len() - 1);
     let move_to = |index: usize| {
         SELECTED.with(|s| s.set(index));
         let top = row_top(&rows_by_section(&rows), index);
@@ -322,7 +330,9 @@ pub fn panel(
         if flat.is_empty() {
             return div();
         }
-        let selected = SELECTED.with(Signal::get).min(flat.len() - 1);
+        let selected = SELECTED
+            .with(Signal::get)
+            .min(flat.len() - 1);
         let scroll = SCROLL.with(Signal::get);
 
         let icon_of = |app: &Option<CommandApp>, class: &'static str| -> Node {
@@ -359,7 +369,9 @@ pub fn panel(
                 Some(_) => icon_of(&section.app, cls::CMD_RAIL_ICON),
                 None => slash_glyph(cls::CMD_RAIL_GLYPH),
             };
-            let mut item = div().class(cls::CMD_RAIL_ITEM).child(glyph);
+            let mut item = div()
+                .class(cls::CMD_RAIL_ITEM)
+                .child(glyph);
             if owns_selection {
                 item = item.class(cls::CMD_RAIL_ITEM_SELECTED);
             }
@@ -380,14 +392,16 @@ pub fn panel(
                 None => slash_glyph(cls::CMD_SECTION_ICON),
             };
             let mut block = div().class(cls::CMD_SECTION).child(
-                div().class(cls::CMD_SECTION_HEADER).children([
-                    header_icon,
-                    TextProps::styled(section.name.clone(), TextVariant::TEXT_SM_SEMIBOLD)
-                        .line_height(18.0_f32)
-                        .color(TEXT_DEFAULT)
-                        .line_clamp(1_u32)
-                        .build(),
-                ]),
+                div()
+                    .class(cls::CMD_SECTION_HEADER)
+                    .children([
+                        header_icon,
+                        TextProps::styled(section.name.clone(), TextVariant::TEXT_SM_SEMIBOLD)
+                            .line_height(18.0_f32)
+                            .color(TEXT_DEFAULT)
+                            .line_clamp(1_u32)
+                            .build(),
+                    ]),
             );
             for row in &section.rows {
                 let is_selected = index == selected;
@@ -422,15 +436,17 @@ pub fn panel(
                         );
                     }
                 }
-                let info = div().class(cls::CMD_ROW_INFO).children([
-                    usage,
-                    TextProps::styled(row.description.clone(), TextVariant::TEXT_XS_NORMAL)
-                        .line_height(16.0_f32)
-                        .color(TEXT_SUBTLE)
-                        .line_clamp(1_u32)
-                        .build()
-                        .class(cls::CMD_ROW_DESCRIPTION),
-                ]);
+                let info = div()
+                    .class(cls::CMD_ROW_INFO)
+                    .children([
+                        usage,
+                        TextProps::styled(row.description.clone(), TextVariant::TEXT_XS_NORMAL)
+                            .line_height(16.0_f32)
+                            .color(TEXT_SUBTLE)
+                            .line_clamp(1_u32)
+                            .build()
+                            .class(cls::CMD_ROW_DESCRIPTION),
+                    ]);
                 let source = TextProps::styled(row.source.clone(), TextVariant::TEXT_XS_NORMAL)
                     .line_height(16.0_f32)
                     .color(TEXT_SUBTLE)

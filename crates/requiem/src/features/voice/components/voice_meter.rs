@@ -64,9 +64,15 @@ impl Widget for MicTestMeter {
         frame.set_color(style.text_color.unwrap_or(Color::BLACK));
         canvas.draw_rect(Rect::from_xywh(rect.x, rect.y, width, height), &frame);
 
-        let empty = style.background.unwrap_or(Color::DARK_GRAY);
-        let start = style.border_left_color.unwrap_or(Color::YELLOW);
-        let end = style.border_right_color.unwrap_or(Color::GREEN);
+        let empty = style
+            .background
+            .unwrap_or(Color::DARK_GRAY);
+        let start = style
+            .border_left_color
+            .unwrap_or(Color::YELLOW);
+        let end = style
+            .border_right_color
+            .unwrap_or(Color::GREEN);
         let stops = [Color4f::from(start), Color4f::from(end)];
         let gradient = linear_gradient(
             (

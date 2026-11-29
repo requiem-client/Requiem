@@ -95,9 +95,14 @@ impl SlideShow {
         step: impl Fn(usize) -> Node,
     ) -> Node {
         let _showing = self.index();
-        let mut host = div().class(slides::HOST).bind_style(self.host.clone());
+        let mut host = div()
+            .class(slides::HOST)
+            .bind_style(self.host.clone());
         for slot in 0..2 {
-            let content = self.slots[slot].get().map(&step).unwrap_or_else(div);
+            let content = self.slots[slot]
+                .get()
+                .map(&step)
+                .unwrap_or_else(div);
             host = host.child(
                 div()
                     .class(slides::SLOT)
@@ -184,7 +189,10 @@ impl SlideShow {
             let mut anim = self.anim.borrow_mut();
             let Some(anim) = anim.as_mut() else { return };
             let now = Instant::now();
-            let mut remaining = now.duration_since(anim.last).as_secs_f32().min(0.1);
+            let mut remaining = now
+                .duration_since(anim.last)
+                .as_secs_f32()
+                .min(0.1);
             anim.last = now;
             while remaining > 0.0 {
                 let dt = remaining.min(0.004);

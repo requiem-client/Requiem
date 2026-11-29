@@ -28,7 +28,11 @@ fn copy_ffmpeg_dlls(out_dir: &str) {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().and_then(|e| e.to_str()) == Some("dll") {
+        if path
+            .extension()
+            .and_then(|e| e.to_str())
+            == Some("dll")
+        {
             let dest = target_dir.join(path.file_name().unwrap());
             let _ = fs::copy(&path, &dest);
         }

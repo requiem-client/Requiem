@@ -80,7 +80,13 @@ impl Widget for SwitchWidget {
         rect: AbsoluteRect,
         _style: &ComputedStyle,
     ) {
-        let t = (self.state.changed_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0);
+        let t = (self
+            .state
+            .changed_at
+            .elapsed()
+            .as_secs_f32()
+            / DURATION_SECS)
+            .min(1.0);
 
         let (bg_from, bg_to, border_from, border_to) = if self.state.on {
             (OFF_BG, BRAND, OFF_BORDER, BACKGROUND_MOD_SUBTLE)

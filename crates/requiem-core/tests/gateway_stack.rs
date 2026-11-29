@@ -60,14 +60,21 @@ async fn serve(
             let query = Arc::new(Mutex::new(String::new()));
             let seen = query.clone();
             let callback = move |request: &Request, response: Response| {
-                *seen.lock().unwrap() = request.uri().query().unwrap_or_default().to_string();
+                *seen.lock().unwrap() = request
+                    .uri()
+                    .query()
+                    .unwrap_or_default()
+                    .to_string();
                 Ok(response)
             };
             let Ok(mut socket) = tokio_tungstenite::accept_hdr_async(stream, callback).await else {
                 return;
             };
             let query = query.lock().unwrap().clone();
-            queries.lock().unwrap().push(query.clone());
+            queries
+                .lock()
+                .unwrap()
+                .push(query.clone());
             let understood = match speaks {
                 Speaks::Plain => !query.contains("compress=") && query.contains("encoding=json"),
                 Speaks::Zlib => {
@@ -110,7 +117,9 @@ async fn connect_to(
     Option<stack::Stack>,
     Result<(), gateway::GatewayError>,
 ) {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .unwrap();
     let base = format!("ws://{}", listener.local_addr().unwrap());
     let queries = Arc::new(Mutex::new(Vec::new()));
     tokio::spawn(serve(listener, speaks, queries.clone()));
@@ -179,7 +188,9 @@ async fn the_wire_format_falls_back_and_the_working_one_is_remembered() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn an_address_that_names_its_encoding_is_not_negotiated() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .unwrap();
     let base = format!(
         "ws://{}/?encoding=etf&v=9&compress=zstd-stream",
         listener.local_addr().unwrap()
@@ -233,21 +244,32 @@ async fn serve_etf_hello_then_decode_error(
             let query = Arc::new(Mutex::new(String::new()));
             let seen = query.clone();
             let callback = move |request: &Request, response: Response| {
-                *seen.lock().unwrap() = request.uri().query().unwrap_or_default().to_string();
+                *seen.lock().unwrap() = request
+                    .uri()
+                    .query()
+                    .unwrap_or_default()
+                    .to_string();
                 Ok(response)
             };
             let Ok(mut socket) = tokio_tungstenite::accept_hdr_async(stream, callback).await else {
                 return;
             };
             let query = query.lock().unwrap().clone();
-            queries.lock().unwrap().push(query.clone());
+            queries
+                .lock()
+                .unwrap()
+                .push(query.clone());
             if query.contains("encoding=etf") {
                 let hello = serde_json::json!({ "op": 10, "d": { "heartbeat_interval": 41250 } });
                 let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
-                encoder.write_all(&gateway::etf::encode(&hello)).unwrap();
+                encoder
+                    .write_all(&gateway::etf::encode(&hello))
+                    .unwrap();
                 encoder.flush().unwrap();
                 let frame = mem::take(encoder.get_mut());
-                let _ = socket.send(Message::binary(frame)).await;
+                let _ = socket
+                    .send(Message::binary(frame))
+                    .await;
                 let _ = socket.next().await;
                 let _ = socket
                     .close(Some(protocol::CloseFrame {
@@ -289,7 +311,9 @@ async fn an_etf_identify_rejected_with_4002_falls_back_to_json() {
     env::set_var("APPDATA", &dir);
     env::set_var("XDG_CONFIG_HOME", &dir);
 
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .unwrap();
     let base = format!("ws://{}", listener.local_addr().unwrap());
     let queries = Arc::new(Mutex::new(Vec::new()));
     tokio::spawn(serve_etf_hello_then_decode_error(listener, queries.clone()));

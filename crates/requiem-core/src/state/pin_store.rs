@@ -121,7 +121,8 @@ impl PinStore {
     ) {
         self.by_channel.update(|all| {
             if let Some(pins) = all.get_mut(&channel_id) {
-                pins.items.retain(|pin| pin.message.id != message_id);
+                pins.items
+                    .retain(|pin| pin.message.id != message_id);
             }
         });
     }
@@ -158,17 +159,23 @@ impl Store for PinStore {
             Action::ChannelPinsUpdate { channel_id, .. } => self.mark_stale(*channel_id),
             Action::MessageUpdate(message) => {
                 let found = self.by_channel.with_untracked(|all| {
-                    all.get(&message.channel_id).is_some_and(|pins| {
-                        pins.items.iter().any(|pin| pin.message.id == message.id)
-                    })
+                    all.get(&message.channel_id)
+                        .is_some_and(|pins| {
+                            pins.items
+                                .iter()
+                                .any(|pin| pin.message.id == message.id)
+                        })
                 });
                 if found {
                     self.by_channel.update(|all| {
-                        if let Some(pin) = all.get_mut(&message.channel_id).and_then(|pins| {
-                            pins.items
-                                .iter_mut()
-                                .find(|pin| pin.message.id == message.id)
-                        }) {
+                        if let Some(pin) = all
+                            .get_mut(&message.channel_id)
+                            .and_then(|pins| {
+                                pins.items
+                                    .iter_mut()
+                                    .find(|pin| pin.message.id == message.id)
+                            })
+                        {
                             pin.message = message.clone();
                         }
                     });
@@ -176,8 +183,11 @@ impl Store for PinStore {
             }
             Action::MessageDelete { id, channel_id }
                 if self.by_channel.with_untracked(|all| {
-                    all.get(channel_id)
-                        .is_some_and(|pins| pins.items.iter().any(|pin| pin.message.id == *id))
+                    all.get(channel_id).is_some_and(|pins| {
+                        pins.items
+                            .iter()
+                            .any(|pin| pin.message.id == *id)
+                    })
                 }) =>
             {
                 self.remove(*channel_id, *id);

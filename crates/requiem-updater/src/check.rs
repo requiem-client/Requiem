@@ -102,7 +102,10 @@ pub async fn check_at(
                     let _ = db.set_meta(&serial_key(&source.base), &manifest.serial.to_string());
                 }
                 if let Decision::Update { version, artifact } = decision {
-                    if best.as_ref().is_none_or(|b| version > b.version) {
+                    if best
+                        .as_ref()
+                        .is_none_or(|b| version > b.version)
+                    {
                         best = Some(Offer {
                             version,
                             artifact: artifact.clone(),

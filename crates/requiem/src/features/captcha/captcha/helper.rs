@@ -93,21 +93,31 @@ pub fn run() -> i32 {
         let proxy = proxy.clone();
         thread::spawn(move || {
             let mut sink = String::new();
-            while stdin.lock().read_line(&mut sink).is_ok_and(|read| read > 0) {
+            while stdin
+                .lock()
+                .read_line(&mut sink)
+                .is_ok_and(|read| read > 0)
+            {
                 sink.clear();
             }
             let _ = proxy.send_event(Msg::ParentGone);
         });
     }
 
-    let (width, height) = event_loop.primary_monitor().map_or(WINDOW_SIZE, |monitor| {
-        let scale = monitor.scale_factor();
-        let screen = monitor.size();
-        (
-            WINDOW_SIZE.0.min(screen.width as f64 / scale - 48.0),
-            WINDOW_SIZE.1.min(screen.height as f64 / scale - 96.0),
-        )
-    });
+    let (width, height) = event_loop
+        .primary_monitor()
+        .map_or(WINDOW_SIZE, |monitor| {
+            let scale = monitor.scale_factor();
+            let screen = monitor.size();
+            (
+                WINDOW_SIZE
+                    .0
+                    .min(screen.width as f64 / scale - 48.0),
+                WINDOW_SIZE
+                    .1
+                    .min(screen.height as f64 / scale - 96.0),
+            )
+        });
     let mut window = WindowBuilder::new()
         .with_title(requiem_i18n::t!("captcha-title"))
         .with_inner_size(LogicalSize::new(width, height))
@@ -152,7 +162,13 @@ pub fn run() -> i32 {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     let webview = builder.build(&window);
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let webview = { builder.build_gtk(window.default_vbox().expect("tao windows have a vbox")) };
+    let webview = {
+        builder.build_gtk(
+            window
+                .default_vbox()
+                .expect("tao windows have a vbox"),
+        )
+    };
     let webview = match webview {
         Ok(webview) => webview,
         Err(err) => return unavailable(format!("no webview: {err}")),

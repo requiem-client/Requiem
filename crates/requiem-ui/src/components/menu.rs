@@ -169,7 +169,11 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                 )
                 .class(cls::ITEM);
                 if let Some(leading) = leading {
-                    row = row.child(super::div().class(cls::LEADING).child(leading));
+                    row = row.child(
+                        super::div()
+                            .class(cls::LEADING)
+                            .child(leading),
+                    );
                 }
                 let mut row = row.child(label);
                 if danger {

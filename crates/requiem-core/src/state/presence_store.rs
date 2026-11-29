@@ -40,7 +40,12 @@ pub struct PresenceStore {
 }
 
 fn parse(entry: &PresenceWire) -> (Id<UserMarker>, UserPresence) {
-    let status = PresenceStatus::from_gateway(entry.status.as_deref().unwrap_or("offline"));
+    let status = PresenceStatus::from_gateway(
+        entry
+            .status
+            .as_deref()
+            .unwrap_or("offline"),
+    );
     let custom_status = CustomStatus::from_activities(&entry.activities)
         .filter(|_| status != PresenceStatus::Offline);
     (
@@ -80,11 +85,15 @@ impl PresenceStore {
         if let Some(existing) = self.watched.borrow().get(&user_id) {
             return existing.clone();
         }
-        let current = self
-            .by_user
-            .with_untracked(|all| all.get(&user_id).cloned().unwrap_or_default());
+        let current = self.by_user.with_untracked(|all| {
+            all.get(&user_id)
+                .cloned()
+                .unwrap_or_default()
+        });
         let watched = signal(current);
-        self.watched.borrow_mut().insert(user_id, watched.clone());
+        self.watched
+            .borrow_mut()
+            .insert(user_id, watched.clone());
         watched
     }
 
@@ -116,7 +125,10 @@ impl Store for PresenceStore {
         match action {
             Action::ReadySupplemental(friends) => {
                 log::debug!("presences: {} from READY_SUPPLEMENTAL", friends.len());
-                for (id, presence) in friends.iter().map(|friend| parse(&friend.presence)) {
+                for (id, presence) in friends
+                    .iter()
+                    .map(|friend| parse(&friend.presence))
+                {
                     self.set(id, presence);
                 }
             }

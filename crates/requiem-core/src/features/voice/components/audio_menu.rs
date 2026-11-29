@@ -77,7 +77,11 @@ fn items(kind: Kind) -> Vec<ContextItem> {
             )));
             items.push(ContextItem::Separator);
 
-            if !settings.mode_options.shortcut.is_empty() {
+            if !settings
+                .mode_options
+                .shortcut
+                .is_empty()
+            {
                 let ptt = settings.mode == InputMode::PushToTalk;
                 let studio = settings.active_input_profile == Some(InputProfile::Studio);
                 let mut item =
@@ -136,7 +140,11 @@ fn device_submenu(
     };
     let default_label = requiem_i18n::t!("voice-default-device").to_string();
     ContextItem::action(label, || {})
-        .subtitle(chosen.clone().unwrap_or_else(|| default_label.clone()))
+        .subtitle(
+            chosen
+                .clone()
+                .unwrap_or_else(|| default_label.clone()),
+        )
         .submenu(move || {
             let chosen = if input {
                 voice_settings::get().input_device

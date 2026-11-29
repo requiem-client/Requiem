@@ -202,7 +202,10 @@ fn main() {
 
     let forced = env::var("REQUIEM_LOCALE").is_ok();
     let requested: Vec<String> = match env::var("REQUIEM_LOCALE") {
-        Ok(list) => list.split(',').map(|tag| tag.trim().to_string()).collect(),
+        Ok(list) => list
+            .split(',')
+            .map(|tag| tag.trim().to_string())
+            .collect(),
         Err(_) => sys_locale::get_locales().collect(),
     };
     requiem_emoji::init(None);
@@ -211,7 +214,10 @@ fn main() {
     emoji_display::install(emoji_skin::restyle);
     timestamp::install(timestamps::format);
     language_settings::init(
-        &requested.iter().map(String::as_str).collect::<Vec<_>>(),
+        &requested
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
         forced,
     );
 
@@ -401,7 +407,10 @@ fn run_splash_helper() -> SplashOutcome {
         Ok(exe) => exe,
         Err(e) => return SplashOutcome::Unavailable(e.to_string()),
     };
-    match Command::new(exe).arg(splash::FLAG).status() {
+    match Command::new(exe)
+        .arg(splash::FLAG)
+        .status()
+    {
         Ok(status) => match status.code() {
             Some(splash::EXIT_READY) => SplashOutcome::Ready,
             Some(splash::EXIT_QUIT) => SplashOutcome::Quit,
@@ -466,7 +475,10 @@ fn run() -> Result<(), RunError> {
     }
 
     let instances = InstanceStore::load(InstanceStore::default_path());
-    if instances.selected_instance().is_official() {
+    if instances
+        .selected_instance()
+        .is_official()
+    {
         runtime.spawn(net_profile::warm_up_dns());
     }
     let initial_session = stored_session(&instances);
@@ -475,7 +487,11 @@ fn run() -> Result<(), RunError> {
     if let Some(dir) = plugins::default_dir() {
         let slot = plugin_wake.clone();
         plugins::init(dir, move || {
-            if let Some(proxy) = slot.lock().expect("plugin wake slot poisoned").as_ref() {
+            if let Some(proxy) = slot
+                .lock()
+                .expect("plugin wake slot poisoned")
+                .as_ref()
+            {
                 let _ = proxy.send_event(AppEvent::Wake);
             }
         });
@@ -517,7 +533,11 @@ fn run() -> Result<(), RunError> {
         deliver: {
             let proxy_slot = services.proxy_slot.clone();
             Arc::new(move |outcome| {
-                if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+                if let Some(proxy) = proxy_slot
+                    .lock()
+                    .expect("proxy slot poisoned")
+                    .as_ref()
+                {
                     let _ = proxy.send_event(AppEvent::Auth(outcome));
                 }
             })
@@ -597,7 +617,10 @@ fn connect_proxy(
 ) {
     let proxy = app.proxy();
 
-    *services.proxy_slot.lock().expect("proxy slot poisoned") = Some(proxy.clone());
+    *services
+        .proxy_slot
+        .lock()
+        .expect("proxy slot poisoned") = Some(proxy.clone());
     {
         let proxy = Mutex::new(proxy.clone());
         requiem_notifications::init(move |channel_id| {
@@ -616,7 +639,9 @@ fn connect_proxy(
                 .send_event(AppEvent::Update(event));
         });
     }
-    *plugin_wake.lock().expect("plugin wake slot poisoned") = Some(proxy.clone());
+    *plugin_wake
+        .lock()
+        .expect("plugin wake slot poisoned") = Some(proxy.clone());
     *services.emoji_insert_proxy.borrow_mut() = Some(proxy);
 }
 
@@ -890,15 +915,20 @@ fn notify_incoming_message(
                     .and_then(|url| images?.get_or_decode_image(url))
                     .or_else(|| {
                         // No avatar of their own: the default one, in their color.
-                        notification.icon_url.is_none().then(|| {
-                            let discriminator = state
-                                .users
-                                .get(notification.author_id)
-                                .map_or_else(|| "0".to_string(), |user| user.discriminator);
-                            let color =
-                                ui::default_avatar_color(notification.author_id, &discriminator);
-                            avatar_color::default_avatar_image(color)
-                        })?
+                        notification
+                            .icon_url
+                            .is_none()
+                            .then(|| {
+                                let discriminator = state
+                                    .users
+                                    .get(notification.author_id)
+                                    .map_or_else(|| "0".to_string(), |user| user.discriminator);
+                                let color = ui::default_avatar_color(
+                                    notification.author_id,
+                                    &discriminator,
+                                );
+                                avatar_color::default_avatar_image(color)
+                            })?
                     });
                 match (avatar, notification.icon_url.clone(), images) {
                     (None, Some(url), Some(images)) => {
@@ -962,7 +992,9 @@ fn index_channels_from_dispatch(
             continue;
         }
         {
-            let mut index = index.lock().expect("channel/guild index poisoned");
+            let mut index = index
+                .lock()
+                .expect("channel/guild index poisoned");
             for channel in &guild.channels {
                 index.insert(channel.id, guild.id);
             }
@@ -1099,7 +1131,9 @@ async fn send_uploads(
                         let proxy = proxy.clone();
                         Arc::new(move |progress: UploadProgress| {
                             let step = (progress.total / 100).max(1);
-                            let mut last = last_sent.lock().expect("progress poisoned");
+                            let mut last = last_sent
+                                .lock()
+                                .expect("progress poisoned");
                             if progress.sent.saturating_sub(*last) < step
                                 && progress.sent != progress.total
                                 && *last != 0
@@ -1135,7 +1169,9 @@ async fn send_uploads(
                             }
                         }
                     };
-                    done.lock().expect("upload tasks poisoned").remove(&nonce);
+                    done.lock()
+                        .expect("upload tasks poisoned")
+                        .remove(&nonce);
                     let _ = proxy.send_event(event);
                 });
                 running
@@ -1306,7 +1342,8 @@ fn init_log() {
         .init();
     log::info!(
         "logging to {}",
-        path.unwrap_or_else(|| "<stderr>".into()).display()
+        path.unwrap_or_else(|| "<stderr>".into())
+            .display()
     );
 
     // A panic would otherwise reach only stderr, which a windowed build doesn't show, and

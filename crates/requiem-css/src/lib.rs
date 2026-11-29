@@ -40,7 +40,10 @@ pub fn process_crate(
 
     for path in &module_files {
         let rel_path = rel_path_str(path, manifest_dir);
-        let file_name = path.file_name().unwrap().to_string_lossy();
+        let file_name = path
+            .file_name()
+            .unwrap()
+            .to_string_lossy();
         let stem = file_name
             .strip_suffix(".module.css")
             .expect("collect_css only classifies *.module.css files as modules")
@@ -90,7 +93,10 @@ fn collect_css(
             collect_css(&path, modules, globals);
             continue;
         }
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        let Some(name) = path
+            .file_name()
+            .and_then(|n| n.to_str())
+        else {
             continue;
         };
         if name.ends_with(".module.css") {
@@ -138,13 +144,21 @@ fn rewrite_stylesheet(
                 }
                 i += 1;
             }
-            out.push_str(&chars[block_start..i].iter().collect::<String>());
+            out.push_str(
+                &chars[block_start..i]
+                    .iter()
+                    .collect::<String>(),
+            );
             prelude_start = i;
             continue;
         }
         i += 1;
     }
-    out.push_str(&chars[prelude_start..].iter().collect::<String>());
+    out.push_str(
+        &chars[prelude_start..]
+            .iter()
+            .collect::<String>(),
+    );
     out
 }
 
@@ -287,7 +301,11 @@ fn sanitize_ident(s: &str) -> String {
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { '_' })
         .collect();
-    if out.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+    if out
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_ascii_digit())
+    {
         out.insert(0, '_');
     }
     out

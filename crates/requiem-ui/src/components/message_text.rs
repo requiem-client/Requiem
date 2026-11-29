@@ -377,7 +377,9 @@ impl Shared {
         level: usize,
     ) -> Node {
         let props = &self.props;
-        let line_height = props.line_height.unwrap_or(props.size * 1.2);
+        let line_height = props
+            .line_height
+            .unwrap_or(props.size * 1.2);
 
         let digits = (list.start + list.items.len().saturating_sub(1) as u64)
             .to_string()
@@ -405,7 +407,9 @@ impl Shared {
                 boxed().style(format!("width: {BULLET_SIZE}px; height: {BULLET_SIZE}px; flex: none; border-radius: {}px; margin-top: {top}px; margin-right: {BULLET_GAP}px; {look}", BULLET_SIZE / 2.0))
             };
             let marker_box = boxed().style(format!("display: flex; flex-direction: row; justify-content: flex-end; flex: none; width: {indent}px")).child(marker);
-            let content = self.column(item, level + 1).style("flex: 1; min-width: 0");
+            let content = self
+                .column(item, level + 1)
+                .style("flex: 1; min-width: 0");
             rows = rows.child(
                 boxed()
                     .style("display: flex; flex-direction: row")

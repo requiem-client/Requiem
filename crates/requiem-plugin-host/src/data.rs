@@ -354,10 +354,18 @@ impl IncomingOutcome {
         &mut self,
         keep: impl Fn(&str) -> bool,
     ) {
-        if self.hidden.as_ref().is_some_and(|h| !keep(&h.plugin)) {
+        if self
+            .hidden
+            .as_ref()
+            .is_some_and(|h| !keep(&h.plugin))
+        {
             self.hidden = None;
         }
-        if self.kept_deleted.as_ref().is_some_and(|h| !keep(&h.plugin)) {
+        if self
+            .kept_deleted
+            .as_ref()
+            .is_some_and(|h| !keep(&h.plugin))
+        {
             self.kept_deleted = None;
         }
         if self
@@ -367,26 +375,63 @@ impl IncomingOutcome {
         {
             self.display_content = None;
         }
-        self.annotations.retain(|a| keep(&a.plugin));
+        self.annotations
+            .retain(|a| keep(&a.plugin));
         self.spans.retain(|a| keep(&a.plugin));
-        self.decorations.retain(|a| keep(&a.plugin));
-        self.embed_states.retain(|a| keep(&a.plugin));
-        self.attachment_states.retain(|a| keep(&a.plugin));
-        self.author_display.retain(|a| keep(&a.plugin));
+        self.decorations
+            .retain(|a| keep(&a.plugin));
+        self.embed_states
+            .retain(|a| keep(&a.plugin));
+        self.attachment_states
+            .retain(|a| keep(&a.plugin));
+        self.author_display
+            .retain(|a| keep(&a.plugin));
     }
 
     pub fn plugins(&self) -> impl Iterator<Item = &str> {
         self.hidden
             .iter()
             .map(|h| h.plugin.as_str())
-            .chain(self.kept_deleted.iter().map(|h| h.plugin.as_str()))
-            .chain(self.display_content.iter().map(|d| d.plugin.as_str()))
-            .chain(self.annotations.iter().map(|a| a.plugin.as_str()))
-            .chain(self.spans.iter().map(|a| a.plugin.as_str()))
-            .chain(self.decorations.iter().map(|a| a.plugin.as_str()))
-            .chain(self.embed_states.iter().map(|a| a.plugin.as_str()))
-            .chain(self.attachment_states.iter().map(|a| a.plugin.as_str()))
-            .chain(self.author_display.iter().map(|a| a.plugin.as_str()))
+            .chain(
+                self.kept_deleted
+                    .iter()
+                    .map(|h| h.plugin.as_str()),
+            )
+            .chain(
+                self.display_content
+                    .iter()
+                    .map(|d| d.plugin.as_str()),
+            )
+            .chain(
+                self.annotations
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
+            .chain(
+                self.spans
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
+            .chain(
+                self.decorations
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
+            .chain(
+                self.embed_states
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
+            .chain(
+                self.attachment_states
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
+            .chain(
+                self.author_display
+                    .iter()
+                    .map(|a| a.plugin.as_str()),
+            )
     }
 }
 

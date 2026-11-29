@@ -190,7 +190,8 @@ impl TextWidget {
     fn metrics(&self) -> Metrics {
         Metrics::new(
             self.font_size,
-            self.line_height.unwrap_or(self.font_size * 1.2),
+            self.line_height
+                .unwrap_or(self.font_size * 1.2),
         )
     }
 
@@ -302,9 +303,14 @@ impl TextWidget {
 
         let fits: Option<Box<dyn Fn(&Buffer) -> bool>> = if layout.nowrap && layout.ellipsis {
             Some(Box::new(move |b: &Buffer| {
-                b.layout_runs().fold(0.0f32, |w, run| w.max(run.line_w)) <= width + 0.5
+                b.layout_runs()
+                    .fold(0.0f32, |w, run| w.max(run.line_w))
+                    <= width + 0.5
             }))
-        } else if let Some(lines) = layout.line_clamp.filter(|_| !layout.nowrap) {
+        } else if let Some(lines) = layout
+            .line_clamp
+            .filter(|_| !layout.nowrap)
+        {
             Some(Box::new(move |b: &Buffer| {
                 b.layout_runs().count() <= lines as usize
             }))
@@ -316,11 +322,19 @@ impl TextWidget {
             return buffer;
         }
 
-        let boundaries: Vec<usize> = self.text.char_indices().map(|(i, _)| i).collect();
+        let boundaries: Vec<usize> = self
+            .text
+            .char_indices()
+            .map(|(i, _)| i)
+            .collect();
         let truncated = |k: usize| {
             format!(
                 "{}\u{2026}",
-                self.text[..boundaries.get(k).copied().unwrap_or(self.text.len())].trim_end()
+                self.text[..boundaries
+                    .get(k)
+                    .copied()
+                    .unwrap_or(self.text.len())]
+                    .trim_end()
             )
         };
         let (mut lo, mut hi) = (0usize, boundaries.len());
@@ -526,9 +540,11 @@ fn to_cosmic_color(color: Color) -> CosmicColor {
 }
 
 fn buffer_extent(buffer: &Buffer) -> (f32, f32) {
-    buffer.layout_runs().fold((0.0f32, 0.0f32), |(w, h), run| {
-        (w.max(run.line_w), h.max(run.line_top + run.line_height))
-    })
+    buffer
+        .layout_runs()
+        .fold((0.0f32, 0.0f32), |(w, h), run| {
+            (w.max(run.line_w), h.max(run.line_top + run.line_height))
+        })
 }
 
 impl Widget for TextWidget {
@@ -558,7 +574,8 @@ impl Widget for TextWidget {
             || (!self.text_layout.nowrap
                 && matches!(available_space.width, AvailableSpace::Definite(_)))
         {
-            self.last_measured_width.set(Some(width));
+            self.last_measured_width
+                .set(Some(width));
         }
 
         let compute = || {
@@ -600,7 +617,10 @@ impl Widget for TextWidget {
         content_width: f32,
     ) -> Option<f32> {
         self.with_buffer(content_width, false, |buffer| {
-            buffer.layout_runs().next().map(|run| run.line_y)
+            buffer
+                .layout_runs()
+                .next()
+                .map(|run| run.line_y)
         })
     }
 
@@ -617,7 +637,8 @@ impl Widget for TextWidget {
         true
     }
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.selection_key().map(|_| CursorIcon::Text)
+        self.selection_key()
+            .map(|_| CursorIcon::Text)
     }
 
     fn selection_key(&self) -> Option<u64> {
@@ -643,12 +664,15 @@ impl Widget for TextWidget {
         rect: AbsoluteRect,
     ) -> u64 {
         self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            buffer.layout_runs().last().map_or(0, |run| {
-                super::message_text::encode_cursor(
-                    run.line_i,
-                    run.glyphs.last().map_or(0, |g| g.end),
-                )
-            })
+            buffer
+                .layout_runs()
+                .last()
+                .map_or(0, |run| {
+                    super::message_text::encode_cursor(
+                        run.line_i,
+                        run.glyphs.last().map_or(0, |g| g.end),
+                    )
+                })
         })
     }
 
@@ -725,7 +749,10 @@ impl Widget for TextWidget {
                 scale: scale_factor.to_bits(),
                 w: px_w,
                 h: px_h,
-                gradient: self.gradient.as_ref().map_or(0, TextGradient::key),
+                gradient: self
+                    .gradient
+                    .as_ref()
+                    .map_or(0, TextGradient::key),
             };
             let cached = self
                 .layer
@@ -791,7 +818,9 @@ impl TextWidget {
         let key = LayerCacheKey {
             content: content_hash(&self.text, &self.strong),
             font_size: self.font_size.to_bits(),
-            line_height: self.line_height.map_or(u32::MAX, f32::to_bits),
+            line_height: self
+                .line_height
+                .map_or(u32::MAX, f32::to_bits),
             weight: *self.weight as u16,
             italic: self.italic,
             letter_spacing: self.letter_spacing.to_bits(),
@@ -833,7 +862,9 @@ impl TextWidget {
         size: (i32, i32),
     ) -> Option<skia_safe::Image> {
         let mut surface = surfaces::raster_n32_premul(size)?;
-        surface.canvas().clear(Color::TRANSPARENT);
+        surface
+            .canvas()
+            .clear(Color::TRANSPARENT);
         let mut font_system = self.font_system.borrow_mut();
         draw_buffer(
             surface.canvas(),
@@ -866,7 +897,10 @@ fn offset_at(
         } else {
             runs.last().unwrap_or(first)
         });
-    let mut index = run.glyphs.first().map_or(0, |g| g.start);
+    let mut index = run
+        .glyphs
+        .first()
+        .map_or(0, |g| g.start);
     for glyph in run.glyphs {
         if local_x < glyph.x + glyph.w / 2.0 {
             return super::message_text::encode_cursor(run.line_i, glyph.start);
@@ -904,7 +938,12 @@ fn selected_text(
         super::message_text::decode_cursor(range.1),
     );
     let mut out = String::new();
-    for (line, text) in buffer.lines.iter().map(|l| l.text()).enumerate() {
+    for (line, text) in buffer
+        .lines
+        .iter()
+        .map(|l| l.text())
+        .enumerate()
+    {
         if line < start_line || line > end_line {
             continue;
         }
@@ -1144,7 +1183,8 @@ mod text_layout_tests {
         let (lines, width) = widget.with_buffer(100.0, false, |b| {
             (
                 b.layout_runs().count(),
-                b.layout_runs().fold(0.0f32, |w, r| w.max(r.line_w)),
+                b.layout_runs()
+                    .fold(0.0f32, |w, r| w.max(r.line_w)),
             )
         });
         assert_eq!(lines, 1);
@@ -1176,8 +1216,13 @@ mod text_layout_tests {
     fn wrapping_depends_only_on_the_width_not_on_measure_history() {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
-        let widths: Vec<f32> = (-30..=30).map(|i| natural - 1.0 + i as f32 * 0.1).collect();
-        let ascending: Vec<usize> = widths.iter().map(|w| measured_lines(&widget, *w)).collect();
+        let widths: Vec<f32> = (-30..=30)
+            .map(|i| natural - 1.0 + i as f32 * 0.1)
+            .collect();
+        let ascending: Vec<usize> = widths
+            .iter()
+            .map(|w| measured_lines(&widget, *w))
+            .collect();
         let descending: Vec<usize> = widths
             .iter()
             .rev()

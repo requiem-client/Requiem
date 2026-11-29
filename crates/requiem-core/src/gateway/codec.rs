@@ -44,11 +44,14 @@ const ZLIB_SUFFIX: [u8; 4] = [0x00, 0x00, 0xFF, 0xFF];
 
 impl Codec {
     pub fn for_url(url: &str) -> Self {
-        let query = url.split_once('?').map_or("", |(_, q)| q);
+        let query = url
+            .split_once('?')
+            .map_or("", |(_, q)| q);
         let param = |name: &str| {
-            query
-                .split('&')
-                .find_map(|pair| pair.strip_prefix(name)?.strip_prefix('='))
+            query.split('&').find_map(|pair| {
+                pair.strip_prefix(name)?
+                    .strip_prefix('=')
+            })
         };
         let compression = match param("compress") {
             Some("zstd-stream") => Compression::Zstd(raw::Decoder::new().expect("zstd decoder")),
@@ -195,7 +198,9 @@ mod tests {
             json!({ "op": 10, "d": { "heartbeat_interval": 41250 } }),
             json!({ "op": 0, "t": "READY", "s": 1, "d": { "session_id": "abc", "users": [] } }),
         ] {
-            encoder.write_all(&etf::encode(&payload)).unwrap();
+            encoder
+                .write_all(&etf::encode(&payload))
+                .unwrap();
             encoder.flush().unwrap();
             frames.push(mem::take(encoder.get_mut()));
         }
@@ -204,7 +209,10 @@ mod tests {
             r#"{"op":10,"d":{"heartbeat_interval":41250}}"#,
             r#"{"op":0,"t":"READY","s":1,"d":{"session_id":"abc","users":[]}}"#,
         ]) {
-            let text = codec.decode(WsMessage::binary(frame)).unwrap().unwrap();
+            let text = codec
+                .decode(WsMessage::binary(frame))
+                .unwrap()
+                .unwrap();
             assert_eq!(
                 serde_json::from_str::<Value>(&text).unwrap(),
                 serde_json::from_str::<Value>(expected).unwrap()

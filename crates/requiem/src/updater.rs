@@ -62,7 +62,10 @@ pub const POST_UPDATE_FLAG: &str = "--post-update";
 pub const APPLY_FLAG: &str = "--apply-update";
 
 pub fn install_dir() -> Option<PathBuf> {
-    env::current_exe().ok()?.parent().map(PathBuf::from)
+    env::current_exe()
+        .ok()?
+        .parent()
+        .map(PathBuf::from)
 }
 
 pub fn update_root() -> Option<PathBuf> {
@@ -87,7 +90,9 @@ pub fn current_version() -> semver::Version {
 }
 
 pub fn run_helper_if_asked(args: &[String]) -> Option<i32> {
-    let at = args.iter().position(|a| a == APPLY_FLAG)?;
+    let at = args
+        .iter()
+        .position(|a| a == APPLY_FLAG)?;
     Some(match apply::helper_args_from(&args[at + 1..]) {
         Some(helper) => apply::run_helper(&helper),
         None => 64,
@@ -109,7 +114,10 @@ pub fn on_start(args: &[String]) {
         );
         run::skip_version(requiem_db::Db::shared(), &report.version);
     }
-    if args.iter().any(|a| a == POST_UPDATE_FLAG) {
+    if args
+        .iter()
+        .any(|a| a == POST_UPDATE_FLAG)
+    {
         log::info!(
             "started after an update; vouching for it in {}s",
             HEALTHY_AFTER.as_secs()

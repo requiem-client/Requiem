@@ -110,8 +110,16 @@ pub fn build(
         ));
     }
 
-    let required: Vec<_> = preview.permissions.iter().filter(|p| p.required).collect();
-    let optional: Vec<_> = preview.permissions.iter().filter(|p| !p.required).collect();
+    let required: Vec<_> = preview
+        .permissions
+        .iter()
+        .filter(|p| p.required)
+        .collect();
+    let optional: Vec<_> = preview
+        .permissions
+        .iter()
+        .filter(|p| !p.required)
+        .collect();
 
     let mut panel = div().class(cls::PANEL);
     if required.is_empty() && optional.is_empty() {
@@ -165,7 +173,10 @@ pub fn build(
         .iter()
         .filter(|p| p.required || state.chosen.contains(&p.name))
         .map(|p| p.name.as_str());
-    let mut body = div().class(cls::DIALOG).child(hero).child(panel);
+    let mut body = div()
+        .class(cls::DIALOG)
+        .child(hero)
+        .child(panel);
     if plugin_parts::can_exfiltrate(granted) {
         body = body.child(subtle(
             requiem_i18n::t!("plugins-install-warning"),
@@ -192,7 +203,11 @@ pub fn build(
         let (signal, dir, chosen) = (
             signal.clone(),
             preview.dir.clone(),
-            state.chosen.iter().cloned().collect::<Vec<_>>(),
+            state
+                .chosen
+                .iter()
+                .cloned()
+                .collect::<Vec<_>>(),
         );
         let label = if update {
             requiem_i18n::t!("plugins-update-confirm")

@@ -296,7 +296,12 @@ fn short(text: &str) -> String {
         .map(|c| if c == '\n' { ' ' } else { c })
         .collect();
     if flat.chars().count() > 60 {
-        format!("{}…", flat.chars().take(60).collect::<String>())
+        format!(
+            "{}…",
+            flat.chars()
+                .take(60)
+                .collect::<String>()
+        )
     } else {
         flat
     }
@@ -340,7 +345,8 @@ fn take_snapshot(tree: &WidgetTree) -> Snapshot {
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return;
         }
-        out.nodes.push(entry_of(tree, id, depth));
+        out.nodes
+            .push(entry_of(tree, id, depth));
         out.total += 1;
         for &child in &tree.nodes[id].children {
             walk(tree, child, depth + 1, out);
@@ -488,7 +494,10 @@ fn node_details(
 ) -> Option<Details> {
     let node = tree.nodes.get(id)?;
     let rects = paint::all_absolute_rects(tree);
-    let rect = rects.get(&id).copied().unwrap_or_default();
+    let rect = rects
+        .get(&id)
+        .copied()
+        .unwrap_or_default();
     let layout = &node.layout;
     let box_model = BoxModel {
         width: layout.size.width,
@@ -537,12 +546,16 @@ fn node_details(
     push(
         &mut props,
         "hovered",
-        tree.hovered_path.contains(&id).to_string(),
+        tree.hovered_path
+            .contains(&id)
+            .to_string(),
     );
     push(
         &mut props,
         "active",
-        tree.active_path.contains(&id).to_string(),
+        tree.active_path
+            .contains(&id)
+            .to_string(),
     );
     push(
         &mut props,
@@ -552,7 +565,9 @@ fn node_details(
     push(
         &mut props,
         "text input",
-        node.widget.wants_text_input().to_string(),
+        node.widget
+            .wants_text_input()
+            .to_string(),
     );
     push(
         &mut props,

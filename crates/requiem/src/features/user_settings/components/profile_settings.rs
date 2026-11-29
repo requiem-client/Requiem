@@ -127,7 +127,8 @@ pub fn has_nitro(user: Option<&User>) -> bool {
     if devtools::spoof_nitro() {
         return true;
     }
-    user.and_then(|u| u.premium_type).is_some_and(|t| t > 0)
+    user.and_then(|u| u.premium_type)
+        .is_some_and(|t| t > 0)
 }
 
 fn solid(color: Color) -> String {
@@ -147,10 +148,13 @@ pub fn open_dialog(
     settings_ui: &Signal<SettingsUiState>,
     dialog: ProfileDialog,
 ) {
-    settings_ui.peek().profile_dialog.update(|d| {
-        d.dialog = Some(dialog);
-        d.open = d.open.set(true);
-    });
+    settings_ui
+        .peek()
+        .profile_dialog
+        .update(|d| {
+            d.dialog = Some(dialog);
+            d.open = d.open.set(true);
+        });
 }
 
 fn pick_image(
@@ -221,9 +225,19 @@ fn target_color(
     target: ColorTarget,
 ) -> i64 {
     match target {
-        ColorTarget::Banner => d.accent_color.unwrap_or(DEFAULT_BANNER_COLOR),
-        ColorTarget::ThemePrimary => d.theme_colors.unwrap_or(ProfileDraft::DEFAULT_THEME).0,
-        ColorTarget::ThemeAccent => d.theme_colors.unwrap_or(ProfileDraft::DEFAULT_THEME).1,
+        ColorTarget::Banner => d
+            .accent_color
+            .unwrap_or(DEFAULT_BANNER_COLOR),
+        ColorTarget::ThemePrimary => {
+            d.theme_colors
+                .unwrap_or(ProfileDraft::DEFAULT_THEME)
+                .0
+        }
+        ColorTarget::ThemeAccent => {
+            d.theme_colors
+                .unwrap_or(ProfileDraft::DEFAULT_THEME)
+                .1
+        }
         ColorTarget::PreviewPrimary => d.preview_colors().0,
         ColorTarget::PreviewAccent => d.preview_colors().1,
     }
@@ -237,10 +251,20 @@ fn apply_color(
     draft.update(|d| match target {
         ColorTarget::Banner => d.accent_color = Some(rgb),
         ColorTarget::ThemePrimary => {
-            d.theme_colors = Some((rgb, d.theme_colors.unwrap_or(ProfileDraft::DEFAULT_THEME).1))
+            d.theme_colors = Some((
+                rgb,
+                d.theme_colors
+                    .unwrap_or(ProfileDraft::DEFAULT_THEME)
+                    .1,
+            ))
         }
         ColorTarget::ThemeAccent => {
-            d.theme_colors = Some((d.theme_colors.unwrap_or(ProfileDraft::DEFAULT_THEME).0, rgb))
+            d.theme_colors = Some((
+                d.theme_colors
+                    .unwrap_or(ProfileDraft::DEFAULT_THEME)
+                    .0,
+                rgb,
+            ))
         }
         ColorTarget::PreviewPrimary => d.preview_theme = Some((rgb, d.preview_colors().1)),
         ColorTarget::PreviewAccent => d.preview_theme = Some((d.preview_colors().0, rgb)),
@@ -308,7 +332,9 @@ fn color_field(
     })
     .class(c::COLOR_POPOUT_SLOT);
 
-    let anchor = div().class(c::SWATCH_ANCHOR).children([swatch, popout]);
+    let anchor = div()
+        .class(c::SWATCH_ANCHOR)
+        .children([swatch, popout]);
     match caption {
         Some(text) => StackProps::vertical()
             .align(Align::Center)
@@ -343,7 +369,11 @@ fn build_bio(
     emoji_picker: &EmojiPickerState,
     initial: &str,
 ) -> Node {
-    let remaining = |text: &str| BIO_LIMIT.saturating_sub(text.chars().count()).to_string();
+    let remaining = |text: &str| {
+        BIO_LIMIT
+            .saturating_sub(text.chars().count())
+            .to_string()
+    };
     let count = signal::signal(remaining(initial));
     let (bio_draft, count_for_change) = (draft.clone(), count.clone());
     let input = message_list::chat_input(TextInputProps::default())
@@ -461,7 +491,9 @@ pub fn build_page(
             }
             None => None,
         };
-        banner_hash = profile.as_ref().and_then(|p| p.user.banner.clone());
+        banner_hash = profile
+            .as_ref()
+            .and_then(|p| p.user.banner.clone());
         fetched_profile = profile.clone();
         if !draft.peek().seeded && (profile.is_some() || http.is_none()) {
             let name = user
@@ -477,7 +509,9 @@ pub fn build_page(
                 .as_ref()
                 .map(|p| p.user.bio.clone())
                 .unwrap_or_default();
-            let accent = profile.as_ref().and_then(|p| p.user.accent_color);
+            let accent = profile
+                .as_ref()
+                .and_then(|p| p.user.accent_color);
             let theme = profile
                 .as_ref()
                 .and_then(|p| p.user_profile.as_ref())
@@ -545,7 +579,9 @@ pub fn build_page(
             build_server_tab(state, settings_ui, &draft, &data, queries, http, &ui)
         }
     };
-    div().class(c::PAGE).children([tabs, body])
+    div()
+        .class(c::PAGE)
+        .children([tabs, body])
 }
 
 fn input(
@@ -610,7 +646,9 @@ fn build_main_tab(
         let (settings_ui, draft, user_has_avatar) = (
             settings_ui.clone(),
             draft.clone(),
-            data.user.as_ref().is_some_and(|u| u.avatar.is_some()),
+            data.user
+                .as_ref()
+                .is_some_and(|u| u.avatar.is_some()),
         );
         move |d| {
             let mut controls = vec![{
@@ -842,7 +880,9 @@ fn build_promo() -> Node {
         .label(requiem_i18n::t!("profile-settings-go-to-shop").to_string())
         .on_click(|| {})
         .build();
-    div().class(c::PROMO).children([copy, button])
+    div()
+        .class(c::PROMO)
+        .children([copy, button])
 }
 
 fn build_previews(
@@ -859,24 +899,30 @@ fn build_previews(
         move || build_nameplate(&draft.get(), &data, per_server)
     });
     div().class(c::PREVIEWS).children([
-        StackProps::vertical().full_width(false).build().children([
-            TextProps::styled(
-                requiem_i18n::t!("profile-settings-preview"),
-                TextVariant::TEXT_MD_MEDIUM,
-            )
-            .color(TEXT_STRONG)
-            .build(),
-            preview,
-        ]),
-        StackProps::vertical().full_width(false).build().children([
-            TextProps::styled(
-                requiem_i18n::t!("profile-settings-nameplate"),
-                TextVariant::TEXT_MD_MEDIUM,
-            )
-            .color(TEXT_STRONG)
-            .build(),
-            nameplate,
-        ]),
+        StackProps::vertical()
+            .full_width(false)
+            .build()
+            .children([
+                TextProps::styled(
+                    requiem_i18n::t!("profile-settings-preview"),
+                    TextVariant::TEXT_MD_MEDIUM,
+                )
+                .color(TEXT_STRONG)
+                .build(),
+                preview,
+            ]),
+        StackProps::vertical()
+            .full_width(false)
+            .build()
+            .children([
+                TextProps::styled(
+                    requiem_i18n::t!("profile-settings-nameplate"),
+                    TextVariant::TEXT_MD_MEDIUM,
+                )
+                .color(TEXT_STRONG)
+                .build(),
+                nameplate,
+            ]),
     ])
 }
 
@@ -966,7 +1012,12 @@ fn build_preview(
     };
 
     let custom = data.state.presence.custom_status.get();
-    let status = data.state.presence.status.get().indicator();
+    let status = data
+        .state
+        .presence
+        .status
+        .get()
+        .indicator();
     let account_popout = data.account_popout.clone();
     let actions = BubbleActions {
         on_open: {
@@ -974,7 +1025,9 @@ fn build_preview(
             Rc::new(move || popout.open_custom_status(custom.as_ref()))
         },
         on_clear: {
-            let on_set = account_popout.on_set_custom_status.clone();
+            let on_set = account_popout
+                .on_set_custom_status
+                .clone();
             Rc::new(move || on_set(None))
         },
     };
@@ -991,7 +1044,9 @@ fn build_preview(
         banner_image,
         banner_color,
         theme: theme.map(|(p, a)| (rgb(p), rgb(a))),
-        name_color: sample.then(|| preset.name_color.map(rgb)).flatten(),
+        name_color: sample
+            .then(|| preset.name_color.map(rgb))
+            .flatten(),
         status: Some(status),
         bot: false,
         badges_from: data.profile.as_deref(),
@@ -1069,52 +1124,54 @@ fn build_upsell(
                 Some(&requiem_i18n::t!("profile-settings-accent")),
             ),
         ]);
-    let controls = div().class(c::UPSELL_CONTROLS).children([
-        TextProps::new(requiem_i18n::t!("profile-settings-try-out-nitro"), 20.0_f32)
-            .color(TEXT_STRONG)
-            .weight(Weight::EXTRA_BOLD)
+    let controls = div()
+        .class(c::UPSELL_CONTROLS)
+        .children([
+            TextProps::new(requiem_i18n::t!("profile-settings-try-out-nitro"), 20.0_f32)
+                .color(TEXT_STRONG)
+                .weight(Weight::EXTRA_BOLD)
+                .build(),
+            TextProps::styled(
+                requiem_i18n::t!("profile-settings-see-what-your-profile-could-look"),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_DEFAULT)
             .build(),
-        TextProps::styled(
-            requiem_i18n::t!("profile-settings-see-what-your-profile-could-look"),
-            TextVariant::TEXT_SM_NORMAL,
-        )
-        .color(TEXT_DEFAULT)
-        .build(),
-        section(
-            &requiem_i18n::t!("profile-settings-profile-theme"),
-            vec![],
-            vec![swatches],
-            true,
-        ),
-        section(
-            &requiem_i18n::t!("profile-settings-profile-banner"),
-            vec![],
-            vec![to_nitro(&requiem_i18n::t!(
-                "profile-settings-change-banner"
-            ))],
-            true,
-        ),
-        section(
-            &requiem_i18n::t!("profile-settings-animated-avatar"),
-            vec![],
-            vec![to_nitro(&requiem_i18n::t!(
-                "profile-settings-add-animated-avatar"
-            ))],
-            true,
-        ),
-        section(
-            &requiem_i18n::t!("profile-settings-display-name-styles"),
-            vec![],
-            vec![to_nitro(&requiem_i18n::t!("profile-settings-change-style"))],
-            false,
-        ),
-        TextProps::styled(
-            requiem_i18n::t!("profile-settings-nitro-also-includes-an-exclusive-nitro"),
-            TextVariant::TEXT_SM_NORMAL,
-        )
-        .color(TEXT_DEFAULT)
-        .build(),
-    ]);
+            section(
+                &requiem_i18n::t!("profile-settings-profile-theme"),
+                vec![],
+                vec![swatches],
+                true,
+            ),
+            section(
+                &requiem_i18n::t!("profile-settings-profile-banner"),
+                vec![],
+                vec![to_nitro(&requiem_i18n::t!(
+                    "profile-settings-change-banner"
+                ))],
+                true,
+            ),
+            section(
+                &requiem_i18n::t!("profile-settings-animated-avatar"),
+                vec![],
+                vec![to_nitro(&requiem_i18n::t!(
+                    "profile-settings-add-animated-avatar"
+                ))],
+                true,
+            ),
+            section(
+                &requiem_i18n::t!("profile-settings-display-name-styles"),
+                vec![],
+                vec![to_nitro(&requiem_i18n::t!("profile-settings-change-style"))],
+                false,
+            ),
+            TextProps::styled(
+                requiem_i18n::t!("profile-settings-nitro-also-includes-an-exclusive-nitro"),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_DEFAULT)
+            .build(),
+        ]);
 
     let next_preset = {
         let draft = draft.clone();
@@ -1149,24 +1206,30 @@ fn build_upsell(
                     .color(Color::WHITE)
                     .build(),
                 );
-            div().class(c::PRESET_ROW).children([shuffle, pill])
+            div()
+                .class(c::PRESET_ROW)
+                .children([shuffle, pill])
         }
     });
     let card = Node::reactive({
         let (draft, data) = (draft.clone(), data.clone());
         move || build_preview(&draft.get(), &data, false, true)
     });
-    let preview = div().class(c::UPSELL_PREVIEW).children([
-        TextProps::styled(
-            requiem_i18n::t!("profile-settings-nitro-preview"),
-            TextVariant::TEXT_SM_MEDIUM,
-        )
-        .color(TEXT_SECONDARY)
-        .build(),
-        preset_row,
-        card,
-    ]);
-    div().class(c::UPSELL).children([controls, preview])
+    let preview = div()
+        .class(c::UPSELL_PREVIEW)
+        .children([
+            TextProps::styled(
+                requiem_i18n::t!("profile-settings-nitro-preview"),
+                TextVariant::TEXT_SM_MEDIUM,
+            )
+            .color(TEXT_SECONDARY)
+            .build(),
+            preset_row,
+            card,
+        ]);
+    div()
+        .class(c::UPSELL)
+        .children([controls, preview])
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1236,9 +1299,11 @@ fn build_server_tab(
             .full_width(false)
             .build()
             .child(
-                div()
-                    .class(c::COLUMNS)
-                    .child(div().class(c::FORM).children([picker, hint])),
+                div().class(c::COLUMNS).child(
+                    div()
+                        .class(c::FORM)
+                        .children([picker, hint]),
+                ),
             );
     };
 
@@ -1289,7 +1354,9 @@ fn build_server_tab(
     )
     .color(TEXT_SECONDARY)
     .build();
-    let form = div().class(c::FORM).children([picker, nick, note]);
+    let form = div()
+        .class(c::FORM)
+        .children([picker, nick, note]);
     StackProps::vertical()
         .gap(0)
         .full_width(false)
@@ -1392,14 +1459,17 @@ pub fn build_bottom_bar(
                 .icon(NITRO_WHEEL)
                 .on_click(to_nitro)
                 .build();
-            div().class(c::BAR).class(c::BAR_PROMPT).children([
-                message,
-                StackProps::horizontal()
-                    .align(Align::Center)
-                    .full_width(false)
-                    .build()
-                    .children([heart, try_it]),
-            ])
+            div()
+                .class(c::BAR)
+                .class(c::BAR_PROMPT)
+                .children([
+                    message,
+                    StackProps::horizontal()
+                        .align(Align::Center)
+                        .full_width(false)
+                        .build()
+                        .children([heart, try_it]),
+                ])
         } else {
             div()
         }

@@ -84,16 +84,21 @@ fn entry(entry: &keybinds::Entry) -> Node {
             .class(cls::DESCRIPTION),
         )
         .child(
-            div()
-                .class(cls::BINDS)
-                .children(display_groups(entry.binds).into_iter().map(bind)),
+            div().class(cls::BINDS).children(
+                display_groups(entry.binds)
+                    .into_iter()
+                    .map(bind),
+            ),
         )
 }
 
 fn body() -> Node {
     let mut list = scroll_view().class(cls::LIST);
     for group in Group::ALL {
-        let entries: Vec<&keybinds::Entry> = ENTRIES.iter().filter(|e| e.group == group).collect();
+        let entries: Vec<&keybinds::Entry> = ENTRIES
+            .iter()
+            .filter(|e| e.group == group)
+            .collect();
         if entries.is_empty() {
             continue;
         }

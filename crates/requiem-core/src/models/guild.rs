@@ -76,7 +76,9 @@ impl Guild {
         &self,
         feature: &str,
     ) -> bool {
-        self.features.iter().any(|f| f == feature)
+        self.features
+            .iter()
+            .any(|f| f == feature)
     }
 
     pub fn is_verified(&self) -> bool {

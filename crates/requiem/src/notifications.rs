@@ -49,7 +49,9 @@ static SHOWN: Mutex<Option<HashMap<Id<ChannelMarker>, VecDeque<(String, Shown)>>
 static BACKEND: Mutex<Option<config::BackendConfig>> = Mutex::new(None);
 
 pub fn set_backend(backend: config::BackendConfig) {
-    *BACKEND.lock().expect("notifications poisoned") = Some(backend);
+    *BACKEND
+        .lock()
+        .expect("notifications poisoned") = Some(backend);
 }
 
 pub fn avatar_url(message: &models::Message) -> Option<String> {
@@ -89,12 +91,20 @@ pub fn show(
         let logo = avatar.and_then(|image| avatar_file(image, notification.author_id.get()));
         match platform::show(notification, logo.as_deref()) {
             Ok(toast) => {
-                let mut shown = SHOWN.lock().expect("notifications poisoned");
+                let mut shown = SHOWN
+                    .lock()
+                    .expect("notifications poisoned");
                 let list = shown
                     .get_or_insert_with(HashMap::new)
                     .entry(notification.channel_id)
                     .or_default();
-                list.push_back((notification.message_id.get().to_string(), toast));
+                list.push_back((
+                    notification
+                        .message_id
+                        .get()
+                        .to_string(),
+                    toast,
+                ));
                 while list.len() > MAX_PER_CHANNEL {
                     if let Some((tag, _)) = list.pop_front() {
                         platform::remove(&tag, notification.channel_id);
@@ -178,7 +188,11 @@ mod desktop {
 
     #[cfg(target_os = "macos")]
     fn applescript_string(text: &str) -> String {
-        format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+        format!(
+            "\"{}\"",
+            text.replace('\\', "\\\\")
+                .replace('"', "\\\"")
+        )
     }
 
     #[cfg(target_os = "macos")]
@@ -278,7 +292,9 @@ mod platform {
     };
 
     fn wide(s: &str) -> Vec<u16> {
-        s.encode_utf16().chain(Some(0)).collect()
+        s.encode_utf16()
+            .chain(Some(0))
+            .collect()
     }
 
     pub fn register() {
@@ -334,7 +350,11 @@ mod platform {
             .map(|path| {
                 format!(
                     r#"<image placement="appLogoOverride" src="file:///{}"/>"#,
-                    escape(&path.to_string_lossy().replace('\\', "/"))
+                    escape(
+                        &path
+                            .to_string_lossy()
+                            .replace('\\', "/")
+                    )
                 )
             })
             .unwrap_or_default();
@@ -346,8 +366,18 @@ mod platform {
         let document = XmlDocument::new()?;
         document.LoadXml(&HSTRING::from(xml))?;
         let toast = ToastNotification::CreateToastNotification(&document)?;
-        toast.SetTag(&HSTRING::from(notification.message_id.get().to_string()))?;
-        toast.SetGroup(&HSTRING::from(notification.channel_id.get().to_string()))?;
+        toast.SetTag(&HSTRING::from(
+            notification
+                .message_id
+                .get()
+                .to_string(),
+        ))?;
+        toast.SetGroup(&HSTRING::from(
+            notification
+                .channel_id
+                .get()
+                .to_string(),
+        ))?;
         let channel_id = notification.channel_id;
         toast.Activated(&TypedEventHandler::new(move |_, _| {
             if let Some(on_click) = ON_CLICK.get() {

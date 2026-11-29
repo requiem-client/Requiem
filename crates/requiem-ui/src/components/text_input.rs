@@ -449,11 +449,15 @@ pub fn text_input(props: TextInputProps) -> Node {
             .class(classes_text_input::INPUT_ROW)
             .focus_ring_host();
         if let Some(leading) = leading {
-            row = row.class(classes_text_input::HAS_LEADING).child(leading);
+            row = row
+                .class(classes_text_input::HAS_LEADING)
+                .child(leading);
         }
         row = row.child(inner);
         if let Some(trailing) = trailing {
-            row = row.class(classes_text_input::HAS_TRAILING).child(trailing);
+            row = row
+                .class(classes_text_input::HAS_TRAILING)
+                .child(trailing);
         }
         state_classes(row)
     } else {
@@ -486,7 +490,9 @@ pub fn text_input(props: TextInputProps) -> Node {
         return input_box;
     }
 
-    let mut field = div().class(classes_text_input::FIELD).child(input_box);
+    let mut field = div()
+        .class(classes_text_input::FIELD)
+        .child(input_box);
     if error.is_some() || helper_text.is_some() || counter.is_some() {
         let mut helper_row = div().class(classes_text_input::HELPER_ROW);
         let mut left = div().class(classes_text_input::HELPER_TEXT);
@@ -523,9 +529,11 @@ pub fn input_accessory(
 }
 
 pub fn input_leading_icon(icon_path: impl icon_handle::IconPath) -> Node {
-    div().class(classes_text_input::LEADING_ICON).child(
-        super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::LEADING_ICON_GLYPH),
-    )
+    div()
+        .class(classes_text_input::LEADING_ICON)
+        .child(
+            super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::LEADING_ICON_GLYPH),
+        )
 }
 
 struct CharCountWidget {
@@ -585,7 +593,9 @@ impl Widget for CharCountWidget {
                 .borrow_mut()
                 .set_text(format!("{n}/ {}", self.max));
         }
-        self.label.borrow().paint(canvas, rect, style);
+        self.label
+            .borrow()
+            .paint(canvas, rect, style);
     }
 }
 

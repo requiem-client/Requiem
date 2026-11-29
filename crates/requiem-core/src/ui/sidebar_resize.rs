@@ -76,9 +76,11 @@ impl Widget for ResizeHandle {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let color = self
-            .fade
-            .animate(style.background.unwrap_or(Color::TRANSPARENT));
+        let color = self.fade.animate(
+            style
+                .background
+                .unwrap_or(Color::TRANSPARENT),
+        );
         if color.a() > 0 {
             let mut paint = Paint::default();
             paint.set_color(color);

@@ -59,10 +59,18 @@ fn message_of(
     id: WidgetId,
 ) -> Option<Id<MessageMarker>> {
     let node = tree.nodes.get(id)?;
-    if !node.classes.iter().any(|c| c == message_list::MESSAGE_ROW) {
+    if !node
+        .classes
+        .iter()
+        .any(|c| c == message_list::MESSAGE_ROW)
+    {
         return None;
     }
-    node.dom_id.as_deref()?.parse::<u64>().ok().map(Id::new)
+    node.dom_id
+        .as_deref()?
+        .parse::<u64>()
+        .ok()
+        .map(Id::new)
 }
 
 fn rows(tree: &WidgetTree) -> Vec<(WidgetId, Id<MessageMarker>)> {
@@ -92,7 +100,10 @@ fn focused_row(tree: &WidgetTree) -> Option<(WidgetId, Id<MessageMarker>)> {
         if let Some(message) = message_of(tree, id) {
             return Some((id, message));
         }
-        current = tree.nodes.get(id).and_then(|n| n.parent);
+        current = tree
+            .nodes
+            .get(id)
+            .and_then(|n| n.parent);
     }
     None
 }
@@ -113,7 +124,10 @@ pub fn step(
     let Some((row, _)) = focused_row(tree) else {
         return false;
     };
-    let Some(current) = all.iter().position(|(id, _)| *id == row) else {
+    let Some(current) = all
+        .iter()
+        .position(|(id, _)| *id == row)
+    else {
         return false;
     };
     let target = (current as isize + step).clamp(0, all.len() as isize - 1) as usize;
@@ -146,13 +160,16 @@ fn message(
     channel: Id<ChannelMarker>,
     id: Id<MessageMarker>,
 ) -> Option<Message> {
-    state.messages.by_channel.with_untracked(|by_channel| {
-        by_channel
-            .get(&channel)?
-            .iter()
-            .find(|m| m.id == id)
-            .cloned()
-    })
+    state
+        .messages
+        .by_channel
+        .with_untracked(|by_channel| {
+            by_channel
+                .get(&channel)?
+                .iter()
+                .find(|m| m.id == id)
+                .cloned()
+        })
 }
 
 fn editable(message: &Message) -> bool {
@@ -253,14 +270,17 @@ pub fn edit_last_own(
     else {
         return false;
     };
-    let last = state.messages.by_channel.with_untracked(|by_channel| {
-        by_channel
-            .get(&channel)?
-            .iter()
-            .rev()
-            .find(|m| m.author.id == me && editable(m))
-            .cloned()
-    });
+    let last = state
+        .messages
+        .by_channel
+        .with_untracked(|by_channel| {
+            by_channel
+                .get(&channel)?
+                .iter()
+                .rev()
+                .find(|m| m.author.id == me && editable(m))
+                .cloned()
+        });
     let Some(last) = last else { return false };
     message_edit::start(channel, last.id, &last.content);
     true

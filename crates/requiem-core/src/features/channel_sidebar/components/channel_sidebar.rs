@@ -163,7 +163,11 @@ impl Widget for FlowerBadge {
 pub fn verified_badge() -> Node {
     let check = Path::from_svg(Icon::Named("shape/badge_check").path()).map(|_| {
         icon(
-            IconSpec::Path(Icon::Named("shape/badge_check").path().to_string()),
+            IconSpec::Path(
+                Icon::Named("shape/badge_check")
+                    .path()
+                    .to_string(),
+            ),
             Color::WHITE,
         )
         .class(cls::BADGE_CHECK)
@@ -245,7 +249,11 @@ pub fn build(
             state
                 .channels
                 .by_guild
-                .with_untracked(|all| all.get(&id).cloned().map(|channels| (id, channels)))
+                .with_untracked(|all| {
+                    all.get(&id)
+                        .cloned()
+                        .map(|channels| (id, channels))
+                })
         })
         .into_iter()
         .collect();
@@ -354,20 +362,32 @@ pub fn build(
             categories.sort_by_key(|c| c.position.unwrap_or(0));
 
             let mut by_parent: HashMap<Id<ChannelMarker>, Vec<&Channel>> = HashMap::new();
-            for channel in channels.iter().filter(viewable).filter(|c| !c.is_thread()) {
+            for channel in channels
+                .iter()
+                .filter(viewable)
+                .filter(|c| !c.is_thread())
+            {
                 if let Some(parent) = channel.parent_id {
-                    by_parent.entry(parent).or_default().push(channel);
+                    by_parent
+                        .entry(parent)
+                        .or_default()
+                        .push(channel);
                 }
             }
 
             for category in categories {
-                let mut children: Vec<&Channel> =
-                    by_parent.remove(&category.id).unwrap_or_default();
+                let mut children: Vec<&Channel> = by_parent
+                    .remove(&category.id)
+                    .unwrap_or_default();
 
                 if children.is_empty() && !can_manage {
                     continue;
                 }
-                let label = category.name.clone().unwrap_or_default().to_uppercase();
+                let label = category
+                    .name
+                    .clone()
+                    .unwrap_or_default()
+                    .to_uppercase();
 
                 let name_node = HeadingProps::default()
                     .level(HeadingLevel::H5)
@@ -448,27 +468,33 @@ fn guild_header(
     env: &SidebarEnv,
 ) -> Node {
     let Some(guild) = guild else {
-        return div().class(cls::GUILD_HEADER_WRAP).child(
-            div().class(cls::GUILD_HEADER).child(
-                TextProps::styled(
-                    requiem_i18n::t!("channel-sidebar-no-server-selected").to_string(),
-                    TextVariant::TEXT_MD_SEMIBOLD,
-                )
-                .color(TEXT_STRONG)
-                .build(),
-            ),
-        );
+        return div()
+            .class(cls::GUILD_HEADER_WRAP)
+            .child(
+                div().class(cls::GUILD_HEADER).child(
+                    TextProps::styled(
+                        requiem_i18n::t!("channel-sidebar-no-server-selected").to_string(),
+                        TextVariant::TEXT_MD_SEMIBOLD,
+                    )
+                    .color(TEXT_STRONG)
+                    .build(),
+                ),
+            );
     };
 
-    let banner = guild.banner.as_deref().and_then(|hash| {
-        let image = env
-            .images
-            .get_or_decode_image(&env.backend.guild_banner_url(guild.id, hash));
-        if image.is_none() {
-            let _ = env.tick.get();
-        }
-        image
-    });
+    let banner = guild
+        .banner
+        .as_deref()
+        .and_then(|hash| {
+            let image = env.images.get_or_decode_image(
+                &env.backend
+                    .guild_banner_url(guild.id, hash),
+            );
+            if image.is_none() {
+                let _ = env.tick.get();
+            }
+            image
+        });
     let banner = banner.or_else(spoofed_banner);
     let has_banner = banner.is_some();
 
@@ -490,9 +516,11 @@ fn guild_header(
     };
     if let Some((badge, label)) = badge {
         name_row = name_row.child(
-            div()
-                .class(cls::GUILD_BADGE_BOX)
-                .child(TooltipProps::default().text(label).build(badge)),
+            div().class(cls::GUILD_BADGE_BOX).child(
+                TooltipProps::default()
+                    .text(label)
+                    .build(badge),
+            ),
         );
     }
     name_row = name_row.child(
@@ -537,7 +565,9 @@ fn guild_header(
         .build()
         .children([name_row, chevron]);
 
-    let mut row = div().class(cls::GUILD_HEADER_CONTENT).child(dropdown);
+    let mut row = div()
+        .class(cls::GUILD_HEADER_CONTENT)
+        .child(dropdown);
     // Always there, as in the web client: what it opens depends on whether you can invite, the
     // server has a vanity link, or neither.
     {
@@ -778,7 +808,10 @@ fn rfc3339_millis(value: Option<&str>) -> Option<i64> {
 }
 
 fn thread_muted(thread: &Channel) -> bool {
-    thread.member.as_ref().is_some_and(|member| member.muted)
+    thread
+        .member
+        .as_ref()
+        .is_some_and(|member| member.muted)
 }
 
 // Discord's thread relevance deadline: the latest activity plus the
@@ -791,7 +824,9 @@ fn relevance_deadline(
     let last_message = state
         .read_states
         .last_message_id(thread.id)
-        .or(thread.last_message_id.map(|id| id.get()))
+        .or(thread
+            .last_message_id
+            .map(|id| id.get()))
         .unwrap_or(thread.id.get());
     let last_activity = ((last_message >> 22) as i64 + id::DISCORD_EPOCH_MS)
         .max(rfc3339_millis(metadata.archive_timestamp.as_deref()).unwrap_or(0));
@@ -842,10 +877,10 @@ fn sidebar_threads<'a>(
     relevance_deadlines: &mut Vec<i64>,
 ) -> Vec<&'a Channel> {
     let selected = selected_channel.and_then(|id| channels.iter().find(|c| c.id == id));
-    let voice_channel = state
-        .voice
-        .rtc
-        .with_untracked(|rtc| rtc.channel_id.filter(|_| rtc.state.is_connected()));
+    let voice_channel = state.voice.rtc.with_untracked(|rtc| {
+        rtc.channel_id
+            .filter(|_| rtc.state.is_connected())
+    });
     let parent_selected = selected.is_some()
         && (selected_channel == Some(parent.id) || voice_channel == Some(parent.id));
     let selected_thread =
@@ -865,7 +900,13 @@ fn sidebar_threads<'a>(
                 && !channel.is_archived_thread()
         })
         .filter_map(|thread| {
-            let joined_at = rfc3339_millis(thread.member.as_ref()?.join_timestamp.as_deref())?;
+            let joined_at = rfc3339_millis(
+                thread
+                    .member
+                    .as_ref()?
+                    .join_timestamp
+                    .as_deref(),
+            )?;
             let status = thread_status(state, thread, now);
             relevance_deadlines.extend(status.relevant_until);
             let shown = if use_relevant {
@@ -877,20 +918,35 @@ fn sidebar_threads<'a>(
         })
         .collect();
     joined.sort_by_key(|(_, joined_at)| cmp::Reverse(*joined_at));
-    let mut threads: Vec<&Channel> = joined.into_iter().map(|(thread, _)| thread).collect();
+    let mut threads: Vec<&Channel> = joined
+        .into_iter()
+        .map(|(thread, _)| thread)
+        .collect();
 
     if parent_selected {
         return threads;
     }
     if let Some(selected) = selected_thread {
-        if !threads.iter().any(|thread| thread.id == selected.id) {
+        if !threads
+            .iter()
+            .any(|thread| thread.id == selected.id)
+        {
             threads.insert(0, selected);
         }
         return threads;
     }
-    if state.guild_settings.hides_muted_channels(guild_id) {
+    if state
+        .guild_settings
+        .hides_muted_channels(guild_id)
+    {
         threads.retain(|thread| {
-            !thread_muted(thread) || state.read_states.badge(thread.id).get().mentions > 0
+            !thread_muted(thread)
+                || state
+                    .read_states
+                    .badge(thread.id)
+                    .get()
+                    .mentions
+                    > 0
         });
     }
     threads
@@ -1068,7 +1124,11 @@ fn add_channel_row(
     let settings = state.guild_settings.clone();
     let parent_id = channel.parent_id;
 
-    let label = channel.name.as_deref().unwrap_or("unknown").to_string();
+    let label = channel
+        .name
+        .as_deref()
+        .unwrap_or("unknown")
+        .to_string();
     let glyph = ui::channel_icon(state, channel);
     let is_voice = matches!(channel.kind, 2 | 13);
     let voice_state = state.clone();
@@ -1089,7 +1149,10 @@ fn add_channel_row(
         let (live, connected) = if is_voice {
             let rtc = voice_state.voice.rtc.get();
             (
-                !voice_state.voice.in_channel(channel_id).is_empty(),
+                !voice_state
+                    .voice
+                    .in_channel(channel_id)
+                    .is_empty(),
                 rtc.channel_id == Some(channel_id) && rtc.state != RtcState::Disconnected,
             )
         } else {

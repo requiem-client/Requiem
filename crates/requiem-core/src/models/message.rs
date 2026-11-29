@@ -404,7 +404,9 @@ mod timestamp_tests {
     #[test]
     fn same_day_header_timestamp_is_bare_time_no_prefix() {
         let msg = msg_with_timestamp("2026-07-23T15:29:00.000Z");
-        let now = Utc.with_ymd_and_hms(2026, 7, 23, 20, 0, 0).unwrap();
+        let now = Utc
+            .with_ymd_and_hms(2026, 7, 23, 20, 0, 0)
+            .unwrap();
         assert_eq!(
             msg.format_header_timestamp_in(now),
             Some("3:29 PM".to_string())
@@ -414,7 +416,9 @@ mod timestamp_tests {
     #[test]
     fn previous_day_gets_yesterday_prefix() {
         let msg = msg_with_timestamp("2026-07-23T21:51:26.000Z");
-        let now = Utc.with_ymd_and_hms(2026, 7, 24, 6, 0, 0).unwrap();
+        let now = Utc
+            .with_ymd_and_hms(2026, 7, 24, 6, 0, 0)
+            .unwrap();
         assert_eq!(
             msg.format_header_timestamp_in(now),
             Some("Yesterday at 9:51 PM".to_string())
@@ -424,7 +428,9 @@ mod timestamp_tests {
     #[test]
     fn older_day_header_timestamp_includes_short_date() {
         let msg = msg_with_timestamp("2026-07-17T15:29:00.000Z");
-        let now = Utc.with_ymd_and_hms(2026, 7, 23, 20, 0, 0).unwrap();
+        let now = Utc
+            .with_ymd_and_hms(2026, 7, 23, 20, 0, 0)
+            .unwrap();
         assert_eq!(
             msg.format_header_timestamp_in(now),
             Some("7/17/26, 3:29 PM".to_string())
@@ -435,7 +441,9 @@ mod timestamp_tests {
     fn midnight_and_noon_use_twelve_not_zero() {
         let midnight = msg_with_timestamp("2026-07-23T00:00:00.000Z");
         let noon = msg_with_timestamp("2026-07-23T12:00:00.000Z");
-        let now = Utc.with_ymd_and_hms(2026, 7, 23, 20, 0, 0).unwrap();
+        let now = Utc
+            .with_ymd_and_hms(2026, 7, 23, 20, 0, 0)
+            .unwrap();
         assert_eq!(
             midnight.format_header_timestamp_in(now),
             Some("12:00 AM".to_string())

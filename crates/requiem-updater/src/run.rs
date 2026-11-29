@@ -80,7 +80,8 @@ pub fn skip_version(
 }
 
 pub fn auto_update(db: &requiem_db::Db) -> bool {
-    db.meta(AUTO_KEY).is_none_or(|v| v != "0")
+    db.meta(AUTO_KEY)
+        .is_none_or(|v| v != "0")
 }
 
 pub fn set_auto_update(
@@ -133,7 +134,10 @@ impl Updater {
         if self.db.meta(SKIP_KEY).as_deref() == Some(version.as_str()) {
             return end(State::UpToDate);
         }
-        if let Some(staged) = self.staged().filter(|s| s.version == version) {
+        if let Some(staged) = self
+            .staged()
+            .filter(|s| s.version == version)
+        {
             return end(State::Ready(staged));
         }
 
@@ -142,7 +146,10 @@ impl Updater {
 
         if let Ok(entries) = fs::read_dir(&self.root) {
             for entry in entries.flatten() {
-                let name = entry.file_name().to_string_lossy().to_string();
+                let name = entry
+                    .file_name()
+                    .to_string_lossy()
+                    .to_string();
                 if name.ends_with(".part") && name != format!("{zip_name}.part") {
                     let _ = fs::remove_file(entry.path());
                 }
@@ -256,7 +263,9 @@ pub fn spawn(
             if !manual && !task.auto.load(Ordering::Relaxed) {
                 continue;
             }
-            updater.run_once(&sources(), &on_state).await;
+            updater
+                .run_once(&sources(), &on_state)
+                .await;
         }
     });
     handle

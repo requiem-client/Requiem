@@ -93,11 +93,13 @@ impl Widget for ChevronWidget {
         self.identity = Some(identity.to_string());
         FLIPS.with(|flips| {
             let mut flips = flips.borrow_mut();
-            let flip = flips.entry(identity.to_string()).or_insert(Flip {
-                opened_at: self.opened_at,
-                alive: 0,
-                gone_at: None,
-            });
+            let flip = flips
+                .entry(identity.to_string())
+                .or_insert(Flip {
+                    opened_at: self.opened_at,
+                    alive: 0,
+                    gone_at: None,
+                });
             let continuing = flip.alive > 0
                 || flip
                     .gone_at

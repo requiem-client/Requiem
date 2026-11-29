@@ -16,7 +16,10 @@ static FINGERPRINT: Mutex<Option<String>> = Mutex::new(None);
 static SETUP: sync::Mutex<bool> = SyncMutex::const_new(false);
 
 pub fn current() -> Option<String> {
-    FINGERPRINT.lock().ok().and_then(|slot| slot.clone())
+    FINGERPRINT
+        .lock()
+        .ok()
+        .and_then(|slot| slot.clone())
 }
 
 pub fn forget() {
@@ -34,7 +37,9 @@ pub async fn ensure(
     if *done && current().is_some() {
         return;
     }
-    let base = config.rest_base_url.trim_end_matches('/');
+    let base = config
+        .rest_base_url
+        .trim_end_matches('/');
     let experiments = RequestExtras {
         context: Some(serde_json::json!({ "location": "LOGIN" })),
         ..RequestExtras::default()
@@ -55,7 +60,10 @@ pub async fn ensure(
         .await
     {
         Ok(response) if response.status().is_success() => {
-            match response.json::<serde_json::Value>().await {
+            match response
+                .json::<serde_json::Value>()
+                .await
+            {
                 Ok(body) => {
                     if let Some(fingerprint) = body
                         .get("fingerprint")

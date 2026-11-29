@@ -87,7 +87,9 @@ impl SearchParams {
         offset: u32,
     ) -> String {
         fn join(ids: impl IntoIterator<Item = String>) -> String {
-            ids.into_iter().collect::<Vec<_>>().join(",")
+            ids.into_iter()
+                .collect::<Vec<_>>()
+                .join(",")
         }
         let mut parts: Vec<String> = Vec::new();
         let encode = |s: &str| {
@@ -99,13 +101,21 @@ impl SearchParams {
         if !self.author_ids.is_empty() {
             parts.push(format!(
                 "author_id={}",
-                join(self.author_ids.iter().map(u64::to_string))
+                join(
+                    self.author_ids
+                        .iter()
+                        .map(u64::to_string)
+                )
             ));
         }
         if !self.channel_ids.is_empty() {
             parts.push(format!(
                 "channel_id={}",
-                join(self.channel_ids.iter().map(u64::to_string))
+                join(
+                    self.channel_ids
+                        .iter()
+                        .map(u64::to_string)
+                )
             ));
         }
         if !self.mentions.is_empty() {
@@ -151,7 +161,9 @@ pub struct SearchPage {
 
 impl SearchPage {
     pub fn hits(&self) -> impl Iterator<Item = &Message> {
-        self.messages.iter().filter_map(|group| group.first())
+        self.messages
+            .iter()
+            .filter_map(|group| group.first())
     }
 }
 
@@ -183,7 +195,9 @@ pub async fn search(
     );
     let mut attempts = 0;
     loop {
-        let response = http.request(route, wreq::Method::GET, &path).await?;
+        let response = http
+            .request(route, wreq::Method::GET, &path)
+            .await?;
         if response.status() != wreq::StatusCode::ACCEPTED || attempts >= MAX_INDEXING_RETRIES {
             return Ok(response.json().await?);
         }

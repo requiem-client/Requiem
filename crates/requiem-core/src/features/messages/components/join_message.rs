@@ -54,7 +54,9 @@ pub fn system_body(
     const USER: &str = "https://join.invalid/user";
     let escaped = name.replace(['[', ']', '*', '_', '`', '~', '|', '\\'], "");
     let content = welcome(
-        message.timestamp_millis().unwrap_or_default(),
+        message
+            .timestamp_millis()
+            .unwrap_or_default(),
         &format!("[{escaped}]({USER})"),
     );
     let (row_id, author) = (message.id, message.author.id);
@@ -74,7 +76,9 @@ pub fn system_body(
         on_link: Some(on_link),
         ..Default::default()
     });
-    let mut body = div().class(cls::SYSTEM_BODY).child(text);
+    let mut body = div()
+        .class(cls::SYSTEM_BODY)
+        .child(text);
     if let Some(time) = message.format_header_timestamp() {
         body = body.child(
             TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)

@@ -421,7 +421,8 @@ impl HttpClient {
         body: Option<&B>,
         extras: &RequestExtras,
     ) -> Result<wreq::Response, RestError> {
-        self.send(route, method, path, body, extras).await
+        self.send(route, method, path, body, extras)
+            .await
     }
 
     pub async fn request(
@@ -526,10 +527,17 @@ impl HttpClient {
             .await?;
         if !response.status().is_success() {
             let status = response.status();
-            let body = response.text().await.unwrap_or_default();
+            let body = response
+                .text()
+                .await
+                .unwrap_or_default();
             return Err(RestError::Status {
                 method: wreq::Method::PUT,
-                url: url.split('?').next().unwrap_or(url).to_string(),
+                url: url
+                    .split('?')
+                    .next()
+                    .unwrap_or(url)
+                    .to_string(),
                 status,
                 body,
             });
@@ -560,14 +568,26 @@ impl HttpClient {
                 .headers()
                 .get("range")
                 .and_then(|v| v.to_str().ok())
-                .and_then(|v| v.rsplit('-').next()?.parse::<u64>().ok())
+                .and_then(|v| {
+                    v.rsplit('-')
+                        .next()?
+                        .parse::<u64>()
+                        .ok()
+                })
                 .map_or(0, |last| last + 1);
             return Ok(UploadStatus::ResumeFrom(received));
         }
-        let body = response.text().await.unwrap_or_default();
+        let body = response
+            .text()
+            .await
+            .unwrap_or_default();
         Err(RestError::Status {
             method: wreq::Method::PUT,
-            url: url.split('?').next().unwrap_or(url).to_string(),
+            url: url
+                .split('?')
+                .next()
+                .unwrap_or(url)
+                .to_string(),
             status,
             body,
         })
@@ -618,7 +638,9 @@ impl HttpClient {
     ) -> Result<wreq::Response, RestError> {
         let url = format!(
             "{}{}",
-            self.config.rest_base_url.trim_end_matches('/'),
+            self.config
+                .rest_base_url
+                .trim_end_matches('/'),
             path
         );
 
@@ -634,7 +656,11 @@ impl HttpClient {
                 body: refused.body,
             });
         }
-        let url_key = url.split('?').next().unwrap_or(&url).to_string();
+        let url_key = url
+            .split('?')
+            .next()
+            .unwrap_or(&url)
+            .to_string();
         let mut token_used = self.auth.current_token();
         let mut reauthenticated = false;
 
@@ -667,7 +693,8 @@ impl HttpClient {
                 }
                 Err(err) => return Err(err),
             };
-            self.rate_limiter.observe(route, response.headers());
+            self.rate_limiter
+                .observe(route, response.headers());
             drop(permit);
             let status = response.status();
 
@@ -677,7 +704,10 @@ impl HttpClient {
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok())
                     .and_then(|v| v.parse::<f64>().ok());
-                let text = response.text().await.unwrap_or_default();
+                let text = response
+                    .text()
+                    .await
+                    .unwrap_or_default();
                 let from_body = serde_json::from_str::<serde_json::Value>(&text)
                     .ok()
                     .and_then(|v| v.get("retry_after")?.as_f64());
@@ -707,7 +737,11 @@ impl HttpClient {
 
             if status == wreq::StatusCode::UNAUTHORIZED && !reauthenticated {
                 log::warn!("REST request got 401 (token likely revoked) — recovering");
-                token_used = match self.auth.recover_from(&token_used).await {
+                token_used = match self
+                    .auth
+                    .recover_from(&token_used)
+                    .await
+                {
                     Ok(fresh_token) => {
                         log::info!("re-authenticated, retrying the request");
                         fresh_token
@@ -722,8 +756,12 @@ impl HttpClient {
             }
 
             if !status.is_success() {
-                let body = response.text().await.unwrap_or_default();
-                self.denied.note(&method, path, status, &body);
+                let body = response
+                    .text()
+                    .await
+                    .unwrap_or_default();
+                self.denied
+                    .note(&method, path, status, &body);
                 return Err(RestError::Status {
                     method,
                     url,

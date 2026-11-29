@@ -6,7 +6,10 @@ use std::{
 use super::emoji_names_data::DISCORD_EMOJI_NAMES;
 
 fn normalize(emoji: &str) -> String {
-    emoji.chars().filter(|c| *c != '\u{FE0F}').collect()
+    emoji
+        .chars()
+        .filter(|c| *c != '\u{FE0F}')
+        .collect()
 }
 
 fn canonical_index() -> &'static HashMap<String, &'static str> {
@@ -48,7 +51,10 @@ fn fallback_entries() -> &'static [(&'static str, &'static [&'static str])] {
             .filter(|e| !known.contains_key(&normalize(e.as_str())))
             .filter(|e| e.skin_tone().is_none())
             .map(|e| {
-                let mut list: Vec<String> = e.shortcodes().map(str::to_string).collect();
+                let mut list: Vec<String> = e
+                    .shortcodes()
+                    .map(str::to_string)
+                    .collect();
                 let cldr = snake_case(e.name());
                 if !cldr.is_empty() && !list.contains(&cldr) {
                     list.push(cldr);
@@ -104,7 +110,9 @@ pub fn emoji_for_name(name: &str) -> Option<&'static str> {
                     .get(&normalize(emoji))
                     .copied()
                     .unwrap_or(emoji);
-                names.iter().map(move |name| (*name, canonical))
+                names
+                    .iter()
+                    .map(move |name| (*name, canonical))
             })
             .collect()
     });
@@ -114,7 +122,11 @@ pub fn emoji_for_name(name: &str) -> Option<&'static str> {
             .get_or_init(|| {
                 fallback_entries()
                     .iter()
-                    .flat_map(|(emoji, names)| names.iter().map(move |name| (*name, *emoji)))
+                    .flat_map(|(emoji, names)| {
+                        names
+                            .iter()
+                            .map(move |name| (*name, *emoji))
+                    })
                     .collect()
             })
             .get(name)
@@ -207,7 +219,10 @@ mod tests {
 
     #[test]
     fn lookup_orders_exact_then_prefix_then_substring() {
-        let names: Vec<&str> = lookup("smile", 50).iter().map(|m| m.name).collect();
+        let names: Vec<&str> = lookup("smile", 50)
+            .iter()
+            .map(|m| m.name)
+            .collect();
         assert_eq!(names[0], "smile", "exact alias first: {names:?}");
         assert!(names.contains(&"slight_smile"), "{names:?}");
         let first_substring = names

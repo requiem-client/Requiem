@@ -177,11 +177,13 @@ struct FoldAnim {
 fn fold_signals(channel: u64) -> (Signal<String>, Signal<(f32, f32)>) {
     FOLDS.with(|folds| {
         let mut folds = folds.borrow_mut();
-        let fold = folds.entry(channel).or_insert_with(|| Fold {
-            style: signal(String::new()),
-            size: signal((0.0, 0.0)),
-            anim: None,
-        });
+        let fold = folds
+            .entry(channel)
+            .or_insert_with(|| Fold {
+                style: signal(String::new()),
+                size: signal((0.0, 0.0)),
+                anim: None,
+            });
         (fold.style.clone(), fold.size.clone())
     })
 }
@@ -424,7 +426,11 @@ fn header(
     div()
         .class(cls::HEADER)
         .child(title)
-        .child(div().class(cls::HEADER_TABS).child(tabs))
+        .child(
+            div()
+                .class(cls::HEADER_TABS)
+                .child(tabs),
+        )
 }
 
 fn tab_action(
@@ -433,7 +439,11 @@ fn tab_action(
 ) -> Node {
     match tab {
         Tab::Unreads => {
-            if !env.state.read_states.has_unread_channels() {
+            if !env
+                .state
+                .read_states
+                .has_unread_channels()
+            {
                 return div();
             }
             let button = ButtonProps::default()
@@ -568,7 +578,13 @@ fn top_of(
         if *current == key {
             return Some(y);
         }
-        y += HEIGHTS.with(|heights| heights.borrow().get(current).copied().unwrap_or(fallback));
+        y += HEIGHTS.with(|heights| {
+            heights
+                .borrow()
+                .get(current)
+                .copied()
+                .unwrap_or(fallback)
+        });
     }
     None
 }
@@ -580,7 +596,13 @@ fn card_at(
 ) -> Option<(u64, f32)> {
     let mut y = 0.0f32;
     for key in keys {
-        let row = HEIGHTS.with(|heights| heights.borrow().get(key).copied().unwrap_or(fallback));
+        let row = HEIGHTS.with(|heights| {
+            heights
+                .borrow()
+                .get(key)
+                .copied()
+                .unwrap_or(fallback)
+        });
         if y + row > offset {
             return Some((*key, offset - y));
         }
@@ -596,7 +618,12 @@ fn list_window(
     let _ = WINDOW.with(Signal::get);
     let (offset, _) = SCROLL.with(Cell::get);
     let heights = HEIGHTS.with(|heights| heights.borrow().clone());
-    let height = |key: u64| heights.get(&key).copied().unwrap_or(fallback);
+    let height = |key: u64| {
+        heights
+            .get(&key)
+            .copied()
+            .unwrap_or(fallback)
+    };
     let start_at = (offset - WINDOW_OVERSCAN).max(0.0);
     let end_at = offset + panel_max_height(app::current_window_size().1) + WINDOW_OVERSCAN;
     let (mut y, mut start, mut end, mut lead) = (0.0f32, 0usize, keys.len(), 0.0f32);
@@ -614,7 +641,11 @@ fn list_window(
     }
     start = start.min(keys.len());
     end = end.clamp(start, keys.len());
-    let through_end = keys[..end].iter().copied().map(height).sum::<f32>();
+    let through_end = keys[..end]
+        .iter()
+        .copied()
+        .map(height)
+        .sum::<f32>();
     (start, end, lead, y - through_end)
 }
 
@@ -648,8 +679,16 @@ fn content_width() -> f32 {
 }
 
 fn unreads(env: &ResultsEnv) -> Node {
-    let _ = env.state.read_states.marker_version().get();
-    let _ = env.state.read_states.total_mentions().get();
+    let _ = env
+        .state
+        .read_states
+        .marker_version()
+        .get();
+    let _ = env
+        .state
+        .read_states
+        .total_mentions()
+        .get();
     let channels = env.state.read_states.unread_channels();
     if channels.is_empty() {
         return empty_state(
@@ -659,7 +698,10 @@ fn unreads(env: &ResultsEnv) -> Node {
         );
     }
     let mut list = div().class(cls::LIST);
-    let keys: Vec<u64> = channels.iter().map(|id| id.get()).collect();
+    let keys: Vec<u64> = channels
+        .iter()
+        .map(|id| id.get())
+        .collect();
     let (start, end, lead, tail) = list_window(&keys, CARD_HEIGHT);
     if lead > 0.0 {
         list = list.child(spacer(lead));
@@ -702,11 +744,14 @@ fn find(
             channel,
         });
     }
-    env.state.dms.find(channel_id).map(|dm| Place {
-        guild: None,
-        category: None,
-        channel: dm.as_channel(),
-    })
+    env.state
+        .dms
+        .find(channel_id)
+        .map(|dm| Place {
+            guild: None,
+            category: None,
+            channel: dm.as_channel(),
+        })
 }
 
 fn channel_label(
@@ -729,8 +774,10 @@ fn card_icon(
             .child(icon(icons::AT, TEXT_DEFAULT).class(cls::CARD_ICON_GLYPH));
     };
     match guild.icon.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.guild_icon_url(guild.id, hash))
+        env.images.get_or_decode_image(
+            &env.backend
+                .guild_icon_url(guild.id, hash),
+        )
     }) {
         Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::CARD_ICON),
         None => div().class(cls::CARD_ICON).child(
@@ -815,9 +862,11 @@ fn card_header(
                 .class(cls::CARD_BREADCRUMB),
         );
     }
-    header
-        .child(link.child(name))
-        .child(div().class(cls::CARD_ACTIONS).children(actions))
+    header.child(link.child(name)).child(
+        div()
+            .class(cls::CARD_ACTIONS)
+            .children(actions),
+    )
 }
 
 fn unread_card(
@@ -827,13 +876,18 @@ fn unread_card(
 ) -> Option<Node> {
     let place = find(env, channel_id)?;
     let id = channel_id.get();
-    let collapsed = COLLAPSED.with(Signal::get).contains(&id);
+    let collapsed = COLLAPSED
+        .with(Signal::get)
+        .contains(&id);
 
     let folding = is_folding(id);
     let show_messages = !collapsed || folding;
     let state = env.state.clone();
 
-    let acked = env.state.read_states.acked_through(channel_id);
+    let acked = env
+        .state
+        .read_states
+        .acked_through(channel_id);
     let key = format!("inbox:unread:{channel_id}:{acked}");
     let (http, queries) = (env.http.cloned(), env.queries.clone());
     let result: Option<query::QueryResult<Vec<Message>>> = (fetch && show_messages)
@@ -844,17 +898,23 @@ fn unread_card(
                 get_channel_messages_after(&http, channel_id, Id::new(acked), CARD_MESSAGES).await
             })
         });
-    let messages = result.as_ref().and_then(|result| result.data.clone());
+    let messages = result
+        .as_ref()
+        .and_then(|result| result.data.clone());
     let mut ordered: Vec<&Message> = messages
         .as_ref()
         .map(|messages| messages.iter().collect())
         .unwrap_or_default();
     ordered.sort_by_key(|m| m.id.get());
 
-    let newest = env.state.messages.by_channel.with_untracked(|all| {
-        all.get(&channel_id)
-            .and_then(|list| list.last().map(|m| m.id))
-    });
+    let newest = env
+        .state
+        .messages
+        .by_channel
+        .with_untracked(|all| {
+            all.get(&channel_id)
+                .and_then(|list| list.last().map(|m| m.id))
+        });
     let target = ordered.first().map(|m| m.id).or(newest);
     let jump = env.search.on_jump.clone();
     let jump_to = move || {
@@ -869,7 +929,11 @@ fn unread_card(
                 .variant(ButtonVariant::Secondary)
                 .size(ButtonSize::Small)
                 .icon(icons::CHECKMARK_LARGE)
-                .on_click(move || state.read_states.mark_channel_read(channel_id))
+                .on_click(move || {
+                    state
+                        .read_states
+                        .mark_channel_read(channel_id)
+                })
                 .build(),
             TooltipProps::default()
                 .text(requiem_i18n::t!("inbox-mark-as-read"))
@@ -904,7 +968,9 @@ fn unread_card(
     let header = card_header(
         env,
         &place,
-        env.state.read_states.mention_count(channel_id),
+        env.state
+            .read_states
+            .mention_count(channel_id),
         collapsed && !folding,
         jump_to,
         actions,
@@ -918,17 +984,25 @@ fn unread_card(
     };
     if result.data.is_none() {
         let _ = env.tick.get();
-        return Some(card.child(div().class(cls::LOADING).child(Node::new(
-            "div",
-            PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
-        ))));
+        return Some(
+            card.child(
+                div()
+                    .class(cls::LOADING)
+                    .child(Node::new(
+                        "div",
+                        PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
+                    )),
+            ),
+        );
     }
 
     let width = content_width();
     let mut list = div().class(cls::MESSAGES);
     let mut previous: Option<&Message> = None;
     for message in ordered {
-        env.state.users.observe_messages([message]);
+        env.state
+            .users
+            .observe_messages([message]);
 
         let compact = !message.is_reply()
             && previous.is_some_and(|before| !message.starts_group_after(before));
@@ -1025,14 +1099,23 @@ fn mentions(env: &ResultsEnv) -> Node {
         let _ = env.tick.get();
     }
 
-    let _ = env.state.read_states.marker_version().get();
+    let _ = env
+        .state
+        .read_states
+        .marker_version()
+        .get();
     let me = env
         .state
         .users
         .current
         .with_untracked(|user| user.as_ref().map(|user| user.id));
     for message in env.state.read_states.live_mentions() {
-        let direct = me.is_some_and(|me| message.mentions.iter().any(|user| user.id == me));
+        let direct = me.is_some_and(|me| {
+            message
+                .mentions
+                .iter()
+                .any(|user| user.id == me)
+        });
         let wanted = direct
             || (message.mention_everyone && filter.everyone)
             || (!message.mention_roles.is_empty() && filter.roles);
@@ -1041,7 +1124,12 @@ fn mentions(env: &ResultsEnv) -> Node {
                 .and_then(|place| place.guild)
                 .is_some_and(|g| g.id.get() == guild)
         });
-        if wanted && in_scope && !all.iter().any(|known| known.id == message.id) {
+        if wanted
+            && in_scope
+            && !all
+                .iter()
+                .any(|known| known.id == message.id)
+        {
             all.push(message);
         }
     }
@@ -1058,13 +1146,18 @@ fn mentions(env: &ResultsEnv) -> Node {
 
     let width = content_width();
     let mut list = div().class(cls::LIST);
-    let keys: Vec<u64> = all.iter().map(|message| message.id.get()).collect();
+    let keys: Vec<u64> = all
+        .iter()
+        .map(|message| message.id.get())
+        .collect();
     let (start, end, lead, tail) = list_window(&keys, MENTION_HEIGHT);
     if lead > 0.0 {
         list = list.child(spacer(lead));
     }
     for message in all.iter().skip(start).take(end - start) {
-        env.state.users.observe_messages([message]);
+        env.state
+            .users
+            .observe_messages([message]);
         let Some(place) = find(env, message.channel_id) else {
             continue;
         };
@@ -1106,14 +1199,16 @@ fn mentions(env: &ResultsEnv) -> Node {
             ),
         ];
         let header = card_header(env, &place, 0, false, move || jump_to(), actions);
-        let body = div().class(cls::MENTION).child(search::message_body(
-            env,
-            Some(&place.channel),
-            message,
-            &[],
-            width,
-            false,
-        ));
+        let body = div()
+            .class(cls::MENTION)
+            .child(search::message_body(
+                env,
+                Some(&place.channel),
+                message,
+                &[],
+                width,
+                false,
+            ));
         list = list.child({
             let (size, watcher) = remember_height(message.id.get());
             div()
@@ -1128,10 +1223,14 @@ fn mentions(env: &ResultsEnv) -> Node {
         list = list.child(spacer(tail));
     }
     if loading {
-        list = list.child(div().class(cls::LOADING).child(Node::new(
-            "div",
-            PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
-        )));
+        list = list.child(
+            div()
+                .class(cls::LOADING)
+                .child(Node::new(
+                    "div",
+                    PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
+                )),
+        );
     } else if let Some(key) = failed {
         let queries = env.queries.clone();
         list = list.child(

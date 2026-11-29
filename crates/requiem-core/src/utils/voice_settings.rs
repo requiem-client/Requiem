@@ -45,7 +45,9 @@ impl InputProfile {
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|p| p.as_str() == value)
+        Self::ALL
+            .into_iter()
+            .find(|p| p.as_str() == value)
     }
 }
 
@@ -200,7 +202,10 @@ impl VoiceSettings {
         &self,
         sound: &str,
     ) -> bool {
-        !self.disabled_sounds.iter().any(|s| s == sound)
+        !self
+            .disabled_sounds
+            .iter()
+            .any(|s| s == sound)
     }
 
     pub fn effective(&self) -> VoiceSettings {
@@ -280,10 +285,16 @@ fn load() -> VoiceSettings {
 }
 
 pub fn get() -> VoiceSettings {
-    if let Some(settings) = SETTINGS.read().expect("voice settings poisoned").as_ref() {
+    if let Some(settings) = SETTINGS
+        .read()
+        .expect("voice settings poisoned")
+        .as_ref()
+    {
         return settings.clone();
     }
-    let mut slot = SETTINGS.write().expect("voice settings poisoned");
+    let mut slot = SETTINGS
+        .write()
+        .expect("voice settings poisoned");
     slot.get_or_insert_with(load).clone()
 }
 
@@ -297,7 +308,9 @@ pub fn version() -> u64 {
 
 pub fn update(change: impl FnOnce(&mut VoiceSettings)) {
     let saved = {
-        let mut slot = SETTINGS.write().expect("voice settings poisoned");
+        let mut slot = SETTINGS
+            .write()
+            .expect("voice settings poisoned");
         let settings = slot.get_or_insert_with(load);
         change(settings);
         settings.clone()

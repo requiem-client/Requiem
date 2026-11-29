@@ -178,20 +178,22 @@ impl MemberList {
         &self,
         user_id: models::Id<marker::UserMarker>,
     ) -> Option<CustomStatus> {
-        self.loaded_rows().find_map(|row| match row {
-            MemberListRow::Member(m) if m.member.user.id == user_id => m.custom_status.clone(),
-            _ => None,
-        })
+        self.loaded_rows()
+            .find_map(|row| match row {
+                MemberListRow::Member(m) if m.member.user.id == user_id => m.custom_status.clone(),
+                _ => None,
+            })
     }
 
     pub fn status_of(
         &self,
         user_id: models::Id<marker::UserMarker>,
     ) -> Option<PresenceStatus> {
-        self.loaded_rows().find_map(|row| match row {
-            MemberListRow::Member(m) if m.member.user.id == user_id => Some(m.status),
-            _ => None,
-        })
+        self.loaded_rows()
+            .find_map(|row| match row {
+                MemberListRow::Member(m) if m.member.user.id == user_id => Some(m.status),
+                _ => None,
+            })
     }
 }
 
@@ -305,8 +307,12 @@ mod tests {
         );
         assert_eq!(list.rows.len(), 251);
         assert!(
-            list.rows[..100].iter().all(Option::is_some)
-                && list.rows[100..].iter().all(Option::is_none)
+            list.rows[..100]
+                .iter()
+                .all(Option::is_some)
+                && list.rows[100..]
+                    .iter()
+                    .all(Option::is_none)
         );
         assert_eq!(
             list.groups,

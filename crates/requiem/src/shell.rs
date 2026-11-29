@@ -132,11 +132,13 @@ fn own_avatar_pending(
     let Some(user) = state.users.current.get() else {
         return false;
     };
-    user.avatar.as_deref().is_some_and(|hash| {
-        images
-            .get_or_decode_image(&backend.avatar_url(user.id, hash))
-            .is_none()
-    })
+    user.avatar
+        .as_deref()
+        .is_some_and(|hash| {
+            images
+                .get_or_decode_image(&backend.avatar_url(user.id, hash))
+                .is_none()
+        })
 }
 
 static NATIVE_DIALOG_CLOSED_AT: Mutex<Option<Instant>> = Mutex::new(None);
@@ -231,7 +233,9 @@ fn mount_guild_rail(
     let guild_rail_ctx = ctx.clone();
     let guild_rail_signals = signals.clone();
     section(tree, parent, move || {
-        let selected_channel = guild_rail_signals.selected_channel.get();
+        let selected_channel = guild_rail_signals
+            .selected_channel
+            .get();
         let selected_guild_id = resolve_selected_guild(&guild_rail_state, selected_channel);
         if guild_rail::icons_loading(
             &guild_rail_state,
@@ -269,7 +273,9 @@ fn mount_channel_sidebar(
     let channel_sidebar_ctx = ctx.clone();
     let channel_sidebar_signals = signals.clone();
     section(tree, parent, move || {
-        let selected_channel_id = channel_sidebar_signals.selected_channel.get();
+        let selected_channel_id = channel_sidebar_signals
+            .selected_channel
+            .get();
         let selected_guild_id = resolve_selected_guild(&channel_sidebar_state, selected_channel_id);
 
         if selected_guild_id.is_none() {
@@ -298,7 +304,9 @@ fn mount_channel_sidebar(
                 backend: channel_sidebar_ctx.backend.clone(),
                 queries: borrow_queries(&channel_sidebar_ctx.queries).clone(),
                 http: channel_sidebar_ctx.http.clone(),
-                tick: channel_sidebar_signals.global_tick.clone(),
+                tick: channel_sidebar_signals
+                    .global_tick
+                    .clone(),
                 fonts: channel_sidebar_ctx.fonts.clone(),
             },
         );
@@ -402,7 +410,11 @@ fn guild_header_buttons(
             move || pins::toggle(channel_id),
         ))
     });
-    if let Some(pins_button) = pins_button.filter(|_| channel.and_then(|c| c.guild_id).is_some()) {
+    if let Some(pins_button) = pins_button.filter(|_| {
+        channel
+            .and_then(|c| c.guild_id)
+            .is_some()
+    }) {
         toolbar = toolbar.child(pins_button);
     }
     if let Some(channel) = channel
@@ -413,7 +425,10 @@ fn guild_header_buttons(
             toolbar = toolbar.child(button);
         }
     }
-    if channel.and_then(|c| c.guild_id).is_some() {
+    if channel
+        .and_then(|c| c.guild_id)
+        .is_some()
+    {
         let open = header_signals.member_list.open.clone();
         let showing = open.get();
         let label = if showing {
@@ -473,7 +488,10 @@ fn dm_header_buttons(
         ),
     ]);
 
-    let open = header_signals.member_list.dm_profile_open.clone();
+    let open = header_signals
+        .member_list
+        .dm_profile_open
+        .clone();
     let showing = open.get();
     let (glyph, label) = match (dm.is_group(), showing) {
         (false, true) => (
@@ -562,7 +580,9 @@ fn mount_message_list(
     let message_list_ctx = ctx.clone();
     let message_list_signals = signals.clone();
     section(tree, parent, move || {
-        let selected_channel_id = message_list_signals.selected_channel.get();
+        let selected_channel_id = message_list_signals
+            .selected_channel
+            .get();
         let channel = ui::displayed_channel(&message_list_state, selected_channel_id);
         if matches!(
             ui::destination(&message_list_state, selected_channel_id),
@@ -585,8 +605,13 @@ fn mount_message_list(
                 backend: message_list_ctx.backend.clone(),
                 fonts: message_list_ctx.fonts.clone(),
                 tick: message_list_signals.global_tick.clone(),
-                muted: message_list_signals.mute_toggle.get().on,
-                on_toggle_mute: message_list_signals.on_toggle_mute.clone(),
+                muted: message_list_signals
+                    .mute_toggle
+                    .get()
+                    .on,
+                on_toggle_mute: message_list_signals
+                    .on_toggle_mute
+                    .clone(),
                 menu: context_menus::MenuEnv {
                     backend: message_list_ctx.backend.clone(),
                     queries: borrow_queries(&message_list_ctx.queries).clone(),
@@ -647,12 +672,18 @@ fn mount_member_list(
     let member_list_ctx = ctx.clone();
     let member_list_signals = signals.clone();
     section(tree, parent, move || {
-        let selected_channel_id = member_list_signals.selected_channel.get();
+        let selected_channel_id = member_list_signals
+            .selected_channel
+            .get();
         let channel = ui::displayed_channel(&member_list_state, selected_channel_id);
 
-        if let (Some(channel), Some(submitted)) =
-            (channel.as_ref(), member_list_signals.search.submitted.get())
-        {
+        if let (Some(channel), Some(submitted)) = (
+            channel.as_ref(),
+            member_list_signals
+                .search
+                .submitted
+                .get(),
+        ) {
             if submitted.scope == search::scope_for(channel) {
                 let images = borrow_images(&member_list_ctx.images);
                 let queries = borrow_queries(&member_list_ctx.queries);
@@ -674,7 +705,11 @@ fn mount_member_list(
             }
         }
         if let Destination::Dm(dm) = ui::destination(&member_list_state, selected_channel_id) {
-            if member_list_signals.member_list.dm_profile_open.get() {
+            if member_list_signals
+                .member_list
+                .dm_profile_open
+                .get()
+            {
                 let _ = member_list_signals.global_tick.get();
                 return dm_profile::build(
                     &member_list_state,
@@ -693,20 +728,30 @@ fn mount_member_list(
             return sidebar;
         }
 
-        if channel.as_ref().is_some_and(|c| matches!(c.kind, 2 | 13)) {
+        if channel
+            .as_ref()
+            .is_some_and(|c| matches!(c.kind, 2 | 13))
+        {
             return div();
         }
         match channel.and_then(|c| c.guild_id) {
-            Some(guild_id) if member_list_signals.member_list.open.get() => member_list::build(
-                &member_list_state,
-                guild_id,
-                &member_list_signals.member_list,
-                &member_list_ctx.fonts,
-                &borrow_images(&member_list_ctx.images),
-                &member_list_ctx.backend,
-                &borrow_queries(&member_list_ctx.queries),
-                Some(&member_list_ctx.http),
-            ),
+            Some(guild_id)
+                if member_list_signals
+                    .member_list
+                    .open
+                    .get() =>
+            {
+                member_list::build(
+                    &member_list_state,
+                    guild_id,
+                    &member_list_signals.member_list,
+                    &member_list_ctx.fonts,
+                    &borrow_images(&member_list_ctx.images),
+                    &member_list_ctx.backend,
+                    &borrow_queries(&member_list_ctx.queries),
+                    Some(&member_list_ctx.http),
+                )
+            }
 
             _ => div(),
         }
@@ -725,7 +770,11 @@ fn mount_account_popout(
     let account_popout_ctx = ctx.clone();
     let account_popout_signals = signals.clone();
     section(tree, parent, move || {
-        if account_popout_signals.account_popout.open.get() {
+        if account_popout_signals
+            .account_popout
+            .open
+            .get()
+        {
             let _ = account_popout_signals.global_tick.get();
         }
         account_popout::build(
@@ -758,7 +807,10 @@ fn mount_inbox(
         let on_friend_requests: Rc<dyn Fn()> = {
             let (state, selected) = (inbox_state.clone(), inbox_signals.selected_channel.clone());
             Rc::new(move || {
-                state.nav.friends_tab.set(FriendsTab::Pending);
+                state
+                    .nav
+                    .friends_tab
+                    .set(FriendsTab::Pending);
                 state.nav.home.set(true);
                 selected.set(None);
             })
@@ -948,7 +1000,9 @@ fn mount_full_profile(
     let full_profile_ctx = ctx.clone();
     let full_profile_signals = signals.clone();
     section(tree, parent, move || {
-        let overlays = &full_profile_signals.profile_popout.overlays;
+        let overlays = &full_profile_signals
+            .profile_popout
+            .overlays;
         let open = modal_stack::effective("full-profile", overlays.full_profile_ui.open.get());
         let closing = !open.on && open.changed_at.elapsed() < SETTINGS_MODAL_CLOSE_GRACE;
         let target = overlays.full_profile.get();
@@ -1028,7 +1082,9 @@ fn mount_drop_overlay(
     section(tree, parent, move || {
         let channel = ui::displayed_channel(
             &drop_overlay_state,
-            drop_overlay_signals.selected_channel.get(),
+            drop_overlay_signals
+                .selected_channel
+                .get(),
         );
         attachments::build_drop_overlay(
             &drop_overlay_signals.attachments,
@@ -1100,7 +1156,13 @@ fn mount_search_filters(
     let filters_state = state.clone();
     let filters_signals = signals.clone();
     section(tree, parent, move || {
-        let open = modal_stack::effective("filters", filters_signals.search.filters_open.get());
+        let open = modal_stack::effective(
+            "filters",
+            filters_signals
+                .search
+                .filters_open
+                .get(),
+        );
         let closing = !open.on && open.changed_at.elapsed() < SETTINGS_MODAL_CLOSE_GRACE;
         let mut section_tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
@@ -1140,8 +1202,12 @@ fn mount_settings_modal(
     let settings_modal_ctx = ctx.clone();
     let settings_modal_signals = signals.clone();
     section(tree, parent, move || {
-        let settings_modal_open =
-            modal_stack::effective("settings", settings_modal_signals.settings_modal_open.get());
+        let settings_modal_open = modal_stack::effective(
+            "settings",
+            settings_modal_signals
+                .settings_modal_open
+                .get(),
+        );
 
         let settings_modal_closing = !settings_modal_open.on
             && settings_modal_open.changed_at.elapsed() < SETTINGS_MODAL_CLOSE_GRACE;
@@ -1170,7 +1236,9 @@ fn mount_settings_modal(
         let mut section_tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
         if settings_modal_open.on || settings_modal_closing {
-            let on_close_settings = settings_modal_signals.on_close_settings.clone();
+            let on_close_settings = settings_modal_signals
+                .on_close_settings
+                .clone();
             let modal_node = settings_modal::build(
                 &settings_modal_state,
                 &settings_modal_ctx.fonts,
@@ -1270,8 +1338,13 @@ fn mount_logout_confirm(
     let signals = env.signals;
     let logout_signals = signals.clone();
     section(tree, parent, move || {
-        let open =
-            modal_stack::effective("logout", logout_signals.settings_ui.get().logout_confirm);
+        let open = modal_stack::effective(
+            "logout",
+            logout_signals
+                .settings_ui
+                .get()
+                .logout_confirm,
+        );
         let closing = !open.on && open.changed_at.elapsed() < SETTINGS_MODAL_CLOSE_GRACE;
         let mut section_tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
@@ -1302,7 +1375,10 @@ fn mount_profile_dialogs(
     let dialog_ctx = ctx.clone();
     let dialog_state = state.clone();
     section(tree, parent, move || {
-        let dialog_signal = dialog_signals.settings_ui.peek().profile_dialog;
+        let dialog_signal = dialog_signals
+            .settings_ui
+            .peek()
+            .profile_dialog;
         let mut dialog = dialog_signal.get();
         dialog.open = modal_stack::effective("profile-dialog", dialog.open);
         let closing =
@@ -1341,7 +1417,10 @@ fn mount_plugin_install(
     let signals = env.signals;
     let install_signals = signals.clone();
     section(tree, parent, move || {
-        let install_signal = install_signals.settings_ui.peek().plugin_install;
+        let install_signal = install_signals
+            .settings_ui
+            .peek()
+            .plugin_install;
         let mut install = install_signal.get();
         install.open = modal_stack::effective("plugin-install", install.open);
         let closing =
@@ -1372,7 +1451,9 @@ fn mount_custom_status(
     let custom_status_ctx = ctx.clone();
     let custom_status_signals = signals.clone();
     section(tree, parent, move || {
-        let modal = &custom_status_signals.account_popout.custom_status;
+        let modal = &custom_status_signals
+            .account_popout
+            .custom_status;
         let open = modal_stack::effective("custom-status", modal.open.get());
         let closing = !open.on && open.changed_at.elapsed() < SETTINGS_MODAL_CLOSE_GRACE;
         let mut section_tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
@@ -1414,7 +1495,9 @@ fn mount_fullscreen_video(
     let signals = env.signals;
     let fullscreen_video_signals = signals.clone();
     section(tree, parent, move || {
-        let fullscreen_state = fullscreen_video_signals.fullscreen_video.get();
+        let fullscreen_state = fullscreen_video_signals
+            .fullscreen_video
+            .get();
         let mut section_tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
         if let Some(state) = fullscreen_state {
@@ -1442,10 +1525,19 @@ fn register_modal_probes(
     });
     let s = signals.clone();
     register("full-profile", move || {
-        s.profile_popout.overlays.full_profile_ui.open.get()
+        s.profile_popout
+            .overlays
+            .full_profile_ui
+            .open
+            .get()
     });
     let s = signals.clone();
-    register("block", move || s.profile_popout.overlays.block_open.get());
+    register("block", move || {
+        s.profile_popout
+            .overlays
+            .block_open
+            .get()
+    });
     let s = signals.clone();
     register("modify-attachment", move || s.attachments.modify.open.get());
     let s = signals.clone();
@@ -1458,15 +1550,26 @@ fn register_modal_probes(
     register("logout", move || s.settings_ui.peek().logout_confirm);
     let s = signals.clone();
     register("profile-dialog", move || {
-        s.settings_ui.peek().profile_dialog.get().open
+        s.settings_ui
+            .peek()
+            .profile_dialog
+            .get()
+            .open
     });
     let s = signals.clone();
     register("plugin-install", move || {
-        s.settings_ui.peek().plugin_install.get().open
+        s.settings_ui
+            .peek()
+            .plugin_install
+            .get()
+            .open
     });
     let s = signals.clone();
     register("custom-status", move || {
-        s.account_popout.custom_status.open.get()
+        s.account_popout
+            .custom_status
+            .open
+            .get()
     });
 }
 
@@ -1505,7 +1608,10 @@ fn mount_feature_overlays(
         tree,
         root,
         home_factory.clone(),
-        signals.emoji_picker.on_insert_at.clone(),
+        signals
+            .emoji_picker
+            .on_insert_at
+            .clone(),
     ));
     message_confirm::install(home_factory.clone());
     channel_lookup::install(home_factory.clone());
@@ -1542,7 +1648,9 @@ pub fn mount_root(
     };
 
     let root = tree.root;
-    tree.nodes[root].classes.push("root".to_string());
+    tree.nodes[root]
+        .classes
+        .push("root".to_string());
 
     register_modal_probes(state, signals);
 
@@ -1667,13 +1775,19 @@ mod frame_layout_tests {
         TextFonts::install_new(1024 * 1024);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let long_line = TextProps::styled("word ".repeat(300), TextVariant::TEXT_SM_NORMAL)
             .line_clamp(1_u32)
             .build();
         let chat = div()
             .style("flex-grow: 1; min-width: 0px; display: flex; flex-direction: column")
-            .child(div().style("min-width: 0px").child(long_line));
+            .child(
+                div()
+                    .style("min-width: 0px")
+                    .child(long_line),
+            );
         tree.mount(
             root,
             div().class("left-nav-frame").children([

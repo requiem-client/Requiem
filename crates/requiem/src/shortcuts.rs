@@ -176,14 +176,21 @@ pub fn run(
         }
         Action::MarkChannelRead => {
             if let Some(channel) = current_channel(env) {
-                env.state.read_states.mark_channel_read(channel);
+                env.state
+                    .read_states
+                    .mark_channel_read(channel);
             }
         }
         Action::MarkServerRead => match navigation::place(&env.state, sel) {
-            Place::Guild(guild) => env.state.read_states.mark_guild_read(guild),
+            Place::Guild(guild) => env
+                .state
+                .read_states
+                .mark_guild_read(guild),
             Place::Home => {
                 for channel in navigation::dm_channels(&env.state) {
-                    env.state.read_states.mark_channel_read(channel);
+                    env.state
+                        .read_states
+                        .mark_channel_read(channel);
                 }
             }
         },
@@ -193,7 +200,11 @@ pub fn run(
             };
             inbox::toggle(anchor);
         }
-        Action::ToggleUsers => env.signals.member_list.open.update(|open| *open = !*open),
+        Action::ToggleUsers => env
+            .signals
+            .member_list
+            .open
+            .update(|open| *open = !*open),
         Action::SearchEmojis | Action::SearchGifs => {
             if current_channel(env).is_none() {
                 return false;
@@ -237,7 +248,10 @@ pub fn run(
             if !ui::can_attach_files(&env.state, sel) {
                 return false;
             }
-            (env.signals.attachments.backend.pick_files)(channel);
+            (env.signals
+                .attachments
+                .backend
+                .pick_files)(channel);
         }
         Action::ToggleMute => (env.signals.on_toggle_mute)(),
         Action::ToggleDeafen => (env.signals.on_toggle_deafen)(),
@@ -248,7 +262,9 @@ pub fn run(
 
             if prefill_channel && channel.guild_id.is_some() && !channel.is_obfuscated() {
                 if let Some(name) = &channel.name {
-                    env.signals.search.set_text(format!("in: {name} "));
+                    env.signals
+                        .search
+                        .set_text(format!("in: {name} "));
                 }
             }
             env.signals.search.popout_open.set(true);
@@ -301,7 +317,10 @@ fn open_context_menu(tree: &mut WidgetTree) -> bool {
     let Some(focused) = tree.focused else {
         return false;
     };
-    let Some(rect) = paint::all_absolute_rects(tree).get(&focused).copied() else {
+    let Some(rect) = paint::all_absolute_rects(tree)
+        .get(&focused)
+        .copied()
+    else {
         return false;
     };
     let (x, y) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);

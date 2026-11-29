@@ -37,7 +37,10 @@ impl HostServices for Services {
         _level: LogLevel,
         message: &str,
     ) {
-        self.logs.lock().unwrap().push(message.to_string());
+        self.logs
+            .lock()
+            .unwrap()
+            .push(message.to_string());
     }
     fn overlay(
         &self,
@@ -138,7 +141,10 @@ fn an_endless_loop_is_cut_off_at_the_budget() {
 #[test]
 fn running_out_of_memory_is_contained() {
     let (host, _services, root) = host("oom");
-    assert!(host.render_view(ID, "settings", "{}").is_err());
+    assert!(
+        host.render_view(ID, "settings", "{}")
+            .is_err()
+    );
     let _ = fs::remove_dir_all(root);
 }
 

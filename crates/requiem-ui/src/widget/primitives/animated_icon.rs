@@ -64,7 +64,8 @@ impl AnimatedIconWidget {
         let next = (start_frame, end_frame, looping);
         if self.scene.get() != next {
             self.scene.set(next);
-            self.scene_started_at.set(Instant::now());
+            self.scene_started_at
+                .set(Instant::now());
         }
     }
 }
@@ -118,7 +119,9 @@ impl Widget for AnimatedIconWidget {
                     self.animation.render(canvas, dst);
                     return;
                 };
-                surface.canvas().clear(skia_safe::Color::TRANSPARENT);
+                surface
+                    .canvas()
+                    .clear(skia_safe::Color::TRANSPARENT);
                 self.animation
                     .render(surface.canvas(), Rect::from_iwh(px_w, px_h));
                 let image = surface.image_snapshot();

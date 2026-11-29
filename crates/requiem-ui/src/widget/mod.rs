@@ -570,9 +570,14 @@ impl WidgetTree {
         child: Node,
     ) -> WidgetId {
         if let Some(Retain::Reuse(key, version)) = child.retain {
-            if let Some(existing) = self.retained_pool.remove(&(key, version)) {
+            if let Some(existing) = self
+                .retained_pool
+                .remove(&(key, version))
+            {
                 self.nodes[existing].parent = Some(parent);
-                self.nodes[parent].children.push(existing);
+                self.nodes[parent]
+                    .children
+                    .push(existing);
 
                 self.mark_dirty(parent);
                 return existing;
@@ -631,7 +636,9 @@ impl WidgetTree {
         }
         for (id, tag) in lifted {
             if let Some(parent) = self.nodes[id].parent.take() {
-                self.nodes[parent].children.retain(|&c| c != id);
+                self.nodes[parent]
+                    .children
+                    .retain(|&c| c != id);
             }
             self.retained_pool.insert(tag, id);
         }
@@ -641,7 +648,11 @@ impl WidgetTree {
         if self.retained_pool.is_empty() {
             return;
         }
-        let leftovers: Vec<WidgetId> = self.retained_pool.drain().map(|(_, id)| id).collect();
+        let leftovers: Vec<WidgetId> = self
+            .retained_pool
+            .drain()
+            .map(|(_, id)| id)
+            .collect();
         for id in leftovers {
             self.unmount(id);
         }
@@ -883,7 +894,9 @@ impl WidgetTree {
             .nodes
             .insert(WidgetNode::new(widget, style, tag, Some(parent)));
         let index = index.min(self.nodes[parent].children.len());
-        self.nodes[parent].children.insert(index, child);
+        self.nodes[parent]
+            .children
+            .insert(index, child);
         self.mark_dirty(parent);
         child
     }
@@ -968,7 +981,12 @@ impl WidgetTree {
         root: WidgetId,
     ) -> Option<TextFocusMemo> {
         let focused = self.focused?;
-        if !self.nodes.get(focused)?.widget.wants_text_input() {
+        if !self
+            .nodes
+            .get(focused)?
+            .widget
+            .wants_text_input()
+        {
             return None;
         }
         let mut path = Vec::new();
@@ -998,12 +1016,19 @@ impl WidgetTree {
     ) {
         let mut current = root;
         for index in &memo.path {
-            let Some(&next) = self.nodes.get(current).and_then(|n| n.children.get(*index)) else {
+            let Some(&next) = self
+                .nodes
+                .get(current)
+                .and_then(|n| n.children.get(*index))
+            else {
                 return;
             };
             current = next;
         }
-        if self.focused.is_some_and(|f| self.nodes.contains_key(f)) {
+        if self
+            .focused
+            .is_some_and(|f| self.nodes.contains_key(f))
+        {
             // The rebuilt input took focus as it mounted (a composer built focused), which
             // would otherwise leave its caret at the default end of the text.
             if self.focused == Some(current) {
@@ -1045,7 +1070,9 @@ impl WidgetTree {
         }
 
         if let Some(parent) = self.nodes[id].parent {
-            self.nodes[parent].children.retain(|&c| c != id);
+            self.nodes[parent]
+                .children
+                .retain(|&c| c != id);
             self.mark_dirty(parent);
         }
         self.nodes.remove(id);
@@ -1127,6 +1154,9 @@ mod tests {
     fn widget_trait_object_upcasts_to_any_for_downcasting() {
         let mut boxed: Box<dyn Widget> = Box::new(BoxWidget);
         let any: &mut dyn Any = &mut *boxed;
-        assert!(any.downcast_mut::<BoxWidget>().is_some());
+        assert!(
+            any.downcast_mut::<BoxWidget>()
+                .is_some()
+        );
     }
 }

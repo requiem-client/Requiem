@@ -155,13 +155,16 @@ impl Build {
         let source = str::from_utf8(bytes).map_err(|e| Error::Parse(e.to_string()))?;
         let index = index_chunk(source)?;
         let chunk = self.register(url, bytes);
-        self.referenced.extend(scan_asset_refs(source));
-        self.content_urls.extend(scan_content_urls(source));
+        self.referenced
+            .extend(scan_asset_refs(source));
+        self.content_urls
+            .extend(scan_content_urls(source));
         for module in index.modules {
             if let Some(file) = &module.asset_file {
                 self.referenced.insert(file.clone());
             }
-            self.modules.insert(module.id.clone(), (chunk, module));
+            self.modules
+                .insert(module.id.clone(), (chunk, module));
         }
         Ok(())
     }
@@ -173,8 +176,10 @@ impl Build {
     ) -> Result<(), Error> {
         let source = str::from_utf8(bytes).map_err(|e| Error::Parse(e.to_string()))?;
         self.register(url, bytes);
-        self.referenced.extend(scan_asset_refs(source));
-        self.fonts.extend(parse_font_faces(source));
+        self.referenced
+            .extend(scan_asset_refs(source));
+        self.fonts
+            .extend(parse_font_faces(source));
         Ok(())
     }
 
@@ -255,7 +260,9 @@ impl Build {
             .into_iter()
             .find(|(n, _)| n == export)
             .ok_or_else(|| format!("no icon component exported as `{export}`"))?;
-        icon?.to_svg().map_err(|e| e.to_string())
+        icon?
+            .to_svg()
+            .map_err(|e| e.to_string())
     }
 
     pub fn inventory(&self) -> Inventory {
@@ -268,11 +275,16 @@ impl Build {
             }
             match icon.to_svg() {
                 Ok(_) => inv.icons.push(name.clone()),
-                Err(why) => inv.icon_failures.push((name.clone(), why.to_string())),
+                Err(why) => inv
+                    .icon_failures
+                    .push((name.clone(), why.to_string())),
             }
         }
         for font in &self.fonts {
-            let styles = inv.fonts.entry(font.family.clone()).or_default();
+            let styles = inv
+                .fonts
+                .entry(font.family.clone())
+                .or_default();
             let style = format!(
                 "{}{}",
                 font.weight,
@@ -291,12 +303,25 @@ impl Build {
         }
         for (_, module) in self.modules.values() {
             if let Some(file) = &module.asset_file {
-                let ext = file.rsplit('.').next().unwrap_or("").to_string();
-                let name = context_names.get(module.id.as_str()).map(|n| n.to_string());
-                inv.files.entry(ext).or_default().push((name, file.clone()));
+                let ext = file
+                    .rsplit('.')
+                    .next()
+                    .unwrap_or("")
+                    .to_string();
+                let name = context_names
+                    .get(module.id.as_str())
+                    .map(|n| n.to_string());
+                inv.files
+                    .entry(ext)
+                    .or_default()
+                    .push((name, file.clone()));
             }
             if let Some(json) = &module.json {
-                let header = json.head.split("\"layers\"").next().unwrap_or(&json.head);
+                let header = json
+                    .head
+                    .split("\"layers\"")
+                    .next()
+                    .unwrap_or(&json.head);
                 if let Some(nm) = header
                     .split("\"nm\":\"")
                     .nth(1)
@@ -534,7 +559,10 @@ fn resolve_svg_by_path(
                             .any(|window| window == tokens)
                 })
             };
-            if wanted_groups.iter().all(|tokens| has(tokens)) {
+            if wanted_groups
+                .iter()
+                .all(|tokens| has(tokens))
+            {
                 found.push((module, *chunk, fn_name, info));
             }
         }
@@ -544,7 +572,9 @@ fn resolve_svg_by_path(
         [] => Err("no component has a path starting with that data".into()),
         [(module, chunk, _, info)] => svg_entry(name, module, *chunk, info, None),
         [(module, chunk, _, info), rest @ ..]
-            if rest.iter().all(|(_, _, _, other)| same_paths(info, other)) =>
+            if rest
+                .iter()
+                .all(|(_, _, _, other)| same_paths(info, other)) =>
         {
             svg_entry(name, module, *chunk, info, None)
         }
@@ -572,7 +602,10 @@ fn resolve_svg_by_markup(
         for (fn_name, info) in &module.functions {
             let Some(Ok(icon)) = &info.icon else { continue };
             let Ok(svg) = icon.to_svg() else { continue };
-            if needles.iter().all(|n| svg.contains(n.as_str())) {
+            if needles
+                .iter()
+                .all(|n| svg.contains(n.as_str()))
+            {
                 found.push((module, *chunk, fn_name, info));
             }
         }
@@ -682,7 +715,10 @@ fn scan_content_urls(source: &str) -> Vec<String> {
     const BASE: &str = "https://cdn.discordapp.com/assets/content/";
     let mut out = Vec::new();
     for part in source.split(BASE).skip(1) {
-        let hash_len = part.bytes().take_while(|b| b.is_ascii_hexdigit()).count();
+        let hash_len = part
+            .bytes()
+            .take_while(|b| b.is_ascii_hexdigit())
+            .count();
         let Some(rest) = part[hash_len..].strip_prefix('.') else {
             continue;
         };
@@ -718,7 +754,10 @@ fn resolve_path_literal(
         return Err("no string literal holds path data starting with that".into());
     };
 
-    if matches.iter().any(|(_, l)| l.value != first.value) {
+    if matches
+        .iter()
+        .any(|(_, l)| l.value != first.value)
+    {
         return Err(format!(
             "{} different string literals start with that path data",
             matches.len()
@@ -787,7 +826,11 @@ fn resolve_lottie(
     let mut found = Vec::new();
     for (chunk, module) in build.modules.values() {
         let Some(json) = &module.json else { continue };
-        let header = json.head.split("\"layers\"").next().unwrap_or(&json.head);
+        let header = json
+            .head
+            .split("\"layers\"")
+            .next()
+            .unwrap_or(&json.head);
         if header.contains(&needle) {
             found.push((*chunk, json));
         }
@@ -844,7 +887,10 @@ fn resolve_font(
 fn scan_asset_refs(source: &str) -> Vec<String> {
     let mut out = Vec::new();
     for part in source.split("/assets/").skip(1) {
-        let hash_len = part.bytes().take_while(|b| b.is_ascii_hexdigit()).count();
+        let hash_len = part
+            .bytes()
+            .take_while(|b| b.is_ascii_hexdigit())
+            .count();
         if !(16..=32).contains(&hash_len) {
             continue;
         }
@@ -887,7 +933,12 @@ fn parse_font_faces(css: &str) -> Vec<FontRule> {
                     file = value
                         .split_once("url(")
                         .and_then(|(_, r)| r.split(')').next())
-                        .and_then(|u| u.trim_matches('"').rsplit('/').next().map(str::to_string));
+                        .and_then(|u| {
+                            u.trim_matches('"')
+                                .rsplit('/')
+                                .next()
+                                .map(str::to_string)
+                        });
                 }
                 _ => {}
             }

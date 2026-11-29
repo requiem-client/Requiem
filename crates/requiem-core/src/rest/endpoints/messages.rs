@@ -175,10 +175,12 @@ impl<'a> SendBody<'a> {
                 channel_id: r.channel_id.to_string(),
                 message_id: r.message_id.to_string(),
             }),
-            allowed_mentions: reply.filter(|r| !r.pings).map(|_| AllowedMentionsPayload {
-                parse: ["users", "roles", "everyone"],
-                replied_user: false,
-            }),
+            allowed_mentions: reply
+                .filter(|r| !r.pings)
+                .map(|_| AllowedMentionsPayload {
+                    parse: ["users", "roles", "everyone"],
+                    replied_user: false,
+                }),
             flags: 0,
             attachments,
         }

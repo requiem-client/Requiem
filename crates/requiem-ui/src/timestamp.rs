@@ -37,7 +37,10 @@ pub fn tokens(text: &str) -> Vec<(Range<usize>, i64, Option<char>)> {
         }
         let rest = &text[start + 3..];
         let sign = usize::from(rest.starts_with('-'));
-        let digits = rest[sign..].bytes().take_while(u8::is_ascii_digit).count();
+        let digits = rest[sign..]
+            .bytes()
+            .take_while(u8::is_ascii_digit)
+            .count();
         if digits == 0 || digits > 17 {
             continue;
         }

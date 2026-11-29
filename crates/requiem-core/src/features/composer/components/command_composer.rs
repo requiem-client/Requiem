@@ -121,7 +121,9 @@ pub struct Slot {
 
 impl Slot {
     fn is_chip(&self) -> bool {
-        self.value.as_ref().is_some_and(|v| v.mention.is_some())
+        self.value
+            .as_ref()
+            .is_some_and(|v| v.mention.is_some())
             || !self.option.choices.is_empty()
             || self.option.kind == option_type::BOOLEAN
     }
@@ -166,7 +168,10 @@ impl Active {
     }
 
     fn hidden_count(&self) -> usize {
-        self.slots.iter().filter(|s| !s.added).count()
+        self.slots
+            .iter()
+            .filter(|s| !s.added)
+            .count()
     }
 }
 
@@ -290,10 +295,12 @@ pub fn plain_undo(
 ) -> bool {
     let brings_back = peek(channel).is_none()
         && HISTORY.with(|h| {
-            h.borrow().get(&channel).is_some_and(|history| {
-                matches!(history.undo.last(), Some(Some(_)))
-                    && history.seed.as_deref().unwrap_or("") == text
-            })
+            h.borrow()
+                .get(&channel)
+                .is_some_and(|history| {
+                    matches!(history.undo.last(), Some(Some(_)))
+                        && history.seed.as_deref().unwrap_or("") == text
+                })
         });
     brings_back && undo(env, channel)
 }
@@ -385,7 +392,12 @@ pub fn cancel(channel: Id<ChannelMarker>) {
     if let Some(active) = peek(channel) {
         remember(channel, Some(active));
     }
-    HISTORY.with(|h| h.borrow_mut().entry(channel).or_default().seed = None);
+    HISTORY.with(|h| {
+        h.borrow_mut()
+            .entry(channel)
+            .or_default()
+            .seed = None
+    });
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
@@ -408,7 +420,12 @@ fn seed_plain(
     channel: Id<ChannelMarker>,
     text: &str,
 ) {
-    HISTORY.with(|h| h.borrow_mut().entry(channel).or_default().seed = Some(text.to_string()));
+    HISTORY.with(|h| {
+        h.borrow_mut()
+            .entry(channel)
+            .or_default()
+            .seed = Some(text.to_string())
+    });
 }
 
 fn keep_live_text(channel: Id<ChannelMarker>) {
@@ -651,7 +668,10 @@ fn send(
     if let Some(missing) = active.first_unfilled_required() {
         context_menu::notify_failure(&requiem_i18n::t!(
             "slash-commands-option-required",
-            option = active.slots[missing].option.name.clone()
+            option = active.slots[missing]
+                .option
+                .name
+                .clone()
         ));
         focus(channel.id, Focus::Slot(missing));
         return;
@@ -774,7 +794,10 @@ pub fn bar(
     let (title, description) = match active.focus {
         Focus::Slot(i) => (
             active.slots[i].option.name.clone(),
-            active.slots[i].option.description.clone(),
+            active.slots[i]
+                .option
+                .description
+                .clone(),
         ),
         Focus::Tail => (
             format!("/{}", active.entry.display()),
@@ -789,18 +812,20 @@ pub fn bar(
         .build()
         .child(icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::CMD_BAR_CLOSE_ICON));
     div().class(cls::CMD_BAR).children([
-        div().class(cls::CMD_BAR_INFO).children([
-            TextProps::styled(title, TextVariant::TEXT_MD_SEMIBOLD)
-                .line_height(20.0_f32)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build(),
-            TextProps::styled(description, TextVariant::TEXT_SM_MEDIUM)
-                .line_height(16.0_f32)
-                .color(TEXT_SUBTLE)
-                .line_clamp(1_u32)
-                .build(),
-        ]),
+        div()
+            .class(cls::CMD_BAR_INFO)
+            .children([
+                TextProps::styled(title, TextVariant::TEXT_MD_SEMIBOLD)
+                    .line_height(20.0_f32)
+                    .color(TEXT_STRONG)
+                    .line_clamp(1_u32)
+                    .build(),
+                TextProps::styled(description, TextVariant::TEXT_SM_MEDIUM)
+                    .line_height(16.0_f32)
+                    .color(TEXT_SUBTLE)
+                    .line_clamp(1_u32)
+                    .build(),
+            ]),
         close,
     ])
 }
@@ -832,9 +857,13 @@ pub fn line(
         {
             icon_props = icon_props.image(image);
         }
-        icon_props.build().class(cls::CMD_APP_ICON)
+        icon_props
+            .build()
+            .class(cls::CMD_APP_ICON)
     };
-    let app_slot = div().class(cls::CMD_APP_SLOT).child(app_icon);
+    let app_slot = div()
+        .class(cls::CMD_APP_SLOT)
+        .child(app_icon);
 
     let selected = active.all_selected;
     let mut content = Node::new(
@@ -870,7 +899,9 @@ pub fn line(
         });
     }
     if active.focus == Focus::Tail {
-        let tail = div().class(cls::CMD_TAIL).child(tail_input(ctx, active));
+        let tail = div()
+            .class(cls::CMD_TAIL)
+            .child(tail_input(ctx, active));
         content = content.child(if selected {
             tail.class(cls::CMD_SELECTED_PART)
                 .class(cls::CMD_SELECTED_LAST)
@@ -960,7 +991,9 @@ fn pill(
     index: usize,
 ) -> Node {
     let slot = &active.slots[index];
-    let mut inner = div().class(cls::CMD_PILL).child(key_box(&slot.option.name));
+    let mut inner = div()
+        .class(cls::CMD_PILL)
+        .child(key_box(&slot.option.name));
     if slot.option.required && slot.value.is_none() {
         inner = inner.class(cls::CMD_PILL_ERRORED);
     }
@@ -975,7 +1008,11 @@ fn pill(
         ),
         (None, None) => None,
     };
-    inner = inner.child(div().class(cls::CMD_PILL_VALUE).children(value));
+    inner = inner.child(
+        div()
+            .class(cls::CMD_PILL_VALUE)
+            .children(value),
+    );
     let frame = pill_frame(ctx.channel.id, index, inner);
     if active.all_selected {
         frame.class(command_composer::CMD_SELECTED_PART)
@@ -998,7 +1035,11 @@ fn live_pill(
     } else {
         slot.draft
             .clone()
-            .or_else(|| slot.value.as_ref().map(|v| v.display.clone()))
+            .or_else(|| {
+                slot.value
+                    .as_ref()
+                    .map(|v| v.display.clone())
+            })
             .unwrap_or_default()
     };
     LIVE_TEXT.with(|t| *t.borrow_mut() = initial.clone());
@@ -1061,7 +1102,11 @@ fn live_pill(
         .child(key_box(&slot.option.name));
     if chip {
         if let Some(value) = &slot.value {
-            pill = pill.child(div().class(cls::CMD_PILL_VALUE).child(value_node(value)));
+            pill = pill.child(
+                div()
+                    .class(cls::CMD_PILL_VALUE)
+                    .child(value_node(value)),
+            );
         }
     }
 
@@ -1074,7 +1119,10 @@ fn tail_input(
 ) -> Node {
     let (env, channel) = (ctx.env.clone(), ctx.channel.clone());
     let channel_id = channel.id;
-    let missing_required = active.slots.iter().any(|s| !s.added && s.option.required);
+    let missing_required = active
+        .slots
+        .iter()
+        .any(|s| !s.added && s.option.required);
     let mut offers: Vec<AutocompleteCandidate> = Vec::new();
     for required in [true, false] {
         for (i, s) in active
@@ -1307,7 +1355,11 @@ fn value_triggers(
                 })
                 .into_iter()
                 .flatten()
-                .filter(|c| ctx.env.state.can(c, Permissions::VIEW_CHANNEL))
+                .filter(|c| {
+                    ctx.env
+                        .state
+                        .can(c, Permissions::VIEW_CHANNEL)
+                })
                 .filter_map(|c| Some((c.id, c.name.clone()?)))
                 .map(|(id, name)| AutocompleteCandidate {
                     display: name.clone(),

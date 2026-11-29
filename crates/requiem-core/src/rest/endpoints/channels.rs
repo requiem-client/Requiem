@@ -104,7 +104,10 @@ pub async fn create_guild_channel(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn edit_permission_overwrite(

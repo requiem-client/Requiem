@@ -45,9 +45,11 @@ const REQUIRED: &[&str] = &[
 ];
 
 pub fn present(root: &Path) -> bool {
-    REQUIRED
-        .iter()
-        .all(|rel| root.join("vendor/ASIOSDK").join(rel).is_file())
+    REQUIRED.iter().all(|rel| {
+        root.join("vendor/ASIOSDK")
+            .join(rel)
+            .is_file()
+    })
 }
 
 pub async fn ensure(root: &Path) -> Result<()> {

@@ -164,8 +164,12 @@ pub fn section_at(
                     );
                 }
             }
-            let at = index.get().unwrap_or(tree.nodes[parent].children.len());
-            let origin = CURRENT_ORIGIN.with(|c| c.take()).unwrap_or(origin);
+            let at = index
+                .get()
+                .unwrap_or(tree.nodes[parent].children.len());
+            let origin = CURRENT_ORIGIN
+                .with(|c| c.take())
+                .unwrap_or(origin);
             if is_rerun {
                 note_rebuild(origin);
                 log::debug!(target: "requiem_ui::rebuild", "rebuilt {}:{}", short_file(origin), origin.line());
@@ -233,7 +237,10 @@ where
                 }
             }
 
-            let order: Vec<WidgetId> = new_keys.iter().map(|k| mounted[k]).collect();
+            let order: Vec<WidgetId> = new_keys
+                .iter()
+                .map(|k| mounted[k])
+                .collect();
             tree.reorder_children(parent, &order);
             recompute_if_styled(tree);
         },
@@ -295,13 +302,17 @@ mod tests {
         let rows = Signal::new(vec![(1, 0), (2, 0), (3, 0)]);
         let built = Rc::new(Cell::new(0));
         let _effect = row_section(&mut tree, rows.clone(), built.clone());
-        let before = tree.nodes[tree.nodes[root].children[0]].children.clone();
+        let before = tree.nodes[tree.nodes[root].children[0]]
+            .children
+            .clone();
         assert_eq!(built.get(), 3);
 
         rows.set(vec![(2, 0), (3, 0), (4, 0)]);
         signal::flush(&mut tree);
 
-        let after = tree.nodes[tree.nodes[root].children[0]].children.clone();
+        let after = tree.nodes[tree.nodes[root].children[0]]
+            .children
+            .clone();
         assert_eq!(built.get(), 4, "only the new row was built");
         assert_eq!(after.len(), 3);
         assert_eq!(after[0], before[1], "row 2 is the very same widget");
@@ -322,12 +333,16 @@ mod tests {
         let rows = Signal::new(vec![(1, 0), (2, 0)]);
         let built = Rc::new(Cell::new(0));
         let _effect = row_section(&mut tree, rows.clone(), built.clone());
-        let before = tree.nodes[tree.nodes[root].children[0]].children.clone();
+        let before = tree.nodes[tree.nodes[root].children[0]]
+            .children
+            .clone();
 
         rows.set(vec![(1, 0), (2, 1)]);
         signal::flush(&mut tree);
 
-        let after = tree.nodes[tree.nodes[root].children[0]].children.clone();
+        let after = tree.nodes[tree.nodes[root].children[0]]
+            .children
+            .clone();
         assert_eq!(
             built.get(),
             3,
@@ -449,7 +464,9 @@ mod tests {
             "one removed (1), one added (4): net still 3"
         );
         assert!(
-            tree.nodes[root].children.contains(&id_for_2),
+            tree.nodes[root]
+                .children
+                .contains(&id_for_2),
             "row for key 2 must be the same WidgetId, not rebuilt"
         );
 

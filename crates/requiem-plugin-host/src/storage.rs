@@ -132,10 +132,14 @@ mod tests {
             .join("plugin-kv-test-none")
             .join("storage.bin");
         let mut kv = KvStore::open(db.clone(), "p", legacy.clone(), 1);
-        kv.set("a".into(), b"hello".to_vec()).unwrap();
-        kv.set("b/c".into(), vec![0; 10]).unwrap();
+        kv.set("a".into(), b"hello".to_vec())
+            .unwrap();
+        kv.set("b/c".into(), vec![0; 10])
+            .unwrap();
         assert_eq!(
-            kv.set("big".into(), vec![0; 2000]).unwrap_err().0,
+            kv.set("big".into(), vec![0; 2000])
+                .unwrap_err()
+                .0,
             "quota-exceeded"
         );
         let reopened = KvStore::open(db, "p", legacy, 1);

@@ -85,7 +85,8 @@ impl Widget for HoverRollWidget {
         &self,
         content_width: f32,
     ) -> Option<f32> {
-        self.default.first_baseline(content_width)
+        self.default
+            .first_baseline(content_width)
     }
 
     fn apply_text_style(

@@ -123,7 +123,8 @@ pub fn record_navigation(
     NAVIGATION.with(|nav| {
         nav.update(|nav| {
             if nav.entries.is_empty() {
-                nav.entries.extend(previous.filter(|p| *p != next));
+                nav.entries
+                    .extend(previous.filter(|p| *p != next));
             } else if nav.entries.get(nav.index) == Some(&next) {
                 return;
             } else {
@@ -152,7 +153,9 @@ fn navigate(
     let target = NAVIGATION.with(|nav| {
         let nav = nav.peek();
         let index = nav.index.checked_add_signed(step)?;
-        nav.entries.get(index).map(|id| (index, *id))
+        nav.entries
+            .get(index)
+            .map(|id| (index, *id))
     });
     let Some((index, channel_id)) = target else {
         return;
@@ -324,20 +327,24 @@ pub fn build(
         .gap(12)
         .full_width(false)
         .build()
-        .child(div().class(classes::BACK_FORWARD).children([
-            nav_button(
-                classes::NAV_BACK,
-                ARROW_SMALL_LEFT,
-                nav.index > 0,
-                move || navigate(-1, &back_select),
-            ),
-            nav_button(
-                classes::NAV_FORWARD,
-                ARROW_SMALL_RIGHT,
-                nav.index + 1 < nav.entries.len(),
-                move || navigate(1, &forward_select),
-            ),
-        ]));
+        .child(
+            div()
+                .class(classes::BACK_FORWARD)
+                .children([
+                    nav_button(
+                        classes::NAV_BACK,
+                        ARROW_SMALL_LEFT,
+                        nav.index > 0,
+                        move || navigate(-1, &back_select),
+                    ),
+                    nav_button(
+                        classes::NAV_FORWARD,
+                        ARROW_SMALL_RIGHT,
+                        nav.index + 1 < nav.entries.len(),
+                        move || navigate(1, &forward_select),
+                    ),
+                ]),
+        );
     tree.mount(bar, leading);
 
     let win_buttons = window_buttons();

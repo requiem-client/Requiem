@@ -147,7 +147,10 @@ fn boot(messages: Vec<Message>) -> App {
     let me = user(999, "tester");
     state.users.current.set(Some(me));
     let guild = Guild::new(Id::new(1), "g", None, None);
-    state.guilds.list.set(vec![guild.clone()]);
+    state
+        .guilds
+        .list
+        .set(vec![guild.clone()]);
     state.channels.by_guild.update(|m| {
         m.insert(
             guild.id,
@@ -757,7 +760,10 @@ fn viewer_cursors_panning_and_view_details_flip() {
         "never moves after appearing"
     );
     let menu = app
-        .find_center(|c| c.iter().any(|c| c.contains("media_viewer-menu_")))
+        .find_center(|c| {
+            c.iter()
+                .any(|c| c.contains("media_viewer-menu_"))
+        })
         .unwrap();
     assert!(
         later.x + later.width < menu.0,

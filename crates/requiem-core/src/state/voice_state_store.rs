@@ -202,8 +202,12 @@ impl VoiceStateStore {
 
     pub fn mine(&self) -> Option<VoiceState> {
         let me = self.me.get()?;
-        self.by_channel
-            .with(|all| all.values().flatten().find(|s| s.user_id == me).cloned())
+        self.by_channel.with(|all| {
+            all.values()
+                .flatten()
+                .find(|s| s.user_id == me)
+                .cloned()
+        })
     }
 
     pub fn guild_has_voice(
@@ -220,18 +224,25 @@ impl VoiceStateStore {
         if let Some(existing) = self.voice_flags.borrow().get(&guild_id) {
             return existing.clone();
         }
-        let present = self
-            .by_channel
-            .with_untracked(|all| all.values().flatten().any(|s| s.guild_id == Some(guild_id)));
+        let present = self.by_channel.with_untracked(|all| {
+            all.values()
+                .flatten()
+                .any(|s| s.guild_id == Some(guild_id))
+        });
         let flag = signal(present);
-        self.voice_flags.borrow_mut().insert(guild_id, flag.clone());
+        self.voice_flags
+            .borrow_mut()
+            .insert(guild_id, flag.clone());
         flag
     }
 
     fn refresh_guilds_with_voice(&self) {
-        let now: HashSet<_> = self
-            .by_channel
-            .with_untracked(|all| all.values().flatten().filter_map(|s| s.guild_id).collect());
+        let now: HashSet<_> = self.by_channel.with_untracked(|all| {
+            all.values()
+                .flatten()
+                .filter_map(|s| s.guild_id)
+                .collect()
+        });
         for (guild_id, flag) in self.voice_flags.borrow().iter() {
             let present = now.contains(guild_id);
             if flag.with_untracked(|before| *before != present) {
@@ -244,7 +255,8 @@ impl VoiceStateStore {
         &self,
         user_id: Id<UserMarker>,
     ) -> bool {
-        self.speaking.with(|s| s.contains(&user_id))
+        self.speaking
+            .with(|s| s.contains(&user_id))
     }
 
     pub fn info(
@@ -263,9 +275,10 @@ impl VoiceStateStore {
         let me = self.me.with_untracked(|me| *me);
         let ours = Some(state.user_id) == me;
 
-        let mine = self
-            .rtc
-            .with_untracked(|rtc| rtc.channel_id.filter(|_| rtc.state.is_connected()));
+        let mine = self.rtc.with_untracked(|rtc| {
+            rtc.channel_id
+                .filter(|_| rtc.state.is_connected())
+        });
         let was = self.by_channel.with_untracked(|all| {
             all.iter()
                 .find(|(_, states)| {
@@ -288,7 +301,9 @@ impl VoiceStateStore {
             }
             all.retain(|_, states| !states.is_empty());
             if let Some(channel_id) = state.channel_id {
-                all.entry(channel_id).or_default().push(state.clone());
+                all.entry(channel_id)
+                    .or_default()
+                    .push(state.clone());
             }
         });
         if state.channel_id.is_none() {
@@ -313,7 +328,9 @@ impl VoiceStateStore {
         guild_id: Option<Id<GuildMarker>>,
         channel_id: Option<Id<ChannelMarker>>,
     ) {
-        let before = self.rtc.with_untracked(|rtc| (rtc.state, rtc.channel_id));
+        let before = self
+            .rtc
+            .with_untracked(|rtc| (rtc.state, rtc.channel_id));
 
         match state {
             RtcState::RtcConnected if before.0 != RtcState::RtcConnected => sounds::play(
@@ -400,7 +417,9 @@ impl VoiceStateStore {
                     all.retain(|_, states| !states.is_empty());
                     for state in &guild.voice_states {
                         if let Some(channel_id) = state.channel_id {
-                            all.entry(channel_id).or_default().push(state.clone());
+                            all.entry(channel_id)
+                                .or_default()
+                                .push(state.clone());
                         }
                     }
                 });
@@ -508,20 +527,39 @@ mod tests {
             "stamped from the guild"
         );
         assert!(in_general[0].is_muted());
-        assert!(state.voice.guild_has_voice(ModelsId::new(40)));
+        assert!(
+            state
+                .voice
+                .guild_has_voice(ModelsId::new(40))
+        );
 
         state.apply_event(&GatewayEvent::new(
             "VOICE_STATE_UPDATE",
             json!({ "user_id": "2", "guild_id": "40", "channel_id": "42", "session_id": "x" }),
         ));
-        assert!(state.voice.in_channel(general).is_empty());
-        assert_eq!(state.voice.in_channel(ModelsId::new(42)).len(), 1);
+        assert!(
+            state
+                .voice
+                .in_channel(general)
+                .is_empty()
+        );
+        assert_eq!(
+            state
+                .voice
+                .in_channel(ModelsId::new(42))
+                .len(),
+            1
+        );
 
         state.apply_event(&GatewayEvent::new(
             "VOICE_STATE_UPDATE",
             json!({ "user_id": "2", "guild_id": "40", "channel_id": null, "session_id": "x" }),
         ));
-        assert!(!state.voice.guild_has_voice(ModelsId::new(40)));
+        assert!(
+            !state
+                .voice
+                .guild_has_voice(ModelsId::new(40))
+        );
     }
 
     #[test]
@@ -544,18 +582,31 @@ mod tests {
             "SPEAKING",
             json!({ "user_id": "2", "speaking": 1 }),
         ));
-        assert!(state.voice.is_speaking(ModelsId::new(2)));
+        assert!(
+            state
+                .voice
+                .is_speaking(ModelsId::new(2))
+        );
         state.apply_event(&GatewayEvent::new(
             "RTC_CONNECTION_PING",
             json!({ "ping": 42 }),
         ));
-        assert_eq!(state.voice.rtc.with_untracked(|r| r.clone()).ping, Some(42));
+        assert_eq!(
+            state
+                .voice
+                .rtc
+                .with_untracked(|r| r.clone())
+                .ping,
+            Some(42)
+        );
         state.apply_event(&GatewayEvent::new(
             "RTC_CONNECTION_STATE",
             json!({ "state": "DISCONNECTED" }),
         ));
         assert!(
-            !state.voice.is_speaking(ModelsId::new(2)),
+            !state
+                .voice
+                .is_speaking(ModelsId::new(2)),
             "speaking clears with the call"
         );
 
@@ -564,12 +615,19 @@ mod tests {
             json!({ "id": "41", "guild_id": "40", "voice_start_time": 1700000000 }),
         ));
         assert_eq!(
-            state.voice.info(ModelsId::new(41)).voice_start_time,
+            state
+                .voice
+                .info(ModelsId::new(41))
+                .voice_start_time,
             Some(1700000000)
         );
         state.apply_event(&GatewayEvent::new("CHANNEL_INFO", json!({ "guild_id": "40", "channels": [{ "id": "42", "status": "gaming", "voice_start_time": null }] })));
         assert_eq!(
-            state.voice.info(ModelsId::new(42)).status.as_deref(),
+            state
+                .voice
+                .info(ModelsId::new(42))
+                .status
+                .as_deref(),
             Some("gaming")
         );
     }

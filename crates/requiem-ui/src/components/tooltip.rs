@@ -184,10 +184,11 @@ impl TooltipState {
                 Some(delay) if !delay.is_zero() => {
                     s.delay_elapsed.set(false);
                     let this = self.clone();
-                    s.show_timer.set(Some(set_timeout(delay, move || {
-                        this.0.delay_elapsed.set(true);
-                        this.refresh();
-                    })));
+                    s.show_timer
+                        .set(Some(set_timeout(delay, move || {
+                            this.0.delay_elapsed.set(true);
+                            this.refresh();
+                        })));
                 }
                 _ => s.delay_elapsed.set(true),
             }
@@ -379,8 +380,15 @@ pub fn tooltip(
 ) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let state = props.state.unwrap_or_default();
-    state.0.hide_on_click.set(props.hide_on_click);
-    state.0.delay.set(props.delay_ms.map(Duration::from_millis));
+    state
+        .0
+        .hide_on_click
+        .set(props.hide_on_click);
+    state.0.delay.set(
+        props
+            .delay_ms
+            .map(Duration::from_millis),
+    );
     state.set_label(props.text);
 
     let layer_class = match props.position {

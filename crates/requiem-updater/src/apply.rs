@@ -70,7 +70,11 @@ fn files_under(dir: &Path) -> io::Result<Vec<PathBuf>> {
             if entry.file_type()?.is_dir() {
                 walk(base, &path, out)?;
             } else {
-                out.push(path.strip_prefix(base).expect("under base").to_path_buf());
+                out.push(
+                    path.strip_prefix(base)
+                        .expect("under base")
+                        .to_path_buf(),
+                );
             }
         }
         Ok(())
@@ -225,7 +229,11 @@ pub fn sweep_helpers(install: &Path) {
         return;
     };
     for entry in entries.flatten() {
-        if entry.file_name().to_string_lossy().ends_with(HELPER_SUFFIX) {
+        if entry
+            .file_name()
+            .to_string_lossy()
+            .ends_with(HELPER_SUFFIX)
+        {
             let _ = fs::remove_file(entry.path());
         }
     }
@@ -245,7 +253,11 @@ fn log(
 }
 
 fn writable_now(path: &Path) -> bool {
-    !path.exists() || OpenOptions::new().write(true).open(path).is_ok()
+    !path.exists()
+        || OpenOptions::new()
+            .write(true)
+            .open(path)
+            .is_ok()
 }
 
 pub fn wait_until_free(

@@ -41,14 +41,17 @@ impl EmojiStore {
         &self,
         id: Id<EmojiMarker>,
     ) -> Option<(Id<GuildMarker>, CustomEmoji)> {
-        self.by_guild.with_untracked(|by_guild| {
-            by_guild.iter().find_map(|(guild, emojis)| {
-                emojis
+        self.by_guild
+            .with_untracked(|by_guild| {
+                by_guild
                     .iter()
-                    .find(|e| e.id == id)
-                    .map(|e| (*guild, e.clone()))
+                    .find_map(|(guild, emojis)| {
+                        emojis
+                            .iter()
+                            .find(|e| e.id == id)
+                            .map(|e| (*guild, e.clone()))
+                    })
             })
-        })
     }
 
     fn set(
@@ -75,7 +78,9 @@ impl Store for EmojiStore {
         action: &Action,
     ) {
         match action {
-            Action::ConnectionOpen { guilds, .. } => guilds.iter().for_each(|g| self.set_from(g)),
+            Action::ConnectionOpen { guilds, .. } => guilds
+                .iter()
+                .for_each(|g| self.set_from(g)),
             Action::GuildCreate(data) => self.set_from(data),
             Action::GuildEmojisUpdate { guild_id, emojis } => self.set(*guild_id, emojis.clone()),
             _ => {}

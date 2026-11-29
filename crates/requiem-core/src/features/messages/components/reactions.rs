@@ -161,14 +161,20 @@ mod tests {
             ),
             (Some(123), Some("happy"), false)
         );
-        assert!(parse_custom_markup("<a:wiggle:9>").unwrap().animated);
+        assert!(
+            parse_custom_markup("<a:wiggle:9>")
+                .unwrap()
+                .animated
+        );
         assert_eq!(parse_custom_markup("\u{1F44D}"), None);
         assert_eq!(parse_custom_markup("<:no_id:>"), None);
     }
 }
 
 pub fn parse_custom_markup(text: &str) -> Option<ReactionEmoji> {
-    let inner = text.strip_prefix('<')?.strip_suffix('>')?;
+    let inner = text
+        .strip_prefix('<')?
+        .strip_suffix('>')?;
     let (animated, inner) = match inner.strip_prefix("a:") {
         Some(rest) => (true, rest),
         None => (false, inner.strip_prefix(':')?),
@@ -207,11 +213,13 @@ fn track(
     let mut list = frecency(env);
     list.track(&key, time::now_ms());
     WORKING.with(|w| *w.borrow_mut() = Some(list.clone()));
-    env.queries.set_data(FRECENCY_KEY, list.clone());
+    env.queries
+        .set_data(FRECENCY_KEY, list.clone());
     if let Some(http) = env.http.clone() {
-        env.queries.mutate(Vec::new(), move || async move {
-            emoji_frecency::set_reaction_frecency(&http, &list, time::now_ms()).await
-        });
+        env.queries
+            .mutate(Vec::new(), move || async move {
+                emoji_frecency::set_reaction_frecency(&http, &list, time::now_ms()).await
+            });
     }
 }
 

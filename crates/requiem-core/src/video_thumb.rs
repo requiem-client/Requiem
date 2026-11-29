@@ -23,7 +23,10 @@ const MAX_EDGE: u32 = 400;
 pub fn first_frame(path: &Path) -> Result<Image, String> {
     ffmpeg_next::init().map_err(|e| e.to_string())?;
     let mut input = format::input(path).map_err(|e| format!("open: {e}"))?;
-    let stream = input.streams().best(Type::Video).ok_or("no video stream")?;
+    let stream = input
+        .streams()
+        .best(Type::Video)
+        .ok_or("no video stream")?;
     let index = stream.index();
     let context = Context::from_parameters(stream.parameters()).map_err(|e| e.to_string())?;
     let mut decoder = context
@@ -37,14 +40,19 @@ pub fn first_frame(path: &Path) -> Result<Image, String> {
         if packet_stream.index() != index || decoder.send_packet(&packet).is_err() {
             continue;
         }
-        if decoder.receive_frame(&mut decoded).is_ok() {
+        if decoder
+            .receive_frame(&mut decoded)
+            .is_ok()
+        {
             got = true;
             break;
         }
     }
     if !got {
         decoder.send_eof().ok();
-        got = decoder.receive_frame(&mut decoded).is_ok();
+        got = decoder
+            .receive_frame(&mut decoded)
+            .is_ok();
     }
     if !got {
         return Err("the video decoded to no frames".into());

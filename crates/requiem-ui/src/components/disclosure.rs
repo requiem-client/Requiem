@@ -61,16 +61,18 @@ pub fn disclosure(props: DisclosureProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let toggle = props.on_toggle.0.clone();
 
-    let mut labels = div().class(classes_disclosure::LABELS).child(
-        text(TextProps {
-            content: props.title,
-            size: 16.0,
-            weight: Weight::MEDIUM.into(),
-            fonts: Some(fonts.clone()),
-            ..Default::default()
-        })
-        .class(classes_disclosure::TITLE),
-    );
+    let mut labels = div()
+        .class(classes_disclosure::LABELS)
+        .child(
+            text(TextProps {
+                content: props.title,
+                size: 16.0,
+                weight: Weight::MEDIUM.into(),
+                fonts: Some(fonts.clone()),
+                ..Default::default()
+            })
+            .class(classes_disclosure::TITLE),
+        );
     if let Some(description) = props.description {
         labels = labels.child(
             text(TextProps {
@@ -97,7 +99,9 @@ pub fn disclosure(props: DisclosureProps) -> Node {
         .class(classes_disclosure::CHEVRON),
     );
 
-    let mut root = div().class(classes_disclosure::ROOT).child(header);
+    let mut root = div()
+        .class(classes_disclosure::ROOT)
+        .child(header);
     if props.open {
         root = root.child(
             div()

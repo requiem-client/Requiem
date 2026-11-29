@@ -83,7 +83,9 @@ fn to_device(
     canvas: &Canvas,
     rect: Rect,
 ) -> skia_safe::IRect {
-    let (mapped, _) = canvas.local_to_device_as_3x3().map_rect(rect);
+    let (mapped, _) = canvas
+        .local_to_device_as_3x3()
+        .map_rect(rect);
     skia_safe::IRect::from_ltrb(
         mapped.left.floor() as i32,
         mapped.top.floor() as i32,
@@ -134,7 +136,11 @@ pub fn animate_region_at(
     at: Instant,
 ) {
     if let Some(device) = visible_device_rect(canvas, rect) {
-        ANIMATION.with(|a| a.borrow_mut().regions.push((device, at)));
+        ANIMATION.with(|a| {
+            a.borrow_mut()
+                .regions
+                .push((device, at))
+        });
     }
 }
 
@@ -256,7 +262,12 @@ fn paint_inset_shadows(
     };
     canvas.save();
     canvas.clip_rrect(box_rrect, None, true);
-    for shadow in style.box_shadows.iter().rev().filter(|shadow| shadow.inset) {
+    for shadow in style
+        .box_shadows
+        .iter()
+        .rev()
+        .filter(|shadow| shadow.inset)
+    {
         let inner_bounds = bounds
             .with_offset((shadow.x, shadow.y))
             .with_inset((shadow.spread, shadow.spread));
@@ -297,7 +308,9 @@ fn top_layer_nodes(tree: &WidgetTree) -> Vec<(WidgetId, f32, f32)> {
         parent_y: f32,
         out: &mut Vec<(WidgetId, f32, f32)>,
     ) {
-        if tree.nodes[id].widget.blocks_descendant_hit_test()
+        if tree.nodes[id]
+            .widget
+            .blocks_descendant_hit_test()
             || tree.nodes[id].style.pointer_events_none
         {
             return;
@@ -373,7 +386,11 @@ pub fn content_extent(
         let mut width = own.size.width;
         let mut height = own.size.height;
         // A clipped box contributes only itself: what it hides doesn't add scrollable room.
-        if tree.nodes[id].widget.scroll_offset().is_none() && !overflow_clips(&tree.nodes[id].style)
+        if tree.nodes[id]
+            .widget
+            .scroll_offset()
+            .is_none()
+            && !overflow_clips(&tree.nodes[id].style)
         {
             for &child in &tree.nodes[id].children {
                 // Tooltips and popouts are painted on the top layer, not in the scroll flow.
@@ -493,10 +510,17 @@ fn paint_node(
     }
     let abs_rect = abs_rect_of(tree, id, parent_x, parent_y);
 
-    if tree.nodes[id].widget.scroll_offset().is_some() {
+    if tree.nodes[id]
+        .widget
+        .scroll_offset()
+        .is_some()
+    {
         let content = content_extent(tree, id);
         let viewport = (abs_rect.width, abs_rect.height);
-        if tree.nodes[id].widget.wants_scroll_children() {
+        if tree.nodes[id]
+            .widget
+            .wants_scroll_children()
+        {
             let child_tops: Vec<(Option<String>, f32, f32)> = tree.nodes[id]
                 .children
                 .iter()
@@ -555,7 +579,10 @@ fn paint_node(
     let node = &tree.nodes[id];
     let style = animated.as_ref().unwrap_or(&node.style);
 
-    if style.opacity.is_some_and(|o| o <= 0.001) {
+    if style
+        .opacity
+        .is_some_and(|o| o <= 0.001)
+    {
         return;
     }
     let group = node.widget.paint_group_transform();
@@ -581,7 +608,9 @@ fn paint_node(
 
     let css_transform = style.transform;
     if let Some(t) = css_transform {
-        let (fx, fy) = style.transform_origin.unwrap_or((0.5, 0.5));
+        let (fx, fy) = style
+            .transform_origin
+            .unwrap_or((0.5, 0.5));
         let (ox, oy) = (
             abs_rect.x + abs_rect.width * fx,
             abs_rect.y + abs_rect.height * fy,
@@ -666,7 +695,9 @@ fn paint_node(
                 format!(
                     "{}.{}",
                     node.tag,
-                    node.classes.first().map_or("", String::as_str)
+                    node.classes
+                        .first()
+                        .map_or("", String::as_str)
                 ),
                 ms,
             );
@@ -675,7 +706,12 @@ fn paint_node(
         node.widget
             .paint(canvas, abs_rect, animated.as_ref().unwrap_or(&node.style));
     }
-    if node.style.box_shadows.iter().any(|shadow| shadow.inset) {
+    if node
+        .style
+        .box_shadows
+        .iter()
+        .any(|shadow| shadow.inset)
+    {
         paint_inset_shadows(canvas, abs_rect, &node.style);
     }
 
@@ -722,7 +758,12 @@ fn paint_node(
             deferred.push((child, child_x, child_y));
             continue;
         }
-        if cull && tree.nodes[child].style.transform.is_none() {
+        if cull
+            && tree.nodes[child]
+                .style
+                .transform
+                .is_none()
+        {
             let r = abs_rect_of(tree, child, child_x, child_y);
             if r.x > clip_bounds.right + 2.0
                 || r.x + r.width < clip_bounds.left - 2.0
@@ -742,7 +783,9 @@ fn paint_node(
         pop_layout_clip(previous);
     }
 
-    tree.nodes[id].widget.paint_overlay(canvas, abs_rect);
+    tree.nodes[id]
+        .widget
+        .paint_overlay(canvas, abs_rect);
 
     if tree.focused == Some(id) && tree.focus_visible && !focus_hidden(tree, id) {
         let style = &tree.nodes[id].style;
@@ -772,7 +815,10 @@ fn paint_node(
         let style = &tree.nodes[id].style;
         let matrix = canvas.local_to_device_as_3x3();
         FOCUS_RING.with(|ring| {
-            if let Some(inner) = ring.get().filter(|inner| !inner.from_host) {
+            if let Some(inner) = ring
+                .get()
+                .filter(|inner| !inner.from_host)
+            {
                 ring.set(Some(FocusRing {
                     matrix,
                     rect: abs_rect,
@@ -854,7 +900,9 @@ pub fn dispatch_event_with_handler(
     let handler = match captured {
         Some(id) => {
             let abs_rect = absolute_rect(tree, id);
-            let result = tree.nodes[id].widget.handle_event(event, abs_rect);
+            let result = tree.nodes[id]
+                .widget
+                .handle_event(event, abs_rect);
             matches!(result, EventResult::Handled).then_some(id)
         }
         None => top_layer_nodes(tree)
@@ -864,17 +912,26 @@ pub fn dispatch_event_with_handler(
             .or_else(|| dispatch_node(tree, tree.root, 0.0, app::current_top_inset(), event)),
     };
     if matches!(event, UiEvent::MouseDown { .. }) {
-        tree.swallow_release =
-            handler.is_some_and(|id| tree.nodes[id].widget.is_dismiss_backdrop());
+        tree.swallow_release = handler.is_some_and(|id| {
+            tree.nodes[id]
+                .widget
+                .is_dismiss_backdrop()
+        });
     }
 
     if let Some(id) = handler {
-        if tree.nodes[id].widget.relayout_after(event) {
+        if tree.nodes[id]
+            .widget
+            .relayout_after(event)
+        {
             tree.mark_dirty(id);
         } else if matches!(event, UiEvent::MouseMoved { .. }) {
             let rect = absolute_rect(tree, id);
             request_repaint_rect(rect);
-            if let Some(extra) = tree.nodes[id].widget.extra_hit_rect(rect) {
+            if let Some(extra) = tree.nodes[id]
+                .widget
+                .extra_hit_rect(rect)
+            {
                 request_repaint_rect(extra);
             }
         }
@@ -899,7 +956,11 @@ pub fn dispatch_event_with_handler(
             set_focus(tree, next, false);
         }
 
-        tree.pointer_capture = handler.filter(|&id| tree.nodes[id].widget.wants_pointer_capture());
+        tree.pointer_capture = handler.filter(|&id| {
+            tree.nodes[id]
+                .widget
+                .wants_pointer_capture()
+        });
     }
 
     if matches!(event, UiEvent::MouseUp { .. }) {
@@ -940,7 +1001,10 @@ pub(crate) fn absolute_rect(
     let mut rect = AbsoluteRect::default();
     for node_id in path {
         rect = abs_rect_of(tree, node_id, origin.0, origin.1);
-        origin = match tree.nodes[node_id].widget.scroll_offset() {
+        origin = match tree.nodes[node_id]
+            .widget
+            .scroll_offset()
+        {
             Some((dx, dy)) => (rect.x - dx, rect.y - dy),
             None => (rect.x, rect.y),
         };
@@ -952,7 +1016,10 @@ fn focus_hidden(
     tree: &WidgetTree,
     id: WidgetId,
 ) -> bool {
-    let mut current = tree.nodes.get(id).and_then(|node| node.parent);
+    let mut current = tree
+        .nodes
+        .get(id)
+        .and_then(|node| node.parent);
     while let Some(parent) = current {
         let Some(node) = tree.nodes.get(parent) else {
             return false;
@@ -974,7 +1041,10 @@ fn focus_order(tree: &WidgetTree) -> Vec<WidgetId> {
         if tree.nodes[id].widget.wants_focus() {
             order.push(id);
         }
-        if tree.nodes[id].widget.hides_descendant_focus() {
+        if tree.nodes[id]
+            .widget
+            .hides_descendant_focus()
+        {
             return;
         }
         for &child in &tree.nodes[id].children {
@@ -1056,7 +1126,10 @@ pub(crate) fn apply_focus_claim(
 }
 
 pub fn clear_hidden_focus(tree: &mut WidgetTree) {
-    if tree.focused.is_some_and(|id| focus_hidden(tree, id)) {
+    if tree
+        .focused
+        .is_some_and(|id| focus_hidden(tree, id))
+    {
         set_focus(tree, None, false);
     }
 }
@@ -1096,7 +1169,10 @@ pub fn move_focus_direction(
     tree: &mut WidgetTree,
     direction: Direction,
 ) -> bool {
-    let Some(current) = tree.focused.filter(|&id| tree.nodes.contains_key(id)) else {
+    let Some(current) = tree
+        .focused
+        .filter(|&id| tree.nodes.contains_key(id))
+    else {
         return false;
     };
     let rects = all_absolute_rects(tree);
@@ -1160,10 +1236,17 @@ pub fn reveal(
     id: WidgetId,
 ) {
     const MARGIN: f32 = 8.0;
-    let mut ancestor = tree.nodes.get(id).and_then(|n| n.parent);
+    let mut ancestor = tree
+        .nodes
+        .get(id)
+        .and_then(|n| n.parent);
     while let Some(scroller) = ancestor {
         ancestor = tree.nodes[scroller].parent;
-        if tree.nodes[scroller].widget.scroll_offset().is_none() {
+        if tree.nodes[scroller]
+            .widget
+            .scroll_offset()
+            .is_none()
+        {
             continue;
         }
         let viewport = absolute_rect(tree, scroller);
@@ -1188,7 +1271,9 @@ pub fn reveal(
             delta_y,
             precise: true,
         };
-        tree.nodes[scroller].widget.handle_event(&event, viewport);
+        tree.nodes[scroller]
+            .widget
+            .handle_event(&event, viewport);
         request_repaint();
     }
 }
@@ -1217,8 +1302,15 @@ fn update_interactive_paths(
 
     if let Some(path) = new_hovered {
         if path != tree.hovered_path {
-            let left: Vec<WidgetId> = tree.hovered_path.difference(&path).copied().collect();
-            let entered: Vec<WidgetId> = path.difference(&tree.hovered_path).copied().collect();
+            let left: Vec<WidgetId> = tree
+                .hovered_path
+                .difference(&path)
+                .copied()
+                .collect();
+            let entered: Vec<WidgetId> = path
+                .difference(&tree.hovered_path)
+                .copied()
+                .collect();
             for &id in &left {
                 if let Some(node) = tree.nodes.get_mut(id) {
                     node.widget.clear_hover();
@@ -1231,15 +1323,25 @@ fn update_interactive_paths(
                 }
             }
 
-            tree.interactive_changed
-                .extend(left.iter().copied().chain(entered.iter().copied()));
+            tree.interactive_changed.extend(
+                left.iter()
+                    .copied()
+                    .chain(entered.iter().copied()),
+            );
             tree.hovered_path = path;
         }
     }
     if let Some(path) = new_active {
         if path != tree.active_path {
-            let left: Vec<WidgetId> = tree.active_path.difference(&path).copied().collect();
-            let entered: Vec<WidgetId> = path.difference(&tree.active_path).copied().collect();
+            let left: Vec<WidgetId> = tree
+                .active_path
+                .difference(&path)
+                .copied()
+                .collect();
+            let entered: Vec<WidgetId> = path
+                .difference(&tree.active_path)
+                .copied()
+                .collect();
             for &id in &left {
                 if let Some(node) = tree.nodes.get_mut(id) {
                     node.widget.press_path_changed(false);
@@ -1250,8 +1352,11 @@ fn update_interactive_paths(
                     node.widget.press_path_changed(true);
                 }
             }
-            tree.interactive_changed
-                .extend(left.iter().copied().chain(entered.iter().copied()));
+            tree.interactive_changed.extend(
+                left.iter()
+                    .copied()
+                    .chain(entered.iter().copied()),
+            );
             tree.active_path = path;
         }
     }
@@ -1346,7 +1451,9 @@ fn hit_test(
         return None;
     }
 
-    if tree.nodes[id].widget.blocks_descendant_hit_test()
+    if tree.nodes[id]
+        .widget
+        .blocks_descendant_hit_test()
         || tree.nodes[id].style.pointer_events_none
     {
         return None;
@@ -1391,7 +1498,10 @@ fn is_ancestor(
         if node_id == ancestor {
             return true;
         }
-        current = tree.nodes.get(node_id).and_then(|node| node.parent);
+        current = tree
+            .nodes
+            .get(node_id)
+            .and_then(|node| node.parent);
     }
     false
 }
@@ -1579,9 +1689,15 @@ fn dispatch_key_to_focus(
         return EventResult::Ignored;
     }
     let rect = absolute_rect(tree, id);
-    let result = tree.nodes[id].widget.handle_event(event, rect);
+    let result = tree.nodes[id]
+        .widget
+        .handle_event(event, rect);
 
-    if matches!(result, EventResult::Handled) && tree.nodes[id].widget.relayout_after(event) {
+    if matches!(result, EventResult::Handled)
+        && tree.nodes[id]
+            .widget
+            .relayout_after(event)
+    {
         tree.mark_dirty(id);
     }
     result
@@ -1602,7 +1718,9 @@ fn set_focus(
         }
     }
     if let Some(id) = next {
-        tree.nodes[id].widget.on_focus_change(true);
+        tree.nodes[id]
+            .widget
+            .on_focus_change(true);
     }
     tree.focused = next;
     tree.focus_visible = next.is_some() && visible;
@@ -1638,22 +1756,34 @@ fn dispatch_node(
         return None;
     }
     if abs_rect.contains(x, y)
-        && tree.nodes[id].widget.intercepts_pointer(event, abs_rect)
+        && tree.nodes[id]
+            .widget
+            .intercepts_pointer(event, abs_rect)
         && matches!(
-            tree.nodes[id].widget.handle_event(event, abs_rect),
+            tree.nodes[id]
+                .widget
+                .handle_event(event, abs_rect),
             EventResult::Handled
         )
     {
         return Some(id);
     }
-    if !tree.nodes[id].widget.blocks_descendant_hit_test() {
+    if !tree.nodes[id]
+        .widget
+        .blocks_descendant_hit_test()
+    {
         let mut over: Vec<AbsoluteRect> = Vec::new();
         let presses = matches!(
             event,
             UiEvent::MouseDown { .. } | UiEvent::MouseUp { .. } | UiEvent::Scroll { .. }
         );
         for &child in children.iter().rev() {
-            if tree.nodes[child].widget.is_dismiss_backdrop() && presses && !over.is_empty() {
+            if tree.nodes[child]
+                .widget
+                .is_dismiss_backdrop()
+                && presses
+                && !over.is_empty()
+            {
                 let backdrop = abs_rect_of(tree, child, child_x, child_y);
 
                 if over
@@ -1664,7 +1794,11 @@ fn dispatch_node(
                 }
             }
             if tree.nodes[child].widget.is_top_layer() {
-                if presses && !tree.nodes[child].style.pointer_events_none {
+                if presses
+                    && !tree.nodes[child]
+                        .style
+                        .pointer_events_none
+                {
                     let rect = abs_rect_of(tree, child, child_x, child_y);
                     if rect.contains(x, y) {
                         if let Some(handler) = dispatch_node(tree, child, child_x, child_y, event) {
@@ -1678,7 +1812,11 @@ fn dispatch_node(
             if let Some(handler) = dispatch_node(tree, child, child_x, child_y, event) {
                 return Some(handler);
             }
-            if presses && !tree.nodes[child].style.pointer_events_none {
+            if presses
+                && !tree.nodes[child]
+                    .style
+                    .pointer_events_none
+            {
                 let rect = abs_rect_of(tree, child, child_x, child_y);
                 if rect.contains(x, y) {
                     over.push(rect);
@@ -1709,7 +1847,10 @@ fn dispatch_node(
         }
     }
 
-    match tree.nodes[id].widget.handle_event(event, abs_rect) {
+    match tree.nodes[id]
+        .widget
+        .handle_event(event, abs_rect)
+    {
         EventResult::Handled => Some(id),
 
         EventResult::Ignored if tree.nodes[id].widget.traps_pointer() && event.is_pointer() => {
@@ -2349,7 +2490,9 @@ mod ellipse_paint_tests {
         let mut tree = WidgetTree::new(Box::new(BoxWidget), sized(300.0, 120.0));
         let root = tree.root;
         let node = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
-        tree.nodes[node].classes.push("ellipse".to_string());
+        tree.nodes[node]
+            .classes
+            .push("ellipse".to_string());
         cascade::apply_stylesheet(&mut tree, &rules);
         let style = &tree.nodes[node].style;
         eprintln!(
@@ -2374,9 +2517,15 @@ mod ellipse_paint_tests {
         let host = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
         let clip = tree.add_child(host, "div", Box::new(BoxWidget), ComputedStyle::default());
         let ellipse = tree.add_child(clip, "div", Box::new(BoxWidget), ComputedStyle::default());
-        tree.nodes[host].classes.push("host".to_string());
-        tree.nodes[clip].classes.push("clip".to_string());
-        tree.nodes[ellipse].classes.push("ellipse".to_string());
+        tree.nodes[host]
+            .classes
+            .push("host".to_string());
+        tree.nodes[clip]
+            .classes
+            .push("clip".to_string());
+        tree.nodes[ellipse]
+            .classes
+            .push("ellipse".to_string());
         cascade::apply_stylesheet(&mut tree, &rules);
         layout::compute_layout(
             &mut tree,
@@ -2403,11 +2552,17 @@ mod ellipse_paint_tests {
         let rules = parser::parse_stylesheet(css);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let blur = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
         let oval = tree.add_child(blur, "div", Box::new(BoxWidget), ComputedStyle::default());
-        tree.nodes[blur].classes.push("blur".to_string());
-        tree.nodes[oval].classes.push("oval".to_string());
+        tree.nodes[blur]
+            .classes
+            .push("blur".to_string());
+        tree.nodes[oval]
+            .classes
+            .push("oval".to_string());
         cascade::apply_stylesheet(&mut tree, &rules);
         layout::compute_layout(
             &mut tree,
@@ -2440,11 +2595,17 @@ mod ellipse_paint_tests {
         let build = |clip_class: &str| {
             let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
             let root = tree.root;
-            tree.nodes[root].classes.push("root".to_string());
+            tree.nodes[root]
+                .classes
+                .push("root".to_string());
             let host = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
-            tree.nodes[host].classes.push(clip_class.to_string());
+            tree.nodes[host]
+                .classes
+                .push(clip_class.to_string());
             let tall = tree.add_child(host, "div", Box::new(BoxWidget), ComputedStyle::default());
-            tree.nodes[tall].classes.push("tall".to_string());
+            tree.nodes[tall]
+                .classes
+                .push("tall".to_string());
             cascade::apply_stylesheet(&mut tree, &rules);
             layout::compute_layout(
                 &mut tree,

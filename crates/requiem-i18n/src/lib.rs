@@ -28,7 +28,9 @@ struct State {
 static STATE: RwLock<Option<State>> = RwLock::new(None);
 
 fn build_bundle(tag: &str) -> Option<Bundle> {
-    let (_, sources) = LOCALES.iter().find(|(t, _)| *t == tag)?;
+    let (_, sources) = LOCALES
+        .iter()
+        .find(|(t, _)| *t == tag)?;
     let langid: LanguageIdentifier = tag.parse().ok()?;
     let mut bundle = FluentBundle::new_concurrent(vec![langid]);
 
@@ -62,7 +64,9 @@ pub fn set_locale(requested: &[&str]) -> &'static str {
     let available: Vec<LanguageIdentifier> = available_locales()
         .filter_map(|tag| tag.parse().ok())
         .collect();
-    let default: LanguageIdentifier = FALLBACK.parse().expect("valid fallback tag");
+    let default: LanguageIdentifier = FALLBACK
+        .parse()
+        .expect("valid fallback tag");
     let negotiated = fluent_langneg::negotiate_languages(
         &wanted,
         &available,
@@ -260,7 +264,9 @@ pub fn tr(
             continue;
         };
         let pattern = match attribute {
-            Some(name) => message.get_attribute(name).map(|a| a.value()),
+            Some(name) => message
+                .get_attribute(name)
+                .map(|a| a.value()),
             None => message.value(),
         };
         let Some(pattern) = pattern else { continue };
@@ -295,7 +301,12 @@ pub fn has(key: &str) -> bool {
         .read()
         .unwrap()
         .as_ref()
-        .is_some_and(|state| state.chain.iter().any(|bundle| bundle.has_message(id)))
+        .is_some_and(|state| {
+            state
+                .chain
+                .iter()
+                .any(|bundle| bundle.has_message(id))
+        })
 }
 
 #[macro_export]
@@ -422,13 +433,19 @@ mod tests {
                 let path = entry.path();
                 if path.is_dir() {
                     rust_files(&path, out);
-                } else if path.extension().is_some_and(|e| e == "rs") {
+                } else if path
+                    .extension()
+                    .is_some_and(|e| e == "rs")
+                {
                     out.push(path);
                 }
             }
         }
 
-        let (_, sources) = LOCALES.iter().find(|(tag, _)| *tag == FALLBACK).unwrap();
+        let (_, sources) = LOCALES
+            .iter()
+            .find(|(tag, _)| *tag == FALLBACK)
+            .unwrap();
         let mut defined = BTreeSet::new();
         for source in *sources {
             for line in source.lines() {
@@ -465,7 +482,9 @@ mod tests {
                     if !defined.contains(id) {
                         missing.push(format!(
                             "{}: {id}",
-                            file.file_name().unwrap().to_string_lossy()
+                            file.file_name()
+                                .unwrap()
+                                .to_string_lossy()
                         ));
                     }
                     rest = after;

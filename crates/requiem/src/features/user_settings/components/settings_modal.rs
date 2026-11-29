@@ -354,17 +354,21 @@ pub fn build(
         }) as Rc<dyn Fn()>
     });
 
-    let mut content = div().class(settings_modal::SETTINGS_CONTENT).children([
-        build_content_header(&category, sub_page, on_back, on_dismiss.clone()),
-        content_page,
-    ]);
+    let mut content = div()
+        .class(settings_modal::SETTINGS_CONTENT)
+        .children([
+            build_content_header(&category, sub_page, on_back, on_dismiss.clone()),
+            content_page,
+        ]);
 
     if sub_page.is_none() && category == super::profile_settings::PROFILES_CATEGORY {
         content = content.child(
-            div().class(profile_settings::BAR_WRAP).child(
-                super::profile_settings::build_bottom_bar(state, settings_ui, queries, http)
-                    .class(profile_settings::BAR_HOST),
-            ),
+            div()
+                .class(profile_settings::BAR_WRAP)
+                .child(
+                    super::profile_settings::build_bottom_bar(state, settings_ui, queries, http)
+                        .class(profile_settings::BAR_HOST),
+                ),
         );
     }
     let body = div()
@@ -463,7 +467,9 @@ fn build_account_page(
 
     let email = user.and_then(|u| u.email.clone());
     let phone = user.and_then(|u| u.phone.clone());
-    let email_verified = user.and_then(|u| u.verified).unwrap_or(false);
+    let email_verified = user
+        .and_then(|u| u.verified)
+        .unwrap_or(false);
 
     let revealed = settings_ui.get().email_revealed;
 
@@ -482,9 +488,11 @@ fn build_account_page(
     account_info_rows.push(build_email_row(email.as_deref(), revealed, settings_ui));
     account_info_rows.push(build_info_row(
         &requiem_i18n::t!("settings-modal-phone-number"),
-        phone.as_deref().unwrap_or(&requiem_i18n::t!(
-            "settings-modal-you-haven-t-added-a-phone"
-        )),
+        phone
+            .as_deref()
+            .unwrap_or(&requiem_i18n::t!(
+                "settings-modal-you-haven-t-added-a-phone"
+            )),
         None,
         &if phone.is_some() {
             requiem_i18n::t!("settings-modal-edit")
@@ -499,7 +507,9 @@ fn build_account_page(
         account_info_rows,
     );
 
-    let mfa_enabled = user.and_then(|u| u.mfa_enabled).unwrap_or(false);
+    let mfa_enabled = user
+        .and_then(|u| u.mfa_enabled)
+        .unwrap_or(false);
     let password_security = build_section_group(
         &requiem_i18n::t!("settings-modal-password-security"),
         vec![
@@ -781,7 +791,9 @@ fn build_devices_page(
     http: Option<&HttpClient>,
 ) -> Node {
     let heading = TextProps::new(
-        SettingsSubPage::LoggedInDevices.title().to_string(),
+        SettingsSubPage::LoggedInDevices
+            .title()
+            .to_string(),
         24.0_f32,
     )
     .color(TEXT_STRONG)
@@ -815,7 +827,10 @@ fn build_devices_page(
 
     match sessions {
         Some(sessions) => {
-            let auth_session_id_hash = state.connection.auth_session_id_hash.get();
+            let auth_session_id_hash = state
+                .connection
+                .auth_session_id_hash
+                .get();
             let current_hash = auth_session_id_hash.as_deref();
             let (current, others): (Vec<_>, Vec<_>) = sessions
                 .user_sessions
@@ -1189,15 +1204,20 @@ fn build_language_page() -> Node {
         },
     )
     .options(options);
-    let select = match ls::LANGUAGES.iter().find(|l| l.tag == chosen) {
-        Some(language) => select.trigger_leading(ls::flag(language)).trigger_trailing(
-            TextProps::styled(
-                requiem_i18n::text(language.english),
-                TextVariant::TEXT_SM_NORMAL,
-            )
-            .color(TEXT_MUTED)
-            .build(),
-        ),
+    let select = match ls::LANGUAGES
+        .iter()
+        .find(|l| l.tag == chosen)
+    {
+        Some(language) => select
+            .trigger_leading(ls::flag(language))
+            .trigger_trailing(
+                TextProps::styled(
+                    requiem_i18n::text(language.english),
+                    TextVariant::TEXT_SM_NORMAL,
+                )
+                .color(TEXT_MUTED)
+                .build(),
+            ),
         None => select,
     }
     .selected(chosen)
@@ -1392,11 +1412,13 @@ fn build_sidebar(
         .class(settings_modal::SETTINGS_NAV_LIST_WRAPPER)
         .child(nav_list);
 
-    div().class(settings_modal::SETTINGS_SIDEBAR).children([
-        build_header(state, fonts, images, backend, category, settings_ui),
-        build_search(),
-        nav_list_wrapper,
-    ])
+    div()
+        .class(settings_modal::SETTINGS_SIDEBAR)
+        .children([
+            build_header(state, fonts, images, backend, category, settings_ui),
+            build_search(),
+            nav_list_wrapper,
+        ])
 }
 
 fn build_header(
@@ -1425,7 +1447,9 @@ fn build_header(
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
-    let avatar_node = avatar_props.build().class(settings_modal::SETTINGS_AVATAR);
+    let avatar_node = avatar_props
+        .build()
+        .class(settings_modal::SETTINGS_AVATAR);
 
     let identity = StackProps::vertical()
         .gap(0)
@@ -1520,7 +1544,9 @@ fn build_section(
     if has_divider {
         section_classes.push(settings_modal::SETTINGS_NAV_SECTION_DIVIDER.to_string());
     }
-    div().classes(section_classes).children(children)
+    div()
+        .classes(section_classes)
+        .children(children)
 }
 
 fn build_nav_item(
@@ -1680,31 +1706,36 @@ fn build_subnav(
             subnav_thumb_offset_class(active),
         ]),
     ];
-    children.extend(keys.iter().enumerate().map(|(index, &key)| {
-        let color = if index == active {
-            TEXT_STRONG
-        } else {
-            TEXT_MUTED
-        };
-        let row_text = TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_MD_NORMAL)
-            .color(color)
-            .build()
-            .class(settings_modal::SETTINGS_SUBNAV_TEXT);
-        match &on_pick {
-            Some(on_pick) => {
-                let on_pick = on_pick.clone();
-                ButtonProps::default()
-                    .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![settings_modal::SETTINGS_SUBNAV_ROW.to_string()])
-                    .on_click(move || on_pick(index))
-                    .build()
-                    .child(row_text)
-            }
-            None => div()
-                .class(settings_modal::SETTINGS_SUBNAV_ROW)
-                .child(row_text),
-        }
-    }));
+    children.extend(
+        keys.iter()
+            .enumerate()
+            .map(|(index, &key)| {
+                let color = if index == active {
+                    TEXT_STRONG
+                } else {
+                    TEXT_MUTED
+                };
+                let row_text =
+                    TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_MD_NORMAL)
+                        .color(color)
+                        .build()
+                        .class(settings_modal::SETTINGS_SUBNAV_TEXT);
+                match &on_pick {
+                    Some(on_pick) => {
+                        let on_pick = on_pick.clone();
+                        ButtonProps::default()
+                            .variant(ButtonVariant::Bare)
+                            .extra_classes(vec![settings_modal::SETTINGS_SUBNAV_ROW.to_string()])
+                            .on_click(move || on_pick(index))
+                            .build()
+                            .child(row_text)
+                    }
+                    None => div()
+                        .class(settings_modal::SETTINGS_SUBNAV_ROW)
+                        .child(row_text),
+                }
+            }),
+    );
 
     div()
         .class(settings_modal::SETTINGS_SUBNAV)
@@ -1792,12 +1823,17 @@ mod wrap_tests {
         let images = ImageCache::new(runtime.handle().clone(), wreq::Client::new(), || {});
         let queries = QueryClient::new(runtime.handle().clone(), || {});
         let state = AppState::new();
-        state.users.current.set(Some(fake_user()));
+        state
+            .users
+            .current
+            .set(Some(fake_user()));
         let settings_ui = signal(SettingsUiState::default());
 
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let emoji_picker = EmojiPickerState {
             open: signal(false),
             tab: signal(PickerTab::Emoji),
@@ -2005,7 +2041,11 @@ mod composer_fuzz_tests {
                         let msg = panic
                             .downcast_ref::<String>()
                             .cloned()
-                            .or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()))
+                            .or_else(|| {
+                                panic
+                                    .downcast_ref::<&str>()
+                                    .map(|s| s.to_string())
+                            })
                             .unwrap_or_default();
                         panic!("seed {seed} panicked: {msg}\nsteps: {log:?}");
                     }
@@ -2058,7 +2098,11 @@ mod composer_fuzz_tests {
                     let msg = panic
                         .downcast_ref::<String>()
                         .cloned()
-                        .or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()))
+                        .or_else(|| {
+                            panic
+                                .downcast_ref::<&str>()
+                                .map(|s| s.to_string())
+                        })
                         .unwrap_or_default();
                     panic!("seed {seed} panicked: {msg}\nsteps: {log:?}");
                 }

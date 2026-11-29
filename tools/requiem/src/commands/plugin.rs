@@ -66,7 +66,10 @@ pub async fn build(
     for (name, value) in BuildEnv::discover().vars() {
         command.env(name, value);
     }
-    let output = command.output().await.context("starting cargo")?;
+    let output = command
+        .output()
+        .await
+        .context("starting cargo")?;
     if !output.status.success() {
         bail!("cargo build failed");
     }
@@ -113,10 +116,15 @@ pub async fn build(
 
     let target_dir = wasm
         .ancestors()
-        .find(|p| p.file_name().is_some_and(|n| n == "target"))
+        .find(|p| {
+            p.file_name()
+                .is_some_and(|n| n == "target")
+        })
         .map(Path::to_path_buf)
         .unwrap_or_else(|| dir.join("target"));
-    let package = target_dir.join("drplugin").join(&manifest.id);
+    let package = target_dir
+        .join("drplugin")
+        .join(&manifest.id);
     let _ = fs::remove_dir_all(&package);
     fs::create_dir_all(&package)?;
     fs::copy(dir.join("plugin.toml"), package.join("plugin.toml"))?;
@@ -243,7 +251,9 @@ pub fn new(
         bail!("the name needs at least one letter or digit");
     }
     let id = id.unwrap_or_else(|| format!("dev.example.{slug}"));
-    let target = dir.unwrap_or_else(|| PathBuf::from(".")).join(&slug);
+    let target = dir
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(&slug);
     if target.exists() {
         bail!("{} already exists", target.display());
     }

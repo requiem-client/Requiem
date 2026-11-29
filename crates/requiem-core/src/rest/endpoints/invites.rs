@@ -39,13 +39,18 @@ pub async fn resolve_invite(
         .request("GET /invites/:code", wreq::Method::GET, &path)
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let body: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
     let id_of = |value: Option<&serde_json::Value>| {
-        value.and_then(|v| v.get("id")).and_then(|id| match id {
-            serde_json::Value::String(text) if !text.is_empty() => Some(text.clone()),
-            serde_json::Value::Number(n) => n.as_u64().map(|n| n.to_string()),
-            _ => None,
-        })
+        value
+            .and_then(|v| v.get("id"))
+            .and_then(|id| match id {
+                serde_json::Value::String(text) if !text.is_empty() => Some(text.clone()),
+                serde_json::Value::Number(n) => n.as_u64().map(|n| n.to_string()),
+                _ => None,
+            })
     };
     Ok(ResolvedInvite {
         guild_id: id_of(body.get("guild")),
@@ -79,12 +84,18 @@ pub async fn fetch_preview(
         .request("GET /invites/:code", wreq::Method::GET, &path)
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let body: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
     let guild = body
         .get("guild")
         .ok_or_else(|| "the invite has no server".to_string())?;
-    let text =
-        |value: Option<&serde_json::Value>| value.and_then(|v| v.as_str()).map(str::to_owned);
+    let text = |value: Option<&serde_json::Value>| {
+        value
+            .and_then(|v| v.as_str())
+            .map(str::to_owned)
+    };
     let guild_id: Id<GuildMarker> = text(guild.get("id"))
         .and_then(|id| id.parse().ok())
         .map(Id::new)
@@ -93,7 +104,11 @@ pub async fn fetch_preview(
         guild
             .get("features")
             .and_then(|f| f.as_array())
-            .is_some_and(|features| features.iter().any(|f| f.as_str() == Some(name)))
+            .is_some_and(|features| {
+                features
+                    .iter()
+                    .any(|f| f.as_str() == Some(name))
+            })
     };
     let id_of = |value: Option<&serde_json::Value>| {
         value
@@ -170,7 +185,10 @@ pub async fn accept_invite(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let body: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
     Ok(body
         .get("guild")
         .and_then(|g| g.get("id"))
@@ -256,7 +274,10 @@ pub async fn create_invite(
         }
         Err(e) => return Err(super::error_message(&e)),
     };
-    let body: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let body: serde_json::Value = response
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
     body.get("code")
         .and_then(|c| c.as_str())
         .map(|code| Created::Code(code.to_owned()))
@@ -299,7 +320,11 @@ fn form_encode(text: &str) -> String {
 
 pub fn invite_code(input: &str) -> Option<String> {
     let trimmed = input.trim().trim_end_matches('/');
-    let last = trimmed.rsplit('/').next()?.split(['?', '#']).next()?;
+    let last = trimmed
+        .rsplit('/')
+        .next()?
+        .split(['?', '#'])
+        .next()?;
     (!last.is_empty()
         && last
             .chars()

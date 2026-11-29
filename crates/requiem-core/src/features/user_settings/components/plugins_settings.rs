@@ -126,7 +126,9 @@ pub fn build_page(
         for plugin in plugins.iter() {
             page = page.child(plugin_card(
                 plugin,
-                selected.get(&plugin.id).map(String::as_str),
+                selected
+                    .get(&plugin.id)
+                    .map(String::as_str),
                 views.get(&plugin.id),
                 &tabs,
             ));
@@ -259,11 +261,20 @@ fn plugin_card(
         .size(ButtonSize::Small)
         .build()
     };
-    card.child(div().class(cls::CARD_FOOTER).child(remove))
+    card.child(
+        div()
+            .class(cls::CARD_FOOTER)
+            .child(remove),
+    )
 }
 
 fn highest_tier(plugin: &PluginInfo) -> Option<&'static str> {
-    let tiers = || plugin.permissions.iter().map(|p| p.tier);
+    let tiers = || {
+        plugin
+            .permissions
+            .iter()
+            .map(|p| p.tier)
+    };
     ["dangerous", "sensitive"]
         .into_iter()
         .find(|tier| tiers().any(|t| t == *tier))
@@ -280,8 +291,16 @@ fn permissions_tab(plugin: &PluginInfo) -> Node {
             .build()
             .style("color: var(--text-muted)")
     };
-    let required: Vec<_> = plugin.permissions.iter().filter(|p| p.required).collect();
-    let optional: Vec<_> = plugin.permissions.iter().filter(|p| !p.required).collect();
+    let required: Vec<_> = plugin
+        .permissions
+        .iter()
+        .filter(|p| p.required)
+        .collect();
+    let optional: Vec<_> = plugin
+        .permissions
+        .iter()
+        .filter(|p| !p.required)
+        .collect();
     let mut panel = div().class(cls::GROUPS);
     if required.is_empty() && optional.is_empty() {
         return panel.child(muted(requiem_i18n::t!("plugins-permissions-none")));
@@ -335,7 +354,11 @@ fn settings_tab(
         .build()
         .style("color: var(--text-feedback-critical)"),
         None => {
-            if REQUESTED.with(|requested| requested.borrow_mut().insert(id.to_string())) {
+            if REQUESTED.with(|requested| {
+                requested
+                    .borrow_mut()
+                    .insert(id.to_string())
+            }) {
                 plugins::request_settings_view(id);
             }
             TextProps::styled(

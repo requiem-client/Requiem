@@ -58,7 +58,10 @@ impl GlyphCache {
         let cache = Cache::builder()
             .max_capacity(max_capacity_bytes)
             .weigher(|_key, value: &Option<RasterizedGlyphData>| {
-                value.as_ref().map(|g| g.data.len() as u32).unwrap_or(1)
+                value
+                    .as_ref()
+                    .map(|g| g.data.len() as u32)
+                    .unwrap_or(1)
             })
             .build();
         Self {
@@ -91,16 +94,20 @@ impl GlyphCache {
         if let Some(cached) = self.images.borrow().get(&key) {
             return cached.clone();
         }
-        let image = self.get_or_rasterize(font_system, key).and_then(|glyph| {
-            let image = build_skia_image(&glyph)?;
-            Some(Rc::new(CachedGlyphImage {
-                image,
-                offset_x: glyph.offset_x,
-                offset_y: glyph.offset_y,
-                is_color: glyph.is_color,
-            }))
-        });
-        self.images.borrow_mut().insert(key, image.clone());
+        let image = self
+            .get_or_rasterize(font_system, key)
+            .and_then(|glyph| {
+                let image = build_skia_image(&glyph)?;
+                Some(Rc::new(CachedGlyphImage {
+                    image,
+                    offset_x: glyph.offset_x,
+                    offset_y: glyph.offset_y,
+                    is_color: glyph.is_color,
+                }))
+            });
+        self.images
+            .borrow_mut()
+            .insert(key, image.clone());
         image
     }
 
@@ -140,7 +147,8 @@ impl GlyphCache {
                     is_color,
                 })
             });
-        self.cache.insert(key, rasterized.clone());
+        self.cache
+            .insert(key, rasterized.clone());
         rasterized
     }
 }

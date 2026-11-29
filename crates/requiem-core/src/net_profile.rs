@@ -39,7 +39,10 @@ pub enum Resource {
 
 impl Resource {
     pub fn for_url(url: &str) -> Option<Resource> {
-        let path = url.split(['?', '#']).next().unwrap_or(url);
+        let path = url
+            .split(['?', '#'])
+            .next()
+            .unwrap_or(url);
         let extension = path
             .rsplit('/')
             .next()?
@@ -97,7 +100,10 @@ pub fn set_route(path: &str) {
 }
 
 pub fn page_url() -> String {
-    let route = ROUTE.lock().ok().and_then(|slot| slot.clone());
+    let route = ROUTE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.clone());
     match route {
         Some(route) => format!("{}{route}", origin()),
         None => {
@@ -321,7 +327,10 @@ pub fn get(
     resource: Resource,
 ) -> wreq::RequestBuilder {
     let (headers, order) = headers_for(url, resource);
-    client.get(url).headers(headers).orig_headers(order)
+    client
+        .get(url)
+        .headers(headers)
+        .orig_headers(order)
 }
 
 pub fn get_from(
@@ -334,7 +343,10 @@ pub fn get_from(
     if let Ok(value) = HeaderValue::from_str(&format!("bytes={start}-")) {
         headers.insert(HeaderName::from_static("range"), value);
     }
-    client.get(url).headers(headers).orig_headers(order)
+    client
+        .get(url)
+        .headers(headers)
+        .orig_headers(order)
 }
 
 const WARMUP_HOSTS: [&str; 4] = [
@@ -357,7 +369,9 @@ pub fn decorate(
 ) -> wreq::RequestBuilder {
     let (headers, order) = headers_for(url, resource);
     let builder = builder.emulation(rest::emulation_with_weight(resource.http2_weight()));
-    builder.headers(headers).orig_headers(order)
+    builder
+        .headers(headers)
+        .orig_headers(order)
 }
 
 #[cfg(test)]

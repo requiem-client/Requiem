@@ -140,7 +140,9 @@ impl Db {
     }
 
     fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(|e| e.into_inner())
+        self.conn
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn meta(
@@ -418,7 +420,11 @@ impl Db {
 
 fn migrate(conn: &mut Connection) -> Result<()> {
     let current: usize = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    for (index, sql) in MIGRATIONS.iter().enumerate().skip(current) {
+    for (index, sql) in MIGRATIONS
+        .iter()
+        .enumerate()
+        .skip(current)
+    {
         let tx = conn.transaction()?;
         tx.execute_batch(sql)?;
         tx.pragma_update(None, "user_version", index + 1)?;
@@ -485,7 +491,8 @@ mod tests {
                 overrides: "{\"cdn\":\"x\"}".into(),
             },
         ];
-        db.set_instances(&rows, "custom-1").unwrap();
+        db.set_instances(&rows, "custom-1")
+            .unwrap();
         let (loaded, selected) = db.instances();
         assert_eq!(loaded, rows);
         assert_eq!(selected.as_deref(), Some("custom-1"));
@@ -494,14 +501,17 @@ mod tests {
     #[test]
     fn plugin_storage_enforces_its_quota_and_counts_replacements_once() {
         let db = Db::open_in_memory().unwrap();
-        db.kv_set("p", "a", b"hello", 1024).unwrap();
-        db.kv_set("p", "b/c", &[0; 10], 1024).unwrap();
+        db.kv_set("p", "a", b"hello", 1024)
+            .unwrap();
+        db.kv_set("p", "b/c", &[0; 10], 1024)
+            .unwrap();
         assert_eq!(
             db.kv_set("p", "big", &[0; 2000], 1024),
             Err(KvError::Quota(19 + 3 + 2000))
         );
         assert_eq!(db.kv_used("p"), 1 + 5 + 3 + 10);
-        db.kv_set("p", "a", b"hello world", 1024).unwrap();
+        db.kv_set("p", "a", b"hello world", 1024)
+            .unwrap();
         assert_eq!(db.kv_used("p"), 1 + 11 + 3 + 10);
         assert_eq!(db.kv_keys("p", "b/"), vec!["b/c".to_string()]);
         assert_eq!(db.kv_set("p", "", b"x", 1024), Err(KvError::InvalidKey));

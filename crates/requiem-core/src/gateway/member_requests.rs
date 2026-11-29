@@ -32,7 +32,10 @@ impl Requester {
         let mut wanted: Vec<u64> = Vec::new();
         for user in users {
             if known(user)
-                || self.sent.get(&guild).is_some_and(|s| s.contains(&user))
+                || self
+                    .sent
+                    .get(&guild)
+                    .is_some_and(|s| s.contains(&user))
                 || wanted.contains(&user)
             {
                 continue;
@@ -40,8 +43,14 @@ impl Requester {
             wanted.push(user);
         }
         for user in &wanted {
-            self.sent.entry(guild).or_default().insert(*user);
-            self.unacknowledged.entry(guild).or_default().push(*user);
+            self.sent
+                .entry(guild)
+                .or_default()
+                .insert(*user);
+            self.unacknowledged
+                .entry(guild)
+                .or_default()
+                .push(*user);
         }
         frames(guild, &wanted)
     }
@@ -63,9 +72,16 @@ impl Requester {
         known: impl Fn(u64, u64) -> bool,
     ) -> Vec<Value> {
         let mut out = Vec::new();
-        let guilds: Vec<u64> = self.unacknowledged.keys().copied().collect();
+        let guilds: Vec<u64> = self
+            .unacknowledged
+            .keys()
+            .copied()
+            .collect();
         for guild in guilds {
-            let list = self.unacknowledged.entry(guild).or_default();
+            let list = self
+                .unacknowledged
+                .entry(guild)
+                .or_default();
             list.retain(|user| !known(guild, *user));
             let users = list.clone();
             out.extend(frames(guild, &users));
@@ -151,7 +167,8 @@ mod tests {
     fn known_members_and_users_already_asked_for_are_skipped() {
         let mut r = Requester::default();
         assert_eq!(
-            r.request(1, [10, 11, 10], |u| u == 11).len(),
+            r.request(1, [10, 11, 10], |u| u == 11)
+                .len(),
             1,
             "11 is a member, 10 appears once"
         );
@@ -169,7 +186,10 @@ mod tests {
         let out = r.request(1, 1..=250u64, |_| false);
         assert_eq!(
             out.iter()
-                .map(|f| f["d"]["user_ids"].as_array().unwrap().len())
+                .map(|f| f["d"]["user_ids"]
+                    .as_array()
+                    .unwrap()
+                    .len())
                 .collect::<Vec<_>>(),
             [100, 100, 50]
         );

@@ -42,23 +42,29 @@ impl ChannelStore {
         thread_id: Id<ChannelMarker>,
         apply: impl FnOnce(&mut Channel),
     ) {
-        self.by_guild.update_key(&guild_id, |by_guild| {
-            if let Some(thread) = by_guild
-                .get_mut(&guild_id)
-                .and_then(|channels| channels.iter_mut().find(|c| c.id == thread_id))
-            {
-                apply(thread);
-            }
-        });
+        self.by_guild
+            .update_key(&guild_id, |by_guild| {
+                if let Some(thread) = by_guild
+                    .get_mut(&guild_id)
+                    .and_then(|channels| {
+                        channels
+                            .iter_mut()
+                            .find(|c| c.id == thread_id)
+                    })
+                {
+                    apply(thread);
+                }
+            });
     }
 
     fn set_guild_channels(
         &self,
         data: &GuildData,
     ) {
-        self.by_guild.update_key(&data.guild.id, |by_guild| {
-            by_guild.insert(data.guild.id, data.channels.clone());
-        });
+        self.by_guild
+            .update_key(&data.guild.id, |by_guild| {
+                by_guild.insert(data.guild.id, data.channels.clone());
+            });
     }
 
     pub fn upsert(
@@ -69,22 +75,26 @@ impl ChannelStore {
         let Some(guild_id) = channel.guild_id else {
             return;
         };
-        self.by_guild.update_key(&guild_id, |by_guild| {
-            let channels = by_guild.entry(guild_id).or_default();
-            match channels.iter_mut().find(|c| c.id == channel.id) {
-                Some(existing) => {
-                    if keep_overwrites {
-                        channel.permission_overwrites =
-                            mem::take(&mut existing.permission_overwrites);
+        self.by_guild
+            .update_key(&guild_id, |by_guild| {
+                let channels = by_guild.entry(guild_id).or_default();
+                match channels
+                    .iter_mut()
+                    .find(|c| c.id == channel.id)
+                {
+                    Some(existing) => {
+                        if keep_overwrites {
+                            channel.permission_overwrites =
+                                mem::take(&mut existing.permission_overwrites);
+                        }
+                        if channel.member.is_none() {
+                            channel.member = existing.member.clone();
+                        }
+                        *existing = channel;
                     }
-                    if channel.member.is_none() {
-                        channel.member = existing.member.clone();
-                    }
-                    *existing = channel;
+                    None => channels.push(channel),
                 }
-                None => channels.push(channel),
-            }
-        });
+            });
     }
 }
 
@@ -94,13 +104,15 @@ impl Store for ChannelStore {
         action: &Action,
     ) {
         match action {
-            Action::ConnectionOpen { guilds, .. } => {
-                guilds.iter().for_each(|g| self.set_guild_channels(g))
-            }
+            Action::ConnectionOpen { guilds, .. } => guilds
+                .iter()
+                .for_each(|g| self.set_guild_channels(g)),
             Action::GuildCreate(data) => self.set_guild_channels(data),
-            Action::GuildDelete(id) => self.by_guild.update_key(id, |by_guild| {
-                by_guild.remove(id);
-            }),
+            Action::GuildDelete(id) => self
+                .by_guild
+                .update_key(id, |by_guild| {
+                    by_guild.remove(id);
+                }),
 
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
                 let channel = data.channel();
@@ -144,11 +156,12 @@ impl Store for ChannelStore {
             Action::ChannelDelete(data) | Action::ThreadDelete(data) => {
                 if let Some(guild_id) = data.guild_id {
                     let id = data.id;
-                    self.by_guild.update_key(&guild_id, |by_guild| {
-                        if let Some(channels) = by_guild.get_mut(&guild_id) {
-                            channels.retain(|c| c.id != id);
-                        }
-                    });
+                    self.by_guild
+                        .update_key(&guild_id, |by_guild| {
+                            if let Some(channels) = by_guild.get_mut(&guild_id) {
+                                channels.retain(|c| c.id != id);
+                            }
+                        });
                 }
             }
             _ => {}

@@ -97,8 +97,15 @@ pub fn channel_timer(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
 ) -> Option<Node> {
-    let started = state.voice.info(channel_id).voice_start_time?;
-    if state.voice.in_channel(channel_id).is_empty() {
+    let started = state
+        .voice
+        .info(channel_id)
+        .voice_start_time?;
+    if state
+        .voice
+        .in_channel(channel_id)
+        .is_empty()
+    {
         return None;
     }
     Some(
@@ -133,7 +140,9 @@ pub fn list(
             .filter(|m| m.member.is_none() && state.users.get(m.user_id).is_none())
             .map(|m| m.user_id.get());
         member_requests::request(guild_id.get(), unknown, |user| {
-            state.members.is_member(guild_id, Id::new(user))
+            state
+                .members
+                .is_member(guild_id, Id::new(user))
         });
         let rows = sorted(&state, guild_id, &members)
             .into_iter()
@@ -146,7 +155,9 @@ pub fn list(
                     &env,
                 )
             });
-        div().class(cls::VOICE_USERS).children(rows)
+        div()
+            .class(cls::VOICE_USERS)
+            .children(rows)
     })
     .class(cls::VOICE_USERS_WRAP)
 }
@@ -158,10 +169,20 @@ pub(crate) fn sorted<'a>(
 ) -> Vec<&'a VoiceState> {
     let mut members: Vec<(&VoiceState, String)> = members
         .iter()
-        .map(|m| (m, display_of(state, guild_id, m).0.to_lowercase()))
+        .map(|m| {
+            (
+                m,
+                display_of(state, guild_id, m)
+                    .0
+                    .to_lowercase(),
+            )
+        })
         .collect();
     members.sort_by(|a, b| a.1.cmp(&b.1));
-    members.into_iter().map(|(m, _)| m).collect()
+    members
+        .into_iter()
+        .map(|(m, _)| m)
+        .collect()
 }
 
 fn user_of(
@@ -189,8 +210,14 @@ pub(crate) fn display_of(
 ) -> (String, Option<User>) {
     let (user, nick) = user_of(state, guild_id, voice);
     let name = nick
-        .or_else(|| user.as_ref().and_then(|u| u.global_name.clone()))
-        .or_else(|| user.as_ref().map(|u| u.username.clone()))
+        .or_else(|| {
+            user.as_ref()
+                .and_then(|u| u.global_name.clone())
+        })
+        .or_else(|| {
+            user.as_ref()
+                .map(|u| u.username.clone())
+        })
         .unwrap_or_else(|| voice.user_id.to_string());
     (name, user)
 }
@@ -210,14 +237,19 @@ fn row(
         .unwrap_or_else(|| "0".into());
 
     let mut avatar = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
-    if let Some(hash) = user.as_ref().and_then(|u| u.avatar.clone()) {
+    if let Some(hash) = user
+        .as_ref()
+        .and_then(|u| u.avatar.clone())
+    {
         let (images, url) = (env.images.clone(), env.backend.avatar_url(user_id, &hash));
         if let Some(image) = images.get_or_decode_image(&url) {
             avatar = avatar.image(image);
         }
         avatar = avatar.bind_image(env.tick.clone(), move || images.get_or_decode_image(&url));
     }
-    let mut avatar = avatar.build().class(cls::VOICE_USER_AVATAR);
+    let mut avatar = avatar
+        .build()
+        .class(cls::VOICE_USER_AVATAR);
     if speaking {
         avatar = avatar.class(cls::VOICE_USER_AVATAR_SPEAKING);
     }
@@ -284,7 +316,11 @@ fn state_icons(voice: &VoiceState) -> Node {
     if voice.self_video {
         icons = icons.child(icon(VIDEO, CHANNELS_DEFAULT).class(cls::VOICE_USER_ICON));
     }
-    let tip = |node: Node, label: String| TooltipProps::default().text(label).build(node);
+    let tip = |node: Node, label: String| {
+        TooltipProps::default()
+            .text(label)
+            .build(node)
+    };
 
     let local = voice_control::is_locally_muted(voice.user_id);
     let server_mute = voice.mute || voice.suppress;
@@ -339,13 +375,23 @@ pub fn in_my_call(
     state: &AppState,
     user_id: Id<UserMarker>,
 ) -> bool {
-    let Some(channel) = state.voice.rtc.with_untracked(|r| r.channel_id) else {
+    let Some(channel) = state
+        .voice
+        .rtc
+        .with_untracked(|r| r.channel_id)
+    else {
         return false;
     };
-    state.voice.by_channel.with_untracked(|all| {
-        all.get(&channel)
-            .is_some_and(|states| states.iter().any(|s| s.user_id == user_id))
-    })
+    state
+        .voice
+        .by_channel
+        .with_untracked(|all| {
+            all.get(&channel).is_some_and(|states| {
+                states
+                    .iter()
+                    .any(|s| s.user_id == user_id)
+            })
+        })
 }
 
 #[cfg(test)]

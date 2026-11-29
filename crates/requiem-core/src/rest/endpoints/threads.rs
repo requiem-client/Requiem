@@ -44,7 +44,10 @@ pub async fn create_from_message(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn create(
@@ -69,7 +72,10 @@ pub async fn create(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// What the thread browser asks `/threads/search` for.
@@ -104,7 +110,10 @@ pub async fn search(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }
 
 pub async fn join(
@@ -149,5 +158,8 @@ pub async fn update(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }

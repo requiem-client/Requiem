@@ -150,7 +150,9 @@ fn run_helper(request: &Request) -> Result<Response, CaptchaError> {
     writeln!(stdin, "{line}")
         .and_then(|()| stdin.flush())
         .map_err(|err| unavailable(&err))?;
-    let output = child.wait_with_output().map_err(|err| unavailable(&err))?;
+    let output = child
+        .wait_with_output()
+        .map_err(|err| unavailable(&err))?;
     drop(stdin);
     let answer = String::from_utf8_lossy(&output.stdout)
         .lines()

@@ -81,7 +81,10 @@ impl HostServices for Services {
         _plugin_id: &str,
         key: &str,
     ) -> requiem_plugin_host::HostResult<()> {
-        self.secrets.lock().unwrap().retain(|(k, _)| k != key);
+        self.secrets
+            .lock()
+            .unwrap()
+            .retain(|(k, _)| k != key);
         Ok(())
     }
 }
@@ -138,7 +141,8 @@ fn installed(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
     assert_eq!(host.install_dir(&fixture()).unwrap(), ID);
     assert!(!host.list()[0].enabled, "a fresh install starts disabled");
     for permission in ["messages.intercept-incoming", "messages.intercept-outgoing"] {
-        host.set_permission(ID, permission, true).unwrap();
+        host.set_permission(ID, permission, true)
+            .unwrap();
     }
     host.set_enabled(ID, true).unwrap();
     (host, services, root)
@@ -148,7 +152,9 @@ fn set_words(
     host: &PluginHost,
     words: &str,
 ) {
-    let page = host.render_view(ID, "settings", "{}").unwrap();
+    let page = host
+        .render_view(ID, "settings", "{}")
+        .unwrap();
     let field = page
         .nodes
         .iter()
@@ -177,7 +183,9 @@ fn settings_page_drives_the_hooks() {
 
     set_words(&host, "spoiler, leak");
 
-    let page = host.render_view(ID, "settings", "{}").unwrap();
+    let page = host
+        .render_view(ID, "settings", "{}")
+        .unwrap();
     let field = page
         .nodes
         .iter()
@@ -194,7 +202,9 @@ fn settings_page_drives_the_hooks() {
     );
 
     let outcome = host.run_outgoing(draft("a SPOILER here"));
-    let cancelled = outcome.cancelled.expect("blocked word cancels the send");
+    let cancelled = outcome
+        .cancelled
+        .expect("blocked word cancels the send");
     assert_eq!(cancelled.plugin, ID);
     assert!(cancelled.value.contains("blocked word"));
 
@@ -219,13 +229,19 @@ fn settings_page_drives_the_hooks() {
     ]);
     assert!(outcomes[0].is_unchanged());
     assert_eq!(
-        outcomes[1].display_content.as_ref().unwrap().value,
+        outcomes[1]
+            .display_content
+            .as_ref()
+            .unwrap()
+            .value,
         "big ********"
     );
     assert_eq!(outcomes[1].annotations[0].value, "Blocked words hidden");
     assert!(outcomes[2].hidden.is_some());
 
-    let page = host.render_view(ID, "settings", "{}").unwrap();
+    let page = host
+        .render_view(ID, "settings", "{}")
+        .unwrap();
     assert!(
         page.nodes
             .iter()
@@ -252,7 +268,9 @@ fn hooks_need_their_permissions() {
     host.set_permission(ID, "messages.intercept-outgoing", false)
         .unwrap();
     assert!(
-        host.run_outgoing(draft("spoiler")).cancelled.is_none(),
+        host.run_outgoing(draft("spoiler"))
+            .cancelled
+            .is_none(),
         "revoked permission: the hook doesn't run"
     );
     host.set_enabled(ID, false).unwrap();
@@ -271,9 +289,17 @@ fn state_survives_a_restart() {
     drop(host);
     let host = PluginHost::new(&root, services).unwrap();
     let info = &host.list()[0];
-    assert!(info.enabled && info.permissions.iter().all(|p| p.granted));
     assert!(
-        host.run_outgoing(draft("spoiler")).cancelled.is_some(),
+        info.enabled
+            && info
+                .permissions
+                .iter()
+                .all(|p| p.granted)
+    );
+    assert!(
+        host.run_outgoing(draft("spoiler"))
+            .cancelled
+            .is_some(),
         "settings came back from storage"
     );
     host.remove(ID).unwrap();

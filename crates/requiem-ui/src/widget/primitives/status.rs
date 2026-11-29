@@ -97,12 +97,18 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Offline => Some(oval(0.5, 0.5, 0.25)),
         };
         let shape = match cut {
-            Some(cut) => dot.op(&cut, PathOp::Difference).unwrap_or(dot),
+            Some(cut) => dot
+                .op(&cut, PathOp::Difference)
+                .unwrap_or(dot),
             None => dot,
         };
 
         let mut paint = Paint::default();
-        paint.set_color(style.text_color.unwrap_or(self.fallback));
+        paint.set_color(
+            style
+                .text_color
+                .unwrap_or(self.fallback),
+        );
         paint.set_anti_alias(true);
         canvas.draw_path(&shape, &paint);
     }

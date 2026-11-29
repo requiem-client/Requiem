@@ -49,7 +49,9 @@ impl Widget for GradientRingWidget {
         style: &ComputedStyle,
     ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        let radius = style.corner_radius.min(rect.height / 2.0);
+        let radius = style
+            .corner_radius
+            .min(rect.height / 2.0);
         if let Some(bg) = style.background {
             let mut paint = Paint::default();
             paint.set_color(bg);

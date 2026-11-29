@@ -189,7 +189,9 @@ fn follow_measured_height(_tree: &mut WidgetTree) {
     }
     let sliding = ANIM.with(|a| {
         let mut anim = a.borrow_mut();
-        anim.as_mut().map(|anim| anim.to_height = height).is_some()
+        anim.as_mut()
+            .map(|anim| anim.to_height = height)
+            .is_some()
     });
     if !sliding {
         set_host_height(height);
@@ -208,8 +210,16 @@ pub fn open(step: Step) {
         slots[0].set(Some(step));
         slots[1].set(None);
     });
-    SLOT_STYLES.with(|styles| styles.iter().for_each(|s| s.set(translate_style(0.0))));
-    SIZES.with(|sizes| sizes.iter().for_each(|s| s.set((0.0, 0.0))));
+    SLOT_STYLES.with(|styles| {
+        styles
+            .iter()
+            .for_each(|s| s.set(translate_style(0.0)))
+    });
+    SIZES.with(|sizes| {
+        sizes
+            .iter()
+            .for_each(|s| s.set((0.0, 0.0)))
+    });
     TARGET_SLOT.with(|t| t.set(0));
     HOST_HEIGHT.with(|h| h.set(0.0));
     HOST_STYLE.with(|h| h.set("height: 0px".to_string()));
@@ -264,7 +274,10 @@ fn tick() {
         let mut anim = anim.borrow_mut();
         let a = anim.as_mut()?;
         let now = Instant::now();
-        let mut remaining = now.duration_since(a.last).as_secs_f32().min(0.1);
+        let mut remaining = now
+            .duration_since(a.last)
+            .as_secs_f32()
+            .min(0.1);
         a.last = now;
         while remaining > 0.0 {
             let dt = remaining.min(0.004);
@@ -650,18 +663,20 @@ fn templates_step() -> Node {
         .full_width(true)
         .on_click(|| go_to(Step::Join))
         .build();
-    let footer = div().class(cls::FOOTER_STACK).children([
-        TextProps::styled(
-            requiem_i18n::t!("create-guild-have-an-invite-already"),
-            TextVariant::TEXT_LG_SEMIBOLD,
-        )
-        .color(TEXT_STRONG)
-        .line_height(line_height(20.0_f32))
-        .center(true)
-        .build()
-        .class(cls::FOOTER_TITLE),
-        join,
-    ]);
+    let footer = div()
+        .class(cls::FOOTER_STACK)
+        .children([
+            TextProps::styled(
+                requiem_i18n::t!("create-guild-have-an-invite-already"),
+                TextVariant::TEXT_LG_SEMIBOLD,
+            )
+            .color(TEXT_STRONG)
+            .line_height(line_height(20.0_f32))
+            .center(true)
+            .build()
+            .class(cls::FOOTER_TITLE),
+            join,
+        ]);
     div()
         .class(cls::STEP)
         .class(cls::STEP_TEMPLATES)
@@ -741,31 +756,36 @@ fn intent_step() -> Node {
         .child(text_button(&requiem_i18n::t!("create-guild-back"), || {
             go_to(Step::Templates)
         }));
-    div().class(cls::STEP).children([header, rows, back])
+    div()
+        .class(cls::STEP)
+        .children([header, rows, back])
 }
 
 fn customize_step(env: &HomeEnv) -> Node {
-    let header = div().class(cls::HEADER).class(cls::HEADER_TALL).children([
-        TextProps::new(
-            requiem_i18n::t!("create-guild-customize-your-server"),
-            24.0_f32,
-        )
-        .weight(Weight::BOLD)
-        .color(TEXT_STRONG)
-        .line_height(line_height(24.0_f32))
-        .center(true)
-        .build(),
-        TextProps::styled(
-            requiem_i18n::t!("create-guild-give-your-new-server-a-personality"),
-            TextVariant::TEXT_MD_NORMAL,
-        )
-        .color(TEXT_DEFAULT)
-        .line_height(line_height(16.0_f32))
-        .center(true)
-        .build()
-        .class(cls::SUBTITLE),
-        close_button(),
-    ]);
+    let header = div()
+        .class(cls::HEADER)
+        .class(cls::HEADER_TALL)
+        .children([
+            TextProps::new(
+                requiem_i18n::t!("create-guild-customize-your-server"),
+                24.0_f32,
+            )
+            .weight(Weight::BOLD)
+            .color(TEXT_STRONG)
+            .line_height(line_height(24.0_f32))
+            .center(true)
+            .build(),
+            TextProps::styled(
+                requiem_i18n::t!("create-guild-give-your-new-server-a-personality"),
+                TextVariant::TEXT_MD_NORMAL,
+            )
+            .color(TEXT_DEFAULT)
+            .line_height(line_height(16.0_f32))
+            .center(true)
+            .build()
+            .class(cls::SUBTITLE),
+            close_button(),
+        ]);
 
     let pick = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -815,7 +835,9 @@ fn customize_step(env: &HomeEnv) -> Node {
             .map(|u| u.username)
             .unwrap_or_default()
     );
-    let name = NAME.with(|n| n.borrow().clone()).unwrap_or(default_name);
+    let name = NAME
+        .with(|n| n.borrow().clone())
+        .unwrap_or(default_name);
     let create_env = env.clone();
     let form = field(
         &requiem_i18n::t!("create-guild-server-name"),
@@ -855,28 +877,33 @@ fn customize_step(env: &HomeEnv) -> Node {
         }),
         create_button,
     ]);
-    div().class(cls::STEP).children([header, content, footer])
+    div()
+        .class(cls::STEP)
+        .children([header, content, footer])
 }
 
 fn join_step(env: &HomeEnv) -> Node {
-    let header = div().class(cls::HEADER).class(cls::HEADER_JOIN).children([
-        TextProps::new(requiem_i18n::t!("create-guild-join-a-server"), 24.0_f32)
-            .weight(Weight::BOLD)
-            .color(TEXT_STRONG)
-            .line_height(line_height(24.0_f32))
+    let header = div()
+        .class(cls::HEADER)
+        .class(cls::HEADER_JOIN)
+        .children([
+            TextProps::new(requiem_i18n::t!("create-guild-join-a-server"), 24.0_f32)
+                .weight(Weight::BOLD)
+                .color(TEXT_STRONG)
+                .line_height(line_height(24.0_f32))
+                .center(true)
+                .build()
+                .class(cls::JOIN_TITLE),
+            TextProps::styled(
+                requiem_i18n::t!("create-guild-enter-an-invite-below-to-join"),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_DEFAULT)
+            .line_height(line_height(14.0_f32))
             .center(true)
-            .build()
-            .class(cls::JOIN_TITLE),
-        TextProps::styled(
-            requiem_i18n::t!("create-guild-enter-an-invite-below-to-join"),
-            TextVariant::TEXT_SM_NORMAL,
-        )
-        .color(TEXT_DEFAULT)
-        .line_height(line_height(14.0_f32))
-        .center(true)
-        .build(),
-        close_button(),
-    ]);
+            .build(),
+            close_button(),
+        ]);
 
     let submit_env = env.clone();
     let form = field(
@@ -927,22 +954,24 @@ fn join_step(env: &HomeEnv) -> Node {
         .build()
         .children([
             art(art!("discover", 160)).class(cls::DISCOVER_ART),
-            div().class(cls::DISCOVER_TEXT).children([
-                TextProps::styled(
-                    requiem_i18n::t!("create-guild-don-t-have-an-invite"),
-                    TextVariant::TEXT_MD_SEMIBOLD,
-                )
-                .color(TEXT_STRONG)
-                .line_height(line_height(16.0_f32))
-                .build(),
-                TextProps::styled(
-                    requiem_i18n::t!("create-guild-discovery-note"),
-                    TextVariant::TEXT_XS_NORMAL,
-                )
-                .color(TEXT_DEFAULT)
-                .line_height(line_height(12.0_f32))
-                .build(),
-            ]),
+            div()
+                .class(cls::DISCOVER_TEXT)
+                .children([
+                    TextProps::styled(
+                        requiem_i18n::t!("create-guild-don-t-have-an-invite"),
+                        TextVariant::TEXT_MD_SEMIBOLD,
+                    )
+                    .color(TEXT_STRONG)
+                    .line_height(line_height(16.0_f32))
+                    .build(),
+                    TextProps::styled(
+                        requiem_i18n::t!("create-guild-discovery-note"),
+                        TextVariant::TEXT_XS_NORMAL,
+                    )
+                    .color(TEXT_DEFAULT)
+                    .line_height(line_height(12.0_f32))
+                    .build(),
+                ]),
             icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60)).class(cls::OPTION_ARROW),
         ]);
     let content = div()
@@ -967,7 +996,9 @@ fn join_step(env: &HomeEnv) -> Node {
         }),
         join_button,
     ]);
-    div().class(cls::STEP).children([header, content, footer])
+    div()
+        .class(cls::STEP)
+        .children([header, content, footer])
 }
 
 fn render(
@@ -986,18 +1017,20 @@ fn create(env: &HomeEnv) {
     if BUSY.with(|b| b.peek()) {
         return;
     }
-    let name = NAME.with(|n| n.borrow().clone()).unwrap_or_else(|| {
-        requiem_i18n::t!(
-            "create-guild-default-server-name",
-            name = env
-                .state
-                .users
-                .current
-                .peek()
-                .map(|u| u.username)
-                .unwrap_or_default()
-        )
-    });
+    let name = NAME
+        .with(|n| n.borrow().clone())
+        .unwrap_or_else(|| {
+            requiem_i18n::t!(
+                "create-guild-default-server-name",
+                name = env
+                    .state
+                    .users
+                    .current
+                    .peek()
+                    .map(|u| u.username)
+                    .unwrap_or_default()
+            )
+        });
     let name = name.trim().to_string();
     if name.chars().count() < 2 {
         set_error(Some(
@@ -1007,25 +1040,28 @@ fn create(env: &HomeEnv) {
     }
     set_error(None);
     BUSY.with(|b| b.set(true));
-    let icon = ICON.with(|i| i.peek()).map(|u| u.data_uri.to_string());
+    let icon = ICON
+        .with(|i| i.peek())
+        .map(|u| u.data_uri.to_string());
     let template = TEMPLATE.with(Cell::get);
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let (guild_id, error) =
-            match guilds::create_guild(&http, &name, icon.as_deref(), &template).await {
-                Ok(id) => (Some(id), None),
-                Err(message) => (None, Some(message)),
-            };
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::GuildFlow {
-                create: true,
-                guild_id,
-                error,
-            });
-        Ok::<(), RestError>(())
-    });
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let (guild_id, error) =
+                match guilds::create_guild(&http, &name, icon.as_deref(), &template).await {
+                    Ok(id) => (Some(id), None),
+                    Err(message) => (None, Some(message)),
+                };
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::GuildFlow {
+                    create: true,
+                    guild_id,
+                    error,
+                });
+            Ok::<(), RestError>(())
+        });
 }
 
 fn join(env: &HomeEnv) {
@@ -1042,25 +1078,26 @@ fn join(env: &HomeEnv) {
     set_error(None);
     BUSY.with(|b| b.set(true));
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let joined = match invites::resolve_invite(&http, &code, &input).await {
-            Ok(invite) => invites::accept_invite(&http, &code, &invite).await,
-            Err(message) => Err(message),
-        };
-        let (guild_id, error) = match joined {
-            Ok(id) => (id, None),
-            Err(message) => (None, Some(message)),
-        };
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::GuildFlow {
-                create: false,
-                guild_id,
-                error,
-            });
-        Ok::<(), RestError>(())
-    });
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let joined = match invites::resolve_invite(&http, &code, &input).await {
+                Ok(invite) => invites::accept_invite(&http, &code, &invite).await,
+                Err(message) => Err(message),
+            };
+            let (guild_id, error) = match joined {
+                Ok(id) => (id, None),
+                Err(message) => (None, Some(message)),
+            };
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::GuildFlow {
+                    create: false,
+                    guild_id,
+                    error,
+                });
+            Ok::<(), RestError>(())
+        });
 }
 
 fn dialog(env: &HomeEnv) -> Node {

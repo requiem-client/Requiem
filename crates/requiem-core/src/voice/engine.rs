@@ -97,12 +97,18 @@ fn apm_config(settings: &VoiceSettings) -> Option<sonora::Config> {
     }
     Some(sonora::Config {
         high_pass_filter: Some(HighPassFilter::default()),
-        echo_canceller: settings.echo_cancellation.then(EchoCanceller::default),
-        noise_suppression: settings.noise_suppression.then(NoiseSuppression::default),
-        gain_controller2: settings.automatic_gain_control.then(|| GainController2 {
-            adaptive_digital: Some(AdaptiveDigital::default()),
-            ..GainController2::default()
-        }),
+        echo_canceller: settings
+            .echo_cancellation
+            .then(EchoCanceller::default),
+        noise_suppression: settings
+            .noise_suppression
+            .then(NoiseSuppression::default),
+        gain_controller2: settings
+            .automatic_gain_control
+            .then(|| GainController2 {
+                adaptive_digital: Some(AdaptiveDigital::default()),
+                ..GainController2::default()
+            }),
         ..sonora::Config::default()
     })
 }
@@ -206,7 +212,10 @@ impl CapturePipeline {
                 .map(|frame| (frame[0] + frame[1]) * 0.5),
         );
         while self.render_carry.len() >= HALF {
-            let chunk: Vec<f32> = self.render_carry.drain(..HALF).collect();
+            let chunk: Vec<f32> = self
+                .render_carry
+                .drain(..HALF)
+                .collect();
             let mut out = vec![0.0f32; HALF];
             let _ = apm.process_render_f32(&[&chunk], &mut [&mut out]);
         }
@@ -261,9 +270,14 @@ impl CapturePipeline {
                 };
                 let mut probability = 0.0f32;
                 for half in frame.chunks(HALF) {
-                    let scaled: Vec<f32> = half.iter().map(|s| s * 32767.0).collect();
-                    probability =
-                        probability.max(self.denoise.process_frame(&mut self.denoise_out, &scaled));
+                    let scaled: Vec<f32> = half
+                        .iter()
+                        .map(|s| s * 32767.0)
+                        .collect();
+                    probability = probability.max(
+                        self.denoise
+                            .process_frame(&mut self.denoise_out, &scaled),
+                    );
                 }
                 probability > threshold && level > SILENCE_DB + 30.0
             } else {
@@ -298,11 +312,13 @@ pub fn keepalive() {
     if MONITOR_RUNNING.swap(true, Ordering::AcqRel) {
         return;
     }
-    let spawned = Builder::new().name("voice-monitor".into()).spawn(|| {
-        run_monitor();
-        MONITOR_RUNNING.store(false, Ordering::Release);
-        LOOPBACK.store(false, Ordering::Release);
-    });
+    let spawned = Builder::new()
+        .name("voice-monitor".into())
+        .spawn(|| {
+            run_monitor();
+            MONITOR_RUNNING.store(false, Ordering::Release);
+            LOOPBACK.store(false, Ordering::Release);
+        });
     if spawned.is_err() {
         MONITOR_RUNNING.store(false, Ordering::Release);
     }
@@ -409,7 +425,10 @@ fn run_monitor() {
 
                 let audible = processed.speaking || matches!(settings.mode, InputMode::PushToTalk);
                 let stereo: Vec<f32> = if audible {
-                    frame.iter().flat_map(|s| [*s, *s]).collect()
+                    frame
+                        .iter()
+                        .flat_map(|s| [*s, *s])
+                        .collect()
                 } else {
                     vec![0.0; frame.len() * 2]
                 };

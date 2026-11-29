@@ -159,7 +159,9 @@ impl ClearAfter {
     }
 
     fn from_key(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|c| c.key() == key)
+        Self::ALL
+            .into_iter()
+            .find(|c| c.key() == key)
     }
 
     fn duration(self) -> Option<ChronoDuration> {
@@ -198,7 +200,9 @@ impl ClearAfter {
             ClearAfter::Minutes30 => requiem_i18n::t!("custom-status-30-minutes"),
             ClearAfter::Never => return requiem_i18n::t!("custom-status-don-t-clear").to_string(),
         };
-        let at = self.lands_at(now).expect("timed options land somewhere");
+        let at = self
+            .lands_at(now)
+            .expect("timed options land somewhere");
         if at.date_naive() == now.date_naive() {
             requiem_i18n::t!(
                 "custom-status-clear-option",
@@ -281,9 +285,13 @@ impl CustomStatusModalState {
         &self,
         current: Option<&CustomStatus>,
     ) {
-        self.draft_text
-            .set(current.map(|c| c.text.clone()).unwrap_or_default());
-        self.draft_emoji.set(current.and_then(|c| c.emoji.clone()));
+        self.draft_text.set(
+            current
+                .map(|c| c.text.clone())
+                .unwrap_or_default(),
+        );
+        self.draft_emoji
+            .set(current.and_then(|c| c.emoji.clone()));
 
         self.clear_after
             .set(if current.is_some_and(|c| c.expires_at_ms.is_none()) {
@@ -330,9 +338,16 @@ impl CustomStatusModalState {
 
     fn draft_status(&self) -> Option<CustomStatus> {
         let status = CustomStatus {
-            text: self.draft_text.peek().trim().to_string(),
+            text: self
+                .draft_text
+                .peek()
+                .trim()
+                .to_string(),
             emoji: self.draft_emoji.peek(),
-            expires_at_ms: self.clear_after.peek().expires_at_ms(Local::now()),
+            expires_at_ms: self
+                .clear_after
+                .peek()
+                .expires_at_ms(Local::now()),
         };
         (!status.is_empty()).then_some(status)
     }
@@ -418,7 +433,11 @@ pub fn inline_status_widget(
     color: Color,
     fonts: &Fonts,
 ) -> Option<MessageTextWidget> {
-    let content = match status.emoji.as_ref().filter(|e| e.id.is_none()) {
+    let content = match status
+        .emoji
+        .as_ref()
+        .filter(|e| e.id.is_none())
+    {
         Some(e) if status.text.trim().is_empty() => e.name.clone(),
         emoji => inline_text(&status.text, emoji),
     };
@@ -730,14 +749,21 @@ pub fn build_modal(
     let username = TextProps::styled(user.username.clone(), TextVariant::TEXT_SM_NORMAL)
         .color(TEXT_STRONG)
         .build();
-    let mut username_row = div().class(cls::PREVIEW_USERNAME_ROW).child(username);
+    let mut username_row = div()
+        .class(cls::PREVIEW_USERNAME_ROW)
+        .child(username);
     if let Some(badges) = profile.and_then(|p| profile_popout::badges_row(p, images, backend)) {
         username_row = username_row.child(badges);
     }
     let names = StackProps::vertical()
         .gap(0)
         .full_width(false)
-        .padding(Padding::top(8).with_right(16).with_bottom(16).with_left(16))
+        .padding(
+            Padding::top(8)
+                .with_right(16)
+                .with_bottom(16)
+                .with_left(16),
+        )
         .build()
         .child(
             StackProps::horizontal()
@@ -748,11 +774,17 @@ pub fn build_modal(
                 .child(name),
         )
         .child(username_row);
-    let card = div().class(cls::PREVIEW_CARD).child(header).child(names);
+    let card = div()
+        .class(cls::PREVIEW_CARD)
+        .child(header)
+        .child(names);
     let preview = div().class(cls::PREVIEW).child(card);
 
     let emoji = state.draft_emoji.get();
-    let emoji_glyph = match emoji.as_ref().and_then(|e| emoji_image(e, images, backend)) {
+    let emoji_glyph = match emoji
+        .as_ref()
+        .and_then(|e| emoji_image(e, images, backend))
+    {
         Some(image) => image.class(cls::FIELD_EMOJI),
         None => Node::new("span", EmojiButtonIconWidget::new()).class(cls::FIELD_EMOJI),
     };
@@ -794,7 +826,9 @@ pub fn build_modal(
     )
     .color(TEXT_DEFAULT)
     .build();
-    let mut field_wrap = div().class(cls::FIELD_WRAP).child(field);
+    let mut field_wrap = div()
+        .class(cls::FIELD_WRAP)
+        .child(field);
     if state.emoji_open.get() {
         let on_pick = {
             let state = state.clone();
@@ -815,7 +849,10 @@ pub fn build_modal(
                 .child(picker),
         );
     }
-    let form = div().class(cls::FORM).child(label).child(field_wrap);
+    let form = div()
+        .class(cls::FORM)
+        .child(label)
+        .child(field_wrap);
 
     let now = Local::now();
     let options: Vec<SelectOption> = ClearAfter::ALL
@@ -842,7 +879,13 @@ pub fn build_modal(
             },
         )
         .options(options)
-        .selected(state.clear_after.get().key().to_string())
+        .selected(
+            state
+                .clear_after
+                .get()
+                .key()
+                .to_string(),
+        )
         .open(state.select_open.get())
         .text_only(true)
         .panel_above(true)
@@ -883,7 +926,9 @@ pub fn build_modal(
 }
 
 pub fn local_time(ms: u64) -> Option<DateTime<Local>> {
-    Local.timestamp_millis_opt(ms as i64).single()
+    Local
+        .timestamp_millis_opt(ms as i64)
+        .single()
 }
 
 #[cfg(test)]
@@ -894,7 +939,9 @@ mod tests {
 
     #[test]
     fn clear_after_labels_match_discord() {
-        let now = Local.with_ymd_and_hms(2026, 9, 27, 22, 42, 0).unwrap();
+        let now = Local
+            .with_ymd_and_hms(2026, 9, 27, 22, 42, 0)
+            .unwrap();
         assert_eq!(
             ClearAfter::Hours24.option_label(now),
             "24 hours (tomorrow at 10:42 PM)"

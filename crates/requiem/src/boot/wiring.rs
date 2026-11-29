@@ -79,7 +79,11 @@ pub(crate) fn wire_callbacks(
     wire_profile_overlays(&mut signals, state);
     install_context_menu(&signals, state, services);
     signals.member_list.on_popout_open = {
-        let prompt = signals.profile_popout.overlays.prompt.clone();
+        let prompt = signals
+            .profile_popout
+            .overlays
+            .prompt
+            .clone();
         Rc::new(move || prompt.set(custom_status::random_prompt()))
     };
     (signals, arm_custom_status_expiry)
@@ -123,7 +127,10 @@ fn wire_channel_selection(
             title_bar::record_navigation(selected_channel.peek(), channel_id);
             navigation::note_selection(&state, channel_id);
 
-            state.nav.home.set(state.dms.find(channel_id).is_some());
+            state
+                .nav
+                .home
+                .set(state.dms.find(channel_id).is_some());
             selected_channel.set(Some(channel_id));
             requiem_notifications::clear_channel(channel_id);
             let _ = select_tx.send(channel_id);
@@ -216,7 +223,11 @@ fn wire_settings(
     signals.on_log_out = {
         let proxy_slot = proxy_slot.clone();
         Rc::new(move || {
-            if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+            if let Some(proxy) = proxy_slot
+                .lock()
+                .expect("proxy slot poisoned")
+                .as_ref()
+            {
                 let _ = proxy.send_event(AppEvent::LogOut);
             }
         })
@@ -259,7 +270,10 @@ fn wire_presence(
             if let Some(handle) = timer.take() {
                 timer::clear_timeout(handle);
             }
-            let Some(expires) = own_custom.peek().and_then(|c| c.expires_at_ms) else {
+            let Some(expires) = own_custom
+                .peek()
+                .and_then(|c| c.expires_at_ms)
+            else {
                 return;
             };
             let remaining = Duration::from_millis(expires.saturating_sub(time::now_ms()));
@@ -276,7 +290,9 @@ fn wire_presence(
             })));
         })
     };
-    signals.account_popout.on_set_custom_status = {
+    signals
+        .account_popout
+        .on_set_custom_status = {
         let (own_status, own_custom, arm_expiry) = (
             state.presence.status.clone(),
             state.presence.custom_status.clone(),
@@ -293,7 +309,12 @@ fn wire_presence(
             });
         })
     };
-    *set_custom.borrow_mut() = Some(signals.account_popout.on_set_custom_status.clone());
+    *set_custom.borrow_mut() = Some(
+        signals
+            .account_popout
+            .on_set_custom_status
+            .clone(),
+    );
     arm_expiry
 }
 
@@ -303,7 +324,9 @@ fn wire_profile_overlays(
 ) {
     let selected_channel = signals.selected_channel.clone();
     let overlays = signals.profile_popout.overlays.clone();
-    signals.account_popout.on_view_full_profile = {
+    signals
+        .account_popout
+        .on_view_full_profile = {
         let (state, overlays, selected_channel) =
             (state.clone(), overlays.clone(), selected_channel.clone());
         Rc::new(move || {
@@ -324,17 +347,34 @@ fn wire_profile_overlays(
             });
         })
     };
-    signals.profile_popout.overlays.on_open_custom_status = {
+    signals
+        .profile_popout
+        .overlays
+        .on_open_custom_status = {
         let account = signals.account_popout.clone();
         Rc::new(move |current: Option<CustomStatus>| account.open_custom_status(current.as_ref()))
     };
-    signals.profile_popout.overlays.on_clear_custom_status = {
-        let set = signals.account_popout.on_set_custom_status.clone();
+    signals
+        .profile_popout
+        .overlays
+        .on_clear_custom_status = {
+        let set = signals
+            .account_popout
+            .on_set_custom_status
+            .clone();
         Rc::new(move || set(None))
     };
-    signals.profile_popout.overlays.on_edit_profile =
-        signals.account_popout.on_edit_profile.clone();
-    signals.profile_popout.overlays.on_open_guild = {
+    signals
+        .profile_popout
+        .overlays
+        .on_edit_profile = signals
+        .account_popout
+        .on_edit_profile
+        .clone();
+    signals
+        .profile_popout
+        .overlays
+        .on_open_guild = {
         let (state, on_select) = (state.clone(), signals.on_select_channel.clone());
         Rc::new(move |guild_id| {
             if let Some(channel) = ui::default_channel(&state, Some(guild_id)) {
@@ -343,7 +383,11 @@ fn wire_profile_overlays(
         })
     };
 
-    signals.member_list.popout_target = signals.profile_popout.overlays.member_target.clone();
+    signals.member_list.popout_target = signals
+        .profile_popout
+        .overlays
+        .member_target
+        .clone();
 }
 
 fn install_context_menu(
@@ -381,7 +425,12 @@ fn install_context_menu(
         },
         dm_channel: {
             let state = state.clone();
-            Rc::new(move |user_id| state.dms.with_user(user_id).map(|dm| dm.id))
+            Rc::new(move |user_id| {
+                state
+                    .dms
+                    .with_user(user_id)
+                    .map(|dm| dm.id)
+            })
         },
         open_settings: {
             let (settings_ui, open) = (settings_ui.clone(), settings_modal_open.clone());
@@ -393,7 +442,11 @@ fn install_context_menu(
                 open.update(|t| *t = t.set(true));
             })
         },
-        open_guild: signals.profile_popout.overlays.on_open_guild.clone(),
+        open_guild: signals
+            .profile_popout
+            .overlays
+            .on_open_guild
+            .clone(),
         open_media: {
             let viewer = signals.media_viewer.clone();
             Rc::new(move |url| {
@@ -424,7 +477,11 @@ fn install_context_menu(
         editor_command: {
             let proxy_slot = proxy_slot.clone();
             Rc::new(move |command| {
-                if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+                if let Some(proxy) = proxy_slot
+                    .lock()
+                    .expect("proxy slot poisoned")
+                    .as_ref()
+                {
                     let _ = proxy.send_event(AppEvent::EditorCommand(command));
                 }
             })

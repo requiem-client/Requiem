@@ -146,7 +146,9 @@ impl GuildFolderStore {
         id: i64,
         rows: usize,
     ) -> (Signal<bool>, Signal<String>) {
-        let open = self.expanded.with_untracked(|set| set.contains(&id));
+        let open = self
+            .expanded
+            .with_untracked(|set| set.contains(&id));
         let motion = self
             .motion
             .borrow_mut()
@@ -174,7 +176,9 @@ impl GuildFolderStore {
         &self,
         id: i64,
     ) {
-        let open = !self.expanded.with_untracked(|set| set.contains(&id));
+        let open = !self
+            .expanded
+            .with_untracked(|set| set.contains(&id));
         self.set_open(id, open);
     }
 
@@ -219,7 +223,8 @@ impl GuildFolderStore {
         &self,
         id: i64,
     ) -> bool {
-        self.expanded.with(|open| open.contains(&id))
+        self.expanded
+            .with(|open| open.contains(&id))
     }
 
     /// The folder holding `guild`, if the user filed it.
@@ -281,8 +286,13 @@ impl GuildFolderStore {
                 })
                 .collect(),
         );
-        self.positions
-            .set(settings.positions.iter().map(id).collect());
+        self.positions.set(
+            settings
+                .positions
+                .iter()
+                .map(id)
+                .collect(),
+        );
     }
 }
 
@@ -293,7 +303,12 @@ fn arrange(
 ) -> Vec<RailEntry> {
     let mut placed: HashSet<Id<GuildMarker>> = HashSet::new();
     let mut out = Vec::new();
-    let find = |id: &Id<GuildMarker>| guilds.iter().find(|g| g.id == *id).cloned();
+    let find = |id: &Id<GuildMarker>| {
+        guilds
+            .iter()
+            .find(|g| g.id == *id)
+            .cloned()
+    };
 
     for folder in folders {
         let members: Vec<Guild> = folder
@@ -311,7 +326,11 @@ fn arrange(
                 folder: folder.clone(),
                 guilds: members,
             }),
-            None => out.extend(members.into_iter().map(RailEntry::Guild)),
+            None => out.extend(
+                members
+                    .into_iter()
+                    .map(RailEntry::Guild),
+            ),
         }
     }
 
@@ -321,7 +340,10 @@ fn arrange(
             out.push(RailEntry::Guild(guild));
         }
     }
-    for guild in guilds.iter().filter(|g| !placed.contains(&g.id)) {
+    for guild in guilds
+        .iter()
+        .filter(|g| !placed.contains(&g.id))
+    {
         out.push(RailEntry::Guild(guild.clone()));
     }
     out
@@ -384,7 +406,10 @@ mod tests {
             id,
             name: None,
             color: None,
-            guild_ids: ids.iter().map(|i| Id::new(*i)).collect(),
+            guild_ids: ids
+                .iter()
+                .map(|i| Id::new(*i))
+                .collect(),
         }
     }
 
@@ -455,7 +480,9 @@ mod tests {
         assert_eq!(heights.last(), Some(&96.0), "{heights:?}");
         assert!(heights.windows(2).all(|w| w[0] <= w[1]), "{heights:?}");
         assert!(
-            heights.iter().any(|h| *h > 0.0 && *h < 96.0),
+            heights
+                .iter()
+                .any(|h| *h > 0.0 && *h < 96.0),
             "it passes through in-between sizes: {heights:?}"
         );
         assert!(

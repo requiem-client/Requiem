@@ -250,9 +250,11 @@ fn sound_row(
     );
     let mut props = SwitchProps::new(switch_state(sound.id(), enabled), move |on: bool| {
         voice_settings::update(|s| {
-            s.disabled_sounds.retain(|id| id != sound.id());
+            s.disabled_sounds
+                .retain(|id| id != sound.id());
             if !on {
-                s.disabled_sounds.push(sound.id().to_string());
+                s.disabled_sounds
+                    .push(sound.id().to_string());
             }
         });
         bump();
@@ -358,7 +360,9 @@ fn advanced_category(
     let delay = select(
         "mobile-delay",
         delay_options,
-        settings.mobile_delay_minutes.to_string(),
+        settings
+            .mobile_delay_minutes
+            .to_string(),
         |value| {
             if let Ok(minutes) = value.parse() {
                 change(|s| s.mobile_delay_minutes = minutes);
@@ -428,24 +432,30 @@ fn advanced_category(
         "notifications-settings-tts-messages-description"
     ));
 
-    let content = div().class(settings_page_cls::ROWS).children([
-        setting(delay_field.build()),
-        toggle(
-            "tts-command",
-            requiem_i18n::t!("notifications-settings-tts-command"),
-            tts_description,
-            settings.tts_command,
-            false,
-            |s, on| s.tts_command = on,
-        ),
-        setting(tts_field.build()),
-    ]);
+    let content = div()
+        .class(settings_page_cls::ROWS)
+        .children([
+            setting(delay_field.build()),
+            toggle(
+                "tts-command",
+                requiem_i18n::t!("notifications-settings-tts-command"),
+                tts_description,
+                settings.tts_command,
+                false,
+                |s, on| s.tts_command = on,
+            ),
+            setting(tts_field.build()),
+        ]);
     let accordion = AccordionProps {
         title_closed: requiem_i18n::t!("notifications-settings-advanced-show"),
         title_open: requiem_i18n::t!("notifications-settings-advanced-hide"),
         subtitle_closed: None,
         open: page().advanced_open.get(),
-        on_toggle: Rc::new(|| page().advanced_open.update(|o| *o = !*o)),
+        on_toggle: Rc::new(|| {
+            page()
+                .advanced_open
+                .update(|o| *o = !*o)
+        }),
         content,
     }
     .build();

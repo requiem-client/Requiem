@@ -103,10 +103,11 @@ pub fn build(
         return panel;
     };
 
-    let banner_image =
-        profile.user.banner.as_deref().and_then(|hash| {
-            images.get_or_decode_image(&backend.banner_url(profile.user.id, hash))
-        });
+    let banner_image = profile
+        .user
+        .banner
+        .as_deref()
+        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(profile.user.id, hash)));
     let banner = match banner_image {
         Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::BANNER),
         None => {
@@ -171,12 +172,14 @@ pub fn build(
         .map(|meta| meta.pronouns.trim())
         .filter(|p| !p.is_empty())
     {
-        username_row = username_row.child(separator_dot(TEXT_STRONG)).child(
-            TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build(),
-        );
+        username_row = username_row
+            .child(separator_dot(TEXT_STRONG))
+            .child(
+                TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
+                    .color(TEXT_STRONG)
+                    .line_clamp(1_u32)
+                    .build(),
+            );
     }
     if let Some(badges) = badges_row(&profile, images, backend) {
         username_row = username_row.child(badges);
@@ -200,8 +203,12 @@ pub fn build(
     let note = TooltipProps::default()
         .text(requiem_i18n::t!("full-profile-note-only-visible-to-you").to_string())
         .build(note);
-    let name_row = div().class(cls::NAME_ROW).children([name, note]);
-    let info = div().class(cls::INFO).children([name_row, username_row]);
+    let name_row = div()
+        .class(cls::NAME_ROW)
+        .children([name, note]);
+    let info = div()
+        .class(cls::INFO)
+        .children([name_row, username_row]);
 
     let section = |title: String, body: Node| {
         div().class(cls::SECTION).children([
@@ -228,7 +235,9 @@ pub fn build(
         .build(),
     ));
 
-    let mut body = div().class(cls::BODY).children([info, card]);
+    let mut body = div()
+        .class(cls::BODY)
+        .children([info, card]);
     let mutual_guilds: Vec<_> = profile
         .mutual_guilds
         .as_deref()
@@ -409,7 +418,11 @@ fn build_group(
     .class(member_list_cls::GROUP_LABEL);
     let mut column = div()
         .class(member_list_cls::LIST)
-        .child(div().class(member_list_cls::GROUP).child(label));
+        .child(
+            div()
+                .class(member_list_cls::GROUP)
+                .child(label),
+        );
     for id in ids {
         let Some(user) = state.users.get(id) else {
             continue;
@@ -433,11 +446,18 @@ fn build_group(
             .color(TEXT_SUBTLE)
             .build()
             .class(member_list_cls::NAME);
-        let inner = div().class(member_list_cls::ROW_INNER).child(avatar).child(
-            div()
-                .class(member_list_cls::NAMES)
-                .child(div().class(member_list_cls::NAME_ROW).child(name)),
-        );
+        let inner = div()
+            .class(member_list_cls::ROW_INNER)
+            .child(avatar)
+            .child(
+                div()
+                    .class(member_list_cls::NAMES)
+                    .child(
+                        div()
+                            .class(member_list_cls::NAME_ROW)
+                            .child(name),
+                    ),
+            );
         let overlays = popout.overlays.clone();
         let mut row = ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -458,10 +478,12 @@ fn build_group(
         }
         column = column.child(row);
     }
-    div().class(member_list_cls::PANEL).child(
-        ScrollViewProps::default()
-            .build()
-            .class(member_list_cls::SCROLL)
-            .child(column),
-    )
+    div()
+        .class(member_list_cls::PANEL)
+        .child(
+            ScrollViewProps::default()
+                .build()
+                .class(member_list_cls::SCROLL)
+                .child(column),
+        )
 }

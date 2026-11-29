@@ -80,13 +80,18 @@ fn host_of(url: &str) -> Option<String> {
         .or_else(|| url.strip_prefix("http://"))?;
     let authority = rest.split(['/', '?', '#']).next()?;
     let host = authority.rsplit('@').next()?;
-    let host = host.split(':').next()?.to_ascii_lowercase();
+    let host = host
+        .split(':')
+        .next()?
+        .to_ascii_lowercase();
     (!host.is_empty()).then_some(host)
 }
 
 fn is_trusted(host: &str) -> bool {
     let under = |trusted: &str| host == trusted || host.ends_with(&format!(".{trusted}"));
-    ALWAYS_TRUSTED.iter().any(|trusted| under(trusted))
+    ALWAYS_TRUSTED
+        .iter()
+        .any(|trusted| under(trusted))
         || prefs::load()
             .trusted_link_domains
             .unwrap_or_default()
@@ -96,8 +101,13 @@ fn is_trusted(host: &str) -> bool {
 
 fn trust_host(host: &str) {
     let mut saved = prefs::load();
-    let trusted = saved.trusted_link_domains.get_or_insert_with(Vec::new);
-    if !trusted.iter().any(|known| known == host) {
+    let trusted = saved
+        .trusted_link_domains
+        .get_or_insert_with(Vec::new);
+    if !trusted
+        .iter()
+        .any(|known| known == host)
+    {
         trusted.push(host.to_string());
         prefs::save(&saved);
     }
@@ -121,14 +131,24 @@ fn content(
     host: &str,
 ) -> Node {
     let scheme_end = url.find("://").map_or(0, |at| at + 3);
-    let host_end =
-        (scheme_end + url[scheme_end..].find(host).unwrap_or(0) + host.len()).min(url.len());
+    let host_end = (scheme_end
+        + url[scheme_end..]
+            .find(host)
+            .unwrap_or(0)
+        + host.len())
+    .min(url.len());
     let (scheme, rest) = url.split_at(scheme_end);
     let (before, after) = (
-        &rest[..host_end.saturating_sub(scheme_end).min(rest.len())],
+        &rest[..host_end
+            .saturating_sub(scheme_end)
+            .min(rest.len())],
         &url[host_end..],
     );
-    let host_text = before.rsplit('@').next().unwrap_or(before).to_string();
+    let host_text = before
+        .rsplit('@')
+        .next()
+        .unwrap_or(before)
+        .to_string();
     let credentials = before[..before.len() - host_text.len()].to_string();
     let address = div().class(cls::URL).children([
         piece(
@@ -160,7 +180,9 @@ fn content(
         .content(label)
         .build()
     });
-    div().class(cls::CONTENT).children([address, trust])
+    div()
+        .class(cls::CONTENT)
+        .children([address, trust])
 }
 
 #[cfg(test)]

@@ -59,7 +59,9 @@ impl Easing {
             "ease-out" => Easing::CubicBezier(0.0, 0.0, 0.58, 1.0),
             "ease-in-out" => Easing::CubicBezier(0.42, 0.0, 0.58, 1.0),
             _ => {
-                let inner = token.strip_prefix("cubic-bezier(")?.strip_suffix(')')?;
+                let inner = token
+                    .strip_prefix("cubic-bezier(")?
+                    .strip_suffix(')')?;
                 let n: Vec<f32> = inner
                     .split(',')
                     .filter_map(|v| v.trim().parse().ok())
@@ -146,8 +148,14 @@ pub fn parse(value: &str) -> Vec<TransitionSpec> {
             let property = property.unwrap_or(Some(TransitionProperty::All))?;
             Some(TransitionSpec {
                 property,
-                duration: times.first().copied().unwrap_or(Duration::ZERO),
-                delay: times.get(1).copied().unwrap_or(Duration::ZERO),
+                duration: times
+                    .first()
+                    .copied()
+                    .unwrap_or(Duration::ZERO),
+                delay: times
+                    .get(1)
+                    .copied()
+                    .unwrap_or(Duration::ZERO),
                 easing,
             })
         })
@@ -181,7 +189,10 @@ pub(super) fn split_top_level(value: &str) -> Vec<&str> {
         }
     }
     parts.push(value[start..].trim());
-    parts.into_iter().filter(|p| !p.is_empty()).collect()
+    parts
+        .into_iter()
+        .filter(|p| !p.is_empty())
+        .collect()
 }
 
 pub(super) fn split_tokens(item: &str) -> Vec<&str> {
@@ -239,7 +250,11 @@ impl<T: Copy> Anim<T> {
             return Some(0.0);
         }
         let t = (elapsed - self.spec.delay).as_secs_f32()
-            / self.spec.duration.as_secs_f32().max(f32::EPSILON);
+            / self
+                .spec
+                .duration
+                .as_secs_f32()
+                .max(f32::EPSILON);
         (t < 1.0).then(|| self.spec.easing.apply(t))
     }
 }
@@ -262,7 +277,11 @@ fn color_or_clear(
     color: Option<Color>,
     other: Option<Color>,
 ) -> Color {
-    color.unwrap_or_else(|| other.map(|c| c.with_a(0)).unwrap_or(Color::TRANSPARENT))
+    color.unwrap_or_else(|| {
+        other
+            .map(|c| c.with_a(0))
+            .unwrap_or(Color::TRANSPARENT)
+    })
 }
 
 impl NodeTransitions {
@@ -281,7 +300,10 @@ impl NodeTransitions {
         if old_o != new_o {
             let current = self
                 .opacity
-                .and_then(|a| a.progress(now).map(|t| a.from + (a.to - a.from) * t))
+                .and_then(|a| {
+                    a.progress(now)
+                        .map(|t| a.from + (a.to - a.from) * t)
+                })
                 .unwrap_or(old_o);
             self.opacity = new
                 .transition_for(TransitionProperty::Opacity)
@@ -295,13 +317,18 @@ impl NodeTransitions {
         }
 
         let (old_t, new_t) = (
-            old.transform.unwrap_or(Transform::IDENTITY),
-            new.transform.unwrap_or(Transform::IDENTITY),
+            old.transform
+                .unwrap_or(Transform::IDENTITY),
+            new.transform
+                .unwrap_or(Transform::IDENTITY),
         );
         if old_t != new_t {
             let current = self
                 .transform
-                .and_then(|a| a.progress(now).map(|t| Transform::lerp(a.from, a.to, t)))
+                .and_then(|a| {
+                    a.progress(now)
+                        .map(|t| Transform::lerp(a.from, a.to, t))
+                })
                 .unwrap_or(old_t);
             self.transform = new
                 .transition_for(TransitionProperty::Transform)
@@ -339,7 +366,10 @@ impl NodeTransitions {
             }
             let target = color_or_clear(new_c, old_c);
             let current = slot
-                .and_then(|a| a.progress(now).map(|t| lerp_color(a.from, a.to, t)))
+                .and_then(|a| {
+                    a.progress(now)
+                        .map(|t| lerp_color(a.from, a.to, t))
+                })
                 .unwrap_or_else(|| color_or_clear(old_c, new_c));
             *slot = new
                 .transition_for(property)

@@ -29,12 +29,18 @@ fn pool() -> &'static Pool {
                 .spawn(move || {
                     loop {
                         let job = {
-                            let mut jobs = pool.jobs.lock().expect("decode jobs poisoned");
+                            let mut jobs = pool
+                                .jobs
+                                .lock()
+                                .expect("decode jobs poisoned");
                             loop {
                                 if let Some(job) = jobs.pop() {
                                     break job;
                                 }
-                                jobs = pool.wake.wait(jobs).expect("decode jobs poisoned");
+                                jobs = pool
+                                    .wake
+                                    .wait(jobs)
+                                    .expect("decode jobs poisoned");
                             }
                         };
                         job();

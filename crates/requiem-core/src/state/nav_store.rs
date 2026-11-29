@@ -98,7 +98,12 @@ impl NavStore {
     }
 
     pub fn take_inbox(&self) -> Vec<NavEvent> {
-        mem::take(&mut *self.inbox.lock().expect("nav inbox poisoned"))
+        mem::take(
+            &mut *self
+                .inbox
+                .lock()
+                .expect("nav inbox poisoned"),
+        )
     }
 }
 
@@ -111,7 +116,8 @@ impl Store for NavStore {
 
     fn reset(&self) {
         self.home.set(true);
-        self.friends_tab.set(FriendsTab::default());
+        self.friends_tab
+            .set(FriendsTab::default());
         self.friends_search.set(String::new());
         self.add_friend_result.set(None);
         self.take_inbox();

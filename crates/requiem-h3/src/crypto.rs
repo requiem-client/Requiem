@@ -170,7 +170,9 @@ unsafe extern "C" fn add_handshake_data(
     let state = unsafe { shared(ssl) };
     match state.events.back_mut() {
         Some(Event::Data(existing)) => existing.extend_from_slice(bytes),
-        _ => state.events.push_back(Event::Data(bytes.to_vec())),
+        _ => state
+            .events
+            .push_back(Event::Data(bytes.to_vec())),
     }
     1
 }
@@ -205,7 +207,8 @@ impl Shared {
     ) {
         if let (Some(read), Some(write)) = (&self.read[level], &self.write[level]) {
             if let Some(keys) = keys_from_secrets(write, read) {
-                self.events.push_back(Event::Keys(Box::new(keys)));
+                self.events
+                    .push_back(Event::Keys(Box::new(keys)));
             }
         }
     }
@@ -665,7 +668,10 @@ impl PacketKeys {
         packet: u64,
     ) -> aead::Nonce {
         let mut nonce = self.iv;
-        for (byte, pn) in nonce[4..].iter_mut().zip(packet.to_be_bytes()) {
+        for (byte, pn) in nonce[4..]
+            .iter_mut()
+            .zip(packet.to_be_bytes())
+        {
             *byte ^= pn;
         }
         aead::Nonce::assume_unique_for_key(nonce)

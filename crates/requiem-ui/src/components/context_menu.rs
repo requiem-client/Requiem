@@ -338,9 +338,14 @@ fn item_node(
                 ..Default::default()
             })
             .class(cls::SUBTITLE);
-            div().class(cls::TEXT_COLUMN).child(label).child(subtitle)
+            div()
+                .class(cls::TEXT_COLUMN)
+                .child(label)
+                .child(subtitle)
         }
-        None => div().class(cls::TEXT_COLUMN).child(label),
+        None => div()
+            .class(cls::TEXT_COLUMN)
+            .child(label),
     };
 
     let submenu = action.submenu.clone();
@@ -421,13 +426,21 @@ fn item_node(
             row = row.child(div().class(cls::ICON).child(ring));
         }
         Trailing::None => {
-            if let Some(path) = action.icon.as_ref().filter(|_| !icon_is_leading) {
+            if let Some(path) = action
+                .icon
+                .as_ref()
+                .filter(|_| !icon_is_leading)
+            {
                 let glyph = if action.danger {
                     icon(path, danger)
                 } else {
                     icon_with_hover(path, default, strong)
                 };
-                row = row.child(div().class(cls::ICON).child(glyph.class(cls::ICON_GLYPH)));
+                row = row.child(
+                    div()
+                        .class(cls::ICON)
+                        .child(glyph.class(cls::ICON_GLYPH)),
+                );
             }
         }
     }
@@ -512,15 +525,17 @@ fn items_nodes(
         .into_iter()
         .map(|item| match item {
             ContextItem::Separator => div().class(cls::SEPARATOR),
-            ContextItem::Header(label) => div().class(cls::HEADER).child(text(TextProps {
-                content: label,
-                size: 14.0,
-                line_height: Some(20.0),
-                weight: Weight::MEDIUM.into(),
-                color: Color::from_rgb(0x96, 0x97, 0x9E),
-                fonts: Some(fonts.clone()),
-                ..Default::default()
-            })),
+            ContextItem::Header(label) => div()
+                .class(cls::HEADER)
+                .child(text(TextProps {
+                    content: label,
+                    size: 14.0,
+                    line_height: Some(20.0),
+                    weight: Weight::MEDIUM.into(),
+                    color: Color::from_rgb(0x96, 0x97, 0x9E),
+                    fonts: Some(fonts.clone()),
+                    ..Default::default()
+                })),
             ContextItem::Custom(node) => node,
             ContextItem::Action(action) => item_node(action, fonts, on_dismiss, track),
         })

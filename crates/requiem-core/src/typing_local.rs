@@ -32,7 +32,11 @@ impl LocalTyping {
         channel: u64,
         now: Instant,
     ) -> Option<Duration> {
-        if self.state.as_ref().is_some_and(|s| s.channel != channel) {
+        if self
+            .state
+            .as_ref()
+            .is_some_and(|s| s.channel != channel)
+        {
             self.state = None;
         }
         let next_send = TYPING_TIMEOUT.mul_f64(0.8);
@@ -114,7 +118,9 @@ static STATE: Mutex<Option<LocalTyping>> = Mutex::new(None);
 static POSTS: Mutex<Option<mpsc::UnboundedSender<u64>>> = Mutex::new(None);
 
 pub fn set_poster(tx: mpsc::UnboundedSender<u64>) {
-    *POSTS.lock().unwrap_or_else(|e| e.into_inner()) = Some(tx);
+    *POSTS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner()) = Some(tx);
 }
 
 fn with<R>(f: impl FnOnce(&mut LocalTyping) -> R) -> R {
@@ -134,7 +140,11 @@ pub fn composer_changed(
         if let Some(delay) = with(|t| t.start(channel, Instant::now())) {
             timer::set_timeout(delay, move || {
                 if with(|t| t.fire(channel)) {
-                    if let Some(tx) = POSTS.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                    if let Some(tx) = POSTS
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .as_ref()
+                    {
                         let _ = tx.send(channel);
                     }
                 }

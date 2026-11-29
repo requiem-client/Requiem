@@ -116,7 +116,11 @@ impl Frecency {
         key: &str,
         now_ms: u64,
     ) {
-        match self.items.iter_mut().find(|(k, _)| k == key) {
+        match self
+            .items
+            .iter_mut()
+            .find(|(k, _)| k == key)
+        {
             Some((_, item)) => {
                 item.total_uses += 1;
                 item.recent_uses.push(now_ms);

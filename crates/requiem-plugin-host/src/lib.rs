@@ -214,14 +214,20 @@ impl Entry {
     }
 
     fn status(&self) -> Status {
-        self.status.lock().expect("status lock poisoned").clone()
+        self.status
+            .lock()
+            .expect("status lock poisoned")
+            .clone()
     }
 
     fn set_status(
         &self,
         status: Status,
     ) -> bool {
-        let mut current = self.status.lock().expect("status lock poisoned");
+        let mut current = self
+            .status
+            .lock()
+            .expect("status lock poisoned");
         let changed = *current != status;
         *current = status;
         changed
@@ -419,7 +425,10 @@ impl PluginHost {
                 dir.join("plugin.wasm").display()
             )));
         }
-        let target = self.root.join("installed").join(&manifest.id);
+        let target = self
+            .root
+            .join("installed")
+            .join(&manifest.id);
         let staging = self
             .root
             .join("installed")
@@ -441,16 +450,28 @@ impl PluginHost {
         let _ = fs::remove_dir_all(&target);
         fs::rename(&staging, &target).map_err(|err| Error::Io(err.to_string()))?;
         {
-            let mut state = self.state.lock().expect("state lock poisoned");
-            let entry = state.plugins.entry(manifest.id.clone()).or_default();
+            let mut state = self
+                .state
+                .lock()
+                .expect("state lock poisoned");
+            let entry = state
+                .plugins
+                .entry(manifest.id.clone())
+                .or_default();
             entry
                 .granted
                 .retain(|permission| manifest.asks_for(permission));
-            entry.granted.extend(manifest.permissions.keys().cloned());
+            entry
+                .granted
+                .extend(manifest.permissions.keys().cloned());
             entry.granted.extend(
                 optional
                     .iter()
-                    .filter(|p| manifest.optional_permissions.contains_key(*p))
+                    .filter(|p| {
+                        manifest
+                            .optional_permissions
+                            .contains_key(*p)
+                    })
                     .cloned(),
             );
             if enable {
@@ -473,7 +494,10 @@ impl PluginHost {
         let _ = fs::remove_dir_all(self.root.join("data").join(id));
         let _ = self.db.kv_clear(id);
         {
-            let mut state = self.state.lock().expect("state lock poisoned");
+            let mut state = self
+                .state
+                .lock()
+                .expect("state lock poisoned");
             state.plugins.remove(id);
             state.order.retain(|o| o != id);
         }
@@ -508,7 +532,9 @@ impl PluginHost {
         enabled: bool,
     ) -> Result<(), Error> {
         let entry = self.entry(id)?;
-        entry.enabled.store(enabled, Ordering::Release);
+        entry
+            .enabled
+            .store(enabled, Ordering::Release);
         self.state
             .lock()
             .expect("state lock poisoned")
@@ -518,7 +544,11 @@ impl PluginHost {
             .enabled = enabled;
         self.save_state();
         if enabled {
-            entry.strikes.lock().expect("strikes lock poisoned").clear();
+            entry
+                .strikes
+                .lock()
+                .expect("strikes lock poisoned")
+                .clear();
             entry.set_status(Status::Idle);
             self.warm_up(&entry);
         } else {
@@ -553,7 +583,10 @@ impl PluginHost {
                 )))
             };
         }
-        let mut grants = entry.granted.write().expect("grants lock poisoned");
+        let mut grants = entry
+            .granted
+            .write()
+            .expect("grants lock poisoned");
         if granted {
             grants.insert(permission.to_string());
         } else {
@@ -585,7 +618,10 @@ impl PluginHost {
         &self,
         ids: Vec<String>,
     ) {
-        self.state.lock().expect("state lock poisoned").order = ids;
+        self.state
+            .lock()
+            .expect("state lock poisoned")
+            .order = ids;
         self.save_state();
     }
 
@@ -623,7 +659,11 @@ impl PluginHost {
         src: &str,
     ) -> Option<Vec<u8>> {
         let entry = self.entry(plugin).ok()?;
-        let images = entry.shared.images.lock().expect("images lock poisoned");
+        let images = entry
+            .shared
+            .images
+            .lock()
+            .expect("images lock poisoned");
         images.get(src).cloned()
     }
 
@@ -658,8 +698,14 @@ impl PluginHost {
                 let verdict = plugin
                     .requiem_plugin_outgoing()
                     .call_before_send(&mut *store, Resource::new_borrow(resource.rep()))?;
-                store.data_mut().table.delete(resource)?;
-                let draft = shared.lock().expect("draft lock poisoned").clone();
+                store
+                    .data_mut()
+                    .table
+                    .delete(resource)?;
+                let draft = shared
+                    .lock()
+                    .expect("draft lock poisoned")
+                    .clone();
                 Ok((verdict, draft))
             })
         })
@@ -671,11 +717,18 @@ impl PluginHost {
     ) -> OutgoingOutcome<EditDraft> {
         self.run_draft_pipeline(draft, None, |worker, draft| {
             worker.call(budget::BEFORE_SEND, move |store, plugin| {
-                let resource = store.data_mut().table.push(OutgoingEditRes(draft))?;
+                let resource = store
+                    .data_mut()
+                    .table
+                    .push(OutgoingEditRes(draft))?;
                 let verdict = plugin
                     .requiem_plugin_outgoing()
                     .call_before_edit(&mut *store, Resource::new_borrow(resource.rep()))?;
-                let draft = store.data_mut().table.delete(resource)?.0;
+                let draft = store
+                    .data_mut()
+                    .table
+                    .delete(resource)?
+                    .0;
                 Ok((verdict, draft))
             })
         })
@@ -730,18 +783,32 @@ impl PluginHost {
         mut draft: PresenceDraft,
     ) -> OutgoingOutcome<PresenceDraft> {
         let mut modified_by = Vec::new();
-        for entry in self.ordered().into_iter().filter(|e| e.runs("presence")) {
+        for entry in self
+            .ordered()
+            .into_iter()
+            .filter(|e| e.runs("presence"))
+        {
             let input = draft.clone();
             let result = self.call(&entry, budget::PRESENCE, move |worker| {
                 worker.call(budget::PRESENCE, move |store, plugin| {
-                    let resource = store.data_mut().table.push(OutgoingPresenceRes(input))?;
+                    let resource = store
+                        .data_mut()
+                        .table
+                        .push(OutgoingPresenceRes(input))?;
                     let verdict = plugin
                         .requiem_plugin_outgoing()
                         .call_before_presence_update(
                             &mut *store,
                             Resource::new_borrow(resource.rep()),
                         )?;
-                    Ok((verdict, store.data_mut().table.delete(resource)?.0))
+                    Ok((
+                        verdict,
+                        store
+                            .data_mut()
+                            .table
+                            .delete(resource)?
+                            .0,
+                    ))
                 })
             });
             match result {
@@ -787,11 +854,21 @@ impl PluginHost {
             let input = draft.clone();
             let result = self.call(&entry, budget::NOTIFICATION, move |worker| {
                 worker.call(budget::NOTIFICATION, move |store, plugin| {
-                    let resource = store.data_mut().table.push(NotificationRes(input))?;
+                    let resource = store
+                        .data_mut()
+                        .table
+                        .push(NotificationRes(input))?;
                     let verdict = plugin
                         .requiem_plugin_incoming()
                         .call_before_notify(&mut *store, Resource::new_borrow(resource.rep()))?;
-                    Ok((verdict, store.data_mut().table.delete(resource)?.0))
+                    Ok((
+                        verdict,
+                        store
+                            .data_mut()
+                            .table
+                            .delete(resource)?
+                            .0,
+                    ))
                 })
             });
             match result {
@@ -841,7 +918,10 @@ impl PluginHost {
             .map(|i| (Arc::new(i.message), i.previous.map(Arc::new), i.source))
             .collect();
         for entry in plugins {
-            for (chunk_index, chunk) in items.chunks(INCOMING_BATCH_SIZE).enumerate() {
+            for (chunk_index, chunk) in items
+                .chunks(INCOMING_BATCH_SIZE)
+                .enumerate()
+            {
                 let batch: Vec<_> = chunk.to_vec();
                 let result = self.call(&entry, budget::INCOMING_BATCH, move |worker| {
                     worker.call(budget::INCOMING_BATCH, move |store, plugin| {
@@ -849,12 +929,17 @@ impl PluginHost {
                         let mut handles = Vec::with_capacity(batch.len());
                         for (message, previous, source) in batch {
                             let shared = Arc::new(Mutex::new(IncomingChanges::default()));
-                            handles.push(store.data_mut().table.push(IncomingMessageRes {
-                                message,
-                                previous,
-                                source: source.as_str(),
-                                changes: shared.clone(),
-                            })?);
+                            handles.push(
+                                store
+                                    .data_mut()
+                                    .table
+                                    .push(IncomingMessageRes {
+                                        message,
+                                        previous,
+                                        source: source.as_str(),
+                                        changes: shared.clone(),
+                                    })?,
+                            );
                             changes.push(shared);
                         }
                         let verdicts = plugin
@@ -879,16 +964,23 @@ impl PluginHost {
                     let index = chunk_index * INCOMING_BATCH_SIZE + i;
                     let outcome = &mut outcomes[index];
                     let source = items[index].2;
-                    let change =
-                        mem::take(&mut *change.lock().expect("incoming changes lock poisoned"));
+                    let change = mem::take(
+                        &mut *change
+                            .lock()
+                            .expect("incoming changes lock poisoned"),
+                    );
                     if let Some(Verdict::Cancel(reason)) = verdicts.get(i) {
                         if source == IncomingSource::GatewayDelete {
-                            outcome.kept_deleted.get_or_insert(by(change
-                                .deleted_label
-                                .clone()
-                                .unwrap_or_else(|| reason.clone())));
+                            outcome
+                                .kept_deleted
+                                .get_or_insert(by(change
+                                    .deleted_label
+                                    .clone()
+                                    .unwrap_or_else(|| reason.clone())));
                         } else {
-                            outcome.hidden.get_or_insert(by(reason.clone()));
+                            outcome
+                                .hidden
+                                .get_or_insert(by(reason.clone()));
                         }
                     }
                     if let Some(content) = change.display_content {
@@ -897,38 +989,53 @@ impl PluginHost {
                     if let Some(text) = change.annotation {
                         outcome.annotations.push(by(text));
                     }
-                    outcome
-                        .spans
-                        .extend(change.spans.into_iter().map(|s| ByPlugin {
-                            plugin: id.clone(),
-                            value: s,
-                        }));
-                    outcome
-                        .decorations
-                        .extend(change.decorations.into_iter().filter_map(|(slot, view)| {
-                            view.map(|v| ByPlugin {
+                    outcome.spans.extend(
+                        change
+                            .spans
+                            .into_iter()
+                            .map(|s| ByPlugin {
                                 plugin: id.clone(),
-                                value: (slot, v),
-                            })
-                        }));
-                    outcome
-                        .embed_states
-                        .extend(change.embed_states.into_iter().map(|s| ByPlugin {
-                            plugin: id.clone(),
-                            value: s,
-                        }));
-                    outcome
-                        .attachment_states
-                        .extend(change.attachment_states.into_iter().map(|s| ByPlugin {
-                            plugin: id.clone(),
-                            value: s,
-                        }));
-                    outcome
-                        .author_display
-                        .extend(change.author_display.into_iter().map(|s| ByPlugin {
-                            plugin: id.clone(),
-                            value: s,
-                        }));
+                                value: s,
+                            }),
+                    );
+                    outcome.decorations.extend(
+                        change
+                            .decorations
+                            .into_iter()
+                            .filter_map(|(slot, view)| {
+                                view.map(|v| ByPlugin {
+                                    plugin: id.clone(),
+                                    value: (slot, v),
+                                })
+                            }),
+                    );
+                    outcome.embed_states.extend(
+                        change
+                            .embed_states
+                            .into_iter()
+                            .map(|s| ByPlugin {
+                                plugin: id.clone(),
+                                value: s,
+                            }),
+                    );
+                    outcome.attachment_states.extend(
+                        change
+                            .attachment_states
+                            .into_iter()
+                            .map(|s| ByPlugin {
+                                plugin: id.clone(),
+                                value: s,
+                            }),
+                    );
+                    outcome.author_display.extend(
+                        change
+                            .author_display
+                            .into_iter()
+                            .map(|s| ByPlugin {
+                                plugin: id.clone(),
+                                value: s,
+                            }),
+                    );
                 }
             }
         }
@@ -951,13 +1058,13 @@ impl PluginHost {
                 (message.clone(), button.to_string(), modifiers.to_string());
             let handled = self.call(&entry, budget::MESSAGE_CLICK, move |worker| {
                 worker.call_gesture(budget::MESSAGE_CLICK, move |store, plugin| {
-                    let resource = store.data_mut().table.push(MessageRes(message))?;
-                    plugin.requiem_plugin_interactions().call_on_message_click(
-                        &mut *store,
-                        resource,
-                        &button,
-                        &modifiers,
-                    )
+                    let resource = store
+                        .data_mut()
+                        .table
+                        .push(MessageRes(message))?;
+                    plugin
+                        .requiem_plugin_interactions()
+                        .call_on_message_click(&mut *store, resource, &button, &modifiers)
                 })
             });
             if handled.unwrap_or(false) {
@@ -978,19 +1085,18 @@ impl PluginHost {
         for entry in self.ordered().into_iter().filter(|e| {
             e.active()
                 && e.granted("audio.process")
-                && e.registrations().audio_streams.iter().any(|s| s == stream)
+                && e.registrations()
+                    .audio_streams
+                    .iter()
+                    .any(|s| s == stream)
         }) {
             let (input, stream) = (frame.clone(), stream.to_string());
             let len = input.len();
             let result = self.call(&entry, budget::AUDIO_FRAME, move |worker| {
                 worker.call(budget::AUDIO_FRAME, move |store, plugin| {
-                    plugin.requiem_plugin_providers().call_process_audio(
-                        &mut *store,
-                        &stream,
-                        sample_rate,
-                        channels,
-                        &input,
-                    )
+                    plugin
+                        .requiem_plugin_providers()
+                        .call_process_audio(&mut *store, &stream, sample_rate, channels, &input)
                 })
             });
             match result {
@@ -1019,14 +1125,20 @@ impl PluginHost {
         for entry in self.ordered() {
             if !entry.active()
                 || permission.is_some_and(|p| !entry.granted(p))
-                || !entry.registrations().events.contains(&event.kind)
+                || !entry
+                    .registrations()
+                    .events
+                    .contains(&event.kind)
             {
                 continue;
             }
             let event = event.clone();
             self.post(&entry, move |worker| {
                 worker.call(budget::EVENT, move |store, plugin| {
-                    let resource = store.data_mut().table.push(EventRes(event))?;
+                    let resource = store
+                        .data_mut()
+                        .table
+                        .push(EventRes(event))?;
                     plugin
                         .requiem_plugin_events()
                         .call_on_event(&mut *store, resource)
@@ -1111,12 +1223,9 @@ impl PluginHost {
         );
         self.call(&entry, budget::UI_ACTION + budget::RENDER, move |worker| {
             worker.call_gesture(budget::UI_ACTION, |store, plugin| {
-                plugin.requiem_plugin_interactions().call_on_ui_action(
-                    &mut *store,
-                    &view_id,
-                    &action_id,
-                    value.as_ref(),
-                )
+                plugin
+                    .requiem_plugin_interactions()
+                    .call_on_ui_action(&mut *store, &view_id, &action_id, value.as_ref())
             })?;
             match rerender {
                 Some(context) => worker
@@ -1140,12 +1249,9 @@ impl PluginHost {
         let (name, options, context) = (name.to_string(), options.to_string(), context.to_string());
         self.call(&entry, budget::COMMAND, move |worker| {
             worker.call_gesture(budget::COMMAND, move |store, plugin| {
-                plugin.requiem_plugin_interactions().call_on_command(
-                    &mut *store,
-                    &name,
-                    &options,
-                    &context,
-                )
+                plugin
+                    .requiem_plugin_interactions()
+                    .call_on_command(&mut *store, &name, &options, &context)
             })
         })
     }
@@ -1162,13 +1268,9 @@ impl PluginHost {
         let (menu, item_id, target) = (menu.to_string(), item_id.to_string(), target.to_string());
         self.call(&entry, budget::UI_ACTION, move |worker| {
             worker.call_gesture(budget::UI_ACTION, move |store, plugin| {
-                plugin.requiem_plugin_interactions().call_on_menu_item(
-                    &mut *store,
-                    &menu,
-                    &item_id,
-                    &target,
-                    checked,
-                )
+                plugin
+                    .requiem_plugin_interactions()
+                    .call_on_menu_item(&mut *store, &menu, &item_id, &target, checked)
             })
         })
     }
@@ -1192,11 +1294,9 @@ impl PluginHost {
             let (menu, target) = (menu.to_string(), target.to_string());
             let result = self.call(&entry, budget::CONTEXT_MENU, move |worker| {
                 worker.call(budget::CONTEXT_MENU, move |store, plugin| {
-                    let states = plugin.requiem_plugin_providers().call_context_menu(
-                        &mut *store,
-                        &menu,
-                        &target,
-                    )?;
+                    let states = plugin
+                        .requiem_plugin_providers()
+                        .call_context_menu(&mut *store, &menu, &target)?;
                     states
                         .into_iter()
                         .map(|s| Ok(store.data_mut().table.delete(s)?.0))
@@ -1204,7 +1304,11 @@ impl PluginHost {
                 })
             });
             match result {
-                Ok(states) => out.extend(states.into_iter().map(|s| (entry.id().to_string(), s))),
+                Ok(states) => out.extend(
+                    states
+                        .into_iter()
+                        .map(|s| (entry.id().to_string(), s)),
+                ),
                 Err(err) => {
                     log::warn!(target: "plugin", "[{}] context-menu skipped: {err}", entry.id())
                 }
@@ -1224,12 +1328,9 @@ impl PluginHost {
         let (slot, item_id, context) = (slot.to_string(), item_id.to_string(), context.to_string());
         self.call(&entry, budget::UI_ACTION, move |worker| {
             worker.call_gesture(budget::UI_ACTION, move |store, plugin| {
-                plugin.requiem_plugin_interactions().call_on_slot_action(
-                    &mut *store,
-                    &slot,
-                    &item_id,
-                    &context,
-                )
+                plugin
+                    .requiem_plugin_interactions()
+                    .call_on_slot_action(&mut *store, &slot, &item_id, &context)
             })
         })
     }
@@ -1302,12 +1403,9 @@ impl PluginHost {
                 (trigger.to_string(), query.to_string(), context.to_string());
             let result = self.call(&entry, budget::AUTOCOMPLETE, move |worker| {
                 worker.call(budget::AUTOCOMPLETE, move |store, plugin| {
-                    let list = plugin.requiem_plugin_providers().call_autocomplete(
-                        &mut *store,
-                        &trigger,
-                        &query,
-                        &context,
-                    )?;
+                    let list = plugin
+                        .requiem_plugin_providers()
+                        .call_autocomplete(&mut *store, &trigger, &query, &context)?;
                     take_suggestions(store, list)
                 })
             });
@@ -1332,11 +1430,9 @@ impl PluginHost {
         let (provider, query) = (provider.to_string(), query.to_string());
         self.call(&entry, budget::AUTOCOMPLETE, move |worker| {
             worker.call(budget::AUTOCOMPLETE, move |store, plugin| {
-                let list = plugin.requiem_plugin_providers().call_search(
-                    &mut *store,
-                    &provider,
-                    &query,
-                )?;
+                let list = plugin
+                    .requiem_plugin_providers()
+                    .call_search(&mut *store, &provider, &query)?;
                 take_suggestions(store, list)
             })
         })
@@ -1353,12 +1449,9 @@ impl PluginHost {
         let (rule, context) = (rule.to_string(), context.to_string());
         self.call(&entry, budget::RENDER, move |worker| {
             worker.call(budget::RENDER, move |store, plugin| {
-                let builder = plugin.requiem_plugin_providers().call_render_markdown(
-                    &mut *store,
-                    &rule,
-                    &captures,
-                    &context,
-                )?;
+                let builder = plugin
+                    .requiem_plugin_providers()
+                    .call_render_markdown(&mut *store, &rule, &captures, &context)?;
                 finish_view(store, builder)
             })
         })
@@ -1383,12 +1476,17 @@ impl PluginHost {
             return Err(Error::Plugin(format!("`{id}` is installed twice")));
         }
         let (enabled, granted, previous_version) = {
-            let state = self.state.lock().expect("state lock poisoned");
+            let state = self
+                .state
+                .lock()
+                .expect("state lock poisoned");
             let persisted = state.plugins.get(&id);
             let last = persisted.and_then(|p| p.last_version.clone());
             (
                 persisted.is_some_and(|p| p.enabled),
-                persisted.map(|p| p.granted.clone()).unwrap_or_default(),
+                persisted
+                    .map(|p| p.granted.clone())
+                    .unwrap_or_default(),
                 last.filter(|v| *v != manifest.version),
             )
         };
@@ -1461,7 +1559,10 @@ impl PluginHost {
         id: &str,
     ) -> bool {
         self.timers.clear_plugin(id);
-        let mut entries = self.entries.write().expect("entries lock poisoned");
+        let mut entries = self
+            .entries
+            .write()
+            .expect("entries lock poisoned");
         let before = entries.len();
         entries.retain(|e| e.id() != id);
         before != entries.len()
@@ -1473,22 +1574,24 @@ impl PluginHost {
     ) {
         let entry_for_job = entry.clone();
         let services = self.services.clone();
-        let _ = entry.sender.send(Box::new(move |worker: &mut Worker| {
-            let status = match worker.start() {
-                Ok(()) => Status::Running,
-                Err(err) => {
-                    services.log(
-                        entry_for_job.id(),
-                        LogLevel::Error,
-                        &format!("failed to start: {err}"),
-                    );
-                    Status::Failed(err.to_string())
+        let _ = entry
+            .sender
+            .send(Box::new(move |worker: &mut Worker| {
+                let status = match worker.start() {
+                    Ok(()) => Status::Running,
+                    Err(err) => {
+                        services.log(
+                            entry_for_job.id(),
+                            LogLevel::Error,
+                            &format!("failed to start: {err}"),
+                        );
+                        Status::Failed(err.to_string())
+                    }
+                };
+                if entry_for_job.set_status(status) {
+                    services.status_changed(entry_for_job.id());
                 }
-            };
-            if entry_for_job.set_status(status) {
-                services.status_changed(entry_for_job.id());
-            }
-        }));
+            }));
     }
 
     fn entry(
@@ -1522,7 +1625,11 @@ impl PluginHost {
             .expect("state lock poisoned")
             .order
             .clone();
-        let mut entries = self.entries.read().expect("entries lock poisoned").clone();
+        let mut entries = self
+            .entries
+            .read()
+            .expect("entries lock poisoned")
+            .clone();
         entries.sort_by_key(|e| {
             let position = order
                 .iter()
@@ -1547,9 +1654,11 @@ impl PluginHost {
         job: impl FnOnce(&mut Worker) -> Result<R, Error> + Send + 'static,
     ) -> Result<R, Error> {
         let (tx, rx) = mpsc::sync_channel(1);
-        let sent = entry.sender.send(Box::new(move |worker: &mut Worker| {
-            let _ = tx.send(job(worker));
-        }));
+        let sent = entry
+            .sender
+            .send(Box::new(move |worker: &mut Worker| {
+                let _ = tx.send(job(worker));
+            }));
         if sent.is_err() {
             return Err(Error::Plugin("the plugin's thread is gone".to_string()));
         }
@@ -1565,19 +1674,29 @@ impl PluginHost {
         entry: &Arc<Entry>,
         job: impl FnOnce(&mut Worker) -> Result<(), Error> + Send + 'static,
     ) {
-        if entry.queued.fetch_add(1, Ordering::AcqRel) >= MAX_QUEUED {
-            entry.queued.fetch_sub(1, Ordering::AcqRel);
+        if entry
+            .queued
+            .fetch_add(1, Ordering::AcqRel)
+            >= MAX_QUEUED
+        {
+            entry
+                .queued
+                .fetch_sub(1, Ordering::AcqRel);
             log::warn!(target: "plugin", "[{}] too many queued events; dropping one", entry.id());
             return;
         }
         let (host, entry_for_job) = (self.me.clone(), entry.clone());
-        let _ = entry.sender.send(Box::new(move |worker: &mut Worker| {
-            entry_for_job.queued.fetch_sub(1, Ordering::AcqRel);
-            let result = job(worker);
-            if let Some(host) = host.upgrade() {
-                host.record(&entry_for_job, &result);
-            }
-        }));
+        let _ = entry
+            .sender
+            .send(Box::new(move |worker: &mut Worker| {
+                entry_for_job
+                    .queued
+                    .fetch_sub(1, Ordering::AcqRel);
+                let result = job(worker);
+                if let Some(host) = host.upgrade() {
+                    host.record(&entry_for_job, &result);
+                }
+            }));
     }
 
     fn record<R>(
@@ -1607,8 +1726,12 @@ impl PluginHost {
         err: &Error,
     ) {
         let id = entry.id();
-        self.services.log(id, LogLevel::Error, &err.to_string());
-        let mut strikes = entry.strikes.lock().expect("strikes lock poisoned");
+        self.services
+            .log(id, LogLevel::Error, &err.to_string());
+        let mut strikes = entry
+            .strikes
+            .lock()
+            .expect("strikes lock poisoned");
         let now = Instant::now();
         strikes.push_back(now);
         while strikes
@@ -1629,9 +1752,17 @@ impl PluginHost {
     }
 
     fn save_state(&self) {
-        let json = serde_json::to_string(&*self.state.lock().expect("state lock poisoned"))
-            .expect("plugin state serializes");
-        if let Err(err) = self.db.set_document(STATE_DOCUMENT, &json) {
+        let json = serde_json::to_string(
+            &*self
+                .state
+                .lock()
+                .expect("state lock poisoned"),
+        )
+        .expect("plugin state serializes");
+        if let Err(err) = self
+            .db
+            .set_document(STATE_DOCUMENT, &json)
+        {
             log::error!(target: "plugin", "saving the plugin state: {err}");
         }
     }
@@ -1643,10 +1774,9 @@ fn render(
     view_id: &str,
     context: &str,
 ) -> wasmtime::Result<ViewTree> {
-    let builder =
-        plugin
-            .requiem_plugin_views()
-            .call_render(&mut *store, view_id, &context.to_string())?;
+    let builder = plugin
+        .requiem_plugin_views()
+        .call_render(&mut *store, view_id, &context.to_string())?;
     finish_view(store, builder)
 }
 
@@ -1654,7 +1784,11 @@ fn finish_view(
     store: &mut wasmtime::Store<State>,
     builder: Resource<runtime::ViewBuilderRes>,
 ) -> wasmtime::Result<ViewTree> {
-    let state = store.data_mut().table.delete(builder)?.0;
+    let state = store
+        .data_mut()
+        .table
+        .delete(builder)?
+        .0;
     if state.overflowed {
         log::warn!(target: "plugin", "[{}] a view has more than {} nodes; the rest was dropped", store.data().plugin_id, view::MAX_NODES);
     }

@@ -45,7 +45,8 @@ pub fn install(env: Rc<dyn Fn() -> HomeEnv>) {
 }
 
 pub fn env() -> Option<HomeEnv> {
-    ENV.with(|e| e.borrow().clone()).map(|factory| factory())
+    ENV.with(|e| e.borrow().clone())
+        .map(|factory| factory())
 }
 
 pub fn preview(
@@ -62,14 +63,17 @@ pub fn preview(
         .find(|m| m.id == message_id)
         .cloned()
         .or_else(|| {
-            env.state.pins.by_channel.with_untracked(|all| {
-                all.get(&channel_id).and_then(|p| {
-                    p.items
-                        .iter()
-                        .find(|pin| pin.message.id == message_id)
-                        .map(|pin| pin.message.clone())
+            env.state
+                .pins
+                .by_channel
+                .with_untracked(|all| {
+                    all.get(&channel_id).and_then(|p| {
+                        p.items
+                            .iter()
+                            .find(|pin| pin.message.id == message_id)
+                            .map(|pin| pin.message.clone())
+                    })
                 })
-            })
         });
     let Some(message) = message else { return div() };
     let author = env.state.users.resolve(&message.author);
@@ -77,10 +81,13 @@ pub fn preview(
         Some((_, channel)) => message_list::author_display_name(&env.state, &channel, &author),
         None => env.state.users.display_name(&author),
     };
-    let image = author.avatar.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.avatar_url(author.id, hash))
-    });
+    let image = author
+        .avatar
+        .as_deref()
+        .and_then(|hash| {
+            env.images
+                .get_or_decode_image(&env.backend.avatar_url(author.id, hash))
+        });
     let text = MessageTextProps {
         content: message.content.clone(),
         size: 16.0,

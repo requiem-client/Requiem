@@ -247,9 +247,15 @@ fn browser(
     channel: &Channel,
     context: Context,
 ) -> Node {
-    let can_read = env.state.can(channel, Permissions::READ_MESSAGE_HISTORY);
-    let can_create = env.state.can(channel, Permissions::CREATE_PUBLIC_THREADS)
-        || env.state.can(channel, Permissions::CREATE_PRIVATE_THREADS);
+    let can_read = env
+        .state
+        .can(channel, Permissions::READ_MESSAGE_HISTORY);
+    let can_create = env
+        .state
+        .can(channel, Permissions::CREATE_PUBLIC_THREADS)
+        || env
+            .state
+            .can(channel, Permissions::CREATE_PRIVATE_THREADS);
 
     let mut header = StackProps::horizontal()
         .gap(0)
@@ -268,21 +274,23 @@ fn browser(
         );
     if can_read {
         let channel_id = channel.id;
-        header = header.child(div().class(cls::DIVIDER)).child(
-            div().class(cls::SEARCH).child(
-                SearchBarProps::new(&requiem_i18n::t!("threads-browser-search"), |query| {
-                    QUERY.with(|q| q.set(query.to_string()));
-                    if query.is_empty() {
-                        SEARCH.with(|search| search.set(Search::Idle));
-                    }
-                })
-                .text(QUERY.with(Signal::peek))
-                .on_submit(move |query| submit_search(channel_id, query))
-                .autofocus(true)
-                .clearable(true)
-                .build(),
-            ),
-        );
+        header = header
+            .child(div().class(cls::DIVIDER))
+            .child(
+                div().class(cls::SEARCH).child(
+                    SearchBarProps::new(&requiem_i18n::t!("threads-browser-search"), |query| {
+                        QUERY.with(|q| q.set(query.to_string()));
+                        if query.is_empty() {
+                            SEARCH.with(|search| search.set(Search::Idle));
+                        }
+                    })
+                    .text(QUERY.with(Signal::peek))
+                    .on_submit(move |query| submit_search(channel_id, query))
+                    .autofocus(true)
+                    .clearable(true)
+                    .build(),
+                ),
+            );
     }
     header = header.child(div().class(cls::SPACER));
     if can_create {
@@ -314,7 +322,10 @@ fn browser(
         Search::Results(ids) => search_results(env, &ids, channel, can_create),
         Search::Loading | Search::Idle => sections(env, channel, can_read, can_create),
     };
-    div().class(cls::BROWSER).child(header).child(content)
+    div()
+        .class(cls::BROWSER)
+        .child(header)
+        .child(content)
 }
 
 fn start_thread(
@@ -379,7 +390,11 @@ fn load_archived(
                 .await
         },
         move |result| {
-            if OPEN.with(Signal::peek).map(|open| open.channel_id) != Some(channel_id) {
+            if OPEN
+                .with(Signal::peek)
+                .map(|open| open.channel_id)
+                != Some(channel_id)
+            {
                 return;
             }
             ARCHIVED.with(|a| {
@@ -416,7 +431,9 @@ fn absorb(
                 .members
                 .iter()
                 .find(|member| {
-                    member.id.is_none_or(|id| id == thread.id)
+                    member
+                        .id
+                        .is_none_or(|id| id == thread.id)
                         && (member.user_id.is_none() || member.user_id == me)
                 })
                 .cloned();
@@ -432,7 +449,10 @@ fn absorb(
             }
         })
     });
-    page.threads.iter().map(|thread| thread.id).collect()
+    page.threads
+        .iter()
+        .map(|thread| thread.id)
+        .collect()
 }
 
 /// Discord's `useActiveThreads`: viewable active threads of the channel,
@@ -442,7 +462,10 @@ fn active_threads(
     channel: &Channel,
 ) -> (Vec<Channel>, Vec<Channel>) {
     if let Some(guild_id) = channel.guild_id {
-        env.state.channels.by_guild.watch(&guild_id);
+        env.state
+            .channels
+            .by_guild
+            .watch(&guild_id);
     }
     let by_guild: HashMap<_, _> = channel
         .guild_id
@@ -450,7 +473,11 @@ fn active_threads(
             env.state
                 .channels
                 .by_guild
-                .with_untracked(|all| all.get(&id).cloned().map(|channels| (id, channels)))
+                .with_untracked(|all| {
+                    all.get(&id)
+                        .cloned()
+                        .map(|channels| (id, channels))
+                })
         })
         .into_iter()
         .collect();
@@ -464,7 +491,9 @@ fn active_threads(
                     c.is_thread()
                         && c.parent_id == Some(channel.id)
                         && !c.is_archived_thread()
-                        && env.state.can(c, Permissions::VIEW_CHANNEL)
+                        && env
+                            .state
+                            .can(c, Permissions::VIEW_CHANNEL)
                 })
                 .cloned()
                 .collect()
@@ -474,7 +503,9 @@ fn active_threads(
         env.state
             .read_states
             .last_message_id(thread.id)
-            .or(thread.last_message_id.map(|id| id.get()))
+            .or(thread
+                .last_message_id
+                .map(|id| id.get()))
             .unwrap_or(0)
     };
     threads.sort_by_key(|thread| cmp::Reverse(last_message(thread)));
@@ -497,13 +528,18 @@ fn sections(
     let older: Vec<Channel> = archived
         .threads
         .iter()
-        .filter(|thread| env.state.can(thread, Permissions::VIEW_CHANNEL))
+        .filter(|thread| {
+            env.state
+                .can(thread, Permissions::VIEW_CHANNEL)
+        })
         .cloned()
         .collect();
 
     if joined.is_empty() && other.is_empty() && older.is_empty() {
         return if archived.loading || !archived.loaded && can_read {
-            div().class(cls::LIST).child(div().class(cls::LOADING))
+            div()
+                .class(cls::LIST)
+                .child(div().class(cls::LOADING))
         } else {
             div()
                 .class(cls::LIST)
@@ -511,7 +547,10 @@ fn sections(
         };
     }
 
-    let mut column = StackProps::vertical().gap(8).build().class(cls::ROWS);
+    let mut column = StackProps::vertical()
+        .gap(8)
+        .build()
+        .class(cls::ROWS);
     let mut shown_sections = 0;
     for (title, threads) in [
         (
@@ -569,7 +608,13 @@ fn search_results(
         .filter_map(|id| {
             ui::find_channel(&env.state, *id)
                 .map(|(_, thread)| thread)
-                .or_else(|| archived.threads.iter().find(|t| t.id == *id).cloned())
+                .or_else(|| {
+                    archived
+                        .threads
+                        .iter()
+                        .find(|t| t.id == *id)
+                        .cloned()
+                })
         })
         .collect();
     if threads.is_empty() {
@@ -743,7 +788,13 @@ fn latest(
     );
     let recent = RECENT
         .with(|recent| recent.get().get(&thread.id).cloned())
-        .or_else(|| env.state.messages.in_channel(thread.id).last().cloned());
+        .or_else(|| {
+            env.state
+                .messages
+                .in_channel(thread.id)
+                .last()
+                .cloned()
+        });
     let Some(message) = recent else {
         return line.child(subtext_text(format!(
             "{}{time}",
@@ -775,7 +826,9 @@ fn started_by(
         .state
         .read_states
         .last_message_id(thread.id)
-        .or(thread.last_message_id.map(|id| id.get()))
+        .or(thread
+            .last_message_id
+            .map(|id| id.get()))
         .map(|id| ((id >> 22) as i64) + id::DISCORD_EPOCH_MS)
         .or_else(|| {
             thread
@@ -793,7 +846,9 @@ fn started_by(
         )
         .to_string(),
     );
-    let owner = thread.owner_id.and_then(|id| env.state.users.get(id));
+    let owner = thread
+        .owner_id
+        .and_then(|id| env.state.users.get(id));
     let Some(owner) = owner else {
         return line
             .child(

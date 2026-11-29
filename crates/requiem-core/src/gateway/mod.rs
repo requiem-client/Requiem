@@ -97,7 +97,9 @@ fn close_frame_error(
     frame: Option<CloseFrame>,
     session: &mut Session,
 ) -> GatewayError {
-    let reason = frame.as_ref().map(|f| f.reason.as_str().to_string());
+    let reason = frame
+        .as_ref()
+        .map(|f| f.reason.as_str().to_string());
     let code = frame.map(|f| u16::from(f.code));
     if code.is_some_and(session::close_code_ends_session) {
         session.clear();
@@ -213,7 +215,9 @@ async fn run_url(
     let mut connected_url = String::new();
 
     for url in session.urls(gateway_url) {
-        let attempt = rest::websocket(client, url.as_str()).send().await;
+        let attempt = rest::websocket(client, url.as_str())
+            .send()
+            .await;
         match attempt {
             Ok(upgrade) => {
                 upgraded = Some(upgrade);
@@ -249,7 +253,11 @@ async fn run_url(
 
     let hello_text = time::timeout(HELLO_TIMEOUT, async {
         loop {
-            match read.next().await.ok_or(GatewayError::ClosedBeforeHello)?? {
+            match read
+                .next()
+                .await
+                .ok_or(GatewayError::ClosedBeforeHello)??
+            {
                 WsMessage::Close(frame) => return Err(close_frame_error(frame, session)),
                 message => {
                     if let Some(text) = codec.decode(message)? {
@@ -431,7 +439,10 @@ fn begin_session(
     let young = last_ack.is_none_or(|at| at.elapsed() <= MAX_RESUME_AGE);
 
     *last_ack = Some(TimeInstant::now());
-    match young.then(|| session.resume_payload(token)).flatten() {
+    match young
+        .then(|| session.resume_payload(token))
+        .flatten()
+    {
         Some(resume) => {
             log::info!(
                 "gateway: resuming the session after sequence {:?}",
@@ -454,7 +465,9 @@ async fn send<S>(
 where
     S: futures_util::Sink<WsMessage, Error = wreq::Error> + Unpin,
 {
-    write.send(codec.encode(payload)).await?;
+    write
+        .send(codec.encode(payload))
+        .await?;
     Ok(())
 }
 

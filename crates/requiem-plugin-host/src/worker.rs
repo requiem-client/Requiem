@@ -135,8 +135,12 @@ impl Worker {
         f: impl FnOnce(&mut Store<State>, &Plugin) -> wasmtime::Result<R>,
     ) -> Result<R, Error> {
         self.start()?;
-        let live = self.live.as_mut().expect("started above");
-        live.store.set_epoch_deadline(ticks(budget));
+        let live = self
+            .live
+            .as_mut()
+            .expect("started above");
+        live.store
+            .set_epoch_deadline(ticks(budget));
         match f(&mut live.store, &live.plugin) {
             Ok(value) => Ok(value),
             Err(err) => {
@@ -151,9 +155,13 @@ impl Worker {
         budget: Duration,
         f: impl FnOnce(&mut Store<State>, &Plugin) -> wasmtime::Result<R>,
     ) -> Result<R, Error> {
-        self.shared.gesture.store(true, Ordering::Release);
+        self.shared
+            .gesture
+            .store(true, Ordering::Release);
         let result = self.call(budget, f);
-        self.shared.gesture.store(false, Ordering::Release);
+        self.shared
+            .gesture
+            .store(false, Ordering::Release);
         result
     }
 
@@ -211,7 +219,8 @@ impl Worker {
         let result = plugin
             .requiem_plugin_lifecycle()
             .call_init(&mut store, previous.as_deref());
-        self.services.status_changed(&self.manifest.id);
+        self.services
+            .status_changed(&self.manifest.id);
         match result {
             Ok(Ok(())) => {}
             Ok(Err(err)) => {
@@ -310,5 +319,8 @@ fn trap_error(
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    bytes
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }

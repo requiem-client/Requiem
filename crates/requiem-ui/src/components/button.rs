@@ -256,13 +256,15 @@ pub fn button(props: ButtonProps) -> Node {
         } else {
             0.9
         };
-        node = node.class(classes_button::LOADING).child(
-            Node::new(
-                "span",
-                PulsingEllipsisWidget::new(label_color(props.variant), scale),
-            )
-            .class(classes_button::SPINNER),
-        );
+        node = node
+            .class(classes_button::LOADING)
+            .child(
+                Node::new(
+                    "span",
+                    PulsingEllipsisWidget::new(label_color(props.variant), scale),
+                )
+                .class(classes_button::SPINNER),
+            );
     }
     node
 }

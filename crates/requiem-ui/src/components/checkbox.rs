@@ -121,7 +121,9 @@ pub(crate) fn option_label(
         fonts: Some(fonts.clone()),
         ..Default::default()
     }));
-    let mut stack = div().class(classes_checkbox::LABEL_STACK).child(row);
+    let mut stack = div()
+        .class(classes_checkbox::LABEL_STACK)
+        .child(row);
     if let Some(description) = description {
         stack = stack.child(text(TextProps {
             content: description,

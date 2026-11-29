@@ -100,9 +100,12 @@ impl ImageWidget {
 
 impl Widget for ImageWidget {
     fn debug_props(&self) -> Vec<(&'static str, String)> {
-        let loaded = self.image.as_ref().map_or("none".to_string(), |i| {
-            format!("{}x{}", i.width(), i.height())
-        });
+        let loaded = self
+            .image
+            .as_ref()
+            .map_or("none".to_string(), |i| {
+                format!("{}x{}", i.width(), i.height())
+            });
         vec![
             ("image", loaded),
             ("intrinsic_size", format!("{:?}", self.intrinsic_size)),
@@ -193,7 +196,11 @@ pub fn sampling_for(
     src_w: f32,
     dst_w: f32,
 ) -> SamplingOptions {
-    let device_w = dst_w * canvas.local_to_device_as_3x3().scale_x().abs();
+    let device_w = dst_w
+        * canvas
+            .local_to_device_as_3x3()
+            .scale_x()
+            .abs();
     if device_w < src_w * 0.5 {
         SamplingOptions::new(FilterMode::Linear, MipmapMode::Linear)
     } else {
@@ -360,7 +367,9 @@ fn resample(
     let mut surface = surfaces::raster_n32_premul((width, height))?;
     let canvas = surface.canvas();
     canvas.clear(skia_safe::Color::TRANSPARENT);
-    let constraint = src.as_ref().map(|r| (r, SrcRectConstraint::Strict));
+    let constraint = src
+        .as_ref()
+        .map(|r| (r, SrcRectConstraint::Strict));
     canvas.draw_image_rect_with_sampling_options(
         image,
         constraint,

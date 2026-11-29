@@ -87,7 +87,9 @@ pub async fn put_release(
         return Err(ApiError::bad("the file is empty"));
     }
     if dest.exists() {
-        let (hash, _) = store::file_hash(&dest).await.map_err(ApiError::internal)?;
+        let (hash, _) = store::file_hash(&dest)
+            .await
+            .map_err(ApiError::internal)?;
         let same = hash == received.sha256;
         received.discard().await;
         return if same {
@@ -191,10 +193,16 @@ pub async fn complete_parts(
     }
     let root = &state.config().root;
     let parts_dir = store::parts_dir(root, version, name);
-    let dest = root.join("v1").join("releases").join(version).join(name);
+    let dest = root
+        .join("v1")
+        .join("releases")
+        .join(version)
+        .join(name);
 
     if dest.exists() {
-        let (hash, size) = store::file_hash(&dest).await.map_err(ApiError::internal)?;
+        let (hash, size) = store::file_hash(&dest)
+            .await
+            .map_err(ApiError::internal)?;
         let _ = fs::remove_dir_all(&parts_dir).await;
         return if hash == request.sha256 && size == request.size {
             ok(StatusCode::OK, "already published, unchanged")
@@ -302,7 +310,11 @@ pub async fn put_feed(
 
     let own = format!("{}/v1/releases/", state.config().public_base);
     for artifact in &manifest.artifacts {
-        for url in artifact.urls.iter().filter(|u| u.starts_with(&own)) {
+        for url in artifact
+            .urls
+            .iter()
+            .filter(|u| u.starts_with(&own))
+        {
             let (version, name) = url[own.len()..]
                 .split_once('/')
                 .ok_or_else(|| ApiError::bad(format!("{url} is not a release file")))?;
@@ -359,10 +371,10 @@ pub async fn put_identity(
             .get(platform)
             .ok_or_else(|| ApiError::bad(format!("no `{platform}` entry")))?;
         for field in ["host_version", "electron_version", "chrome_version"] {
-            if !entry
-                .get(field)
-                .is_some_and(|v| v.as_str().is_some_and(|s| !s.is_empty()))
-            {
+            if !entry.get(field).is_some_and(|v| {
+                v.as_str()
+                    .is_some_and(|s| !s.is_empty())
+            }) {
                 return Err(ApiError::bad(format!("`{platform}` has no `{field}`")));
             }
         }
@@ -370,7 +382,11 @@ pub async fn put_identity(
     let _guard = state.publish_lock().lock().await;
     store::write_atomic(
         &state.config().root,
-        &state.config().root.join("v1").join("identity.json"),
+        &state
+            .config()
+            .root
+            .join("v1")
+            .join("identity.json"),
         &bytes,
     )
     .await?;

@@ -232,7 +232,10 @@ pub fn build(
         .build()
         .class(cls::GIF_BODY_SCROLL)
         .child(grid);
-    div().class(cls::GIF_TAB).child(header).child(body)
+    div()
+        .class(cls::GIF_TAB)
+        .child(header)
+        .child(body)
 }
 
 fn build_search_header(
@@ -293,7 +296,9 @@ fn rows_of_two(
     let rows_total = count.div_ceil(2);
     Node::reactive(move || {
         let offset = GIF_SCROLL.with(Signal::get);
-        let start = ((offset - OVERSCAN) / ROW).floor().max(0.0) as usize;
+        let start = ((offset - OVERSCAN) / ROW)
+            .floor()
+            .max(0.0) as usize;
         let end = (((offset + 486.0 + OVERSCAN) / ROW).ceil() as usize).clamp(start, rows_total);
         let mut grid = div().class(cls::GIF_GRID);
         if start > 0 {
@@ -302,7 +307,9 @@ fn rows_of_two(
         }
         for row_index in start..end {
             let first = row_index * 2;
-            let mut row = div().class(cls::GIF_ROW).child(make(first));
+            let mut row = div()
+                .class(cls::GIF_ROW)
+                .child(make(first));
             if first + 1 < count {
                 row = row.child(make(first + 1));
             }
@@ -330,7 +337,12 @@ fn browse_grid(
         Category { name: String, src: String },
     }
     let mut tiles = vec![
-        Tile::Favorites(favorites.sorted().first().map(|f| f.src.clone())),
+        Tile::Favorites(
+            favorites
+                .sorted()
+                .first()
+                .map(|f| f.src.clone()),
+        ),
         Tile::Trending(
             state
                 .signals
@@ -454,7 +466,8 @@ fn category_tile(
         })
         .class(cls::GIF_CATEGORY_LABEL),
     );
-    tile.child(div().class(fade)).child(label_row)
+    tile.child(div().class(fade))
+        .child(label_row)
 }
 
 fn result_grid(
@@ -515,25 +528,30 @@ fn result_tile(
     if is_favorite {
         star = star.class(cls::GIF_FAV_BTN_SELECTED);
     }
-    node.child(div().class(cls::GIF_RESULT_HOVER)).child(star)
+    node.child(div().class(cls::GIF_RESULT_HOVER))
+        .child(star)
 }
 
 fn empty_hints() -> Node {
     let card = |i: usize, hint: &str| {
-        let mut card = div().class(cls::GIF_EMPTY_HINT_CARD).child(
-            text(TextProps {
-                content: hint.to_string(),
-                size: 15.0,
-                color: TEXT_DEFAULT,
-                center: true,
-                ..Default::default()
-            })
-            .class(cls::GIF_EMPTY_HINT_TEXT),
-        );
+        let mut card = div()
+            .class(cls::GIF_EMPTY_HINT_CARD)
+            .child(
+                text(TextProps {
+                    content: hint.to_string(),
+                    size: 15.0,
+                    color: TEXT_DEFAULT,
+                    center: true,
+                    ..Default::default()
+                })
+                .class(cls::GIF_EMPTY_HINT_TEXT),
+            );
         if i == 0 {
             card = card.child(icon(STAR, TEXT_STRONG).class(cls::GIF_EMPTY_HINT_STAR));
         }
-        div().class(cls::GIF_EMPTY_HINT).child(card)
+        div()
+            .class(cls::GIF_EMPTY_HINT)
+            .child(card)
     };
     let mut hints = div().class(cls::GIF_EMPTY_HINTS);
     let cards: Vec<Node> = EMPTY_HINTS

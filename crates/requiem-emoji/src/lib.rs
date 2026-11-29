@@ -14,7 +14,10 @@ pub fn write(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
         .enumerate()
         .map(|(n, (emoji, _))| format!("{emoji}\t{n}\n"))
         .collect();
-    let tiles: usize = entries.iter().map(|(_, tile)| tile.len()).sum();
+    let tiles: usize = entries
+        .iter()
+        .map(|(_, tile)| tile.len())
+        .sum();
     let mut out = Vec::with_capacity(12 + index.len() + (entries.len() + 1) * 4 + tiles);
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
@@ -89,11 +92,16 @@ impl Header {
         if let Some(n) = self.index.get(emoji) {
             return Some(*n);
         }
-        let bare: String = emoji.chars().filter(|c| *c != '\u{FE0F}').collect();
+        let bare: String = emoji
+            .chars()
+            .filter(|c| *c != '\u{FE0F}')
+            .collect();
         if bare != emoji {
             return self.index.get(&bare).copied();
         }
-        self.index.get(&format!("{emoji}\u{FE0F}")).copied()
+        self.index
+            .get(&format!("{emoji}\u{FE0F}"))
+            .copied()
     }
 
     pub fn tile(

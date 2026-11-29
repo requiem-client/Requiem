@@ -27,13 +27,19 @@ impl Stack {
     }
 
     fn from_key(key: &str) -> Option<Stack> {
-        Stack::ORDER.into_iter().find(|s| s.key() == key)
+        Stack::ORDER
+            .into_iter()
+            .find(|s| s.key() == key)
     }
 }
 
 pub fn is_fixed(url: &str) -> bool {
     url.split_once('?')
-        .is_some_and(|(_, query)| query.split('&').any(|pair| pair.starts_with("encoding=")))
+        .is_some_and(|(_, query)| {
+            query
+                .split('&')
+                .any(|pair| pair.starts_with("encoding="))
+        })
 }
 
 pub fn url_for(
@@ -59,7 +65,11 @@ pub fn candidates(base: &str) -> Vec<Stack> {
 
 fn ordered(remembered: Option<Stack>) -> Vec<Stack> {
     let mut list: Vec<Stack> = remembered.into_iter().collect();
-    list.extend(Stack::ORDER.into_iter().filter(|s| Some(*s) != remembered));
+    list.extend(
+        Stack::ORDER
+            .into_iter()
+            .filter(|s| Some(*s) != remembered),
+    );
     list
 }
 

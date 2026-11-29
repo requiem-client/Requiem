@@ -47,12 +47,16 @@ pub(super) fn set_in_call(on: bool) {
 }
 
 pub fn start_recording() {
-    *RECORDING.lock().expect("ptt recording poisoned") = Some(Recording::default());
+    *RECORDING
+        .lock()
+        .expect("ptt recording poisoned") = Some(Recording::default());
     ensure_thread();
 }
 
 pub fn stop_recording() {
-    *RECORDING.lock().expect("ptt recording poisoned") = None;
+    *RECORDING
+        .lock()
+        .expect("ptt recording poisoned") = None;
 }
 
 pub fn is_recording() -> bool {
@@ -73,7 +77,9 @@ pub fn recording_keys() -> Vec<u32> {
 }
 
 pub fn take_recorded() -> Option<Vec<u32>> {
-    let mut slot = RECORDING.lock().expect("ptt recording poisoned");
+    let mut slot = RECORDING
+        .lock()
+        .expect("ptt recording poisoned");
     let done = slot.as_mut()?.done.take()?;
     *slot = None;
     Some(done)
@@ -81,7 +87,9 @@ pub fn take_recorded() -> Option<Vec<u32>> {
 
 fn ensure_thread() {
     START.call_once(|| {
-        let _ = Builder::new().name("voice-ptt".into()).spawn(run);
+        let _ = Builder::new()
+            .name("voice-ptt".into())
+            .spawn(run);
     });
 }
 
@@ -101,7 +109,10 @@ fn run() {
         }
         let settings = voice_settings::effective();
         let wanted = settings.mode == InputMode::PushToTalk
-            && !settings.mode_options.shortcut.is_empty()
+            && !settings
+                .mode_options
+                .shortcut
+                .is_empty()
             && super::engine::measuring();
         if !wanted {
             if ACTIVE.swap(false, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
@@ -141,7 +152,9 @@ fn run() {
 
 fn record_step() {
     let down = keys::pressed();
-    let mut slot = RECORDING.lock().expect("ptt recording poisoned");
+    let mut slot = RECORDING
+        .lock()
+        .expect("ptt recording poisoned");
     let Some(recording) = slot.as_mut() else {
         return;
     };

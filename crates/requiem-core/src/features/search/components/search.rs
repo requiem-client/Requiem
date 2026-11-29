@@ -163,16 +163,26 @@ pub fn placeholder_for(
     state: &AppState,
     channel: &Channel,
 ) -> String {
-    if let Some(dm) = state.dms.find(channel.id).filter(|dm| !dm.is_group()) {
-        if let Some(user) = dm.recipients.first().and_then(|id| state.users.get(*id)) {
+    if let Some(dm) = state
+        .dms
+        .find(channel.id)
+        .filter(|dm| !dm.is_group())
+    {
+        if let Some(user) = dm
+            .recipients
+            .first()
+            .and_then(|id| state.users.get(*id))
+        {
             return requiem_i18n::t!("search-search-server", name = user.username);
         }
     }
     match channel.guild_id.and_then(|id| {
-        state
-            .guilds
-            .list
-            .with(|guilds| guilds.iter().find(|g| g.id == id).map(|g| g.name.clone()))
+        state.guilds.list.with(|guilds| {
+            guilds
+                .iter()
+                .find(|g| g.id == id)
+                .map(|g| g.name.clone())
+        })
     }) {
         Some(name) => requiem_i18n::t!("search-search-server", name = name),
         None => requiem_i18n::t!("search-search").to_string(),
@@ -187,11 +197,14 @@ pub fn candidates(
     let roster = channel
         .guild_id
         .map(|guild_id| {
-            state.members.by_guild.with_untracked(|by_guild| {
-                by_guild
-                    .get(&guild_id)
-                    .map(|m| m.values().cloned().collect::<Vec<_>>())
-            })
+            state
+                .members
+                .by_guild
+                .with_untracked(|by_guild| {
+                    by_guild
+                        .get(&guild_id)
+                        .map(|m| m.values().cloned().collect::<Vec<_>>())
+                })
         })
         .unwrap_or_default();
     match roster.filter(|r| !r.is_empty()) {
@@ -208,45 +221,55 @@ pub fn candidates(
                 ));
             }
         }
-        None => state.messages.by_channel.with_untracked(|by_channel| {
-            let mut seen = HashSet::new();
-            for message in by_channel.get(&channel.id).into_iter().flatten() {
-                if seen.insert(message.author.id) {
-                    let user = state.users.resolve(&message.author);
-                    let display = user
-                        .global_name
-                        .clone()
-                        .unwrap_or_else(|| user.username.clone());
-                    users.push((
-                        user.id.get(),
-                        display,
-                        user.username.clone(),
-                        user.discriminator.clone(),
-                        user.avatar.clone(),
-                    ));
+        None => state
+            .messages
+            .by_channel
+            .with_untracked(|by_channel| {
+                let mut seen = HashSet::new();
+                for message in by_channel
+                    .get(&channel.id)
+                    .into_iter()
+                    .flatten()
+                {
+                    if seen.insert(message.author.id) {
+                        let user = state.users.resolve(&message.author);
+                        let display = user
+                            .global_name
+                            .clone()
+                            .unwrap_or_else(|| user.username.clone());
+                        users.push((
+                            user.id.get(),
+                            display,
+                            user.username.clone(),
+                            user.discriminator.clone(),
+                            user.avatar.clone(),
+                        ));
+                    }
                 }
-            }
-        }),
+            }),
     }
     users.sort_by_key(|u| u.1.to_lowercase());
 
     let channels = channel
         .guild_id
         .map(|guild_id| {
-            state.channels.by_guild.with_untracked(|by_guild| {
-                let mut list: Vec<&Channel> = by_guild
-                    .get(&guild_id)
-                    .into_iter()
-                    .flatten()
-                    .filter(|c| {
-                        !matches!(c.kind, 2 | 4 | 13) && state.can(c, Permissions::VIEW_CHANNEL)
-                    })
-                    .collect();
-                list.sort_by_key(|c| (c.position.unwrap_or(0), c.id.get()));
-                list.into_iter()
-                    .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
-                    .collect()
-            })
+            state
+                .channels
+                .by_guild
+                .with_untracked(|by_guild| {
+                    let mut list: Vec<&Channel> = by_guild
+                        .get(&guild_id)
+                        .into_iter()
+                        .flatten()
+                        .filter(|c| {
+                            !matches!(c.kind, 2 | 4 | 13) && state.can(c, Permissions::VIEW_CHANNEL)
+                        })
+                        .collect();
+                    list.sort_by_key(|c| (c.position.unwrap_or(0), c.id.get()));
+                    list.into_iter()
+                        .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
+                        .collect()
+                })
         })
         .unwrap_or_default();
     Candidates { users, channels }
@@ -265,13 +288,16 @@ impl ChipCtx {
         id: u64,
     ) -> Option<(String, Option<String>)> {
         let user_id = Id::<UserMarker>::new(id);
-        self.state.members.by_guild.with_untracked(|by_guild| {
-            by_guild.values().find_map(|members| {
-                members
-                    .get(&user_id)
-                    .map(|m| (m.user.discriminator.clone(), m.user.avatar.clone()))
+        self.state
+            .members
+            .by_guild
+            .with_untracked(|by_guild| {
+                by_guild.values().find_map(|members| {
+                    members
+                        .get(&user_id)
+                        .map(|m| (m.user.discriminator.clone(), m.user.avatar.clone()))
+                })
             })
-        })
     }
 
     fn avatar(
@@ -337,7 +363,9 @@ impl ActionEnv {
                 }
             }
             ItemAction::History(index) => {
-                let query = search.history.with_untracked(|h| h.get(index).cloned());
+                let query = search
+                    .history
+                    .with_untracked(|h| h.get(index).cloned());
                 if let (Some(query), Some(scope)) = (query, self.scope) {
                     search.load(&query);
                     search.submit(scope, query);
@@ -396,7 +424,10 @@ pub fn build_bar(
             .class(cls::BAR_FILL)
     };
 
-    let mut wrap = div().class(cls::BAR_WRAP).dom_id(BAR_DOM_ID).child(bar);
+    let mut wrap = div()
+        .class(cls::BAR_WRAP)
+        .dom_id(BAR_DOM_ID)
+        .child(bar);
     if let Some(channel) = channel {
         let popout = {
             let (state, channel, search, fonts, env, images, backend) = (
@@ -509,7 +540,10 @@ fn build_bar_contents(
             .child(icon(MAGNIFYING_GLASS, TEXT_SECONDARY).class(cls::ICON_GLYPH))
     };
 
-    div().class(cls::BAR).child(editor).child(glyph)
+    div()
+        .class(cls::BAR)
+        .child(editor)
+        .child(glyph)
 }
 
 fn segment_nodes(
@@ -594,7 +628,11 @@ fn handle_key(
         }
         NamedKey::Enter => {
             let current = effective_selected(search.selected.peek(), active, rows);
-            let picked = search.actions.borrow().get(current).cloned();
+            let picked = search
+                .actions
+                .borrow()
+                .get(current)
+                .cloned();
             match picked {
                 Some((action, kind)) if search.popout_open.peek() => env.run(action, kind),
 
@@ -1006,7 +1044,11 @@ pub fn calendar_panel(
     }
     let month_box = div()
         .class(cls::CAL_MONTH)
-        .child(div().class(cls::CAL_TITLE).child(title_node))
+        .child(
+            div()
+                .class(cls::CAL_TITLE)
+                .child(title_node),
+        )
         .child(names)
         .child(grid);
     Node::new("div", PopoverPanelWidget::new())
@@ -1067,10 +1109,16 @@ pub fn build_results(env: &ResultsEnv) -> Node {
     if loading {
         let _ = env.tick.get();
     }
-    let data = result.as_ref().and_then(|r| r.data.clone());
-    let failed = result.as_ref().is_some_and(|r| r.is_hard_error());
+    let data = result
+        .as_ref()
+        .and_then(|r| r.data.clone());
+    let failed = result
+        .as_ref()
+        .is_some_and(|r| r.is_hard_error());
 
-    let total = data.as_ref().map_or(0, |d| d.total_results);
+    let total = data
+        .as_ref()
+        .map_or(0, |d| d.total_results);
     let mut panel = div()
         .class(cls::RESULTS)
         .child(build_results_header(env, &params, total, loading, failed));
@@ -1085,10 +1133,12 @@ pub fn build_results(env: &ResultsEnv) -> Node {
         (None, true) => empty_state(&requiem_i18n::t!(
             "search-something-went-wrong-please-try-searchin"
         )),
-        (None, false) => div().class(cls::LOADING).child(Node::new(
-            "div",
-            PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
-        )),
+        (None, false) => div()
+            .class(cls::LOADING)
+            .child(Node::new(
+                "div",
+                PulsingEllipsisWidget::new(TEXT_DEFAULT, 1.0),
+            )),
     };
     panel = panel.child(body);
 
@@ -1172,7 +1222,9 @@ fn build_sort_menu(env: &ResultsEnv) -> Node {
             })
         })
         .collect();
-    menu(items).class(cls::SORT_MENU).dom_id(SORT_MENU_DOM_ID)
+    menu(items)
+        .class(cls::SORT_MENU)
+        .dom_id(SORT_MENU_DOM_ID)
 }
 
 fn empty_state(message: &str) -> Node {
@@ -1200,13 +1252,16 @@ fn build_results_list(
             .map(|(_, c)| c)
             .or_else(|| {
                 let mut found = None;
-                env.state.channels.by_guild.with_untracked(|by_guild| {
-                    found = by_guild
-                        .values()
-                        .flatten()
-                        .find(|c| c.id == message.channel_id)
-                        .cloned();
-                });
+                env.state
+                    .channels
+                    .by_guild
+                    .with_untracked(|by_guild| {
+                        found = by_guild
+                            .values()
+                            .flatten()
+                            .find(|c| c.id == message.channel_id)
+                            .cloned();
+                    });
                 found
             });
         let order = channel
@@ -1221,7 +1276,11 @@ fn build_results_list(
 
     let mut list = StackProps::vertical()
         .gap(0)
-        .padding(Padding::top(16).with_right(16).with_left(16))
+        .padding(
+            Padding::top(16)
+                .with_right(16)
+                .with_left(16),
+        )
         .build();
     for (_, (channel, messages)) in groups {
         let mut group = div().class(cls::GROUP);
@@ -1266,15 +1325,20 @@ fn channel_header(
         )
         .child(div().class(cls::CHANNEL_NAME_SPACER));
 
-    let parent = channel.and_then(|c| c.parent_id).and_then(|parent_id| {
-        env.state.channels.by_guild.with_untracked(|by_guild| {
-            by_guild
-                .values()
-                .flatten()
-                .find(|c| c.id == parent_id)
-                .and_then(|c| c.name.clone())
-        })
-    });
+    let parent = channel
+        .and_then(|c| c.parent_id)
+        .and_then(|parent_id| {
+            env.state
+                .channels
+                .by_guild
+                .with_untracked(|by_guild| {
+                    by_guild
+                        .values()
+                        .flatten()
+                        .find(|c| c.id == parent_id)
+                        .and_then(|c| c.name.clone())
+                })
+        });
     if let Some(parent) = parent {
         row = row.child(
             div()
@@ -1298,12 +1362,21 @@ fn mention_maps(
 ) -> (Rc<HashMap<u64, String>>, Rc<HashMap<u64, String>>) {
     let mut mentions = HashMap::new();
     if let Some(guild_id) = channel.and_then(|c| c.guild_id) {
-        env.state.members.by_guild.with_untracked(|by_guild| {
-            for member in by_guild.get(&guild_id).into_iter().flat_map(|m| m.values()) {
-                let display = member.user.display_name(member.nick.as_deref());
-                mentions.insert(member.user.id.get(), display);
-            }
-        });
+        env.state
+            .members
+            .by_guild
+            .with_untracked(|by_guild| {
+                for member in by_guild
+                    .get(&guild_id)
+                    .into_iter()
+                    .flat_map(|m| m.values())
+                {
+                    let display = member
+                        .user
+                        .display_name(member.nick.as_deref());
+                    mentions.insert(member.user.id.get(), display);
+                }
+            });
     }
     for user in &message.mentions {
         mentions
@@ -1313,15 +1386,21 @@ fn mention_maps(
     let channels = channel
         .and_then(|c| c.guild_id)
         .map(|guild_id| {
-            env.state.channels.by_guild.with_untracked(|by_guild| {
-                by_guild
-                    .get(&guild_id)
-                    .into_iter()
-                    .flatten()
-                    .filter(|c| env.state.can(c, Permissions::VIEW_CHANNEL))
-                    .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
-                    .collect()
-            })
+            env.state
+                .channels
+                .by_guild
+                .with_untracked(|by_guild| {
+                    by_guild
+                        .get(&guild_id)
+                        .into_iter()
+                        .flatten()
+                        .filter(|c| {
+                            env.state
+                                .can(c, Permissions::VIEW_CHANNEL)
+                        })
+                        .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
+                        .collect()
+                })
         })
         .unwrap_or_default();
     (Rc::new(mentions), Rc::new(channels))
@@ -1376,13 +1455,21 @@ pub fn message_body(
     };
 
     let mut avatar_props = ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
-    if let Some(image) = author.avatar.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.avatar_url(message.author.id, hash))
-    }) {
+    if let Some(image) = author
+        .avatar
+        .as_deref()
+        .and_then(|hash| {
+            env.images.get_or_decode_image(
+                &env.backend
+                    .avatar_url(message.author.id, hash),
+            )
+        })
+    {
         avatar_props = avatar_props.image(image);
     }
-    let avatar = avatar_props.build().class(cls::CARD_AVATAR);
+    let avatar = avatar_props
+        .build()
+        .class(cls::CARD_AVATAR);
 
     let mut header = div().class(cls::CARD_HEADER).child(
         TextProps::styled(name, TextVariant::TEXT_MD_MEDIUM)

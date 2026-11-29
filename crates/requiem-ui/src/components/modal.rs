@@ -217,7 +217,11 @@ pub fn modal(props: ModalProps) -> Node {
     if let Some(controls) = props.controls {
         panel = panel
             .child(div().class(classes_modal::MODAL_BODY_SPACER_TOP))
-            .child(div().class(classes_modal::MODAL_CONTROLS).child(controls));
+            .child(
+                div()
+                    .class(classes_modal::MODAL_CONTROLS)
+                    .child(controls),
+            );
     }
 
     let list_mode = props.list.is_some();
@@ -323,7 +327,9 @@ fn build_header(
         row = row.child(close_node);
     }
 
-    let mut header = div().class(classes_modal::MODAL_HEADER).child(row);
+    let mut header = div()
+        .class(classes_modal::MODAL_HEADER)
+        .child(row);
 
     if let Some(subtitle) = subtitle {
         let mut subtitle_row = div().class(classes_modal::MODAL_SUBTITLE_ROW);

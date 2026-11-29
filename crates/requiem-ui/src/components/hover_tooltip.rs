@@ -92,5 +92,7 @@ pub fn hover_tooltip_layer() -> Node {
             .bind_class(state.visible_signal(), cls::SHOWN, cls::HIDDEN)
             .child(bubble)
     });
-    div().class(cls::HOVER_HOLDER).child(layer)
+    div()
+        .class(cls::HOVER_HOLDER)
+        .child(layer)
 }

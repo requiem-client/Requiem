@@ -24,7 +24,10 @@ fn by_markup(
 ) -> Recipe {
     Recipe::SvgByMarkup {
         name: name.into(),
-        needles: needles.iter().map(|n| n.to_string()).collect(),
+        needles: needles
+            .iter()
+            .map(|n| n.to_string())
+            .collect(),
     }
 }
 fn font(

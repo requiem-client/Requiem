@@ -175,7 +175,8 @@ impl WheelAnimation {
         &self,
         now: Instant,
     ) -> f64 {
-        now.saturating_duration_since(self.start).as_secs_f64()
+        now.saturating_duration_since(self.start)
+            .as_secs_f64()
     }
 
     pub fn target(&self) -> f32 {
@@ -217,7 +218,9 @@ impl WheelAnimation {
         t: f64,
     ) -> f64 {
         let duration = self.total - self.last_retarget;
-        let slope = self.curve.slope((t - self.last_retarget) / duration);
+        let slope = self
+            .curve
+            .slope((t - self.last_retarget) / duration);
         slope * ((self.target - self.initial) / duration)
     }
 
@@ -363,7 +366,11 @@ pub fn scroll_to(
     identity: &str,
     offset: f32,
 ) {
-    PENDING.with(|pending| pending.borrow_mut().insert(identity.to_string(), offset));
+    PENDING.with(|pending| {
+        pending
+            .borrow_mut()
+            .insert(identity.to_string(), offset)
+    });
 }
 
 pub(crate) fn take_scroll_to(identity: &str) -> Option<f32> {

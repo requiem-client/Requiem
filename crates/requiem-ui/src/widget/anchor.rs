@@ -160,7 +160,9 @@ fn position_style(
     (w, h): (f32, f32),
     layer: (f32, f32),
 ) -> (f32, f32) {
-    let align = anchor.align.unwrap_or(PopoverAlign::Start);
+    let align = anchor
+        .align
+        .unwrap_or(PopoverAlign::Start);
     let s = anchor.spacing;
     match side {
         PopoverSide::Top => (horizontal(anchor, align, t, w, layer.0), t.y - s - h),
@@ -279,7 +281,9 @@ mod tests {
         };
         assert_eq!(
             place(
-                &Anchor::new(row).position(PopoverSide::Left).spacing(16.0),
+                &Anchor::new(row)
+                    .position(PopoverSide::Left)
+                    .spacing(16.0),
                 (300.0, 344.0),
                 LAYER
             ),

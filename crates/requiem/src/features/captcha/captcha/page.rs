@@ -68,9 +68,12 @@ pub fn html(
         .iter()
         .map(|font| format!("@font-face {{ font-family: \"gg sans\"; font-weight: {}; src: url(data:font/woff2;base64,{}) format(\"woff2\"); }}\n", font.weight, font.woff2))
         .collect();
-    let graphic = request.graphic.as_ref().map_or_else(String::new, |svg| {
-        format!("data:image/svg+xml;base64,{svg}")
-    });
+    let graphic = request
+        .graphic
+        .as_ref()
+        .map_or_else(String::new, |svg| {
+            format!("data:image/svg+xml;base64,{svg}")
+        });
     TEMPLATE
         .replace("@LANG@", &escape(&request.language))
         .replace("@TITLE@", &escape(&requiem_i18n::t!("captcha-title")))

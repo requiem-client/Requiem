@@ -151,7 +151,9 @@ pub fn radio_group(props: RadioGroupProps) -> Node {
         let ring = Node::new("div", RadioWidget::new(option.state)).class(radio::RING);
         let has_icon = option.icon.is_some();
 
-        let mut row = Node::new("label", btn).class(radio::ROW).child(ring);
+        let mut row = Node::new("label", btn)
+            .class(radio::ROW)
+            .child(ring);
         if has_icon {
             row = row.class(radio::ROW_ICON);
         }

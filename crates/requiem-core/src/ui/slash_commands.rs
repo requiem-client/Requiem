@@ -95,7 +95,8 @@ pub fn index_for(
 ) -> Option<Arc<CommandIndex>> {
     let key = query_key(channel.guild_id, channel.id);
     if spoofed() {
-        env.queries.set_data(&key, spoof_index());
+        env.queries
+            .set_data(&key, spoof_index());
         return env.queries.peek::<CommandIndex>(&key);
     }
     let http = env.http.clone()?;
@@ -120,7 +121,8 @@ pub fn candidates(
             let icon = app.and_then(|app| Some((app.id, app.icon.clone()?)));
             let avatar = icon.map(|(id, hash)| {
                 let (url, images) = (
-                    env.backend.app_icon_url(&id.to_string(), &hash),
+                    env.backend
+                        .app_icon_url(&id.to_string(), &hash),
                     env.images.clone(),
                 );
                 Rc::new(move || images.get_or_decode_image(&url))
@@ -221,15 +223,24 @@ pub fn parse(
         values.push((option.kind, option.name.clone(), coerce(option, rest_text)?));
     }
     for (i, (_, value_start, option)) in marks.iter().enumerate() {
-        let end = marks.get(i + 1).map_or(typed.len(), |next| next.0);
+        let end = marks
+            .get(i + 1)
+            .map_or(typed.len(), |next| next.0);
         let raw = typed[*value_start..end].trim();
         if raw.is_empty() {
             continue;
         }
         values.push((option.kind, option.name.clone(), coerce(option, raw)?));
     }
-    for option in entry.options.iter().filter(|o| o.required) {
-        if !values.iter().any(|(_, name, _)| *name == option.name) {
+    for option in entry
+        .options
+        .iter()
+        .filter(|o| o.required)
+    {
+        if !values
+            .iter()
+            .any(|(_, name, _)| *name == option.name)
+        {
             return Err(ParseError::Missing(option.name.clone()));
         }
     }
@@ -245,7 +256,11 @@ fn mention_id(raw: &str) -> Option<String> {
         .and_then(|r| r.strip_suffix('>'))
         .unwrap_or(raw);
     let digits = inner.trim_start_matches(['@', '#', '&', '!']);
-    (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then(|| digits.to_string())
+    (!digits.is_empty()
+        && digits
+            .chars()
+            .all(|c| c.is_ascii_digit()))
+    .then(|| digits.to_string())
 }
 
 pub fn coerce(
@@ -393,9 +408,19 @@ pub fn dispatch(
             body["data"]["options"]
         ));
 
-        if let Some(me) = env.state.users.current.with_untracked(|u| u.clone()) {
+        if let Some(me) = env
+            .state
+            .users
+            .current
+            .with_untracked(|u| u.clone())
+        {
             let id = time::snowflake_at(chrono::Utc::now().timestamp_millis());
-            let app_id = invocation.entry.command.application_id.get().max(1);
+            let app_id = invocation
+                .entry
+                .command
+                .application_id
+                .get()
+                .max(1);
             let event = serde_json::json!({
                 "id": id.to_string(), "channel_id": channel.id.to_string(), "guild_id": channel.guild_id.map(|g| g.to_string()),
                 "type": 20, "flags": 64, "timestamp": chrono::Utc::now().to_rfc3339(), "content": format!("Ran /{} with {}", invocation.entry.display(), body["data"]["options"]),
@@ -468,7 +493,10 @@ mod tests {
 
     #[test]
     fn subcommands_are_flattened() {
-        let names: Vec<String> = entries().iter().map(CommandEntry::display).collect();
+        let names: Vec<String> = entries()
+            .iter()
+            .map(CommandEntry::display)
+            .collect();
         assert!(names.contains(&"permissions user get".to_string()));
         assert!(names.contains(&"permissions role".to_string()));
         assert!(

@@ -180,11 +180,15 @@ pub fn web_base_url() -> String {
 }
 
 pub fn notify(message: &str) {
-    actions().toasts.show(message, ToastKind::Success);
+    actions()
+        .toasts
+        .show(message, ToastKind::Success);
 }
 
 pub fn notify_failure(message: &str) {
-    actions().toasts.show(message, ToastKind::Failure);
+    actions()
+        .toasts
+        .show(message, ToastKind::Failure);
 }
 
 pub fn copy_with_toast(
@@ -253,7 +257,9 @@ fn build_confirm(
     if request.critical {
         props = props.critical();
     }
-    props.on_confirm(move || on_confirm()).build()
+    props
+        .on_confirm(move || on_confirm())
+        .build()
 }
 
 pub fn install(actions: Actions) {

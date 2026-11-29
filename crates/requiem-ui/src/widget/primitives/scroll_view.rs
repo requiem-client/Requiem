@@ -516,7 +516,8 @@ impl Widget for ScrollViewWidget {
         style: &ComputedStyle,
     ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        self.scrollbar.set((style.scrollbar, style.is_hovered));
+        self.scrollbar
+            .set((style.scrollbar, style.is_hovered));
 
         if self.wheel.is_some() || self.autoscroll.is_some() || self.spring.is_some() {
             crate_paint::animate_region(canvas, bounds);
@@ -734,7 +735,11 @@ impl Widget for ScrollViewWidget {
                     return EventResult::Handled;
                 }
 
-                if button == MouseButton::Middle && self.autoscroll.is_some_and(|a| a.dragged) {
+                if button == MouseButton::Middle
+                    && self
+                        .autoscroll
+                        .is_some_and(|a| a.dragged)
+                {
                     self.autoscroll = None;
                     return EventResult::Handled;
                 }
@@ -830,7 +835,9 @@ impl Widget for ScrollViewWidget {
             }
             chat.last_max_offset = self.max_offset_y;
         }
-        self.offset_y = self.offset_y.clamp(0.0, self.max_offset_y);
+        self.offset_y = self
+            .offset_y
+            .clamp(0.0, self.max_offset_y);
 
         self.tick_wheel();
         self.tick_spring();
@@ -930,7 +937,9 @@ mod wheel_tests {
 
     #[test]
     fn a_wheel_notch_glides_to_100px_and_a_precise_delta_jumps() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         notch(&mut v, -100.0, false);
         assert_eq!(
@@ -961,7 +970,9 @@ mod wheel_tests {
 
     #[test]
     fn a_wheel_glide_damages_only_its_viewport() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let _ = crate_paint::take_animation();
         let mut v = view();
         notch(&mut v, -100.0, false);
@@ -987,7 +998,9 @@ mod wheel_tests {
 
     #[test]
     fn notches_accumulate_while_gliding_and_stop_at_the_end() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         notch(&mut v, -100.0, false);
         notch(&mut v, -100.0, false);
@@ -1006,7 +1019,9 @@ mod wheel_tests {
 
     #[test]
     fn a_glide_carries_on_in_a_rebuilt_view_even_around_a_different_origin() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1033,7 +1048,9 @@ mod wheel_tests {
 
     #[test]
     fn a_notch_during_a_carried_glide_extends_it() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1046,7 +1063,9 @@ mod wheel_tests {
 
     #[test]
     fn any_rebuilt_scroller_picks_up_its_glide_by_identity_without_a_carry() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut first = view();
         first.identify("test-list-scroller");
         notch(&mut first, -100.0, false);
@@ -1235,7 +1254,9 @@ mod wheel_tests {
 
     #[test]
     fn a_stale_glide_is_not_adopted_by_a_much_later_view() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut first = view();
         first.identify("stale-scroller");
         notch(&mut first, -100.0, false);
@@ -1251,7 +1272,9 @@ mod wheel_tests {
 
     #[test]
     fn smooth_scrolling_can_be_switched_off() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         scroll_animation::set_smooth_scrolling(false);
         notch(&mut v, -100.0, false);

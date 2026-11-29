@@ -124,7 +124,10 @@ impl Mute {
         self,
         now_ms: i64,
     ) -> bool {
-        self.muted && self.until_ms.is_none_or(|until| until > now_ms)
+        self.muted
+            && self
+                .until_ms
+                .is_none_or(|until| until > now_ms)
     }
 }
 
@@ -244,7 +247,10 @@ impl GuildSettingsStore {
         let flagged = self.by_guild.with(|all| {
             let settings = all.get(&guild_id)?;
             let channel_flags = |id: Id<ChannelMarker>| {
-                let flags = settings.overrides.get(&id).map_or(0, |o| o.flags);
+                let flags = settings
+                    .overrides
+                    .get(&id)
+                    .map_or(0, |o| o.flags);
                 if flags & CHANNEL_UNREADS_ALL_MESSAGES != 0 {
                     Some(true)
                 } else if flags & CHANNEL_UNREADS_ONLY_MENTIONS != 0 {
@@ -328,8 +334,11 @@ impl GuildSettingsStore {
         &self,
         guild_id: Id<GuildMarker>,
     ) -> GuildSettings {
-        self.by_guild
-            .with(|all| all.get(&Some(guild_id)).cloned().unwrap_or_default())
+        self.by_guild.with(|all| {
+            all.get(&Some(guild_id))
+                .cloned()
+                .unwrap_or_default()
+        })
     }
 
     pub fn guild_mute(
@@ -363,7 +372,11 @@ impl GuildSettingsStore {
         channel_id: Id<ChannelMarker>,
     ) -> Option<Mute> {
         let now = time::now_ms() as i64;
-        Some(self.channel_override(guild_id, channel_id).muted).filter(|m| m.is_active(now))
+        Some(
+            self.channel_override(guild_id, channel_id)
+                .muted,
+        )
+        .filter(|m| m.is_active(now))
     }
 
     pub fn guild_level(

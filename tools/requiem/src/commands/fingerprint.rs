@@ -116,7 +116,9 @@ pub async fn run(
                 "install",
                 "-q",
                 "-r",
-                &checkout.join("requirements.txt").to_string_lossy(),
+                &checkout
+                    .join("requirements.txt")
+                    .to_string_lossy(),
             ],
             None,
         )?;
@@ -166,10 +168,18 @@ pub async fn run(
     let theirs: Value = serde_json::from_slice(&fs::read(&theirs_path)?)?;
     println!(
         "  {DIM}ours: {} ({}) · reference: curl_cffi {} impersonating {}{RESET}",
-        ours["tls_profile"].as_str().unwrap_or("?"),
-        ours["chrome_version"].as_str().unwrap_or("?"),
-        theirs["curl_cffi"].as_str().unwrap_or("?"),
-        theirs["impersonate"].as_str().unwrap_or("?")
+        ours["tls_profile"]
+            .as_str()
+            .unwrap_or("?"),
+        ours["chrome_version"]
+            .as_str()
+            .unwrap_or("?"),
+        theirs["curl_cffi"]
+            .as_str()
+            .unwrap_or("?"),
+        theirs["impersonate"]
+            .as_str()
+            .unwrap_or("?")
     );
 
     let mut failures = 0;
@@ -244,7 +254,12 @@ async fn capture_ours(
             &RequestExtras::default(),
         );
         if let Ok(cookie) = env::var("FINGERPRINT_COOKIE") {
-            headers.insert(header::COOKIE, cookie.parse().context("cookie header")?);
+            headers.insert(
+                header::COOKIE,
+                cookie
+                    .parse()
+                    .context("cookie header")?,
+            );
         }
         let mut request = client
             .request(method, url)
@@ -403,8 +418,12 @@ fn compare(
         bad("headers differ (ours, then reference), in wire order");
         for i in 0..oh.len().max(th.len()) {
             let (o, t) = (
-                oh.get(i).map(String::as_str).unwrap_or("-"),
-                th.get(i).map(String::as_str).unwrap_or("-"),
+                oh.get(i)
+                    .map(String::as_str)
+                    .unwrap_or("-"),
+                th.get(i)
+                    .map(String::as_str)
+                    .unwrap_or("-"),
             );
             if o != t {
                 println!("      {BOLD}{i:>2}{RESET} {o}\n         {t}");
@@ -434,7 +453,10 @@ fn header_lines(value: &Value) -> Vec<String> {
         .as_array()
         .into_iter()
         .flatten()
-        .find_map(|f| f.get("headers").and_then(|h| h.as_array()))
+        .find_map(|f| {
+            f.get("headers")
+                .and_then(|h| h.as_array())
+        })
         .map(|h| {
             h.iter()
                 .filter_map(|l| l.as_str().map(String::from))
@@ -451,7 +473,10 @@ fn diff(
 ) {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
-            for key in x.keys().chain(y.keys().filter(|k| !x.contains_key(*k))) {
+            for key in x
+                .keys()
+                .chain(y.keys().filter(|k| !x.contains_key(*k)))
+            {
                 let p = if path.is_empty() {
                     key.clone()
                 } else {

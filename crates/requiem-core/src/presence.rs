@@ -37,7 +37,9 @@ impl OwnStatus {
     }
 
     pub fn from_str(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|s| s.as_str() == value)
+        Self::ALL
+            .into_iter()
+            .find(|s| s.as_str() == value)
     }
 
     pub fn label(self) -> String {
@@ -92,12 +94,18 @@ impl CustomStatus {
         &self,
         now_ms: u64,
     ) -> bool {
-        self.expires_at_ms.is_some_and(|at| at <= now_ms)
+        self.expires_at_ms
+            .is_some_and(|at| at <= now_ms)
     }
 
     pub fn from_activities(activities: &[wire::Activity]) -> Option<Self> {
-        let activity = activities.iter().find(|a| a.kind == 4)?;
-        let text = activity.state.clone().unwrap_or_default();
+        let activity = activities
+            .iter()
+            .find(|a| a.kind == 4)?;
+        let text = activity
+            .state
+            .clone()
+            .unwrap_or_default();
         let emoji = activity.emoji.as_ref().and_then(|e| {
             Some(StatusEmoji {
                 id: e.id.map(|id| id.get()),

@@ -147,11 +147,17 @@ struct SharedUi {
 }
 
 fn shared_ui(url: &str) -> Rc<SharedUi> {
-    UI_STATES.with(|m| m.borrow_mut().entry(url.to_string()).or_default().clone())
+    UI_STATES.with(|m| {
+        m.borrow_mut()
+            .entry(url.to_string())
+            .or_default()
+            .clone()
+    })
 }
 
 fn perceptual_to_amplitude(p: f32) -> f32 {
-    p.clamp(0.0, 1.0).powf(VOLUME_CURVE_EXPONENT)
+    p.clamp(0.0, 1.0)
+        .powf(VOLUME_CURVE_EXPONENT)
 }
 
 #[derive(Clone, Default)]
@@ -476,13 +482,17 @@ impl VideoWidget {
                 player.seek(0.0);
             }
             player.play();
-            self.view().last_move.set(Some(Instant::now()));
+            self.view()
+                .last_move
+                .set(Some(Instant::now()));
             if !first_play {
-                self.pop.set(Some((Instant::now(), true)));
+                self.pop
+                    .set(Some((Instant::now(), true)));
             }
         } else {
             player.pause();
-            self.pop.set(Some((Instant::now(), false)));
+            self.pop
+                .set(Some((Instant::now(), false)));
         }
         requiem_ui_paint::request_repaint();
     }
@@ -606,7 +616,8 @@ impl VideoWidget {
         });
         if over != self.volume_hovered.get() {
             self.volume_hovered.set(over);
-            self.volume_hover_left_at.set((!over).then(Instant::now));
+            self.volume_hover_left_at
+                .set((!over).then(Instant::now));
         }
     }
 
@@ -659,7 +670,9 @@ impl VideoWidget {
                         player.play();
                     }
                 }
-                self.view().last_move.set(Some(Instant::now()));
+                self.view()
+                    .last_move
+                    .set(Some(Instant::now()));
             }
             Drag::Volume | Drag::None => {}
         }
@@ -693,7 +706,10 @@ impl VideoWidget {
         };
         let version = player.frame_version();
         let mut cache = self.decoded_frame.borrow_mut();
-        if cache.as_ref().is_none_or(|(v, _)| *v != version) {
+        if cache
+            .as_ref()
+            .is_none_or(|(v, _)| *v != version)
+        {
             if let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
@@ -743,7 +759,11 @@ impl VideoWidget {
         let dt = self
             .last_paint
             .replace(Some(now))
-            .map_or(0.0, |t| now.duration_since(t).as_secs_f32().min(0.1));
+            .map_or(0.0, |t| {
+                now.duration_since(t)
+                    .as_secs_f32()
+                    .min(0.1)
+            });
         let mut animating = false;
 
         if self.ui.wants_playing.get() && self.has_ended() {
@@ -771,7 +791,10 @@ impl VideoWidget {
             animating = true;
         }
 
-        let pointer = self.pointer.get().map(|(x, y)| Point::new(x, y));
+        let pointer = self
+            .pointer
+            .get()
+            .map(|(x, y)| Point::new(x, y));
         let seek_hover = self.drag.get() == Drag::Seek
             || layout_hint
                 .zip(pointer)
@@ -880,7 +903,10 @@ impl VideoWidget {
         layout: &Layout,
         now: Instant,
     ) {
-        let pointer = self.pointer.get().map(|(x, y)| Point::new(x, y));
+        let pointer = self
+            .pointer
+            .get()
+            .map(|(x, y)| Point::new(x, y));
         let over =
             |r: Rect| pointer.is_some_and(|p| r.contains(p)) && self.drag.get() == Drag::None;
         let pressed_on = |r: Rect| self.pressed.get() && over(r);
@@ -1169,7 +1195,10 @@ impl Widget for VideoWidget {
 
         if self.is_gifv() {
             canvas.restore();
-            if player.as_ref().is_some_and(VideoPlayer::is_playing) {
+            if player
+                .as_ref()
+                .is_some_and(VideoPlayer::is_playing)
+            {
                 requiem_ui_paint::animate_region_on_wake(
                     canvas,
                     Rect::from_xywh(rect.x, rect.y, rect.width, rect.height),
@@ -1200,7 +1229,10 @@ impl Widget for VideoWidget {
         if animating {
             requiem_ui_paint::request_repaint();
         }
-        if player.as_ref().is_some_and(VideoPlayer::is_playing) {
+        if player
+            .as_ref()
+            .is_some_and(VideoPlayer::is_playing)
+        {
             requiem_ui_paint::animate_region_on_wake(
                 canvas,
                 Rect::from_xywh(rect.x, rect.y, rect.width, rect.height),
@@ -1223,7 +1255,9 @@ impl Widget for VideoWidget {
                     videos.preload(&self.url);
                 }
                 self.pointer.set(Some((x, y)));
-                self.view().last_move.set(Some(Instant::now()));
+                self.view()
+                    .last_move
+                    .set(Some(Instant::now()));
                 self.update_volume_hover(&layout, Some(Point::new(x, y)));
                 match self.drag.get() {
                     Drag::Seek => self.seek_to_fraction(Self::seek_fraction_at(x, &layout)),
@@ -1324,7 +1358,8 @@ impl Widget for VideoWidget {
         self.pointer.set(None);
         self.view().last_move.set(None);
         if self.volume_hovered.replace(false) {
-            self.volume_hover_left_at.set(Some(Instant::now()));
+            self.volume_hover_left_at
+                .set(Some(Instant::now()));
         }
         requiem_ui_paint::request_repaint();
     }
@@ -1420,7 +1455,10 @@ pub fn fullscreen_overlay_node(
         },
         Some(state.player.clone()),
     );
-    widget.view().last_move.set(Some(Instant::now()));
+    widget
+        .view()
+        .last_move
+        .set(Some(Instant::now()));
     div()
         .class(video_player::VIDEO_FULLSCREEN_OVERLAY)
         .child(Node::new("div", widget).class(video_player::VIDEO_FULLSCREEN_VIDEO))

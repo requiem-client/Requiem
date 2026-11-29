@@ -52,10 +52,15 @@ pub fn normalize_base(input: &str) -> Result<String, String> {
         .split_once("://")
         .ok_or("The address must start with https://")?;
     let loopback = |authority: &str| {
-        let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h);
+        let host = authority
+            .rsplit_once(':')
+            .map_or(authority, |(h, _)| h);
         matches!(host, "localhost" | "127.0.0.1" | "[::1]")
     };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let authority = rest
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or("");
     match scheme {
         "https" => {}
         "http" if cfg!(debug_assertions) && loopback(authority) => {}
@@ -88,11 +93,18 @@ pub async fn fetch_keys(
 ) -> Result<Vec<KeyEntry>, String> {
     let url = format!("{base}/v1/keys.json");
     let body = async {
-        let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
+        let response = client
+            .get(&url)
+            .send()
+            .await
+            .map_err(|e| e.to_string())?;
         if !response.status().is_success() {
             return Err(format!("HTTP {}", response.status().as_u16()));
         }
-        let bytes = response.bytes().await.map_err(|e| e.to_string())?;
+        let bytes = response
+            .bytes()
+            .await
+            .map_err(|e| e.to_string())?;
         if bytes.len() > MAX_KEYS_BYTES {
             return Err("the answer is too large".into());
         }
@@ -120,7 +132,8 @@ fn parse_keys(bytes: &[u8]) -> Result<Vec<KeyEntry>, String> {
         ));
     }
     for key in &document.keys {
-        key.verifying_key().map_err(|e| e.to_string())?;
+        key.verifying_key()
+            .map_err(|e| e.to_string())?;
     }
     Ok(document.keys)
 }
@@ -244,7 +257,9 @@ mod tests {
         status: &str,
         body: Vec<u8>,
     ) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let status = status.to_string();
         tokio::spawn(async move {
@@ -265,7 +280,12 @@ mod tests {
     async fn keys_are_fetched_from_a_server_and_refused_when_it_misbehaves() {
         let good = KeyEntry::new("k", &sign_key_from_seed(&[2; 32]).verifying_key());
         let base = serve_once("200 OK", doc(slice::from_ref(&good))).await;
-        assert_eq!(fetch_keys(&Client::new(), &base).await.unwrap(), vec![good]);
+        assert_eq!(
+            fetch_keys(&Client::new(), &base)
+                .await
+                .unwrap(),
+            vec![good]
+        );
 
         let base = serve_once("404 Not Found", vec![]).await;
         assert!(

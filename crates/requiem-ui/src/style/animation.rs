@@ -112,8 +112,11 @@ impl ResolvedKeyframes {
                         "border-color" => values.border_color = scratch.border_color,
                         "color" => values.text_color = scratch.text_color,
                         "transform" => {
-                            values.transform =
-                                Some(scratch.transform.unwrap_or(Transform::IDENTITY))
+                            values.transform = Some(
+                                scratch
+                                    .transform
+                                    .unwrap_or(Transform::IDENTITY),
+                            )
                         }
                         _ => {}
                     }
@@ -248,8 +251,14 @@ pub fn parse(value: &str) -> Vec<AnimationSpec> {
                     named = true;
                 }
             }
-            spec.duration = times.first().copied().unwrap_or(Duration::ZERO);
-            spec.delay = times.get(1).copied().unwrap_or(Duration::ZERO);
+            spec.duration = times
+                .first()
+                .copied()
+                .unwrap_or(Duration::ZERO);
+            spec.delay = times
+                .get(1)
+                .copied()
+                .unwrap_or(Duration::ZERO);
             named.then_some(spec)
         })
         .collect()
@@ -453,7 +462,11 @@ fn progress(
     if elapsed < spec.delay {
         return State::Before;
     }
-    let t = (elapsed - spec.delay).as_secs_f64() / spec.duration.as_secs_f64().max(f64::EPSILON);
+    let t = (elapsed - spec.delay).as_secs_f64()
+        / spec
+            .duration
+            .as_secs_f64()
+            .max(f64::EPSILON);
     if let Iterations::Count(count) = spec.iterations {
         let count = count as f64;
         if t >= count {
@@ -477,7 +490,11 @@ fn apply(
     easing: Easing,
 ) {
     let color_base = |own: Option<Color>, other: Option<Color>| {
-        own.unwrap_or_else(|| other.map(|c| c.with_a(0)).unwrap_or(Color::TRANSPARENT))
+        own.unwrap_or_else(|| {
+            other
+                .map(|c| c.with_a(0))
+                .unwrap_or(Color::TRANSPARENT)
+        })
     };
     let own = out.clone();
     if let Some(o) = keyframes.value_at(
@@ -492,7 +509,8 @@ fn apply(
     if let Some(t) = keyframes.value_at(
         p,
         easing,
-        own.transform.unwrap_or(Transform::IDENTITY),
+        own.transform
+            .unwrap_or(Transform::IDENTITY),
         |v| v.transform,
         Transform::lerp,
     ) {
@@ -510,7 +528,10 @@ fn apply(
             _ => v.text_color,
         };
 
-        let other = keyframes.frames.iter().find_map(|(_, v)| get(v));
+        let other = keyframes
+            .frames
+            .iter()
+            .find_map(|(_, v)| get(v));
         if let Some(c) = keyframes.value_at(p, easing, color_base(*base, other), get, lerp_color) {
             **slot = Some(c);
         }

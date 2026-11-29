@@ -493,7 +493,9 @@ pub fn display_groups(binds: &[&str]) -> Vec<Vec<String>> {
     };
     let parts: Vec<(String, String)> = binds.iter().map(|b| split(b)).collect();
     if parts.len() > 1
-        && parts.iter().all(|(mods, _)| *mods == parts[0].0)
+        && parts
+            .iter()
+            .all(|(mods, _)| *mods == parts[0].0)
         && matches!(
             parts[0].1.as_str(),
             "up" | "down" | "left" | "right" | "pageup" | "pagedown"
@@ -509,10 +511,17 @@ pub fn display_groups(binds: &[&str]) -> Vec<Vec<String>> {
                 .rev()
                 .collect()
         };
-        caps.extend(parts.iter().flat_map(|(_, key)| keycaps(key)));
+        caps.extend(
+            parts
+                .iter()
+                .flat_map(|(_, key)| keycaps(key)),
+        );
         return vec![caps];
     }
-    binds.iter().map(|b| keycaps(b)).collect()
+    binds
+        .iter()
+        .map(|b| keycaps(b))
+        .collect()
 }
 
 #[cfg(test)]

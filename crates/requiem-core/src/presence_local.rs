@@ -70,7 +70,9 @@ impl IdleState {
         now: u64,
         idle_ms: u64,
     ) {
-        self.idle_since = self.idle_since.max(now.saturating_sub(idle_ms));
+        self.idle_since = self
+            .idle_since
+            .max(now.saturating_sub(idle_ms));
         self.check(now);
     }
 
@@ -264,7 +266,9 @@ static STATE: Mutex<Option<LocalPresence>> = Mutex::new(None);
 fn with(f: impl FnOnce(&mut LocalPresence, u64) -> Option<Value>) {
     let now = time::now_ms();
     let payload = {
-        let mut guard = STATE.lock().unwrap_or_else(|e| e.into_inner());
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         f(guard.get_or_insert_with(|| LocalPresence::new(now)), now)
     };
     if let Some(payload) = payload {
@@ -325,7 +329,9 @@ mod tests {
     #[test]
     fn a_stored_dnd_status_is_sent_on_connect() {
         let mut p = LocalPresence::new(0);
-        let payload = p.connection_open(OwnStatus::Dnd, None, 1).unwrap();
+        let payload = p
+            .connection_open(OwnStatus::Dnd, None, 1)
+            .unwrap();
         assert_eq!(
             payload.to_string(),
             r#"{"op":3,"d":{"status":"dnd","since":0,"activities":[],"afk":false}}"#
@@ -354,7 +360,9 @@ mod tests {
         p.connection_open(OwnStatus::Online, None, 1_001);
         p.tick(1_000 + 11 * MIN);
 
-        let back = p.note_activity(1_000 + 12 * MIN).unwrap();
+        let back = p
+            .note_activity(1_000 + 12 * MIN)
+            .unwrap();
         assert_eq!(
             back.to_string(),
             r#"{"op":3,"d":{"status":"online","since":0,"activities":[],"afk":false}}"#

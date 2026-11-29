@@ -43,7 +43,8 @@ impl AuthCoordinator {
     }
 
     pub fn mark_logged_out(&self) {
-        self.logged_out.store(true, Ordering::SeqCst);
+        self.logged_out
+            .store(true, Ordering::SeqCst);
     }
 
     pub fn with_token_account(
@@ -55,7 +56,10 @@ impl AuthCoordinator {
     }
 
     pub fn current_token(&self) -> String {
-        self.token.read().expect("token lock poisoned").clone()
+        self.token
+            .read()
+            .expect("token lock poisoned")
+            .clone()
     }
 
     pub async fn recover_from(

@@ -54,7 +54,9 @@ fn signed(
 fn a_correctly_signed_manifest_opens_and_offers_the_update() {
     let k = key(1);
     let keys = keyset(&[("k1", &k)]);
-    let opened: UpdateManifest = signed(&manifest(), &k).open(&keys, KIND_UPDATE).unwrap();
+    let opened: UpdateManifest = signed(&manifest(), &k)
+        .open(&keys, KIND_UPDATE)
+        .unwrap();
     let current = Version::new(1, 1, 0);
     match opened.check(&policy(&current)).unwrap() {
         Decision::Update { version, artifact } => {

@@ -77,7 +77,11 @@ impl Widget for SliderWidget {
 
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
-        paint.set_color(with_alpha(style.background.unwrap_or(Color::DARK_GRAY)));
+        paint.set_color(with_alpha(
+            style
+                .background
+                .unwrap_or(Color::DARK_GRAY),
+        ));
         canvas.draw_rrect(bar_rrect, &paint);
 
         canvas.save();

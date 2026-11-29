@@ -39,12 +39,17 @@ pub async fn run(
 ) -> Result<i32> {
     let path = out
         .map(Path::to_path_buf)
-        .unwrap_or_else(|| root.join(".cache").join("desktop-identity.json"));
+        .unwrap_or_else(|| {
+            root.join(".cache")
+                .join("desktop-identity.json")
+        });
     let current: Identities = fs::read_to_string(&path)
         .ok()
         .and_then(|raw| serde_json::from_str(&raw).ok())
         .unwrap_or_default();
-    let client = Client::builder().user_agent("Mozilla/5.0").build()?;
+    let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
 
     step(&format!("Reading the {channel} update manifests"));
     let mut manifests = BTreeMap::new();
@@ -165,9 +170,13 @@ async fn cordapi(
         .await
         .ok()?;
     Some(DesktopInfo {
-        host_version: body["properties"]["client_version"].as_str()?.to_string(),
+        host_version: body["properties"]["client_version"]
+            .as_str()?
+            .to_string(),
         native_build_number: body["properties"]["native_build_number"].as_u64(),
-        electron_version: body["metadata"]["electron_version"].as_str()?.to_string(),
+        electron_version: body["metadata"]["electron_version"]
+            .as_str()?
+            .to_string(),
         chrome_version: body["metadata"]["native_chrome_version"]
             .as_str()?
             .to_string(),

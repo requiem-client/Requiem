@@ -57,7 +57,11 @@ pub fn build(
     let title = dm_title(state, dm);
     let mut root = div().class(cls::CONTAINER);
 
-    let person = dm.recipients.first().copied().filter(|_| !dm.is_group());
+    let person = dm
+        .recipients
+        .first()
+        .copied()
+        .filter(|_| !dm.is_group());
     let user = person.and_then(|id| state.users.get(id));
     if let Some(user) = &user {
         let mut props = user_avatar_props(user.id, &user.discriminator, fonts);
@@ -112,7 +116,11 @@ pub fn build(
         None,
         ProfileSurface::Modal,
     )
-    .and_then(|p| p.mutual_guilds.as_ref().map(|g| g.len()))
+    .and_then(|p| {
+        p.mutual_guilds
+            .as_ref()
+            .map(|g| g.len())
+    })
     .unwrap_or(0);
     if mutual > 0 {
         actions = actions

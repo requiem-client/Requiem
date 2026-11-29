@@ -135,7 +135,9 @@ impl Widget for ClickAreaWidget {
             return self.cursor;
         }
 
-        self.on_click.is_some().then_some(CursorIcon::Pointer)
+        self.on_click
+            .is_some()
+            .then_some(CursorIcon::Pointer)
     }
 
     fn absolute_position_override(&self) -> Option<(f32, f32)> {

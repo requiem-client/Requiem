@@ -57,7 +57,10 @@ pub async fn cargo(
     for (name, value) in env.vars() {
         command.env(name, value);
     }
-    let status = command.status().await.context("starting cargo")?;
+    let status = command
+        .status()
+        .await
+        .context("starting cargo")?;
     Ok(status.code().unwrap_or(1))
 }
 

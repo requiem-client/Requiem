@@ -145,7 +145,11 @@ mod tests {
         });
         let profile: UserProfile = serde_json::from_value(json).unwrap();
         assert_eq!(
-            profile.guild_member.unwrap().joined_at.as_deref(),
+            profile
+                .guild_member
+                .unwrap()
+                .joined_at
+                .as_deref(),
             Some("2026-07-17T10:00:00+00:00")
         );
         assert_eq!(profile.connected_accounts[0].kind, "steam");

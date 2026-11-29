@@ -95,7 +95,9 @@ impl Manifest {
         &self,
         name: &str,
     ) -> Option<&Entry> {
-        self.entries.iter().find(|e| e.name == name)
+        self.entries
+            .iter()
+            .find(|e| e.name == name)
     }
 
     pub fn compose(
@@ -112,23 +114,30 @@ impl Manifest {
         };
         let mut builds: HashMap<String, u32> = HashMap::new();
         let mut chunks: HashMap<String, u32> = HashMap::new();
-        let overridden: collections::HashSet<&str> =
-            overlay.entries.iter().map(|e| e.name.as_str()).collect();
+        let overridden: collections::HashSet<&str> = overlay
+            .entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
 
         let mut add = |source: &Manifest, entry: &Entry, out: &mut Manifest| {
             let build = &source.builds[entry.build as usize];
-            let build_index = *builds.entry(build.build_id.clone()).or_insert_with(|| {
-                out.builds.push(build.clone());
-                (out.builds.len() - 1) as u32
-            });
+            let build_index = *builds
+                .entry(build.build_id.clone())
+                .or_insert_with(|| {
+                    out.builds.push(build.clone());
+                    (out.builds.len() - 1) as u32
+                });
             let mut kind = entry.kind.clone();
             if let EntryKind::SvgComponent { chunk, .. } | EntryKind::Text { chunk, .. } = &mut kind
             {
                 let source_chunk = &source.chunks[*chunk as usize];
-                *chunk = *chunks.entry(source_chunk.url.clone()).or_insert_with(|| {
-                    out.chunks.push(source_chunk.clone());
-                    (out.chunks.len() - 1) as u32
-                });
+                *chunk = *chunks
+                    .entry(source_chunk.url.clone())
+                    .or_insert_with(|| {
+                        out.chunks.push(source_chunk.clone());
+                        (out.chunks.len() - 1) as u32
+                    });
             }
             out.entries.push(Entry {
                 name: entry.name.clone(),
@@ -209,7 +218,11 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["old", "new"]
         );
-        let names: Vec<_> = merged.entries.iter().map(|e| e.name.as_str()).collect();
+        let names: Vec<_> = merged
+            .entries
+            .iter()
+            .map(|e| e.name.as_str())
+            .collect();
         assert_eq!(names, ["a", "b", "c"]);
 
         let a = merged.entry("a").unwrap();
@@ -229,7 +242,9 @@ mod tests {
             1
         );
         let chunk_of = |n: &str| match merged.entry(n).unwrap().kind {
-            EntryKind::Text { chunk, .. } => merged.chunks[chunk as usize].url.clone(),
+            EntryKind::Text { chunk, .. } => merged.chunks[chunk as usize]
+                .url
+                .clone(),
             _ => unreachable!(),
         };
         assert_eq!(chunk_of("c"), "https://d/assets/shared.js");

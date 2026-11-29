@@ -50,7 +50,8 @@ impl Store for SelfPresenceStore {
         {
             let proto = user_settings_proto.as_deref();
             let stored = proto.and_then(user_settings::status_from_base64);
-            self.status.set(stored.unwrap_or_default());
+            self.status
+                .set(stored.unwrap_or_default());
             let custom = proto
                 .and_then(user_settings::custom_status_from_base64)
                 .filter(|c| !c.is_expired(time::now_ms()));

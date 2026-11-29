@@ -225,7 +225,9 @@ async fn run_inner(
         }
     };
     report(RtcState::Authenticating);
-    let rtc_connection_id = uuid::Uuid::new_v4().simple().to_string();
+    let rtc_connection_id = uuid::Uuid::new_v4()
+        .simple()
+        .to_string();
     let (gw, mut events) = VoiceGateway::connect(
         &config.client,
         VoiceGatewayConfig {
@@ -750,13 +752,19 @@ fn play_frame(
     frame: Vec<u8>,
     volume: f32,
 ) {
-    let buffer = jitter.entry(ssrc).or_insert_with(JitterBuffer::new);
+    let buffer = jitter
+        .entry(ssrc)
+        .or_insert_with(JitterBuffer::new);
     let (ready, lost) = buffer.push(seq, frame);
 
     if lost > 0 && decoders.contains_key(&ssrc) {
         let mut pcm = vec![0.0f32; STEREO_FRAME_SAMPLES];
         for _ in 0..lost {
-            if let Ok(n) = decoders.get_mut(&ssrc).unwrap().decode_lost(&mut pcm) {
+            if let Ok(n) = decoders
+                .get_mut(&ssrc)
+                .unwrap()
+                .decode_lost(&mut pcm)
+            {
                 let len = n * 2;
                 if let Some(out) = audio_out {
                     out.mix(ssrc, &pcm[..len], volume);
@@ -778,7 +786,11 @@ fn play_frame(
             }
         }
         let mut pcm = vec![0.0f32; STEREO_FRAME_SAMPLES];
-        if let Ok(n) = decoders.get_mut(&ssrc).unwrap().decode(&opus, &mut pcm) {
+        if let Ok(n) = decoders
+            .get_mut(&ssrc)
+            .unwrap()
+            .decode(&opus, &mut pcm)
+        {
             let len = n * 2;
             if let Some(out) = audio_out {
                 out.mix(ssrc, &pcm[..len], volume);

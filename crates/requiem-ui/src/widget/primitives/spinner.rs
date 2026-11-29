@@ -80,7 +80,10 @@ impl Widget for PulsingEllipsisWidget {
             let cx = x + DOT * self.scale / 2.0;
             let mut paint = Paint::default();
             paint.set_anti_alias(true);
-            paint.set_color(self.color.with_a((self.color.a() as f32 * opacity) as u8));
+            paint.set_color(
+                self.color
+                    .with_a((self.color.a() as f32 * opacity) as u8),
+            );
             let dot = Rect::from_xywh(cx - size / 2.0, cy - size / 2.0, size, size);
             canvas.draw_rrect(RRect::new_rect_xy(dot, size / 2.0, size / 2.0), &paint);
             x += (DOT + GAP) * self.scale;

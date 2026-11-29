@@ -106,7 +106,11 @@ pub fn cards(
     if nodes.is_empty() {
         return None;
     }
-    Some(div().class(message_components::COMPONENTS).children(nodes))
+    Some(
+        div()
+            .class(message_components::COMPONENTS)
+            .children(nodes),
+    )
 }
 
 fn node(
@@ -141,15 +145,17 @@ fn text(
     ctx: &Ctx,
     salt: u64,
 ) -> Node {
-    div().class(message_components::TEXT).child(embed_markdown(
-        content,
-        TEXT_LINE_HEIGHT,
-        ctx.images,
-        ctx.backend,
-        ctx.tick,
-        ctx.measure_cache,
-        ctx.key ^ (salt << 32),
-    ))
+    div()
+        .class(message_components::TEXT)
+        .child(embed_markdown(
+            content,
+            TEXT_LINE_HEIGHT,
+            ctx.images,
+            ctx.backend,
+            ctx.tick,
+            ctx.measure_cache,
+            ctx.key ^ (salt << 32),
+        ))
 }
 
 fn separator(component: &Component) -> Node {
@@ -204,7 +210,11 @@ fn section(
             row = row.class(cls::SECTION_CENTERED);
         }
         if let Some(accessory) = node(accessory, ctx, salt) {
-            row = row.child(div().class(cls::SECTION_ACCESSORY).child(accessory));
+            row = row.child(
+                div()
+                    .class(cls::SECTION_ACCESSORY)
+                    .child(accessory),
+            );
         }
     }
     row
@@ -264,7 +274,11 @@ fn gallery(
         }
         _ => mosaic(&items, width, ctx.images, ctx.tick, ctx.viewer),
     };
-    Some(div().class(cls::GALLERY).child(pictures))
+    Some(
+        div()
+            .class(cls::GALLERY)
+            .child(pictures),
+    )
 }
 
 fn file(component: &Component) -> Option<Node> {
@@ -272,15 +286,23 @@ fn file(component: &Component) -> Option<Node> {
     let name = component
         .name
         .clone()
-        .or_else(|| media.url.rsplit('/').next().map(str::to_string))
+        .or_else(|| {
+            media
+                .url
+                .rsplit('/')
+                .next()
+                .map(str::to_string)
+        })
         .filter(|name| !name.is_empty())?;
     let url = media.url.clone();
-    let mut card = div().class(message_components::FILE).child(
-        TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
-            .color(TEXT_STRONG)
-            .line_clamp(1_u32)
-            .build(),
-    );
+    let mut card = div()
+        .class(message_components::FILE)
+        .child(
+            TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build(),
+        );
     if let Some(size) = component.size {
         card = card.child(
             TextProps::styled(file_size(size), TextVariant::TEXT_XS_NORMAL)
@@ -298,20 +320,27 @@ fn file(component: &Component) -> Option<Node> {
 }
 
 fn button(component: &Component) -> Node {
-    let style = component.style.unwrap_or(button_style::PRIMARY);
+    let style = component
+        .style
+        .unwrap_or(button_style::PRIMARY);
     let variant = match style {
         button_style::PRIMARY | button_style::SUCCESS => ButtonVariant::Primary,
         button_style::DANGER => ButtonVariant::CriticalPrimary,
         _ => ButtonVariant::Secondary,
     };
-    let mut label = component.label.clone().unwrap_or_default();
+    let mut label = component
+        .label
+        .clone()
+        .unwrap_or_default();
     if let Some(emoji) = component
         .emoji
         .as_ref()
         .filter(|emoji| emoji.id.is_none())
         .and_then(|emoji| emoji.name.as_deref())
     {
-        label = format!("{emoji} {label}").trim().to_string();
+        label = format!("{emoji} {label}")
+            .trim()
+            .to_string();
     }
     let url = component
         .url
@@ -332,11 +361,16 @@ fn button(component: &Component) -> Node {
 }
 
 fn select(component: &Component) -> Node {
-    let placeholder = component.placeholder.clone().unwrap_or_default();
-    div().class(message_components::SELECT).child(
-        TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
-            .color(TEXT_DEFAULT)
-            .line_clamp(1_u32)
-            .build(),
-    )
+    let placeholder = component
+        .placeholder
+        .clone()
+        .unwrap_or_default();
+    div()
+        .class(message_components::SELECT)
+        .child(
+            TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
+                .color(TEXT_DEFAULT)
+                .line_clamp(1_u32)
+                .build(),
+        )
 }

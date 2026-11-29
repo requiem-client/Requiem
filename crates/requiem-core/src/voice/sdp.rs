@@ -34,7 +34,11 @@ pub fn repair_answer(answer: &str) -> String {
             continue;
         }
         if let Some(rest) = line.strip_prefix("m=audio ") {
-            port = rest.split_whitespace().next().unwrap_or("9").to_string();
+            port = rest
+                .split_whitespace()
+                .next()
+                .unwrap_or("9")
+                .to_string();
         } else if line.starts_with("a=fingerprint") {
             if fingerprint.is_empty() {
                 fingerprint = line.to_string();
@@ -118,7 +122,12 @@ a=candidate:1 1 udp 2130706431 192.168.1.5 54321 typ host\r
         assert!(repaired.contains("a=setup:passive\r\n"));
         assert!(repaired.contains("a=rtpmap:120 opus/48000/2\r\n"));
 
-        assert_eq!(repaired.matches("a=fingerprint").count(), 1);
+        assert_eq!(
+            repaired
+                .matches("a=fingerprint")
+                .count(),
+            1
+        );
     }
 
     #[test]

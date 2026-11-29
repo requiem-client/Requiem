@@ -485,7 +485,10 @@ impl LayoutMap {
         &mut self,
         src_end: usize,
     ) {
-        let covered = self.segs.last().map_or(0, |s| s.src.end);
+        let covered = self
+            .segs
+            .last()
+            .map_or(0, |s| s.src.end);
         if covered < src_end {
             let at = self.text.len();
             self.segs.push(LayoutSeg {
@@ -527,7 +530,11 @@ impl LayoutMap {
         &self,
         lay: usize,
     ) -> usize {
-        for seg in self.segs.iter().filter(|s| !s.lay.is_empty()) {
+        for seg in self
+            .segs
+            .iter()
+            .filter(|s| !s.lay.is_empty())
+        {
             if lay < seg.lay.end {
                 if lay <= seg.lay.start {
                     return seg.src.start;
@@ -666,7 +673,8 @@ impl TextInputWidget {
             let size = (image.width() as f32, image.height() as f32);
             return Some((image, (0.0, 0.0, size.0, size.1)));
         }
-        self.emoji_provider.and_then(|provider| provider(source))
+        self.emoji_provider
+            .and_then(|provider| provider(source))
     }
 
     pub fn with_emoji_provider(
@@ -702,7 +710,8 @@ impl TextInputWidget {
             multi_word: false,
             whole_text: false,
         });
-        self.dynamic_sources.insert(index, source);
+        self.dynamic_sources
+            .insert(index, source);
         self.refresh_popup();
         self
     }
@@ -903,7 +912,8 @@ impl TextInputWidget {
         if self.multiline {
             INSET_Y_MULTILINE
         } else {
-            self.pad_y_override.unwrap_or(WRAP_PAD_Y)
+            self.pad_y_override
+                .unwrap_or(WRAP_PAD_Y)
         }
     }
 
@@ -924,14 +934,16 @@ impl TextInputWidget {
     }
 
     fn line_height(&self) -> f32 {
-        self.line_height.unwrap_or(self.font_size * 1.2)
+        self.line_height
+            .unwrap_or(self.font_size * 1.2)
     }
 
     fn emoji_line_height(
         &self,
         emoji_font_size: f32,
     ) -> f32 {
-        self.line_height.unwrap_or(emoji_font_size * 1.2)
+        self.line_height
+            .unwrap_or(emoji_font_size * 1.2)
     }
 
     fn text_top(
@@ -1016,7 +1028,9 @@ impl TextInputWidget {
         let continues_run = matches!(
             kind,
             EditKind::Insert | EditKind::DeleteBack | EditKind::DeleteForward
-        ) && before.anchor.is_none_or(|a| a == before.cursor)
+        ) && before
+            .anchor
+            .is_none_or(|a| a == before.cursor)
             && self.history.last == Some((kind, before.cursor))
             && !(kind == EditKind::Insert && self.history.last_ended_in_space && !ends_in_space);
         if !continues_run {
@@ -1096,7 +1110,9 @@ impl TextInputWidget {
     }
 
     fn selection_range(&self) -> Option<Range<usize>> {
-        let mut anchor = self.selection_anchor?.min(self.text.len());
+        let mut anchor = self
+            .selection_anchor?
+            .min(self.text.len());
         while !self.text.is_char_boundary(anchor) {
             anchor -= 1;
         }
@@ -1178,7 +1194,8 @@ impl TextInputWidget {
         let Some(range) = self.selection_range() else {
             return false;
         };
-        self.text.replace_range(range.clone(), "");
+        self.text
+            .replace_range(range.clone(), "");
         self.cursor = range.start;
         self.selection_anchor = None;
         true
@@ -1210,7 +1227,11 @@ impl TextInputWidget {
         if self.read_only || self.disabled {
             return;
         }
-        if self.paste_override.as_ref().is_some_and(|hook| hook()) {
+        if self
+            .paste_override
+            .as_ref()
+            .is_some_and(|hook| hook())
+        {
             return;
         }
         let Some(pasted) = clipboard::get_text() else {
@@ -1238,7 +1259,10 @@ impl TextInputWidget {
         let s = match self.max_length {
             Some(max) => {
                 let room = max.saturating_sub(self.text.chars().count());
-                &s[..s.char_indices().nth(room).map_or(s.len(), |(i, _)| i)]
+                &s[..s
+                    .char_indices()
+                    .nth(room)
+                    .map_or(s.len(), |(i, _)| i)]
             }
             None => s,
         };
@@ -1284,7 +1308,8 @@ impl TextInputWidget {
                     .map(|m| m.glyph)
             });
         if let Some(glyph) = glyph {
-            self.text.replace_range(open..self.cursor, &glyph);
+            self.text
+                .replace_range(open..self.cursor, &glyph);
             self.cursor = open + glyph.len();
         }
     }
@@ -1302,7 +1327,8 @@ impl TextInputWidget {
         if prev == self.cursor {
             return;
         }
-        self.text.replace_range(prev..self.cursor, "");
+        self.text
+            .replace_range(prev..self.cursor, "");
         self.cursor = prev;
         self.notify_change();
         self.refresh_popup();
@@ -1321,7 +1347,8 @@ impl TextInputWidget {
         if next == self.cursor {
             return;
         }
-        self.text.replace_range(self.cursor..next, "");
+        self.text
+            .replace_range(self.cursor..next, "");
         self.notify_change();
         self.refresh_popup();
     }
@@ -1334,8 +1361,11 @@ impl TextInputWidget {
         if self.caret_in_code_block() {
             return None;
         }
-        if let Some((trigger_index, trigger)) =
-            self.triggers.iter().enumerate().find(|(_, t)| t.whole_text)
+        if let Some((trigger_index, trigger)) = self
+            .triggers
+            .iter()
+            .enumerate()
+            .find(|(_, t)| t.whole_text)
         {
             if !self.focused {
                 return None;
@@ -1345,7 +1375,11 @@ impl TextInputWidget {
                 .candidates
                 .iter()
                 .enumerate()
-                .filter(|(_, c)| c.display.to_lowercase().contains(&query))
+                .filter(|(_, c)| {
+                    c.display
+                        .to_lowercase()
+                        .contains(&query)
+                })
                 .map(|(i, _)| i)
                 .collect();
             if filtered.is_empty() {
@@ -1364,7 +1398,9 @@ impl TextInputWidget {
 
         for (trigger_index, trigger) in self.triggers.iter().enumerate() {
             let candidate_pos = if trigger.only_at_message_start {
-                before_cursor.starts_with(trigger.trigger_char).then_some(0)
+                before_cursor
+                    .starts_with(trigger.trigger_char)
+                    .then_some(0)
             } else {
                 before_cursor.rfind(trigger.trigger_char)
             };
@@ -1380,7 +1416,10 @@ impl TextInputWidget {
                     .next_back()
                     .is_none_or(char::is_whitespace);
                 if !starts_word
-                    || before_cursor[query_start..].chars().count() < source.min_query_len
+                    || before_cursor[query_start..]
+                        .chars()
+                        .count()
+                        < source.min_query_len
                 {
                     continue;
                 }
@@ -1413,7 +1452,11 @@ impl TextInputWidget {
             .candidates
             .iter()
             .enumerate()
-            .filter(|(_, c)| c.display.to_lowercase().starts_with(&query))
+            .filter(|(_, c)| {
+                c.display
+                    .to_lowercase()
+                    .starts_with(&query)
+            })
             .map(|(i, _)| i)
             .collect();
         if filtered.is_empty() {
@@ -1462,7 +1505,8 @@ impl TextInputWidget {
                 self.cursor = 0;
             } else {
                 let start = popup.query_start - trigger.trigger_char.len_utf8();
-                self.text.replace_range(start..self.cursor, "");
+                self.text
+                    .replace_range(start..self.cursor, "");
                 self.cursor = start;
             }
             self.selection_anchor = None;
@@ -1520,9 +1564,11 @@ impl TextInputWidget {
                 .map(|s| s.peek())
                 .filter(|p| !p.is_empty());
             let full = self.build_flat_buffer_sized(
-                live.as_deref().unwrap_or(&self.placeholder),
+                live.as_deref()
+                    .unwrap_or(&self.placeholder),
                 colors::live(self.placeholder_color),
-                self.placeholder_font_size.unwrap_or(self.font_size),
+                self.placeholder_font_size
+                    .unwrap_or(self.font_size),
             );
             return Layout {
                 full,
@@ -1691,7 +1737,9 @@ impl TextInputWidget {
         &self,
         text: &str,
     ) -> (Buffer, LayoutMap, Vec<(Image, Rect)>) {
-        self.pending_custom_emoji.borrow_mut().clear();
+        self.pending_custom_emoji
+            .borrow_mut()
+            .clear();
         let mut font_system = self.font_system.borrow_mut();
         let metrics = Metrics::new(self.font_size, self.line_height());
         let mut buffer = Buffer::new(&mut font_system, metrics);
@@ -1750,7 +1798,9 @@ impl TextInputWidget {
                         let &(_, id, animated) = custom_emoji_tokens(source)
                             .first()
                             .filter(|_| source.starts_with('<'))?;
-                        self.pending_custom_emoji.borrow_mut().push((id, animated));
+                        self.pending_custom_emoji
+                            .borrow_mut()
+                            .push((id, animated));
                         let blank = surfaces::raster_n32_premul((1, 1))?.image_snapshot();
                         Some((blank, (0.0, 0.0, 1.0, 1.0)))
                     });
@@ -1789,8 +1839,11 @@ impl TextInputWidget {
                     ));
                 }
                 RunKind::Decorated(index) => {
-                    let style = &self.decoration_styles
-                        [(*index).min(self.decoration_styles.len().saturating_sub(1))];
+                    let style = &self.decoration_styles[(*index).min(
+                        self.decoration_styles
+                            .len()
+                            .saturating_sub(1),
+                    )];
                     map.push(run.range.clone(), &text[run.range.clone()], false);
                     spans.push((
                         &text[run.range.clone()],
@@ -1854,7 +1907,9 @@ impl TextInputWidget {
         let base = Attrs::new()
             .family(Family::Name(gg_sans_family(FdWeight::NORMAL, false)))
             .color(to_cosmic_color(colors::live(self.color)));
-        let preedit_attrs = base.clone().underline(UnderlineStyle::Single);
+        let preedit_attrs = base
+            .clone()
+            .underline(UnderlineStyle::Single);
         let spans = [
             (&text[..cursor], base.clone()),
             (self.ime_preedit.as_str(), preedit_attrs),
@@ -1880,7 +1935,11 @@ impl TextInputWidget {
         font_size: f32,
     ) -> Buffer {
         let mut font_system = self.font_system.borrow_mut();
-        let metrics = Metrics::new(font_size, self.line_height.unwrap_or(font_size * 1.2));
+        let metrics = Metrics::new(
+            font_size,
+            self.line_height
+                .unwrap_or(font_size * 1.2),
+        );
         let mut buffer = Buffer::new(&mut font_system, metrics);
         let wrap_width = self.text_wrap_width();
         buffer.set_wrap(if wrap_width.is_some() {
@@ -1926,9 +1985,14 @@ impl TextInputWidget {
 
     fn caret_in_code_block(&self) -> bool {
         self.markdown.code
-            && markdown::composer_code_blocks(&self.text).iter().any(|b| {
-                b.open.end <= self.cursor && b.close.as_ref().is_none_or(|c| self.cursor <= c.start)
-            })
+            && markdown::composer_code_blocks(&self.text)
+                .iter()
+                .any(|b| {
+                    b.open.end <= self.cursor
+                        && b.close
+                            .as_ref()
+                            .is_none_or(|c| self.cursor <= c.start)
+                })
     }
 
     fn code_runs(
@@ -1987,7 +2051,10 @@ impl TextInputWidget {
         const SLOTS: usize = 8;
 
         let mut cache = self.highlight_cache.borrow_mut();
-        if let Some(index) = cache.iter().position(|(l, c, _)| l == lang && c == code) {
+        if let Some(index) = cache
+            .iter()
+            .position(|(l, c, _)| l == lang && c == code)
+        {
             let entry = cache.remove(index);
             let colors = entry.2.clone();
             cache.push(entry);
@@ -2009,18 +2076,24 @@ impl TextInputWidget {
         if !self.markdown.code || self.read_only || self.disabled {
             return false;
         }
-        let selection = self.selection_range().unwrap_or(self.cursor..self.cursor);
+        let selection = self
+            .selection_range()
+            .unwrap_or(self.cursor..self.cursor);
         let first_line = self.text[..selection.start]
             .rfind('\n')
             .map_or(0, |i| i + 1);
         let last_line_end = self.text[selection.end..]
             .find('\n')
             .map_or(self.text.len(), |i| selection.end + i);
-        let in_code = markdown::composer_code_blocks(&self.text).iter().any(|b| {
-            b.content.start <= first_line
-                && last_line_end <= b.content.end
-                && b.close.as_ref().is_none_or(|c| last_line_end < c.start)
-        });
+        let in_code = markdown::composer_code_blocks(&self.text)
+            .iter()
+            .any(|b| {
+                b.content.start <= first_line
+                    && last_line_end <= b.content.end
+                    && b.close
+                        .as_ref()
+                        .is_none_or(|c| last_line_end < c.start)
+            });
         if !in_code {
             return false;
         }
@@ -2039,7 +2112,8 @@ impl TextInputWidget {
         for &start in line_starts.iter().rev() {
             if dedent {
                 if self.text[start..].starts_with("  ") {
-                    self.text.replace_range(start..start + 2, "");
+                    self.text
+                        .replace_range(start..start + 2, "");
                     edits.push((start, -2));
                 }
             } else {
@@ -2063,7 +2137,9 @@ impl TextInputWidget {
                 .sum();
             (offset as isize + delta).max(0) as usize
         };
-        let anchor = self.selection_anchor.unwrap_or(self.cursor);
+        let anchor = self
+            .selection_anchor
+            .unwrap_or(self.cursor);
         self.selection_anchor = Some(shift(anchor).min(self.text.len()));
         self.cursor = shift(self.cursor).min(self.text.len());
         self.notify_change();
@@ -2544,7 +2620,10 @@ impl TextInputWidget {
     ) -> R {
         let mut cache = self.cache.borrow_mut();
         let width_key = self.text_wrap_width().map(f32::to_bits);
-        let live = self.placeholder_live.as_ref().map(|s| s.peek());
+        let live = self
+            .placeholder_live
+            .as_ref()
+            .map(|s| s.peek());
         let live_changed = *self.live_placeholder_seen.borrow() != live;
 
         let cursor_key = (!self.ime_preedit.is_empty()).then_some(self.cursor);
@@ -2569,7 +2648,9 @@ impl TextInputWidget {
             ));
             *self.live_placeholder_seen.borrow_mut() = live;
         }
-        let (.., layout) = cache.as_ref().expect("just populated above");
+        let (.., layout) = cache
+            .as_ref()
+            .expect("just populated above");
         f(layout)
     }
 
@@ -2629,7 +2710,10 @@ impl TextInputWidget {
         popup: &PopupState,
     ) -> PopupGeometry {
         let (outset_left, outset_right) = self.popup_outset;
-        let rect = self.popup_frame.as_ref().map_or(rect, |frame| frame.peek());
+        let rect = self
+            .popup_frame
+            .as_ref()
+            .map_or(rect, |frame| frame.peek());
         let row_height = if popup.dynamic_matches.is_some() {
             POPUP_SMALL_ROW_HEIGHT
         } else {
@@ -2866,9 +2950,14 @@ impl TextInputWidget {
                     .next()
                     .map_or(String::new(), |c| c.to_uppercase().to_string());
                 let mut avatar = super::AvatarWidget::new(
-                    candidate.avatar.as_ref().and_then(|resolve| resolve()),
+                    candidate
+                        .avatar
+                        .as_ref()
+                        .and_then(|resolve| resolve()),
                     initial,
-                    candidate.avatar_color.unwrap_or(Color::TRANSPARENT),
+                    candidate
+                        .avatar_color
+                        .unwrap_or(Color::TRANSPARENT),
                     skia_safe::FontMgr::default()
                         .legacy_make_typeface(None, skia_safe::FontStyle::normal())
                         .expect("a system typeface"),
@@ -2930,7 +3019,9 @@ impl TextInputWidget {
             }
 
             let has_avatar = candidate.avatar_color.is_some() || candidate.avatar.is_some();
-            let primary_color = candidate.name_color.unwrap_or(TEXT_STRONG);
+            let primary_color = candidate
+                .name_color
+                .unwrap_or(TEXT_STRONG);
             let primary_text = if (has_avatar && !candidate.show_trigger) || trigger.whole_text {
                 candidate.display.clone()
             } else {
@@ -2993,7 +3084,9 @@ impl TextInputWidget {
         for run in buffer.layout_runs() {
             for glyph in run.glyphs {
                 let physical_glyph = glyph.physical((0., run.line_y * scale_factor), scale_factor);
-                let glyph_color = glyph.color_opt.map_or(default_color, |c| c);
+                let glyph_color = glyph
+                    .color_opt
+                    .map_or(default_color, |c| c);
                 paint_glyph(
                     canvas,
                     glyph_cache,
@@ -3139,12 +3232,20 @@ fn caret_in_buffer(
         .collect();
     let run = runs
         .iter()
-        .find(|run| run.glyphs.iter().any(|g| g.start == cursor.index))
-        .or_else(|| runs.iter().find(|run| run.cursor_glyph(&cursor).is_some()))
+        .find(|run| {
+            run.glyphs
+                .iter()
+                .any(|g| g.start == cursor.index)
+        })
+        .or_else(|| {
+            runs.iter()
+                .find(|run| run.cursor_glyph(&cursor).is_some())
+        })
         .or(runs.last());
     match run {
         Some(run) => (
-            run.cursor_position(&cursor).unwrap_or(0.0),
+            run.cursor_position(&cursor)
+                .unwrap_or(0.0),
             run.line_top,
             run.line_height,
         ),
@@ -3168,7 +3269,9 @@ fn selection_rects(
         }
         let mut spans: Vec<(f32, f32)> = run.highlight(start, end).collect();
 
-        let ends_source_line = runs.get(i + 1).is_none_or(|next| next.line_i != run.line_i);
+        let ends_source_line = runs
+            .get(i + 1)
+            .is_none_or(|next| next.line_i != run.line_i);
         if ends_source_line && run.line_i < end.line {
             let x = if run.rtl {
                 run.glyphs
@@ -3196,7 +3299,8 @@ fn normalize_line_breaks(s: &str) -> String {
     if !s.contains(BREAKS) {
         return s.to_string();
     }
-    s.replace("\r\n", "\n").replace(BREAKS, "\n")
+    s.replace("\r\n", "\n")
+        .replace(BREAKS, "\n")
 }
 
 fn to_cosmic_color(color: Color) -> CosmicColor {
@@ -3204,9 +3308,11 @@ fn to_cosmic_color(color: Color) -> CosmicColor {
 }
 
 fn buffer_extent(buffer: &Buffer) -> (f32, f32) {
-    buffer.layout_runs().fold((0.0f32, 0.0f32), |(w, h), run| {
-        (w.max(run.line_w), h.max(run.line_top + run.line_height))
-    })
+    buffer
+        .layout_runs()
+        .fold((0.0f32, 0.0f32), |(w, h), run| {
+            (w.max(run.line_w), h.max(run.line_top + run.line_height))
+        })
 }
 
 fn cursor_to_byte(
@@ -3259,7 +3365,10 @@ fn next_grapheme_boundary(
     if from >= s.len() {
         return None;
     }
-    s[from..].graphemes(true).next().map(|g| from + g.len())
+    s[from..]
+        .graphemes(true)
+        .next()
+        .map(|g| from + g.len())
 }
 
 fn snap_to_grapheme_boundary(
@@ -3274,7 +3383,11 @@ fn snap_to_grapheme_boundary(
     if cursor.is_boundary(s, 0).unwrap_or(true) {
         pos
     } else {
-        cursor.prev_boundary(s, 0).ok().flatten().unwrap_or(0)
+        cursor
+            .prev_boundary(s, 0)
+            .ok()
+            .flatten()
+            .unwrap_or(0)
     }
 }
 
@@ -3293,7 +3406,10 @@ fn classify_segment(seg: &str) -> WordClass {
         WordClass::Space
     } else if seg.chars().any(|c| c.is_alphanumeric()) {
         WordClass::Word
-    } else if seg.chars().all(|c| c.is_ascii_punctuation()) {
+    } else if seg
+        .chars()
+        .all(|c| c.is_ascii_punctuation())
+    {
         WordClass::Punct
     } else {
         WordClass::Symbol
@@ -3340,7 +3456,10 @@ fn prev_word_boundary(
     pos: usize,
 ) -> usize {
     let segments = word_segments(text, atoms);
-    let Some(mut i) = segments.iter().rposition(|(r, _)| r.start < pos) else {
+    let Some(mut i) = segments
+        .iter()
+        .rposition(|(r, _)| r.start < pos)
+    else {
         return 0;
     };
     while segments[i].1 == WordClass::Space {
@@ -3359,7 +3478,10 @@ fn next_word_boundary(
     windows_style: bool,
 ) -> usize {
     let segments = word_segments(text, atoms);
-    let Some(mut i) = segments.iter().position(|(r, _)| r.end > pos) else {
+    let Some(mut i) = segments
+        .iter()
+        .position(|(r, _)| r.end > pos)
+    else {
         return text.len();
     };
     if windows_style {
@@ -3369,7 +3491,9 @@ fn next_word_boundary(
         while i < segments.len() && segments[i].1 == WordClass::Space {
             i += 1;
         }
-        segments.get(i).map_or(text.len(), |(r, _)| r.start)
+        segments
+            .get(i)
+            .map_or(text.len(), |(r, _)| r.start)
     } else {
         while segments[i].1 == WordClass::Space {
             i += 1;
@@ -3386,8 +3510,12 @@ fn line_range_at(
     pos: usize,
 ) -> Range<usize> {
     let pos = pos.min(text.len());
-    let start = text[..pos].rfind('\n').map_or(0, |i| i + 1);
-    let end = text[pos..].find('\n').map_or(text.len(), |i| pos + i);
+    let start = text[..pos]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let end = text[pos..]
+        .find('\n')
+        .map_or(text.len(), |i| pos + i);
     start..end
 }
 
@@ -3420,8 +3548,10 @@ impl Widget for TextInputWidget {
             };
             Size {
                 width,
-                height: h.max(self.line_height.unwrap_or(self.font_size * 1.4))
-                    + 2.0 * self.pad_y(),
+                height: h.max(
+                    self.line_height
+                        .unwrap_or(self.font_size * 1.4),
+                ) + 2.0 * self.pad_y(),
             }
         })
     }
@@ -3492,8 +3622,11 @@ impl Widget for TextInputWidget {
                     }
                     self.scroll_x.set(scroll);
                 }
-                self.scroll_x
-                    .set(self.scroll_x.get().clamp(0.0, max_scroll));
+                self.scroll_x.set(
+                    self.scroll_x
+                        .get()
+                        .clamp(0.0, max_scroll),
+                );
 
                 let clip_left = if self.scroll_x.get() > 0.0 {
                     rect.x + self.inset_left
@@ -3526,8 +3659,11 @@ impl Widget for TextInputWidget {
                     }
                     self.scroll_y.set(scroll);
                 }
-                self.scroll_y
-                    .set(self.scroll_y.get().clamp(0.0, max_scroll));
+                self.scroll_y.set(
+                    self.scroll_y
+                        .get()
+                        .clamp(0.0, max_scroll),
+                );
                 canvas.save();
                 canvas.clip_rect(
                     Rect::from_xywh(rect.x, rect.y, rect.width, rect.height),
@@ -3672,7 +3808,11 @@ impl Widget for TextInputWidget {
                     to_cosmic_color(colors::live(self.color)),
                 );
 
-                if quoted.get(run.line_i).copied().unwrap_or(false) {
+                if quoted
+                    .get(run.line_i)
+                    .copied()
+                    .unwrap_or(false)
+                {
                     let mut bar_paint = Paint::default();
                     bar_paint.set_color(QUOTE_BAR_COLOR);
                     bar_paint.set_anti_alias(true);
@@ -4116,7 +4256,8 @@ impl Widget for TextInputWidget {
         {
             self.focused_since = Instant::now();
         }
-        self.size_changed.set(self.content_key() != content_before);
+        self.size_changed
+            .set(self.content_key() != content_before);
         result
     }
 
@@ -4152,7 +4293,11 @@ impl Widget for TextInputWidget {
     ) {
         self.focused = focused;
         self.focused_since = Instant::now();
-        if self.triggers.iter().any(|t| t.whole_text) {
+        if self
+            .triggers
+            .iter()
+            .any(|t| t.whole_text)
+        {
             self.refresh_popup();
         }
         if let Some(callback) = &mut self.on_focus_change {
@@ -5245,7 +5390,10 @@ mod selection_tests {
             "one character after the colon is too short"
         );
         type_text(&mut widget, "m");
-        let popup = widget.popup.as_ref().expect("popup after :sm");
+        let popup = widget
+            .popup
+            .as_ref()
+            .expect("popup after :sm");
         let labels: Vec<&str> = popup
             .dynamic_matches
             .as_ref()
@@ -5299,7 +5447,9 @@ mod selection_tests {
         let row_center = |row: usize| geometry.rows_top + geometry.row_height * (row as f32 + 0.5);
         let x = rect.x + 20.0;
 
-        let extra = widget.extra_hit_rect(rect).expect("popup open");
+        let extra = widget
+            .extra_hit_rect(rect)
+            .expect("popup open");
         assert!(extra.contains(x, row_center(0)) && !rect.contains(x, row_center(0)));
         assert!(
             !extra.contains(x, rect.y + 10.0),
@@ -5470,7 +5620,9 @@ mod layout_invariant_tests {
     ) -> String {
         format!(
             "width {width}, text {:?}",
-            text.chars().take(40).collect::<String>()
+            text.chars()
+                .take(40)
+                .collect::<String>()
         )
     }
 
@@ -5554,7 +5706,10 @@ mod layout_invariant_tests {
                         let (a, b) = (map.cursor(hit, false), map.cursor(pos, false));
 
                         let bidi = layout.full.layout_runs().any(|r| {
-                            r.line_i == b.line && r.glyphs.iter().any(|g| g.level.is_rtl())
+                            r.line_i == b.line
+                                && r.glyphs
+                                    .iter()
+                                    .any(|g| g.level.is_rtl())
                         });
                         if bidi {
                             a.line == b.line
@@ -5646,13 +5801,19 @@ mod layout_invariant_tests {
                     let runs: Vec<_> = layout.full.layout_runs().collect();
                     let last_line = runs.last().map_or(0, |r| r.line_i);
                     for run in &runs {
-                        let row: Vec<_> = rects.iter().filter(|r| r.1 == run.line_top).collect();
+                        let row: Vec<_> = rects
+                            .iter()
+                            .filter(|r| r.1 == run.line_top)
+                            .collect();
                         assert!(
                             row.iter().all(|r| r.3 == LINE),
                             "rect height ({})",
                             label(text, width)
                         );
-                        let left = row.iter().map(|r| r.0).fold(f32::INFINITY, f32::min);
+                        let left = row
+                            .iter()
+                            .map(|r| r.0)
+                            .fold(f32::INFINITY, f32::min);
                         let right = row
                             .iter()
                             .map(|r| r.0 + r.2)
@@ -5745,7 +5906,11 @@ mod layout_invariant_tests {
             EventResult::Handled
         );
         assert!(!widget.relayout_after(&UiEvent::MouseMoved { x: 300.0, y: 120.0 }));
-        assert!(widget.selection_range().is_some_and(|r| !r.is_empty()));
+        assert!(
+            widget
+                .selection_range()
+                .is_some_and(|r| !r.is_empty())
+        );
         assert_eq!(
             widget.handle_event(&UiEvent::MouseMoved { x: 300.4, y: 120.0 }, rect),
             EventResult::Ignored

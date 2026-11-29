@@ -36,7 +36,8 @@ fn zip_of(
 ) {
     let mut w = zip::ZipWriter::new(File::create(path).unwrap());
     for (name, bytes) in entries {
-        w.start_file(*name, SimpleFileOptions::default()).unwrap();
+        w.start_file(*name, SimpleFileOptions::default())
+            .unwrap();
         w.write_all(bytes).unwrap();
     }
     w.finish().unwrap();

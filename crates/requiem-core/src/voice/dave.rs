@@ -47,7 +47,11 @@ impl Dave {
     }
 
     pub fn ready(&self) -> bool {
-        self.protocol_version != 0 && self.session.as_ref().is_some_and(DaveSession::is_ready)
+        self.protocol_version != 0
+            && self
+                .session
+                .as_ref()
+                .is_some_and(DaveSession::is_ready)
     }
 
     pub fn can_passthrough(
@@ -144,11 +148,11 @@ impl Dave {
             "dave proposals"
         );
         let proposals = &payload[1..];
-        let commit = match self.session.as_mut()?.process_proposals(
-            op_type,
-            proposals,
-            Some(recognized_user_ids),
-        ) {
+        let commit = match self
+            .session
+            .as_mut()?
+            .process_proposals(op_type, proposals, Some(recognized_user_ids))
+        {
             Ok(commit) => commit,
             Err(err) => {
                 tracing::error!(%err, "dave process_proposals failed");
@@ -169,7 +173,12 @@ impl Dave {
         transition_id: u16,
     ) -> Result<Option<DaveAction>, ()> {
         tracing::debug!(transition_id, bytes = commit.len(), "dave commit");
-        if let Err(err) = self.session.as_mut().ok_or(())?.process_commit(commit) {
+        if let Err(err) = self
+            .session
+            .as_mut()
+            .ok_or(())?
+            .process_commit(commit)
+        {
             tracing::error!(%err, transition_id, "dave process_commit failed");
             return Err(());
         }
@@ -185,7 +194,12 @@ impl Dave {
         transition_id: u16,
     ) -> Result<Option<DaveAction>, ()> {
         tracing::debug!(transition_id, bytes = welcome.len(), "dave welcome");
-        if let Err(err) = self.session.as_mut().ok_or(())?.process_welcome(welcome) {
+        if let Err(err) = self
+            .session
+            .as_mut()
+            .ok_or(())?
+            .process_welcome(welcome)
+        {
             tracing::error!(%err, transition_id, "dave process_welcome failed");
             return Err(());
         }
@@ -200,7 +214,8 @@ impl Dave {
         transition_id: u16,
         protocol_version: u16,
     ) -> DaveAction {
-        self.pending.insert(transition_id, protocol_version);
+        self.pending
+            .insert(transition_id, protocol_version);
 
         if transition_id == 0 {
             self.execute_transition(transition_id);
@@ -276,7 +291,11 @@ impl Dave {
             );
             return None;
         }
-        match self.session.as_mut()?.encrypt_opus(frame) {
+        match self
+            .session
+            .as_mut()?
+            .encrypt_opus(frame)
+        {
             Ok(frame) => Some(frame.into_owned()),
             Err(err) => {
                 tracing::warn!(%err, "dave opus encrypt failed; sending transport-only frame");

@@ -89,7 +89,10 @@ impl Widget for PopoverCaretWidget {
             paint.set_anti_alias(true);
             canvas.draw_path(&fill_path(), &paint);
         }
-        if let Some(color) = style.border_color.filter(|_| style.border_width > 0.0) {
+        if let Some(color) = style
+            .border_color
+            .filter(|_| style.border_width > 0.0)
+        {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);

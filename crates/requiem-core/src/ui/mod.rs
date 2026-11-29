@@ -675,13 +675,15 @@ pub fn detach(
 
 pub fn borrow_images(cell: &Rc<RefCell<Option<ImageCache>>>) -> cell::Ref<'_, ImageCache> {
     cell::Ref::map(cell.borrow(), |opt| {
-        opt.as_ref().expect("ImageCache not yet installed")
+        opt.as_ref()
+            .expect("ImageCache not yet installed")
     })
 }
 
 pub fn borrow_queries(cell: &Rc<RefCell<Option<QueryClient>>>) -> cell::Ref<'_, QueryClient> {
     cell::Ref::map(cell.borrow(), |opt| {
-        opt.as_ref().expect("QueryClient not yet installed")
+        opt.as_ref()
+            .expect("QueryClient not yet installed")
     })
 }
 
@@ -774,14 +776,19 @@ pub fn find_channel(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
 ) -> Option<(Id<GuildMarker>, Channel)> {
-    let found = state.channels.by_guild.with_untracked(|by_guild| {
-        by_guild.iter().find_map(|(guild_id, channels)| {
-            channels
+    let found = state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            by_guild
                 .iter()
-                .find(|c| c.id == channel_id)
-                .map(|c| (*guild_id, c.clone()))
-        })
-    });
+                .find_map(|(guild_id, channels)| {
+                    channels
+                        .iter()
+                        .find(|c| c.id == channel_id)
+                        .map(|c| (*guild_id, c.clone()))
+                })
+        });
     if let Some((guild_id, _)) = &found {
         state.channels.by_guild.watch(guild_id);
     }
@@ -815,9 +822,11 @@ pub fn channel_icon(
     state: &AppState,
     channel: &Channel,
 ) -> Icon {
-    let limited = channel
-        .guild_id
-        .is_some_and(|guild| state.permissions.role_required(guild, channel));
+    let limited = channel.guild_id.is_some_and(|guild| {
+        state
+            .permissions
+            .role_required(guild, channel)
+    });
     channel_icon_for(channel, limited)
 }
 
@@ -858,15 +867,18 @@ pub fn default_channel(
 ) -> Option<Channel> {
     let guild_id = guild_id?;
     state.channels.by_guild.watch(&guild_id);
-    state.channels.by_guild.with_untracked(|by_guild| {
-        let mut channels: Vec<&Channel> = by_guild
-            .get(&guild_id)?
-            .iter()
-            .filter(|c| c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL))
-            .collect();
-        channels.sort_by_key(|c| c.position.unwrap_or(0));
-        channels.first().map(|c| (*c).clone())
-    })
+    state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            let mut channels: Vec<&Channel> = by_guild
+                .get(&guild_id)?
+                .iter()
+                .filter(|c| c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL))
+                .collect();
+            channels.sort_by_key(|c| c.position.unwrap_or(0));
+            channels.first().map(|c| (*c).clone())
+        })
 }
 
 pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon = primitives::FallbackIcon {
@@ -922,8 +934,12 @@ mod asset_raster_tests {
     fn composited_on_white(image: &skia_safe::Image) -> (i32, i32, Vec<u8>) {
         let (w, h) = (image.width(), image.height());
         let mut surface = surfaces::raster_n32_premul((w, h)).unwrap();
-        surface.canvas().clear(skia_safe::Color::WHITE);
-        surface.canvas().draw_image(image, (0, 0), None);
+        surface
+            .canvas()
+            .clear(skia_safe::Color::WHITE);
+        surface
+            .canvas()
+            .draw_image(image, (0, 0), None);
         let info = skia_safe::ImageInfo::new(
             (w, h),
             skia_safe::ColorType::RGBA8888,

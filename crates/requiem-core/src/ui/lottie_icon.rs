@@ -256,7 +256,10 @@ impl Widget for HoverLottie {
     ) {
         let hovered = hover_clock(&self.hover_started_at, style.is_hovered);
         let frame = hovered.map_or(0.0, |at| {
-            at.elapsed().as_secs_f64().min(self.frames / FPS) * FPS
+            at.elapsed()
+                .as_secs_f64()
+                .min(self.frames / FPS)
+                * FPS
         });
         let icon = if hovered.is_some() {
             &self.hover

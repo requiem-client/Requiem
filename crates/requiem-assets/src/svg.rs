@@ -94,7 +94,11 @@ fn write_element(
     for child in &element.children {
         match child {
             SvgNode::Element(inner) => write_element(inner, out, false),
-            SvgNode::Text(text) => out.push_str(&text.replace('&', "&amp;").replace('<', "&lt;")),
+            SvgNode::Text(text) => out.push_str(
+                &text
+                    .replace('&', "&amp;")
+                    .replace('<', "&lt;"),
+            ),
         }
     }
     out.push_str("</");
@@ -231,7 +235,11 @@ impl<'a> Visit<'a> for Collector {
         &mut self,
         switch: &SwitchStatement<'a>,
     ) {
-        let Some(default) = switch.cases.iter().find(|case| case.test.is_none()) else {
+        let Some(default) = switch
+            .cases
+            .iter()
+            .find(|case| case.test.is_none())
+        else {
             walk::walk_switch_statement(self, switch);
             return;
         };
@@ -265,15 +273,18 @@ impl Collector {
         props: &ObjectExpression<'_>,
     ) {
         let literal = |wanted: &str| -> Option<Option<String>> {
-            props.properties.iter().find_map(|p| match p {
-                ObjectPropertyKind::ObjectProperty(p) if prop_name(&p.key) == Some(wanted) => {
-                    Some(match &p.value {
-                        Expression::StringLiteral(s) => Some(s.value.to_string()),
-                        _ => None,
-                    })
-                }
-                _ => None,
-            })
+            props
+                .properties
+                .iter()
+                .find_map(|p| match p {
+                    ObjectPropertyKind::ObjectProperty(p) if prop_name(&p.key) == Some(wanted) => {
+                        Some(match &p.value {
+                            Expression::StringLiteral(s) => Some(s.value.to_string()),
+                            _ => None,
+                        })
+                    }
+                    _ => None,
+                })
         };
         match tag {
             "svg" => {

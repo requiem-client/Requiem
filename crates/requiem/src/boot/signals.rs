@@ -106,7 +106,11 @@ fn attachments_state(
         pick_files: {
             let proxy_slot = services.proxy_slot.clone();
             Rc::new(move |channel_id: Id<ChannelMarker>| {
-                let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").clone() else {
+                let Some(proxy) = proxy_slot
+                    .lock()
+                    .expect("proxy slot poisoned")
+                    .clone()
+                else {
                     return;
                 };
                 thread::spawn(move || {
@@ -154,7 +158,11 @@ fn attachments_state(
 fn media_viewer_state(services: &Services) -> MediaViewerState {
     let proxy_slot = services.proxy_slot.clone();
     let save_to_disk = Rc::new(move |bytes: Vec<u8>, filename: String| {
-        let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").clone() else {
+        let Some(proxy) = proxy_slot
+            .lock()
+            .expect("proxy slot poisoned")
+            .clone()
+        else {
             return;
         };
 

@@ -99,7 +99,10 @@ pub fn row(
                 .build(info),
         );
     }
-    div().class(cls::ROW).child(checkbox).child(trailing)
+    div()
+        .class(cls::ROW)
+        .child(checkbox)
+        .child(trailing)
 }
 
 pub fn tier_chip(tier: &str) -> Option<Node> {
@@ -152,5 +155,7 @@ pub fn can_exfiltrate<'a>(granted: impl Iterator<Item = &'a str> + Clone) -> boo
     granted
         .clone()
         .any(|p| p.starts_with("messages.read") || p.starts_with("messages.intercept"))
-        && granted.clone().any(|p| p.starts_with("network:"))
+        && granted
+            .clone()
+            .any(|p| p.starts_with("network:"))
 }

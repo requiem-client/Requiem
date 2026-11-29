@@ -97,7 +97,9 @@ pub struct Transport {
 }
 
 fn lock(origin: &StdMutex<Origin>) -> sync::MutexGuard<'_, Origin> {
-    origin.lock().unwrap_or_else(|e| e.into_inner())
+    origin
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
 }
 
 impl Transport {
@@ -172,10 +174,15 @@ impl Transport {
             .unwrap_or_else(|e| e.into_inner())
             .iter()
             .filter_map(|(key, origin)| {
-                let until = lock(origin).alt_svc_until.filter(|until| *until > now)?;
+                let until = lock(origin)
+                    .alt_svc_until
+                    .filter(|until| *until > now)?;
                 Some((
                     key.clone(),
-                    until.duration_since(UNIX_EPOCH).ok()?.as_secs(),
+                    until
+                        .duration_since(UNIX_EPOCH)
+                        .ok()?
+                        .as_secs(),
                 ))
             })
             .collect();
@@ -263,7 +270,10 @@ impl Transport {
 }
 
 fn split_authority(authority: &str) -> (String, String, u16) {
-    let authority = authority.rsplit('@').next().unwrap_or(authority);
+    let authority = authority
+        .rsplit('@')
+        .next()
+        .unwrap_or(authority);
     let (host, port) = match authority.rsplit_once(':') {
         Some((host, port))
             if port.parse::<u16>().is_ok() && !host.ends_with(']')
@@ -284,12 +294,18 @@ pub fn parse_alt_svc(
     value: &str,
     port: u16,
 ) -> Option<Option<Duration>> {
-    if value.trim().eq_ignore_ascii_case("clear") {
+    if value
+        .trim()
+        .eq_ignore_ascii_case("clear")
+    {
         return Some(None);
     }
     for entry in value.split(',') {
         let mut parts = entry.split(';');
-        let Some((protocol, target)) = parts.next().and_then(|p| p.trim().split_once('=')) else {
+        let Some((protocol, target)) = parts
+            .next()
+            .and_then(|p| p.trim().split_once('='))
+        else {
             continue;
         };
         if protocol.trim() != "h3" {
@@ -297,7 +313,10 @@ pub fn parse_alt_svc(
         }
         let target = target.trim().trim_matches('"');
 
-        let Some(alt_port) = target.strip_prefix(':').and_then(|p| p.parse::<u16>().ok()) else {
+        let Some(alt_port) = target
+            .strip_prefix(':')
+            .and_then(|p| p.parse::<u16>().ok())
+        else {
             continue;
         };
         if alt_port != port && alt_port != 443 {
@@ -307,7 +326,11 @@ pub fn parse_alt_svc(
         for parameter in parts {
             if let Some((name, value)) = parameter.trim().split_once('=') {
                 if name.trim() == "ma" {
-                    max_age = value.trim().trim_matches('"').parse().unwrap_or(86_400);
+                    max_age = value
+                        .trim()
+                        .trim_matches('"')
+                        .parse()
+                        .unwrap_or(86_400);
                 }
             }
         }
@@ -341,7 +364,11 @@ impl Http3Transport for Transport {
                     {
                         return None;
                     }
-                    if let Some(connection) = state.connection.as_ref().filter(|c| c.is_alive()) {
+                    if let Some(connection) = state
+                        .connection
+                        .as_ref()
+                        .filter(|c| c.is_alive())
+                    {
                         return Some(Arc::new(Session {
                             connection: connection.clone(),
                             transport: this.clone(),
@@ -356,7 +383,10 @@ impl Http3Transport for Transport {
                     state.changed.subscribe()
                 };
 
-                if time::timeout_at(deadline, changed.changed()).await.is_err() {
+                if time::timeout_at(deadline, changed.changed())
+                    .await
+                    .is_err()
+                {
                     return None;
                 }
             }
@@ -382,7 +412,10 @@ impl Http3Transport for Transport {
         }
 
         let new_intermediates = tls::seen_intermediates().len()
-            != self.inner.saved_intermediates.load(Ordering::Relaxed);
+            != self
+                .inner
+                .saved_intermediates
+                .load(Ordering::Relaxed);
         let Some(verdict) = verdict else {
             if new_intermediates {
                 self.save();

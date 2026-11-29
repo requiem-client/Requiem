@@ -172,7 +172,11 @@ impl HeaderMapTable {
     }
 
     fn in_order(&self) -> Vec<String> {
-        self.slots.iter().flatten().cloned().collect()
+        self.slots
+            .iter()
+            .flatten()
+            .cloned()
+            .collect()
     }
 }
 
@@ -194,9 +198,23 @@ pub fn wire_order(
         .copied()
         .filter(|n| has(n))
         .collect();
-    insertion.extend(present.iter().map(String::as_str).filter(|n| !known(n)));
-    insertion.extend(SET_AFTER_CALLER.iter().copied().filter(|n| has(n)));
-    let present_blink: Vec<&str> = BLINK_ADDED.iter().copied().filter(|n| has(n)).collect();
+    insertion.extend(
+        present
+            .iter()
+            .map(String::as_str)
+            .filter(|n| !known(n)),
+    );
+    insertion.extend(
+        SET_AFTER_CALLER
+            .iter()
+            .copied()
+            .filter(|n| has(n)),
+    );
+    let present_blink: Vec<&str> = BLINK_ADDED
+        .iter()
+        .copied()
+        .filter(|n| has(n))
+        .collect();
     let tail: Vec<&str> = AFTER_MAP
         .iter()
         .copied()
@@ -258,7 +276,9 @@ mod tests {
     };
 
     fn names(list: &str) -> Vec<String> {
-        list.split(',').map(str::to_string).collect()
+        list.split(',')
+            .map(str::to_string)
+            .collect()
     }
 
     const MEASURED: [(&str, bool, &str); 6] = [
@@ -368,20 +388,30 @@ mod tests {
                             "user-agent",
                             "accept",
                         ]);
-                        let present: Vec<String> = present.iter().map(|n| n.to_string()).collect();
+                        let present: Vec<String> = present
+                            .iter()
+                            .map(|n| n.to_string())
+                            .collect();
                         let got: Vec<String> = wire_order(&present, has_content_length)
                             .into_iter()
                             .filter(|n| !TAIL.contains(&n.as_str()))
                             .collect();
                         let mask = got.iter().fold(0u32, |mask, name| {
-                            mask | 1 << NAMES.iter().position(|n| n == name).unwrap()
+                            mask | 1
+                                << NAMES
+                                    .iter()
+                                    .position(|n| n == name)
+                                    .unwrap()
                         });
                         let measured = ORDERS
                             .iter()
                             .find(|(set, _)| *set == mask)
                             .unwrap_or_else(|| panic!("no measurement for {got:?}"))
                             .1;
-                        let want: Vec<&str> = measured.iter().map(|i| NAMES[*i as usize]).collect();
+                        let want: Vec<&str> = measured
+                            .iter()
+                            .map(|i| NAMES[*i as usize])
+                            .collect();
                         assert_eq!(
                             got, want,
                             "content-type {has_content_type}, content-length {has_content_length}, logged in {logged_in}, bits {bits:03b}, captcha {captcha:?}"

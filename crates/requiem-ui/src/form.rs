@@ -78,7 +78,11 @@ impl Form {
         &self,
         key: &str,
     ) -> String {
-        self.text.borrow().get(key).cloned().unwrap_or_default()
+        self.text
+            .borrow()
+            .get(key)
+            .cloned()
+            .unwrap_or_default()
     }
 
     pub fn trimmed(
@@ -135,7 +139,8 @@ impl Form {
     ) {
         let message = message.into();
         self.errors.update(|e| {
-            e.fields.insert(field.to_string(), message);
+            e.fields
+                .insert(field.to_string(), message);
         });
     }
 
@@ -143,7 +148,8 @@ impl Form {
         &self,
         message: impl Into<String>,
     ) {
-        self.errors.set(FormErrors::with_general(message));
+        self.errors
+            .set(FormErrors::with_general(message));
     }
 
     pub fn require(
@@ -180,7 +186,8 @@ impl Form {
             .focused(focused)
             .autofocus(focused)
             .on_change(move |value: &str| {
-                text.borrow_mut().insert(key, value.to_string());
+                text.borrow_mut()
+                    .insert(key, value.to_string());
             })
             .on_focus_change(move |is_focused: bool| {
                 if is_focused {
@@ -198,7 +205,8 @@ impl Form {
         let mut on_submit = on_submit;
         TextFieldProps::new(
             title,
-            self.input(key).on_submit(move |_: String| on_submit()),
+            self.input(key)
+                .on_submit(move |_: String| on_submit()),
         )
         .error(self.errors.get().field(key))
     }
@@ -211,8 +219,12 @@ mod tests {
     #[test]
     fn require_marks_only_empty_fields() {
         let form = Form::new(None);
-        form.text.borrow_mut().insert("a", "  ".into());
-        form.text.borrow_mut().insert("b", "x".into());
+        form.text
+            .borrow_mut()
+            .insert("a", "  ".into());
+        form.text
+            .borrow_mut()
+            .insert("b", "x".into());
         assert!(!form.require(&["a", "b", "c"]));
         let errors = form.errors();
         assert_eq!(errors.field("a").as_deref(), Some(REQUIRED_MESSAGE));
@@ -224,7 +236,9 @@ mod tests {
     #[test]
     fn reset_clears_everything() {
         let form = Form::new(Some("a"));
-        form.text.borrow_mut().insert("a", "x".into());
+        form.text
+            .borrow_mut()
+            .insert("a", "x".into());
         form.set_general_error("nope");
         form.reset(Some("b"));
         assert_eq!(form.value("a"), "");

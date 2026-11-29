@@ -79,7 +79,9 @@ fn cached(
             return hit.clone();
         }
         let parsed = make(key).map(Rc::new);
-        cache.borrow_mut().insert(key.to_string(), parsed.clone());
+        cache
+            .borrow_mut()
+            .insert(key.to_string(), parsed.clone());
         parsed
     })
 }
@@ -287,7 +289,10 @@ impl SvgPart {
     ) -> Paint {
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
-        let base = self.color.map(|c| c.with_a(255)).unwrap_or(tint);
+        let base = self
+            .color
+            .map(|c| c.with_a(255))
+            .unwrap_or(tint);
         paint.set_color(base);
         paint.set_alpha_f(base.a() as f32 / 255.0 * self.opacity);
         match &self.kind {

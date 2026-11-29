@@ -148,17 +148,23 @@ mod wasapi {
             &self,
             playing: bool,
         ) {
-            self.control.playing.store(playing, Ordering::Release);
+            self.control
+                .playing
+                .store(playing, Ordering::Release);
         }
 
         pub fn flush(&self) {
-            self.control.flush.store(true, Ordering::Release);
+            self.control
+                .flush
+                .store(true, Ordering::Release);
         }
     }
 
     impl Drop for AudioOut {
         fn drop(&mut self) {
-            self.control.quit.store(true, Ordering::Release);
+            self.control
+                .quit
+                .store(true, Ordering::Release);
             if let Some(thread) = self.thread.take() {
                 let _ = thread.join();
             }
@@ -311,7 +317,9 @@ mod wasapi {
             // in `init_with_format`), valid until ReleaseBuffer.
             unsafe {
                 let padding = self.client.GetCurrentPadding()?;
-                let available = self.buffer_frames.saturating_sub(padding);
+                let available = self
+                    .buffer_frames
+                    .saturating_sub(padding);
                 if available == 0 {
                     return Ok(());
                 }
@@ -327,7 +335,8 @@ mod wasapi {
                     available as usize * self.channels as usize,
                 );
                 fill(samples, delay);
-                self.render.ReleaseBuffer(available, 0)?;
+                self.render
+                    .ReleaseBuffer(available, 0)?;
                 *written_frames += available as u64;
             }
             Ok(())
@@ -347,7 +356,10 @@ mod wasapi {
                     if control.quit.load(Ordering::Acquire) {
                         return Ok(());
                     }
-                    if control.flush.swap(false, Ordering::AcqRel) {
+                    if control
+                        .flush
+                        .swap(false, Ordering::AcqRel)
+                    {
                         // SAFETY: COM call on the live WASAPI interfaces this renderer owns, with
                         // valid locals as arguments.
                         unsafe {

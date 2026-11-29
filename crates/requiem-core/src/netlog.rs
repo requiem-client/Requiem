@@ -55,6 +55,8 @@ pub fn entries() -> Vec<NetEntry> {
 }
 
 pub fn clear() {
-    LOG.lock().expect("net log poisoned").clear();
+    LOG.lock()
+        .expect("net log poisoned")
+        .clear();
     VERSION.fetch_add(1, Ordering::AcqRel);
 }

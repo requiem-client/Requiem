@@ -271,7 +271,9 @@ impl State {
     }
 
     fn gesture(&self) -> bool {
-        self.shared.gesture.load(Ordering::Acquire)
+        self.shared
+            .gesture
+            .load(Ordering::Acquire)
     }
 
     fn get<T: 'static>(
@@ -330,7 +332,8 @@ impl State {
     }
 
     fn registrations_changed(&self) {
-        self.services.status_changed(&self.plugin_id);
+        self.services
+            .status_changed(&self.plugin_id);
     }
 
     fn check_url(
@@ -348,7 +351,10 @@ impl State {
         if matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1" | "[::1]") {
             return self.need("network.localhost");
         }
-        let granted = self.granted.read().expect("grants lock poisoned");
+        let granted = self
+            .granted
+            .read()
+            .expect("grants lock poisoned");
         let allowed = granted
             .iter()
             .filter_map(|p| p.strip_prefix("network:"))
@@ -371,7 +377,10 @@ impl State {
             {
                 return Err(invalid(format!("bad asset path: {path}")));
             }
-            let full = self.package_dir.join("assets").join(path);
+            let full = self
+                .package_dir
+                .join("assets")
+                .join(path);
             return if full.is_file() {
                 Ok(format!("plugin:{}", full.display()))
             } else {
@@ -393,7 +402,8 @@ impl State {
         update: OverlayUpdate,
     ) -> Result<(), WitError> {
         self.need("messages.intercept-incoming")?;
-        self.services.overlay(&self.plugin_id, update);
+        self.services
+            .overlay(&self.plugin_id, update);
         Ok(())
     }
 }
@@ -403,9 +413,13 @@ pub(crate) fn url_host(url: &str) -> Option<String> {
         .iter()
         .find_map(|scheme| url.strip_prefix(scheme))?;
     let authority = rest.split(['/', '?', '#']).next()?;
-    let authority = authority.rsplit_once('@').map_or(authority, |(_, a)| a);
+    let authority = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, a)| a);
     let host = if authority.starts_with('[') {
-        authority.split_once(']').map(|(h, _)| format!("{h}]"))?
+        authority
+            .split_once(']')
+            .map(|(h, _)| format!("{h}]"))?
     } else {
         authority.split(':').next()?.to_string()
     };
@@ -444,8 +458,13 @@ pub(crate) fn route_matches(
     }
     let path = path.split('?').next().unwrap_or(path);
     let (pattern, path): (Vec<_>, Vec<_>) = (
-        pattern.trim_matches('/').split('/').collect(),
-        path.trim_matches('/').split('/').collect(),
+        pattern
+            .trim_matches('/')
+            .split('/')
+            .collect(),
+        path.trim_matches('/')
+            .split('/')
+            .collect(),
     );
     pattern.len() == path.len()
         && pattern
@@ -472,7 +491,9 @@ fn snowflake(
     key: &str,
 ) -> Option<u64> {
     let value = json.get(key)?;
-    value.as_u64().or_else(|| value.as_str()?.parse().ok())
+    value
+        .as_u64()
+        .or_else(|| value.as_str()?.parse().ok())
 }
 
 fn sid_opt<T>(id: Option<Id<T>>) -> Option<Snowflake> {
@@ -488,7 +509,10 @@ fn hid_opt<T>(id: Option<Snowflake>) -> Option<Id<T>> {
 }
 
 fn sids<T: Copy>(ids: &[Id<T>]) -> Vec<Snowflake> {
-    ids.iter().copied().map(|id| id.get()).collect()
+    ids.iter()
+        .copied()
+        .map(|id| id.get())
+        .collect()
 }
 
 impl wit::types::Host for State {}
@@ -506,7 +530,8 @@ impl wit::log::Host for State {
             wit::log::Level::Warn => LogLevel::Warn,
             wit::log::Level::Error => LogLevel::Error,
         };
-        self.services.log(&self.plugin_id, level, &message);
+        self.services
+            .log(&self.plugin_id, level, &message);
     }
 }
 
@@ -522,10 +547,12 @@ impl wit::storage::Host for State {
         key: String,
         value: Vec<u8>,
     ) -> Result<(), WitError> {
-        self.kv.set(key, value).map_err(|(code, message)| WitError {
-            code: code.into(),
-            message,
-        })
+        self.kv
+            .set(key, value)
+            .map_err(|(code, message)| WitError {
+                code: code.into(),
+                message,
+            })
     }
     fn delete(
         &mut self,
@@ -1070,7 +1097,9 @@ impl wit::model::HostMessage for State {
         this: Resource<MessageRes>,
     ) -> Vec<Resource<EmbedRes>> {
         let list = self.get(&this).0.embeds.clone();
-        list.into_iter().map(|e| self.push(EmbedRes(e))).collect()
+        list.into_iter()
+            .map(|e| self.push(EmbedRes(e)))
+            .collect()
     }
     fn reactions(
         &mut self,
@@ -1367,7 +1396,9 @@ impl wit::client::Host for State {
         if !self.has("guilds.read") {
             return None;
         }
-        self.services.guild(hid(id)).map(|g| self.push(GuildRes(g)))
+        self.services
+            .guild(hid(id))
+            .map(|g| self.push(GuildRes(g)))
     }
     fn guilds(&mut self) -> Vec<Resource<GuildRes>> {
         if !self.has("guilds.read") {
@@ -1636,7 +1667,10 @@ impl wit::client::Host for State {
             .services
             .fetch_members(hid(guild_id), &query, limit.clamp(1, 100))
             .map_err(wit_error)?;
-        Ok(list.into_iter().map(|m| self.push(MemberRes(m))).collect())
+        Ok(list
+            .into_iter()
+            .map(|m| self.push(MemberRes(m)))
+            .collect())
     }
 }
 
@@ -1668,7 +1702,10 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
             .and_then(|v| v.as_array())
             .map(|a| {
                 a.iter()
-                    .filter_map(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()))
+                    .filter_map(|v| {
+                        v.as_u64()
+                            .or_else(|| v.as_str()?.parse().ok())
+                    })
                     .collect()
             })
             .unwrap_or_default(),
@@ -1837,7 +1874,9 @@ impl wit::actions::Host for State {
     }
     fn read_clipboard(&mut self) -> Result<String, WitError> {
         self.need("clipboard.read")?;
-        self.services.read_clipboard(&self.id()).map_err(wit_error)
+        self.services
+            .read_clipboard(&self.id())
+            .map_err(wit_error)
     }
     fn open_url(
         &mut self,
@@ -1846,7 +1885,9 @@ impl wit::actions::Host for State {
         if !(url.starts_with("https://") || url.starts_with("http://")) {
             return Err(invalid("only http(s) links can be opened"));
         }
-        self.services.open_url(&self.id(), &url).map_err(wit_error)
+        self.services
+            .open_url(&self.id(), &url)
+            .map_err(wit_error)
     }
 }
 
@@ -1864,7 +1905,9 @@ impl wit::navigation::Host for State {
         &mut self,
         guild_id: Snowflake,
     ) -> Result<(), WitError> {
-        self.services.open_guild(hid(guild_id)).map_err(wit_error)
+        self.services
+            .open_guild(hid(guild_id))
+            .map_err(wit_error)
     }
     fn open_home(&mut self) {
         self.services.open_home();
@@ -1882,19 +1925,25 @@ impl wit::navigation::Host for State {
         &mut self,
         page: String,
     ) -> Result<(), WitError> {
-        self.services.open_settings(&page).map_err(wit_error)
+        self.services
+            .open_settings(&page)
+            .map_err(wit_error)
     }
     fn search(
         &mut self,
         query: String,
     ) -> Result<(), WitError> {
-        self.services.open_search(&query).map_err(wit_error)
+        self.services
+            .open_search(&query)
+            .map_err(wit_error)
     }
     fn open_media(
         &mut self,
         url: String,
     ) -> Result<(), WitError> {
-        self.services.open_media(&url).map_err(wit_error)
+        self.services
+            .open_media(&url)
+            .map_err(wit_error)
     }
 }
 
@@ -1986,7 +2035,9 @@ impl wit::presence::Host for State {
         id: String,
     ) {
         if self.has("presence.write") {
-            let _ = self.services.set_activity(&self.id(), &id, None);
+            let _ = self
+                .services
+                .set_activity(&self.id(), &id, None);
         }
     }
 }
@@ -2102,7 +2153,9 @@ impl wit::voice::Host for State {
     }
     fn leave(&mut self) -> Result<(), WitError> {
         self.need("voice.control")?;
-        self.services.voice_leave(&self.id()).map_err(wit_error)
+        self.services
+            .voice_leave(&self.id())
+            .map_err(wit_error)
     }
     fn current_channel(&mut self) -> Option<Snowflake> {
         if self.has("voice.read") || self.has("voice.control") {
@@ -2227,7 +2280,8 @@ impl wit::notify::Host for State {
         &mut self,
         id: u32,
     ) {
-        self.services.stop_sound(&self.plugin_id, id);
+        self.services
+            .stop_sound(&self.plugin_id, id);
     }
     fn override_sound(
         &mut self,
@@ -2235,7 +2289,9 @@ impl wit::notify::Host for State {
         source: Option<String>,
     ) -> Result<(), WitError> {
         self.need("audio.replace")?;
-        let source = source.map(|s| self.resolve_source(&s)).transpose()?;
+        let source = source
+            .map(|s| self.resolve_source(&s))
+            .transpose()?;
         self.services
             .override_sound(&self.id(), &name, source.as_deref())
             .map_err(wit_error)
@@ -2272,7 +2328,11 @@ impl wit::tweaks::Host for State {
         value: Json,
     ) -> Result<(), WitError> {
         self.need("tweaks")?;
-        if !self.services.known_tweaks().contains(&name) {
+        if !self
+            .services
+            .known_tweaks()
+            .contains(&name)
+        {
             return Err(invalid(format!("no tweak `{name}` in this client")));
         }
         serde_json::from_str::<serde_json::Value>(&value)
@@ -2286,7 +2346,9 @@ impl wit::tweaks::Host for State {
         name: String,
     ) {
         if self.has("tweaks") {
-            let _ = self.services.set_tweak(&self.id(), &name, None);
+            let _ = self
+                .services
+                .set_tweak(&self.id(), &name, None);
         }
     }
 }
@@ -2379,7 +2441,11 @@ impl wit::net::Host for State {
         protocols: Vec<String>,
     ) -> Result<u32, WitError> {
         self.check_url(&url)?;
-        let id = self.shared.next_socket.fetch_add(1, Ordering::AcqRel) + 1;
+        let id = self
+            .shared
+            .next_socket
+            .fetch_add(1, Ordering::AcqRel)
+            + 1;
         let (host, plugin) = (self.host.clone(), self.id());
         let on_event: Box<dyn Fn(&str, Vec<u8>) + Send + Sync> = Box::new(move |kind, data| {
             if let Some(host) = host.upgrade() {
@@ -2405,7 +2471,8 @@ impl wit::net::Host for State {
         &mut self,
         id: u32,
     ) {
-        self.services.websocket_close(&self.plugin_id, id);
+        self.services
+            .websocket_close(&self.plugin_id, id);
     }
 }
 
@@ -2732,14 +2799,17 @@ impl wit::drafts::HostOutgoingAttachment for State {
         &mut self,
         this: Resource<OutgoingAttachmentRes>,
     ) -> Option<String> {
-        self.with_file(&this, |f| f.content_type.clone()).flatten()
+        self.with_file(&this, |f| f.content_type.clone())
+            .flatten()
     }
     fn size(
         &mut self,
         this: Resource<OutgoingAttachmentRes>,
     ) -> u64 {
         self.with_file(&this, |f| {
-            f.data.as_ref().map_or(f.size, |d| d.len() as u64)
+            f.data
+                .as_ref()
+                .map_or(f.size, |d| d.len() as u64)
         })
         .unwrap_or_default()
     }
@@ -2772,7 +2842,8 @@ impl wit::drafts::HostOutgoingAttachment for State {
         &mut self,
         this: Resource<OutgoingAttachmentRes>,
     ) -> bool {
-        self.with_file(&this, |f| f.spoiler).unwrap_or_default()
+        self.with_file(&this, |f| f.spoiler)
+            .unwrap_or_default()
     }
     fn set_spoiler(
         &mut self,
@@ -2785,7 +2856,8 @@ impl wit::drafts::HostOutgoingAttachment for State {
         &mut self,
         this: Resource<OutgoingAttachmentRes>,
     ) -> Option<String> {
-        self.with_file(&this, |f| f.description.clone()).flatten()
+        self.with_file(&this, |f| f.description.clone())
+            .flatten()
     }
     fn set_description(
         &mut self,
@@ -2809,7 +2881,10 @@ impl State {
         f: impl FnOnce(&OutgoingFile) -> R,
     ) -> Option<R> {
         let res = self.get(this);
-        let draft = res.draft.lock().expect("draft lock poisoned");
+        let draft = res
+            .draft
+            .lock()
+            .expect("draft lock poisoned");
         draft.files.get(res.index).map(f)
     }
 
@@ -2819,7 +2894,10 @@ impl State {
         f: impl FnOnce(&mut OutgoingFile),
     ) {
         let res = self.get(this);
-        let mut draft = res.draft.lock().expect("draft lock poisoned");
+        let mut draft = res
+            .draft
+            .lock()
+            .expect("draft lock poisoned");
         if let Some(file) = draft.files.get_mut(res.index) {
             f(file);
         }
@@ -2829,7 +2907,10 @@ impl State {
         &self,
         this: &Resource<OutgoingMessageRes>,
     ) -> sync::MutexGuard<'_, OutgoingDraft> {
-        self.get(this).0.lock().expect("draft lock poisoned")
+        self.get(this)
+            .0
+            .lock()
+            .expect("draft lock poisoned")
     }
 }
 
@@ -2916,7 +2997,12 @@ impl wit::drafts::HostOutgoingMessage for State {
     ) -> Vec<Resource<OutgoingAttachmentRes>> {
         let (draft, count) = {
             let res = self.get(&this);
-            let count = res.0.lock().expect("draft lock poisoned").files.len();
+            let count = res
+                .0
+                .lock()
+                .expect("draft lock poisoned")
+                .files
+                .len();
             (res.0.clone(), count)
         };
         (0..count)
@@ -2972,7 +3058,9 @@ impl wit::drafts::HostOutgoingMessage for State {
     ) -> Result<(), WitError> {
         if contents.is_empty()
             || contents.len() > 10
-            || contents.iter().any(|c| c.len() > MAX_MESSAGE_LEN)
+            || contents
+                .iter()
+                .any(|c| c.len() > MAX_MESSAGE_LEN)
         {
             return Err(invalid(
                 "1 to 10 parts, each within the message length limit",
@@ -3022,7 +3110,10 @@ impl wit::drafts::HostOutgoingEdit for State {
         &mut self,
         this: Resource<OutgoingEditRes>,
     ) -> String {
-        self.get(&this).0.original_content.clone()
+        self.get(&this)
+            .0
+            .original_content
+            .clone()
     }
     fn content(
         &mut self,
@@ -3117,8 +3208,12 @@ impl wit::drafts::HostIncomingMessage for State {
         view_id: Option<String>,
     ) {
         let mut changes = self.changes(&this);
-        changes.decorations.retain(|(s, _)| *s != slot);
-        changes.decorations.push((slot, view_id));
+        changes
+            .decorations
+            .retain(|(s, _)| *s != slot);
+        changes
+            .decorations
+            .push((slot, view_id));
     }
     fn set_embed_state(
         &mut self,
@@ -3126,7 +3221,9 @@ impl wit::drafts::HostIncomingMessage for State {
         index: u32,
         state: String,
     ) {
-        self.changes(&this).embed_states.push((index, state));
+        self.changes(&this)
+            .embed_states
+            .push((index, state));
     }
     fn set_attachment_state(
         &mut self,
@@ -3134,7 +3231,9 @@ impl wit::drafts::HostIncomingMessage for State {
         index: u32,
         state: String,
     ) {
-        self.changes(&this).attachment_states.push((index, state));
+        self.changes(&this)
+            .attachment_states
+            .push((index, state));
     }
     fn set_author_display(
         &mut self,
@@ -3143,8 +3242,12 @@ impl wit::drafts::HostIncomingMessage for State {
         value: Option<String>,
     ) {
         let mut changes = self.changes(&this);
-        changes.author_display.retain(|(f, _)| *f != field);
-        changes.author_display.push((field, value));
+        changes
+            .author_display
+            .retain(|(f, _)| *f != field);
+        changes
+            .author_display
+            .push((field, value));
     }
     fn set_deleted_label(
         &mut self,
@@ -3280,7 +3383,11 @@ impl wit::drafts::HostEvent for State {
         &mut self,
         this: Resource<EventRes>,
     ) -> Option<Resource<MessageRes>> {
-        let message = self.get(&this).0.previous_message.clone();
+        let message = self
+            .get(&this)
+            .0
+            .previous_message
+            .clone();
         message.map(|m| self.push(MessageRes(Arc::new(m))))
     }
     fn presence(
@@ -3347,7 +3454,10 @@ impl wit::drafts::HostOutgoingPresence for State {
 
 impl wit::ui::Host for State {
     fn known_components(&mut self) -> Vec<String> {
-        KNOWN_COMPONENTS.iter().map(|s| s.to_string()).collect()
+        KNOWN_COMPONENTS
+            .iter()
+            .map(|s| s.to_string())
+            .collect()
     }
     fn image_from_bytes(
         &mut self,
@@ -3358,7 +3468,11 @@ impl wit::ui::Host for State {
         if data.len() > MAX_IMAGE {
             return Err(invalid("images are at most 16 MiB"));
         }
-        let mut images = self.shared.images.lock().expect("images lock poisoned");
+        let mut images = self
+            .shared
+            .images
+            .lock()
+            .expect("images lock poisoned");
         if images.len() >= MAX_IMAGES {
             return Err(wit_error(HostError::new(
                 "quota-exceeded",
@@ -3367,7 +3481,10 @@ impl wit::ui::Host for State {
         }
         let src = format!(
             "plugin-image:{}",
-            self.shared.next_image.fetch_add(1, Ordering::AcqRel) + 1
+            self.shared
+                .next_image
+                .fetch_add(1, Ordering::AcqRel)
+                + 1
         );
         images.insert(src.clone(), data);
         Ok(src)
@@ -3386,7 +3503,8 @@ impl wit::ui::Host for State {
         &mut self,
         view_id: String,
     ) {
-        self.services.refresh_view(&self.plugin_id, &view_id);
+        self.services
+            .refresh_view(&self.plugin_id, &view_id);
     }
     fn toast(
         &mut self,
@@ -3398,7 +3516,8 @@ impl wit::ui::Host for State {
         } else {
             "info".to_string()
         };
-        self.services.toast(&self.plugin_id, &text, &kind);
+        self.services
+            .toast(&self.plugin_id, &text, &kind);
     }
     fn open_modal(
         &mut self,
@@ -3484,7 +3603,8 @@ impl wit::ui::Host for State {
         &mut self,
         id: String,
     ) {
-        self.services.dismiss_notice(&self.plugin_id, &id);
+        self.services
+            .dismiss_notice(&self.plugin_id, &id);
     }
     fn set_window_overlay(
         &mut self,
@@ -3497,7 +3617,8 @@ impl wit::ui::Host for State {
                 .open_surface(&self.id(), "overlay", &view_id, "", "")
                 .map_err(wit_error),
             None => {
-                self.services.close_surface(&self.plugin_id, "overlay", "");
+                self.services
+                    .close_surface(&self.plugin_id, "overlay", "");
                 Ok(())
             }
         }
@@ -3515,7 +3636,9 @@ impl wit::ui::HostViewBuilder for State {
         tag: String,
         key: String,
     ) -> u32 {
-        self.get_mut(&this).0.element(parent, tag, key)
+        self.get_mut(&this)
+            .0
+            .element(parent, tag, key)
     }
     fn prop(
         &mut self,
@@ -3604,7 +3727,9 @@ impl wit::slots::Host for State {
                 Some(view_id) => registrations
                     .slot_contents
                     .insert((slot, id), (filters, view_id)),
-                None => registrations.slot_contents.remove(&(slot, id)),
+                None => registrations
+                    .slot_contents
+                    .remove(&(slot, id)),
             };
         }
         self.registrations_changed();
@@ -3713,7 +3838,9 @@ impl wit::slots::HostSlotItem for State {
             let item = &self.get(&this).0;
             (item.slot.clone(), item.id.clone())
         };
-        self.registrations().slot_items.remove(&key);
+        self.registrations()
+            .slot_items
+            .remove(&key);
         self.registrations_changed();
     }
     fn drop(
@@ -3738,7 +3865,10 @@ impl wit::registry::Host for State {
             self.need(permission)?;
         }
         let mut registrations = self.registrations();
-        if !registrations.events.contains(&event_kind) {
+        if !registrations
+            .events
+            .contains(&event_kind)
+        {
             registrations.events.push(event_kind);
         }
         Ok(())
@@ -3747,7 +3877,9 @@ impl wit::registry::Host for State {
         &mut self,
         event_kind: String,
     ) {
-        self.registrations().events.retain(|e| *e != event_kind);
+        self.registrations()
+            .events
+            .retain(|e| *e != event_kind);
     }
     fn register_command(
         &mut self,
@@ -3768,7 +3900,9 @@ impl wit::registry::Host for State {
         }
         {
             let mut registrations = self.registrations();
-            registrations.commands.retain(|c| c.name != command.name);
+            registrations
+                .commands
+                .retain(|c| c.name != command.name);
             registrations.commands.push(command);
         }
         self.registrations_changed();
@@ -3778,7 +3912,9 @@ impl wit::registry::Host for State {
         &mut self,
         name: String,
     ) {
-        self.registrations().commands.retain(|c| c.name != name);
+        self.registrations()
+            .commands
+            .retain(|c| c.name != name);
         self.registrations_changed();
     }
     fn register_menu_item(
@@ -3817,8 +3953,12 @@ impl wit::registry::Host for State {
     ) -> Result<(), WitError> {
         {
             let mut registrations = self.registrations();
-            registrations.shortcuts.retain(|(i, _, _)| *i != id);
-            registrations.shortcuts.push((id, label, default_chord));
+            registrations
+                .shortcuts
+                .retain(|(i, _, _)| *i != id);
+            registrations
+                .shortcuts
+                .push((id, label, default_chord));
         }
         self.registrations_changed();
         Ok(())
@@ -3831,8 +3971,13 @@ impl wit::registry::Host for State {
             return Err(invalid("a trigger is 1 to 16 characters"));
         }
         let mut registrations = self.registrations();
-        if !registrations.autocomplete_triggers.contains(&trigger) {
-            registrations.autocomplete_triggers.push(trigger);
+        if !registrations
+            .autocomplete_triggers
+            .contains(&trigger)
+        {
+            registrations
+                .autocomplete_triggers
+                .push(trigger);
         }
         drop(registrations);
         self.registrations_changed();
@@ -3846,8 +3991,12 @@ impl wit::registry::Host for State {
     ) -> Result<(), WitError> {
         {
             let mut registrations = self.registrations();
-            registrations.search_providers.retain(|(i, _, _)| *i != id);
-            registrations.search_providers.push((id, prefix, label));
+            registrations
+                .search_providers
+                .retain(|(i, _, _)| *i != id);
+            registrations
+                .search_providers
+                .push((id, prefix, label));
         }
         self.registrations_changed();
         Ok(())
@@ -3863,8 +4012,12 @@ impl wit::registry::Host for State {
         }
         {
             let mut registrations = self.registrations();
-            registrations.markdown_rules.retain(|(i, _, _)| *i != id);
-            registrations.markdown_rules.push((id, pattern, inline));
+            registrations
+                .markdown_rules
+                .retain(|(i, _, _)| *i != id);
+            registrations
+                .markdown_rules
+                .push((id, pattern, inline));
         }
         self.registrations_changed();
         Ok(())
@@ -3878,7 +4031,10 @@ impl wit::registry::Host for State {
             return Err(invalid("streams are incoming, outgoing and notification"));
         }
         let mut registrations = self.registrations();
-        if !registrations.audio_streams.contains(&stream) {
+        if !registrations
+            .audio_streams
+            .contains(&stream)
+        {
             registrations.audio_streams.push(stream);
         }
         drop(registrations);
@@ -3908,7 +4064,9 @@ impl wit::registry::HostCommand for State {
         required: bool,
     ) {
         let command = &mut self.get_mut(&this).0;
-        command.options.retain(|o| o.name != name);
+        command
+            .options
+            .retain(|o| o.name != name);
         command.options.push(CommandOption {
             name,
             description,

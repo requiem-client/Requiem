@@ -126,7 +126,11 @@ impl Services {
         let wake = {
             let proxy_slot = proxy_slot.clone();
             move || {
-                if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+                if let Some(proxy) = proxy_slot
+                    .lock()
+                    .expect("proxy slot poisoned")
+                    .as_ref()
+                {
                     let _ = proxy.send_event(AppEvent::Wake);
                 }
             }

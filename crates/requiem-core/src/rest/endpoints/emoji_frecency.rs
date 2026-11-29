@@ -54,7 +54,9 @@ async fn get_frecency(
         )
         .await?;
     let parsed: SettingsResponse = response.json().await?;
-    let bytes = STANDARD.decode(parsed.settings.trim()).unwrap_or_default();
+    let bytes = STANDARD
+        .decode(parsed.settings.trim())
+        .unwrap_or_default();
     Ok(decode_frecency(field, &bytes))
 }
 

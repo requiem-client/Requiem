@@ -177,15 +177,17 @@ impl Manifest {
                 )));
             }
         }
-        if let Some(both) = self
-            .permissions
-            .keys()
-            .find(|p| self.optional_permissions.contains_key(*p))
-        {
+        if let Some(both) = self.permissions.keys().find(|p| {
+            self.optional_permissions
+                .contains_key(*p)
+        }) {
             return bad(format!("permission `{both}` is both required and optional"));
         }
         for hook in self.hooks.keys() {
-            let Some((_, needs)) = KNOWN_HOOKS.iter().find(|(name, _)| name == hook) else {
+            let Some((_, needs)) = KNOWN_HOOKS
+                .iter()
+                .find(|(name, _)| name == hook)
+            else {
                 return Err(Error::NeedsNewerClient(format!("hook `{hook}`")));
             };
             if let Some(permission) = needs {
@@ -214,15 +216,19 @@ impl Manifest {
         &self,
         permission: &str,
     ) -> bool {
-        self.permissions.contains_key(permission)
-            || self.optional_permissions.contains_key(permission)
+        self.permissions
+            .contains_key(permission)
+            || self
+                .optional_permissions
+                .contains_key(permission)
     }
 
     pub fn is_required(
         &self,
         permission: &str,
     ) -> bool {
-        self.permissions.contains_key(permission)
+        self.permissions
+            .contains_key(permission)
     }
 
     pub fn has_hook(
@@ -236,7 +242,10 @@ impl Manifest {
         &self,
         hook: &str,
     ) -> i32 {
-        self.hooks.get(hook).map(|h| h.priority).unwrap_or(0)
+        self.hooks
+            .get(hook)
+            .map(|h| h.priority)
+            .unwrap_or(0)
     }
 }
 

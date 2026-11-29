@@ -332,7 +332,8 @@ struct LazyEmoji {
 
 impl LazyEmoji {
     fn get(&self) -> &Rc<EmojiData> {
-        self.cell.get_or_init(|| Rc::new((self.build)()))
+        self.cell
+            .get_or_init(|| Rc::new((self.build)()))
     }
 }
 
@@ -355,9 +356,11 @@ impl CustomEmojiSource {
                 &emoji_usage::frequent_keys(env, emoji_usage::FREQUENT_LIMIT * 2),
                 &sections,
             );
-            let (top, top_label) = match guild_id
-                .and_then(|id| sections.iter().find(|s| s.guild_id == id))
-            {
+            let (top, top_label) = match guild_id.and_then(|id| {
+                sections
+                    .iter()
+                    .find(|s| s.guild_id == id)
+            }) {
                 Some(section) => {
                     let top_ids = emoji_usage::top_emoji_ids(env, section.guild_id);
                     (
@@ -424,7 +427,8 @@ fn frequent_tiles(
             Err(_) => {
                 let emoji = emoji_names::emoji_for_name(key).and_then(emojis::get)?;
                 let plain = emojis::get(&emoji_skin::plain(emoji.as_str())).unwrap_or(emoji);
-                seen.insert(plain.as_str()).then_some(Tile::Unicode(plain))
+                seen.insert(plain.as_str())
+                    .then_some(Tile::Unicode(plain))
             }
         })
         .take(emoji_usage::FREQUENT_LIMIT)
@@ -443,11 +447,20 @@ fn top_tiles(
         .collect();
     newest.sort_by_key(|c| cmp::Reverse(c.emoji.id.get()));
     newest.truncate(NEWEST_EMOJI);
-    let is_newest = |id: u64| newest.iter().any(|c| c.emoji.id.get() == id);
+    let is_newest = |id: u64| {
+        newest
+            .iter()
+            .any(|c| c.emoji.id.get() == id)
+    };
     let top = top_ids
         .iter()
         .filter(|id| !is_newest(**id))
-        .filter_map(|id| section.emojis.iter().find(|c| c.emoji.id.get() == *id));
+        .filter_map(|id| {
+            section
+                .emojis
+                .iter()
+                .find(|c| c.emoji.id.get() == *id)
+        });
     top.take(TOP_ROW - newest.len())
         .chain(newest.iter().copied())
         .cloned()
@@ -473,35 +486,43 @@ pub fn guild_sections(
     current_guild: Option<Id<GuildMarker>>,
     can_use_elsewhere: bool,
 ) -> Vec<GuildSection> {
-    state.emojis.by_guild.with_untracked(|by_guild| {
-        state.guilds.list.with_untracked(|guilds| {
-            let mut order: Vec<&models::Guild> = guilds.iter().collect();
+    state
+        .emojis
+        .by_guild
+        .with_untracked(|by_guild| {
+            state
+                .guilds
+                .list
+                .with_untracked(|guilds| {
+                    let mut order: Vec<&models::Guild> = guilds.iter().collect();
 
-            order.sort_by_key(|g| Some(g.id) != current_guild);
-            order
-                .into_iter()
-                .filter_map(|guild| {
-                    let emojis = by_guild.get(&guild.id).filter(|e| !e.is_empty())?;
-                    let here = Some(guild.id) == current_guild;
-                    let emojis = emojis
-                        .iter()
-                        .map(|e| CustomTile {
-                            locked: !e.available
-                                || !(here || can_use_elsewhere)
-                                || (e.animated && !can_use_elsewhere),
-                            emoji: e.clone(),
+                    order.sort_by_key(|g| Some(g.id) != current_guild);
+                    order
+                        .into_iter()
+                        .filter_map(|guild| {
+                            let emojis = by_guild
+                                .get(&guild.id)
+                                .filter(|e| !e.is_empty())?;
+                            let here = Some(guild.id) == current_guild;
+                            let emojis = emojis
+                                .iter()
+                                .map(|e| CustomTile {
+                                    locked: !e.available
+                                        || !(here || can_use_elsewhere)
+                                        || (e.animated && !can_use_elsewhere),
+                                    emoji: e.clone(),
+                                })
+                                .collect();
+                            Some(GuildSection {
+                                guild_id: guild.id,
+                                name: guild.name.clone(),
+                                icon: guild.icon.clone(),
+                                emojis,
+                            })
                         })
-                        .collect();
-                    Some(GuildSection {
-                        guild_id: guild.id,
-                        name: guild.name.clone(),
-                        icon: guild.icon.clone(),
-                        emojis,
-                    })
+                        .collect()
                 })
-                .collect()
         })
-    })
 }
 
 thread_local! {
@@ -528,7 +549,9 @@ fn occurrence_key(
     tile_key: usize,
     salt: usize,
 ) -> usize {
-    tile_key.wrapping_mul(0x9E37_79B1).wrapping_add(salt)
+    tile_key
+        .wrapping_mul(0x9E37_79B1)
+        .wrapping_add(salt)
 }
 
 fn guild_icon_node(
@@ -541,7 +564,9 @@ fn guild_icon_node(
     };
     match icon.as_deref() {
         Some(hash) => {
-            let url = source.backend.guild_icon_url(guild_id, hash);
+            let url = source
+                .backend
+                .guild_icon_url(guild_id, hash);
             let initial = source.images.get_or_decode_image(&url);
             let images = source.images.clone();
             Node::new("div", ImageWidget::new(initial))
@@ -550,13 +575,15 @@ fn guild_icon_node(
                     images.get_or_decode_image(&url)
                 })
         }
-        None => div().class(class).child(text(TextProps {
-            content: guild::acronym(&name),
-            size: 9.0,
-            color: TEXT_DEFAULT,
-            weight: Weight::SEMI_BOLD.into(),
-            ..Default::default()
-        })),
+        None => div()
+            .class(class)
+            .child(text(TextProps {
+                content: guild::acronym(&name),
+                size: 9.0,
+                color: TEXT_DEFAULT,
+                weight: Weight::SEMI_BOLD.into(),
+                ..Default::default()
+            })),
     }
 }
 
@@ -784,12 +811,14 @@ fn build_emoji_tab(
                 let custom = custom.clone();
                 let placeholder = placeholder.clone();
                 Node::reactive(move || {
-                    let custom_selected = CUSTOM_HOVERED.with(Signal::get).and_then(|id| {
-                        listed
-                            .iter()
-                            .find(|t| matches!(t, Tile::Custom(c) if c.emoji.id.get() == id))
-                            .cloned()
-                    });
+                    let custom_selected = CUSTOM_HOVERED
+                        .with(Signal::get)
+                        .and_then(|id| {
+                            listed
+                                .iter()
+                                .find(|t| matches!(t, Tile::Custom(c) if c.emoji.id.get() == id))
+                                .cloned()
+                        });
                     let unicode_selected = || {
                         hovered
                             .get()
@@ -803,7 +832,10 @@ fn build_emoji_tab(
                     let selected = custom_selected
                         .or_else(unicode_selected)
                         .or_else(|| first.clone());
-                    let label = selected.as_ref().map(tile_label).unwrap_or_default();
+                    let label = selected
+                        .as_ref()
+                        .map(tile_label)
+                        .unwrap_or_default();
                     if placeholder.peek() != label {
                         placeholder.set(label);
                     }
@@ -941,7 +973,9 @@ pub fn search_header(
     let input = input
         .build()
         .style("width: 0px; flex-grow: 1; flex-shrink: 1; min-width: 0px");
-    let header = div().class(emoji_picker::PICKER_HEADER).child(input);
+    let header = div()
+        .class(emoji_picker::PICKER_HEADER)
+        .child(input);
     match trailing {
         Some(trailing) => header.child(trailing),
         None => header,
@@ -973,7 +1007,9 @@ fn build_rail(
     active_flags: &[(PickerCategory, Signal<bool>)],
     custom: &Option<CustomEmojiSource>,
 ) -> Node {
-    let mut rail = ScrollViewProps::default().build().class(cls::PICKER_RAIL);
+    let mut rail = ScrollViewProps::default()
+        .build()
+        .class(cls::PICKER_RAIL);
     for cat in special_categories(custom).chain(ALL_CATEGORIES) {
         let category_jump = category_jump.clone();
         let flag = active_flags
@@ -1194,13 +1230,23 @@ fn grid_layout(
         return layout;
     }
 
-    let guild_sections = key.sections.iter().flat_map(|l| l.iter());
-    let top = key.top.iter().filter(|t| !t.is_empty()).map(|t| {
-        (
-            PickerCategory::TopEmoji,
-            t.iter().cloned().map(Tile::Custom).collect::<Vec<_>>(),
-        )
-    });
+    let guild_sections = key
+        .sections
+        .iter()
+        .flat_map(|l| l.iter());
+    let top = key
+        .top
+        .iter()
+        .filter(|t| !t.is_empty())
+        .map(|t| {
+            (
+                PickerCategory::TopEmoji,
+                t.iter()
+                    .cloned()
+                    .map(Tile::Custom)
+                    .collect::<Vec<_>>(),
+            )
+        });
     let frequent = key
         .frequent
         .iter()
@@ -1226,8 +1272,11 @@ fn grid_layout(
                 .collect::<Vec<_>>(),
         )
     });
-    let by_category: Vec<(PickerCategory, Vec<Tile>)> =
-        top.chain(frequent).chain(guilds).chain(unicode).collect();
+    let by_category: Vec<(PickerCategory, Vec<Tile>)> = top
+        .chain(frequent)
+        .chain(guilds)
+        .chain(unicode)
+        .collect();
     let listed: Vec<Tile> = by_category
         .iter()
         .filter(|(cat, _)| !collapsed.contains(cat))
@@ -1248,17 +1297,19 @@ fn build_grid(
     let query = search.trim().to_lowercase();
     let _ = virtualization::WINDOW_TICK.with(Signal::get);
 
-    let on_pick: Rc<dyn Fn(String, bool)> =
-        match custom.as_ref().and_then(|c| c.on_pick_used.clone()) {
-            Some(used) => {
-                let inner = on_pick;
-                Rc::new(move |text, keep_open| {
-                    used(&text);
-                    inner(text, keep_open)
-                })
-            }
-            None => on_pick,
-        };
+    let on_pick: Rc<dyn Fn(String, bool)> = match custom
+        .as_ref()
+        .and_then(|c| c.on_pick_used.clone())
+    {
+        Some(used) => {
+            let inner = on_pick;
+            Rc::new(move |text, keep_open| {
+                used(&text);
+                inner(text, keep_open)
+            })
+        }
+        None => on_pick,
+    };
 
     let jump = signals.category_jump.get();
 
@@ -1290,14 +1341,21 @@ fn build_grid(
 
     let selection = layout.selection.clone();
     if !layout.selection_ready.replace(true) {
-        selection.current.set(selected.as_ref().and_then(|sel| {
-            rows.iter().find_map(|row| match &row.kind {
-                RowKind::Tiles(tiles, salt) if tiles.iter().any(|t| t.key() == sel.key()) => {
-                    Some(occurrence_key(sel.key(), *salt))
-                }
-                _ => None,
-            })
-        }));
+        selection
+            .current
+            .set(selected.as_ref().and_then(|sel| {
+                rows.iter()
+                    .find_map(|row| match &row.kind {
+                        RowKind::Tiles(tiles, salt)
+                            if tiles
+                                .iter()
+                                .any(|t| t.key() == sel.key()) =>
+                        {
+                            Some(occurrence_key(sel.key(), *salt))
+                        }
+                        _ => None,
+                    })
+            }));
     }
 
     let mut offset = signals.scroll_offset.peek();
@@ -1309,8 +1367,10 @@ fn build_grid(
         signals.category_jump.set(None);
     }
 
-    let mut starts: Vec<(PickerCategory, f32)> =
-        category_y.iter().map(|(&cat, &y)| (cat, y)).collect();
+    let mut starts: Vec<(PickerCategory, f32)> = category_y
+        .iter()
+        .map(|(&cat, &y)| (cat, y))
+        .collect();
     starts.sort_by(|a, b| {
         a.1.partial_cmp(&b.1)
             .expect("row Y offsets are always finite")
@@ -1327,8 +1387,9 @@ fn build_grid(
     } else {
         None
     };
-    let flag_categories: Vec<PickerCategory> =
-        special_categories(custom).chain(ALL_CATEGORIES).collect();
+    let flag_categories: Vec<PickerCategory> = special_categories(custom)
+        .chain(ALL_CATEGORIES)
+        .collect();
 
     let sticky_category = if query.is_empty() {
         category_at(&starts, offset)
@@ -1363,7 +1424,9 @@ fn build_grid(
         .map_or(visible_start, |i| i + 1);
 
     if visible_start > 0 {
-        let leading_height = rows.get(visible_start).map_or(total_height, |r| r.y);
+        let leading_height = rows
+            .get(visible_start)
+            .map_or(total_height, |r| r.y);
         column = column.child(Node::new(
             "div",
             EmojiRowPlaceholder {
@@ -1376,7 +1439,10 @@ fn build_grid(
         column = column.child(div().class(emoji_picker::PICKER_EMPTY));
     }
 
-    for (offset_in_window, row) in rows[visible_start..visible_end].iter().enumerate() {
+    for (offset_in_window, row) in rows[visible_start..visible_end]
+        .iter()
+        .enumerate()
+    {
         let row_key = (1u64 << 63) | (visible_start + offset_in_window) as u64;
         column = column.child(
             if rows_are_reused() && control::retained_available(row_key, layout.id) {
@@ -1389,7 +1455,9 @@ fn build_grid(
     }
 
     if visible_end < rows.len() {
-        let trailing_start = rows.get(visible_end).map_or(total_height, |r| r.y);
+        let trailing_start = rows
+            .get(visible_end)
+            .map_or(total_height, |r| r.y);
         let trailing_height = (total_height - trailing_start).max(0.0);
         column = column.child(Node::new(
             "div",
@@ -1517,7 +1585,11 @@ impl TileSelection {
             return;
         }
         let flags = self.flags.borrow();
-        if let Some(previous) = self.current.get().and_then(|c| flags.get(&c)) {
+        if let Some(previous) = self
+            .current
+            .get()
+            .and_then(|c| flags.get(&c))
+        {
             previous.set(false);
         }
         if let Some(flag) = flags.get(&key) {
@@ -1577,9 +1649,10 @@ fn category_header(
         CHEVRON_SMALL_DOWN
     };
     let label = match (cat, custom) {
-        (PickerCategory::Guild(id), Some(source)) => {
-            source.section(id).map(|(name, _)| name).unwrap_or_default()
-        }
+        (PickerCategory::Guild(id), Some(source)) => source
+            .section(id)
+            .map(|(name, _)| name)
+            .unwrap_or_default(),
         (PickerCategory::TopEmoji, Some(source)) => source.top_label(),
         _ => cat.label().to_string(),
     };
@@ -1621,7 +1694,9 @@ fn category_header(
                 .class(cls::PICKER_CATEGORY_HEADER_CHEVRON)
                 .class(cls::PICKER_CATEGORY_HEADER_COLOR),
         );
-    div().class(cls::PICKER_CATEGORY_HEADER).child(button)
+    div()
+        .class(cls::PICKER_CATEGORY_HEADER)
+        .child(button)
 }
 
 fn build_custom_tile(
@@ -1721,7 +1796,11 @@ fn build_footer(
             let guild = source
                 .sections()
                 .iter()
-                .find(|s| s.emojis.iter().any(|e| e.emoji.id == tile.emoji.id))
+                .find(|s| {
+                    s.emojis
+                        .iter()
+                        .any(|e| e.emoji.id == tile.emoji.id)
+                })
                 .map(|s| s.name.clone())
                 .unwrap_or_default();
             let label = format!(":{}:", tile.emoji.name);
@@ -1809,11 +1888,15 @@ mod lookup_tests {
             ear.glyph, "\u{1F442}",
             "no tone in what completing (or typing `:ear:`) inserts"
         );
-        assert!(emoji_lookup_matches("thumb").iter().all(|m| {
-            !m.glyph
-                .chars()
-                .any(|c| ('\u{1F3FB}'..='\u{1F3FF}').contains(&c))
-        }));
+        assert!(
+            emoji_lookup_matches("thumb")
+                .iter()
+                .all(|m| {
+                    !m.glyph
+                        .chars()
+                        .any(|c| ('\u{1F3FB}'..='\u{1F3FF}').contains(&c))
+                })
+        );
     }
 
     #[test]
@@ -1830,7 +1913,10 @@ mod lookup_tests {
     fn the_current_guild_leads_and_empty_guilds_are_left_out() {
         let sections = guild_sections(&state_with_emojis(), Some(Id::new(20)), false);
         assert_eq!(
-            sections.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(),
+            sections
+                .iter()
+                .map(|s| s.name.as_str())
+                .collect::<Vec<_>>(),
             ["Home", "Other"]
         );
     }
@@ -1898,7 +1984,9 @@ mod lookup_tests {
         assert_eq!(labels.len(), EMOJI_LOOKUP_ROWS);
         assert_eq!(labels[0], "smile", "{labels:?}");
         assert!(
-            labels.iter().all(|l| l.starts_with("smi")),
+            labels
+                .iter()
+                .all(|l| l.starts_with("smi")),
             "enough prefix matches to fill the list: {labels:?}"
         );
 

@@ -217,7 +217,8 @@ impl PopoutWindow {
         match event {
             WindowEvent::CloseRequested => return Outcome::Close,
             WindowEvent::Resized(size) => {
-                self.skia.resize(size.width, size.height);
+                self.skia
+                    .resize(size.width, size.height);
                 self.tree.invalidate_styles();
                 self.touch();
                 if !self.occluded && size.width > 0 && size.height > 0 {
@@ -333,7 +334,10 @@ impl PopoutWindow {
 
     fn refresh_cursor(&mut self) {
         let icon = paint::cursor_at(&self.tree, self.cursor.0, self.cursor.1);
-        self.skia.gl.window.set_cursor(app::map_cursor_icon(icon));
+        self.skia
+            .gl
+            .window
+            .set_cursor(app::map_cursor_icon(icon));
     }
 
     fn dispatch_key(

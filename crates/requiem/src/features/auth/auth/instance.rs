@@ -57,7 +57,9 @@ pub(super) fn picker(state: &AuthState) -> Node {
     let pick = {
         let state = state.clone();
         move |id: String| {
-            state.instances.update(|s| s.select(&id));
+            state
+                .instances
+                .update(|s| s.select(&id));
             state.picker_open.set(false);
 
             if matches!(state.screen.peek(), Screen::Mfa { .. }) {
@@ -84,11 +86,15 @@ pub(super) fn picker(state: &AuthState) -> Node {
 fn open_add_modal(state: &AuthState) {
     state.add_form.reset(Some("name"));
     state.advanced_open.set(false);
-    state.add_open.set(ToggleState::new(false).set(true));
+    state
+        .add_open
+        .set(ToggleState::new(false).set(true));
 }
 
 fn close_add_modal(state: &AuthState) {
-    state.add_open.update(|t| *t = t.set(false));
+    state
+        .add_open
+        .update(|t| *t = t.set(false));
 }
 
 fn value(

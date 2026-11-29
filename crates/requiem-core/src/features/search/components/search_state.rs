@@ -219,11 +219,19 @@ impl Query {
                 continue;
             };
             match token.kind {
-                FilterKind::From => params.author_ids.extend(answer.value.parse::<u64>()),
-                FilterKind::In => params.channel_ids.extend(answer.value.parse::<u64>()),
-                FilterKind::Mentions => params.mentions.extend(answer.value.parse::<u64>()),
+                FilterKind::From => params
+                    .author_ids
+                    .extend(answer.value.parse::<u64>()),
+                FilterKind::In => params
+                    .channel_ids
+                    .extend(answer.value.parse::<u64>()),
+                FilterKind::Mentions => params
+                    .mentions
+                    .extend(answer.value.parse::<u64>()),
                 FilterKind::Has => params.has.push(answer.value.clone()),
-                FilterKind::AuthorType => params.author_types.push(answer.value.clone()),
+                FilterKind::AuthorType => params
+                    .author_types
+                    .push(answer.value.clone()),
                 FilterKind::Pinned => params.pinned = Some(answer.value == "true"),
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
                     let Some((start, end)) = day_bounds_ms(&answer.value) else {
@@ -320,7 +328,10 @@ fn matches(
     haystack: &str,
     needle: &str,
 ) -> bool {
-    needle.is_empty() || haystack.to_lowercase().contains(&needle.to_lowercase())
+    needle.is_empty()
+        || haystack
+            .to_lowercase()
+            .contains(&needle.to_lowercase())
 }
 
 fn user_item(user: &(u64, String, String, String, Option<String>)) -> PopoutItem {
@@ -572,7 +583,11 @@ fn with_prefix(
 }
 
 pub fn answer_kind(item: &PopoutItem) -> Option<FilterKind> {
-    item.query.as_ref()?.tokens().next().map(|t| t.kind)
+    item.query
+        .as_ref()?
+        .tokens()
+        .next()
+        .map(|t| t.kind)
 }
 
 #[derive(Clone, Debug)]
@@ -615,7 +630,9 @@ fn resolve(
             for (id, display, username, _, _) in &candidates.users {
                 for name in [display, username] {
                     if starts_with_name(rest, name)
-                        && best.as_ref().is_none_or(|(_, len)| name.len() > *len)
+                        && best
+                            .as_ref()
+                            .is_none_or(|(_, len)| name.len() > *len)
                     {
                         best = Some((
                             Answer {
@@ -659,20 +676,18 @@ fn resolve(
                     v.len(),
                 )
             }),
-        FilterKind::AuthorType => {
-            AUTHOR_TYPES
-                .iter()
-                .find(|v| starts_with_name(rest, v))
-                .map(|v| {
-                    (
-                        Answer {
-                            value: (*v).to_string(),
-                            label: (*v).to_string(),
-                        },
-                        v.len(),
-                    )
-                })
-        }
+        FilterKind::AuthorType => AUTHOR_TYPES
+            .iter()
+            .find(|v| starts_with_name(rest, v))
+            .map(|v| {
+                (
+                    Answer {
+                        value: (*v).to_string(),
+                        label: (*v).to_string(),
+                    },
+                    v.len(),
+                )
+            }),
         FilterKind::Pinned => ["true", "false"]
             .iter()
             .find(|v| starts_with_name(rest, v))
@@ -755,7 +770,9 @@ impl Parsed {
             None => Some((
                 token.kind,
                 token.keyword.end,
-                text[token.keyword.end..].trim().to_string(),
+                text[token.keyword.end..]
+                    .trim()
+                    .to_string(),
             )),
             Some((range, _)) if range.end == text.len() => Some((
                 token.kind,
@@ -781,7 +798,9 @@ impl Parsed {
                 .map_or(token.keyword.end, |(range, _)| range.end);
         }
         out.push_str(&text[pos..]);
-        out.split_whitespace().collect::<Vec<_>>().join(" ")
+        out.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     pub fn query(
@@ -920,7 +939,9 @@ impl FiltersDraft {
                 FilterKind::In => draft.in_channels.push(answer.clone()),
                 FilterKind::Mentions => draft.mentions.push(answer.clone()),
                 FilterKind::Has => draft.has.push(answer.value.clone()),
-                FilterKind::AuthorType => draft.author_types.push(answer.value.clone()),
+                FilterKind::AuthorType => draft
+                    .author_types
+                    .push(answer.value.clone()),
                 FilterKind::Pinned => draft.pinned = Some(answer.value == "true"),
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
                     dates.push((*kind, answer.value.clone()))
@@ -1058,7 +1079,8 @@ impl SearchState {
         self.page.set(1);
         self.popout_open.set(false);
         self.show_filters.set(false);
-        self.submitted.set(Some(Submitted { scope, query }));
+        self.submitted
+            .set(Some(Submitted { scope, query }));
     }
 
     pub fn parsed(
@@ -1101,12 +1123,14 @@ impl SearchState {
         *self.filters_dates.borrow_mut() = dates;
         self.filters_select.set(None);
         self.popout_open.set(false);
-        self.filters_open.set(self.filters_open.peek().set(true));
+        self.filters_open
+            .set(self.filters_open.peek().set(true));
     }
 
     pub fn close_filters(&self) {
         self.filters_select.set(None);
-        self.filters_open.set(self.filters_open.peek().set(false));
+        self.filters_open
+            .set(self.filters_open.peek().set(false));
     }
 
     pub fn clear(&self) {
@@ -1189,9 +1213,33 @@ mod tests {
         let text = "hello from: Test User in:#general has: image world";
         let parsed = parse(text, &people());
         assert_eq!(parsed.tokens.len(), 3);
-        assert_eq!(parsed.tokens[0].answer.as_ref().unwrap().1.value, "42");
-        assert_eq!(parsed.tokens[1].answer.as_ref().unwrap().1.value, "5");
-        assert_eq!(parsed.tokens[2].answer.as_ref().unwrap().1.value, "image");
+        assert_eq!(
+            parsed.tokens[0]
+                .answer
+                .as_ref()
+                .unwrap()
+                .1
+                .value,
+            "42"
+        );
+        assert_eq!(
+            parsed.tokens[1]
+                .answer
+                .as_ref()
+                .unwrap()
+                .1
+                .value,
+            "5"
+        );
+        assert_eq!(
+            parsed.tokens[2]
+                .answer
+                .as_ref()
+                .unwrap()
+                .1
+                .value,
+            "image"
+        );
         assert_eq!(parsed.free_text(text), "hello world");
         let params = parsed.query(text).params();
         assert_eq!(params.author_ids, vec![42]);
@@ -1211,16 +1259,28 @@ mod tests {
         );
 
         let text = "from: testing";
-        assert!(parse(text, &people()).pending(text).is_some());
+        assert!(
+            parse(text, &people())
+                .pending(text)
+                .is_some()
+        );
 
         let text = "from: testing ";
-        assert!(parse(text, &people()).pending(text).is_none());
+        assert!(
+            parse(text, &people())
+                .pending(text)
+                .is_none()
+        );
     }
 
     #[test]
     fn dates_need_a_whole_date() {
         let text = "before: 2026-10-0";
-        assert!(parse(text, &people()).tokens[0].answer.is_none());
+        assert!(
+            parse(text, &people()).tokens[0]
+                .answer
+                .is_none()
+        );
         let text = "before: 2026-10-01 x";
         assert_eq!(
             parse(text, &people()).tokens[0]

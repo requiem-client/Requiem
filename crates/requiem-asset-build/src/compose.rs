@@ -109,7 +109,9 @@ pub fn recipes_to_resolve(
             None => true,
             Some(base) => {
                 base.entry(r.name()).is_none()
-                    || refresh.iter().any(|p| r.name().starts_with(p.as_str()))
+                    || refresh
+                        .iter()
+                        .any(|p| r.name().starts_with(p.as_str()))
             }
         })
         .collect()
@@ -191,7 +193,11 @@ async fn resolve_manifest(
     progress.step("Hashing pinned files");
     for entry in &mut manifest.entries {
         if let EntryKind::File { url, sha256 } = &mut entry.kind {
-            let name = url.rsplit('/').next().unwrap_or_default().to_string();
+            let name = url
+                .rsplit('/')
+                .next()
+                .unwrap_or_default()
+                .to_string();
 
             let path = if url.contains("/assets/") && !url.contains("/assets/content/") {
                 cache.ensure(&name).await?
@@ -233,7 +239,10 @@ pub async fn compose_manifest(
     progress: &dyn Progress,
 ) -> Result<(Manifest, Summary)> {
     let wanted = recipes_to_resolve(base, &composition.refresh);
-    let resolved: Vec<String> = wanted.iter().map(|r| r.name().to_string()).collect();
+    let resolved: Vec<String> = wanted
+        .iter()
+        .map(|r| r.name().to_string())
+        .collect();
     let carried_over = base.map_or(0, |b| {
         b.entries
             .iter()
@@ -266,9 +275,11 @@ pub async fn compose_manifest(
                         .into(),
                 )
             })?,
-        ClientSelector::KeepBase => base.map(|b| b.client.clone()).ok_or_else(|| {
-            Error::Invalid("there is no base manifest to keep the client identity of".into())
-        })?,
+        ClientSelector::KeepBase => base
+            .map(|b| b.client.clone())
+            .ok_or_else(|| {
+                Error::Invalid("there is no base manifest to keep the client identity of".into())
+            })?,
         ClientSelector::Build(selector) => client_for_selector(cache, selector).await?,
     };
 
@@ -340,15 +351,33 @@ mod tests {
             .iter()
             .map(|r| r.name().to_string())
             .collect();
-        let full = base_with(&names.iter().map(String::as_str).collect::<Vec<_>>());
+        let full = base_with(
+            &names
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+        );
         assert!(recipes_to_resolve(Some(&full), &[]).is_empty());
         let refreshed = recipes_to_resolve(Some(&full), &["lottie/".into()]);
-        let lottie = names.iter().filter(|n| n.starts_with("lottie/")).count();
+        let lottie = names
+            .iter()
+            .filter(|n| n.starts_with("lottie/"))
+            .count();
         assert!(lottie > 0);
         assert_eq!(refreshed.len(), lottie);
-        assert!(refreshed.iter().all(|r| r.name().starts_with("lottie/")));
+        assert!(
+            refreshed
+                .iter()
+                .all(|r| r.name().starts_with("lottie/"))
+        );
 
-        let partial = base_with(&names.iter().skip(2).map(String::as_str).collect::<Vec<_>>());
+        let partial = base_with(
+            &names
+                .iter()
+                .skip(2)
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+        );
         assert_eq!(recipes_to_resolve(Some(&partial), &[]).len(), 2);
     }
 

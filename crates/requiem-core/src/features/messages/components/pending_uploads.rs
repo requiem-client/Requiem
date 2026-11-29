@@ -148,7 +148,11 @@ fn pending_row(
 ) -> Node {
     let mut row = div().class(rows::MESSAGE_ROW);
     let mut body = div().class(rows::MESSAGE_BODY);
-    match ctx.user.as_ref().filter(|_| starts_group) {
+    match ctx
+        .user
+        .as_ref()
+        .filter(|_| starts_group)
+    {
         Some(user) => {
             row = row.class(rows::MESSAGE_ROW_START);
             let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
@@ -161,7 +165,11 @@ fn pending_row(
             row = row.child(
                 div()
                     .class(rows::MESSAGE_AVATAR_BTN)
-                    .child(avatar.build().class(rows::MESSAGE_AVATAR)),
+                    .child(
+                        avatar
+                            .build()
+                            .class(rows::MESSAGE_AVATAR),
+                    ),
             );
             let name = TextProps::styled(user.username.clone(), TextVariant::TEXT_MD_MEDIUM)
                 .line_height(22.0_f32)
@@ -171,12 +179,15 @@ fn pending_row(
                 .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
                 .unwrap_or_default();
             body = body.child(
-                div().class(rows::MESSAGE_HEADER).child(name).child(
-                    TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
-                        .line_height(22.0_f32)
-                        .color(TEXT_SUBTLE)
-                        .build(),
-                ),
+                div()
+                    .class(rows::MESSAGE_HEADER)
+                    .child(name)
+                    .child(
+                        TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
+                            .line_height(22.0_f32)
+                            .color(TEXT_SUBTLE)
+                            .build(),
+                    ),
             );
         }
         None => row = row.child(div().class(rows::MESSAGE_AVATAR_SPACER)),
@@ -191,7 +202,11 @@ fn pending_row(
             line_height: Some(22.0),
             ..Default::default()
         });
-        body = body.child(div().class(css::PENDING_CONTENT).child(text));
+        body = body.child(
+            div()
+                .class(css::PENDING_CONTENT)
+                .child(text),
+        );
     }
     body = body.child(upload_card(state, upload));
     row.child(body)
@@ -216,7 +231,11 @@ fn upload_card(
             .class(css::UPLOAD_NAME),
     );
     if upload.sent > 0 {
-        let size: u64 = upload.files.iter().map(|f| f.size).sum();
+        let size: u64 = upload
+            .files
+            .iter()
+            .map(|f| f.size)
+            .sum();
         name_row = name_row.child(
             TextProps::styled(
                 format!("— {}", format::file_size(size)),
@@ -237,7 +256,11 @@ fn upload_card(
     let inner = div()
         .class(css::UPLOAD_INNER)
         .child(name_row)
-        .child(div().class(css::UPLOAD_PROGRESS).child(track));
+        .child(
+            div()
+                .class(css::UPLOAD_PROGRESS)
+                .child(track),
+        );
     let cancel = {
         let (backend, nonce) = (state.backend.clone(), upload.nonce);
         ButtonProps::default()
@@ -264,11 +287,13 @@ fn notice_row(
     notice: &FailureNotice,
 ) -> Node {
     let avatar = CLYDE_AVATAR.with(Clone::clone);
-    let avatar = div().class(rows::MESSAGE_AVATAR_BTN).child(
-        image(avatar, 40.0, 40.0)
-            .class(rows::MESSAGE_AVATAR)
-            .class(css::NOTICE_AVATAR),
-    );
+    let avatar = div()
+        .class(rows::MESSAGE_AVATAR_BTN)
+        .child(
+            image(avatar, 40.0, 40.0)
+                .class(rows::MESSAGE_AVATAR)
+                .class(css::NOTICE_AVATAR),
+        );
     let name = TextProps::styled(
         requiem_i18n::t!("pending-uploads-clyde").to_string(),
         TextVariant::TEXT_MD_MEDIUM,

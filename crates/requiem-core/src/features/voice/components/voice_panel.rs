@@ -82,15 +82,20 @@ fn panel(
     let guild_name = rtc
         .guild_id
         .and_then(|g| {
-            state
-                .guilds
-                .list
-                .with(|list| list.iter().find(|x| x.id == g).map(|x| x.name.clone()))
+            state.guilds.list.with(|list| {
+                list.iter()
+                    .find(|x| x.id == g)
+                    .map(|x| x.name.clone())
+            })
         })
         .unwrap_or_default();
     let mine = state.voice.mine();
-    let camera_on = mine.as_ref().is_some_and(|s| s.self_video);
-    let streaming = mine.as_ref().is_some_and(|s| s.self_stream);
+    let camera_on = mine
+        .as_ref()
+        .is_some_and(|s| s.self_video);
+    let streaming = mine
+        .as_ref()
+        .is_some_and(|s| s.self_stream);
 
     let (label, color) = match rtc.state {
         RtcState::RtcConnected if camera_on => {
@@ -160,12 +165,15 @@ fn panel(
                     .build(),
             )
     };
-    let status = div().class(cls::VOICE_PANEL_STATUS).child(ping).child(
-        div()
-            .class(cls::VOICE_PANEL_LABELS)
-            .child(label)
-            .child(subtitle),
-    );
+    let status = div()
+        .class(cls::VOICE_PANEL_STATUS)
+        .child(ping)
+        .child(
+            div()
+                .class(cls::VOICE_PANEL_LABELS)
+                .child(label)
+                .child(subtitle),
+        );
 
     let noise = voice_control::noise_suppression();
     let noise_glyph = lottie_icon::toggle(
@@ -268,7 +276,9 @@ fn icon_button(
         .on_click(on_click)
         .build()
         .child(glyph.class(cls::VOICE_PANEL_GLYPH));
-    TooltipProps::default().text(label).build(button)
+    TooltipProps::default()
+        .text(label)
+        .build(button)
 }
 
 fn action(

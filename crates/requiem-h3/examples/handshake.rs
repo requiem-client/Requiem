@@ -24,7 +24,10 @@ use wreq::IntoEmulation;
 async fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let insecure = args.iter().any(|a| a == "--insecure");
-    let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
+    let positional: Vec<&String> = args
+        .iter()
+        .filter(|a| !a.starts_with("--"))
+        .collect();
     let host = positional
         .first()
         .map_or("discord.com", |s| s.as_str())
@@ -43,7 +46,10 @@ async fn main() {
         .headers(false)
         .build()
         .into_emulation();
-    let tls = emulation.tls_options.clone().expect("tls options");
+    let tls = emulation
+        .tls_options
+        .clone()
+        .expect("tls options");
     let ssl_factory = Arc::new(move |name: &str| requiem_h3::quic_ssl(&tls, name, !insecure, None));
     let crypto = Arc::new(crypto::ClientConfig {
         ssl: ssl_factory,
@@ -72,11 +78,17 @@ async fn main() {
         }
     }
     println!("connected; handshaking={}", driver.conn.is_handshaking());
-    if let Some(data) = driver.conn.crypto_session().handshake_data() {
+    if let Some(data) = driver
+        .conn
+        .crypto_session()
+        .handshake_data()
+    {
         if let Ok(data) = data.downcast::<crypto::HandshakeData>() {
             println!(
                 "ALPN: {:?}",
-                data.protocol.as_deref().map(String::from_utf8_lossy)
+                data.protocol
+                    .as_deref()
+                    .map(String::from_utf8_lossy)
             );
         }
     }

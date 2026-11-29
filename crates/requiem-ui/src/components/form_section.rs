@@ -84,18 +84,22 @@ pub fn feature_tag(tag: FeatureTag) -> Node {
 
 pub fn form_section(props: FormSectionProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
-    let mut title_row = div().class(cls::TITLE_ROW).child(text(TextProps {
-        content: props.title,
-        size: 16.0,
-        color: Color::from_rgb(0xFB, 0xFB, 0xFB),
-        weight: Weight::MEDIUM.into(),
-        fonts: Some(fonts.clone()),
-        ..Default::default()
-    }));
+    let mut title_row = div()
+        .class(cls::TITLE_ROW)
+        .child(text(TextProps {
+            content: props.title,
+            size: 16.0,
+            color: Color::from_rgb(0xFB, 0xFB, 0xFB),
+            weight: Weight::MEDIUM.into(),
+            fonts: Some(fonts.clone()),
+            ..Default::default()
+        }));
     for tag in props.tags {
         title_row = title_row.child(feature_tag(tag));
     }
-    let mut node = div().class(cls::SECTION).child(title_row);
+    let mut node = div()
+        .class(cls::SECTION)
+        .child(title_row);
     if let Some(description) = props.description {
         node = node.child(text(TextProps {
             content: description,

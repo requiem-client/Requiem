@@ -101,20 +101,21 @@ fn create(env: &HomeEnv) {
         }
     }
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let channel = match picked[..] {
-            [only] => channels::create_dm(&http, only, Some("New Group DM")).await?,
-            _ => channels::create_group_dm(&http, &picked, Some("New Group DM")).await?,
-        };
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::DmOpened {
-                channel_id: channel.id,
-                recipients: picked,
-            });
-        Ok::<(), RestError>(())
-    });
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let channel = match picked[..] {
+                [only] => channels::create_dm(&http, only, Some("New Group DM")).await?,
+                _ => channels::create_group_dm(&http, &picked, Some("New Group DM")).await?,
+            };
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::DmOpened {
+                    channel_id: channel.id,
+                    recipients: picked,
+                });
+            Ok::<(), RestError>(())
+        });
 }
 
 fn dialog(env: &HomeEnv) -> Node {
@@ -131,7 +132,9 @@ fn dialog(env: &HomeEnv) -> Node {
 
     let list_env = env.clone();
     let list = Node::reactive(move || friend_list(&list_env)).class(cls::LIST_SLOT);
-    let body = div().class(cls::BODY).children([field, list]);
+    let body = div()
+        .class(cls::BODY)
+        .children([field, list]);
 
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
@@ -166,7 +169,10 @@ fn dialog(env: &HomeEnv) -> Node {
 
 fn friend_list(env: &HomeEnv) -> Node {
     let _ = env.tick.get();
-    let query = QUERY.with(Signal::get).trim().to_lowercase();
+    let query = QUERY
+        .with(Signal::get)
+        .trim()
+        .to_lowercase();
     let picked = PICKED.with(Signal::get);
     let fonts = &env.fonts;
 
@@ -181,7 +187,10 @@ fn friend_list(env: &HomeEnv) -> Node {
         .filter(|(user, name)| {
             query.is_empty()
                 || name.to_lowercase().contains(&query)
-                || user.username.to_lowercase().contains(&query)
+                || user
+                    .username
+                    .to_lowercase()
+                    .contains(&query)
         })
         .collect();
     friends.sort_by_key(|(_, name)| name.to_lowercase());

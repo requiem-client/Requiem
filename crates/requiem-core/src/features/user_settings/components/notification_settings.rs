@@ -117,7 +117,8 @@ thread_local! {
 }
 
 fn env() -> Option<HomeEnv> {
-    ENV.with(|e| e.borrow().clone()).map(|factory| factory())
+    ENV.with(|e| e.borrow().clone())
+        .map(|factory| factory())
 }
 
 fn save(
@@ -126,7 +127,9 @@ fn save(
     local: impl FnOnce(&mut GuildSettings),
 ) {
     let Some(env) = env() else { return };
-    env.state.guild_settings.apply_local(guild_id, local);
+    env.state
+        .guild_settings
+        .apply_local(guild_id, local);
     let (http, state) = (env.http.clone(), env.state.clone());
     guild_settings::run(
         &env.queries,
@@ -147,7 +150,12 @@ fn save_override(
     fields["channel_id"] = json!(channel_id.to_string());
     let changes = json!({ "channel_overrides": { channel_id.to_string(): fields } });
     save(guild_id, changes, move |settings| {
-        local(settings.overrides.entry(channel_id).or_default())
+        local(
+            settings
+                .overrides
+                .entry(channel_id)
+                .or_default(),
+        )
     });
 }
 
@@ -336,11 +344,15 @@ fn level_label(level: u8) -> String {
 }
 
 fn muted_until(until_ms: i64) -> Option<String> {
-    let time = chrono::Local.timestamp_millis_opt(until_ms).single()?;
+    let time = chrono::Local
+        .timestamp_millis_opt(until_ms)
+        .single()?;
     let text = if requiem_i18n::locale().starts_with("de") {
-        time.format("%-d.%-m., %H:%M").to_string()
+        time.format("%-d.%-m., %H:%M")
+            .to_string()
     } else {
-        time.format("%-m/%-d, %-I:%M %p").to_string()
+        time.format("%-m/%-d, %-I:%M %p")
+            .to_string()
     };
     Some(requiem_i18n::t!(
         "notification-settings-muted-until",
@@ -352,10 +364,11 @@ fn sidebar_order(
     state: &AppState,
     guild_id: Id<GuildMarker>,
 ) -> Vec<Channel> {
-    let mut channels: Vec<Channel> = state
-        .channels
-        .by_guild
-        .with(|all| all.get(&guild_id).cloned().unwrap_or_default());
+    let mut channels: Vec<Channel> = state.channels.by_guild.with(|all| {
+        all.get(&guild_id)
+            .cloned()
+            .unwrap_or_default()
+    });
     channels.retain(|c| state.can(c, Permissions::VIEW_CHANNEL) && !matches!(c.kind, 10..=12));
     channels.sort_by_key(|c| c.position.unwrap_or(0));
     let mut out: Vec<Channel> = channels
@@ -400,7 +413,10 @@ fn guild_items_now(
     state: &AppState,
     guild_id: Id<GuildMarker>,
 ) -> Vec<ContextItem> {
-    let mute = match state.guild_settings.guild_mute(guild_id) {
+    let mute = match state
+        .guild_settings
+        .guild_mute(guild_id)
+    {
         Some(mute) => {
             let item = ContextItem::action(
                 requiem_i18n::t!("notification-settings-unmute-server"),
@@ -440,7 +456,10 @@ fn guild_notification_items(
     let level = state
         .guild_settings
         .guild_level(guild_id, guild_default(state, guild_id));
-    let muted = state.guild_settings.guild_mute(guild_id).is_some();
+    let muted = state
+        .guild_settings
+        .guild_mute(guild_id)
+        .is_some();
     let radio = |label: String, value: u8| {
         ContextItem::action(label, move || set_guild_level(guild_id, value))
             .radio(level == value)
@@ -507,7 +526,10 @@ fn channel_items_now(
         return Vec::new();
     };
     let category = channel.kind == 4;
-    let mute = match state.guild_settings.channel_mute(guild_id, channel_id) {
+    let mute = match state
+        .guild_settings
+        .channel_mute(guild_id, channel_id)
+    {
         Some(mute) => {
             let label = if category {
                 requiem_i18n::t!("notification-settings-unmute-category")
@@ -533,12 +555,14 @@ fn channel_items_now(
                 .parent_action()
         }
     };
-    let effective = state.guild_settings.resolved_message_notifications(
-        Some(guild_id),
-        channel_id,
-        channel.parent_id,
-        guild_default(state, guild_id),
-    );
+    let effective = state
+        .guild_settings
+        .resolved_message_notifications(
+            Some(guild_id),
+            channel_id,
+            channel.parent_id,
+            guild_default(state, guild_id),
+        );
     let state_for_menu = state.clone();
     let notifications = ContextItem::action(
         requiem_i18n::t!("context-menus-notification-settings"),
@@ -561,12 +585,14 @@ fn channel_notification_items(
         .guild_settings
         .channel_override(guild_id, channel_id)
         .message_notifications;
-    let effective = state.guild_settings.resolved_message_notifications(
-        Some(guild_id),
-        channel_id,
-        channel.parent_id,
-        guild_default(state, guild_id),
-    );
+    let effective = state
+        .guild_settings
+        .resolved_message_notifications(
+            Some(guild_id),
+            channel_id,
+            channel.parent_id,
+            guild_default(state, guild_id),
+        );
     let radio = |label: String, value: u8| {
         ContextItem::action(label, move || {
             set_channel_level(guild_id, channel_id, value)
@@ -667,7 +693,9 @@ fn dialog(env: &HomeEnv) -> Node {
     };
     let state = &env.state;
     let settings = state.guild_settings.of(guild_id);
-    let mute = state.guild_settings.guild_mute(guild_id);
+    let mute = state
+        .guild_settings
+        .guild_mute(guild_id);
     let level = state
         .guild_settings
         .guild_level(guild_id, guild.default_message_notifications);
@@ -711,7 +739,11 @@ fn dialog(env: &HomeEnv) -> Node {
                 })
                 .collect::<Vec<_>>(),
         )
-        .selected(mute.window.unwrap_or(ALWAYS).to_string())
+        .selected(
+            mute.window
+                .unwrap_or(ALWAYS)
+                .to_string(),
+        )
         .open(DURATION_OPEN.with(Signal::get))
         .build();
         let mut field = FormItemProps::new(
@@ -884,14 +916,21 @@ fn override_picker(
         .collect();
     let options: Vec<SelectOption> = order
         .iter()
-        .filter(|c| !overridden.iter().any(|(o, _)| o.id == c.id))
+        .filter(|c| {
+            !overridden
+                .iter()
+                .any(|(o, _)| o.id == c.id)
+        })
         .map(|c| {
             let glyph =
                 icon(ui::channel_icon(state, c), colors::TEXT_MUTED).class(cls::OPTION_ICON);
             let mut option =
                 SelectOption::new(c.id.to_string(), c.name.clone().unwrap_or_default())
                     .with_leading(glyph);
-            if let Some(category) = c.parent_id.and_then(|p| categories.get(&p)) {
+            if let Some(category) = c
+                .parent_id
+                .and_then(|p| categories.get(&p))
+            {
                 option = option.with_trailing(
                     TextProps::styled(category.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
                         .color(colors::TEXT_MUTED)
@@ -932,12 +971,14 @@ fn override_picker(
             let Some((_, channel)) = ui::find_channel(&state, channel_id) else {
                 return;
             };
-            let level = state.guild_settings.resolved_message_notifications(
-                Some(guild_id),
-                channel_id,
-                channel.parent_id,
-                guild_default(&state, guild_id),
-            );
+            let level = state
+                .guild_settings
+                .resolved_message_notifications(
+                    Some(guild_id),
+                    channel_id,
+                    channel.parent_id,
+                    guild_default(&state, guild_id),
+                );
             set_override_mute(guild_id, channel_id, level, false);
         },
     )
@@ -958,11 +999,13 @@ fn override_table(
             .color(colors::TEXT_DEFAULT)
             .build()
     };
-    let mut headers = div()
-        .class(cls::HEADERS)
-        .child(div().class(cls::HEADER_NAME).child(header(requiem_i18n::t!(
-            "notification-settings-channel-or-category"
-        ))));
+    let mut headers = div().class(cls::HEADERS).child(
+        div()
+            .class(cls::HEADER_NAME)
+            .child(header(requiem_i18n::t!(
+                "notification-settings-channel-or-category"
+            ))),
+    );
     for key in [
         "notification-settings-column-all",
         "notification-settings-column-mentions",
@@ -985,7 +1028,11 @@ fn override_table(
         .center(true)
         .build()
         .class(cls::LIGHTEN);
-        return table.child(div().class(cls::PLACEHOLDER).child(text));
+        return table.child(
+            div()
+                .class(cls::PLACEHOLDER)
+                .child(text),
+        );
     }
     let categories: HashMap<Id<ChannelMarker>, String> = state.channels.by_guild.with(|all| {
         all.get(&guild_id)
@@ -998,12 +1045,14 @@ fn override_table(
             .unwrap_or_default()
     });
     for (channel, entry) in overridden {
-        let effective = state.guild_settings.resolved_message_notifications(
-            Some(guild_id),
-            channel.id,
-            channel.parent_id,
-            guild.default_message_notifications,
-        );
+        let effective = state
+            .guild_settings
+            .resolved_message_notifications(
+                Some(guild_id),
+                channel.id,
+                channel.parent_id,
+                guild.default_message_notifications,
+            );
         let level = if entry.message_notifications == DEFAULT {
             effective
         } else {

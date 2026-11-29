@@ -41,13 +41,17 @@ fn extracts_every_icon_and_lottie_in_the_manifest() {
         eprintln!("  problem {name}: {why}");
     }
     assert!(store.problems().is_empty());
-    let check = store.svg("icon/CheckmarkSmallBoldIcon").unwrap();
+    let check = store
+        .svg("icon/CheckmarkSmallBoldIcon")
+        .unwrap();
     assert!(
         check.starts_with("<svg") && check.contains("M19.06 6.94"),
         "{check}"
     );
 
-    let circle = store.svg("icon/CircleCheckIcon").unwrap();
+    let circle = store
+        .svg("icon/CircleCheckIcon")
+        .unwrap();
     assert!(
         circle.contains(r#"<circle cx="12" cy="12" r="10" fill="transparent"/>"#),
         "{circle}"
@@ -104,7 +108,10 @@ async fn all_fonts_match_the_formerly_bundled_ttfs() {
     assert_eq!(names.len(), 12);
     let mut different = Vec::new();
     for name in &names {
-        let converted = store.font_ttf(&client, name).await.unwrap();
+        let converted = store
+            .font_ttf(&client, name)
+            .await
+            .unwrap();
         let reference =
             fs::read(PathBuf::from(&dir).join(format!("{}.ttf", name.trim_start_matches("font/"))))
                 .unwrap();

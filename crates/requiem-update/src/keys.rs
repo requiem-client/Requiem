@@ -75,10 +75,14 @@ const OFFICIAL: &[(&str, &str)] = &[
 ];
 
 pub fn official_keys() -> KeySet {
-    KeySet::from_entries(OFFICIAL.iter().map(|(id, public)| KeyEntry {
-        id: id.to_string(),
-        public: public.to_string(),
-    }))
+    KeySet::from_entries(
+        OFFICIAL
+            .iter()
+            .map(|(id, public)| KeyEntry {
+                id: id.to_string(),
+                public: public.to_string(),
+            }),
+    )
     .expect("the compiled-in keys are valid")
 }
 
@@ -96,7 +100,8 @@ impl KeySet {
         entry: &KeyEntry,
     ) -> Result<()> {
         let key = entry.verifying_key()?;
-        self.keys.retain(|(id, _)| *id != entry.id);
+        self.keys
+            .retain(|(id, _)| *id != entry.id);
         self.keys.push((entry.id.clone(), key));
         Ok(())
     }
@@ -105,11 +110,16 @@ impl KeySet {
         &self,
         id: &str,
     ) -> Option<&VerifyingKey> {
-        self.keys.iter().find(|(k, _)| k == id).map(|(_, key)| key)
+        self.keys
+            .iter()
+            .find(|(k, _)| k == id)
+            .map(|(_, key)| key)
     }
 
     pub fn ids(&self) -> impl Iterator<Item = &str> {
-        self.keys.iter().map(|(id, _)| id.as_str())
+        self.keys
+            .iter()
+            .map(|(id, _)| id.as_str())
     }
 
     pub fn is_empty(&self) -> bool {
@@ -122,7 +132,8 @@ impl KeySet {
     ) -> Result<()> {
         let rotation: RotationStatement = statement.open(self, KIND_ROTATION)?;
         rotation.new_key.verifying_key()?;
-        self.keys.retain(|(id, _)| !rotation.retire.contains(id));
+        self.keys
+            .retain(|(id, _)| !rotation.retire.contains(id));
         self.insert(&rotation.new_key)
     }
 }

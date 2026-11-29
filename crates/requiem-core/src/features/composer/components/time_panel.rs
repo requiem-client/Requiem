@@ -195,7 +195,10 @@ fn key(
             true
         }
         NamedKey::Enter | NamedKey::Tab if !shift => {
-            match picks.get(selected).and_then(|i| rows.get(*i)) {
+            match picks
+                .get(selected)
+                .and_then(|i| rows.get(*i))
+            {
                 Some(row) if parsed_now().is_some() => {
                     choose(&ctx.env, channel, row, &ctx.composer_focused)
                 }
@@ -313,13 +316,15 @@ pub fn bar() -> Node {
         .color(TEXT_MUTED)
         .build()
     };
-    div().class(time_panel_cls::TIME_BAR).children([
-        TextProps::styled("@time".to_string(), TextVariant::TEXT_XS_BOLD)
-            .line_height(16.0_f32)
-            .color(TEXT_STRONG)
-            .build(),
-        note,
-    ])
+    div()
+        .class(time_panel_cls::TIME_BAR)
+        .children([
+            TextProps::styled("@time".to_string(), TextVariant::TEXT_XS_BOLD)
+                .line_height(16.0_f32)
+                .color(TEXT_STRONG)
+                .build(),
+            note,
+        ])
 }
 
 pub fn panel(
@@ -346,14 +351,16 @@ pub fn panel(
         } else {
             requiem_i18n::t!("time-panel-formats-for", query = query.trim()).to_string()
         };
-        let mut list = div().class(time_panel_cls::TIME_LIST).child(
-            TextProps::styled(heading.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
-                .line_height(16.0_f32)
-                .color(TEXT_SUBTLE)
-                .line_clamp(1_u32)
-                .build()
-                .class(time_panel_cls::TIME_HEADING),
-        );
+        let mut list = div()
+            .class(time_panel_cls::TIME_LIST)
+            .child(
+                TextProps::styled(heading.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
+                    .line_height(16.0_f32)
+                    .color(TEXT_SUBTLE)
+                    .line_clamp(1_u32)
+                    .build()
+                    .class(time_panel_cls::TIME_HEADING),
+            );
         for (index, row) in rows.iter().enumerate() {
             match row {
                 Row::Divider => list = list.child(div().class(time_panel_cls::TIME_DIVIDER)),
@@ -371,7 +378,11 @@ pub fn panel(
                     .line_height(22.0_f32)
                     .color(TEXT_DEFAULT)
                     .build();
-                    let mut children = vec![div().class(time_panel_cls::TIME_TEXT_BOX).child(text)];
+                    let mut children = vec![
+                        div()
+                            .class(time_panel_cls::TIME_TEXT_BOX)
+                            .child(text),
+                    ];
                     if let Some(key) = description {
                         children.push(
                             TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_XS_NORMAL)

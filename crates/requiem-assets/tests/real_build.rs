@@ -48,7 +48,11 @@ fn resolves_and_extracts_check_icon() {
     assert!(res.failures.is_empty(), "{:?}", res.failures);
     let icon = extract_svg(&res.manifest, &res.manifest.entries[0], &bytes).unwrap();
     eprintln!("{icon:?}");
-    assert!(icon.paths[0].d.starts_with("M19.06 6.94"));
+    assert!(
+        icon.paths[0]
+            .d
+            .starts_with("M19.06 6.94")
+    );
 }
 
 #[test]
@@ -126,7 +130,11 @@ fn whole_svg_and_fingerprint_recipes() {
     );
     eprintln!("failures: {:?}", res.failures);
     let svg = |n: &str| {
-        let entry = res.manifest.entries.iter().find(|e| e.name == n)?;
+        let entry = res
+            .manifest
+            .entries
+            .iter()
+            .find(|e| e.name == n)?;
         Some(
             extract_svg(&res.manifest, entry, &bytes)
                 .unwrap()
@@ -235,13 +243,18 @@ fn lottie_and_asset_files_from_full_build() {
     let mut bytes_of = HashMap::<String, Vec<u8>>::new();
     for entry in fs::read_dir(&dir).unwrap().flatten() {
         let path = entry.path();
-        if path.extension().is_none_or(|e| e != "js") {
+        if path
+            .extension()
+            .is_none_or(|e| e != "js")
+        {
             continue;
         }
         let bytes = fs::read(&path).unwrap();
         let url = format!(
             "https://discord.com/assets/{}",
-            path.file_name().unwrap().to_string_lossy()
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
         );
         if build.add_chunk(&url, &bytes).is_ok() {
             bytes_of.insert(url, bytes);
@@ -311,11 +324,16 @@ fn load_full_build(dir: &str) -> (Build, HashMap<String, Vec<u8>>) {
         .collect();
     files.sort();
     for path in files {
-        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("");
         let bytes = fs::read(&path).unwrap();
         let url = format!(
             "https://discord.com/assets/{}",
-            path.file_name().unwrap().to_string_lossy()
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
         );
         let ok = match ext {
             "js" => build.add_chunk(&url, &bytes).is_ok(),

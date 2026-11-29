@@ -142,7 +142,9 @@ pub fn run_with_toast<E, Fut>(
     let slot = outcome.clone();
     queries.mutate(invalidates, move || async move {
         let result = work().await;
-        *slot.lock().expect("outcome mutex poisoned") = Some(result.is_ok());
+        *slot
+            .lock()
+            .expect("outcome mutex poisoned") = Some(result.is_ok());
         result
     });
     poll_outcome(outcome, success, failure, 0);
@@ -155,7 +157,10 @@ fn poll_outcome(
     attempt: u32,
 ) {
     timer::set_timeout(Duration::from_millis(100), move || {
-        let done = outcome.lock().expect("outcome mutex poisoned").take();
+        let done = outcome
+            .lock()
+            .expect("outcome mutex poisoned")
+            .take();
         match done {
             Some(true) if success.is_empty() => {}
             Some(true) => menu::notify(&success),
@@ -193,7 +198,9 @@ pub fn message_link(
     env: &MenuEnv,
     target: &MessageTarget,
 ) -> String {
-    let guild = target.guild_id.map_or("@me".to_string(), |g| g.to_string());
+    let guild = target
+        .guild_id
+        .map_or("@me".to_string(), |g| g.to_string());
     format!(
         "{}/channels/{guild}/{}/{}",
         env.backend.web_base_url(),
@@ -325,7 +332,10 @@ pub fn message_items(
                 pins::pin_action(channel_id, message_id, false, app::shift_held())
             })
         };
-        items.push(item.icon_position(IconPosition::Leading).icon(icons::PIN));
+        items.push(
+            item.icon_position(IconPosition::Leading)
+                .icon(icons::PIN),
+        );
     }
     items.push(
         ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-unread"))
@@ -1084,7 +1094,10 @@ fn plugin_guild_items(
     guild_id: Id<GuildMarker>,
     header: bool,
 ) -> Vec<ContextItem> {
-    let registrations = state.plugins.registrations.with_untracked(|r| r.clone());
+    let registrations = state
+        .plugins
+        .registrations
+        .with_untracked(|r| r.clone());
 
     let context = serde_json::json!({ "guild-id": guild_id.get().to_string() }).to_string();
     let guild_filter = format!("guild:{guild_id}");
@@ -1098,11 +1111,15 @@ fn plugin_guild_items(
             }
         };
         if header {
-            for item in registered.slot_items.values().filter(|i| {
-                i.slot == "guild-header.menu"
-                    && !i.hidden
-                    && (i.visible_in.is_empty() || i.visible_in.contains(&guild_filter))
-            }) {
+            for item in registered
+                .slot_items
+                .values()
+                .filter(|i| {
+                    i.slot == "guild-header.menu"
+                        && !i.hidden
+                        && (i.visible_in.is_empty() || i.visible_in.contains(&guild_filter))
+                })
+            {
                 let (plugin, slot, id) = (plugin.clone(), item.slot.clone(), item.id.clone());
                 let mut entry = ContextItem::action(
                     item.label.clone(),
@@ -1156,9 +1173,12 @@ pub fn folder_items(
     state: &state::AppState,
     guilds: &[Id<GuildMarker>],
 ) -> Vec<ContextItem> {
-    let unread = guilds
-        .iter()
-        .any(|id| state.read_states.guild_unread(*id).with_untracked(|u| *u));
+    let unread = guilds.iter().any(|id| {
+        state
+            .read_states
+            .guild_unread(*id)
+            .with_untracked(|u| *u)
+    });
     let mark_read = requiem_i18n::t!("context-menus-mark-folder-as-read");
     let mark_read = if unread {
         let (state, guilds) = (state.clone(), guilds.to_vec());
@@ -1186,12 +1206,15 @@ pub fn guild_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
 ) -> Vec<ContextItem> {
-    let can_manage = state.guilds.find(guild_id).is_some_and(|guild| {
-        state
-            .permissions
-            .guild_permissions(&guild)
-            .contains(Permissions::MANAGE_CHANNELS)
-    });
+    let can_manage = state
+        .guilds
+        .find(guild_id)
+        .is_some_and(|guild| {
+            state
+                .permissions
+                .guild_permissions(&guild)
+                .contains(Permissions::MANAGE_CHANNELS)
+        });
     let mut items = vec![
         ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-as-read")),
         ContextItem::Separator,
@@ -1286,10 +1309,14 @@ pub fn guild_header_items(
     let Some(guild) = state.guilds.find(guild_id) else {
         return Vec::new();
     };
-    let bits = state.permissions.guild_permissions(&guild);
+    let bits = state
+        .permissions
+        .guild_permissions(&guild);
     let has = |flag: Permissions| bits.contains(flag);
-    let lead =
-        |item: ContextItem, icon: Icon| item.icon_position(IconPosition::Trailing).icon(icon);
+    let lead = |item: ContextItem, icon: Icon| {
+        item.icon_position(IconPosition::Trailing)
+            .icon(icon)
+    };
 
     let mut groups: Vec<Vec<ContextItem>> = Vec::new();
     groups.push(vec![lead(
@@ -1383,7 +1410,10 @@ pub fn guild_header_items(
     }
 
     let mut items = Vec::new();
-    for group in groups.into_iter().filter(|g| !g.is_empty()) {
+    for group in groups
+        .into_iter()
+        .filter(|g| !g.is_empty())
+    {
         if !items.is_empty() {
             items.push(ContextItem::Separator);
         }

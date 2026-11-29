@@ -95,8 +95,11 @@ impl PermissionStore {
         guild_id: Id<GuildMarker>,
     ) -> Vec<Id<RoleMarker>> {
         self.my_roles.watch(&guild_id);
-        self.my_roles
-            .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default())
+        self.my_roles.with_untracked(|all| {
+            all.get(&guild_id)
+                .cloned()
+                .unwrap_or_default()
+        })
     }
 
     pub fn guild_roles(
@@ -119,8 +122,10 @@ impl PermissionStore {
         &self,
         role_id: Id<RoleMarker>,
     ) -> Option<Role> {
-        self.roles
-            .with_untracked(|all| all.values().find_map(|roles| roles.get(&role_id).cloned()))
+        self.roles.with_untracked(|all| {
+            all.values()
+                .find_map(|roles| roles.get(&role_id).cloned())
+        })
     }
 
     pub fn role_in(
@@ -129,8 +134,11 @@ impl PermissionStore {
         role_id: Id<RoleMarker>,
     ) -> Option<Role> {
         self.roles.watch(&guild_id);
-        self.roles
-            .with_untracked(|all| all.get(&guild_id)?.get(&role_id).cloned())
+        self.roles.with_untracked(|all| {
+            all.get(&guild_id)?
+                .get(&role_id)
+                .cloned()
+        })
     }
 
     fn bits(
@@ -151,7 +159,9 @@ impl PermissionStore {
                 })
                 .unwrap_or_default()
         }));
-        self.bits_cache.borrow_mut().insert(guild_id, bits.clone());
+        self.bits_cache
+            .borrow_mut()
+            .insert(guild_id, bits.clone());
         bits
     }
 
@@ -159,7 +169,9 @@ impl PermissionStore {
         &self,
         guild_id: Id<GuildMarker>,
     ) {
-        self.bits_cache.borrow_mut().remove(&guild_id);
+        self.bits_cache
+            .borrow_mut()
+            .remove(&guild_id);
     }
 
     fn with_context<R>(
@@ -171,9 +183,11 @@ impl PermissionStore {
         let user_id = self.me.get()?;
         let roles = self.bits(guild_id);
         self.my_roles.watch(&guild_id);
-        let member_roles = self
-            .my_roles
-            .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default());
+        let member_roles = self.my_roles.with_untracked(|all| {
+            all.get(&guild_id)
+                .cloned()
+                .unwrap_or_default()
+        });
         let timed_out = self.is_timed_out(guild_id);
         Some(f(&MemberContext {
             guild_id,
@@ -216,16 +230,21 @@ impl PermissionStore {
             .with_untracked(|all| all.get(&guild_id).copied())
             != until
         {
-            self.timeouts.update_key(&guild_id, |all| match until {
-                Some(until) => {
-                    all.insert(guild_id, until);
-                }
-                None => {
-                    all.remove(&guild_id);
-                }
-            });
+            self.timeouts
+                .update_key(&guild_id, |all| match until {
+                    Some(until) => {
+                        all.insert(guild_id, until);
+                    }
+                    None => {
+                        all.remove(&guild_id);
+                    }
+                });
         }
-        if let Some(handle) = self.expiry_timers.borrow_mut().remove(&guild_id) {
+        if let Some(handle) = self
+            .expiry_timers
+            .borrow_mut()
+            .remove(&guild_id)
+        {
             clear_timeout(handle);
         }
 
@@ -237,7 +256,9 @@ impl PermissionStore {
                 timers.borrow_mut().remove(&guild_id);
                 tick.update(|n| *n += 1);
             });
-            self.expiry_timers.borrow_mut().insert(guild_id, handle);
+            self.expiry_timers
+                .borrow_mut()
+                .insert(guild_id, handle);
         }
     }
 
@@ -352,9 +373,11 @@ impl PermissionStore {
         }
         self.my_roles.watch(&guild.id);
         self.roles.watch(&guild.id);
-        let mine = self
-            .my_roles
-            .with_untracked(|all| all.get(&guild.id).cloned().unwrap_or_default());
+        let mine = self.my_roles.with_untracked(|all| {
+            all.get(&guild.id)
+                .cloned()
+                .unwrap_or_default()
+        });
         self.roles.with_untracked(|all| {
             all.get(&guild.id).map_or(0, |roles| {
                 mine.iter()
@@ -405,7 +428,10 @@ impl PermissionStore {
         self.roles.update_key(&guild_id, |all| {
             all.insert(
                 guild_id,
-                roles.iter().map(|role| (role.id, role.clone())).collect(),
+                roles
+                    .iter()
+                    .map(|role| (role.id, role.clone()))
+                    .collect(),
             );
         });
         self.invalidate_bits(guild_id);
@@ -416,9 +442,10 @@ impl PermissionStore {
         guild_id: Id<GuildMarker>,
         roles: Vec<Id<RoleMarker>>,
     ) {
-        self.my_roles.update_key(&guild_id, |all| {
-            all.insert(guild_id, roles);
-        });
+        self.my_roles
+            .update_key(&guild_id, |all| {
+                all.insert(guild_id, roles);
+            });
     }
 
     fn ingest_guild(
@@ -427,7 +454,11 @@ impl PermissionStore {
     ) {
         self.set_roles(data.guild.id, &data.roles);
         if let Some(me) = self.me.peek() {
-            if let Some(member) = data.members.iter().find(|m| m.user.id == me) {
+            if let Some(member) = data
+                .members
+                .iter()
+                .find(|m| m.user.id == me)
+            {
                 self.set_my_roles(data.guild.id, member.roles.clone());
                 self.set_timeout_until(data.guild.id, member.communication_disabled_until);
             }
@@ -448,7 +479,9 @@ impl Store for PermissionStore {
                 ..
             } => {
                 self.me.set(Some(user.id));
-                guilds.iter().for_each(|g| self.ingest_guild(g));
+                guilds
+                    .iter()
+                    .for_each(|g| self.ingest_guild(g));
 
                 for entry in ready.merged_members.iter().flatten() {
                     if let (Some(guild_id), Some(roles)) = (entry.guild_id, &entry.roles) {

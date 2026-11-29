@@ -199,7 +199,10 @@ fn open_with(
     explicit: Option<Id<ChannelMarker>>,
     from: &'static str,
 ) {
-    let Some(env) = ENV.with(|e| e.borrow().clone()).map(|factory| factory()) else {
+    let Some(env) = ENV
+        .with(|e| e.borrow().clone())
+        .map(|factory| factory())
+    else {
         return;
     };
     let channel = match explicit {
@@ -207,12 +210,17 @@ fn open_with(
         None => target_channel(
             &env,
             guild_id,
-            SELECTED.with(|s| s.borrow().as_ref().and_then(Signal::peek)),
+            SELECTED.with(|s| {
+                s.borrow()
+                    .as_ref()
+                    .and_then(Signal::peek)
+            }),
         ),
     };
-    let can_create = channel
-        .as_ref()
-        .is_some_and(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE));
+    let can_create = channel.as_ref().is_some_and(|c| {
+        env.state
+            .can(c, Permissions::CREATE_INSTANT_INVITE)
+    });
     let vanity = env
         .state
         .guilds
@@ -245,19 +253,26 @@ fn open_with(
                 .guild_permissions(g)
                 .contains(Permissions::CREATE_INSTANT_INVITE)
         });
-        let texts: Vec<Channel> = env.state.channels.by_guild.with_untracked(|all| {
-            all.get(&guild_id)
-                .map(|list| {
-                    list.iter()
-                        .filter(|c| matches!(c.kind, 0 | 5))
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default()
-        });
+        let texts: Vec<Channel> = env
+            .state
+            .channels
+            .by_guild
+            .with_untracked(|all| {
+                all.get(&guild_id)
+                    .map(|list| {
+                        list.iter()
+                            .filter(|c| matches!(c.kind, 0 | 5))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            });
         let can = texts
             .iter()
-            .filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
+            .filter(|c| {
+                env.state
+                    .can(c, Permissions::CREATE_INSTANT_INVITE)
+            })
             .count();
         (guild_can, texts.len(), can)
     };
@@ -268,8 +283,10 @@ fn open_with(
         VANITY.with(|v| v.borrow().clone())
     );
     DIALOG.with(Dialog::open);
-    if let Some(channel) = channel.filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
-    {
+    if let Some(channel) = channel.filter(|c| {
+        env.state
+            .can(c, Permissions::CREATE_INSTANT_INVITE)
+    }) {
         let validate = LAST_CODES.with(|codes| codes.borrow().get(&channel.id).cloned());
         request_invite(
             &env,
@@ -306,21 +323,24 @@ fn target_channel(
     {
         return Some(channel);
     }
-    let any = state.channels.by_guild.with_untracked(|by_guild| {
-        let mut channels: Vec<&Channel> = by_guild
-            .get(&guild_id)?
-            .iter()
-            .filter(|c| {
-                matches!(c.kind, 0 | 5)
-                    && state.can(
-                        c,
-                        Permissions::VIEW_CHANNEL | Permissions::CREATE_INSTANT_INVITE,
-                    )
-            })
-            .collect();
-        channels.sort_by_key(|c| c.position.unwrap_or(0));
-        channels.first().map(|c| (*c).clone())
-    });
+    let any = state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            let mut channels: Vec<&Channel> = by_guild
+                .get(&guild_id)?
+                .iter()
+                .filter(|c| {
+                    matches!(c.kind, 0 | 5)
+                        && state.can(
+                            c,
+                            Permissions::VIEW_CHANNEL | Permissions::CREATE_INSTANT_INVITE,
+                        )
+                })
+                .collect();
+            channels.sort_by_key(|c| c.position.unwrap_or(0));
+            channels.first().map(|c| (*c).clone())
+        });
     any.or(viewable)
 }
 
@@ -357,7 +377,11 @@ fn request_invite(
             Ok(invites::Created::TooMany) => LIMIT.with(|l| l.set(true)),
             Ok(invites::Created::Code(code)) => {
                 LIMIT.with(|l| l.set(false));
-                LAST_CODES.with(|codes| codes.borrow_mut().insert(channel_id, code.clone()));
+                LAST_CODES.with(|codes| {
+                    codes
+                        .borrow_mut()
+                        .insert(channel_id, code.clone())
+                });
                 SETTINGS.with(|s| s.set(settings));
                 CODE.with(|c| c.set(Some(code)));
                 ERROR.with(|e| e.set(None));
@@ -485,7 +509,11 @@ fn suggestions(
         .with_untracked(|u| u.as_ref().map(|u| u.id));
     let matches = |user: &User| {
         let name = user_name(state, user).to_lowercase();
-        name.contains(query) || user.username.to_lowercase().contains(query)
+        name.contains(query)
+            || user
+                .username
+                .to_lowercase()
+                .contains(query)
     };
     let dms = state.dms.list.get();
     let friends: Vec<User> = state
@@ -515,7 +543,11 @@ fn suggestions(
             break;
         }
         if dm.is_group() {
-            if query.is_empty() || dm_title(state, dm).to_lowercase().contains(query) {
+            if query.is_empty()
+                || dm_title(state, dm)
+                    .to_lowercase()
+                    .contains(query)
+            {
                 rows.push(Row::Group(dm.clone()));
             }
             continue;
@@ -545,7 +577,10 @@ fn suggestions(
 
 fn rows(env: &HomeEnv) -> Node {
     let _ = env.tick.get();
-    let query = QUERY.with(Signal::get).trim().to_lowercase();
+    let query = QUERY
+        .with(Signal::get)
+        .trim()
+        .to_lowercase();
     let rows = suggestions(env, &query);
     let has_code = CODE.with(Signal::get).is_some();
     let sends = SENDS.with(Signal::get);
@@ -578,7 +613,11 @@ fn row_node(
     let key = row.key();
     let (avatar, name, sub, member) = match &row {
         Row::User { user, member } => {
-            let status = env.state.user_presence.of(user.id).status;
+            let status = env
+                .state
+                .user_presence
+                .of(user.id)
+                .status;
             let status = (status != PresenceStatus::Offline).then_some(status);
             (
                 home::user_avatar(env, user, Some(AvatarStatusSize::Px32), status),
@@ -680,7 +719,11 @@ fn send_invite(
         })
     });
     let known_dm = match target {
-        Target::User(user) => env.state.dms.with_user(user).map(|dm| dm.id),
+        Target::User(user) => env
+            .state
+            .dms
+            .with_user(user)
+            .map(|dm| dm.id),
         Target::Channel(channel) => Some(channel),
     };
     let http = env.http.clone();
@@ -729,14 +772,24 @@ fn link_section(env: &HomeEnv) -> Node {
     let can_invite = CHANNEL.with(|c| {
         c.borrow()
             .as_ref()
-            .is_some_and(|channel| env.state.can(channel, Permissions::CREATE_INSTANT_INVITE))
+            .is_some_and(|channel| {
+                env.state
+                    .can(channel, Permissions::CREATE_INSTANT_INVITE)
+            })
     });
-    let value = code.as_deref().map(invites::invite_url).unwrap_or_default();
+    let value = code
+        .as_deref()
+        .map(invites::invite_url)
+        .unwrap_or_default();
     let mut stack = StackProps::vertical()
         .gap(16)
         .full_width(true)
         .build()
-        .child(CopyInputProps::new(value).disabled(code.is_none()).build());
+        .child(
+            CopyInputProps::new(value)
+                .disabled(code.is_none())
+                .build(),
+        );
     if can_invite {
         let settings = SETTINGS.with(Signal::get);
         let edit = TextLinkProps::new(requiem_i18n::t!("invite-modal-edit-link"), open_settings)
@@ -774,12 +827,15 @@ fn limit_message(env: &HomeEnv) -> Node {
     };
     let guild = GUILD.with(Cell::get);
     let can_manage = guild.is_some_and(|guild| {
-        env.state.guilds.find(guild).is_some_and(|g| {
-            env.state
-                .permissions
-                .guild_permissions(&g)
-                .contains(Permissions::MANAGE_GUILD)
-        })
+        env.state
+            .guilds
+            .find(guild)
+            .is_some_and(|g| {
+                env.state
+                    .permissions
+                    .guild_permissions(&g)
+                    .contains(Permissions::MANAGE_GUILD)
+            })
     });
     if !can_manage {
         return text(requiem_i18n::t!("invite-modal-limit-admins"));
@@ -959,7 +1015,10 @@ fn generate(env: &HomeEnv) {
     let settings = DRAFT.with(Signal::peek);
     if let Some(channel) = CHANNEL
         .with(|c| c.borrow().clone())
-        .filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
+        .filter(|c| {
+            env.state
+                .can(c, Permissions::CREATE_INSTANT_INVITE)
+        })
     {
         CODE.with(|c| c.set(vanity_placeholder()));
         request_invite(env, channel.id, settings, ValidateOwned::Omit);

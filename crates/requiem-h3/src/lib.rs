@@ -98,8 +98,13 @@ impl tls::QuicSessionStore for SessionStore {
         session: ssl::SslSession,
         peer_params: Vec<u8>,
     ) {
-        let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
-        let queue = sessions.entry(host.to_string()).or_default();
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let queue = sessions
+            .entry(host.to_string())
+            .or_default();
         queue.push_back((session, peer_params));
         while queue.len() > TICKETS_PER_HOST {
             queue.pop_front();
@@ -179,7 +184,9 @@ pub fn chrome_transport_parameters_resumed(
     version_information.extend_from_slice(&first.to_be_bytes());
     version_information.extend_from_slice(&second.to_be_bytes());
     let grease_len = rng.random_range(0..=16usize);
-    let grease_payload: Vec<u8> = (0..grease_len).map(|_| rng.random::<u8>()).collect();
+    let grease_payload: Vec<u8> = (0..grease_len)
+        .map(|_| rng.random::<u8>())
+        .collect();
     let mut entries: Vec<(u64, Vec<u8>)> = vec![
         (0x03, int(1472)),
         (0x01, int(30_000)),
@@ -197,7 +204,9 @@ pub fn chrome_transport_parameters_resumed(
     if let Some(rtt) = rtt {
         entries.push((
             0x3127,
-            int(rtt.as_micros().min(0x3FFF_FFFF_FFFF_FFFF) as u64),
+            int(rtt
+                .as_micros()
+                .min(0x3FFF_FFFF_FFFF_FFFF) as u64),
         ));
     }
     entries.extend([(
@@ -216,7 +225,11 @@ pub fn chrome_transport_parameters_resumed(
 
 pub fn chrome_transport_config() -> TransportConfig {
     let mut config = TransportConfig::default();
-    config.max_idle_timeout(Some(Duration::from_secs(30).try_into().unwrap()));
+    config.max_idle_timeout(Some(
+        Duration::from_secs(30)
+            .try_into()
+            .unwrap(),
+    ));
     config.max_concurrent_bidi_streams(VarInt::from_u32(100));
     config.max_concurrent_uni_streams(VarInt::from_u32(103));
     config.stream_receive_window(VarInt::from_u32(6 * 1024 * 1024));
@@ -234,7 +247,9 @@ pub async fn connect(
     timeout: Duration,
 ) -> Result<connection::Connection, driver::Error> {
     let sessions_for_rtt = sessions.clone();
-    let rtt_sink = sessions.clone().map(|s| (s, host.to_string()));
+    let rtt_sink = sessions
+        .clone()
+        .map(|s| (s, host.to_string()));
     let ssl: Arc<crypto::SslFactory> =
         Arc::new(move |name: &str| quic_ssl(&tls, name, verify, sessions.clone()));
     let rtt = sessions_for_rtt

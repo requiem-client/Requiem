@@ -93,11 +93,13 @@ impl Widget for PopoverPanelWidget {
         self.identity = Some(identity.to_string());
         SURFACES.with(|surfaces| {
             let mut surfaces = surfaces.borrow_mut();
-            let surface = surfaces.entry(identity.to_string()).or_insert(Surface {
-                opened_at: self.opened_at,
-                alive: 0,
-                gone_at: None,
-            });
+            let surface = surfaces
+                .entry(identity.to_string())
+                .or_insert(Surface {
+                    opened_at: self.opened_at,
+                    alive: 0,
+                    gone_at: None,
+                });
             let continuing = surface.alive > 0
                 || surface
                     .gone_at

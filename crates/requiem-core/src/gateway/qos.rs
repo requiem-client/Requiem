@@ -64,9 +64,14 @@ impl QosState {
         &mut self,
         change: Qos,
     ) -> bool {
-        let was_inactive = !self.current.as_ref().is_some_and(|c| c.active);
+        let was_inactive = !self
+            .current
+            .as_ref()
+            .is_some_and(|c| c.active);
         let send_now = change.active && was_inactive;
-        let current = self.current.get_or_insert_with(|| change.clone());
+        let current = self
+            .current
+            .get_or_insert_with(|| change.clone());
         if change.active {
             current.active = true;
             let mut reasons: Vec<String> = current
@@ -154,7 +159,9 @@ impl ClientSessions {
         new_uuid: impl FnOnce() -> String,
     ) -> (Option<ClientSession>, bool, bool) {
         let previous = if self.loaded {
-            self.session.as_ref().map(|s| s.uuid.clone())
+            self.session
+                .as_ref()
+                .map(|s| s.uuid.clone())
         } else {
             None
         };
@@ -165,7 +172,10 @@ impl ClientSessions {
         };
         let mut write = false;
         if active {
-            if session.as_ref().is_none_or(|s| s.expired(now_ms)) {
+            if session
+                .as_ref()
+                .is_none_or(|s| s.expired(now_ms))
+            {
                 session = Some(ClientSession {
                     uuid: new_uuid(),
                     created_ms: now_ms,
@@ -176,7 +186,10 @@ impl ClientSessions {
                 s.last_used_ms = now_ms;
             }
             write = true;
-        } else if session.as_ref().is_some_and(|s| s.expired(now_ms)) {
+        } else if session
+            .as_ref()
+            .is_some_and(|s| s.expired(now_ms))
+        {
             session = None;
         }
         self.loaded = true;
@@ -199,7 +212,9 @@ fn now_ms() -> u64 {
 }
 
 pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
-    let mut guard = SESSIONS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut guard = SESSIONS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
     let sessions = guard.get_or_insert_with(ClientSessions::default);
     let stored = if sessions.loaded {
         None
@@ -347,7 +362,9 @@ mod tests {
             last_used_ms: 9,
         };
         assert_eq!(
-            session.announcement("launch").to_string(),
+            session
+                .announcement("launch")
+                .to_string(),
             r#"{"op":41,"d":{"initialization_timestamp":7,"session_id":"u","client_launch_id":"launch"}}"#
         );
     }

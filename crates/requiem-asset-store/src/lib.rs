@@ -206,9 +206,11 @@ impl AssetStore {
         for entry in &manifest.entries {
             if let Some(index) = chunk_of(entry) {
                 if let Entry::Vacant(e) = verified.entry(index) {
-                    let bytes = chunks.get(index as usize).ok_or_else(|| {
-                        requiem_assets::Error::Unresolved(format!("no bytes for chunk {index}"))
-                    })?;
+                    let bytes = chunks
+                        .get(index as usize)
+                        .ok_or_else(|| {
+                            requiem_assets::Error::Unresolved(format!("no bytes for chunk {index}"))
+                        })?;
                     e.insert(verify_chunk(&manifest, index, bytes)?);
                 }
             }
@@ -348,7 +350,10 @@ impl AssetStore {
         for (url, sha256) in wanted {
             let (client, dir, permits) = (client.clone(), self.dir.join("files"), permits.clone());
             set.spawn(async move {
-                let _permit = permits.acquire_owned().await.expect("semaphore open");
+                let _permit = permits
+                    .acquire_owned()
+                    .await
+                    .expect("semaphore open");
                 fetch_verified(&client, &dir, &url, sha256.as_deref())
                     .await
                     .map(|_| ())
@@ -399,7 +404,10 @@ impl AssetStore {
         name: &str,
     ) -> Option<Vec<u8>> {
         let file = self.files.get(name)?;
-        let path = self.dir.join("files").join(file.sha256.as_deref()?);
+        let path = self
+            .dir
+            .join("files")
+            .join(file.sha256.as_deref()?);
         let bytes = fs::read(path).ok()?;
         (sha256_hex(&bytes) == file.sha256.as_deref()?).then_some(bytes)
     }
@@ -418,7 +426,10 @@ impl AssetStore {
         )
         .await?;
         let key = sha256_hex(&woff2);
-        let cached = self.dir.join("fonts").join(format!("{key}.ttf"));
+        let cached = self
+            .dir
+            .join("fonts")
+            .join(format!("{key}.ttf"));
         if let Ok(ttf) = tokio_fs::read(&cached).await {
             return Ok(ttf);
         }
@@ -523,7 +534,10 @@ async fn fetch_chunks(
     for (index, chunk) in chunks.iter().cloned().enumerate() {
         let (client, dir, permits) = (client.clone(), dir.to_path_buf(), permits.clone());
         set.spawn(async move {
-            let _permit = permits.acquire_owned().await.expect("semaphore open");
+            let _permit = permits
+                .acquire_owned()
+                .await
+                .expect("semaphore open");
             (
                 index,
                 fetch_verified(
@@ -562,7 +576,9 @@ pub async fn fetch_file(
 ) -> Result<PathBuf> {
     let (url, sha256) = file_entry(manifest, name)?;
     let bytes = fetch_verified(client, &cache_dir.join("files"), url, sha256).await?;
-    Ok(cache_dir.join("files").join(sanitize(&sha256_hex(&bytes))))
+    Ok(cache_dir
+        .join("files")
+        .join(sanitize(&sha256_hex(&bytes))))
 }
 
 pub fn cached_file(
@@ -571,7 +587,9 @@ pub fn cached_file(
     name: &str,
 ) -> Option<PathBuf> {
     let (_, sha256) = file_entry(manifest, name).ok()?;
-    let path = cache_dir.join("files").join(sanitize(sha256?));
+    let path = cache_dir
+        .join("files")
+        .join(sanitize(sha256?));
     let bytes = fs::read(&path).ok()?;
     (sha256_hex(&bytes) == sha256?).then_some(path)
 }
@@ -591,8 +609,12 @@ pub fn cache_ready(
     cache_dir: &Path,
 ) -> bool {
     let chunks_present = manifest.chunks.iter().all(|c| {
-        fs::metadata(cache_dir.join("chunks").join(sanitize(&c.sha256)))
-            .is_ok_and(|m| m.len() == c.size)
+        fs::metadata(
+            cache_dir
+                .join("chunks")
+                .join(sanitize(&c.sha256)),
+        )
+        .is_ok_and(|m| m.len() == c.size)
     });
     let fonts_present = manifest
         .entries
@@ -614,7 +636,10 @@ pub fn cache_ready(
         .all(|e| match &e.kind {
             EntryKind::File {
                 sha256: Some(sha), ..
-            } => cache_dir.join("files").join(sanitize(sha)).is_file(),
+            } => cache_dir
+                .join("files")
+                .join(sanitize(sha))
+                .is_file(),
             EntryKind::File { sha256: None, .. } => false,
             _ => true,
         });
@@ -637,7 +662,9 @@ async fn fetch_verified(
             let _ = tokio_fs::remove_file(&path).await;
         }
     }
-    let response = shaped(client.get(url), url).send().await?;
+    let response = shaped(client.get(url), url)
+        .send()
+        .await?;
     if !response.status().is_success() {
         return Err(Error::Status {
             url: url.to_string(),
@@ -791,15 +818,37 @@ mod tests {
             AssetStore::from_chunks(manifest, ManifestSource::Cache, &[], dir.clone()).unwrap();
         assert_eq!(store.file_if_cached("image/x"), Some(bytes.clone()));
         let client = wreq::Client::new();
-        assert_eq!(store.file(&client, "image/x").await.unwrap(), bytes);
+        assert_eq!(
+            store
+                .file(&client, "image/x")
+                .await
+                .unwrap(),
+            bytes
+        );
         assert!(matches!(
-            store.file(&client, "image/missing").await,
+            store
+                .file(&client, "image/missing")
+                .await,
             Err(Error::UnknownAsset(_))
         ));
 
-        std_fs::write(dir.join("files").join(sha256_hex(b"hello")), b"corrupt").unwrap();
-        assert!(store.file_if_cached("image/x").is_none());
-        assert!(store.file(&client, "image/x").await.is_err());
+        std_fs::write(
+            dir.join("files")
+                .join(sha256_hex(b"hello")),
+            b"corrupt",
+        )
+        .unwrap();
+        assert!(
+            store
+                .file_if_cached("image/x")
+                .is_none()
+        );
+        assert!(
+            store
+                .file(&client, "image/x")
+                .await
+                .is_err()
+        );
         let _ = std_fs::remove_dir_all(&dir);
     }
 }

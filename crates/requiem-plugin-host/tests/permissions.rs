@@ -81,7 +81,9 @@ fn granted(host: &PluginHost) -> Vec<(String, bool, bool)> {
 #[test]
 fn preview_lists_required_first_and_grants_only_those() {
     let (host, root) = host("preview");
-    let preview = host.inspect_dir(&package("preview-pkg")).unwrap();
+    let preview = host
+        .inspect_dir(&package("preview-pkg"))
+        .unwrap();
     assert_eq!(preview.id, ID);
     assert!(preview.installed_version.is_none());
     let rows: Vec<_> = preview
@@ -128,7 +130,8 @@ fn install_grants_required_plus_the_chosen_optional_ones() {
 #[test]
 fn plain_install_still_starts_off_with_only_required_grants() {
     let (host, root) = host("plain");
-    host.install_dir(&package("plain-pkg")).unwrap();
+    host.install_dir(&package("plain-pkg"))
+        .unwrap();
     assert!(!host.list()[0].enabled);
     assert_eq!(granted(&host)[0], (INCOMING.to_string(), true, true));
     assert!(!granted(&host)[1].2 && !granted(&host)[2].2);
@@ -138,15 +141,25 @@ fn plain_install_still_starts_off_with_only_required_grants() {
 #[test]
 fn required_permissions_cannot_be_revoked_but_optional_ones_can() {
     let (host, root) = host("revoke");
-    host.install_dir(&package("revoke-pkg")).unwrap();
-    assert!(host.set_permission(ID, INCOMING, false).is_err());
-    assert!(host.set_permission(ID, INCOMING, true).is_ok());
-    host.set_permission(ID, "clipboard.write", true).unwrap();
+    host.install_dir(&package("revoke-pkg"))
+        .unwrap();
+    assert!(
+        host.set_permission(ID, INCOMING, false)
+            .is_err()
+    );
+    assert!(
+        host.set_permission(ID, INCOMING, true)
+            .is_ok()
+    );
+    host.set_permission(ID, "clipboard.write", true)
+        .unwrap();
     assert!(granted(&host)[1].2);
-    host.set_permission(ID, "clipboard.write", false).unwrap();
+    host.set_permission(ID, "clipboard.write", false)
+        .unwrap();
     assert!(!granted(&host)[1].2);
     assert!(
-        host.set_permission(ID, "guilds.read", true).is_err(),
+        host.set_permission(ID, "guilds.read", true)
+            .is_err(),
         "not asked for"
     );
     let _ = fs::remove_dir_all(root);

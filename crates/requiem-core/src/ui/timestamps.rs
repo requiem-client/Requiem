@@ -170,12 +170,19 @@ fn words(query: &str) -> Vec<String> {
 }
 
 fn split_compound(word: &str) -> Vec<String> {
-    let plain = word.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
+    let plain = word
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '.');
     let mut starts = Vec::new();
     let mut previous_digit = false;
     for (at, c) in word.char_indices() {
         let digit = c.is_ascii_digit();
-        if digit && !previous_digit && at > 0 && word[..at].chars().any(|p| p.is_ascii_alphabetic())
+        if digit
+            && !previous_digit
+            && at > 0
+            && word[..at]
+                .chars()
+                .any(|p| p.is_ascii_alphabetic())
         {
             starts.push(at);
         }
@@ -186,7 +193,10 @@ fn split_compound(word: &str) -> Vec<String> {
     }
     let mut parts = Vec::new();
     let mut from = 0;
-    for at in starts.into_iter().chain(iter::once(word.len())) {
+    for at in starts
+        .into_iter()
+        .chain(iter::once(word.len()))
+    {
         parts.push(word[from..at].to_string());
         from = at;
     }
@@ -367,8 +377,10 @@ fn clock(
     let (body, mut meridiem) = match word
         .strip_suffix("pm")
         .map(|b| (b, true))
-        .or_else(|| word.strip_suffix("am").map(|b| (b, false)))
-    {
+        .or_else(|| {
+            word.strip_suffix("am")
+                .map(|b| (b, false))
+        }) {
         Some((b, pm)) => (b.trim_end_matches('.'), Some(pm)),
         None => (word, None),
     };
@@ -385,8 +397,14 @@ fn clock(
     }
     let mut parts = body.split(':');
     let hour: u32 = parts.next()?.parse().ok()?;
-    let minute: Option<u32> = parts.next().map(|m| m.parse().ok()).unwrap_or(Some(0));
-    let second: Option<u32> = parts.next().map(|s| s.parse().ok()).unwrap_or(Some(0));
+    let minute: Option<u32> = parts
+        .next()
+        .map(|m| m.parse().ok())
+        .unwrap_or(Some(0));
+    let second: Option<u32> = parts
+        .next()
+        .map(|s| s.parse().ok())
+        .unwrap_or(Some(0));
     let had_colon = body.contains(':');
     if parts.next().is_some() || (!had_colon && meridiem.is_none() && !after_at) {
         return None;
@@ -436,7 +454,10 @@ fn day_number(word: &str) -> Option<u32> {
     if !suffix.is_empty() && !matches!(suffix, "st" | "nd" | "rd" | "th") {
         return None;
     }
-    digits.parse::<u32>().ok().filter(|d| (1..=31).contains(d))
+    digits
+        .parse::<u32>()
+        .ok()
+        .filter(|d| (1..=31).contains(d))
 }
 
 fn start_of_week(date: NaiveDate) -> NaiveDate {
@@ -551,7 +572,10 @@ fn settle(
         let quarter = 900_000;
         let rounded =
             (parsed.time.timestamp_millis() as f64 / quarter as f64).round() as i64 * quarter;
-        if let Some(time) = Local.timestamp_millis_opt(rounded).single() {
+        if let Some(time) = Local
+            .timestamp_millis_opt(rounded)
+            .single()
+        {
             parsed.time = time;
         }
     }
@@ -793,9 +817,13 @@ fn fallback(
     text: &str,
     now: DateTime<Local>,
 ) -> Option<Parsed> {
-    if text.rsplit(' ').next().is_some_and(|last| {
-        !last.is_empty() && last.len() <= 2 && last.chars().all(|c| c.is_ascii_digit())
-    }) {
+    if text
+        .rsplit(' ')
+        .next()
+        .is_some_and(|last| {
+            !last.is_empty() && last.len() <= 2 && last.chars().all(|c| c.is_ascii_digit())
+        })
+    {
         return None;
     }
     if let Ok(time) = interim::parse_date_string(text, now, interim::Dialect::Us) {
@@ -883,9 +911,11 @@ impl Period {
             Period::Year => {
                 let months = Months::new(12);
                 if by >= 0 {
-                    time.checked_add_months(months).unwrap_or(time)
+                    time.checked_add_months(months)
+                        .unwrap_or(time)
                 } else {
-                    time.checked_sub_months(months).unwrap_or(time)
+                    time.checked_sub_months(months)
+                        .unwrap_or(time)
                 }
             }
         }
@@ -989,7 +1019,11 @@ mod tests {
     }
 
     fn shown(query: &str) -> Option<String> {
-        parse(query, now()).map(|p| p.time.format("%Y-%m-%d %H:%M:%S").to_string())
+        parse(query, now()).map(|p| {
+            p.time
+                .format("%Y-%m-%d %H:%M:%S")
+                .to_string()
+        })
     }
 
     #[test]
@@ -1022,7 +1056,9 @@ mod tests {
             Some("2026-10-16 17:44:38")
         );
         assert_eq!(
-            shown("in 2 weeks").map(|s| s[..10].to_string()).as_deref(),
+            shown("in 2 weeks")
+                .map(|s| s[..10].to_string())
+                .as_deref(),
             Some("2026-10-30")
         );
     }

@@ -148,7 +148,8 @@ impl Widget for ContextPanelWidget {
         style: &ComputedStyle,
     ) {
         if self.size.get() != Some((rect.width, rect.height)) {
-            self.size.set(Some((rect.width, rect.height)));
+            self.size
+                .set(Some((rect.width, rect.height)));
             crate_paint::request_repaint();
         }
         self.popover.paint(canvas, rect, style);
@@ -271,7 +272,8 @@ impl Widget for SubmenuPanelWidget {
         _style: &ComputedStyle,
     ) {
         if self.size.get() != Some((rect.width, rect.height)) {
-            self.size.set(Some((rect.width, rect.height)));
+            self.size
+                .set(Some((rect.width, rect.height)));
             crate_paint::request_repaint();
         }
     }

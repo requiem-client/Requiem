@@ -110,7 +110,10 @@ pub(crate) fn mouse_down_hook(
     let last_attach_press: Cell<Option<Instant>> = Cell::new(None);
     let emoji_picker_open = signals.emoji_picker.open.clone();
     let profile_popout_open = signals.profile_popout.open.clone();
-    let profile_popout_emoji_open = signals.profile_popout.emoji_open.clone();
+    let profile_popout_emoji_open = signals
+        .profile_popout
+        .emoji_open
+        .clone();
     let auth_state = auth_state.clone();
     let click_settings_ui = signals.settings_ui.clone();
     move |tree, handled_id| {
@@ -311,12 +314,17 @@ pub(crate) fn focus_hook(
         properties::set_app_focused(focused);
 
         presence_local::note_activity();
-        state.read_states.set_window_focused(focused);
+        state
+            .read_states
+            .set_window_focused(focused);
     }
 }
 
 pub(crate) fn resize_hook(signals: &RootSignals) -> impl FnMut(f32, f32) + 'static {
-    let profile_popout_window_resize_tick = signals.profile_popout.window_resize_tick.clone();
+    let profile_popout_window_resize_tick = signals
+        .profile_popout
+        .window_resize_tick
+        .clone();
     move |_width, _height| profile_popout_window_resize_tick.update(|n| *n += 1)
 }
 
@@ -392,7 +400,10 @@ pub(crate) fn register_popouts(signals: &RootSignals) {
 /// Whether a modal dialog is up, which disables the composer shortcuts behind it.
 pub(crate) fn make_modal_open(signals: &RootSignals) -> Rc<dyn Fn() -> bool> {
     let overlays = signals.profile_popout.overlays.clone();
-    let custom_status = signals.account_popout.custom_status.clone();
+    let custom_status = signals
+        .account_popout
+        .custom_status
+        .clone();
     let (settings_modal_open, settings_ui) = (
         signals.settings_modal_open.clone(),
         signals.settings_ui.clone(),
@@ -412,7 +423,10 @@ pub(crate) fn make_modal_open(signals: &RootSignals) -> Rc<dyn Fn() -> bool> {
             || create_channel::is_open()
             || guild_settings::is_open()
             || attachment_dialogs.modify.open.peek().on
-            || attachment_dialogs.too_many_open.peek().on
+            || attachment_dialogs
+                .too_many_open
+                .peek()
+                .on
             || settings_modal_open.peek().on
             || settings_ui.peek().logout_confirm.on
             || overlays.block_open.peek().on
@@ -449,7 +463,10 @@ pub(crate) fn named_key_hook(
         modal_open: modal_open.clone(),
         fullscreen_video: signals.fullscreen_video.clone(),
         overlays: signals.profile_popout.overlays.clone(),
-        custom_status: signals.account_popout.custom_status.clone(),
+        custom_status: signals
+            .account_popout
+            .custom_status
+            .clone(),
         settings_ui: signals.settings_ui.clone(),
         attachments: signals.attachments.clone(),
         viewer: signals.media_viewer.clone(),
@@ -514,7 +531,10 @@ impl KeyEnv {
                         let composer_focused = paint::find_by_dom_id(tree, "composer-input")
                             .is_some_and(|id| tree.focused == Some(id));
                         composer_focused
-                            && key_state.drafts.text(channel.id).is_empty()
+                            && key_state
+                                .drafts
+                                .text(channel.id)
+                                .is_empty()
                             && !message_edit::is_active()
                             && !(modal_open_for_keys)()
                             && message_keys::edit_last_own(key_state, channel.id)
@@ -654,7 +674,11 @@ impl KeyEnv {
             return true;
         }
 
-        if escape_attachments.too_many_open.peek().on {
+        if escape_attachments
+            .too_many_open
+            .peek()
+            .on
+        {
             escape_attachments.close_too_many();
             return true;
         }
@@ -734,7 +758,9 @@ impl KeyEnv {
             ui::displayed_channel(escape_state, escape_selected_channel.peek()).map(|c| c.id);
         if let Some(channel_id) = channel_id {
             message_list::jump_to_present(escape_message_scroll, channel_id);
-            escape_state.read_states.mark_channel_read(channel_id);
+            escape_state
+                .read_states
+                .mark_channel_read(channel_id);
         }
         let composer_was_focused = tree.focused == Some(composer);
         paint::focus_dom_id(tree, "composer-input");

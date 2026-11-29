@@ -184,11 +184,16 @@ impl Widget for MicIconWidget {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let elapsed_secs = self.mute_toggle.changed_at.elapsed().as_secs_f64();
+        let elapsed_secs = self
+            .mute_toggle
+            .changed_at
+            .elapsed()
+            .as_secs_f64();
         let transition_span = MIC_TRANSITION_FRAMES / MIC_FPS;
 
         if style.is_hovered && self.hover_started_at.get().is_none() {
-            self.hover_started_at.set(Some(Instant::now()));
+            self.hover_started_at
+                .set(Some(Instant::now()));
         } else if !style.is_hovered {
             self.hover_started_at.set(None);
         }
@@ -328,11 +333,16 @@ impl Widget for DeafenIconWidget {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let elapsed_secs = self.deafen_toggle.changed_at.elapsed().as_secs_f64();
+        let elapsed_secs = self
+            .deafen_toggle
+            .changed_at
+            .elapsed()
+            .as_secs_f64();
         let transition_span = DEAFEN_TRANSITION_FRAMES / DEAFEN_FPS;
 
         if style.is_hovered && self.hover_started_at.get().is_none() {
-            self.hover_started_at.set(Some(Instant::now()));
+            self.hover_started_at
+                .set(Some(Instant::now()));
         } else if !style.is_hovered {
             self.hover_started_at.set(None);
         }
@@ -423,7 +433,8 @@ impl Widget for SettingsIconWidget {
         style: &ComputedStyle,
     ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
-            self.hover_started_at.set(Some(Instant::now()));
+            self.hover_started_at
+                .set(Some(Instant::now()));
         } else if !style.is_hovered {
             self.hover_started_at.set(None);
         }
@@ -438,7 +449,8 @@ impl Widget for SettingsIconWidget {
         };
 
         self.icon.set_scene(frame, frame, false);
-        self.icon.paint(canvas, inset_icon_rect(rect), style);
+        self.icon
+            .paint(canvas, inset_icon_rect(rect), style);
     }
 }
 
@@ -482,7 +494,9 @@ fn split_button(
             .child(icon_glyph)
             .on_context_menu(move |_, _| open_menu())
     };
-    let main = TooltipProps::default().text(tooltip).build(main);
+    let main = TooltipProps::default()
+        .text(tooltip)
+        .build(main);
 
     let chevron_color = if danger {
         MIC_MUTED_RED
@@ -580,17 +594,21 @@ pub fn build(
         .with_line_height(13.0)
     };
 
-    let custom = state.presence.custom_status.get().and_then(|c| {
-        custom_status::inline_status_widget(
-            &c,
-            12.0,
-            13.0,
-            14.0,
-            Weight::MEDIUM,
-            TEXT_SECONDARY,
-            fonts,
-        )
-    });
+    let custom = state
+        .presence
+        .custom_status
+        .get()
+        .and_then(|c| {
+            custom_status::inline_status_widget(
+                &c,
+                12.0,
+                13.0,
+                14.0,
+                Weight::MEDIUM,
+                TEXT_SECONDARY,
+                fonts,
+            )
+        });
     let roll = match custom {
         Some(line) => HoverRollWidget::new(
             line,
@@ -616,17 +634,19 @@ pub fn build(
     } else {
         roll
     };
-    let name_col = div().class(user_panel::USER_PANEL_NAME_COL).children([
-        TextProps::styled(display_name, TextVariant::TEXT_MD_MEDIUM)
-            .line_height(18.0_f32)
-            .color(TEXT_STRONG)
-            .line_clamp(1_u32)
-            .build()
-            .class(user_panel::USER_PANEL_TITLE),
-        Node::new("div", roll)
-            .class(user_panel::USER_PANEL_SUBTEXT)
-            .class(line_clamp_class(1)),
-    ]);
+    let name_col = div()
+        .class(user_panel::USER_PANEL_NAME_COL)
+        .children([
+            TextProps::styled(display_name, TextVariant::TEXT_MD_MEDIUM)
+                .line_height(18.0_f32)
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build()
+                .class(user_panel::USER_PANEL_TITLE),
+            Node::new("div", roll)
+                .class(user_panel::USER_PANEL_SUBTEXT)
+                .class(line_clamp_class(1)),
+        ]);
 
     let account_btn = {
         let (toggle, hover) = (account.clone(), account.panel_hover.clone());
@@ -645,7 +665,11 @@ pub fn build(
 
     let mine = state.voice.mine();
     let deafened = deafen_toggle.on || mine.as_ref().is_some_and(|s| s.deaf);
-    let muted = mute_toggle.on || deafened || mine.as_ref().is_some_and(|s| s.mute || s.suppress);
+    let muted = mute_toggle.on
+        || deafened
+        || mine
+            .as_ref()
+            .is_some_and(|s| s.mute || s.suppress);
     let deafen_toggle = if deafened && !deafen_toggle.on {
         ToggleState::new(true)
     } else {
@@ -659,7 +683,10 @@ pub fn build(
     let mic_icon = MicIconWidget::new(mute_toggle);
     let on_toggle_mute = on_toggle_mute.clone();
 
-    let mute_tip = if mine.as_ref().is_some_and(|s| s.suppress) {
+    let mute_tip = if mine
+        .as_ref()
+        .is_some_and(|s| s.suppress)
+    {
         requiem_i18n::t!("voice-suppressed")
     } else if mine.as_ref().is_some_and(|s| s.mute) {
         requiem_i18n::t!("voice-server-muted")
@@ -719,12 +746,9 @@ pub fn build(
         .text(requiem_i18n::t!("voice-user-settings").to_string())
         .build(settings_btn);
 
-    let panel = div().class(user_panel::USER_PANEL).children([
-        account_btn,
-        mute_btn,
-        deafen_btn,
-        settings_btn,
-    ]);
+    let panel = div()
+        .class(user_panel::USER_PANEL)
+        .children([account_btn, mute_btn, deafen_btn, settings_btn]);
 
     let wrap = div()
         .class(user_panel::USER_PANEL_WRAP)

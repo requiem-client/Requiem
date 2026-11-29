@@ -178,7 +178,8 @@ pub fn frame_sized(
                 return still();
             };
             DECODED.with(|d| {
-                d.borrow_mut().insert(key, (Decoded::Working, tick));
+                d.borrow_mut()
+                    .insert(key, (Decoded::Working, tick));
             });
             let (_runtime, _http, wake) = images.download_context();
             decode_pool::spawn(move || {
@@ -198,7 +199,11 @@ pub fn frame_sized(
 }
 
 fn absorb_finished() {
-    let finished: Vec<_> = mem::take(&mut *FINISHED.lock().expect("finished decodes poisoned"));
+    let finished: Vec<_> = mem::take(
+        &mut *FINISHED
+            .lock()
+            .expect("finished decodes poisoned"),
+    );
     if finished.is_empty() {
         return;
     }
@@ -228,7 +233,10 @@ fn evict_over_budget(
             0
         }
     };
-    let mut total: usize = decoded.values().map(|(d, _)| size(d)).sum();
+    let mut total: usize = decoded
+        .values()
+        .map(|(d, _)| size(d))
+        .sum();
     while total > FRAMES_BUDGET {
         let Some((&oldest, _)) = decoded
             .iter()
@@ -245,13 +253,15 @@ fn evict_over_budget(
 
 pub fn stats() -> (usize, usize, usize) {
     DECODED.with(|d| {
-        d.borrow().values().fold((0, 0, 0), |(n, f, b), (d, _)| {
-            if let Decoded::Frames(x) = d {
-                (n + 1, f + x.frames.len(), b + x.bytes())
-            } else {
-                (n, f, b)
-            }
-        })
+        d.borrow()
+            .values()
+            .fold((0, 0, 0), |(n, f, b), (d, _)| {
+                if let Decoded::Frames(x) = d {
+                    (n + 1, f + x.frames.len(), b + x.bytes())
+                } else {
+                    (n, f, b)
+                }
+            })
     })
 }
 

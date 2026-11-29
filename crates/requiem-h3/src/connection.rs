@@ -127,7 +127,9 @@ impl Stream for ResponseBody {
 
 impl Drop for ResponseBody {
     fn drop(&mut self) {
-        let _ = self.wake.send(Command::Cancel(self.key));
+        let _ = self
+            .wake
+            .send(Command::Cancel(self.key));
     }
 }
 
@@ -254,7 +256,9 @@ impl Connection {
         body: RequestBody,
     ) -> Result<ResponseHead, Error> {
         let (respond, response) = oneshot::channel();
-        let key = self.keys.fetch_add(1, Ordering::Relaxed);
+        let key = self
+            .keys
+            .fetch_add(1, Ordering::Relaxed);
         self.commands
             .send(Command::Request {
                 key,
@@ -387,7 +391,8 @@ struct Task {
 impl Task {
     async fn run(mut self) {
         let result = self.main_loop().await;
-        self.alive.store(false, Ordering::Release);
+        self.alive
+            .store(false, Ordering::Release);
         let error = match result {
             Err(e) => e,
             Ok(()) => Error::Other("connection closed".into()),
@@ -436,7 +441,10 @@ impl Task {
             if self.connected {
                 if let Some((store, host)) = &self.rtt_sink {
                     let rtt = self.driver.conn.rtt();
-                    if rtt.as_micros().abs_diff(self.last_rtt.as_micros()) * 10
+                    if rtt
+                        .as_micros()
+                        .abs_diff(self.last_rtt.as_micros())
+                        * 10
                         > self.last_rtt.as_micros()
                     {
                         self.last_rtt = rtt;
@@ -449,7 +457,8 @@ impl Task {
                     Event::ConnectionLost { reason } => return Err(Error::Lost(reason)),
                     Event::Connected => {
                         self.connected = true;
-                        self.confirmed.store(true, Ordering::Release);
+                        self.confirmed
+                            .store(true, Ordering::Release);
                         if self.driver.conn.has_0rtt() {
                             let accepted = self.driver.conn.accepted_0rtt();
                             self.early_state
@@ -476,7 +485,9 @@ impl Task {
                 head,
                 body,
                 respond,
-            } => self.waiting.push_back((key, head, body, respond)),
+            } => self
+                .waiting
+                .push_back((key, head, body, respond)),
             Command::BodyChunk { key, data, ack } => {
                 let Some(&id) = self.by_key.get(&key) else {
                     return;
@@ -554,7 +565,8 @@ impl Task {
                 continue;
             }
             let Some(id) = self.driver.conn.streams().open(Dir::Bi) else {
-                self.waiting.push_front((key, head, body, respond));
+                self.waiting
+                    .push_front((key, head, body, respond));
                 break;
             };
             self.start_request(id, key, head, body, respond);
@@ -567,7 +579,12 @@ impl Task {
         for id in ids {
             let out = self.out.get_mut(&id).unwrap();
             while out.pos < out.buf.len() {
-                match self.driver.conn.send_stream(id).write(&out.buf[out.pos..]) {
+                match self
+                    .driver
+                    .conn
+                    .send_stream(id)
+                    .write(&out.buf[out.pos..])
+                {
                     Ok(n) => out.pos += n,
                     Err(WriteError::Blocked) => break,
                     Err(_) => {
@@ -585,13 +602,23 @@ impl Task {
                 }
                 if out.fin && !out.finished {
                     out.finished = true;
-                    let _ = self.driver.conn.send_stream(id).finish();
+                    let _ = self
+                        .driver
+                        .conn
+                        .send_stream(id)
+                        .finish();
                 }
             }
         }
 
-        while let Some(id) = self.driver.conn.streams().accept(Dir::Uni) {
-            self.peer_uni.insert(id, (None, Incoming::default()));
+        while let Some(id) = self
+            .driver
+            .conn
+            .streams()
+            .accept(Dir::Uni)
+        {
+            self.peer_uni
+                .insert(id, (None, Incoming::default()));
         }
         let uni_ids: Vec<StreamId> = self.peer_uni.keys().copied().collect();
         for id in uni_ids {
@@ -825,13 +852,17 @@ impl Task {
                         if capacity > 0 && self.encoder.is_none() {
                             self.encoder = Some(qpack::Encoder::new(capacity));
                         }
-                        *self.peer_settings.lock().unwrap_or_else(|e| e.into_inner()) = Some(pairs);
+                        *self
+                            .peer_settings
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) = Some(pairs);
                     }
                     incoming.buf.drain(..total);
                 }
             }
             STREAM_QPACK_ENCODER => {
-                self.encoder_stream.append(&mut incoming.buf);
+                self.encoder_stream
+                    .append(&mut incoming.buf);
                 self.decoder
                     .encoder_stream(&mut self.encoder_stream)
                     .map_err(|e| Error::Other(format!("QPACK encoder stream: {e}")))?;
@@ -901,9 +932,15 @@ impl Task {
                 if take == 0 {
                     break;
                 }
-                let chunk: Vec<u8> = exchange.incoming.buf.drain(..take).collect();
+                let chunk: Vec<u8> = exchange
+                    .incoming
+                    .buf
+                    .drain(..take)
+                    .collect();
                 exchange.data_remaining -= take as u64;
-                exchange.queued.push_back(Bytes::from(chunk));
+                exchange
+                    .queued
+                    .push_back(Bytes::from(chunk));
                 continue;
             }
             let Some((ty, used)) = get_varint(&exchange.incoming.buf) else {
@@ -922,7 +959,10 @@ impl Task {
                 break;
             }
             let payload: Vec<u8> = exchange.incoming.buf[header..header + len as usize].to_vec();
-            exchange.incoming.buf.drain(..header + len as usize);
+            exchange
+                .incoming
+                .buf
+                .drain(..header + len as usize);
             if ty == FRAME_HEADERS {
                 self.decode_headers(id, exchange, payload)?;
             }
@@ -965,7 +1005,10 @@ impl Task {
             Section::Fields(fields) => fields,
         };
 
-        let required = self.decoder.required_insert_count_of(&block).unwrap_or(0);
+        let required = self
+            .decoder
+            .required_insert_count_of(&block)
+            .unwrap_or(0);
         if required > 0 {
             self.sent_inserts = self.sent_inserts.max(required);
             let mut instruction = Vec::new();
@@ -1028,7 +1071,9 @@ fn read_stream(
         match chunks.next(budget - taken) {
             Ok(Some(chunk)) => {
                 taken += chunk.bytes.len();
-                incoming.buf.extend_from_slice(&chunk.bytes);
+                incoming
+                    .buf
+                    .extend_from_slice(&chunk.bytes);
             }
             Ok(None) => {
                 incoming.fin = true;

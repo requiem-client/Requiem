@@ -226,10 +226,11 @@ impl ProfileOverlays {
             }
         } else {
             let hovered = self.popout_hovered.clone();
-            self.popout_hover_timer.set(Some(timer::set_timeout(
-                Duration::from_millis(500),
-                move || hovered.set(false),
-            )));
+            self.popout_hover_timer
+                .set(Some(timer::set_timeout(
+                    Duration::from_millis(500),
+                    move || hovered.set(false),
+                )));
         }
     }
 
@@ -247,13 +248,16 @@ impl ProfileOverlays {
         name: String,
         location: &'static str,
     ) {
-        self.block_confirm.set(Some((user_id, name, location)));
-        self.block_open.update(|t| *t = t.set(true));
+        self.block_confirm
+            .set(Some((user_id, name, location)));
+        self.block_open
+            .update(|t| *t = t.set(true));
     }
 
     pub fn close_block_confirm(&self) {
         if self.block_open.peek().on {
-            self.block_open.update(|t| *t = t.set(false));
+            self.block_open
+                .update(|t| *t = t.set(false));
         }
     }
 }
@@ -295,17 +299,30 @@ pub fn close_popouts(state: &ProfilePopoutState) {
     if state.open.peek().is_some() {
         state.open.set(None);
     }
-    if state.overlays.popout_user.peek().is_some() {
+    if state
+        .overlays
+        .popout_user
+        .peek()
+        .is_some()
+    {
         state.overlays.popout_user.set(None);
     }
-    if state.overlays.member_target.peek().is_some() {
+    if state
+        .overlays
+        .member_target
+        .peek()
+        .is_some()
+    {
         state.overlays.member_target.set(None);
     }
     if state.overlays.more_menu_open.peek() {
         state.overlays.more_menu_open.set(false);
     }
     if state.overlays.friend_menu_open.peek() {
-        state.overlays.friend_menu_open.set(false);
+        state
+            .overlays
+            .friend_menu_open
+            .set(false);
     }
 
     if state.role_picker_open.peek() {
@@ -317,9 +334,11 @@ pub fn relationship_kind(
     relationships: &state::RelationshipStore,
     user_id: Id<UserMarker>,
 ) -> Option<u8> {
-    relationships
-        .list
-        .with(|list| list.iter().find(|r| r.id == user_id).map(|r| r.kind))
+    relationships.list.with(|list| {
+        list.iter()
+            .find(|r| r.id == user_id)
+            .map(|r| r.kind)
+    })
 }
 
 pub const PANEL_DOM_ID: &str = "profile-popout-panel";
@@ -343,7 +362,9 @@ pub fn load_profile(
                 .current
                 .with_untracked(|me| me.as_ref().map(|me| me.id))
                 == Some(user_id);
-            let is_bot = users.get(user_id).is_some_and(|user| user.bot);
+            let is_bot = users
+                .get(user_id)
+                .is_some_and(|user| user.bot);
             let view = match surface {
                 ProfileSurface::Popout => ProfileView::Popout { is_self, is_bot },
                 ProfileSurface::Modal => ProfileView::Modal { is_bot },
@@ -405,10 +426,16 @@ fn known_profile(
             discriminator: user
                 .as_ref()
                 .map_or_else(|| "0".to_string(), |u| u.discriminator.clone()),
-            global_name: user.as_ref().and_then(|u| u.global_name.clone()),
-            avatar: user.as_ref().and_then(|u| u.avatar.clone()),
+            global_name: user
+                .as_ref()
+                .and_then(|u| u.global_name.clone()),
+            avatar: user
+                .as_ref()
+                .and_then(|u| u.avatar.clone()),
             bot: user.as_ref().is_some_and(|u| u.bot),
-            primary_guild: user.as_ref().and_then(|u| u.primary_guild.clone()),
+            primary_guild: user
+                .as_ref()
+                .and_then(|u| u.primary_guild.clone()),
             banner: None,
             accent_color: None,
             bio: String::new(),
@@ -432,7 +459,11 @@ thread_local! {
 
 /// One "Unable to load parts of profile" toast per failed profile, not one per redraw.
 fn warn_partial(key: &str) {
-    if !WARNED.with(|warned| warned.borrow_mut().insert(key.to_string())) {
+    if !WARNED.with(|warned| {
+        warned
+            .borrow_mut()
+            .insert(key.to_string())
+    }) {
         return;
     }
     // Shown after this draw: a toast changes state the draw is reading.
@@ -579,7 +610,11 @@ fn loading_skeleton() -> Node {
         |width: &str, height: u32| skeleton().style(format!("width: {width}; height: {height}px"));
     let header = StackProps::vertical()
         .gap(8)
-        .padding(Padding::x(16).with_top(12).with_bottom(16))
+        .padding(
+            Padding::x(16)
+                .with_top(12)
+                .with_bottom(16),
+        )
         .build()
         .children([bar("55%", 18), bar("35%", 12)]);
     let tabs = StackProps::horizontal()
@@ -598,15 +633,18 @@ fn loading_skeleton() -> Node {
             bar("85%", 12),
             bar("60%", 12),
         ]);
-    StackProps::vertical().gap(0).build().children([
-        skeleton().class(cls::SKELETON_BANNER),
-        div()
-            .class(cls::SKELETON_AVATAR_RING)
-            .child(skeleton().class(cls::SKELETON_AVATAR)),
-        header,
-        tabs,
-        content,
-    ])
+    StackProps::vertical()
+        .gap(0)
+        .build()
+        .children([
+            skeleton().class(cls::SKELETON_BANNER),
+            div()
+                .class(cls::SKELETON_AVATAR_RING)
+                .child(skeleton().class(cls::SKELETON_AVATAR)),
+            header,
+            tabs,
+            content,
+        ])
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -650,10 +688,11 @@ pub fn build(
 
     let all_roles = guild_id.map(|guild_id| Arc::new(author_style::guild_roles(app, guild_id)));
 
-    let banner_image =
-        profile.user.banner.as_deref().and_then(|hash| {
-            images.get_or_decode_image(&backend.banner_url(profile.user.id, hash))
-        });
+    let banner_image = profile
+        .user
+        .banner
+        .as_deref()
+        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(profile.user.id, hash)));
     let banner_fallback = banner_color(
         profile.user.id,
         &profile.user.discriminator,
@@ -662,22 +701,25 @@ pub fn build(
         images,
         backend,
     );
-    let avatar_image =
-        profile.user.avatar.as_deref().and_then(|hash| {
-            images.get_or_decode_image(&backend.avatar_url(profile.user.id, hash))
-        });
+    let avatar_image = profile
+        .user
+        .avatar
+        .as_deref()
+        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(profile.user.id, hash)));
 
     let open_full_tab = {
         let state = state.clone();
         move |focus_note: bool, tab: FullProfileTab| {
             close_popouts(&state);
-            state.overlays.open_full_profile(FullProfileTarget {
-                user_id,
-                guild_id,
-                focus_note,
-                tab,
-                server_guild_id: None,
-            });
+            state
+                .overlays
+                .open_full_profile(FullProfileTarget {
+                    user_id,
+                    guild_id,
+                    focus_note,
+                    tab,
+                    server_guild_id: None,
+                });
         }
     };
     let open_full = {
@@ -706,8 +748,15 @@ pub fn build(
     let mut after_username: Vec<Node> = Vec::new();
     let mut after_bio: Vec<Node> = Vec::new();
 
-    let mutual_guild_count = profile.mutual_guilds.as_ref().map(|g| g.len()).unwrap_or(0);
-    let mutual_friends = profile.mutual_friends.as_deref().unwrap_or(&[]);
+    let mutual_guild_count = profile
+        .mutual_guilds
+        .as_ref()
+        .map(|g| g.len())
+        .unwrap_or(0);
+    let mutual_friends = profile
+        .mutual_friends
+        .as_deref()
+        .unwrap_or(&[]);
     let mutual_friend_count = profile
         .mutual_friends_count
         .unwrap_or(mutual_friends.len() as u32);
@@ -725,20 +774,33 @@ pub fn build(
                 .full_width(false)
                 .build();
             if !mutual_friends.is_empty() {
-                let mut avatars = StackProps::horizontal().gap(2).full_width(false).build();
+                let mut avatars = StackProps::horizontal()
+                    .gap(2)
+                    .full_width(false)
+                    .build();
                 for friend in mutual_friends.iter().take(3) {
-                    let image = friend.avatar.as_deref().and_then(|hash| {
-                        images.get_or_decode_image(&backend.avatar_url(friend.id, hash))
-                    });
+                    let image = friend
+                        .avatar
+                        .as_deref()
+                        .and_then(|hash| {
+                            images.get_or_decode_image(&backend.avatar_url(friend.id, hash))
+                        });
                     let mut props = ui::user_avatar_props(
                         friend.id,
-                        friend.discriminator.as_deref().unwrap_or("0"),
+                        friend
+                            .discriminator
+                            .as_deref()
+                            .unwrap_or("0"),
                         fonts,
                     );
                     if let Some(image) = image {
                         props = props.image(image);
                     }
-                    avatars = avatars.child(props.build().class(profile_popout::MUTUAL_AVATAR));
+                    avatars = avatars.child(
+                        props
+                            .build()
+                            .class(profile_popout::MUTUAL_AVATAR),
+                    );
                 }
                 friend_section = friend_section.child(avatars);
             }
@@ -835,7 +897,9 @@ pub fn build(
                 on_edit();
             })
             .build();
-        div().class(profile_popout::FOOTER).child(button)
+        div()
+            .class(profile_popout::FOOTER)
+            .child(button)
     } else {
         build_footer(user_id, &footer_display_name, images, queries, http, state)
     };
@@ -844,7 +908,10 @@ pub fn build(
     let self_actions = is_self_card.then(|| custom_status::BubbleActions {
         on_open: {
             let (open, current, close_state) = (
-                state.overlays.on_open_custom_status.clone(),
+                state
+                    .overlays
+                    .on_open_custom_status
+                    .clone(),
                 custom_status.cloned(),
                 state.clone(),
             );
@@ -853,7 +920,10 @@ pub fn build(
                 open(current.clone());
             })
         },
-        on_clear: state.overlays.on_clear_custom_status.clone(),
+        on_clear: state
+            .overlays
+            .on_clear_custom_status
+            .clone(),
     });
     let prompt = state.overlays.prompt.peek();
 
@@ -1320,7 +1390,9 @@ pub fn build_role_section(
         add_button.class(profile_popout::ADD_ROLE_BTN_ICON_ONLY)
     };
 
-    let mut add_wrap = div().class(profile_popout::ADD_ROLE_WRAP).child(add_button);
+    let mut add_wrap = div()
+        .class(profile_popout::ADD_ROLE_WRAP)
+        .child(add_button);
     if picker_open {
         add_wrap = add_wrap.child(role_picker(
             user_id,
@@ -1350,8 +1422,14 @@ fn role_picker(
     let query = role_search.peek().to_lowercase();
     let matches = |name: &str, query: &str| name.to_lowercase().contains(query);
 
-    let names: Vec<String> = assignable.iter().map(|r| r.name.clone()).collect();
-    let visible: Vec<Signal<bool>> = names.iter().map(|n| signal(matches(n, &query))).collect();
+    let names: Vec<String> = assignable
+        .iter()
+        .map(|r| r.name.clone())
+        .collect();
+    let visible: Vec<Signal<bool>> = names
+        .iter()
+        .map(|n| signal(matches(n, &query)))
+        .collect();
     let any_visible = signal(visible.iter().any(|v| v.peek()));
 
     let field = {
@@ -1528,7 +1606,9 @@ fn build_footer(
     let input_row = div()
         .class(profile_popout::MESSAGE_INPUT_ROW)
         .children([input, emoji_btn]);
-    let mut footer = div().class(profile_popout::FOOTER).child(input_row);
+    let mut footer = div()
+        .class(profile_popout::FOOTER)
+        .child(input_row);
 
     if state.emoji_open.get() {
         let picker_state = EmojiPickerState {
@@ -1690,7 +1770,9 @@ pub fn toggle_for(
     }
     overlays.more_menu_open.set(false);
     if next.is_some() {
-        overlays.prompt.set(custom_status::random_prompt());
+        overlays
+            .prompt
+            .set(custom_status::random_prompt());
     }
     overlays
         .popout_user
@@ -1821,7 +1903,9 @@ mod tests {
         for (name, wait) in [("skeleton_start.png", 0), ("skeleton_mid.png", 800)] {
             thread::sleep(Duration::from_millis(wait));
             let mut surface = surfaces::raster_n32_premul((300, 360)).unwrap();
-            surface.canvas().clear(Color::from_rgb(0x1A, 0x1A, 0x1E));
+            surface
+                .canvas()
+                .clear(Color::from_rgb(0x1A, 0x1A, 0x1E));
             requiem_ui_paint::paint(&mut tree, surface.canvas());
             let png = surface
                 .image_snapshot()

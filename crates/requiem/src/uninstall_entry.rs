@@ -5,7 +5,9 @@ pub fn same_dir(
     b: &str,
 ) -> bool {
     fn norm(s: &str) -> String {
-        s.replace('/', "\\").trim_end_matches('\\').to_lowercase()
+        s.replace('/', "\\")
+            .trim_end_matches('\\')
+            .to_lowercase()
     }
     norm(a) == norm(b)
 }
@@ -52,7 +54,9 @@ mod imp {
     pub const UNINSTALL_ROOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 
     fn wide(s: &str) -> Vec<u16> {
-        s.encode_utf16().chain(Some(0)).collect()
+        s.encode_utf16()
+            .chain(Some(0))
+            .collect()
     }
 
     struct Key(HKEY);
@@ -112,7 +116,10 @@ mod imp {
             {
                 return None;
             }
-            let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+            let len = buf
+                .iter()
+                .position(|&c| c == 0)
+                .unwrap_or(buf.len());
             Some(String::from_utf16_lossy(&buf[..len]))
         }
 
@@ -194,7 +201,10 @@ mod imp {
                 continue;
             };
             if super::same_dir(&location, install)
-                && entry.string("DisplayVersion").as_deref() != Some(version)
+                && entry
+                    .string("DisplayVersion")
+                    .as_deref()
+                    != Some(version)
                 && entry.set_string("DisplayVersion", version)
             {
                 changed += 1;

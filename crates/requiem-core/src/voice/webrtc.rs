@@ -249,7 +249,10 @@ impl WebRtcTransport {
             None
         };
 
-        let offer = pc.create_offer(None).await.map_err(|e| e.to_string())?;
+        let offer = pc
+            .create_offer(None)
+            .await
+            .map_err(|e| e.to_string())?;
         pc.set_local_description(offer)
             .await
             .map_err(|e| e.to_string())?;
@@ -265,7 +268,9 @@ impl WebRtcTransport {
             gathering_state,
         };
 
-        transport.wait_gathering_complete().await?;
+        transport
+            .wait_gathering_complete()
+            .await?;
         let fragment = transport.offer_fragment().await?;
 
         Ok((transport, fragment))

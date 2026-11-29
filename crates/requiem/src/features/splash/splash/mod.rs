@@ -202,13 +202,16 @@ fn build(
                 );
             }
             card = card.child(
-                StackProps::vertical().align(Align::Center).build().child(
-                    TextProps::styled(label.clone(), TextVariant::TEXT_SM_MEDIUM)
-                        .line_height(((14.0_f32) * 1.35_f32).round())
-                        .color(TEXT_SECONDARY)
-                        .center(true)
-                        .build(),
-                ),
+                StackProps::vertical()
+                    .align(Align::Center)
+                    .build()
+                    .child(
+                        TextProps::styled(label.clone(), TextVariant::TEXT_SM_MEDIUM)
+                            .line_height(((14.0_f32) * 1.35_f32).round())
+                            .color(TEXT_SECONDARY)
+                            .center(true)
+                            .build(),
+                    ),
             );
             let percent = (fraction.clamp(0.0, 1.0) * 100.0).round();
             card = card.child(
@@ -396,7 +399,9 @@ pub fn run(config: AssetsConfig) -> i32 {
                     label: requiem_i18n::t!("splash-starting"),
                     fraction: 0.02,
                 },
-                logo: logo.and_then(Logo::from_frames).map(Rc::new),
+                logo: logo
+                    .and_then(Logo::from_frames)
+                    .map(Rc::new),
             },
             Some((manifest, source)),
         ),
@@ -415,7 +420,11 @@ pub fn run(config: AssetsConfig) -> i32 {
     let send: Arc<dyn Fn(SplashEvent) + Send + Sync> = {
         let proxy_slot = proxy_slot.clone();
         Arc::new(move |event| {
-            if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+            if let Some(proxy) = proxy_slot
+                .lock()
+                .expect("proxy slot poisoned")
+                .as_ref()
+            {
                 let _ = proxy.send_event(event);
             }
         })
@@ -438,7 +447,9 @@ pub fn run(config: AssetsConfig) -> i32 {
 
     let mut tree = WidgetTree::new(Box::new(DragRoot), ComputedStyle::default());
     let root = tree.root;
-    tree.nodes[root].classes.push(cls::ROOT.to_string());
+    tree.nodes[root]
+        .classes
+        .push(cls::ROOT.to_string());
     let effect = {
         let (state, tick, actions, config) =
             (state.clone(), tick.clone(), actions.clone(), config.clone());
@@ -475,7 +486,9 @@ pub fn run(config: AssetsConfig) -> i32 {
     let app = App::new(&requiem_i18n::t!("splash-discord"), tree, on_event)
         .with_fixed_window_size(WINDOW_SIZE.0, WINDOW_SIZE.1)
         .with_frameless_window();
-    *proxy_slot.lock().expect("proxy slot poisoned") = Some(app.proxy());
+    *proxy_slot
+        .lock()
+        .expect("proxy slot poisoned") = Some(app.proxy());
 
     if let Some((manifest, source)) = pending {
         runtime.spawn(second_stage(

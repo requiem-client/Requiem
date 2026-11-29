@@ -221,7 +221,11 @@ pub fn resolve(
     if member_roles.is_empty() {
         return style;
     }
-    let held = || roles.iter().filter(|r| member_roles.contains(&r.id));
+    let held = || {
+        roles
+            .iter()
+            .filter(|r| member_roles.contains(&r.id))
+    };
     style.fill = held()
         .filter(|r| role_has_color(r))
         .max_by_key(|r| r.position)
@@ -279,7 +283,10 @@ pub fn inline_name_color(
 ) -> Color {
     match fill {
         Some(NameFill::Solid(color)) => *color,
-        Some(NameFill::Gradient(colors)) => colors.first().copied().unwrap_or(default),
+        Some(NameFill::Gradient(colors)) => colors
+            .first()
+            .copied()
+            .unwrap_or(default),
         None => default,
     }
 }
@@ -335,7 +342,9 @@ pub fn tag_chip(
             Some(cls::TAG_BADGE_14),
         ),
     };
-    let mut chip = div().class(cls::TAG_CHIP).class(place_class);
+    let mut chip = div()
+        .class(cls::TAG_CHIP)
+        .class(place_class);
     let badge = tag
         .badge
         .as_deref()

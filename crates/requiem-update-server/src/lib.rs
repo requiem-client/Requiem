@@ -67,7 +67,10 @@ impl AppState {
         keys: KeySet,
         auth: Box<dyn Authenticator>,
     ) -> Self {
-        config.public_base = config.public_base.trim_end_matches('/').to_string();
+        config.public_base = config
+            .public_base
+            .trim_end_matches('/')
+            .to_string();
         let prefix = prefix_of(&config.public_base).to_string();
         Self(Arc::new(Inner {
             config,
@@ -94,11 +97,16 @@ impl AppState {
 pub fn prefix_of(public_base: &str) -> &str {
     let base = public_base.trim_end_matches('/');
     base.split_once("://")
-        .map_or("", |(_, rest)| rest.find('/').map_or("", |at| &rest[at..]))
+        .map_or("", |(_, rest)| {
+            rest.find('/')
+                .map_or("", |at| &rest[at..])
+        })
 }
 
 pub fn router(state: AppState) -> Router {
-    Router::new().fallback(handle).with_state(state)
+    Router::new()
+        .fallback(handle)
+        .with_state(state)
 }
 
 fn json(
@@ -152,7 +160,10 @@ async fn read(
         let keys = state.keys();
         let entries: Vec<KeyEntry> = keys
             .ids()
-            .filter_map(|id| keys.get(id).map(|key| KeyEntry::new(id, key)))
+            .filter_map(|id| {
+                keys.get(id)
+                    .map(|key| KeyEntry::new(id, key))
+            })
             .collect();
         return Ok(json(
             StatusCode::OK,
@@ -206,7 +217,11 @@ async fn write(
         .and_then(|v| v.strip_prefix("Bearer "))
         .ok_or_else(|| ApiError::Unauthorized("a bearer token is required".into()))?
         .to_string();
-    let who = state.0.auth.authenticate(&token).await?;
+    let who = state
+        .0
+        .auth
+        .authenticate(&token)
+        .await?;
     log::info!("PUT {rest} by {who}");
 
     let content_length = req
@@ -215,7 +230,10 @@ async fn write(
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<u64>().ok());
     let body: Body = req.into_body();
-    let segments: Vec<&str> = rest.trim_start_matches('/').split('/').collect();
+    let segments: Vec<&str> = rest
+        .trim_start_matches('/')
+        .split('/')
+        .collect();
     let outcome = match segments.as_slice() {
         ["v1", "releases", version, name] => {
             publish::put_release(state, version, name, content_length, body).await?

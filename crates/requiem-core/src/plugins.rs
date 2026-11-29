@@ -278,8 +278,14 @@ impl HostServices for Services {
     }
 
     fn current_user(&self) -> Option<UserData> {
-        let context = self.0.context.read().expect("plugin context poisoned");
-        context.me.and_then(|me| context.users.get(&me).cloned())
+        let context = self
+            .0
+            .context
+            .read()
+            .expect("plugin context poisoned");
+        context
+            .me
+            .and_then(|me| context.users.get(&me).cloned())
     }
 
     fn selected_guild(&self) -> Option<GuildId> {
@@ -318,8 +324,16 @@ impl HostServices for Services {
     }
 
     fn guilds(&self) -> Vec<PluginGuild> {
-        let context = self.0.context.read().expect("plugin context poisoned");
-        let mut guilds: Vec<_> = context.guilds.values().map(|g| g.guild.clone()).collect();
+        let context = self
+            .0
+            .context
+            .read()
+            .expect("plugin context poisoned");
+        let mut guilds: Vec<_> = context
+            .guilds
+            .values()
+            .map(|g| g.guild.clone())
+            .collect();
         guilds.sort_by_key(|g| g.id);
         guilds
     }
@@ -371,11 +385,20 @@ impl HostServices for Services {
         guild_id: GuildId,
         user_id: UserId,
     ) -> Option<MemberData> {
-        let context = self.0.context.read().expect("plugin context poisoned");
+        let context = self
+            .0
+            .context
+            .read()
+            .expect("plugin context poisoned");
         let found = context
             .guilds
             .get(&guild_id.get())
-            .and_then(|g| g.members.iter().find(|m| m.user.id == user_id).cloned());
+            .and_then(|g| {
+                g.members
+                    .iter()
+                    .find(|m| m.user.id == user_id)
+                    .cloned()
+            });
 
         match (
             context.me == Some(user_id.get()),
@@ -532,12 +555,13 @@ impl HostServices for Services {
     ) -> HostResult<()> {
         match surface {
             "modal" => {
-                self.0.push(PluginEvent::Surface(SurfaceRequest::OpenModal {
-                    plugin: plugin_id.to_string(),
-                    view_id: view_id.to_string(),
-                    title: title.to_string(),
-                    size: extra.to_string(),
-                }));
+                self.0
+                    .push(PluginEvent::Surface(SurfaceRequest::OpenModal {
+                        plugin: plugin_id.to_string(),
+                        view_id: view_id.to_string(),
+                        title: title.to_string(),
+                        size: extra.to_string(),
+                    }));
                 Ok(())
             }
             _ => Err(HostError::unavailable()),
@@ -561,7 +585,10 @@ impl HostServices for Services {
 }
 
 pub fn default_dir() -> Option<PathBuf> {
-    InstanceStore::default_path().and_then(|path| path.parent().map(|dir| dir.join("plugins")))
+    InstanceStore::default_path().and_then(|path| {
+        path.parent()
+            .map(|dir| dir.join("plugins"))
+    })
 }
 
 pub fn init(
@@ -603,13 +630,23 @@ pub fn set_cdn_base(cdn_base: String) {
 }
 
 pub fn host() -> Option<Arc<PluginHost>> {
-    RUNTIME.get().map(|runtime| runtime.host.clone())
+    RUNTIME
+        .get()
+        .map(|runtime| runtime.host.clone())
 }
 
 pub fn take_events() -> Vec<PluginEvent> {
     RUNTIME
         .get()
-        .map(|runtime| mem::take(&mut *runtime.shared.inbox.lock().expect("plugin inbox poisoned")))
+        .map(|runtime| {
+            mem::take(
+                &mut *runtime
+                    .shared
+                    .inbox
+                    .lock()
+                    .expect("plugin inbox poisoned"),
+            )
+        })
         .unwrap_or_default()
 }
 
@@ -647,7 +684,11 @@ pub fn set_http(
     http: rest::HttpClient,
 ) {
     if let Some(runtime) = RUNTIME.get() {
-        *runtime.shared.http.write().expect("plugin http poisoned") = Some((handle, http));
+        *runtime
+            .shared
+            .http
+            .write()
+            .expect("plugin http poisoned") = Some((handle, http));
     }
 }
 
@@ -663,7 +704,9 @@ pub(crate) fn set_social(
             .expect("plugin context poisoned");
         context.relationships = relationships;
         for presence in presences {
-            context.presences.insert(presence.user_id.get(), presence);
+            context
+                .presences
+                .insert(presence.user_id.get(), presence);
         }
     }
 }
@@ -696,7 +739,11 @@ fn profile_data(
             guild_id: GuildId::new(guild_id),
             user: user_data.clone(),
             nick: member.nick.clone(),
-            role_ids: member.roles.iter().map(|r| RoleId::new(r.get())).collect(),
+            role_ids: member
+                .roles
+                .iter()
+                .map(|r| RoleId::new(r.get()))
+                .collect(),
             joined_at: member
                 .joined_at
                 .as_deref()
@@ -735,7 +782,9 @@ pub(crate) fn set_guild_snapshot(
             .write()
             .expect("plugin context poisoned");
         let snapshot = build(&context.cdn_base);
-        context.guilds.insert(guild_id, snapshot);
+        context
+            .guilds
+            .insert(guild_id, snapshot);
     }
 }
 
@@ -759,7 +808,9 @@ pub(crate) fn remember_users(users: impl IntoIterator<Item = UserData>) {
             .write()
             .expect("plugin context poisoned");
         for user in users {
-            context.users.insert(user.id.get(), user);
+            context
+                .users
+                .insert(user.id.get(), user);
         }
     }
 }
@@ -829,7 +880,9 @@ fn message_data(
             ..Default::default()
         },
         content: message.content.clone(),
-        timestamp: message.timestamp_millis().unwrap_or_default(),
+        timestamp: message
+            .timestamp_millis()
+            .unwrap_or_default(),
 
         edited_timestamp: None,
         attachments: message
@@ -850,7 +903,12 @@ fn message_data(
             .and_then(|r| r.message_id)
             .map(|id| MessageId::new(id.get())),
         mentions_me: message.mention_everyone
-            || me.is_some_and(|me| message.mentions.iter().any(|u| u.id.get() == me)),
+            || me.is_some_and(|me| {
+                message
+                    .mentions
+                    .iter()
+                    .any(|u| u.id.get() == me)
+            }),
         ..Default::default()
     }
 }
@@ -865,7 +923,10 @@ pub async fn transform(
     }
     let (host, shared) = (runtime.host.clone(), runtime.shared.clone());
     let batch: Vec<IncomingItem> = {
-        let context = shared.context.read().expect("plugin context poisoned");
+        let context = shared
+            .context
+            .read()
+            .expect("plugin context poisoned");
         messages
             .iter()
             .map(|m| IncomingItem {
@@ -998,10 +1059,12 @@ pub async fn before_edit(
         });
     }
     if !outcome.modified_by.is_empty() {
-        runtime.shared.push(PluginEvent::SendModified {
-            channel_id,
-            plugins: outcome.modified_by,
-        });
+        runtime
+            .shared
+            .push(PluginEvent::SendModified {
+                channel_id,
+                plugins: outcome.modified_by,
+            });
     }
     Ok(outcome.draft.content)
 }
@@ -1086,7 +1149,8 @@ pub fn remove(plugin_id: &str) {
 
 pub fn preview_dir(dir: &path::Path) -> Result<PluginPreview, String> {
     let host = host().ok_or_else(|| "plugins are off".to_string())?;
-    host.inspect_dir(dir).map_err(|err| err.to_string())
+    host.inspect_dir(dir)
+        .map_err(|err| err.to_string())
 }
 
 pub fn install_dir(

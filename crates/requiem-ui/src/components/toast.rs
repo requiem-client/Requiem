@@ -105,7 +105,11 @@ impl ToastState {
         timer::set_timeout(Duration::from_millis(16), move || shown.set(true));
         let state = self.clone();
         timer::set_timeout(DURATION, move || {
-            if state.current.peek().is_some_and(|t| t.id == id) {
+            if state
+                .current
+                .peek()
+                .is_some_and(|t| t.id == id)
+            {
                 state.finish();
             }
         });
@@ -228,7 +232,9 @@ mod tests {
         let state = ToastState::new();
         let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let _effect = mount(&mut tree, root, &state);
         let theme = parser::parse_stylesheet(&format!(
             "{}

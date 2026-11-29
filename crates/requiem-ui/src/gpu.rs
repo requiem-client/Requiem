@@ -82,8 +82,12 @@ impl GlWindow {
             .build(event_loop, template, |configs| {
                 configs
                     .reduce(|accum, config| {
-                        let transparency_check = config.supports_transparency().unwrap_or(false)
-                            & !accum.supports_transparency().unwrap_or(false);
+                        let transparency_check = config
+                            .supports_transparency()
+                            .unwrap_or(false)
+                            & !accum
+                                .supports_transparency()
+                                .unwrap_or(false);
 
                         if transparency_check || config.num_samples() < accum.num_samples() {
                             config
@@ -204,7 +208,9 @@ impl GlWindow {
     }
 
     pub fn make_current(&self) {
-        let _ = self.gl_context.make_current(&self.gl_surface);
+        let _ = self
+            .gl_context
+            .make_current(&self.gl_surface);
     }
 
     pub fn swap_buffers(&self) {
@@ -231,7 +237,8 @@ impl Drop for SkiaGl {
     fn drop(&mut self) {
         self.gl.make_current();
         self.frame_cache = None;
-        self.gr_context.release_resources_and_abandon();
+        self.gr_context
+            .release_resources_and_abandon();
     }
 }
 
@@ -314,8 +321,12 @@ impl SkiaGl {
     ) -> SkSurface {
         let size = window.inner_size();
         let size = (
-            size.width.try_into().expect("could not convert width"),
-            size.height.try_into().expect("could not convert height"),
+            size.width
+                .try_into()
+                .expect("could not convert width"),
+            size.height
+                .try_into()
+                .expect("could not convert height"),
         );
         let backend_render_target =
             backend_render_targets::make_gl(size, num_samples, stencil_size, fb_info);
@@ -466,7 +477,8 @@ impl SkiaGl {
     }
 
     pub fn gpu_cache_purgeable(&self) -> usize {
-        self.gr_context.resource_cache_purgeable_bytes()
+        self.gr_context
+            .resource_cache_purgeable_bytes()
     }
 
     const IDLE_CLEANUP: Duration = Duration::from_secs(10);

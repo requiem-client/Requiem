@@ -68,7 +68,11 @@ impl Widget for CheckboxWidget {
         rect: AbsoluteRect,
         _style: &ComputedStyle,
     ) {
-        let elapsed = self.state.changed_at.elapsed().as_secs_f32();
+        let elapsed = self
+            .state
+            .changed_at
+            .elapsed()
+            .as_secs_f32();
         let duration = if self.state.on {
             CHECK_DURATION_SECS
         } else {

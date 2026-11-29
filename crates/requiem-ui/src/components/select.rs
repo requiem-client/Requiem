@@ -334,8 +334,17 @@ pub fn select(mut props: SelectProps) -> Node {
     let searchable_label = props
         .selected
         .as_deref()
-        .and_then(|value| props.options.iter().find(|o| o.value == value))
-        .map(|o| o.selected_label.clone().unwrap_or_else(|| o.label.clone()));
+        .and_then(|value| {
+            props
+                .options
+                .iter()
+                .find(|o| o.value == value)
+        })
+        .map(|o| {
+            o.selected_label
+                .clone()
+                .unwrap_or_else(|| o.label.clone())
+        });
     if let Some(search) = &search {
         props.options = filter_options(
             mem::take(&mut props.options),
@@ -380,7 +389,11 @@ pub fn select(mut props: SelectProps) -> Node {
             .take()
             .filter(|_| has_value && search.query.is_none())
         {
-            trigger_box = trigger_box.child(div().class(cls::TRIGGER_LEADING).child(leading));
+            trigger_box = trigger_box.child(
+                div()
+                    .class(cls::TRIGGER_LEADING)
+                    .child(leading),
+            );
         }
         let (on_query, on_active, on_select_key, toggle_key, toggle_focus, toggle_change) = (
             search.on_query.clone(),
@@ -445,7 +458,11 @@ pub fn select(mut props: SelectProps) -> Node {
             .take()
             .filter(|_| has_value && search.query.is_none())
         {
-            trigger_box = trigger_box.child(div().class(cls::TRIGGER_TRAILING).child(trailing));
+            trigger_box = trigger_box.child(
+                div()
+                    .class(cls::TRIGGER_TRAILING)
+                    .child(trailing),
+            );
         }
     } else if props.multiple && has_value {
         let mut tags = div().class(cls::TAGS);
@@ -459,13 +476,24 @@ pub fn select(mut props: SelectProps) -> Node {
             let value = value.clone();
             tags = tags.child(tag(label, move || on_select(value.clone()), &fonts));
         }
-        trigger_box = trigger_box.class(cls::TRIGGER_BOX_TAGS).child(tags);
+        trigger_box = trigger_box
+            .class(cls::TRIGGER_BOX_TAGS)
+            .child(tags);
     } else {
         let selected_label = props
             .selected
             .as_deref()
-            .and_then(|value| props.options.iter().find(|o| o.value == value))
-            .map(|o| o.selected_label.clone().unwrap_or_else(|| o.label.clone()));
+            .and_then(|value| {
+                props
+                    .options
+                    .iter()
+                    .find(|o| o.value == value)
+            })
+            .map(|o| {
+                o.selected_label
+                    .clone()
+                    .unwrap_or_else(|| o.label.clone())
+            });
         let (label_text, label_color) = match selected_label {
             Some(label) => (label, TEXT_DEFAULT),
             None => (props.placeholder.clone(), INPUT_PLACEHOLDER),
@@ -475,8 +503,15 @@ pub fn select(mut props: SelectProps) -> Node {
         } else {
             Weight::NORMAL
         };
-        if let Some(leading) = props.trigger_leading.filter(|_| has_value) {
-            trigger_box = trigger_box.child(div().class(cls::TRIGGER_LEADING).child(leading));
+        if let Some(leading) = props
+            .trigger_leading
+            .filter(|_| has_value)
+        {
+            trigger_box = trigger_box.child(
+                div()
+                    .class(cls::TRIGGER_LEADING)
+                    .child(leading),
+            );
         }
         trigger_box = trigger_box.child(
             text(TextProps {
@@ -490,11 +525,21 @@ pub fn select(mut props: SelectProps) -> Node {
             })
             .class(cls::TRIGGER_LABEL),
         );
-        if let Some(trailing) = props.trigger_trailing.filter(|_| has_value) {
-            trigger_box = trigger_box.child(div().class(cls::TRIGGER_TRAILING).child(trailing));
+        if let Some(trailing) = props
+            .trigger_trailing
+            .filter(|_| has_value)
+        {
+            trigger_box = trigger_box.child(
+                div()
+                    .class(cls::TRIGGER_TRAILING)
+                    .child(trailing),
+            );
         }
     }
-    if let Some(on_clear) = props.on_clear.filter(|_| has_value && !inert) {
+    if let Some(on_clear) = props
+        .on_clear
+        .filter(|_| has_value && !inert)
+    {
         let clear = on_clear.0.clone();
         trigger_box = trigger_box.child(
             Node::new("button", ButtonWidget::new().with_on_click(move || clear()))
@@ -531,17 +576,23 @@ pub fn select(mut props: SelectProps) -> Node {
         for (index, option) in props.options.into_iter().enumerate() {
             if option.group.is_some() && option.group != current_group {
                 current_group = option.group.clone();
-                rows.push(div().class(cls::GROUP_HEADER).child(text(TextProps {
-                    content: option.group.clone().unwrap_or_default(),
-                    size: 14.0,
-                    color: TEXT_MUTED,
-                    weight: Weight::SEMI_BOLD.into(),
-                    fonts: Some(fonts.clone()),
-                    ..Default::default()
-                })));
+                rows.push(
+                    div()
+                        .class(cls::GROUP_HEADER)
+                        .child(text(TextProps {
+                            content: option.group.clone().unwrap_or_default(),
+                            size: 14.0,
+                            color: TEXT_MUTED,
+                            weight: Weight::SEMI_BOLD.into(),
+                            fonts: Some(fonts.clone()),
+                            ..Default::default()
+                        })),
+                );
             }
             let is_selected = if props.multiple {
-                props.selected_values.contains(&option.value)
+                props
+                    .selected_values
+                    .contains(&option.value)
             } else {
                 props.selected.as_deref() == Some(option.value.as_str())
             };
@@ -555,7 +606,10 @@ pub fn select(mut props: SelectProps) -> Node {
             if is_selected && !props.multiple {
                 row = row.class(cls::OPTION_SELECTED);
             }
-            if search.as_ref().is_some_and(|s| s.active == index) {
+            if search
+                .as_ref()
+                .is_some_and(|s| s.active == index)
+            {
                 row = row.class(cls::OPTION_ACTIVE);
             }
             if option.disabled {
@@ -564,13 +618,15 @@ pub fn select(mut props: SelectProps) -> Node {
             if let Some(leading) = option.leading {
                 row = row.child(div().class(cls::LEADING).child(leading));
             }
-            let mut labels = div().class(cls::OPTION_LABELS).child(text(TextProps {
-                content: option.label,
-                size: 16.0,
-                color: TEXT_STRONG,
-                fonts: Some(fonts.clone()),
-                ..Default::default()
-            }));
+            let mut labels = div()
+                .class(cls::OPTION_LABELS)
+                .child(text(TextProps {
+                    content: option.label,
+                    size: 16.0,
+                    color: TEXT_STRONG,
+                    fonts: Some(fonts.clone()),
+                    ..Default::default()
+                }));
             if let Some(description) = option.description {
                 labels = labels.child(text(TextProps {
                     content: description,
@@ -597,13 +653,17 @@ pub fn select(mut props: SelectProps) -> Node {
             rows.push(row);
         }
         if search.is_some() && rows.is_empty() {
-            rows.push(div().class(cls::EMPTY).child(text(TextProps {
-                content: requiem_i18n::t!("ui-select-no-results"),
-                size: 14.0,
-                color: TEXT_MUTED,
-                fonts: Some(fonts.clone()),
-                ..Default::default()
-            })));
+            rows.push(
+                div()
+                    .class(cls::EMPTY)
+                    .child(text(TextProps {
+                        content: requiem_i18n::t!("ui-select-no-results"),
+                        size: 14.0,
+                        color: TEXT_MUTED,
+                        fonts: Some(fonts.clone()),
+                        ..Default::default()
+                    })),
+            );
         }
         panel = if scrolls {
             panel.child(
@@ -630,7 +690,10 @@ mod search_tests {
     use super::*;
 
     fn labels(options: &[SelectOption]) -> Vec<&str> {
-        options.iter().map(|o| o.label.as_str()).collect()
+        options
+            .iter()
+            .map(|o| o.label.as_str())
+            .collect()
     }
 
     #[test]

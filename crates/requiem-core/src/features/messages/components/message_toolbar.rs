@@ -214,7 +214,10 @@ fn build(
         Vec::new()
     };
     for emoji in quick {
-        let mine = target.my_reactions.iter().any(|e| e.same_as(&emoji));
+        let mine = target
+            .my_reactions
+            .iter()
+            .any(|e| e.same_as(&emoji));
         let name = reactions::emoji_label(&emoji);
         let label = if mine {
             requiem_i18n::t!("message-toolbar-remove-reaction", name = name.as_str())
@@ -304,7 +307,9 @@ fn build(
                 )
             })),
         ));
-        return div().class(cls::MESSAGE_TOOLBAR).child(bar);
+        return div()
+            .class(cls::MESSAGE_TOOLBAR)
+            .child(bar);
     }
 
     let (env, target) = (env.clone(), target.clone());
@@ -327,5 +332,7 @@ fn build(
             .position(TooltipPosition::Top),
     ));
 
-    div().class(cls::MESSAGE_TOOLBAR).child(bar)
+    div()
+        .class(cls::MESSAGE_TOOLBAR)
+        .child(bar)
 }

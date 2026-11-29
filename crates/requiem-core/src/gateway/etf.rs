@@ -365,7 +365,11 @@ fn write_big(
     magnitude: u64,
 ) {
     let bytes = magnitude.to_le_bytes();
-    let used = 8 - bytes.iter().rev().take_while(|b| **b == 0).count();
+    let used = 8 - bytes
+        .iter()
+        .rev()
+        .take_while(|b| **b == 0)
+        .count();
     out.push(SMALL_BIG_EXT);
     out.push(used as u8);
     out.push(u8::from(negative));

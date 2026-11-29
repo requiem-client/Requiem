@@ -142,7 +142,9 @@ impl Widget for HScrollWidget {
         self.viewport_width = viewport.0;
         self.content_width = content.0;
         self.max_offset_x = (content.0 - viewport.0).max(0.0);
-        self.offset_x = self.offset_x.clamp(0.0, self.max_offset_x);
+        self.offset_x = self
+            .offset_x
+            .clamp(0.0, self.max_offset_x);
         if let Some(shared) = &self.shared_offset {
             shared.set(self.offset_x);
         }

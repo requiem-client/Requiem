@@ -125,7 +125,10 @@ impl State {
                 .fold(0u64, |a, b| (a << 8) | *b as u64);
             let header = copy[..pn_offset + pn_len].to_vec();
             let mut payload = bytes::BytesMut::from(&copy[pn_offset + pn_len..]);
-            if key.decrypt(pn, &header, &mut payload).is_ok() {
+            if key
+                .decrypt(pn, &header, &mut payload)
+                .is_ok()
+            {
                 return Some((pn_len, pn, frames(&payload).into_bytes()));
             }
         }
@@ -141,7 +144,10 @@ impl State {
         while !rest.is_empty() {
             let first = rest[0];
             if first & 0x80 == 0 {
-                let dcid_len = self.server_cid.as_ref().map_or(0, |c| c.len());
+                let dcid_len = self
+                    .server_cid
+                    .as_ref()
+                    .map_or(0, |c| c.len());
                 let packet = rest.to_vec();
                 if packet.len() < 1 + dcid_len + 20 {
                     packets.push(format!("1-RTT {}B (too short)", rest.len()));
@@ -187,7 +193,9 @@ impl State {
                         &ConnectionId::new(self.original_dcid.as_ref().unwrap()),
                         Side::Server,
                     );
-                    keys.header.remote.decrypt(pos, &mut packet);
+                    keys.header
+                        .remote
+                        .decrypt(pos, &mut packet);
                     let pn_len = (packet[0] & 3) as usize + 1;
                     let pn = packet[pos..pos + pn_len]
                         .iter()
@@ -246,7 +254,9 @@ impl State {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    let port = env::args().nth(1).unwrap_or("4443".into());
+    let port = env::args()
+        .nth(1)
+        .unwrap_or("4443".into());
     let target: SocketAddr = env::args()
         .nth(2)
         .unwrap_or("127.0.0.1:443".into())
@@ -256,8 +266,12 @@ async fn main() {
         keylog: env::args().nth(3),
         ..State::default()
     };
-    let listen = UdpSocket::bind(format!("127.0.0.1:{port}")).await.unwrap();
-    let upstream = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let listen = UdpSocket::bind(format!("127.0.0.1:{port}"))
+        .await
+        .unwrap();
+    let upstream = UdpSocket::bind("127.0.0.1:0")
+        .await
+        .unwrap();
     let started = Instant::now();
     let mut client: Option<SocketAddr> = None;
     let (mut a, mut b) = (vec![0u8; 65536], vec![0u8; 65536]);

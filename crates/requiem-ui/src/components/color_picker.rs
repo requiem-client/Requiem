@@ -124,7 +124,11 @@ pub fn hsv_to_rgb((h, s, v): Hsv) -> u32 {
         4 => (x, 0.0, c),
         _ => (c, 0.0, x),
     };
-    let channel = |value: f32| ((value + m) * 255.0).round().clamp(0.0, 255.0) as u32;
+    let channel = |value: f32| {
+        ((value + m) * 255.0)
+            .round()
+            .clamp(0.0, 255.0) as u32
+    };
     (channel(r) << 16) | (channel(g) << 8) | channel(b)
 }
 
@@ -313,7 +317,9 @@ impl HueSliderWidget {
         let fraction =
             ((x - rect.x - HUE_INSET) / (rect.width - 2.0 * HUE_INSET).max(1.0)).clamp(0.0, 1.0);
 
-        self.shared.hsv.set(((fraction * 360.0).min(359.99), s, v));
+        self.shared
+            .hsv
+            .set(((fraction * 360.0).min(359.99), s, v));
         self.shared.commit();
     }
 }
@@ -335,7 +341,10 @@ impl Widget for HueSliderWidget {
             0xFF00FF,
             0xFF0000,
         ];
-        let colors: Vec<Color4f> = stops.iter().map(|&c| Color4f::from(rgb_color(c))).collect();
+        let colors: Vec<Color4f> = stops
+            .iter()
+            .map(|&c| Color4f::from(rgb_color(c)))
+            .collect();
         let gradient = Gradient::new(
             Colors::new(&colors, None, TileMode::Clamp, None),
             Interpolation::default(),
@@ -522,7 +531,9 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
         );
     }
 
-    let mut root = div().class(cls::ROOT).children([field, hue, hex_row]);
+    let mut root = div()
+        .class(cls::ROOT)
+        .children([field, hue, hex_row]);
     if !props.plain {
         root = root.child(suggested);
     }

@@ -57,10 +57,17 @@ pub fn official() -> Vec<Source> {
     let bases: Vec<String> = match env::var(BASE_ENV) {
         Ok(list) => list
             .split(',')
-            .map(|b| b.trim().trim_end_matches('/').to_string())
+            .map(|b| {
+                b.trim()
+                    .trim_end_matches('/')
+                    .to_string()
+            })
             .filter(|b| !b.is_empty())
             .collect(),
-        Err(_) => OFFICIAL_BASES.iter().map(|b| b.to_string()).collect(),
+        Err(_) => OFFICIAL_BASES
+            .iter()
+            .map(|b| b.to_string())
+            .collect(),
     };
     let keys = trusted_keys();
     bases
@@ -78,7 +85,10 @@ fn trusted_keys() -> KeySet {
     let mut keys = requiem_update::official_keys();
     #[cfg(debug_assertions)]
     if let Ok(list) = env::var(TEST_KEYS_ENV) {
-        for item in list.split(',').filter_map(|i| i.split_once('=')) {
+        for item in list
+            .split(',')
+            .filter_map(|i| i.split_once('='))
+        {
             if let Err(err) = keys.insert(&requiem_update::KeyEntry {
                 id: item.0.trim().to_string(),
                 public: item.1.trim().to_string(),
@@ -124,7 +134,11 @@ pub async fn fetch_one(
             .await
             .ok()
     };
-    let Some(body) = time::timeout(TIMEOUT, body).await.ok().flatten() else {
+    let Some(body) = time::timeout(TIMEOUT, body)
+        .await
+        .ok()
+        .flatten()
+    else {
         log::info!("{url}: unreachable");
         return None;
     };
@@ -179,7 +193,9 @@ mod tests {
     }
 
     async fn serve(bodies: Vec<String>) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move {
             for body in bodies {
@@ -190,7 +206,9 @@ mod tests {
                     "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
                     body.len()
                 );
-                let _ = stream.write_all(response.as_bytes()).await;
+                let _ = stream
+                    .write_all(response.as_bytes())
+                    .await;
             }
         });
         base
@@ -223,7 +241,9 @@ mod tests {
 
         custom::clear(&db);
         assert!(
-            configured_from(&db).iter().all(|s| s.official),
+            configured_from(&db)
+                .iter()
+                .all(|s| s.official),
             "back to the official servers"
         );
     }

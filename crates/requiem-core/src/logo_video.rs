@@ -30,7 +30,10 @@ pub fn decode_logo_video(
 ) -> Result<LogoFrames, String> {
     ffmpeg_next::init().map_err(|e| e.to_string())?;
     let mut input = format::input(path).map_err(|e| format!("open: {e}"))?;
-    let stream = input.streams().best(Type::Video).ok_or("no video stream")?;
+    let stream = input
+        .streams()
+        .best(Type::Video)
+        .ok_or("no video stream")?;
     let index = stream.index();
     let fps = {
         let rate = stream.avg_frame_rate();
@@ -58,7 +61,10 @@ pub fn decode_logo_video(
     let mut drain =
         |decoder: &mut decoder::Video, frames: &mut Vec<Vec<u8>>| -> Result<(), String> {
             let mut decoded = Video::empty();
-            while decoder.receive_frame(&mut decoded).is_ok() {
+            while decoder
+                .receive_frame(&mut decoded)
+                .is_ok()
+            {
                 if scaler.is_none() {
                     scaler = Some(
                         ScalingContext::get(
@@ -124,8 +130,16 @@ mod tests {
         let logo = decode_logo_video(Path::new(&path), 256).unwrap();
         assert_eq!((logo.frames.len(), logo.width, logo.height), (64, 256, 256));
         assert!((logo.fps - 60.0).abs() < 0.01);
-        let alpha: Vec<u8> = logo.frames[20].iter().skip(3).step_by(4).copied().collect();
-        let transparent = alpha.iter().filter(|a| **a == 0).count();
+        let alpha: Vec<u8> = logo.frames[20]
+            .iter()
+            .skip(3)
+            .step_by(4)
+            .copied()
+            .collect();
+        let transparent = alpha
+            .iter()
+            .filter(|a| **a == 0)
+            .count();
 
         assert!(
             transparent > alpha.len() / 2,

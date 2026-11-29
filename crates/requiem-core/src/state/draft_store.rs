@@ -36,8 +36,12 @@ impl DraftStore {
         &self,
         channel: Id<ChannelMarker>,
     ) -> String {
-        self.drafts
-            .with_untracked(|drafts| drafts.get(&channel).cloned().unwrap_or_default())
+        self.drafts.with_untracked(|drafts| {
+            drafts
+                .get(&channel)
+                .cloned()
+                .unwrap_or_default()
+        })
     }
 
     pub fn set(
@@ -45,9 +49,11 @@ impl DraftStore {
         channel: Id<ChannelMarker>,
         text: &str,
     ) {
-        let unchanged = self
-            .drafts
-            .with_untracked(|drafts| drafts.get(&channel).map_or(text.is_empty(), |d| d == text));
+        let unchanged = self.drafts.with_untracked(|drafts| {
+            drafts
+                .get(&channel)
+                .map_or(text.is_empty(), |d| d == text)
+        });
         if unchanged {
             return;
         }

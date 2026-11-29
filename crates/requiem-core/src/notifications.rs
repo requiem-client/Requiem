@@ -127,12 +127,15 @@ fn guild_default_level(
     state: &AppState,
     guild_id: Id<GuildMarker>,
 ) -> u8 {
-    state.guilds.list.with_untracked(|guilds| {
-        guilds
-            .iter()
-            .find(|g| g.id == guild_id)
-            .map_or(ALL_MESSAGES, |g| g.default_message_notifications)
-    })
+    state
+        .guilds
+        .list
+        .with_untracked(|guilds| {
+            guilds
+                .iter()
+                .find(|g| g.id == guild_id)
+                .map_or(ALL_MESSAGES, |g| g.default_message_notifications)
+        })
 }
 
 fn eligible(
@@ -150,7 +153,11 @@ fn eligible(
     if message.author.id == me {
         return false;
     }
-    if state.relationships.kind_of(message.author.id) == Some(relationships::BLOCKED) {
+    if state
+        .relationships
+        .kind_of(message.author.id)
+        == Some(relationships::BLOCKED)
+    {
         return false;
     }
     if state.presence.status.peek() == OwnStatus::Dnd {
@@ -158,12 +165,14 @@ fn eligible(
     }
 
     if let Some(guild_id) = place.guild_id {
-        let level = state.guild_settings.resolved_message_notifications(
-            Some(guild_id),
-            place.channel.id,
-            place.channel.parent_id,
-            guild_default_level(state, guild_id),
-        );
+        let level = state
+            .guild_settings
+            .resolved_message_notifications(
+                Some(guild_id),
+                place.channel.id,
+                place.channel.parent_id,
+                guild_default_level(state, guild_id),
+            );
         if level == NO_MESSAGES {
             return false;
         }
@@ -192,22 +201,24 @@ fn should_notify(
         {
             return false;
         }
-        let level = state.guild_settings.resolved_message_notifications(
-            None,
-            channel.id,
-            None,
-            ALL_MESSAGES,
-        );
+        let level = state
+            .guild_settings
+            .resolved_message_notifications(None, channel.id, None, ALL_MESSAGES);
         return level != NO_MESSAGES
-            && (level == ALL_MESSAGES || state.read_states.pings_me(message, None));
+            && (level == ALL_MESSAGES
+                || state
+                    .read_states
+                    .pings_me(message, None));
     }
     let guild_id = place.guild_id;
-    let level = state.guild_settings.resolved_message_notifications(
-        guild_id,
-        channel.id,
-        channel.parent_id,
-        guild_id.map_or(ALL_MESSAGES, |g| guild_default_level(state, g)),
-    );
+    let level = state
+        .guild_settings
+        .resolved_message_notifications(
+            guild_id,
+            channel.id,
+            channel.parent_id,
+            guild_id.map_or(ALL_MESSAGES, |g| guild_default_level(state, g)),
+        );
     let muted = state
         .guild_settings
         .is_channel_muted(guild_id, channel.id, channel.parent_id);
@@ -216,7 +227,9 @@ fn should_notify(
     if level == ALL_MESSAGES && !muted && all_applies {
         return true;
     }
-    state.read_states.pings_me(message, guild_id)
+    state
+        .read_states
+        .pings_me(message, guild_id)
 }
 
 fn in_selected_channel(
@@ -306,12 +319,19 @@ fn text(
     place: &Place,
     extras: &Extras,
 ) -> (String, String) {
-    let author_name = message
-        .author
-        .display_name(extras.member.as_ref().and_then(|m| m.nick.as_deref()));
+    let author_name = message.author.display_name(
+        extras
+            .member
+            .as_ref()
+            .and_then(|m| m.nick.as_deref()),
+    );
     let channel = &place.channel;
     let title = if place.private {
-        match state.dms.find(channel.id).filter(|dm| dm.is_group()) {
+        match state
+            .dms
+            .find(channel.id)
+            .filter(|dm| dm.is_group())
+        {
             Some(dm) => format!("{author_name} ({})", home::dm_title(state, &dm)),
             None => author_name,
         }
@@ -355,7 +375,11 @@ fn fallback(message: &Message) -> String {
             (Some(title), None) => return title.clone(),
             (None, None) => {}
         }
-        if let Some(field) = embed.fields.as_ref().and_then(|f| f.first()) {
+        if let Some(field) = embed
+            .fields
+            .as_ref()
+            .and_then(|f| f.first())
+        {
             return format!("{} {}", field.name, field.value);
         }
     }
@@ -425,7 +449,11 @@ fn replacement(
     inner: &str,
     guild_id: Option<Id<GuildMarker>>,
 ) -> Option<String> {
-    let id = |s: &str| s.parse::<u64>().ok().filter(|id| *id != 0);
+    let id = |s: &str| {
+        s.parse::<u64>()
+            .ok()
+            .filter(|id| *id != 0)
+    };
     if let Some(user) = inner
         .strip_prefix("@!")
         .or_else(|| inner.strip_prefix('@'))
@@ -433,11 +461,14 @@ fn replacement(
     {
         let user_id: Id<UserMarker> = Id::new(id(user)?);
         let nick = guild_id.and_then(|g| {
-            state.members.by_guild.with_untracked(|all| {
-                all.get(&g)
-                    .and_then(|m| m.get(&user_id))
-                    .and_then(|m| m.nick.clone())
-            })
+            state
+                .members
+                .by_guild
+                .with_untracked(|all| {
+                    all.get(&g)
+                        .and_then(|m| m.get(&user_id))
+                        .and_then(|m| m.nick.clone())
+                })
         });
         let name = nick.or_else(|| {
             state
@@ -541,7 +572,9 @@ mod tests {
             on_message_create(&state, &message(42, 3, "hello"), &AWAY, |_| None),
             Outcome::Nothing
         );
-        let mut mention = message(42, 3, "hey <@1>").value().clone();
+        let mut mention = message(42, 3, "hey <@1>")
+            .value()
+            .clone();
         mention["mentions"] = json!([user(1, "me")]);
         let n = shown(on_message_create(
             &state,
@@ -593,7 +626,10 @@ mod tests {
             ),
             Outcome::Nothing
         );
-        state.presence.status.set(OwnStatus::Dnd);
+        state
+            .presence
+            .status
+            .set(OwnStatus::Dnd);
         assert_eq!(
             on_message_create(&state, &message(50, 2, "hi"), &AWAY, |_| None),
             Outcome::Nothing
