@@ -474,14 +474,13 @@ pub fn bind<W: Widget, T: Clone + 'static>(
     create_effect(
         move |tree| {
             let value = sig.get();
-            if let Some(node) = tree.nodes.get_mut(id) {
-                if let Some(widget) =
+            if let Some(node) = tree.nodes.get_mut(id)
+                && let Some(widget) =
                     (&mut *node.widget as &mut dyn Any).downcast_mut::<W>()
                 {
                     apply(widget, value);
                     tree.mark_dirty(id);
                 }
-            }
         },
         tree,
     )

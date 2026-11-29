@@ -676,11 +676,10 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
             .text(requiem_i18n::t!("full-profile-more"))
             .build(more),
     );
-    if more_open.get() {
-        if let Some(menu) = more_menu(ctx) {
+    if more_open.get()
+        && let Some(menu) = more_menu(ctx) {
             more_wrap = more_wrap.child(menu.class(cls::MORE_MENU));
         }
-    }
     row.child(more_wrap)
 }
 
@@ -1966,11 +1965,10 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
                 .text(requiem_i18n::t!("full-profile-more"))
                 .build(more),
         );
-    if more_open.get() {
-        if let Some(menu) = more_menu(ctx) {
+    if more_open.get()
+        && let Some(menu) = more_menu(ctx) {
             more_wrap = more_wrap.child(menu.class(cls::BOT_MORE_MENU));
         }
-    }
     let message = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)

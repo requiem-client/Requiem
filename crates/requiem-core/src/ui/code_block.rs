@@ -80,8 +80,8 @@ pub fn segments(text: &str) -> Vec<Segment> {
     let mut text_start = 0usize;
     let mut i = 0usize;
     while i + 3 <= text.len() {
-        if bytes[i..i + 3] == b"```"[..] && (i == 0 || bytes[i - 1] == b'\n') {
-            if let Some((end, block)) = parse_block(text, i) {
+        if bytes[i..i + 3] == b"```"[..] && (i == 0 || bytes[i - 1] == b'\n')
+            && let Some((end, block)) = parse_block(text, i) {
                 if text_start < i {
                     out.push(Segment::Text(text_start..i));
                 }
@@ -90,7 +90,6 @@ pub fn segments(text: &str) -> Vec<Segment> {
                 text_start = end;
                 continue;
             }
-        }
         i += 1;
     }
     if text_start < text.len() {
@@ -826,9 +825,9 @@ impl CodeBlockWidget {
         self.with_wrapped_buffer(inner_width, |buffer| {
             let mut font_system = self.font_system.borrow_mut();
             for run in buffer.layout_runs() {
-                if let Some(id) = self.selection_key {
-                    if let Some(range) = selection::range_for(id) {
-                        if let Some((x, w)) = selection_span(&run, range) {
+                if let Some(id) = self.selection_key
+                    && let Some(range) = selection::range_for(id)
+                        && let Some((x, w)) = selection_span(&run, range) {
                             let mut paint = Paint::default();
                             paint.set_color(Color::from_argb(
                                 0x80, 0x58, 0x65, 0xF2,
@@ -843,8 +842,6 @@ impl CodeBlockWidget {
                                 &paint,
                             );
                         }
-                    }
-                }
                 for glyph in run.glyphs {
                     let physical =
                         glyph.physical((0.0, run.line_y * scale), scale);

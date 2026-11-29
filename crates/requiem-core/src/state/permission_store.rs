@@ -489,8 +489,8 @@ impl PermissionStore {
         data: &GuildData,
     ) {
         self.set_roles(data.guild.id, &data.roles);
-        if let Some(me) = self.me.peek() {
-            if let Some(member) = data
+        if let Some(me) = self.me.peek()
+            && let Some(member) = data
                 .members
                 .iter()
                 .find(|m| m.user.id == me)
@@ -501,7 +501,6 @@ impl PermissionStore {
                     member.communication_disabled_until,
                 );
             }
-        }
     }
 }
 

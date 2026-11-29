@@ -145,8 +145,8 @@ fn tip_node(pieces: &[Piece]) -> Node {
                     .map(word)
                     .collect::<Vec<_>>()
                     .into_iter();
-                if glue_next && !text.starts_with(char::is_whitespace) {
-                    if let (Some(first), Some(previous)) =
+                if glue_next && !text.starts_with(char::is_whitespace)
+                    && let (Some(first), Some(previous)) =
                         (words.next(), nodes.pop())
                     {
                         nodes.push(
@@ -159,7 +159,6 @@ fn tip_node(pieces: &[Piece]) -> Node {
                                 .child(first),
                         );
                     }
-                }
                 nodes.extend(words);
                 glue_next = !text.ends_with(char::is_whitespace);
             }

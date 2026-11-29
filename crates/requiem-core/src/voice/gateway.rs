@@ -570,8 +570,8 @@ fn handle_text(
             }
         }
         opcodes::recv::VIDEO => {
-            if let Ok(w) = serde_json::from_value::<opcodes::Video>(d) {
-                if let Some(user_id) = w.user_id {
+            if let Ok(w) = serde_json::from_value::<opcodes::Video>(d)
+                && let Some(user_id) = w.user_id {
                     let _ = tx.send(VoiceEvent::Video {
                         user_id: user_id.get(),
                         audio_ssrc: w.audio_ssrc,
@@ -579,7 +579,6 @@ fn handle_text(
                         rtx_ssrc: w.rtx_ssrc,
                     });
                 }
-            }
         }
         opcodes::recv::SESSION_UPDATE => {
             if let Ok(w) = serde_json::from_value::<opcodes::SessionUpdate>(d) {

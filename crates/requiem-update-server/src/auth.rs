@@ -99,11 +99,10 @@ impl KeyProvider for GithubJwks {
             set.find(kid)
                 .and_then(|jwk| DecodingKey::from_jwk(jwk).ok())
         };
-        if let Some((_, set)) = cache.as_ref() {
-            if let Some(key) = find(set) {
+        if let Some((_, set)) = cache.as_ref()
+            && let Some(key) = find(set) {
                 return Some(key);
             }
-        }
         if cache
             .as_ref()
             .is_some_and(|(at, _)| at.elapsed() < Duration::from_secs(60))
@@ -191,13 +190,12 @@ impl Authenticator for GithubOidc {
                 "this repository may not publish".into(),
             ));
         }
-        if let Some(environment) = &self.policy.environment {
-            if claims.environment.as_deref() != Some(environment.as_str()) {
+        if let Some(environment) = &self.policy.environment
+            && claims.environment.as_deref() != Some(environment.as_str()) {
                 return Err(ApiError::Forbidden(format!(
                     "the job must run in the `{environment}` environment"
                 )));
             }
-        }
         if !self.policy.workflows.is_empty() {
             let workflow = claims
                 .job_workflow_ref

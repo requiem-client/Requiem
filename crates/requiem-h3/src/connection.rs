@@ -445,8 +445,8 @@ impl Task {
             while let Ok(command) = self.commands.try_recv() {
                 self.handle(command);
             }
-            if self.connected {
-                if let Some((store, host)) = &self.rtt_sink {
+            if self.connected
+                && let Some((store, host)) = &self.rtt_sink {
                     let rtt = self.driver.conn.rtt();
                     if rtt
                         .as_micros()
@@ -458,7 +458,6 @@ impl Task {
                         store.set_rtt(host, rtt);
                     }
                 }
-            }
             for event in self.driver.process()? {
                 match event {
                     Event::ConnectionLost { reason } => {

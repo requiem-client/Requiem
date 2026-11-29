@@ -261,8 +261,8 @@ impl ChatMode {
             .into_iter()
             .map(|(k, t, h)| (k.to_string(), t, h))
             .collect();
-        if heights_changed {
-            if let Some(cb) = &mut self.on_measure {
+        if heights_changed
+            && let Some(cb) = &mut self.on_measure {
                 let measured: Vec<(String, f32)> = self
                     .children
                     .iter()
@@ -270,7 +270,6 @@ impl ChatMode {
                     .collect();
                 cb(&measured);
             }
-        }
         keys_changed
     }
 }
@@ -323,15 +322,14 @@ impl Drop for ScrollViewWidget {
             });
         }
 
-        if self.carry.is_none() {
-            if let Some(glide) = self.wheel.take() {
+        if self.carry.is_none()
+            && let Some(glide) = self.wheel.take() {
                 PARKED.with(|parked| {
                     parked
                         .borrow_mut()
                         .insert(identity, (glide, Instant::now()))
                 });
             }
-        }
     }
 }
 
@@ -539,8 +537,7 @@ impl Widget for ScrollViewWidget {
 
         if let (Some(color), width) =
             (style.border_top_color, style.border_top_width)
-        {
-            if width > 0.0 {
+            && width > 0.0 {
                 let mut paint = Paint::default();
                 paint.set_color(color);
                 paint.set_anti_alias(true);
@@ -549,7 +546,6 @@ impl Widget for ScrollViewWidget {
                 let y = bounds.top + width / 2.0;
                 canvas.draw_line((bounds.left, y), (bounds.right, y), &paint);
             }
-        }
     }
 
     fn paint_overlay(
@@ -557,8 +553,8 @@ impl Widget for ScrollViewWidget {
         canvas: &Canvas,
         rect: AbsoluteRect,
     ) {
-        if let Some(fade) = &self.top_fade {
-            if self.offset_y > 0.0 {
+        if let Some(fade) = &self.top_fade
+            && self.offset_y > 0.0 {
                 let color = match fade {
                     TopFade::Color(color) => *color,
                     TopFade::Token(name) => {
@@ -588,7 +584,6 @@ impl Widget for ScrollViewWidget {
                     );
                 }
             }
-        }
 
         if let Some(autoscroll) = &self.autoscroll {
             paint_autoscroll_marker(canvas, autoscroll);
@@ -705,11 +700,10 @@ impl Widget for ScrollViewWidget {
                     crate_paint::request_repaint_rect(rect);
                     return EventResult::Handled;
                 }
-                if button == MouseButton::Left {
-                    if let Some(((track_x, track), (thumb_top, thumb_height))) =
+                if button == MouseButton::Left
+                    && let Some(((track_x, track), (thumb_top, thumb_height))) =
                         self.scrollbar_geometry(rect)
-                    {
-                        if x >= track_x
+                        && x >= track_x
                             && x < track_x + track
                             && y >= rect.y
                             && y < rect.y + rect.height
@@ -726,8 +720,6 @@ impl Widget for ScrollViewWidget {
                             }
                             return EventResult::Handled;
                         }
-                    }
-                }
                 if button == MouseButton::Middle && self.max_offset_y > 0.0 {
                     self.wheel = None;
                     self.spring = None;
@@ -888,13 +880,12 @@ impl Widget for ScrollViewWidget {
 
 impl ScrollViewWidget {
     fn tick_spring(&mut self) {
-        if let Some(identity) = &self.identity {
-            if let Some(target) = scroll_animation::take_scroll_to(identity) {
+        if let Some(identity) = &self.identity
+            && let Some(target) = scroll_animation::take_scroll_to(identity) {
                 self.wheel = None;
                 self.sync_carry();
                 self.spring = Some(SpringScroll::new(self.offset_y, target));
             }
-        }
         let max = self.max_offset_y;
         let Some(spring) = &mut self.spring else {
             return;

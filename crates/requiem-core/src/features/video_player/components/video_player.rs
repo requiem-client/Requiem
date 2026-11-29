@@ -377,11 +377,10 @@ impl VideoWidget {
         mode: Mode,
         player: Option<VideoPlayer>,
     ) -> Self {
-        if player.is_some() {
-            if let Some(videos) = Self::cache_of(&mode) {
+        if player.is_some()
+            && let Some(videos) = Self::cache_of(&mode) {
                 videos.acquire(url);
             }
-        }
         Self {
             url: url.to_string(),
             poster,
@@ -683,11 +682,10 @@ impl VideoWidget {
     fn end_drag(&self) {
         match self.drag.replace(Drag::None) {
             Drag::Seek => {
-                if self.ui.wants_playing.get() {
-                    if let Some(player) = self.player.borrow().as_ref() {
+                if self.ui.wants_playing.get()
+                    && let Some(player) = self.player.borrow().as_ref() {
                         player.play();
                     }
-                }
                 self.view()
                     .last_move
                     .set(Some(Instant::now()));
@@ -727,8 +725,7 @@ impl VideoWidget {
         if cache
             .as_ref()
             .is_none_or(|(v, _)| *v != version)
-        {
-            if let Some(frame) = player.current_frame() {
+            && let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
                     skia_safe::ColorType::RGBA8888,
@@ -743,7 +740,6 @@ impl VideoWidget {
                     *cache = Some((version, image));
                 }
             }
-        }
         cache
             .as_ref()
             .map(|(_, image)| image.clone())
@@ -1156,11 +1152,10 @@ impl VideoWidget {
 
 impl Drop for VideoWidget {
     fn drop(&mut self) {
-        if self.player.borrow().is_some() {
-            if let Some(videos) = Self::cache_of(&self.mode) {
+        if self.player.borrow().is_some()
+            && let Some(videos) = Self::cache_of(&self.mode) {
                 videos.release(&self.url);
             }
-        }
     }
 }
 
@@ -1186,12 +1181,11 @@ impl Widget for VideoWidget {
         style: &ComputedStyle,
     ) {
         let now = Instant::now();
-        if self.is_gifv() && self.player.borrow().is_none() {
-            if let Some(player) = self.player_for_playback() {
+        if self.is_gifv() && self.player.borrow().is_none()
+            && let Some(player) = self.player_for_playback() {
                 player.set_muted(true);
                 player.play();
             }
-        }
         let player = self.player.borrow().clone();
         if let Some(player) = &player {
             player.set_volume(perceptual_to_amplitude(VOLUME.with(Cell::get)));
@@ -1356,12 +1350,11 @@ impl Widget for VideoWidget {
                     } else if layout.seek_hit.contains(point) {
                         self.drag.set(Drag::Seek);
                         self.last_seek_fraction.set(-1.0);
-                        if self.ui.wants_playing.get() {
-                            if let Some(player) = self.player.borrow().as_ref()
+                        if self.ui.wants_playing.get()
+                            && let Some(player) = self.player.borrow().as_ref()
                             {
                                 player.pause();
                             }
-                        }
                         self.seek_to_fraction(Self::seek_fraction_at(
                             x, &layout,
                         ));

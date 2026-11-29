@@ -703,11 +703,10 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         if self.closing {
             return;
         }
-        if let StartCause::ResumeTimeReached { .. } = cause {
-            if let Some(skia) = &self.skia {
+        if let StartCause::ResumeTimeReached { .. } = cause
+            && let Some(skia) = &self.skia {
                 skia.gl.window.request_redraw();
             }
-        }
     }
 
     fn user_event(
@@ -1578,8 +1577,8 @@ impl<T: 'static> AppHandler<T> {
         let shift = self.modifiers.shift_key();
 
         let unmodified_key = key_event.key_without_modifiers();
-        if self.modifiers.control_key() {
-            if let Key::Character(ch) = &unmodified_key {
+        if self.modifiers.control_key()
+            && let Key::Character(ch) = &unmodified_key {
                 let zoom_step = match ch.as_str() {
                     "+" | "=" => Some(1),
                     "-" | "_" => Some(-1),
@@ -1616,7 +1615,6 @@ impl<T: 'static> AppHandler<T> {
                     return;
                 }
             }
-        }
 
         if let Some(chord) = Chord::from_key(
             &unmodified_key,
@@ -1667,8 +1665,8 @@ impl<T: 'static> AppHandler<T> {
             return;
         }
 
-        if let Some(text) = &key_event.text {
-            if !text.is_empty() && !text.chars().any(|c| c.is_control()) {
+        if let Some(text) = &key_event.text
+            && !text.is_empty() && !text.chars().any(|c| c.is_control()) {
                 let event = UiEvent::TextInput {
                     text: text.to_string(),
                 };
@@ -1679,7 +1677,6 @@ impl<T: 'static> AppHandler<T> {
                 }
                 paint::dispatch_key_event(&mut self.tree, &event);
             }
-        }
     }
 
     fn route_text_fallback(
@@ -2053,11 +2050,10 @@ impl<T: 'static> AppHandler<T> {
         if let Some(resident) = perf::working_set_breakdown() {
             parts.push(resident);
         }
-        if env::var_os("UI_GPU_DUMP").is_some() {
-            if let Some(skia) = self.skia.as_mut() {
+        if env::var_os("UI_GPU_DUMP").is_some()
+            && let Some(skia) = self.skia.as_mut() {
                 parts.push(skia.gpu_dump());
             }
-        }
         let (scaled_n, scaled_bytes) = primitives::scaled_cache_stats();
         parts.push(format!(
             "scaled images: {scaled_n} {}",

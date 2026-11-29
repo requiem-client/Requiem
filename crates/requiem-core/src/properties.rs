@@ -505,11 +505,10 @@ impl SuperProperties {
                 .unwrap_or_else(|| "en-US".to_string())
                 .into(),
         );
-        if Platform::current().has_native_build_number() {
-            if let Some(native) = native_build_number() {
+        if Platform::current().has_native_build_number()
+            && let Some(native) = native_build_number() {
                 map.insert("native_build_number".into(), native.into());
             }
-        }
 
         for key in ["os_arch", "app_arch"] {
             if map.contains_key(key) {

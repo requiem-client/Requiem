@@ -98,8 +98,8 @@ impl Session {
         default_url: &str,
     ) -> Vec<String> {
         let mut urls = Vec::with_capacity(2);
-        if self.can_resume() {
-            if let Some(resume) = &self.resume_url {
+        if self.can_resume()
+            && let Some(resume) = &self.resume_url {
                 let query = default_url
                     .split_once('?')
                     .map(|(_, query)| query);
@@ -113,7 +113,6 @@ impl Session {
                     urls.push(url);
                 }
             }
-        }
         urls.push(default_url.to_string());
         urls
     }

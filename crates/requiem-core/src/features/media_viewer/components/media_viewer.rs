@@ -316,8 +316,7 @@ pub fn video_frames(
         if cache
             .get(url)
             .is_none_or(|(v, _)| *v != version)
-        {
-            if let Some(frame) = player.current_frame() {
+            && let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
                     skia_safe::ColorType::RGBA8888,
@@ -332,7 +331,6 @@ pub fn video_frames(
                     cache.insert(url.to_string(), (version, image));
                 }
             }
-        }
         cache
             .get(url)
             .map(|(_, image)| image.clone())
@@ -562,11 +560,9 @@ impl ZoomImageWidget {
     fn decoded(&self) -> Option<Image> {
         if let (Some(url), Some(frames)) =
             (&self.item.video_url, &self.state.video_frame)
-        {
-            if let Some(frame) = frames(url) {
+            && let Some(frame) = frames(url) {
                 return Some(frame);
             }
-        }
         self.images
             .get_or_decode_image(&self.item.url)
     }
@@ -1485,13 +1481,11 @@ pub fn mount(
     let blur = requiem_ui_signal::create_effect(
         move |tree| {
             let open = session.get().is_some();
-            if open && !was_open.get() {
-                if let Some(focused) = tree.focused.take() {
-                    if let Some(node) = tree.nodes.get_mut(focused) {
+            if open && !was_open.get()
+                && let Some(focused) = tree.focused.take()
+                    && let Some(node) = tree.nodes.get_mut(focused) {
                         node.widget.on_focus_change(false);
                     }
-                }
-            }
             was_open.set(open);
         },
         tree,

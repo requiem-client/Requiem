@@ -385,11 +385,10 @@ async fn run_url(
 
                 match payload.op {
                     op if op == opcodes::DISPATCH => {
-                        if !events::is_wanted(payload.t.as_deref().unwrap_or("")) {
-                            if let Some(name) = payload.t.as_deref() {
+                        if !events::is_wanted(payload.t.as_deref().unwrap_or(""))
+                            && let Some(name) = payload.t.as_deref() {
                                 log::debug!("gateway: dropped {name} (not in the handled set)");
                             }
-                        }
                         if let (Some(name), Some(data)) = (payload.t.filter(|name| events::is_wanted(name)), payload.d) {
                             log::debug!(
                                 "gateway: dispatch {name} seq={:?} {}",

@@ -52,15 +52,14 @@ impl Denied {
             .entries
             .lock()
             .expect("denied set poisoned");
-        if entries.len() >= MAX_ENTRIES {
-            if let Some(oldest) = entries
+        if entries.len() >= MAX_ENTRIES
+            && let Some(oldest) = entries
                 .iter()
                 .min_by_key(|(_, (_, at))| *at)
                 .map(|(k, _)| k.clone())
             {
                 entries.remove(&oldest);
             }
-        }
         entries.insert(
             key,
             (

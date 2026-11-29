@@ -356,11 +356,10 @@ fn update(
         })
     });
 
-    if let (Some(before), Some(after)) = (before, peek(channel)) {
-        if structure(&before) != structure(&after) {
+    if let (Some(before), Some(after)) = (before, peek(channel))
+        && structure(&before) != structure(&after) {
             remember(channel, Some(before));
         }
-    }
 }
 
 pub fn begin(
@@ -1146,15 +1145,14 @@ fn live_pill(
         .class(cls::CMD_PILL)
         .class(cls::CMD_PILL_FOCUSED)
         .child(key_box(&slot.option.name));
-    if chip {
-        if let Some(value) = &slot.value {
+    if chip
+        && let Some(value) = &slot.value {
             pill = pill.child(
                 div()
                     .class(cls::CMD_PILL_VALUE)
                     .child(value_node(value)),
             );
         }
-    }
 
     pill_frame(channel_id, index, pill.child(input))
 }

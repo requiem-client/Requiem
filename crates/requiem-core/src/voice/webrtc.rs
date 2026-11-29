@@ -426,13 +426,12 @@ impl runtime::Runtime for QosRuntime {
         &self,
         socket: net::UdpSocket,
     ) -> io::Result<Arc<dyn runtime::AsyncUdpSocket>> {
-        if voice_settings::get().qos {
-            if let Err(err) =
+        if voice_settings::get().qos
+            && let Err(err) =
                 socket2::SockRef::from(&socket).set_tos_v4(DSCP_EF_TOS)
             {
                 log::debug!("voice: could not mark the socket for QoS: {err}");
             }
-        }
         self.0.wrap_udp_socket(socket)
     }
 

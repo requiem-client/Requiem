@@ -663,11 +663,10 @@ fn refresh(tab: &str) {
     match tab {
         "Elements" | "Layers" => {
             inspect::request_snapshot();
-            if tab == "Elements" {
-                if let Some(id) = inspect::selected().peek() {
+            if tab == "Elements"
+                && let Some(id) = inspect::selected().peek() {
                     inspect::request_details(id);
                 }
-            }
         }
         "Network" => {
             let version = netlog::version();

@@ -306,11 +306,10 @@ impl Anchors {
         } else {
             visible.first()
         };
-        if let Some(&active) = active {
-            if self.active.peek() != active {
+        if let Some(&active) = active
+            && self.active.peek() != active {
                 self.active.set(active);
             }
-        }
     }
 
     pub fn scroll_view(

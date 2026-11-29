@@ -154,8 +154,8 @@ pub(crate) fn paint_borders(
     bounds: Rect,
     style: &ComputedStyle,
 ) {
-    if let (Some(color), width) = (style.border_color, style.border_width) {
-        if width > 0.0 {
+    if let (Some(color), width) = (style.border_color, style.border_width)
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -180,12 +180,10 @@ pub(crate) fn paint_borders(
                 canvas.draw_rect(inset, &paint);
             }
         }
-    }
 
     if let (Some(color), width) =
         (style.border_bottom_color, style.border_bottom_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -205,12 +203,10 @@ pub(crate) fn paint_borders(
             };
             canvas.draw_line((x_start, y), (bounds.right, y), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_top_color, style.border_top_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -227,12 +223,10 @@ pub(crate) fn paint_borders(
             };
             canvas.draw_line((x_start, y), (bounds.right, y), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_left_color, style.border_left_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -284,12 +278,10 @@ pub(crate) fn paint_borders(
             }
             canvas.draw_path(&builder.detach(), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_right_color, style.border_right_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -298,5 +290,4 @@ pub(crate) fn paint_borders(
             let x = bounds.right - width / 2.0;
             canvas.draw_line((x, bounds.top), (x, bounds.bottom), &paint);
         }
-    }
 }

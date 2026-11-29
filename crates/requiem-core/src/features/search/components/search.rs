@@ -169,8 +169,7 @@ pub fn placeholder_for(
         .dms
         .find(channel.id)
         .filter(|dm| !dm.is_group())
-    {
-        if let Some(user) = dm
+        && let Some(user) = dm
             .recipients
             .first()
             .and_then(|id| state.users.get(*id))
@@ -180,7 +179,6 @@ pub fn placeholder_for(
                 name = user.username
             );
         }
-    }
     match channel.guild_id.and_then(|id| {
         state.guilds.list.with(|guilds| {
             guilds

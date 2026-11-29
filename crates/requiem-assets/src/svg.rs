@@ -259,8 +259,8 @@ impl<'a> Visit<'a> for Collector {
         &mut self,
         call: &CallExpression<'a>,
     ) {
-        if is_jsx_callee(&call.callee) {
-            if let (
+        if is_jsx_callee(&call.callee)
+            && let (
                 Some(Argument::StringLiteral(tag)),
                 Some(Argument::ObjectExpression(props)),
             ) = (call.arguments.first(), call.arguments.get(1))
@@ -275,7 +275,6 @@ impl<'a> Visit<'a> for Collector {
                     ));
                 }
             }
-        }
         walk::walk_call_expression(self, call);
     }
 }
@@ -306,11 +305,10 @@ impl Collector {
         };
         match tag {
             "svg" => {
-                if self.view_box.is_none() {
-                    if let Some(Some(vb)) = literal("viewBox") {
+                if self.view_box.is_none()
+                    && let Some(Some(vb)) = literal("viewBox") {
                         self.view_box = Some(vb);
                     }
-                }
             }
             "path" => match literal("d") {
                 Some(Some(d)) => self.paths.push(SvgPath {

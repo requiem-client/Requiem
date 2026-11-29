@@ -168,8 +168,8 @@ pub fn rollback(
     for entry in journal.entries.iter().rev() {
         let target = install.join(&entry.target);
         let _ = fs::remove_file(&target);
-        if let Some(old) = &entry.old {
-            if let Err(e) = fs::rename(install.join(old), &target) {
+        if let Some(old) = &entry.old
+            && let Err(e) = fs::rename(install.join(old), &target) {
                 first_error.get_or_insert_with(|| {
                     other(format!(
                         "cannot restore {}: {e}",
@@ -177,7 +177,6 @@ pub fn rollback(
                     ))
                 });
             }
-        }
     }
     first_error.map_or(Ok(()), Err)
 }

@@ -87,8 +87,7 @@ async fn main() {
         .conn
         .crypto_session()
         .handshake_data()
-    {
-        if let Ok(data) = data.downcast::<crypto::HandshakeData>() {
+        && let Ok(data) = data.downcast::<crypto::HandshakeData>() {
             println!(
                 "ALPN: {:?}",
                 data.protocol
@@ -96,5 +95,4 @@ async fn main() {
                     .map(String::from_utf8_lossy)
             );
         }
-    }
 }

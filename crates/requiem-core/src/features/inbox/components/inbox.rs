@@ -547,12 +547,11 @@ fn scroller(
     on_near_end: Option<Box<dyn Fn()>>,
 ) -> Node {
     let (mut offset, _) = SCROLL.with(Cell::get);
-    if let Some((key, from_top)) = ANCHORED.with(Cell::get) {
-        if let Some(top) = top_of(keys, key, fallback) {
+    if let Some((key, from_top)) = ANCHORED.with(Cell::get)
+        && let Some(top) = top_of(keys, key, fallback) {
             offset = (top - from_top).max(0.0);
             SCROLL.with(|scroll| scroll.set((offset, scroll.get().1)));
         }
-    }
     let watched = keys.to_vec();
     let on_scroll = move |offset: f32, max: f32| {
         if scroll_animation::is_programmatic() {
@@ -564,11 +563,10 @@ fn scroller(
         if (offset - seen).abs() > WINDOW_EDGE {
             WINDOW.with(|tick| tick.update(|n| *n += 1));
         }
-        if let Some(load) = &on_near_end {
-            if max - offset < LOAD_AHEAD {
+        if let Some(load) = &on_near_end
+            && max - offset < LOAD_AHEAD {
                 load();
             }
-        }
     };
     scroll_view_with(ScrollViewProps {
         initial_offset_y: offset,

@@ -794,8 +794,8 @@ fn paint_outlines(
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return;
         }
-        if let Some(rect) = rects.get(&id) {
-            if rect.width > 0.0 && rect.height > 0.0 {
+        if let Some(rect) = rects.get(&id)
+            && rect.width > 0.0 && rect.height > 0.0 {
                 let hsv = skia_safe::HSV::from((
                     (depth * 47 % 360) as f32,
                     0.65,
@@ -813,7 +813,6 @@ fn paint_outlines(
                     paint,
                 );
             }
-        }
         for &child in &tree.nodes[id].children {
             walk(tree, child, depth + 1, rects, canvas, paint);
         }

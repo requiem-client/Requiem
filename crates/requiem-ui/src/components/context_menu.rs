@@ -249,14 +249,13 @@ fn set_cursor(
     rows: &[KeyRow],
     to: Option<usize>,
 ) {
-    if let Some(old) = CURSOR.with(Cell::get) {
-        if let Some(row) = rows.get(old) {
+    if let Some(old) = CURSOR.with(Cell::get)
+        && let Some(row) = rows.get(old) {
             row.active.set(false);
             if let Some(submenu) = &row.submenu {
                 submenu.set(false);
             }
         }
-    }
     CURSOR.with(|c| c.set(to));
     if let Some(row) = to.and_then(|i| rows.get(i)) {
         row.active.set(true);
@@ -386,8 +385,8 @@ fn item_node(
     let strong_hover = Color::from_rgb(0xFB, 0xFB, 0xFB);
     let danger_color = Color::from_rgb(0xF8, 0x7E, 0x7A);
     let mut leading = action.leading;
-    if action.icon_position == IconPosition::Leading && leading.is_none() {
-        if let Some(path) = &action.icon {
+    if action.icon_position == IconPosition::Leading && leading.is_none()
+        && let Some(path) = &action.icon {
             let glyph = if action.danger {
                 icon(path, danger_color)
             } else {
@@ -395,7 +394,6 @@ fn item_node(
             };
             leading = Some(glyph.class(cls::ICON_GLYPH));
         }
-    }
     let icon_is_leading = action.icon_position == IconPosition::Leading;
     if let Some(leading) = leading {
         row = row.child(div().class(cls::LEADING).child(leading));

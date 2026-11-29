@@ -143,14 +143,12 @@ impl JitterBuffer {
         self.next = Some(next);
 
         let mut lost = 0;
-        if !self.pending.contains_key(&next) {
-            if let Some(&first) = self.pending.keys().next() {
-                if first > next && self.pending.len() >= self.pre_roll {
+        if !self.pending.contains_key(&next)
+            && let Some(&first) = self.pending.keys().next()
+                && first > next && self.pending.len() >= self.pre_roll {
                     lost = (first - next) as usize;
                     self.next = Some(first);
                 }
-            }
-        }
         (ready, lost)
     }
 
@@ -426,12 +424,11 @@ async fn run_inner(
                     recording.push(&frame);
                 }
 
-                if loopback {
-                    if let Some(out) = &audio_out {
+                if loopback
+                    && let Some(out) = &audio_out {
                         let stereo: Vec<f32> = frame.iter().flat_map(|s| if processed.speaking { [*s, *s] } else { [0.0, 0.0] }).collect();
                         out.push(&stereo);
                     }
-                }
                 super::attenuation::set_talking(loud, others_spoke.elapsed() < Duration::from_millis(300));
                 if loud != speaking {
                     speaking = loud;

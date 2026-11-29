@@ -215,12 +215,10 @@ impl Shared {
     ) {
         if let (Some(read), Some(write)) =
             (&self.read[level], &self.write[level])
-        {
-            if let Some(keys) = keys_from_secrets(write, read) {
+            && let Some(keys) = keys_from_secrets(write, read) {
                 self.events
                     .push_back(Event::Keys(Box::new(keys)));
             }
-        }
     }
 }
 
@@ -300,8 +298,8 @@ impl Session {
     }
 
     fn fail(&self) -> TransportError {
-        if env::var_os("H3_DEBUG").is_some() {
-            if let Some(chain) = self.ssl.peer_cert_chain() {
+        if env::var_os("H3_DEBUG").is_some()
+            && let Some(chain) = self.ssl.peer_cert_chain() {
                 for cert in chain {
                     let name = |n: &x509::X509NameRef| {
                         n.entries()
@@ -321,7 +319,6 @@ impl Session {
                     );
                 }
             }
-        }
         TransportError {
             code: TransportErrorCode::crypto(self.shared.alert.unwrap_or(80)),
             frame: None,

@@ -213,8 +213,8 @@ impl AssetStore {
 
         let mut verified = HashMap::new();
         for entry in &manifest.entries {
-            if let Some(index) = chunk_of(entry) {
-                if let Entry::Vacant(e) = verified.entry(index) {
+            if let Some(index) = chunk_of(entry)
+                && let Entry::Vacant(e) = verified.entry(index) {
                     let bytes =
                         chunks
                             .get(index as usize)
@@ -225,7 +225,6 @@ impl AssetStore {
                             })?;
                     e.insert(verify_chunk(&manifest, index, bytes)?);
                 }
-            }
         }
 
         for entry in &manifest.entries {
@@ -701,15 +700,14 @@ async fn fetch_verified(
     }
     let bytes = response.bytes().await?.to_vec();
     let actual = sha256_hex(&bytes);
-    if let Some(expected) = sha256 {
-        if actual != expected {
+    if let Some(expected) = sha256
+        && actual != expected {
             return Err(Error::HashMismatch {
                 url: url.to_string(),
                 expected: expected.to_string(),
                 actual,
             });
         }
-    }
     write_atomic(&dir.join(&actual), &bytes).await?;
     Ok(bytes)
 }

@@ -233,11 +233,10 @@ impl Dave {
             return DaveAction::None;
         }
 
-        if protocol_version == 0 {
-            if let Some(session) = &mut self.session {
+        if protocol_version == 0
+            && let Some(session) = &mut self.session {
                 session.set_passthrough_mode(true, Some(120));
             }
-        }
         DaveAction::TransitionReady(transition_id)
     }
 

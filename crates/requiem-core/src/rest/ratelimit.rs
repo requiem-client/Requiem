@@ -163,12 +163,11 @@ impl RateLimiter {
         let mut inner = self.inner.lock().unwrap();
         let now = Instant::now();
 
-        if global {
-            if let Some(retry_after) = retry_after {
+        if global
+            && let Some(retry_after) = retry_after {
                 inner.global_retry_after =
                     Some(now + Duration::from_secs_f64(retry_after));
             }
-        }
 
         let Some(bucket_hash) = bucket else { return };
         inner

@@ -480,11 +480,10 @@ async fn fetch_head(
         }
     }
 
-    if let Some(tail) = tail {
-        if let Ok(Err(err)) = tail.await {
+    if let Some(tail) = tail
+        && let Ok(Err(err)) = tail.await {
             log::debug!("the index request for {url} failed: {err}");
         }
-    }
     Ok(Partial {
         head: data,
         complete,

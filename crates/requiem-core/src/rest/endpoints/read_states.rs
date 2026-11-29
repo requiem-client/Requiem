@@ -158,11 +158,9 @@ pub fn ack_sender(
                             )
                         })
                         .await
-                    {
-                        if next.is_some() {
+                        && next.is_some() {
                             *token = next;
                         }
-                    }
                 }
                 AckRequest::Bulk(channels) => {
                     for (index, chunk) in channels

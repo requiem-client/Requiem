@@ -90,11 +90,10 @@ impl MessageStore {
         channel_id: Id<ChannelMarker>,
     ) -> Rc<Vec<Message>> {
         let revision = self.channel_revision(channel_id).get();
-        if let Some((at, snapshot)) = self.snapshots.borrow().get(&channel_id) {
-            if *at == revision {
+        if let Some((at, snapshot)) = self.snapshots.borrow().get(&channel_id)
+            && *at == revision {
                 return snapshot.clone();
             }
-        }
         let snapshot = Rc::new(
             self.by_channel
                 .with_untracked(|by_channel| {
@@ -393,8 +392,8 @@ impl Store for MessageStore {
     ) {
         match action {
             Action::MessageCreate(message) => {
-                if message.kind == message_type::CHANNEL_PINNED_MESSAGE {
-                    if let Some(pinned) = message
+                if message.kind == message_type::CHANNEL_PINNED_MESSAGE
+                    && let Some(pinned) = message
                         .message_reference
                         .as_ref()
                         .and_then(|r| r.message_id)
@@ -406,7 +405,6 @@ impl Store for MessageStore {
                             false,
                         );
                     }
-                }
                 self.insert(message.clone());
             }
 

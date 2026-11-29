@@ -38,12 +38,11 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
     options.enable_ocsp_stapling = false;
     options.enable_signed_cert_timestamps = false;
     options.pre_shared_key = false;
-    if let Some(list) = &options.sigalgs_list {
-        if !list.contains("rsa_pkcs1_sha1") {
+    if let Some(list) = &options.sigalgs_list
+        && !list.contains("rsa_pkcs1_sha1") {
             options.sigalgs_list =
                 Some(format!("{list}:rsa_pkcs1_sha1").into());
         }
-    }
     options
 }
 

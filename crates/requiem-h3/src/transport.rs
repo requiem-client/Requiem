@@ -331,15 +331,14 @@ pub fn parse_alt_svc(
         }
         let mut max_age = 86_400u64;
         for parameter in parts {
-            if let Some((name, value)) = parameter.trim().split_once('=') {
-                if name.trim() == "ma" {
+            if let Some((name, value)) = parameter.trim().split_once('=')
+                && name.trim() == "ma" {
                     max_age = value
                         .trim()
                         .trim_matches('"')
                         .parse()
                         .unwrap_or(86_400);
                 }
-            }
         }
         return Some(Some(Duration::from_secs(max_age)));
     }
@@ -412,11 +411,10 @@ impl Http3Transport for Transport {
         let (key, _, port) = split_authority(authority);
         let mut verdict = None;
         for value in headers.get_all("alt-svc") {
-            if let Ok(value) = value.to_str() {
-                if let Some(parsed) = parse_alt_svc(value, port) {
+            if let Ok(value) = value.to_str()
+                && let Some(parsed) = parse_alt_svc(value, port) {
                     verdict = Some(parsed);
                 }
-            }
         }
 
         let new_intermediates = tls::seen_intermediates().len()

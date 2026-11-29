@@ -464,8 +464,8 @@ fn scan_delimited_spans(
             }
             let content_start = i + delim.len();
 
-            if let Some(rel) = find_unescaped(&text[content_start..], delim) {
-                if rel > 0 {
+            if let Some(rel) = find_unescaped(&text[content_start..], delim)
+                && rel > 0 {
                     let content_end = content_start + rel;
                     let close_end = content_end + delim.len();
 
@@ -511,7 +511,6 @@ fn scan_delimited_spans(
                     i = close_end;
                     continue 'outer;
                 }
-            }
         }
         i += next_char_len(text, i);
     }
@@ -695,11 +694,9 @@ pub(crate) fn quote_prefix_ranges_excluding(
         if !excluded
             .iter()
             .any(|r| r.start <= line_start && line_start < r.end)
-        {
-            if let Some(end) = quote_marker_len(line) {
+            && let Some(end) = quote_marker_len(line) {
                 ranges.push(line_start..line_start + end);
             }
-        }
         line_start += line.len() + 1;
     }
     ranges

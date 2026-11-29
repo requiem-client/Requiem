@@ -1160,8 +1160,8 @@ fn embed_card(
             .as_deref()
             .or(author.icon_url.as_deref());
         let mut author_row = div().class(message_embed::EMBED_AUTHOR);
-        if let Some(icon_url) = icon_url {
-            if let Some(node) = media_node(
+        if let Some(icon_url) = icon_url
+            && let Some(node) = media_node(
                 icon_url,
                 Some(24),
                 Some(24),
@@ -1174,7 +1174,6 @@ fn embed_card(
             ) {
                 author_row = author_row.child(node);
             }
-        }
 
         author_row = author_row.child(linked(
             cached_text(
@@ -1316,8 +1315,8 @@ fn embed_card(
     #[cfg(not(feature = "video"))]
     let _ = video_ctx;
 
-    if !media_handled {
-        if let Some(media) = embed
+    if !media_handled
+        && let Some(media) = embed
             .image
             .as_ref()
             .or(embed.thumbnail.as_ref())
@@ -1340,7 +1339,6 @@ fn embed_card(
                 card = card.child(viewable_row(node, url, viewer, None));
             }
         }
-    }
 
     let stamp = embed
         .timestamp
@@ -1354,8 +1352,8 @@ fn embed_card(
                 .proxy_icon_url
                 .as_deref()
                 .or(footer.icon_url.as_deref());
-            if let Some(icon_url) = icon_url {
-                if let Some(node) = media_node(
+            if let Some(icon_url) = icon_url
+                && let Some(node) = media_node(
                     icon_url,
                     Some(20),
                     Some(20),
@@ -1368,7 +1366,6 @@ fn embed_card(
                 ) {
                     footer_row = footer_row.child(node);
                 }
-            }
             text = footer.text.clone();
         }
         if let Some(stamp) = stamp {

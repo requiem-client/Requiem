@@ -1374,8 +1374,8 @@ fn update_interactive_paths(
         _ => None,
     };
 
-    if let Some(path) = new_hovered {
-        if path != tree.hovered_path {
+    if let Some(path) = new_hovered
+        && path != tree.hovered_path {
             let left: Vec<WidgetId> = tree
                 .hovered_path
                 .difference(&path)
@@ -1404,9 +1404,8 @@ fn update_interactive_paths(
             );
             tree.hovered_path = path;
         }
-    }
-    if let Some(path) = new_active {
-        if path != tree.active_path {
+    if let Some(path) = new_active
+        && path != tree.active_path {
             let left: Vec<WidgetId> = tree
                 .active_path
                 .difference(&path)
@@ -1433,7 +1432,6 @@ fn update_interactive_paths(
             );
             tree.active_path = path;
         }
-    }
 }
 
 #[doc(hidden)]
@@ -1684,8 +1682,8 @@ pub fn dispatch_key_event(
 ) -> EventResult {
     let result = dispatch_key_to_focus(tree, event);
 
-    if matches!(result, EventResult::Ignored) {
-        if let UiEvent::KeyDown {
+    if matches!(result, EventResult::Ignored)
+        && let UiEvent::KeyDown {
             key:
                 key @ (NamedKey::ArrowUp
                 | NamedKey::ArrowDown
@@ -1704,7 +1702,6 @@ pub fn dispatch_key_event(
                 return EventResult::Handled;
             }
         }
-    }
 
     if matches!(result, EventResult::Ignored)
         && matches!(
@@ -1795,11 +1792,10 @@ fn set_focus(
         tree.focus_visible = next.is_some() && visible;
         return;
     }
-    if let Some(prev) = tree.focused {
-        if let Some(node) = tree.nodes.get_mut(prev) {
+    if let Some(prev) = tree.focused
+        && let Some(node) = tree.nodes.get_mut(prev) {
             node.widget.on_focus_change(false);
         }
-    }
     if let Some(id) = next {
         tree.nodes[id]
             .widget
@@ -1929,12 +1925,11 @@ fn dispatch_node(
             button: MouseButton::Right,
             ..
         }
-    ) {
-        if let Some(handler) = tree.nodes[id].context_menu.clone() {
+    )
+        && let Some(handler) = tree.nodes[id].context_menu.clone() {
             handler(x, y);
             return Some(id);
         }
-    }
 
     match tree.nodes[id]
         .widget

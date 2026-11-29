@@ -316,13 +316,12 @@ pub(crate) fn text_fallback_hook(
         if let (UiEvent::TextInput { text }, Some(channel)) = (
             event,
             ui::displayed_channel(&text_state, text_selected.peek()),
-        ) {
-            if !modal_open()
+        )
+            && !modal_open()
                 && ui_message_keys::text_key(tree, &text_state, &channel, text)
             {
                 return true;
             }
-        }
         if modal_open() || !paint::focus_dom_id(tree, "composer-input") {
             return false;
         }
@@ -548,8 +547,8 @@ impl KeyEnv {
         if context_menu::is_open() && components::context_menu_handle_key(key) {
             return true;
         }
-        if !viewer.is_open() {
-            if let Some(channel) =
+        if !viewer.is_open()
+            && let Some(channel) =
                 ui::displayed_channel(key_state, key_selected.peek())
             {
                 let on_message = message_keys::focused_message(tree).is_some();
@@ -593,7 +592,6 @@ impl KeyEnv {
                     return true;
                 }
             }
-        }
         false
     }
 
@@ -891,8 +889,8 @@ pub(crate) fn file_drop_hook(
                             result.empty
                         );
                     }
-                    if shift && result.added > 0 {
-                        if let Some((nonce, files)) =
+                    if shift && result.added > 0
+                        && let Some((nonce, files)) =
                             attachments.begin_send(channel_id, String::new())
                         {
                             (attachments.backend.send)(
@@ -903,7 +901,6 @@ pub(crate) fn file_drop_hook(
                             );
                             message_list::jump_to_present(&scroll, channel_id);
                         }
-                    }
                 });
             }
         }

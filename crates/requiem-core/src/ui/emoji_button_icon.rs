@@ -152,8 +152,8 @@ impl Widget for EmojiButtonIconWidget {
 
         let dst = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
 
-        if t < 1.0 {
-            if let Some(image) = grey_sprite() {
+        if t < 1.0
+            && let Some(image) = grey_sprite() {
                 let mut paint = Paint::default();
                 paint.set_anti_alias(true);
                 paint.set_alpha_f(1.0 - t);
@@ -168,10 +168,9 @@ impl Widget for EmojiButtonIconWidget {
                     &paint,
                 );
             }
-        }
 
-        if t > 0.0 {
-            if let Some(image) = colored_sprite() {
+        if t > 0.0
+            && let Some(image) = colored_sprite() {
                 let mut paint = Paint::default();
                 paint.set_anti_alias(true);
                 paint.set_alpha_f(t);
@@ -184,6 +183,5 @@ impl Widget for EmojiButtonIconWidget {
                     &paint,
                 );
             }
-        }
     }
 }

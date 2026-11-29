@@ -379,11 +379,9 @@ fn clean(
                     if v.get("name")
                         .and_then(Value::as_str)
                         .is_some_and(|n| n.contains("EncryptedClientHello"))
-                    {
-                        if let Some(map) = v.as_object_mut() {
+                        && let Some(map) = v.as_object_mut() {
                             map.remove("data");
                         }
-                    }
                     v
                 })
                 .collect();

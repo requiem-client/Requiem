@@ -94,12 +94,11 @@ fn create(env: &HomeEnv) {
     }
     close();
 
-    if let [only] = picked[..] {
-        if let Some(dm) = env.state.dms.with_user(only) {
+    if let [only] = picked[..]
+        && let Some(dm) = env.state.dms.with_user(only) {
             (env.on_select_channel)(dm.id);
             return;
         }
-    }
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries
         .mutate(Vec::new(), move || async move {

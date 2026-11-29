@@ -570,11 +570,10 @@ impl WidgetTree {
         &mut self,
         id: WidgetId,
     ) {
-        if let Some(prev) = self.focused.filter(|&prev| prev != id) {
-            if let Some(node) = self.nodes.get_mut(prev) {
+        if let Some(prev) = self.focused.filter(|&prev| prev != id)
+            && let Some(node) = self.nodes.get_mut(prev) {
                 node.widget.on_focus_change(false);
             }
-        }
         self.focused = Some(id);
     }
 
@@ -1063,18 +1062,15 @@ impl WidgetTree {
         {
             // The rebuilt input took focus as it mounted (a composer built focused), which
             // would otherwise leave its caret at the default end of the text.
-            if self.focused == Some(current) {
-                if let (Some(caret), Some(node)) =
+            if self.focused == Some(current)
+                && let (Some(caret), Some(node)) =
                     (memo.caret, self.nodes.get_mut(current))
-                {
-                    if let Some(widget) = (&mut *node.widget as &mut dyn Any)
+                    && let Some(widget) = (&mut *node.widget as &mut dyn Any)
                         .downcast_mut::<primitives::TextInputWidget>(
                     ) {
                         widget.set_caret_state(caret);
                         self.mark_dirty(current);
                     }
-                }
-            }
             return;
         }
         let Some(node) = self.nodes.get_mut(current) else {

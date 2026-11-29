@@ -142,8 +142,8 @@ fn run() {
             held = false;
             released_at = Some(Instant::now());
         }
-        if let Some(at) = released_at {
-            if at.elapsed()
+        if let Some(at) = released_at
+            && at.elapsed()
                 >= Duration::from_millis(u64::from(settings.mode_options.delay))
             {
                 released_at = None;
@@ -153,7 +153,6 @@ fn run() {
                     sounds::play(Sound::PttStop);
                 }
             }
-        }
         thread::sleep(Duration::from_millis(4));
     }
 }

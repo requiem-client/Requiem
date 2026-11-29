@@ -119,14 +119,12 @@ fn wire_channel_selection(
         Rc::new(move |channel_id: Id<ChannelMarker>| {
             if let Some((guild_id, channel)) =
                 ui::find_channel(&state, channel_id)
-            {
-                if channel.kind == 2 {
+                && channel.kind == 2 {
                     let (g, c) = (u64::from(guild_id), u64::from(channel_id));
                     if voice::current_channel() != Some((g, c)) {
                         voice_settings::join_voice(&state, g, &channel);
                     }
                 }
-            }
             title_bar::record_navigation(selected_channel.peek(), channel_id);
             navigation::note_selection(&state, channel_id);
 
@@ -288,11 +286,9 @@ fn wire_presence(
                 if own_custom
                     .peek()
                     .is_some_and(|c| c.is_expired(time::now_ms()))
-                {
-                    if let Some(set) = set_custom.borrow().as_ref() {
+                    && let Some(set) = set_custom.borrow().as_ref() {
                         set(None);
                     }
-                }
             })));
         })
     };

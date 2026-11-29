@@ -1700,8 +1700,8 @@ fn regular_row(
         ))
         .on_context_menu(message_menu_handler(menu_env, message, channel));
 
-    if !starts_group {
-        if let Some(time) = message.format_short_time() {
+    if !starts_group
+        && let Some(time) = message.format_short_time() {
             let text = TextProps::new(time, 11.0_f32)
                 .color(Color::TRANSPARENT)
                 .weight(Weight::MEDIUM)
@@ -1713,7 +1713,6 @@ fn regular_row(
                     .child(text),
             );
         }
-    }
     row.retained(row_key, row_version)
 }
 
@@ -1881,8 +1880,7 @@ fn resolve_pending_jump(
 ) {
     if let Some((jump_channel, jump_message)) =
         virtualization::PENDING_JUMP.with(Signal::get)
-    {
-        if jump_channel == channel.id {
+        && jump_channel == channel.id {
             if messages
                 .iter()
                 .any(|m| m.id == jump_message)
@@ -1945,7 +1943,6 @@ fn resolve_pending_jump(
                 }
             }
         }
-    }
 }
 
 /// "Jump to present" while the newest messages are not loaded: fetch them, then scroll down.
@@ -1959,9 +1956,8 @@ fn resolve_pending_present(
 ) {
     if let Some((present_channel, request)) =
         virtualization::PENDING_PRESENT.with(Signal::get)
-    {
-        if present_channel == channel.id {
-            if let Some(http) = http {
+        && present_channel == channel.id
+            && let Some(http) = http {
                 let key = format!("present:{}:{request}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
                 let latest: query::QueryResult<Vec<models::Message>> = queries
@@ -1988,8 +1984,6 @@ fn resolve_pending_present(
                     }
                 }
             }
-        }
-    }
 }
 
 /// Estimates each row's position: group starts, day dividers, the unread marker and the heights

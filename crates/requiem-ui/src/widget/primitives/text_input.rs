@@ -3705,8 +3705,8 @@ impl Widget for TextInputWidget {
             }
         }
 
-        if let (Some(color), width) = (style.border_color, style.border_width) {
-            if width > 0.0 {
+        if let (Some(color), width) = (style.border_color, style.border_width)
+            && width > 0.0 {
                 let ringed = self.focused && !self.read_only;
                 let color = if ringed {
                     self.focus_border_color
@@ -3732,7 +3732,6 @@ impl Widget for TextInputWidget {
                     canvas.draw_rect(inset, &paint);
                 }
             }
-        }
 
         self.set_field_width(rect.width);
         self.with_layout(|layout| {
@@ -4021,8 +4020,7 @@ impl Widget for TextInputWidget {
             && !self.text.is_empty()
             && !self.disabled
             && !self.read_only
-        {
-            if let Some(art) = IconPath::art(&icons::X_SMALL) {
+            && let Some(art) = IconPath::art(&icons::X_SMALL) {
                 let size = 16.0;
                 let x = rect.x + rect.width - CLEAR_ZONE
                     + (CLEAR_ZONE - 4.0 - size) / 2.0;
@@ -4034,7 +4032,6 @@ impl Widget for TextInputWidget {
                     1.0,
                 );
             }
-        }
 
         if let Some(popup) = &self.popup {
             self.paint_popup(canvas, rect, popup);
@@ -4119,8 +4116,7 @@ impl Widget for TextInputWidget {
                 button: MouseButton::Left,
                 ..
             } = event
-            {
-                if self.clearable
+                && self.clearable
                     && !self.read_only
                     && !self.text.is_empty()
                     && *x >= rect.x + rect.width - CLEAR_ZONE
@@ -4132,7 +4128,6 @@ impl Widget for TextInputWidget {
                     self.refresh_popup();
                     return EventResult::Handled;
                 }
-            }
             if !matches!(
                 event,
                 UiEvent::KeyDown {
@@ -4237,11 +4232,10 @@ impl Widget for TextInputWidget {
                     EventResult::Handled
                 }
                 UiEvent::KeyDown { key, shift } => {
-                    if let Some(hook) = &mut self.key_hook {
-                        if hook(*key, *shift, &self.text) {
+                    if let Some(hook) = &mut self.key_hook
+                        && hook(*key, *shift, &self.text) {
                             return EventResult::Handled;
                         }
-                    }
 
                     if self.popup.is_some() {
                         match key {
@@ -4271,13 +4265,11 @@ impl Widget for TextInputWidget {
                             EventResult::Handled
                         }
                         NamedKey::Backspace => {
-                            if self.text.is_empty() {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                            if self.text.is_empty()
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             self.backspace();
                             EventResult::Handled
                         }
@@ -4289,13 +4281,10 @@ impl Widget for TextInputWidget {
                         NamedKey::ArrowLeft => {
                             if self.cursor == 0
                                 && self.selection_range().is_none()
-                            {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             let target = match self.selection_range() {
                                 Some(sel) if !*shift => sel.start,
                                 _ => self.prev_cursor_position(self.cursor),
@@ -4306,13 +4295,10 @@ impl Widget for TextInputWidget {
                         NamedKey::ArrowRight => {
                             if self.cursor == self.text.len()
                                 && self.selection_range().is_none()
-                            {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             let target = match self.selection_range() {
                                 Some(sel) if !*shift => sel.end,
                                 _ => self.next_cursor_position(self.cursor),
@@ -4420,11 +4406,10 @@ impl Widget for TextInputWidget {
                         }
 
                         NamedKey::Tab => {
-                            if let Some(hook) = &mut self.edge_hook {
-                                if hook(*key, *shift, &self.text) {
+                            if let Some(hook) = &mut self.edge_hook
+                                && hook(*key, *shift, &self.text) {
                                     return EventResult::Handled;
                                 }
-                            }
                             if self.indent_code_lines(*shift) {
                                 EventResult::Handled
                             } else {

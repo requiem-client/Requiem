@@ -216,14 +216,12 @@ fn scan_module_body(
                                 Expression::StaticMemberExpression(m),
                                 Expression::StringLiteral(lit),
                             ) = (&bin.left, &bin.right)
-                            {
-                                if m.property.name == "p" {
+                                && m.property.name == "p" {
                                     module.constants.insert(
                                         name.name.to_string(),
                                         lit.value.to_string(),
                                     );
                                 }
-                            }
                         }
                         _ => {}
                     }
@@ -320,48 +318,38 @@ fn scan_expression(
             }
         }
         Expression::CallExpression(call) => {
-            if let Expression::StaticMemberExpression(callee) = &call.callee {
-                if callee.property.name == "d" {
-                    if let Some(Argument::ObjectExpression(map)) =
+            if let Expression::StaticMemberExpression(callee) = &call.callee
+                && callee.property.name == "d"
+                    && let Some(Argument::ObjectExpression(map)) =
                         call.arguments.get(1)
                     {
                         read_export_map(map, module);
                     }
-                }
-            }
         }
         Expression::AssignmentExpression(assign) => {
-            if let Expression::StringLiteral(s) = &assign.right {
-                if let Some(file) = s.value.strip_prefix("/assets/") {
+            if let Expression::StringLiteral(s) = &assign.right
+                && let Some(file) = s.value.strip_prefix("/assets/") {
                     module.asset_file = Some(file.to_string());
                 }
-            }
 
-            if let Expression::CallExpression(call) = &assign.right {
-                if matches!(&call.callee, Expression::StaticMemberExpression(m) if m.property.name == "parse")
-                {
-                    if let Some(Argument::StringLiteral(text)) =
+            if let Expression::CallExpression(call) = &assign.right
+                && matches!(&call.callee, Expression::StaticMemberExpression(m) if m.property.name == "parse")
+                    && let Some(Argument::StringLiteral(text)) =
                         call.arguments.first()
-                    {
-                        if text.value.starts_with('{') {
+                        && text.value.starts_with('{') {
                             module.json = Some(JsonText {
                                 start: text.span.start,
                                 end: text.span.end,
                                 head: text.value.chars().take(600).collect(),
                             });
                         }
-                    }
-                }
-            }
 
-            if let Expression::BinaryExpression(bin) = &assign.right {
-                if let Expression::StringLiteral(s) = &bin.right {
-                    if matches!(&bin.left, Expression::StaticMemberExpression(m) if m.property.name == "p")
+            if let Expression::BinaryExpression(bin) = &assign.right
+                && let Expression::StringLiteral(s) = &bin.right
+                    && matches!(&bin.left, Expression::StaticMemberExpression(m) if m.property.name == "p")
                     {
                         module.asset_file = Some(s.value.to_string());
                     }
-                }
-            }
         }
         _ => {}
     }

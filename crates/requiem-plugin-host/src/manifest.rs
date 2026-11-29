@@ -201,13 +201,12 @@ impl Manifest {
             else {
                 return Err(Error::NeedsNewerClient(format!("hook `{hook}`")));
             };
-            if let Some(permission) = needs {
-                if !self.asks_for(permission) {
+            if let Some(permission) = needs
+                && !self.asks_for(permission) {
                     return bad(format!(
                         "hook `{hook}` needs the `{permission}` permission"
                     ));
                 }
-            }
         }
         if self.limits.memory_mib == 0
             || self.limits.memory_mib > MAX_MEMORY_MIB

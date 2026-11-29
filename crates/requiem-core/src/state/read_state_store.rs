@@ -514,8 +514,8 @@ impl ReadStateStore {
         }
         let previous = self.inner.viewing.replace(channel_id);
         let mut touched = Vec::new();
-        if let Some(previous) = previous {
-            if let Some(rs) = self
+        if let Some(previous) = previous
+            && let Some(rs) = self
                 .inner
                 .states
                 .borrow_mut()
@@ -526,7 +526,6 @@ impl ReadStateStore {
                 rs.ack_at_select = None;
                 touched.push(previous);
             }
-        }
         if let Some(channel_id) = channel_id {
             let fallback = self.fallback_ack(channel_id);
             let mut states = self.inner.states.borrow_mut();
@@ -547,22 +546,20 @@ impl ReadStateStore {
         &self,
         at_bottom: bool,
     ) {
-        if self.inner.at_bottom.replace(at_bottom) != at_bottom && at_bottom {
-            if let Some(channel_id) = self.inner.viewing.get() {
+        if self.inner.at_bottom.replace(at_bottom) != at_bottom && at_bottom
+            && let Some(channel_id) = self.inner.viewing.get() {
                 self.try_auto_ack(channel_id);
             }
-        }
     }
 
     pub fn set_window_focused(
         &self,
         focused: bool,
     ) {
-        if self.inner.focused.replace(focused) != focused && focused {
-            if let Some(channel_id) = self.inner.viewing.get() {
+        if self.inner.focused.replace(focused) != focused && focused
+            && let Some(channel_id) = self.inner.viewing.get() {
                 self.try_auto_ack(channel_id);
             }
-        }
     }
 
     pub fn on_history(
@@ -586,14 +583,13 @@ impl ReadStateStore {
             let rs = states.entry(channel_id).or_default();
             rs.loaded = true;
 
-            if let Some(newest) = ids.iter().copied().max() {
-                if rs
+            if let Some(newest) = ids.iter().copied().max()
+                && rs
                     .last_message_id
                     .is_none_or(|last| newest > last)
                 {
                     rs.last_message_id = Some(newest);
                 }
-            }
             let ack = rs.ack_message_id.unwrap_or(fallback);
             let unread: Vec<u64> = ids
                 .iter()
@@ -936,12 +932,11 @@ impl ReadStateStore {
         let Some(rs) = states.get(&channel_id) else {
             return ChannelBadge::default();
         };
-        if let Some(channel) = channel {
-            if !is_readable_kind(channel.kind) || !self.can_view(channel, guild)
+        if let Some(channel) = channel
+            && (!is_readable_kind(channel.kind) || !self.can_view(channel, guild))
             {
                 return ChannelBadge::default();
             }
-        }
         let parent = channel.and_then(|c| c.parent_id);
         let muted = self.settings.is_channel_muted(
             guild.map(|g| g.id),
@@ -1073,8 +1068,8 @@ impl ReadStateStore {
             .borrow()
             .get(&channel_id)
             .cloned();
-        if let Some(signal) = existing {
-            if Self::set_if_changed(&signal, badge) && badge.unread {
+        if let Some(signal) = existing
+            && Self::set_if_changed(&signal, badge) && badge.unread {
                 log::debug!(
                     "unread badge: channel={channel_id} important={} mentions={} guild={:?}",
                     badge.important,
@@ -1085,7 +1080,6 @@ impl ReadStateStore {
                         .get(&channel_id)
                 );
             }
-        }
 
         let previous = self
             .inner
@@ -1560,8 +1554,8 @@ impl Store for ReadStateStore {
                     .contains_key(&channel.id);
                 self.remember_channel(&channel, None);
 
-                if new && matches!(action, Action::ChannelCreate(_)) {
-                    if let Some(rs) = self
+                if new && matches!(action, Action::ChannelCreate(_))
+                    && let Some(rs) = self
                         .inner
                         .states
                         .borrow_mut()
@@ -1569,7 +1563,6 @@ impl Store for ReadStateStore {
                     {
                         rs.ack_message_id = rs.last_message_id;
                     }
-                }
                 self.publish_channel(channel.id);
                 self.publish_all();
             }

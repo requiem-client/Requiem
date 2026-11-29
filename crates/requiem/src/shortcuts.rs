@@ -274,13 +274,11 @@ pub fn run(
             if prefill_channel
                 && channel.guild_id.is_some()
                 && !channel.is_obfuscated()
-            {
-                if let Some(name) = &channel.name {
+                && let Some(name) = &channel.name {
                     env.signals
                         .search
                         .set_text(format!("in: {name} "));
                 }
-            }
             env.signals.search.popout_open.set(true);
         }
         Action::ToggleHotkeys => shortcuts_dialog::toggle(),

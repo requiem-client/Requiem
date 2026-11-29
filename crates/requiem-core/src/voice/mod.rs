@@ -324,11 +324,10 @@ pub fn start_stream(
 
 pub fn stop_stream(stream_key: &str) {
     with(|s| {
-        if let Some(stream) = s.stream.as_mut() {
-            if let Some(cancel) = stream.cancel.take() {
+        if let Some(stream) = s.stream.as_mut()
+            && let Some(cancel) = stream.cancel.take() {
                 let _ = cancel.send(());
             }
-        }
         s.stream = None;
         send_op(s, gw::STREAM_DELETE, json!({ "stream_key": stream_key }));
     });
@@ -612,13 +611,10 @@ fn note_stream_closed(event: &GatewayEvent) {
         if s.stream
             .as_ref()
             .is_some_and(|stream| stream.key == w.stream_key)
-        {
-            if let Some(stream) = s.stream.take() {
-                if let Some(cancel) = stream.cancel {
+            && let Some(stream) = s.stream.take()
+                && let Some(cancel) = stream.cancel {
                     let _ = cancel.send(());
                 }
-            }
-        }
     });
 }
 

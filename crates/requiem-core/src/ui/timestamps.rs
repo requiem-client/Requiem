@@ -402,8 +402,8 @@ fn clock(
         None => (word, None),
     };
     let mut used = 1;
-    if meridiem.is_none() {
-        if let Some(next) = words
+    if meridiem.is_none()
+        && let Some(next) = words
             .get(i + 1)
             .map(String::as_str)
             .filter(|w| matches!(*w, "am" | "pm" | "a.m" | "p.m"))
@@ -411,7 +411,6 @@ fn clock(
             meridiem = Some(next.starts_with('p'));
             used = 2;
         }
-    }
     let mut parts = body.split(':');
     let hour: u32 = parts.next()?.parse().ok()?;
     let minute: Option<u32> = parts
@@ -641,8 +640,7 @@ fn read(
     if let Some(at_word) = words
         .iter()
         .position(|w| matches!(w.as_str(), "from" | "after" | "before"))
-    {
-        if let Some((terms, _)) = duration(&words[..at_word]) {
+        && let Some((terms, _)) = duration(&words[..at_word]) {
             let sign = if words[at_word] == "before" { -1 } else { 1 };
             let base = read_calendar(&words[at_word + 1..], now)?;
             return Some(Parsed {
@@ -651,7 +649,6 @@ fn read(
                 ..base
             });
         }
-    }
     read_calendar(words, now)
 }
 

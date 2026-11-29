@@ -109,8 +109,8 @@ pub async fn check_at(
                         &manifest.serial.to_string(),
                     );
                 }
-                if let Decision::Update { version, artifact } = decision {
-                    if best
+                if let Decision::Update { version, artifact } = decision
+                    && best
                         .as_ref()
                         .is_none_or(|b| version > b.version)
                     {
@@ -121,7 +121,6 @@ pub async fn check_at(
                             source: source.base.clone(),
                         });
                     }
-                }
             }
             Err(err) => {
                 log::warn!("{}: update feed rejected: {err}", source.base)

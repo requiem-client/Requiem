@@ -145,16 +145,15 @@ pub async fn run(
         ok("desktop identity is up to date");
         return Ok(0);
     }
-    if let Some(known) = current.get("windows") {
-        if known.electron_version != electron_version
-            || known.chrome_version != chrome_version
+    if let Some(known) = current.get("windows")
+        && (known.electron_version != electron_version
+            || known.chrome_version != chrome_version)
         {
             warn(&format!(
                 "Electron/Chromium moved: {} / {} -> {electron_version} / {chrome_version}",
                 known.electron_version, known.chrome_version
             ));
         }
-    }
     if check {
         bad("desktop identity is stale");
         return Ok(1);

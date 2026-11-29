@@ -904,11 +904,10 @@ fn input_profile_category(
         settings.audio_subsystem.as_str().into(),
         false,
         |value| {
-            if let Some(subsystem) = AudioSubsystem::parse(&value) {
-                if subsystem != voice_settings::get().audio_subsystem {
+            if let Some(subsystem) = AudioSubsystem::parse(&value)
+                && subsystem != voice_settings::get().audio_subsystem {
                     open_confirm(Confirm::Subsystem(subsystem));
                 }
-            }
         },
     );
     advanced.push((

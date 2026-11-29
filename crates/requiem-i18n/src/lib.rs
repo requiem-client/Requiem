@@ -467,11 +467,10 @@ mod tests {
         let mut defined = BTreeSet::new();
         for source in *sources {
             for line in source.lines() {
-                if let Some((id, _)) = line.split_once(" =") {
-                    if !id.starts_with(['#', ' ', '-']) && !id.is_empty() {
+                if let Some((id, _)) = line.split_once(" =")
+                    && !id.starts_with(['#', ' ', '-']) && !id.is_empty() {
                         defined.insert(id.trim().to_string());
                     }
-                }
             }
         }
 

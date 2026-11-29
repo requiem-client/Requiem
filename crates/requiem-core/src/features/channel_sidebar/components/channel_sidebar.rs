@@ -325,8 +325,8 @@ pub fn build(
 
     let _ = THREAD_RELEVANCE.with(Signal::get);
     let mut relevance_deadlines = Vec::new();
-    if let Some(guild) = guild {
-        if let Some(channels) = channels_by_guild.get(&guild.id) {
+    if let Some(guild) = guild
+        && let Some(channels) = channels_by_guild.get(&guild.id) {
             let viewable =
                 |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
             let can_manage = state
@@ -474,7 +474,6 @@ pub fn build(
                 }
             }
         }
-    }
 
     schedule_relevance_check(&relevance_deadlines);
     tree.mount(sidebar_id, sidebar_resize::handle());

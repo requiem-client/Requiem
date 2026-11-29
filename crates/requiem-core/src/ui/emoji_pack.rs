@@ -427,8 +427,7 @@ fn download(pack: EmojiPack) {
         });
         if let (Some(bytes), false) =
             (usable, task.cancelled.load(Ordering::Relaxed))
-        {
-            if tokio_fs::create_dir_all(&folder)
+            && tokio_fs::create_dir_all(&folder)
                 .await
                 .is_ok()
             {
@@ -440,7 +439,6 @@ fn download(pack: EmojiPack) {
                     let _ = tokio_fs::rename(&part, &path).await;
                 }
             }
-        }
         task.finished
             .store(true, Ordering::Relaxed);
         wake();
@@ -572,11 +570,9 @@ pub fn preview(pack: EmojiPack) -> Option<Image> {
         _ => {
             if let Some(known) =
                 PREVIEWS.with(|previews| previews.borrow().get(&pack).cloned())
-            {
-                if known.is_some() {
+                && known.is_some() {
                     return known;
                 }
-            }
             let path = preview_path(pack)?;
             if let Some(image) = fs::read(&path)
                 .ok()

@@ -438,11 +438,9 @@ fn guild_header_buttons(
     if let Some(channel) = channel
         .as_ref()
         .filter(|channel| channel.guild_id.is_some())
-    {
-        if let Some(button) = thread_browser::header_button(channel) {
+        && let Some(button) = thread_browser::header_button(channel) {
             toolbar = toolbar.child(button);
         }
-    }
     if channel
         .and_then(|c| c.guild_id)
         .is_some()
@@ -714,8 +712,8 @@ fn mount_member_list(
                 .search
                 .submitted
                 .get(),
-        ) {
-            if submitted.scope == search::scope_for(channel) {
+        )
+            && submitted.scope == search::scope_for(channel) {
                 let images = borrow_images(&member_list_ctx.images);
                 let queries = borrow_queries(&member_list_ctx.queries);
                 return search::build_results(&search::ResultsEnv {
@@ -734,11 +732,9 @@ fn mount_member_list(
                     }),
                 });
             }
-        }
         if let Destination::Dm(dm) =
             ui::destination(&member_list_state, selected_channel_id)
-        {
-            if member_list_signals
+            && member_list_signals
                 .member_list
                 .dm_profile_open
                 .get()
@@ -756,7 +752,6 @@ fn mount_member_list(
                     Some(&member_list_ctx.http),
                 );
             }
-        }
         if let Some(sidebar) = threads::sidebar() {
             return sidebar;
         }
@@ -1158,8 +1153,8 @@ fn mount_modify_attachment(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if open.on || closing {
-            if let Some(node) =
+        if (open.on || closing)
+            && let Some(node) =
                 attachments::build_modify_modal(attachments, open)
             {
                 let id = section_tree.mount(inner_root, node);
@@ -1167,7 +1162,6 @@ fn mount_modify_attachment(
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }
@@ -1223,8 +1217,8 @@ fn mount_search_filters(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if open.on || closing {
-            if let Some(channel) = ui::displayed_channel(
+        if (open.on || closing)
+            && let Some(channel) = ui::displayed_channel(
                 &filters_state,
                 filters_signals.selected_channel.get(),
             ) {
@@ -1246,7 +1240,6 @@ fn mount_search_filters(
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }
@@ -1501,15 +1494,14 @@ fn mount_plugin_install(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if install.open.on || closing {
-            if let Some(node) = plugin_install::build(&install, &install_signal)
+        if (install.open.on || closing)
+            && let Some(node) = plugin_install::build(&install, &install_signal)
             {
                 let id = section_tree.mount(inner_root, node);
                 if install.open.on {
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }

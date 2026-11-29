@@ -119,11 +119,10 @@ pub fn message_text(props: MessageTextProps) -> Node {
         props,
         counter: Cell::new(0),
     };
-    if let Some(features) = shared.props.markdown.as_ref() {
-        if let Some(blocks) = markdown_blocks::blocks(&content, features) {
+    if let Some(features) = shared.props.markdown.as_ref()
+        && let Some(blocks) = markdown_blocks::blocks(&content, features) {
             return shared.column(&blocks, 0);
         }
-    }
     let mut leaf = Leaf::plain(&shared.props);
     leaf.edited = true;
     shared.leaf(content, leaf, shared.props.cache_key)

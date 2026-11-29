@@ -88,16 +88,14 @@ impl BuildEnv {
                 }
             }
         }
-        if !include.is_empty() {
-            if let Ok(joined) = env::join_paths(include) {
+        if !include.is_empty()
+            && let Ok(joined) = env::join_paths(include) {
                 vars.push(("INCLUDE", joined));
             }
-        }
-        if !lib.is_empty() {
-            if let Ok(joined) = env::join_paths(lib) {
+        if !lib.is_empty()
+            && let Ok(joined) = env::join_paths(lib) {
                 vars.push(("LIB", joined));
             }
-        }
         vars
     }
 }
@@ -173,11 +171,10 @@ fn find_sdk() -> Option<WindowsSdk> {
 }
 
 fn find_ffmpeg() -> Option<PathBuf> {
-    if let Some(dir) = env::var_os("FFMPEG_DIR").map(PathBuf::from) {
-        if dir.join("bin").is_dir() {
+    if let Some(dir) = env::var_os("FFMPEG_DIR").map(PathBuf::from)
+        && dir.join("bin").is_dir() {
             return Some(dir);
         }
-    }
     let packages = PathBuf::from(env::var_os("LOCALAPPDATA")?)
         .join("Microsoft")
         .join("WinGet")

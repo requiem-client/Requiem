@@ -553,13 +553,11 @@ impl Ctx<'_> {
                 .images
                 .get_or_decode_image(&key)
                 .is_none()
-            {
-                if let Some(bytes) = plugins::plugin_image(self.plugin_id, src)
+                && let Some(bytes) = plugins::plugin_image(self.plugin_id, src)
                 {
                     env.images
                         .insert_local(&key, bytes.into());
                 }
-            }
             return key;
         }
         src.to_string()

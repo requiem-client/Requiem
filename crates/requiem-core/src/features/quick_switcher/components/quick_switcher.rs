@@ -407,8 +407,8 @@ fn entries(
         .with_untracked(|g| g.clone());
     if servers {
         for guild in &guilds {
-            if matches(&guild.name) {
-                if let Some(channel) =
+            if matches(&guild.name)
+                && let Some(channel) =
                     ui::default_channel(&env.state, Some(guild.id))
                 {
                     out.push(Entry {
@@ -421,7 +421,6 @@ fn entries(
                         },
                     });
                 }
-            }
         }
     }
     if people {

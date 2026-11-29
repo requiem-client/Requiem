@@ -681,15 +681,13 @@ impl MessageTextWidget {
                 if custom.is_none() {
                     if let Some((new, (x, y, w, h))) =
                         provider.and_then(|provider| provider(label))
-                    {
-                        if image.as_ref().map(|i| i.unique_id())
+                        && image.as_ref().map(|i| i.unique_id())
                             != Some(new.unique_id())
                         {
                             *rect = Rect::from_xywh(x, y, w, h);
                             *image = Some(new);
                             changed = true;
                         }
-                    }
                     continue;
                 }
                 let Some(resolver) = resolver.as_ref() else {
@@ -2357,8 +2355,8 @@ impl Widget for MessageTextWidget {
                     TextCacheKey::Hash(_) => None,
                 });
             for run in buffer.layout_runs() {
-                if let Some(range) = selected {
-                    if let Some((x, w)) = selection_span(&run, range) {
+                if let Some(range) = selected
+                    && let Some((x, w)) = selection_span(&run, range) {
                         let mut paint = Paint::default();
                         paint.set_color(SELECTION_BACKGROUND);
                         canvas.draw_rect(
@@ -2371,7 +2369,6 @@ impl Widget for MessageTextWidget {
                             &paint,
                         );
                     }
-                }
                 paint_metadata_backgrounds(canvas, &run, origin, scale_factor);
 
                 for glyph in run.glyphs {
