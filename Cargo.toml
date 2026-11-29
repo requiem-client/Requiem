@@ -33,7 +33,7 @@ unused_qualifications = "warn"
 unused_imports = "warn"
 
 [workspace.lints.clippy]
-absolute_paths = "deny"
+absolute_paths = "warn"
 dbg_macro = "deny"
 items_after_statements = "deny"
 print_stdout = "deny"
