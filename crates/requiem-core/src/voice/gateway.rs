@@ -398,7 +398,7 @@ async fn run_inner(
                     Some(Ok(WsMessage::Close(frame))) => {
                         let code = frame.as_ref().map(|f| u16::from(f.code.clone()));
                         let reason = frame.as_ref().map(|f| f.reason.as_str().to_string());
-                        log::info!("voice: gateway closed by server: code {:?} reason {:?}", code, reason);
+                        log::info!("voice: gateway closed by server: code {code:?} reason {reason:?}");
                         let _ = event_tx.send(VoiceEvent::Closed { code });
                         return Err(GatewayError::Closed);
                     }

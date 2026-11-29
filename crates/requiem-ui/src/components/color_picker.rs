@@ -151,7 +151,7 @@ impl Shared {
 
     fn commit(&self) {
         let rgb = self.rgb();
-        self.hex.set(format!("{:06x}", rgb));
+        self.hex.set(format!("{rgb:06x}"));
         (self.on_change)(rgb);
         crate_paint::request_repaint();
     }
@@ -167,7 +167,7 @@ impl Shared {
         }
         self.hsv.set((h, s, v));
         if update_text {
-            self.hex.set(format!("{:06x}", rgb));
+            self.hex.set(format!("{rgb:06x}"));
         }
         (self.on_change)(rgb);
         crate_paint::request_repaint();

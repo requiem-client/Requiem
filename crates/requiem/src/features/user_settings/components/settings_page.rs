@@ -241,7 +241,7 @@ impl Anchors {
     }
 
     fn identity(&self) -> String {
-        format!("settings-anchors-{:p}", self)
+        format!("settings-anchors-{self:p}")
     }
 
     fn refresh_snapshot(&self) {
