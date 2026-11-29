@@ -14,6 +14,10 @@
   glib,
   gtk3,
   pipewire,
+  libsoup_3,
+  ffmpeg,
+  alsa-lib,
+  webkitgtk_4_1,
   rev ? "git",
 }: let
   inherit (llvmPackages_22) stdenv clang libclang;
@@ -91,6 +95,10 @@ in
       gtk3
       stdenv.cc.cc
       pipewire.dev
+      libsoup_3.dev
+      ffmpeg.dev
+      alsa-lib.dev
+      webkitgtk_4_1.dev
     ];
 
     meta = {
