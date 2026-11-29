@@ -43,7 +43,7 @@ impl Dave {
         }
     }
 
-    pub fn protocol_version(&self) -> u16 {
+    pub const fn protocol_version(&self) -> u16 {
         self.protocol_version
     }
 

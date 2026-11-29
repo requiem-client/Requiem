@@ -196,7 +196,7 @@ pub fn file_kind(filename: &str) -> FileKind {
 }
 
 #[must_use]
-pub fn icon_asset(kind: FileKind) -> Option<&'static str> {
+pub const fn icon_asset(kind: FileKind) -> Option<&'static str> {
     Some(match kind {
         FileKind::Image => return None,
         FileKind::Video => "file_icon/video",

@@ -120,7 +120,7 @@ pub enum Step {
 }
 
 impl Step {
-    fn index(self) -> usize {
+    const fn index(self) -> usize {
         self as usize
     }
 }
@@ -502,7 +502,7 @@ impl Widget for UploadCircle {
     }
 }
 
-fn line_height(size: f32) -> f32 {
+const fn line_height(size: f32) -> f32 {
     match size as u32 {
         24 => 30.0,
         20 => 24.0,

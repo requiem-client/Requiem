@@ -95,7 +95,7 @@ impl EmojiPack {
     }
 
     #[must_use]
-    pub fn index(self) -> usize {
+    pub const fn index(self) -> usize {
         self.0
     }
 
@@ -137,7 +137,7 @@ impl EmojiPack {
     }
 
     #[must_use]
-    pub fn is_remote(self) -> bool {
+    pub const fn is_remote(self) -> bool {
         self.0 >= BUILT_IN
     }
 

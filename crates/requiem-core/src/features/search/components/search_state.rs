@@ -71,7 +71,7 @@ impl FilterKind {
     ];
 
     #[must_use]
-    pub fn keyword(self) -> &'static str {
+    pub const fn keyword(self) -> &'static str {
         match self {
             Self::From => "from",
             Self::In => "in",
@@ -169,7 +169,7 @@ impl FilterKind {
     }
 
     #[must_use]
-    pub fn is_date(self) -> bool {
+    pub const fn is_date(self) -> bool {
         matches!(
             self,
             Self::Before | Self::During | Self::After

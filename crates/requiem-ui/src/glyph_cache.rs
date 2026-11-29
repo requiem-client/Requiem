@@ -195,7 +195,7 @@ fn build_skia_image(glyph: &RasterizedGlyphData) -> Option<skia_safe::Image> {
     }
 }
 
-fn to_skia_color(color: CosmicColor) -> Color {
+const fn to_skia_color(color: CosmicColor) -> Color {
     let (r, g, b, a) = color.as_rgba_tuple();
     Color::from_argb(a, r, g, b)
 }

@@ -52,7 +52,7 @@ pub enum RtcState {
 
 impl RtcState {
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Disconnected => "DISCONNECTED",
             Self::AwaitingEndpoint => "AWAITING_ENDPOINT",
@@ -118,12 +118,12 @@ pub struct VoiceState {
 
 impl VoiceState {
     #[must_use]
-    pub fn is_muted(&self) -> bool {
+    pub const fn is_muted(&self) -> bool {
         self.self_mute || self.mute || self.suppress
     }
 
     #[must_use]
-    pub fn is_deafened(&self) -> bool {
+    pub const fn is_deafened(&self) -> bool {
         self.self_deaf || self.deaf
     }
 }

@@ -24,7 +24,7 @@ pub enum HeadingLevel {
 
 impl HeadingLevel {
     #[must_use]
-    pub fn default_variant(self) -> TextVariant {
+    pub const fn default_variant(self) -> TextVariant {
         match self {
             Self::H1 => TextVariant::HEADING_XXL_BOLD,
             Self::H2 => TextVariant::HEADING_XL_BOLD,
@@ -35,7 +35,7 @@ impl HeadingLevel {
         }
     }
 
-    fn tag(self) -> &'static str {
+    const fn tag(self) -> &'static str {
         match self {
             Self::H1 => "h1",
             Self::H2 => "h2",

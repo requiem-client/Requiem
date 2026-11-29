@@ -56,7 +56,7 @@ const DOT_OUT_OPACITY: [f32; 3] = [1.0, 1.0, 0.0];
 
 impl RadioWidget {
     #[must_use]
-    pub fn new(state: ToggleState) -> Self {
+    pub const fn new(state: ToggleState) -> Self {
         Self { state }
     }
 }

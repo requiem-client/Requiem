@@ -251,7 +251,7 @@ pub const ALL_CATEGORIES: [PickerCategory; 8] = [
 ];
 
 impl PickerCategory {
-    fn groups(self) -> &'static [Group] {
+    const fn groups(self) -> &'static [Group] {
         match self {
             Self::People => {
                 &[Group::SmileysAndEmotion, Group::PeopleAndBody]
@@ -292,7 +292,7 @@ impl PickerCategory {
         }
     }
 
-    fn icon_path(self) -> Icon {
+    const fn icon_path(self) -> Icon {
         match self {
             Self::People => EMOJI_SLIGHTLY_SMILING_FACE,
             Self::Nature => NATURE,
@@ -582,7 +582,7 @@ impl Tile {
     }
 }
 
-fn occurrence_key(
+const fn occurrence_key(
     tile_key: usize,
     salt: usize,
 ) -> usize {

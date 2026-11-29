@@ -185,7 +185,7 @@ unsafe extern "C" fn add_handshake_data(
     1
 }
 
-unsafe extern "C" fn flush_flight(_ssl: *mut btls_sys::SSL) -> c_int {
+const unsafe extern "C" fn flush_flight(_ssl: *mut btls_sys::SSL) -> c_int {
     1
 }
 

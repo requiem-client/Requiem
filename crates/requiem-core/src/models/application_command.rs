@@ -46,7 +46,7 @@ pub struct CommandOption {
     pub autocomplete: bool,
 }
 
-fn chat_input() -> u8 {
+const fn chat_input() -> u8 {
     1
 }
 

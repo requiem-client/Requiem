@@ -113,7 +113,7 @@ enum Tab {
 }
 
 impl Tab {
-    fn id(self) -> &'static str {
+    const fn id(self) -> &'static str {
         match self {
             Self::Unreads => "unreads",
             Self::Mentions => "mentions",

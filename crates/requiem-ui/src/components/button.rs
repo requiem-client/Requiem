@@ -278,7 +278,7 @@ pub fn button(props: ButtonProps) -> Node {
     node
 }
 
-fn label_type(size: ButtonSize) -> (f32, Weight) {
+const fn label_type(size: ButtonSize) -> (f32, Weight) {
     match size {
         ButtonSize::Medium => (16.0, Weight::MEDIUM),
         ButtonSize::Small => (14.0, Weight::MEDIUM),
@@ -302,7 +302,7 @@ fn variant_class(variant: ButtonVariant) -> &'static str {
     }
 }
 
-fn label_color(variant: ButtonVariant) -> Color {
+const fn label_color(variant: ButtonVariant) -> Color {
     match variant {
         ButtonVariant::Primary
         | ButtonVariant::CriticalPrimary

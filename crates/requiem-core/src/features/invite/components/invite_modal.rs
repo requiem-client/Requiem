@@ -494,7 +494,7 @@ enum Row {
 }
 
 impl Row {
-    fn key(&self) -> u64 {
+    const fn key(&self) -> u64 {
         match self {
             Self::User { user, .. } => user.id.get(),
             Self::Group(dm) => dm.id.get(),

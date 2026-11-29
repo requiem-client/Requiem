@@ -429,7 +429,7 @@ pub enum Section {
 
 impl Decoder {
     #[must_use]
-    pub fn new(max_capacity: u64) -> Self {
+    pub const fn new(max_capacity: u64) -> Self {
         Self {
             max_capacity,
             capacity: 0,
@@ -440,7 +440,7 @@ impl Decoder {
     }
 
     #[must_use]
-    pub fn inserted(&self) -> u64 {
+    pub const fn inserted(&self) -> u64 {
         self.inserted
     }
 
@@ -629,7 +629,7 @@ impl Decoder {
         self.required_insert_count(encoded)
     }
 
-    fn required_insert_count(
+    const fn required_insert_count(
         &self,
         encoded: u64,
     ) -> Result<u64, Error> {

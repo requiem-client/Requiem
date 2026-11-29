@@ -21,7 +21,7 @@ pub enum PopoverSide {
 }
 
 impl PopoverSide {
-    fn opposite(self) -> Self {
+    const fn opposite(self) -> Self {
         match self {
             Self::Top => Self::Bottom,
             Self::Bottom => Self::Top,
@@ -30,7 +30,7 @@ impl PopoverSide {
         }
     }
 
-    fn horizontal(self) -> bool {
+    const fn horizontal(self) -> bool {
         matches!(self, Self::Top | Self::Bottom)
     }
 }
@@ -109,7 +109,7 @@ pub struct BasePopoverProps {
 
 impl BasePopoverProps {
     #[must_use]
-    pub fn new(children: Vec<Node>) -> Self {
+    pub const fn new(children: Vec<Node>) -> Self {
         Self {
             side: PopoverSide::Top,
             align: PopoverAlign::Center,
@@ -123,7 +123,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn side(
+    pub const fn side(
         mut self,
         side: PopoverSide,
     ) -> Self {
@@ -132,7 +132,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn align(
+    pub const fn align(
         mut self,
         align: PopoverAlign,
     ) -> Self {
@@ -141,7 +141,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn width(
+    pub const fn width(
         mut self,
         width: f32,
     ) -> Self {
@@ -150,7 +150,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn hide_caret(
+    pub const fn hide_caret(
         mut self,
         hide: bool,
     ) -> Self {
@@ -159,7 +159,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn caret_offset(
+    pub const fn caret_offset(
         mut self,
         offset: f32,
     ) -> Self {
@@ -168,7 +168,7 @@ impl BasePopoverProps {
     }
 
     #[must_use]
-    pub fn shift(
+    pub const fn shift(
         mut self,
         shift: f32,
     ) -> Self {

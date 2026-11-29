@@ -677,7 +677,7 @@ fn note_seq(
     }
 }
 
-fn opcode_name(op: u8) -> &'static str {
+const fn opcode_name(op: u8) -> &'static str {
     match op {
         opcodes::recv::READY => "READY",
         opcodes::recv::HEARTBEAT => "HEARTBEAT",

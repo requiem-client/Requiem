@@ -61,7 +61,7 @@ fn current_host() -> cpal::Host {
 }
 
 #[must_use]
-pub fn asio_available() -> bool {
+pub const fn asio_available() -> bool {
     #[cfg(all(windows, feature = "asio"))]
     {
         !asio::names().is_empty()

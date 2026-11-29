@@ -63,7 +63,7 @@ use crate::{
 
 const THUMB_MIN_HEIGHT: f32 = 40.0;
 
-fn scrollbar_metrics(kind: ScrollbarKind) -> Option<(f32, f32, Color)> {
+const fn scrollbar_metrics(kind: ScrollbarKind) -> Option<(f32, f32, Color)> {
     match kind {
         ScrollbarKind::Legacy | ScrollbarKind::Thin => {
             Some((8.0, 2.0, SCROLLBAR_THIN_THUMB))

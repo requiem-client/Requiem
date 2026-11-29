@@ -245,7 +245,7 @@ impl Spring {
     const FRICTION: f32 = 30.0;
 
     #[must_use]
-    pub fn new(value: f32) -> Self {
+    pub const fn new(value: f32) -> Self {
         Self {
             value,
             velocity: 0.0,
@@ -253,7 +253,7 @@ impl Spring {
         }
     }
 
-    pub fn set(
+    pub const fn set(
         &mut self,
         value: f32,
     ) {
@@ -262,7 +262,7 @@ impl Spring {
         self.velocity = 0.0;
     }
 
-    pub fn start(
+    pub const fn start(
         &mut self,
         goal: f32,
     ) {

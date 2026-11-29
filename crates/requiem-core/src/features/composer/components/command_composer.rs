@@ -1260,7 +1260,7 @@ fn field(
         .popup_outset((-1.0_f32, -9.0_f32))
 }
 
-fn whole_text_trigger(
+const fn whole_text_trigger(
     label: String,
     candidates: Vec<AutocompleteCandidate>,
 ) -> AutocompleteTrigger {

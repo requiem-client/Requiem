@@ -61,7 +61,7 @@ const COLOR_RAMP: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
 impl SwitchWidget {
     #[must_use]
-    pub fn new(state: ToggleState) -> Self {
+    pub const fn new(state: ToggleState) -> Self {
         Self {
             state,
             icons: false,
@@ -69,7 +69,7 @@ impl SwitchWidget {
     }
 
     #[must_use]
-    pub fn with_icons(mut self) -> Self {
+    pub const fn with_icons(mut self) -> Self {
         self.icons = true;
         self
     }

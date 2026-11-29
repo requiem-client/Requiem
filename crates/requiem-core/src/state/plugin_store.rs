@@ -426,7 +426,7 @@ pub fn user_data(
     }
 }
 
-fn channel_kind(kind: u8) -> &'static str {
+const fn channel_kind(kind: u8) -> &'static str {
     match kind {
         0 => "text",
         1 => "dm",

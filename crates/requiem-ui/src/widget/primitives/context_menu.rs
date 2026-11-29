@@ -112,7 +112,7 @@ impl ContextPanelWidget {
         }
     }
 
-    pub fn above(
+    pub const fn above(
         mut self,
         above: bool,
     ) -> Self {

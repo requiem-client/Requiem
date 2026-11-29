@@ -86,7 +86,7 @@ impl ButtonWidget {
         self
     }
 
-    pub fn with_focusable(
+    pub const fn with_focusable(
         mut self,
         focusable: bool,
     ) -> Self {

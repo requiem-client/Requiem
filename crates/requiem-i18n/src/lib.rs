@@ -230,7 +230,7 @@ impl Args {
     }
 
     #[must_use]
-    pub fn markdown(mut self) -> Self {
+    pub const fn markdown(mut self) -> Self {
         self.markdown = true;
         self
     }

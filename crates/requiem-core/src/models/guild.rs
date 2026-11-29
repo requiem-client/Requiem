@@ -107,7 +107,7 @@ pub struct CustomEmoji {
     pub roles: Vec<Id<RoleMarker>>,
 }
 
-fn available_by_default() -> bool {
+const fn available_by_default() -> bool {
     true
 }
 
@@ -144,7 +144,7 @@ pub enum RoleStyle {
 
 impl RoleStyle {
     #[must_use]
-    pub fn defaults(
+    pub const fn defaults(
         self,
         solid: i64,
     ) -> (i64, Option<i64>, Option<i64>) {
@@ -158,7 +158,7 @@ impl RoleStyle {
     }
 
     #[must_use]
-    pub fn of(
+    pub const fn of(
         secondary: Option<i64>,
         tertiary: Option<i64>,
     ) -> Self {

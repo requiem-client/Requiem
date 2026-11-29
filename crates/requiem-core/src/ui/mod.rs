@@ -293,12 +293,12 @@ pub enum PendingImage {
 
 impl PendingImage {
     #[must_use]
-    pub fn is_changed(&self) -> bool {
+    pub const fn is_changed(&self) -> bool {
         matches!(self, Self::Set(_) | Self::Removed)
     }
 
     #[must_use]
-    pub fn shown(&self) -> Option<&PendingUpload> {
+    pub const fn shown(&self) -> Option<&PendingUpload> {
         match self {
             Self::Set(upload) | Self::Saved(upload) => {
                 Some(upload)
@@ -479,7 +479,7 @@ impl CatalogKind {
     }
 
     #[must_use]
-    pub fn collectible_type(self) -> Option<i32> {
+    pub const fn collectible_type(self) -> Option<i32> {
         match self {
             Self::AvatarDecoration => Some(0),
             Self::ProfileEffect => Some(1),
@@ -879,7 +879,7 @@ pub fn channel_icon(
 }
 
 #[must_use]
-pub fn channel_icon_for(
+pub const fn channel_icon_for(
     channel: &Channel,
     limited: bool,
 ) -> Icon {

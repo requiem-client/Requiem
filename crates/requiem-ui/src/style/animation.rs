@@ -405,7 +405,7 @@ impl NodeAnimations {
     }
 
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.running.is_empty()
     }
 

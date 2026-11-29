@@ -73,7 +73,7 @@ pub fn init(on_click: impl Fn(Id<ChannelMarker>) + Send + Sync + 'static) {
 }
 
 #[must_use]
-pub fn os_accepts() -> bool {
+pub const fn os_accepts() -> bool {
     #[cfg(windows)]
     {
         platform::accepts()

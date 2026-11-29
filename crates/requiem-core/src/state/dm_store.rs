@@ -33,7 +33,7 @@ pub struct DmChannel {
 
 impl DmChannel {
     #[must_use]
-    pub fn is_group(&self) -> bool {
+    pub const fn is_group(&self) -> bool {
         self.kind == 3
     }
 

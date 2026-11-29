@@ -998,14 +998,14 @@ pub fn node(
     .style("margin: 4px 0")
 }
 
-fn encode(
+const fn encode(
     line: usize,
     index: usize,
 ) -> u64 {
     ((line as u64) << 32) | (index as u64 & 0xFFFF_FFFF)
 }
 
-fn decode(offset: u64) -> (usize, usize) {
+const fn decode(offset: u64) -> (usize, usize) {
     ((offset >> 32) as usize, (offset & 0xFFFF_FFFF) as usize)
 }
 

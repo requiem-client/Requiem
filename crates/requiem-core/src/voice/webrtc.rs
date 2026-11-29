@@ -371,7 +371,7 @@ impl WebRtcTransport {
     }
 
     #[must_use]
-    pub fn audio_ssrc(&self) -> u32 {
+    pub const fn audio_ssrc(&self) -> u32 {
         self.audio_ssrc
     }
 

@@ -485,7 +485,7 @@ impl WidgetTree {
         }
     }
 
-    pub fn invalidate_styles(&mut self) {
+    pub const fn invalidate_styles(&mut self) {
         self.style_dirty = true;
     }
 

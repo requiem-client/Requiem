@@ -404,7 +404,7 @@ fn locate_moov(
     }
 }
 
-fn align_to_block(offset: u64) -> u64 {
+const fn align_to_block(offset: u64) -> u64 {
     offset & !0xFFFF
 }
 

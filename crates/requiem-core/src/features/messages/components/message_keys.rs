@@ -176,7 +176,7 @@ fn message(
         })
 }
 
-fn editable(message: &Message) -> bool {
+const fn editable(message: &Message) -> bool {
     matches!(message.kind, message_type::DEFAULT | message_type::REPLY)
 }
 

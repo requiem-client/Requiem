@@ -43,7 +43,7 @@ pub struct StatusIndicatorWidget {
 
 impl StatusIndicatorWidget {
     #[must_use]
-    pub fn new(
+    pub const fn new(
         status: PresenceStatus,
         fallback: Color,
     ) -> Self {
@@ -51,7 +51,7 @@ impl StatusIndicatorWidget {
     }
 }
 
-pub fn status_dot_color(status: PresenceStatus) -> Color {
+pub const fn status_dot_color(status: PresenceStatus) -> Color {
     match status {
         PresenceStatus::Online => Color::from_rgb(0x45, 0xA3, 0x66),
         PresenceStatus::Idle => Color::from_rgb(0xFF, 0xC0, 0x4E),

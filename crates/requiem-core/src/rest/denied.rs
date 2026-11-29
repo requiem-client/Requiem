@@ -25,7 +25,7 @@ pub(super) struct Denied {
     entries: Arc<Mutex<HashMap<String, (Refusal, Instant)>>>,
 }
 
-fn permanent(status: wreq::StatusCode) -> bool {
+const fn permanent(status: wreq::StatusCode) -> bool {
     matches!(status.as_u16(), 400 | 403 | 404 | 410)
 }
 

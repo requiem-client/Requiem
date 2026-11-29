@@ -168,14 +168,14 @@ const QUOTE_BAR_WIDTH: f32 = 4.0;
 pub(crate) const SELECTION_BACKGROUND: Color =
     Color::from_argb(0x80, 0x58, 0x65, 0xF2);
 
-pub(crate) fn encode_cursor(
+pub(crate) const fn encode_cursor(
     line: usize,
     index: usize,
 ) -> u64 {
     ((line as u64) << 32) | (index as u64 & 0xFFFF_FFFF)
 }
 
-pub(crate) fn decode_cursor(offset: u64) -> (usize, usize) {
+pub(crate) const fn decode_cursor(offset: u64) -> (usize, usize) {
     ((offset >> 32) as usize, (offset & 0xFFFF_FFFF) as usize)
 }
 
@@ -448,7 +448,7 @@ impl MessageTextWidget {
         }
     }
 
-    pub fn with_link_style(
+    pub const fn with_link_style(
         mut self,
         color: Color,
         weight: u16,
@@ -477,7 +477,7 @@ impl MessageTextWidget {
             .unwrap_or(TEXT_ANCHOR)
     }
 
-    pub fn with_inert(mut self) -> Self {
+    pub const fn with_inert(mut self) -> Self {
         self.inert = true;
         self
     }
@@ -499,7 +499,7 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_emoji_in_box(mut self) -> Self {
+    pub const fn with_emoji_in_box(mut self) -> Self {
         self.emoji_in_box = true;
         self
     }
@@ -587,7 +587,7 @@ impl MessageTextWidget {
             .map(|_| TextCacheKey::from_text(&self.text));
     }
 
-    pub fn with_markdown(
+    pub const fn with_markdown(
         mut self,
         features: MarkdownFeatures,
     ) -> Self {
@@ -603,7 +603,7 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_emoji_scale(
+    pub const fn with_emoji_scale(
         mut self,
         scale: f32,
     ) -> Self {
@@ -611,7 +611,7 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_line_height(
+    pub const fn with_line_height(
         mut self,
         line_height: f32,
     ) -> Self {
@@ -730,7 +730,7 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_special_mentions(
+    pub const fn with_special_mentions(
         mut self,
         on: bool,
     ) -> Self {
@@ -931,7 +931,7 @@ impl MessageTextWidget {
         }
     }
 
-    fn features(&self) -> MarkdownFeatures {
+    const fn features(&self) -> MarkdownFeatures {
         MarkdownFeatures {
             masked_links: true,
             subtext: false,
@@ -1750,14 +1750,14 @@ fn background_for_metadata(meta: usize) -> Option<Color> {
     }
 }
 
-fn background_radius_for_metadata(meta: usize) -> f32 {
+const fn background_radius_for_metadata(meta: usize) -> f32 {
     match meta {
         META_SPOILER => 4.0,
         _ => 3.0,
     }
 }
 
-fn background_padding_for_metadata(_meta: usize) -> f32 {
+const fn background_padding_for_metadata(_meta: usize) -> f32 {
     0.0
 }
 

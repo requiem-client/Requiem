@@ -160,7 +160,7 @@ pub fn candidates(
 }
 
 #[must_use]
-pub fn is_structural(option: &CommandOption) -> bool {
+pub const fn is_structural(option: &CommandOption) -> bool {
     matches!(
         option.kind,
         option_type::SUB_COMMAND | option_type::SUB_COMMAND_GROUP

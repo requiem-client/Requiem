@@ -75,7 +75,7 @@ impl ConfirmModalProps {
     }
 
     #[must_use]
-    pub fn critical(mut self) -> Self {
+    pub const fn critical(mut self) -> Self {
         self.confirm_variant = ButtonVariant::CriticalPrimary;
         self
     }

@@ -58,7 +58,7 @@ impl LocalTyping {
         Some(if recent { DELAY_LOCAL } else { Duration::ZERO })
     }
 
-    pub fn fire(
+    pub const fn fire(
         &mut self,
         channel: u64,
     ) -> bool {

@@ -28,7 +28,7 @@ impl OwnStatus {
     ];
 
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Online => "online",
             Self::Idle => "idle",
@@ -68,7 +68,7 @@ impl OwnStatus {
     }
 
     #[must_use]
-    pub fn indicator(self) -> PresenceStatus {
+    pub const fn indicator(self) -> PresenceStatus {
         match self {
             Self::Online => PresenceStatus::Online,
             Self::Idle => PresenceStatus::Idle,

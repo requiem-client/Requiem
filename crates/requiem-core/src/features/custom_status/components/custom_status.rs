@@ -149,7 +149,7 @@ impl ClearAfter {
         Self::Never,
     ];
 
-    fn key(self) -> &'static str {
+    const fn key(self) -> &'static str {
         match self {
             Self::Hours24 => "24h",
             Self::Hours4 => "4h",
@@ -165,7 +165,7 @@ impl ClearAfter {
             .find(|c| c.key() == key)
     }
 
-    fn duration(self) -> Option<ChronoDuration> {
+    const fn duration(self) -> Option<ChronoDuration> {
         match self {
             Self::Hours24 => Some(ChronoDuration::hours(24)),
             Self::Hours4 => Some(ChronoDuration::hours(4)),

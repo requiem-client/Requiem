@@ -11,7 +11,7 @@ impl Stack {
     pub const ORDER: [Self; 3] = [Self::Desktop, Self::Web, Self::Plain];
 
     #[must_use]
-    pub fn query(self) -> &'static str {
+    pub const fn query(self) -> &'static str {
         match self {
             Self::Desktop => "encoding=etf&v=9&compress=zstd-stream",
             Self::Web => "encoding=json&v=9&compress=zlib-stream",
@@ -19,7 +19,7 @@ impl Stack {
         }
     }
 
-    fn key(self) -> &'static str {
+    const fn key(self) -> &'static str {
         match self {
             Self::Desktop => "desktop",
             Self::Web => "web",

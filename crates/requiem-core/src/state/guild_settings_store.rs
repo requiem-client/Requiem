@@ -92,7 +92,7 @@ const GUILD_UNREADS_ONLY_MENTIONS: u64 = 1 << 12;
 
 impl ChannelOverride {
     #[must_use]
-    pub fn is_set(&self) -> bool {
+    pub const fn is_set(&self) -> bool {
         self.message_notifications != 3 || self.muted.muted
     }
 }

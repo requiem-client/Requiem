@@ -16,7 +16,7 @@ pub struct ProgressBarProps {
 
 impl ProgressBarProps {
     #[must_use]
-    pub fn new(
+    pub const fn new(
         key: u64,
         fraction: f32,
     ) -> Self {

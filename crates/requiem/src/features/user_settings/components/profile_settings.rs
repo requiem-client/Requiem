@@ -142,7 +142,7 @@ fn solid(color: Color) -> String {
     )
 }
 
-fn rgb(color: i64) -> Color {
+const fn rgb(color: i64) -> Color {
     rgb_color(color as u32)
 }
 

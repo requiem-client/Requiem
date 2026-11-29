@@ -799,7 +799,7 @@ fn choose(pick: Pick) {
     });
 }
 
-fn role_color(color: i64) -> skia_safe::Color {
+const fn role_color(color: i64) -> skia_safe::Color {
     if color == 0 {
         colors::DEFAULT_ROLE
     } else {

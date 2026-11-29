@@ -1536,7 +1536,7 @@ impl field::Visit for VoiceMessage<'_> {
     }
 }
 
-fn log_level(level: &tracing::Level) -> log::Level {
+const fn log_level(level: &tracing::Level) -> log::Level {
     match *level {
         tracing::Level::ERROR => log::Level::Error,
         tracing::Level::WARN => log::Level::Warn,

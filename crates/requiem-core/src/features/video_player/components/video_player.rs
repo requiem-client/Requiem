@@ -407,7 +407,7 @@ impl VideoWidget {
         }
     }
 
-    fn cache_of(mode: &Mode) -> Option<&VideoCache> {
+    const fn cache_of(mode: &Mode) -> Option<&VideoCache> {
         match mode {
             Mode::Gifv { videos } => Some(videos),
             Mode::Attachment { .. } | Mode::Fullscreen { .. } => None,
@@ -422,11 +422,11 @@ impl VideoWidget {
         }
     }
 
-    fn is_fullscreen(&self) -> bool {
+    const fn is_fullscreen(&self) -> bool {
         matches!(self.mode, Mode::Fullscreen { .. })
     }
 
-    fn is_gifv(&self) -> bool {
+    const fn is_gifv(&self) -> bool {
         matches!(self.mode, Mode::Gifv { .. })
     }
 

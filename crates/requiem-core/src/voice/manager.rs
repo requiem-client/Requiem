@@ -107,7 +107,7 @@ struct JitterBuffer {
 }
 
 impl JitterBuffer {
-    fn new() -> Self {
+    const fn new() -> Self {
         Self {
             next: None,
             pending: BTreeMap::new(),

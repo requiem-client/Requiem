@@ -115,7 +115,7 @@ impl UiEvent {
     }
 
     #[must_use]
-    pub fn is_pointer(&self) -> bool {
+    pub const fn is_pointer(&self) -> bool {
         matches!(
             self,
             Self::MouseMoved { .. }

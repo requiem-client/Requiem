@@ -76,7 +76,7 @@ pub fn make_font_system() -> FontSystem {
 }
 
 #[must_use]
-pub fn gg_sans_family(
+pub const fn gg_sans_family(
     weight: Weight,
     italic: bool,
 ) -> &'static str {

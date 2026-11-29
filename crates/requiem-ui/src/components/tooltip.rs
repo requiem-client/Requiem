@@ -63,7 +63,7 @@ pub enum TooltipColor {
 }
 
 impl TooltipColor {
-    fn class(self) -> &'static str {
+    const fn class(self) -> &'static str {
         match self {
             Self::Primary => classes_tooltip::PRIMARY,
             Self::Green => classes_tooltip::GREEN,

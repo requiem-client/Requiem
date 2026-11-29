@@ -39,7 +39,7 @@ impl SortMode {
         [Self::Newest, Self::Oldest, Self::MostRelevant];
 
     #[must_use]
-    pub fn label(self) -> &'static str {
+    pub const fn label(self) -> &'static str {
         match self {
             Self::Newest => "Newest",
             Self::Oldest => "Oldest",
@@ -47,7 +47,7 @@ impl SortMode {
         }
     }
 
-    fn params(self) -> (&'static str, &'static str) {
+    const fn params(self) -> (&'static str, &'static str) {
         match self {
             Self::Newest => ("timestamp", "desc"),
             Self::Oldest => ("timestamp", "asc"),

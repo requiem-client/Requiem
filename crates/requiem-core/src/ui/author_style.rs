@@ -105,7 +105,7 @@ fn spoofed_roles(
         .collect()
 }
 
-fn rgb(value: i64) -> Color {
+const fn rgb(value: i64) -> Color {
     Color::from_rgb((value >> 16) as u8, (value >> 8) as u8, value as u8)
 }
 
@@ -135,7 +135,7 @@ pub fn role_fill(role: &Role) -> Option<NameFill> {
     Some(NameFill::Gradient(colors))
 }
 
-fn role_has_color(role: &Role) -> bool {
+const fn role_has_color(role: &Role) -> bool {
     role.color != 0 || role.colors.primary_color != 0
 }
 

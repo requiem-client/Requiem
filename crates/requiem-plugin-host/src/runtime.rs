@@ -504,7 +504,7 @@ fn sid_opt<T>(id: Option<Id<T>>) -> Option<Snowflake> {
     id.map(|id| id.get())
 }
 
-fn hid<T>(id: Snowflake) -> Id<T> {
+const fn hid<T>(id: Snowflake) -> Id<T> {
     Id::new(id)
 }
 

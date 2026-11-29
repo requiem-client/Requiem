@@ -195,7 +195,7 @@ impl GlWindow {
     }
 
     #[must_use]
-    pub fn vsync_active(&self) -> bool {
+    pub const fn vsync_active(&self) -> bool {
         self.vsync && !self.vsync_relaxed
     }
 

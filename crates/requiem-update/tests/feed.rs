@@ -33,7 +33,7 @@ fn manifest() -> UpdateManifest {
     }
 }
 
-fn policy<'a>(current: &'a Version) -> Policy<'a> {
+const fn policy<'a>(current: &'a Version) -> Policy<'a> {
     Policy {
         current,
         channel: "stable",

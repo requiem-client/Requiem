@@ -21,12 +21,12 @@ pub struct PopoverCaretWidget {
 
 impl PopoverCaretWidget {
     #[must_use]
-    pub fn new(edge: PointerEdge) -> Self {
+    pub const fn new(edge: PointerEdge) -> Self {
         Self { edge }
     }
 }
 
-fn p(
+const fn p(
     x: f32,
     y: f32,
 ) -> Point {

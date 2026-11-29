@@ -121,7 +121,7 @@ const FRACT_BY_POPULATIONS: f64 = 0.75;
 
 const SIDE: usize = 1 << SIGBITS;
 
-fn color_index(
+const fn color_index(
     r: i64,
     g: i64,
     b: i64,
@@ -147,7 +147,7 @@ enum Axis {
 }
 
 impl VBox {
-    fn volume(&self) -> i64 {
+    const fn volume(&self) -> i64 {
         (self.r2 - self.r1 + 1)
             * (self.g2 - self.g1 + 1)
             * (self.b2 - self.b1 + 1)
@@ -202,7 +202,7 @@ impl VBox {
         }
     }
 
-    fn range(
+    const fn range(
         &self,
         axis: Axis,
     ) -> (i64, i64) {
@@ -213,7 +213,7 @@ impl VBox {
         }
     }
 
-    fn set_range(
+    const fn set_range(
         &mut self,
         axis: Axis,
         lo: i64,
@@ -371,7 +371,7 @@ struct PQueue<F: Fn(&VBox) -> i64> {
 }
 
 impl<F: Fn(&VBox) -> i64> PQueue<F> {
-    fn new(key: F) -> Self {
+    const fn new(key: F) -> Self {
         Self {
             contents: Vec::new(),
             sorted: false,
@@ -396,7 +396,7 @@ impl<F: Fn(&VBox) -> i64> PQueue<F> {
         self.contents.pop()
     }
 
-    fn size(&self) -> usize {
+    const fn size(&self) -> usize {
         self.contents.len()
     }
 }

@@ -8,7 +8,7 @@ pub fn role_color(rgb: i64) -> Option<Color> {
 }
 
 #[must_use]
-pub fn from_id(id: u64) -> Color {
+pub const fn from_id(id: u64) -> Color {
     let r = 70 + (id % 130) as u8;
     let g = 70 + ((id >> 8) % 130) as u8;
     let b = 90 + ((id >> 16) % 130) as u8;

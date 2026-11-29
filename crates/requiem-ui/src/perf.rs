@@ -148,7 +148,7 @@ pub fn take() -> Counters {
 }
 
 #[must_use]
-pub fn process_memory() -> Option<(usize, usize)> {
+pub const fn process_memory() -> Option<(usize, usize)> {
     #[cfg(windows)]
     {
         // SAFETY: plain Win32 calls: `counters` is a zero-initialised struct whose size is stored
@@ -258,7 +258,7 @@ pub fn heap_bytes() -> usize {
 }
 
 #[must_use]
-pub fn win_heap_bytes() -> Option<usize> {
+pub const fn win_heap_bytes() -> Option<usize> {
     #[cfg(windows)]
     {
         // SAFETY: `heaps` is a buffer of the length passed to GetProcessHeaps, only the first `n`
@@ -284,7 +284,7 @@ pub fn win_heap_bytes() -> Option<usize> {
 }
 
 #[must_use]
-pub fn committed_by_type() -> Option<(usize, usize, usize)> {
+pub const fn committed_by_type() -> Option<(usize, usize, usize)> {
     #[cfg(windows)]
     {
         let (mut image, mut mapped, mut private) = (0usize, 0usize, 0usize);
@@ -326,7 +326,7 @@ pub fn committed_by_type() -> Option<(usize, usize, usize)> {
 }
 
 #[must_use]
-pub fn working_set_breakdown() -> Option<String> {
+pub const fn working_set_breakdown() -> Option<String> {
     #[cfg(windows)]
     {
         const PAGE: usize = 4096;

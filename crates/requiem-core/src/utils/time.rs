@@ -42,7 +42,7 @@ pub enum TimeFormat {
 
 impl TimeFormat {
     #[must_use]
-    pub fn key(self) -> &'static str {
+    pub const fn key(self) -> &'static str {
         match self {
             Self::Auto => "auto",
             Self::Hour12 => "12h",

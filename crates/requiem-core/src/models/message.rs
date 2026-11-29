@@ -183,14 +183,14 @@ pub struct MessageReference {
 }
 
 impl Message {
-    pub fn has_flag(
+    pub const fn has_flag(
         &self,
         flag: u64,
     ) -> bool {
         self.flags & flag != 0
     }
 
-    pub fn is_command(&self) -> bool {
+    pub const fn is_command(&self) -> bool {
         matches!(
             self.kind,
             message_type::CHAT_INPUT_COMMAND
@@ -198,7 +198,7 @@ impl Message {
         )
     }
 
-    pub fn is_system(&self) -> bool {
+    pub const fn is_system(&self) -> bool {
         !matches!(self.kind, message_type::DEFAULT | message_type::REPLY)
             && (!self.is_command() || self.interaction.is_none())
     }

@@ -84,7 +84,7 @@ impl HoverBoxWidget {
     }
 
     #[must_use]
-    pub fn focusable(
+    pub const fn focusable(
         mut self,
         tab_stop: bool,
     ) -> Self {

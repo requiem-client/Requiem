@@ -198,7 +198,7 @@ pub fn ctrl_shortcut(
 }
 
 #[must_use]
-pub fn named_key(key: &WinitNamedKey) -> Option<NamedKey> {
+pub const fn named_key(key: &WinitNamedKey) -> Option<NamedKey> {
     match key {
         WinitNamedKey::Backspace => Some(NamedKey::Backspace),
         WinitNamedKey::Delete => Some(NamedKey::Delete),

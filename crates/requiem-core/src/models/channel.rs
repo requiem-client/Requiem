@@ -71,7 +71,7 @@ pub struct ThreadMetadata {
     pub create_timestamp: Option<String>,
 }
 
-fn default_auto_archive() -> u32 {
+const fn default_auto_archive() -> u32 {
     1440
 }
 

@@ -157,7 +157,7 @@ impl TextWidget {
         }
     }
 
-    pub fn with_letter_spacing(
+    pub const fn with_letter_spacing(
         mut self,
         em: f32,
     ) -> Self {
@@ -165,7 +165,7 @@ impl TextWidget {
         self
     }
 
-    pub fn with_italic(mut self) -> Self {
+    pub const fn with_italic(mut self) -> Self {
         self.italic = true;
         self
     }
@@ -179,7 +179,7 @@ impl TextWidget {
         self
     }
 
-    pub fn with_line_height(
+    pub const fn with_line_height(
         mut self,
         line_height: f32,
     ) -> Self {
@@ -195,7 +195,7 @@ impl TextWidget {
         )
     }
 
-    pub fn with_center(mut self) -> Self {
+    pub const fn with_center(mut self) -> Self {
         self.centered = true;
         self
     }
@@ -209,7 +209,7 @@ impl TextWidget {
         self
     }
 
-    pub fn with_hover_color(
+    pub const fn with_hover_color(
         mut self,
         hover_color: Color,
     ) -> Self {
@@ -543,7 +543,7 @@ pub fn painted_lines_of(text_prefix: &str) -> Option<(usize, f32)> {
 
 pub(super) const BUFFER_CACHE_SLOTS: usize = 4;
 
-pub(super) fn quantize_width(width: f32) -> f32 {
+pub(super) const fn quantize_width(width: f32) -> f32 {
     width.round()
 }
 

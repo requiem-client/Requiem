@@ -130,7 +130,7 @@ pub struct ClientSession {
 }
 
 impl ClientSession {
-    fn expired(
+    const fn expired(
         &self,
         now_ms: u64,
     ) -> bool {

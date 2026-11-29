@@ -62,7 +62,7 @@ impl CopyInputProps {
     }
 
     #[must_use]
-    pub fn disabled(
+    pub const fn disabled(
         mut self,
         disabled: bool,
     ) -> Self {

@@ -102,7 +102,7 @@ pub struct StyleIndex {
     sibling_interactive: bool,
 }
 
-fn is_interactive(pc: &PseudoClass) -> bool {
+const fn is_interactive(pc: &PseudoClass) -> bool {
     matches!(
         pc,
         PseudoClass::Hover

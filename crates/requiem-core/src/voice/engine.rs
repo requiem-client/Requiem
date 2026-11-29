@@ -193,7 +193,7 @@ impl CapturePipeline {
         self.settings = settings;
     }
 
-    pub fn settings(&self) -> &VoiceSettings {
+    pub const fn settings(&self) -> &VoiceSettings {
         &self.settings
     }
 

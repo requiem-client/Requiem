@@ -28,11 +28,11 @@ impl Backoff {
     }
 
     #[must_use]
-    pub fn fails(&self) -> u32 {
+    pub const fn fails(&self) -> u32 {
         self.fails
     }
 
-    pub fn succeed(&mut self) {
+    pub const fn succeed(&mut self) {
         self.fails = 0;
         self.current = self.min;
     }

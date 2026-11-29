@@ -403,7 +403,7 @@ fn sidebar_order(
     out
 }
 
-fn is_voice(channel: &Channel) -> bool {
+const fn is_voice(channel: &Channel) -> bool {
     matches!(channel.kind, 2 | 13)
 }
 

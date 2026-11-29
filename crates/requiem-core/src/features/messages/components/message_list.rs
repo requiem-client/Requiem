@@ -333,7 +333,7 @@ pub struct ChatColors {
 
 impl ChatColors {
     #[must_use]
-    pub fn desktop() -> Self {
+    pub const fn desktop() -> Self {
         Self {
             text_default: TEXT_DEFAULT,
             text_muted: TEXT_SUBTLE,
@@ -505,14 +505,14 @@ mod skeleton {
     struct Rng(u64);
 
     impl Rng {
-        fn next(&mut self) -> u64 {
+        const fn next(&mut self) -> u64 {
             self.0 ^= self.0 << 13;
             self.0 ^= self.0 >> 7;
             self.0 ^= self.0 << 17;
             self.0
         }
 
-        fn range(
+        const fn range(
             &mut self,
             lo: u64,
             hi: u64,

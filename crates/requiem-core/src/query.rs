@@ -39,7 +39,7 @@ pub struct QueryResult<T> {
 
 impl<T> QueryResult<T> {
     #[must_use]
-    pub fn is_hard_error(&self) -> bool {
+    pub const fn is_hard_error(&self) -> bool {
         self.data.is_none() && self.error.is_some()
     }
 }

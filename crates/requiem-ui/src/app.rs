@@ -463,12 +463,12 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_custom_chrome(mut self) -> Self {
+    pub const fn with_custom_chrome(mut self) -> Self {
         self.handler.custom_chrome = true;
         self
     }
 
-    pub fn with_fixed_window_size(
+    pub const fn with_fixed_window_size(
         mut self,
         width: f32,
         height: f32,
@@ -477,7 +477,7 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_frameless_window(mut self) -> Self {
+    pub const fn with_frameless_window(mut self) -> Self {
         self.handler.frameless = true;
         self
     }
@@ -1190,7 +1190,7 @@ fn size_and_center_logical(
     }
 }
 
-pub(crate) fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
+pub(crate) const fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
     match icon {
         event::CursorIcon::Default => CursorIcon::Default,
         event::CursorIcon::Pointer => CursorIcon::Pointer,
@@ -1204,7 +1204,7 @@ pub(crate) fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
     }
 }
 
-fn map_mouse_button(button: winit_event::MouseButton) -> MouseButton {
+const fn map_mouse_button(button: winit_event::MouseButton) -> MouseButton {
     match button {
         EventMouseButton::Left => MouseButton::Left,
         EventMouseButton::Right => MouseButton::Right,
@@ -2097,7 +2097,7 @@ fn draw_debug_overlay(
     canvas.restore();
 }
 
-pub(crate) fn modified_nav_key(
+pub(crate) const fn modified_nav_key(
     key: NamedKey,
     word: bool,
     super_key: bool,

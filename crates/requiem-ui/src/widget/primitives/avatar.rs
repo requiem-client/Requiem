@@ -179,7 +179,7 @@ impl AvatarWidget {
     }
 
     #[must_use]
-    pub fn with_status_cutout(
+    pub const fn with_status_cutout(
         mut self,
         cutout: Option<StatusCutout>,
     ) -> Self {

@@ -331,7 +331,7 @@ impl UdpTransport {
         Ok(())
     }
 
-    pub fn server(&self) -> SocketAddr {
+    pub const fn server(&self) -> SocketAddr {
         self.server
     }
 

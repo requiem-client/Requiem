@@ -182,7 +182,7 @@ impl WheelAnimation {
     }
 
     #[must_use]
-    pub fn target(&self) -> f32 {
+    pub const fn target(&self) -> f32 {
         self.target as f32
     }
 
@@ -300,7 +300,7 @@ pub struct SpringScroll {
 
 impl SpringScroll {
     #[must_use]
-    pub fn new(
+    pub const fn new(
         from: f32,
         target: f32,
     ) -> Self {
@@ -314,11 +314,11 @@ impl SpringScroll {
     }
 
     #[must_use]
-    pub fn target(&self) -> f32 {
+    pub const fn target(&self) -> f32 {
         self.target
     }
 
-    pub fn clamp_target(
+    pub const fn clamp_target(
         &mut self,
         max: f32,
     ) {

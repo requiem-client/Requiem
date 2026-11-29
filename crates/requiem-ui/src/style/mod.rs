@@ -149,7 +149,7 @@ impl BlendMode {
     }
 
     #[must_use]
-    pub fn to_skia(self) -> skia_safe::BlendMode {
+    pub const fn to_skia(self) -> skia_safe::BlendMode {
         match self {
             Self::Multiply => skia_safe::BlendMode::Multiply,
             Self::Screen => skia_safe::BlendMode::Screen,

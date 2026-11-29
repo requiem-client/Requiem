@@ -277,15 +277,15 @@ impl AssetStore {
         })
     }
 
-    pub fn manifest(&self) -> &Manifest {
+    pub const fn manifest(&self) -> &Manifest {
         &self.manifest
     }
 
-    pub fn client_info(&self) -> &ClientInfo {
+    pub const fn client_info(&self) -> &ClientInfo {
         &self.manifest.client
     }
 
-    pub fn manifest_source(&self) -> ManifestSource {
+    pub const fn manifest_source(&self) -> ManifestSource {
         self.source
     }
 

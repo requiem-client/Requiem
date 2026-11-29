@@ -95,7 +95,7 @@ struct Info {
     get_nitro: bool,
 }
 
-fn custom_info(
+const fn custom_info(
     joined: bool,
     current: bool,
     nitro: bool,

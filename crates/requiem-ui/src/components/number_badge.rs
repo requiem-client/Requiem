@@ -26,7 +26,7 @@ crate::builder_fields!(NumberBadgeProps {
 
 impl NumberBadgeProps {
     #[must_use]
-    pub fn new(count: u32) -> Self {
+    pub const fn new(count: u32) -> Self {
         Self { count, fonts: None }
     }
 
@@ -37,7 +37,7 @@ impl NumberBadgeProps {
 }
 
 #[must_use]
-pub fn badge_width(count: u32) -> f32 {
+pub const fn badge_width(count: u32) -> f32 {
     match count {
         0..=9 => 16.0,
         10..=99 => 22.0,

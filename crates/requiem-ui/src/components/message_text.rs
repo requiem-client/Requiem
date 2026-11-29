@@ -138,7 +138,7 @@ struct Leaf {
 }
 
 impl Leaf {
-    fn plain(props: &MessageTextProps) -> Self {
+    const fn plain(props: &MessageTextProps) -> Self {
         Self {
             size: props.size,
             color: props.color,
@@ -433,7 +433,7 @@ impl Shared {
     }
 }
 
-fn margins(
+const fn margins(
     block: &Block,
     first: bool,
 ) -> (f32, f32) {

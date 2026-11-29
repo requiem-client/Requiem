@@ -717,7 +717,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_markdown(
+    pub const fn with_markdown(
         mut self,
         markdown: MarkdownFeatures,
     ) -> Self {
@@ -773,7 +773,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_auto_width(
+    pub const fn with_auto_width(
         mut self,
         on: bool,
     ) -> Self {
@@ -815,22 +815,22 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_password(mut self) -> Self {
+    pub const fn with_password(mut self) -> Self {
         self.password = true;
         self
     }
 
-    pub fn with_read_only(mut self) -> Self {
+    pub const fn with_read_only(mut self) -> Self {
         self.read_only = true;
         self
     }
 
-    pub fn with_disabled(mut self) -> Self {
+    pub const fn with_disabled(mut self) -> Self {
         self.disabled = true;
         self
     }
 
-    pub fn with_max_length(
+    pub const fn with_max_length(
         mut self,
         max: usize,
     ) -> Self {
@@ -838,7 +838,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_clear_button(mut self) -> Self {
+    pub const fn with_clear_button(mut self) -> Self {
         self.clearable = true;
         self.inset_right = CLEAR_ZONE;
         self
@@ -852,7 +852,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_placeholder_font_size(
+    pub const fn with_placeholder_font_size(
         mut self,
         size: f32,
     ) -> Self {
@@ -860,7 +860,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_insets(
+    pub const fn with_insets(
         mut self,
         left: f32,
         right: f32,
@@ -874,16 +874,16 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_wrap(mut self) -> Self {
+    pub const fn with_wrap(mut self) -> Self {
         self.wrap = true;
         self
     }
 
-    fn wraps(&self) -> bool {
+    const fn wraps(&self) -> bool {
         self.wrap || self.multiline
     }
 
-    fn text_wrap_width(&self) -> Option<f32> {
+    const fn text_wrap_width(&self) -> Option<f32> {
         if self.wraps() {
             self.wrap_width.get()
         } else {
@@ -918,7 +918,7 @@ impl TextInputWidget {
         }
     }
 
-    pub fn with_line_height(
+    pub const fn with_line_height(
         mut self,
         px: f32,
     ) -> Self {
@@ -926,7 +926,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_vertical_padding(
+    pub const fn with_vertical_padding(
         mut self,
         px: f32,
     ) -> Self {
@@ -963,12 +963,12 @@ impl TextInputWidget {
         rect.y + pad - self.scroll_y.get()
     }
 
-    pub fn with_multiline(mut self) -> Self {
+    pub const fn with_multiline(mut self) -> Self {
         self.multiline = true;
         self
     }
 
-    pub fn with_focus_border_color(
+    pub const fn with_focus_border_color(
         mut self,
         color: Color,
     ) -> Self {
@@ -976,7 +976,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_popup_outset(
+    pub const fn with_popup_outset(
         mut self,
         left: f32,
         right: f32,
@@ -1047,7 +1047,7 @@ impl TextInputWidget {
         self.history.last_ended_in_space = ends_in_space;
     }
 
-    pub fn caret_state(&self) -> (usize, Option<usize>) {
+    pub const fn caret_state(&self) -> (usize, Option<usize>) {
         (self.cursor, self.selection_anchor)
     }
 
@@ -1126,11 +1126,11 @@ impl TextInputWidget {
         Some(anchor.min(self.cursor)..anchor.max(self.cursor))
     }
 
-    fn clear_selection(&mut self) {
+    const fn clear_selection(&mut self) {
         self.selection_anchor = None;
     }
 
-    fn extend_selection(&mut self) {
+    const fn extend_selection(&mut self) {
         if self.selection_anchor.is_none() {
             self.selection_anchor = Some(self.cursor);
         }
@@ -1479,7 +1479,7 @@ impl TextInputWidget {
         })
     }
 
-    fn move_popup_selection(
+    const fn move_popup_selection(
         &mut self,
         delta: isize,
     ) {
@@ -1739,14 +1739,14 @@ impl TextInputWidget {
         }
     }
 
-    fn background_radius_for_metadata(meta: usize) -> f32 {
+    const fn background_radius_for_metadata(meta: usize) -> f32 {
         match meta {
             META_SPOILER => 4.0,
             _ => 3.0,
         }
     }
 
-    fn background_padding_for_metadata(meta: usize) -> f32 {
+    const fn background_padding_for_metadata(meta: usize) -> f32 {
         if meta >= META_CHIP_BASE { 2.0 } else { 0.0 }
     }
 

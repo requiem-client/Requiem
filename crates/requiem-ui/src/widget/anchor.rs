@@ -25,7 +25,7 @@ pub struct Anchor {
 
 impl Anchor {
     #[must_use]
-    pub fn new(target: AbsoluteRect) -> Self {
+    pub const fn new(target: AbsoluteRect) -> Self {
         Self {
             target,
             position: PopoverSide::Right,
@@ -37,7 +37,7 @@ impl Anchor {
     }
 
     #[must_use]
-    pub fn position(
+    pub const fn position(
         mut self,
         position: PopoverSide,
     ) -> Self {
@@ -46,7 +46,7 @@ impl Anchor {
     }
 
     #[must_use]
-    pub fn align(
+    pub const fn align(
         mut self,
         align: PopoverAlign,
     ) -> Self {
@@ -55,7 +55,7 @@ impl Anchor {
     }
 
     #[must_use]
-    pub fn spacing(
+    pub const fn spacing(
         mut self,
         spacing: f32,
     ) -> Self {
@@ -64,7 +64,7 @@ impl Anchor {
     }
 
     #[must_use]
-    pub fn auto_invert(
+    pub const fn auto_invert(
         mut self,
         on: bool,
     ) -> Self {
@@ -73,7 +73,7 @@ impl Anchor {
     }
 
     #[must_use]
-    pub fn nudge(
+    pub const fn nudge(
         mut self,
         on: bool,
     ) -> Self {
@@ -93,7 +93,7 @@ pub fn viewport() -> AbsoluteRect {
     }
 }
 
-fn opposite(side: PopoverSide) -> PopoverSide {
+const fn opposite(side: PopoverSide) -> PopoverSide {
     match side {
         PopoverSide::Top => PopoverSide::Bottom,
         PopoverSide::Bottom => PopoverSide::Top,

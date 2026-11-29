@@ -1810,7 +1810,7 @@ fn set_focus(
     refresh_focus_styles(tree);
 }
 
-pub(crate) fn refresh_focus_styles(tree: &mut WidgetTree) {
+pub(crate) const fn refresh_focus_styles(tree: &mut WidgetTree) {
     tree.invalidate_styles();
 }
 

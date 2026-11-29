@@ -1831,7 +1831,7 @@ fn build_badge() -> Node {
     )
 }
 
-fn subnav_thumb_offset_class(index: usize) -> &'static str {
+const fn subnav_thumb_offset_class(index: usize) -> &'static str {
     match index {
         0 => settings_modal::SETTINGS_SUBNAV_THUMB_0,
         1 => settings_modal::SETTINGS_SUBNAV_THUMB_1,

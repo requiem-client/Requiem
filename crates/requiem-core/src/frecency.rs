@@ -45,7 +45,7 @@ pub struct Frecency {
     items: Vec<(String, Item)>,
 }
 
-fn weight(days: u64) -> u64 {
+const fn weight(days: u64) -> u64 {
     match days {
         0..=3 => 100,
         4..=15 => 70,
@@ -85,7 +85,7 @@ impl Item {
 
 impl Frecency {
     #[must_use]
-    pub fn from_items(items: Vec<(String, Item)>) -> Self {
+    pub const fn from_items(items: Vec<(String, Item)>) -> Self {
         Self { items }
     }
 
@@ -95,7 +95,7 @@ impl Frecency {
     }
 
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 

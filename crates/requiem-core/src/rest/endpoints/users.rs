@@ -171,7 +171,7 @@ pub struct ProfileUpdate {
 
 impl ProfileUpdate {
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.pronouns.is_none()
             && self.bio.is_none()
             && self.accent_color.is_none()
@@ -219,7 +219,7 @@ pub struct AccountUpdate {
 
 impl AccountUpdate {
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.display_name.is_none() && self.avatar.is_none()
     }
 }

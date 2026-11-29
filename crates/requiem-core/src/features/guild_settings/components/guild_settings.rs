@@ -709,7 +709,7 @@ pub fn save_profile(
 }
 
 #[must_use]
-pub fn pending_icon(profile: &ProfileDraft) -> Option<&PendingUpload> {
+pub const fn pending_icon(profile: &ProfileDraft) -> Option<&PendingUpload> {
     profile.icon.shown()
 }
 
@@ -725,7 +725,7 @@ pub fn can_grant(
 }
 
 #[must_use]
-pub fn everyone_id(guild_id: Id<GuildMarker>) -> Id<RoleMarker> {
+pub const fn everyone_id(guild_id: Id<GuildMarker>) -> Id<RoleMarker> {
     Id::new(guild_id.get())
 }
 

@@ -62,7 +62,7 @@ impl Resource {
     }
 
     #[must_use]
-    pub fn http2_weight(self) -> u16 {
+    pub const fn http2_weight(self) -> u16 {
         match self {
             Self::Font => 256,
             Self::Upload => 220,

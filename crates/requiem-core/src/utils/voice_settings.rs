@@ -39,7 +39,7 @@ impl InputProfile {
     ];
 
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::VoiceIsolation => "VOICE_ISOLATION",
             Self::Studio => "STUDIO",
@@ -67,7 +67,7 @@ pub enum AudioSubsystem {
 
 impl AudioSubsystem {
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Standard => "STANDARD",
             Self::Asio => "ASIO",
@@ -203,7 +203,7 @@ impl Default for VoiceSettings {
 
 impl VoiceSettings {
     #[must_use]
-    pub fn is_input_profile_custom(&self) -> bool {
+    pub const fn is_input_profile_custom(&self) -> bool {
         matches!(self.active_input_profile, None | Some(InputProfile::Custom))
     }
 

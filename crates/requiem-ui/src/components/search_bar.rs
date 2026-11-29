@@ -64,7 +64,7 @@ impl SearchBarProps {
     }
 
     #[must_use]
-    pub fn autofocus(
+    pub const fn autofocus(
         mut self,
         autofocus: bool,
     ) -> Self {
@@ -74,7 +74,7 @@ impl SearchBarProps {
 
     /// An X that empties the query while it has text.
     #[must_use]
-    pub fn clearable(
+    pub const fn clearable(
         mut self,
         clearable: bool,
     ) -> Self {

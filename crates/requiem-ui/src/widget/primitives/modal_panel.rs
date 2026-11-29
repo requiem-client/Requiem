@@ -65,7 +65,7 @@ pub struct ModalPanelWidget {
 
 impl ModalPanelWidget {
     #[must_use]
-    pub fn new(toggle: ToggleState) -> Self {
+    pub const fn new(toggle: ToggleState) -> Self {
         Self { toggle }
     }
 }

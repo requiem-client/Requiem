@@ -1772,7 +1772,7 @@ fn layers_tab() -> Node {
         .child(list)
 }
 
-fn status_color(entry: &NetEntry) -> Color {
+const fn status_color(entry: &NetEntry) -> Color {
     match entry.status {
         Some(s) if s < 300 => Color::from_argb(255, 0x5E, 0xB4, 0x79),
         Some(s) if s < 400 => TEXT_SECONDARY,

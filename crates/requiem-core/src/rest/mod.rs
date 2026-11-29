@@ -422,7 +422,7 @@ impl HttpClient {
     }
 
     #[must_use]
-    pub fn client(&self) -> &wreq::Client {
+    pub const fn client(&self) -> &wreq::Client {
         &self.client
     }
 

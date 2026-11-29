@@ -32,19 +32,19 @@ pub struct Relationship {
 
 impl Relationship {
     #[must_use]
-    pub fn is_friend(&self) -> bool {
+    pub const fn is_friend(&self) -> bool {
         self.kind == FRIEND
     }
     #[must_use]
-    pub fn is_incoming(&self) -> bool {
+    pub const fn is_incoming(&self) -> bool {
         self.kind == PENDING_INCOMING
     }
     #[must_use]
-    pub fn is_outgoing(&self) -> bool {
+    pub const fn is_outgoing(&self) -> bool {
         self.kind == PENDING_OUTGOING
     }
     #[must_use]
-    pub fn is_blocked(&self) -> bool {
+    pub const fn is_blocked(&self) -> bool {
         self.kind == BLOCKED
     }
 

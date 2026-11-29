@@ -365,7 +365,7 @@ fn at(
     }
 }
 
-fn hms(
+const fn hms(
     h: u32,
     m: u32,
     s: u32,
@@ -373,7 +373,7 @@ fn hms(
     NaiveTime::from_hms_opt(h, m, s)
 }
 
-fn plain_hour(hour: u32) -> u32 {
+const fn plain_hour(hour: u32) -> u32 {
     match hour {
         1..=6 => hour + 12,
         _ => hour,
@@ -1021,7 +1021,7 @@ impl Period {
         }
     }
 
-    fn names(self) -> (&'static str, &'static str, &'static str) {
+    const fn names(self) -> (&'static str, &'static str, &'static str) {
         match self {
             Self::Day => (
                 "time-panel-yesterday",

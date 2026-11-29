@@ -71,7 +71,7 @@ pub enum Platform {
 impl Platform {
     /// The OS this build is running on.
     #[must_use]
-    pub fn host() -> Self {
+    pub const fn host() -> Self {
         if cfg!(target_os = "windows") {
             Self::Windows
         } else if cfg!(target_os = "macos") {
@@ -86,18 +86,18 @@ impl Platform {
     /// since Discord's abuse systems treat Linux clients far more harshly. Anything that
     /// should follow the real OS uses [`Platform::host`].
     #[must_use]
-    pub fn current() -> Self {
+    pub const fn current() -> Self {
         Self::presented_for(Self::host())
     }
 
-    fn presented_for(host: Self) -> Self {
+    const fn presented_for(host: Self) -> Self {
         match host {
             Self::Linux => Self::Windows,
             other => other,
         }
     }
 
-    fn key(self) -> &'static str {
+    const fn key(self) -> &'static str {
         match self {
             Self::Windows => "windows",
             Self::MacOs => "osx",
@@ -105,7 +105,7 @@ impl Platform {
         }
     }
 
-    fn user_agent_os(self) -> &'static str {
+    const fn user_agent_os(self) -> &'static str {
         match self {
             Self::Windows => "Windows NT 10.0; Win64; x64",
             Self::MacOs => "Macintosh; Intel Mac OS X 10_15_7",
@@ -113,7 +113,7 @@ impl Platform {
         }
     }
 
-    pub(crate) fn client_hint_platform(self) -> &'static str {
+    pub(crate) const fn client_hint_platform(self) -> &'static str {
         match self {
             Self::Windows => "\"Windows\"",
             Self::MacOs => "\"macOS\"",
@@ -121,7 +121,7 @@ impl Platform {
         }
     }
 
-    pub(crate) fn wreq(self) -> wreq_util::Platform {
+    pub(crate) const fn wreq(self) -> wreq_util::Platform {
         match self {
             Self::Windows => wreq_util::Platform::Windows,
             Self::MacOs => wreq_util::Platform::MacOS,
@@ -219,7 +219,7 @@ pub fn chrome_version() -> String {
         .unwrap_or_else(|| "0.0.0.0".to_string())
 }
 
-fn profile_for(major: u32) -> Option<wreq_util::Profile> {
+const fn profile_for(major: u32) -> Option<wreq_util::Profile> {
     use wreq_util::Profile::*;
     Some(match major {
         137 => Chrome137,

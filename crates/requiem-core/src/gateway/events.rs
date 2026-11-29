@@ -27,7 +27,7 @@ pub struct GatewayEvent {
 
 impl GatewayEvent {
     #[must_use]
-    pub fn from_raw(
+    pub const fn from_raw(
         name: String,
         raw: Box<RawValue>,
     ) -> Self {

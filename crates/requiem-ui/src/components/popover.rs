@@ -24,7 +24,7 @@ pub struct PopoverProps {
 
 impl PopoverProps {
     #[must_use]
-    pub fn position(
+    pub const fn position(
         mut self,
         x: f32,
         y: f32,
@@ -34,7 +34,7 @@ impl PopoverProps {
     }
 
     #[must_use]
-    pub fn anchor(
+    pub const fn anchor(
         mut self,
         anchor: Anchor,
     ) -> Self {

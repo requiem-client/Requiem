@@ -13,7 +13,7 @@ pub fn same_dir(
     norm(a) == norm(b)
 }
 
-pub fn sync_version(
+pub const fn sync_version(
     install: &Path,
     version: &str,
 ) {

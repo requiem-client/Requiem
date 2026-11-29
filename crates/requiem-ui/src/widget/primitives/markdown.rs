@@ -726,7 +726,7 @@ pub(crate) fn quoted_lines_excluding(
         .collect()
 }
 
-fn quote_marker_len(line: &str) -> Option<usize> {
+const fn quote_marker_len(line: &str) -> Option<usize> {
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t') {

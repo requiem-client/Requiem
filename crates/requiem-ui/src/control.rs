@@ -32,7 +32,7 @@ use crate::{
     },
 };
 
-fn recompute_if_styled(tree: &mut WidgetTree) {
+const fn recompute_if_styled(tree: &mut WidgetTree) {
     tree.invalidate_styles();
 }
 

@@ -153,7 +153,7 @@ pub const SORT_MENU_DOM_ID: &str = "search-sort-menu";
 pub const SORT_BUTTON_DOM_ID: &str = "search-sort-button";
 
 #[must_use]
-pub fn scope_for(channel: &Channel) -> SearchScope {
+pub const fn scope_for(channel: &Channel) -> SearchScope {
     match channel.guild_id {
         Some(guild_id) => SearchScope::Guild(guild_id),
         None => SearchScope::Channel(channel.id),
@@ -396,7 +396,7 @@ fn is_active(search: &SearchState) -> bool {
     parsed.pending(&text).is_some() || !parsed.free_text(&text).is_empty()
 }
 
-fn effective_selected(
+const fn effective_selected(
     selected: usize,
     active: bool,
     rows: usize,

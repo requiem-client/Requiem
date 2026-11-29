@@ -80,7 +80,7 @@ impl RadioOption {
     }
 
     #[must_use]
-    pub fn disabled(
+    pub const fn disabled(
         mut self,
         disabled: bool,
     ) -> Self {
@@ -89,7 +89,7 @@ impl RadioOption {
     }
 
     #[must_use]
-    pub fn markup(mut self) -> Self {
+    pub const fn markup(mut self) -> Self {
         self.markup = true;
         self
     }

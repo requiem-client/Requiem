@@ -233,7 +233,7 @@ pub struct Env {
     pub tick: Signal<u64>,
 }
 
-fn role_color(role_color: i64) -> Color {
+const fn role_color(role_color: i64) -> Color {
     if role_color == 0 {
         DEFAULT_ROLE
     } else {

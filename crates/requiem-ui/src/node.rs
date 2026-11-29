@@ -97,7 +97,7 @@ impl Node {
     }
 
     #[must_use]
-    pub fn retained(
+    pub const fn retained(
         mut self,
         key: u64,
         version: u64,
@@ -207,19 +207,19 @@ impl Node {
     }
 
     #[must_use]
-    pub fn wants_focus(mut self) -> Self {
+    pub const fn wants_focus(mut self) -> Self {
         self.wants_focus = true;
         self
     }
 
     #[must_use]
-    pub fn focus_scope(mut self) -> Self {
+    pub const fn focus_scope(mut self) -> Self {
         self.wants_focus_scope = true;
         self
     }
 
     #[must_use]
-    pub fn focus_ring_host(mut self) -> Self {
+    pub const fn focus_ring_host(mut self) -> Self {
         self.focus_ring_host = true;
         self
     }

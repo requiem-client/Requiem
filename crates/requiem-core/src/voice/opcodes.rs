@@ -68,7 +68,7 @@ pub mod close {
     pub const REPEATED_MLS_INVALID_MESSAGES: u16 = 4803;
 
     #[must_use]
-    pub fn is_fatal(code: u16) -> bool {
+    pub const fn is_fatal(code: u16) -> bool {
         matches!(
             code,
             AUTHENTICATION_FAILED
@@ -336,7 +336,7 @@ pub enum ProposalsOperationType {
 
 impl ProposalsOperationType {
     #[must_use]
-    pub fn from_byte(byte: u8) -> Option<Self> {
+    pub const fn from_byte(byte: u8) -> Option<Self> {
         match byte {
             0 => Some(Self::Append),
             1 => Some(Self::Revoke),

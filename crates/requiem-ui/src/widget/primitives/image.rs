@@ -50,7 +50,7 @@ pub struct ImageWidget {
 
 impl ImageWidget {
     #[must_use]
-    pub fn new(image: Option<Image>) -> Self {
+    pub const fn new(image: Option<Image>) -> Self {
         Self {
             image,
             src_rect: None,
@@ -61,7 +61,7 @@ impl ImageWidget {
     }
 
     #[must_use]
-    pub fn with_src_rect(
+    pub const fn with_src_rect(
         mut self,
         x: f32,
         y: f32,
@@ -73,20 +73,20 @@ impl ImageWidget {
     }
 
     #[must_use]
-    pub fn with_cover(mut self) -> Self {
+    pub const fn with_cover(mut self) -> Self {
         self.cover = true;
         self
     }
 
     #[must_use]
-    pub fn with_cover_centered(mut self) -> Self {
+    pub const fn with_cover_centered(mut self) -> Self {
         self.cover = true;
         self.cover_centered = true;
         self
     }
 
     #[must_use]
-    pub fn with_intrinsic_size(
+    pub const fn with_intrinsic_size(
         mut self,
         width: f32,
         height: f32,

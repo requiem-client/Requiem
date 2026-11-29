@@ -136,7 +136,7 @@ impl ReadState {
             })
     }
 
-    fn ack_local(
+    const fn ack_local(
         &mut self,
         message_id: u64,
     ) {
@@ -148,7 +148,7 @@ impl ReadState {
     }
 }
 
-fn is_readable_kind(kind: u8) -> bool {
+const fn is_readable_kind(kind: u8) -> bool {
     matches!(kind, 0 | 1 | 2 | 3 | 5 | 10 | 11 | 12 | 13 | 15 | 16)
 }
 

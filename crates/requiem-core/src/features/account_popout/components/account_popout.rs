@@ -442,7 +442,7 @@ impl MenuRow {
         self
     }
 
-    fn selected(
+    const fn selected(
         mut self,
         selected: bool,
     ) -> Self {

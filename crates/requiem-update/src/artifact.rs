@@ -42,7 +42,7 @@ impl ArtifactCheck {
     }
 
     #[must_use]
-    pub fn seen(&self) -> u64 {
+    pub const fn seen(&self) -> u64 {
         self.seen
     }
 

@@ -174,7 +174,7 @@ impl TextProps {
 }
 
 #[must_use]
-pub fn line_clamp_class(lines: u32) -> &'static str {
+pub const fn line_clamp_class(lines: u32) -> &'static str {
     match lines {
         0 | 1 => classes_text::LINE_CLAMP_1,
         2 => classes_text::LINE_CLAMP_2,

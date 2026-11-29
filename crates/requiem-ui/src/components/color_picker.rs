@@ -81,7 +81,7 @@ pub fn format_hex_color(rgb: u32) -> String {
 }
 
 #[must_use]
-pub fn rgb_color(rgb: u32) -> Color {
+pub const fn rgb_color(rgb: u32) -> Color {
     Color::from_rgb(
         ((rgb >> 16) & 0xFF) as u8,
         ((rgb >> 8) & 0xFF) as u8,

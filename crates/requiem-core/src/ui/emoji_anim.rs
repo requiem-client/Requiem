@@ -417,7 +417,7 @@ impl EmojiImageWidget {
         }
     }
 
-    pub fn frame_edge(
+    pub const fn frame_edge(
         mut self,
         edge: i32,
     ) -> Self {
