@@ -1,46 +1,86 @@
-use crate::ui::classes::pins as pins_cls;
-use crate::ui::classes::threads as cls;
-use crate::models::id;
-use crate::models::message::message_flags;
-use crate::models;
-use crate::rest::endpoints::messages;
-use crate::rest::endpoints::threads;
-use crate::rest::endpoints;
-use crate::state;
-use crate::ui::author_style;
-use crate::ui::classes::pins;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::guild_settings;
-use crate::ui::profile_popout;
-use crate::ui::thread_browser;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::time;
-use requiem_ui::colors;
-use requiem_ui::components::MessageTextProps;
-use requiem_ui::components::message_text;
-use requiem_ui::components;
-use requiem_ui::widget::AbsoluteRect;
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, ContextItem, FormItemProps, SelectOption, SelectProps,
-    StackProps, SwitchProps, TextInputProps, TextProps, TextVariant, div, icon,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ContextItem,
+    FormItemProps,
+    MessageTextProps,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    SwitchProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    message_text,
 };
 use requiem_ui::control::section;
+use requiem_ui::icons::{
+    THREAD,
+    X_SMALL,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    colors,
+    components,
+};
 use serde_json::json;
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker};
-use crate::models::{Channel, Id, Permissions};
-use crate::ui::context_menu as menu;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+};
+use crate::models::message::message_flags;
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+    id,
+};
+use crate::rest::endpoints;
+use crate::rest::endpoints::{
+    messages,
+    threads,
+};
+use crate::ui::classes::{
+    pins as pins_cls,
+    pins,
+    threads as cls,
+};
 use crate::ui::home::HomeEnv;
-use requiem_ui::icons::{THREAD, X_SMALL};
+use crate::ui::{
+    author_style,
+    context_menu,
+    context_menu as menu,
+    context_menus,
+    guild_settings,
+    profile_popout,
+    thread_browser,
+    twemoji,
+};
+use crate::utils::time;
+use crate::{
+    models,
+    state,
+    ui,
+};
 
 const ARCHIVE_OPTIONS: [(u32, &str); 4] = [
     (60, "threads-1-hour"),
@@ -68,11 +108,13 @@ struct ThreadTarget {
     message_id: Option<Id<MessageMarker>>,
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, env: Rc<dyn Fn() -> HomeEnv>) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    env: Rc<dyn Fn() -> HomeEnv>,
+) -> Effect {
     ENV.with(|slot| *slot.borrow_mut() = Some(env.clone()));
-    section(tree, parent, move || {
-        thread_browser::layer(&env())
-    })
+    section(tree, parent, move || thread_browser::layer(&env()))
 }
 
 pub fn env() -> Option<HomeEnv> {
@@ -131,14 +173,8 @@ fn create() {
         &env.queries,
         move || async move {
             let mut thread = if let Some(message_id) = target.message_id {
-                threads::create_from_message(
-                    &http,
-                    target.channel_id,
-                    message_id,
-                    &name,
-                    archive,
-                )
-                .await?
+                threads::create_from_message(&http, target.channel_id, message_id, &name, archive)
+                    .await?
             } else {
                 threads::create(
                     &http,
@@ -267,10 +303,7 @@ fn create_sidebar() -> Node {
                 .variant(ButtonVariant::Bare)
                 .on_click(close_create)
                 .build()
-                .child(
-                    icon(X_SMALL, colors::TEXT_MUTED)
-                        .style("width: 20px; height: 20px;"),
-                ),
+                .child(icon(X_SMALL, colors::TEXT_MUTED).style("width: 20px; height: 20px;")),
         ]),
         div().class(cls::BODY).children([settings, composer]),
     ])
@@ -304,7 +337,10 @@ pub fn leave(thread_id: Id<ChannelMarker>) {
     );
 }
 
-fn patch(thread_id: Id<ChannelMarker>, fields: serde_json::Value) {
+fn patch(
+    thread_id: Id<ChannelMarker>,
+    fields: serde_json::Value,
+) {
     let Some(env) = env() else { return };
     let (http, state) = (env.http.clone(), env.state.clone());
     guild_settings::run(
@@ -317,11 +353,18 @@ fn patch(thread_id: Id<ChannelMarker>, fields: serde_json::Value) {
     );
 }
 
-pub fn set_archived(thread_id: Id<ChannelMarker>, archived: bool, locked: bool) {
+pub fn set_archived(
+    thread_id: Id<ChannelMarker>,
+    archived: bool,
+    locked: bool,
+) {
     patch(thread_id, json!({ "archived": archived, "locked": locked }));
 }
 
-pub fn menu_items(state: &state::AppState, channel: &Channel) -> Vec<ContextItem> {
+pub fn menu_items(
+    state: &state::AppState,
+    channel: &Channel,
+) -> Vec<ContextItem> {
     let id = channel.id;
     let parent = channel.parent_id;
     let joined = channel.member.is_some();
@@ -398,7 +441,10 @@ pub fn thread_banner(channel: &Channel) -> Option<Node> {
     Some(div().style("padding: 12px 16px; background-color: var(--background-surface-higher); border-radius: 8px;").child(TextProps::styled(text, TextVariant::TEXT_SM_MEDIUM).color(colors::TEXT_DEFAULT).build()))
 }
 
-pub fn parent_breadcrumb(state: &state::AppState, channel: &Channel) -> Option<Node> {
+pub fn parent_breadcrumb(
+    state: &state::AppState,
+    channel: &Channel,
+) -> Option<Node> {
     let parent = channel
         .parent_id
         .and_then(|parent| ui::find_channel(state, parent).map(|(_, parent)| parent))?;
@@ -413,11 +459,8 @@ pub fn parent_breadcrumb(state: &state::AppState, channel: &Channel) -> Option<N
             })
             .build()
             .children([
-                icon(
-                    ui::channel_icon(state, &parent),
-                    colors::TEXT_MUTED,
-                )
-                .style("width: 16px; height: 16px;"),
+                icon(ui::channel_icon(state, &parent), colors::TEXT_MUTED)
+                    .style("width: 16px; height: 16px;"),
                 TextProps::styled(
                     parent.name.clone().unwrap_or_default(),
                     TextVariant::TEXT_XS_MEDIUM,
@@ -491,9 +534,7 @@ pub fn system_body(
         on_link: Some(on_link),
         ..Default::default()
     });
-    let mut body = div()
-        .class(pins::SYSTEM_BODY)
-        .child(text);
+    let mut body = div().class(pins::SYSTEM_BODY).child(text);
     if let Some(time) = message.format_header_timestamp() {
         body = body.child(
             TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
@@ -503,22 +544,19 @@ pub fn system_body(
                 .class(pins_cls::SYSTEM_TIME),
         );
     }
-    let mut column = div()
-        .class(cls::SYSTEM_COLUMN)
-        .child(body);
+    let mut column = div().class(cls::SYSTEM_COLUMN).child(body);
     if let Some(card) = card {
-        column = column.child(
-            div()
-                .class(cls::SYSTEM_CARD_SLOT)
-                .child(card),
-        );
+        column = column.child(div().class(cls::SYSTEM_CARD_SLOT).child(card));
     }
     column
 }
 
 /// The curved line from the avatar column down to the thread card (Discord's
 /// `.cozy.hasThread::after`). Its row needs the `HAS_THREAD` class.
-pub fn spine(message: &models::Message, system: bool) -> Node {
+pub fn spine(
+    message: &models::Message,
+    system: bool,
+) -> Node {
     let mut spine = div().class(cls::SPINE);
     if system {
         spine = spine.class(cls::SPINE_SYSTEM);
@@ -530,7 +568,10 @@ pub fn spine(message: &models::Message, system: bool) -> Node {
 
 /// The card under a message that started a thread, or under the
 /// thread-created system message. The thread shares the message's id.
-pub fn thread_card(message: &models::Message, system: bool) -> Option<Node> {
+pub fn thread_card(
+    message: &models::Message,
+    system: bool,
+) -> Option<Node> {
     if !message.has_flag(message_flags::HAS_THREAD) {
         return None;
     }
@@ -607,7 +648,10 @@ fn message_count_label(thread: &Channel) -> String {
 }
 
 /// When the thread was last active: its newest message, else its creation.
-pub fn last_activity_ms(state: &state::AppState, thread: &Channel) -> i64 {
+pub fn last_activity_ms(
+    state: &state::AppState,
+    thread: &Channel,
+) -> i64 {
     let last_message = state
         .read_states
         .last_message_id(thread.id)
@@ -640,7 +684,10 @@ pub fn ago(unix_ms: i64) -> String {
     }
 }
 
-fn card_bottom_line(env: &HomeEnv, thread: &Channel) -> Node {
+fn card_bottom_line(
+    env: &HomeEnv,
+    thread: &Channel,
+) -> Node {
     let line = div().class(cls::CARD_BOTTOM);
     let text = |content: String| {
         TextProps::styled(content, TextVariant::TEXT_SM_NORMAL)
@@ -676,7 +723,11 @@ fn card_bottom_line(env: &HomeEnv, thread: &Channel) -> Node {
 
 /// Avatar, name and one line of a thread's newest message (Discord's
 /// `threadMessageAccessory`).
-pub fn recent_message(env: &HomeEnv, thread: &Channel, message: &models::Message) -> Node {
+pub fn recent_message(
+    env: &HomeEnv,
+    thread: &Channel,
+    message: &models::Message,
+) -> Node {
     let author = env.state.users.resolve(&message.author);
     let mut avatar = ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
     if let Some(image) = author.avatar.as_deref().and_then(|hash| {

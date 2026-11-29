@@ -1,16 +1,39 @@
-use crate::index::ParamDefault;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    BTreeSet,
+    HashMap,
+    HashSet,
+};
+use std::{
+    collections,
+    mem,
+    str,
+};
 
-use sha2::{Digest, Sha256};
+use sha2::{
+    Digest,
+    Sha256,
+};
 
-use crate::Error;
-use crate::index::{ExportTarget, FunctionInfo, Module, index_chunk};
-use crate::manifest::{BuildRef, ChunkRef, ClientInfo, Entry, EntryKind, Manifest, SCHEMA};
-use crate::svg;
-use std::collections;
-use std::collections::BTreeSet;
-use std::mem;
-use std::str;
+use crate::index::{
+    ExportTarget,
+    FunctionInfo,
+    Module,
+    ParamDefault,
+    index_chunk,
+};
+use crate::manifest::{
+    BuildRef,
+    ChunkRef,
+    ClientInfo,
+    Entry,
+    EntryKind,
+    Manifest,
+    SCHEMA,
+};
+use crate::{
+    Error,
+    svg,
+};
 
 #[derive(Debug, Clone)]
 pub enum Recipe {
@@ -124,7 +147,11 @@ pub struct Build {
 }
 
 impl Build {
-    pub fn add_chunk(&mut self, url: &str, bytes: &[u8]) -> Result<(), Error> {
+    pub fn add_chunk(
+        &mut self,
+        url: &str,
+        bytes: &[u8],
+    ) -> Result<(), Error> {
         let source = str::from_utf8(bytes).map_err(|e| Error::Parse(e.to_string()))?;
         let index = index_chunk(source)?;
         let chunk = self.register(url, bytes);
@@ -139,7 +166,11 @@ impl Build {
         Ok(())
     }
 
-    pub fn add_css(&mut self, url: &str, bytes: &[u8]) -> Result<(), Error> {
+    pub fn add_css(
+        &mut self,
+        url: &str,
+        bytes: &[u8],
+    ) -> Result<(), Error> {
         let source = str::from_utf8(bytes).map_err(|e| Error::Parse(e.to_string()))?;
         self.register(url, bytes);
         self.referenced.extend(scan_asset_refs(source));
@@ -147,7 +178,11 @@ impl Build {
         Ok(())
     }
 
-    fn register(&mut self, url: &str, bytes: &[u8]) -> usize {
+    fn register(
+        &mut self,
+        url: &str,
+        bytes: &[u8],
+    ) -> usize {
         self.chunks.push(IndexedChunk {
             url: url.to_string(),
             sha256: sha256_hex(bytes),
@@ -160,7 +195,10 @@ impl Build {
         self.modules.len()
     }
 
-    pub fn find_svg(&self, d_prefix: &str) -> Vec<FoundSvg> {
+    pub fn find_svg(
+        &self,
+        d_prefix: &str,
+    ) -> Vec<FoundSvg> {
         let wanted = path_tokens(d_prefix);
         let mut found = Vec::new();
         if wanted.is_empty() {
@@ -208,7 +246,10 @@ impl Build {
         out
     }
 
-    pub fn icon_svg(&self, export: &str) -> Result<String, String> {
+    pub fn icon_svg(
+        &self,
+        export: &str,
+    ) -> Result<String, String> {
         let (_, icon) = self
             .icon_exports()
             .into_iter()
@@ -274,7 +315,10 @@ impl Build {
         inv
     }
 
-    fn module(&self, id: &str) -> Option<&(usize, Module)> {
+    fn module(
+        &self,
+        id: &str,
+    ) -> Option<&(usize, Module)> {
         self.modules.get(id)
     }
 
@@ -424,7 +468,11 @@ fn svg_entry(
     })
 }
 
-fn resolve_svg(build: &Build, name: &str, export: &str) -> Result<Entry, String> {
+fn resolve_svg(
+    build: &Build,
+    name: &str,
+    export: &str,
+) -> Result<Entry, String> {
     let mut last_reason = format!("no module exports `{export}`");
     for (_, module) in build.modules.values() {
         let Some(target) = module.exports.get(export) else {
@@ -451,14 +499,21 @@ fn resolve_svg(build: &Build, name: &str, export: &str) -> Result<Entry, String>
     Err(last_reason)
 }
 
-fn same_paths(a: &FunctionInfo, b: &FunctionInfo) -> bool {
+fn same_paths(
+    a: &FunctionInfo,
+    b: &FunctionInfo,
+) -> bool {
     match (&a.icon, &b.icon) {
         (Some(Ok(a)), Some(Ok(b))) => a.view_box == b.view_box && a.paths == b.paths,
         _ => false,
     }
 }
 
-fn resolve_svg_by_path(build: &Build, name: &str, d_prefix: &str) -> Result<Entry, String> {
+fn resolve_svg_by_path(
+    build: &Build,
+    name: &str,
+    d_prefix: &str,
+) -> Result<Entry, String> {
     let wanted_groups: Vec<Vec<String>> = d_prefix
         .split(" && ")
         .map(path_tokens)
@@ -504,7 +559,11 @@ fn resolve_svg_by_path(build: &Build, name: &str, d_prefix: &str) -> Result<Entr
     }
 }
 
-fn resolve_svg_by_markup(build: &Build, name: &str, needles: &[String]) -> Result<Entry, String> {
+fn resolve_svg_by_markup(
+    build: &Build,
+    name: &str,
+    needles: &[String],
+) -> Result<Entry, String> {
     if needles.is_empty() {
         return Err("no markup to look for".into());
     }
@@ -585,7 +644,11 @@ fn resolve_pinned_file(
     }
 }
 
-fn resolve_content_url(build: &Build, name: &str, hash_prefix: &str) -> Result<Entry, String> {
+fn resolve_content_url(
+    build: &Build,
+    name: &str,
+    hash_prefix: &str,
+) -> Result<Entry, String> {
     const BASE: &str = "https://cdn.discordapp.com/assets/content/";
     let mut found: Vec<&String> = build
         .content_urls
@@ -634,7 +697,11 @@ fn scan_content_urls(source: &str) -> Vec<String> {
     out
 }
 
-fn resolve_path_literal(build: &Build, name: &str, d_prefix: &str) -> Result<Entry, String> {
+fn resolve_path_literal(
+    build: &Build,
+    name: &str,
+    d_prefix: &str,
+) -> Result<Entry, String> {
     let wanted = path_tokens(d_prefix);
     if wanted.is_empty() {
         return Err("empty path prefix".into());
@@ -711,7 +778,11 @@ fn resolve_defaulted_asset(
     }
 }
 
-fn resolve_lottie(build: &Build, name: &str, nm: &str) -> Result<Entry, String> {
+fn resolve_lottie(
+    build: &Build,
+    name: &str,
+    nm: &str,
+) -> Result<Entry, String> {
     let needle = format!("\"nm\":\"{nm}\"");
     let mut found = Vec::new();
     for (chunk, module) in build.modules.values() {

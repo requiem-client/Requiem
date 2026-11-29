@@ -1,19 +1,48 @@
-use crate::style;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::hash_map::DefaultHasher;
-use std::collections;
-use std::hash::Hash;
-use std::hash::Hasher;
-use std::mem;
+use std::hash::{
+    Hash,
+    Hasher,
+};
 use std::rc::Rc;
+use std::{
+    collections,
+    mem,
+};
 
-use skia_safe::{Canvas, Color, Font, Paint, PaintStyle, Rect};
-use slotmap::{Key, KeyData};
+use skia_safe::{
+    Canvas,
+    Color,
+    Font,
+    Paint,
+    PaintStyle,
+    Rect,
+};
+use slotmap::{
+    Key,
+    KeyData,
+};
 
-use crate::paint;
-use crate::signal::{Signal, signal};
-use crate::style::cascade::{self, MatchedRule};
-use crate::widget::{AbsoluteRect, WidgetId, WidgetTree};
+use crate::signal::{
+    Signal,
+    signal,
+};
+use crate::style::cascade::{
+    self,
+    MatchedRule,
+};
+use crate::widget::{
+    AbsoluteRect,
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    paint,
+    style,
+};
 
 pub const EXCLUDED_DOM_ID: &str = "devtools-panel";
 
@@ -77,7 +106,10 @@ pub struct Details {
 }
 
 impl PartialEq for Details {
-    fn eq(&self, other: &Self) -> bool {
+    fn eq(
+        &self,
+        other: &Self,
+    ) -> bool {
         self.fingerprint == other.fingerprint
     }
 }
@@ -270,7 +302,11 @@ fn short(text: &str) -> String {
     }
 }
 
-fn entry_of(tree: &WidgetTree, id: WidgetId, depth: u16) -> NodeEntry {
+fn entry_of(
+    tree: &WidgetTree,
+    id: WidgetId,
+    depth: u16,
+) -> NodeEntry {
     let node = &tree.nodes[id];
     let text = node
         .widget
@@ -295,7 +331,12 @@ fn entry_of(tree: &WidgetTree, id: WidgetId, depth: u16) -> NodeEntry {
 }
 
 fn take_snapshot(tree: &WidgetTree) -> Snapshot {
-    fn walk(tree: &WidgetTree, id: WidgetId, depth: u16, out: &mut Snapshot) {
+    fn walk(
+        tree: &WidgetTree,
+        id: WidgetId,
+        depth: u16,
+        out: &mut Snapshot,
+    ) {
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return;
         }
@@ -329,7 +370,11 @@ fn dim(d: taffy::Dimension) -> String {
     format!("{d:?}").replace("Dimension::", "")
 }
 
-fn push(out: &mut Vec<(String, String)>, name: &str, value: impl Into<String>) {
+fn push(
+    out: &mut Vec<(String, String)>,
+    name: &str,
+    value: impl Into<String>,
+) {
     out.push((name.to_string(), value.into()));
 }
 
@@ -437,7 +482,10 @@ fn computed_values(style: &style::ComputedStyle) -> Vec<(String, String)> {
     v
 }
 
-fn node_details(tree: &WidgetTree, id: WidgetId) -> Option<Details> {
+fn node_details(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> Option<Details> {
     let node = tree.nodes.get(id)?;
     let rects = paint::all_absolute_rects(tree);
     let rect = rects.get(&id).copied().unwrap_or_default();
@@ -567,12 +615,20 @@ fn node_details(tree: &WidgetTree, id: WidgetId) -> Option<Details> {
     })
 }
 
-pub fn pick_hover(tree: &WidgetTree, x: f32, y: f32) {
+pub fn pick_hover(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) {
     let hit = paint::hit_test_all(tree, x, y).filter(|&id| !inside_panel(tree, id));
     set_highlight(hit.map(raw));
 }
 
-pub fn pick_click(tree: &WidgetTree, x: f32, y: f32) -> bool {
+pub fn pick_click(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> bool {
     if !PICKING.with(|p| p.peek()) {
         return false;
     }
@@ -591,7 +647,10 @@ pub fn pick_click(tree: &WidgetTree, x: f32, y: f32) -> bool {
     true
 }
 
-fn inside_panel(tree: &WidgetTree, mut id: WidgetId) -> bool {
+fn inside_panel(
+    tree: &WidgetTree,
+    mut id: WidgetId,
+) -> bool {
     loop {
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return true;
@@ -603,7 +662,12 @@ fn inside_panel(tree: &WidgetTree, mut id: WidgetId) -> bool {
     }
 }
 
-pub fn paint_highlight(tree: &WidgetTree, canvas: &Canvas, font: &Font, scale: f32) {
+pub fn paint_highlight(
+    tree: &WidgetTree,
+    canvas: &Canvas,
+    font: &Font,
+    scale: f32,
+) {
     if OUTLINES.with(Cell::get) {
         paint_outlines(tree, canvas, scale);
     }
@@ -692,7 +756,11 @@ pub fn paint_highlight(tree: &WidgetTree, canvas: &Canvas, font: &Font, scale: f
     canvas.restore();
 }
 
-fn paint_outlines(tree: &WidgetTree, canvas: &Canvas, scale: f32) {
+fn paint_outlines(
+    tree: &WidgetTree,
+    canvas: &Canvas,
+    scale: f32,
+) {
     fn walk(
         tree: &WidgetTree,
         id: WidgetId,

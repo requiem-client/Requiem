@@ -9,27 +9,34 @@ pub mod qos;
 pub mod session;
 pub mod stack;
 
-use crate::rest;
-use serde_json::value;
 use std::time as std_time;
-use std::time::Duration;
-use std::time::Instant as TimeInstant;
-use tokio::sync::mpsc;
-use tokio::time::Instant;
-use tokio::time;
+use std::time::{
+    Duration,
+    Instant as TimeInstant,
+};
 
-use futures_util::{SinkExt, StreamExt};
+use events::GatewayEvent;
+use futures_util::{
+    SinkExt,
+    StreamExt,
+};
+pub(crate) use guild_subscriptions::send_frames;
 use serde::Deserialize;
+use serde_json::value;
+pub use session::Session;
 use thiserror::Error;
+use tokio::sync::mpsc;
 use tokio::sync::mpsc::UnboundedSender;
-use wreq::ws::message::{CloseFrame, Message as WsMessage};
+use tokio::time;
+use tokio::time::Instant;
+use wreq::ws::message::{
+    CloseFrame,
+    Message as WsMessage,
+};
 
 use crate::config::BackendConfig;
 use crate::properties::SuperProperties;
-use events::GatewayEvent;
-pub use session::Session;
-
-pub(crate) use guild_subscriptions::send_frames;
+use crate::rest;
 
 const CLOSE_CODE_AUTHENTICATION_FAILED: u16 = 4004;
 
@@ -61,7 +68,10 @@ pub enum GatewayError {
     AuthenticationFailed,
 }
 
-fn reject_if_negotiating(negotiating: bool, err: GatewayError) -> GatewayError {
+fn reject_if_negotiating(
+    negotiating: bool,
+    err: GatewayError,
+) -> GatewayError {
     match err {
         GatewayError::ClosedBeforeHello
         | GatewayError::Closed
@@ -75,7 +85,10 @@ fn reject_if_negotiating(negotiating: bool, err: GatewayError) -> GatewayError {
     }
 }
 
-fn close_frame_error(frame: Option<CloseFrame>, session: &mut Session) -> GatewayError {
+fn close_frame_error(
+    frame: Option<CloseFrame>,
+    session: &mut Session,
+) -> GatewayError {
     let reason = frame.as_ref().map(|f| f.reason.as_str().to_string());
     let code = frame.map(|f| u16::from(f.code));
     if code.is_some_and(session::close_code_ends_session) {
@@ -278,8 +291,7 @@ async fn run_url(
         .unwrap_or_default()
         .to_string();
 
-    let mut next_client_heartbeat: Option<Instant> =
-        qos::is_foreground().then(Instant::now);
+    let mut next_client_heartbeat: Option<Instant> = qos::is_foreground().then(Instant::now);
     let mut established = false;
 
     let mut awaiting_ack = false;

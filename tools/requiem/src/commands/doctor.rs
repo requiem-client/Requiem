@@ -1,13 +1,24 @@
+use std::fs;
 use std::path::Path;
 
 use anyhow::Result;
+use requiem_assets::{
+    manifest,
+    recipes,
+};
 
 use crate::commands::asio;
 use crate::env::BuildEnv;
-use crate::util::{self, DIM, RESET, bad, hint, ok, step, warn};
-use requiem_assets::manifest;
-use requiem_assets::recipes;
-use std::fs;
+use crate::util::{
+    self,
+    DIM,
+    RESET,
+    bad,
+    hint,
+    ok,
+    step,
+    warn,
+};
 
 pub async fn run(root: &Path) -> Result<i32> {
     let mut problems = 0;

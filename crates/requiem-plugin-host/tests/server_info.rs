@@ -1,15 +1,35 @@
-use std::env;
-use std::fs;
 use std::path::PathBuf;
-use std::process;
-use std::sync::{Arc, Mutex};
-use std::thread;
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Duration;
+use std::{
+    env,
+    fs,
+    process,
+    thread,
+};
 
 use requiem_plugin_host::{
-    ChannelData, ChannelId, GuildData, GuildId, HostError, HostResult, HostServices, MemberData,
-    OverlayUpdate, PluginHost, PresenceData, ProfileData, RelationshipData, RoleData, RoleId,
-    UserData, UserId, ViewTree,
+    ChannelData,
+    ChannelId,
+    GuildData,
+    GuildId,
+    HostError,
+    HostResult,
+    HostServices,
+    MemberData,
+    OverlayUpdate,
+    PluginHost,
+    PresenceData,
+    ProfileData,
+    RelationshipData,
+    RoleData,
+    RoleId,
+    UserData,
+    UserId,
+    ViewTree,
 };
 
 const ID: &str = "dev.requiem.server-info";
@@ -31,7 +51,10 @@ struct Client {
     opened_media: Mutex<Vec<String>>,
 }
 
-fn user(id: u64, name: &str) -> UserData {
+fn user(
+    id: u64,
+    name: &str,
+) -> UserData {
     UserData {
         id: UserId::new(id),
         username: name.to_lowercase(),
@@ -41,7 +64,10 @@ fn user(id: u64, name: &str) -> UserData {
     }
 }
 
-fn member(id: u64, name: &str) -> MemberData {
+fn member(
+    id: u64,
+    name: &str,
+) -> MemberData {
     MemberData {
         guild_id: GuildId::new(GUILD),
         user: user(id, name),
@@ -50,9 +76,17 @@ fn member(id: u64, name: &str) -> MemberData {
 }
 
 impl HostServices for Client {
-    fn overlay(&self, _plugin_id: &str, _update: OverlayUpdate) {}
+    fn overlay(
+        &self,
+        _plugin_id: &str,
+        _update: OverlayUpdate,
+    ) {
+    }
 
-    fn guild(&self, id: GuildId) -> Option<GuildData> {
+    fn guild(
+        &self,
+        id: GuildId,
+    ) -> Option<GuildData> {
         (id.get() == GUILD).then(|| GuildData {
             id,
             name: "Black Mesa Research".to_string(),
@@ -84,7 +118,10 @@ impl HostServices for Client {
         })
     }
 
-    fn channels(&self, guild_id: GuildId) -> Vec<ChannelData> {
+    fn channels(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<ChannelData> {
         let make = |id, kind: &str| ChannelData {
             id: ChannelId::new(id),
             guild_id: Some(guild_id),
@@ -100,7 +137,10 @@ impl HostServices for Client {
         ]
     }
 
-    fn roles(&self, guild_id: GuildId) -> Vec<RoleData> {
+    fn roles(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<RoleData> {
         let role = |id, name: &str, position, color, permissions: &[&str]| RoleData {
             id: RoleId::new(id),
             guild_id,
@@ -123,7 +163,7 @@ impl HostServices for Client {
                 7,
                 "Scientist",
                 2,
-                Some(0x3498db),
+                Some(0x3498DB),
                 &[
                     "kick-members",
                     "add-reactions",
@@ -137,7 +177,11 @@ impl HostServices for Client {
         ]
     }
 
-    fn member(&self, _guild_id: GuildId, user_id: UserId) -> Option<MemberData> {
+    fn member(
+        &self,
+        _guild_id: GuildId,
+        user_id: UserId,
+    ) -> Option<MemberData> {
         match user_id.get() {
             OWNER => Some(member(OWNER, "Gordon")),
             ALICE => Some(member(ALICE, "Alice")),
@@ -162,7 +206,10 @@ impl HostServices for Client {
         ]
     }
 
-    fn presence(&self, user_id: UserId) -> Option<PresenceData> {
+    fn presence(
+        &self,
+        user_id: UserId,
+    ) -> Option<PresenceData> {
         (user_id.get() == ALICE).then(|| PresenceData {
             user_id,
             status: "online".to_string(),
@@ -170,7 +217,11 @@ impl HostServices for Client {
         })
     }
 
-    fn fetch_profile(&self, user_id: UserId, guild_id: Option<GuildId>) -> HostResult<ProfileData> {
+    fn fetch_profile(
+        &self,
+        user_id: UserId,
+        guild_id: Option<GuildId>,
+    ) -> HostResult<ProfileData> {
         self.profile_lookups.lock().unwrap().push(user_id);
         match user_id.get() {
             BOB => Ok(ProfileData {
@@ -190,7 +241,10 @@ impl HostServices for Client {
         }
     }
 
-    fn open_media(&self, url: &str) -> HostResult<()> {
+    fn open_media(
+        &self,
+        url: &str,
+    ) -> HostResult<()> {
         self.opened_media.lock().unwrap().push(url.to_string());
         Ok(())
     }
@@ -212,12 +266,21 @@ impl HostServices for Client {
         Ok(())
     }
 
-    fn copy_to_clipboard(&self, _plugin: &str, text: &str) -> HostResult<()> {
+    fn copy_to_clipboard(
+        &self,
+        _plugin: &str,
+        text: &str,
+    ) -> HostResult<()> {
         self.clipboard.lock().unwrap().push(text.to_string());
         Ok(())
     }
 
-    fn toast(&self, _plugin: &str, text: &str, kind: &str) {
+    fn toast(
+        &self,
+        _plugin: &str,
+        text: &str,
+        kind: &str,
+    ) {
         self.toasts
             .lock()
             .unwrap()
@@ -229,9 +292,11 @@ fn package() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/server-info")
 }
 
-fn host(name: &str, optional: &[&str]) -> (Arc<PluginHost>, Arc<Client>, PathBuf) {
-    let root =
-        env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
+fn host(
+    name: &str,
+    optional: &[&str],
+) -> (Arc<PluginHost>, Arc<Client>, PathBuf) {
+    let root = env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     let client = Arc::new(Client::default());
     let host = PluginHost::new(&root, client.clone()).unwrap();
@@ -240,7 +305,10 @@ fn host(name: &str, optional: &[&str]) -> (Arc<PluginHost>, Arc<Client>, PathBuf
     (host, client, root)
 }
 
-fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
+fn wait_until(
+    what: &str,
+    mut done: impl FnMut() -> bool,
+) {
     for _ in 0..200 {
         if done() {
             return;
@@ -289,11 +357,17 @@ fn texts(tree: &ViewTree) -> Vec<String> {
     tree.nodes.iter().filter_map(|n| n.text.clone()).collect()
 }
 
-fn count(tree: &ViewTree, tag: &str) -> usize {
+fn count(
+    tree: &ViewTree,
+    tag: &str,
+) -> usize {
     tree.nodes.iter().filter(|n| n.tag == tag).count()
 }
 
-fn subtree_texts(tree: &ViewTree, node: u32) -> Vec<String> {
+fn subtree_texts(
+    tree: &ViewTree,
+    node: u32,
+) -> Vec<String> {
     let mut out: Vec<String> = tree.node(node).text.iter().cloned().collect();
     for child in tree.children(node) {
         out.extend(subtree_texts(tree, child));
@@ -301,7 +375,10 @@ fn subtree_texts(tree: &ViewTree, node: u32) -> Vec<String> {
     out
 }
 
-fn tab_texts(tree: &ViewTree, id: &str) -> Vec<String> {
+fn tab_texts(
+    tree: &ViewTree,
+    id: &str,
+) -> Vec<String> {
     let tab = tree
         .nodes
         .iter()
@@ -310,7 +387,10 @@ fn tab_texts(tree: &ViewTree, id: &str) -> Vec<String> {
     subtree_texts(tree, tab as u32)
 }
 
-fn clickable_with_text(tree: &ViewTree, text: &str) -> u32 {
+fn clickable_with_text(
+    tree: &ViewTree,
+    text: &str,
+) -> u32 {
     let mut node = tree
         .nodes
         .iter()
@@ -327,7 +407,10 @@ fn clickable_with_text(tree: &ViewTree, text: &str) -> u32 {
     }
 }
 
-fn tab_label(tree: &ViewTree, id: &str) -> String {
+fn tab_label(
+    tree: &ViewTree,
+    id: &str,
+) -> String {
     tree.nodes
         .iter()
         .find(|n| n.tag == "mana:tab" && n.props.get("id").and_then(|v| v.as_str()) == Some(id))
@@ -547,7 +630,11 @@ fn the_roles_tab_lists_every_role_with_its_permissions_compactly() {
 
 #[test]
 fn the_images_tab_lists_every_picture_and_each_opens_bigger() {
-    fn images_under(tree: &ViewTree, node: u32, out: &mut Vec<(String, String)>) {
+    fn images_under(
+        tree: &ViewTree,
+        node: u32,
+        out: &mut Vec<(String, String)>,
+    ) {
         let n = tree.node(node);
         if n.tag == "mana:image" {
             out.push((

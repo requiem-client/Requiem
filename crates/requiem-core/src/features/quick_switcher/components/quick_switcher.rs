@@ -1,41 +1,81 @@
-use crate::instances::InstanceStore;
-use crate::models;
-use crate::ui::classes::quick_switcher;
-use crate::ui::classes::quick_switcher as cls;
-use crate::ui;
-use crate::utils::guild;
-use crate::utils::link;
-use requiem_ui::components::ScrollViewProps;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::status_indicator;
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::icons::{Icon, TEXT};
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::style;
-use requiem_ui::widget;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::f32::consts;
-use std::fs;
-use std::path;
 use std::rc::Rc;
 use std::time::Instant;
+use std::{
+    fs,
+    path,
+};
 
-use requiem_ui::components::{ButtonProps, ModalProps, TextInputProps, TextProps, div, icon};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    ModalProps,
+    ModalSize,
+    ScrollViewProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    status_indicator,
+};
 use requiem_ui::control::section;
 use requiem_ui::event::NamedKey;
+use requiem_ui::icons::{
+    Icon,
+    TEXT,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::PresenceStatus;
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    paint as requiem_ui_paint,
+    style,
+    widget,
+};
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
+use crate::instances::InstanceStore;
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Id, Permissions};
+use crate::models::{
+    Id,
+    Permissions,
+};
+use crate::ui::classes::{
+    quick_switcher,
+    quick_switcher as cls,
+};
 use crate::ui::dialog::Dialog;
-use crate::ui::home::{HomeEnv, dm_title};
-use crate::ui::{TEXT_DEFAULT, TEXT_SECONDARY, TEXT_SUBTLE};
+use crate::ui::home::{
+    HomeEnv,
+    dm_title,
+};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_SUBTLE,
+};
+use crate::utils::{
+    guild,
+    link,
+};
+use crate::{
+    models,
+    ui,
+};
 
 const MAX_RESULTS: usize = 8;
 
@@ -49,10 +89,12 @@ thread_local! {
 
 /// The scroll offset that keeps row `selected` in view. The list is rebuilt on
 /// every selection change, so it restarts from where the user left it.
-fn offset_for(selected: usize, has_header: bool) -> f32 {
-    let top = LIST_PADDING_TOP
-        + if has_header { ROW_HEIGHT } else { 0.0 }
-        + selected as f32 * ROW_HEIGHT;
+fn offset_for(
+    selected: usize,
+    has_header: bool,
+) -> f32 {
+    let top =
+        LIST_PADDING_TOP + if has_header { ROW_HEIGHT } else { 0.0 } + selected as f32 * ROW_HEIGHT;
     let offset = SCROLL_OFFSET.with(Cell::get);
     let offset = if selected == 0 {
         0.0
@@ -323,7 +365,10 @@ struct Entry {
     lead: Lead,
 }
 
-fn entries(env: &HomeEnv, query: &str) -> Vec<Entry> {
+fn entries(
+    env: &HomeEnv,
+    query: &str,
+) -> Vec<Entry> {
     let (people, channels, servers, needle) = match query.chars().next() {
         Some('@') => (true, false, false, &query[1..]),
         Some('#') => (false, true, false, &query[1..]),
@@ -416,10 +461,14 @@ fn entries(env: &HomeEnv, query: &str) -> Vec<Entry> {
     out
 }
 
-fn learn_more_link(label: &str, size: f32, weight: Weight) -> Node {
+fn learn_more_link(
+    label: &str,
+    size: f32,
+    weight: Weight,
+) -> Node {
     let text = TextProps::new(label.to_string(), size)
         .weight(weight)
-        .color(Color::from_rgb(0x4d, 0x96, 0xee))
+        .color(Color::from_rgb(0x4D, 0x96, 0xEE))
         .build()
         .class(cls::LINK_TEXT);
     ButtonProps::default()
@@ -430,7 +479,10 @@ fn learn_more_link(label: &str, size: f32, weight: Weight) -> Node {
         .child(text)
 }
 
-fn go(env: &HomeEnv, id: Id<ChannelMarker>) {
+fn go(
+    env: &HomeEnv,
+    id: Id<ChannelMarker>,
+) {
     mark_used();
     close();
     (env.on_select_channel)(id);
@@ -495,16 +547,14 @@ fn dialog(env: &HomeEnv) -> Node {
             .color(color)
             .build()
     };
-    let mut hint = div()
-        .class(quick_switcher::PROTIP)
-        .child(
-            tip(
-                &requiem_i18n::t!("quick-switcher-protip"),
-                Weight::BOLD,
-                Color::from_rgb(0x5e, 0xb4, 0x79),
-            )
-            .class(quick_switcher::PROTIP_LABEL),
-        );
+    let mut hint = div().class(quick_switcher::PROTIP).child(
+        tip(
+            &requiem_i18n::t!("quick-switcher-protip"),
+            Weight::BOLD,
+            Color::from_rgb(0x5E, 0xB4, 0x79),
+        )
+        .class(quick_switcher::PROTIP_LABEL),
+    );
     hint = hint.child(
         tip(
             &requiem_i18n::t!("quick-switcher-start-searches-with"),
@@ -514,11 +564,11 @@ fn dialog(env: &HomeEnv) -> Node {
         .class(quick_switcher::TIP_TEXT),
     );
     for symbol in ["@", "#", "!", "*", "$"] {
-        hint = hint.child(
-            div()
-                .class(quick_switcher::SYMBOL)
-                .child(tip(symbol, Weight::NORMAL, TEXT_DEFAULT)),
-        );
+        hint = hint.child(div().class(quick_switcher::SYMBOL).child(tip(
+            symbol,
+            Weight::NORMAL,
+            TEXT_DEFAULT,
+        )));
     }
     hint = hint.child(
         tip(
@@ -583,12 +633,9 @@ fn results_list(env: &HomeEnv) -> Node {
         let lead: Node = match &entry.lead {
             Lead::Channel(glyph) => icon(*glyph, TEXT_SUBTLE).class(cls::RESULT_ICON),
             Lead::Guild { name } => div().class(cls::GUILD_ICON).child(
-                TextProps::styled(
-                    guild::acronym(name),
-                    TextVariant::TEXT_XXS_MEDIUM,
-                )
-                .color(TEXT_DEFAULT)
-                .build(),
+                TextProps::styled(guild::acronym(name), TextVariant::TEXT_XXS_MEDIUM)
+                    .color(TEXT_DEFAULT)
+                    .build(),
             ),
             Lead::User(user, status) => {
                 let mut props = ui::user_avatar_props(user.id, &user.discriminator, fonts);
@@ -632,7 +679,7 @@ fn results_list(env: &HomeEnv) -> Node {
         if !entry.category.is_empty() {
             row = row.child(
                 TextProps::styled(entry.category.clone(), TextVariant::TEXT_XXS_SEMIBOLD)
-                    .color(Color::from_rgb(0x96, 0x97, 0x9e))
+                    .color(Color::from_rgb(0x96, 0x97, 0x9E))
                     .build()
                     .class(cls::CATEGORY),
             );
@@ -672,7 +719,11 @@ fn results_list(env: &HomeEnv) -> Node {
     list
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, env: Rc<dyn Fn() -> HomeEnv>) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    env: Rc<dyn Fn() -> HomeEnv>,
+) -> Effect {
     section(tree, parent, move || {
         if DIALOG.with(Dialog::is_mounted) {
             dialog(&env())

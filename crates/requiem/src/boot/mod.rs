@@ -2,30 +2,41 @@
 //! services and channels, the root signals and their callbacks, the session lifecycle, and finally
 //! the event loop's hooks and user-event handler.
 
-use requiem_core::ui::emoji_anim;
-use requiem_core::ui::requiem_emoji;
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::{
+    Arc,
+    Mutex,
+};
+
+use requiem_core::images::ImageCache;
+use requiem_core::models::Id;
+use requiem_core::models::id::marker::ChannelMarker;
+use requiem_core::presence::PresenceUpdate;
+use requiem_core::query::QueryClient;
+use requiem_core::rest;
+use requiem_core::ui::{
+    emoji_anim,
+    requiem_emoji,
+};
 use requiem_core::video::VideoCache;
+use requiem_ui::components::toast;
 use requiem_ui::perf;
 use requiem_ui::text_cache::MeasureCache;
 use requiem_ui::waker::FrameWaker;
 use tokio::runtime::Runtime;
-use tokio::sync::Mutex as SyncMutex;
-use tokio::sync::mpsc;
-
-use requiem_ui::components::toast;
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::sync::{Arc, Mutex};
-use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::models::Id;
-use requiem_core::presence::PresenceUpdate;
-use requiem_core::query::QueryClient;
-use requiem_core::rest;
+use tokio::sync::{
+    Mutex as SyncMutex,
+    mpsc,
+};
 use winit::event_loop::EventLoopProxy;
 
-use crate::{AppEvent, BackgroundReceivers, GifQuery, UploadCommand};
-
+use crate::{
+    AppEvent,
+    BackgroundReceivers,
+    GifQuery,
+    UploadCommand,
+};
 
 mod events;
 mod hooks;
@@ -35,11 +46,22 @@ mod wiring;
 
 pub(crate) use events::EventHandler;
 pub(crate) use hooks::{
-    AppEnv, build_app, make_modal_open, register_popouts,
+    AppEnv,
+    build_app,
+    make_modal_open,
+    register_popouts,
 };
-pub(crate) use session::{LogoutEnv, SessionEnv, make_end_session, make_start_session};
+pub(crate) use session::{
+    LogoutEnv,
+    SessionEnv,
+    make_end_session,
+    make_start_session,
+};
 pub(crate) use signals::build_root_signals;
-pub(crate) use wiring::{wire_callbacks, wire_search_jump};
+pub(crate) use wiring::{
+    wire_callbacks,
+    wire_search_jump,
+};
 
 /// The sending halves of the channels the background tasks listen on.
 #[derive(Clone)]
@@ -53,8 +75,7 @@ pub(crate) struct Senders {
 
 /// Creates the channels the UI thread uses to talk to the background tasks.
 pub(crate) fn channels() -> (Senders, BackgroundReceivers) {
-    let (compose_tx, compose_rx) =
-        mpsc::unbounded_channel::<(Id<ChannelMarker>, String)>();
+    let (compose_tx, compose_rx) = mpsc::unbounded_channel::<(Id<ChannelMarker>, String)>();
     let (upload_tx, upload_rx) = mpsc::unbounded_channel::<UploadCommand>();
     let (select_tx, select_rx) = mpsc::unbounded_channel::<Id<ChannelMarker>>();
     let (gif_query_tx, gif_query_rx) = mpsc::unbounded_channel::<GifQuery>();
@@ -110,10 +131,9 @@ impl Services {
         if let Some(images) = images.borrow().as_ref() {
             images.register_mem_probe();
         }
-        let queries: Rc<RefCell<Option<QueryClient>>> = Rc::new(RefCell::new(Some(QueryClient::new(
-            runtime.handle().clone(),
-            wake,
-        ))));
+        let queries: Rc<RefCell<Option<QueryClient>>> = Rc::new(RefCell::new(Some(
+            QueryClient::new(runtime.handle().clone(), wake),
+        )));
 
         let emoji_insert_proxy: Rc<RefCell<Option<EventLoopProxy<AppEvent>>>> =
             Rc::new(RefCell::new(None));

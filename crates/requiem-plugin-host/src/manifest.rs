@@ -210,20 +210,32 @@ impl Manifest {
         Some((major.parse().ok()?, minor.parse().ok()?))
     }
 
-    pub fn asks_for(&self, permission: &str) -> bool {
+    pub fn asks_for(
+        &self,
+        permission: &str,
+    ) -> bool {
         self.permissions.contains_key(permission)
             || self.optional_permissions.contains_key(permission)
     }
 
-    pub fn is_required(&self, permission: &str) -> bool {
+    pub fn is_required(
+        &self,
+        permission: &str,
+    ) -> bool {
         self.permissions.contains_key(permission)
     }
 
-    pub fn has_hook(&self, hook: &str) -> bool {
+    pub fn has_hook(
+        &self,
+        hook: &str,
+    ) -> bool {
         self.hooks.contains_key(hook)
     }
 
-    pub fn priority(&self, hook: &str) -> i32 {
+    pub fn priority(
+        &self,
+        hook: &str,
+    ) -> i32 {
         self.hooks.get(hook).map(|h| h.priority).unwrap_or(0)
     }
 }

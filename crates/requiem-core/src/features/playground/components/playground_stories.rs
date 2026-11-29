@@ -1,20 +1,49 @@
-use crate::ui::context_menu;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::{
-    BadgeProps, ButtonProps, CheckboxProps, FormItemProps, RadioGroupProps, RadioOption,
-    SelectOption, SelectProps, SwitchProps, TextInputProps, TextLinkProps, badge, div,
-    input_accessory, search_bar, text_area, text_input,
-};
-use requiem_ui::components::{
-    BadgeVariant, ButtonSize, CheckboxLabelType, InlineNoticeProps, ProgressBarProps, TabBarProps,
-    TabItem, TextLinkVariant, toast,
-};
-use requiem_ui::icons::{PLUS_SMALL, STAR};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::anim::ToggleState;
 use std::rc::Rc;
+
+use requiem_ui::components::{
+    BadgeProps,
+    BadgeVariant,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    CheckboxLabelType,
+    CheckboxProps,
+    FormItemProps,
+    InlineNoticeProps,
+    ProgressBarProps,
+    RadioGroupProps,
+    RadioOption,
+    SelectOption,
+    SelectProps,
+    SwitchProps,
+    TabBarProps,
+    TabItem,
+    TextInputProps,
+    TextLinkProps,
+    TextLinkVariant,
+    badge,
+    div,
+    input_accessory,
+    search_bar,
+    text_area,
+    text_input,
+    toast,
+};
+use requiem_ui::icons::{
+    PLUS_SMALL,
+    STAR,
+};
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
+
+use crate::ui::context_menu;
 
 pub struct StoryView {
     pub canvas: Node,
@@ -38,7 +67,10 @@ pub fn find(name: &str) -> Option<&'static Story> {
         .find(|s| s.name == name)
 }
 
-const fn story(name: &'static str, build: fn() -> StoryView) -> Story {
+const fn story(
+    name: &'static str,
+    build: fn() -> StoryView,
+) -> Story {
     Story {
         name,
         build: Some(build),
@@ -196,7 +228,10 @@ pub const SECTIONS: &[Section] = &[
     },
 ];
 
-fn text_control(title: &str, value: &Signal<String>) -> Node {
+fn text_control(
+    title: &str,
+    value: &Signal<String>,
+) -> Node {
     let target = value.clone();
     let input = TextInputProps::new()
         .text(value.peek())
@@ -204,7 +239,10 @@ fn text_control(title: &str, value: &Signal<String>) -> Node {
     FormItemProps::new(title, text_input(input)).build()
 }
 
-fn bool_control(label: &'static str, value: &Signal<bool>) -> Node {
+fn bool_control(
+    label: &'static str,
+    value: &Signal<bool>,
+) -> Node {
     let value = value.clone();
 
     let toggle = ToggleMemo::new(value.peek());
@@ -245,7 +283,10 @@ fn select_control(
     })
 }
 
-fn input_props(text: &str, placeholder: &str) -> TextInputProps {
+fn input_props(
+    text: &str,
+    placeholder: &str,
+) -> TextInputProps {
     TextInputProps::new()
         .text(text.to_string())
         .placeholder(placeholder.to_string())
@@ -370,8 +411,7 @@ fn tabs_story() -> StoryView {
                 .items(items)
                 .selected(selected.get())
                 .roomy(roomy.get())
-                .on_select(Rc::new(move |id: String| target.set(id))
-                    as Rc<dyn Fn(String)>)
+                .on_select(Rc::new(move |id: String| target.set(id)) as Rc<dyn Fn(String)>)
                 .build(),
         )
     });
@@ -410,7 +450,7 @@ fn progress_bar_story() -> StoryView {
         let fraction = percent.get().trim().parse::<f32>().unwrap_or(0.0) / 100.0;
         div()
             .style("width: 320px")
-            .child(ProgressBarProps::new(0x706c_6179, fraction).build())
+            .child(ProgressBarProps::new(0x706C_6179, fraction).build())
     });
     StoryView { canvas, controls }
 }
@@ -499,12 +539,7 @@ fn radio_group_story() -> StoryView {
 
     let toggles: Vec<(&'static str, ToggleMemo)> = ["1", "2", "3"]
         .into_iter()
-        .map(|v| {
-            (
-                v,
-                ToggleMemo::new(selected.peek() == v),
-            )
-        })
+        .map(|v| (v, ToggleMemo::new(selected.peek() == v)))
         .collect();
     let canvas = canvas(move || {
         let chosen = selected.get();

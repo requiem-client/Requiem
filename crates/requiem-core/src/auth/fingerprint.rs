@@ -1,10 +1,11 @@
-use crate::rest;
 use std::sync::Mutex;
-use tokio::sync::Mutex as SyncMutex;
+
 use tokio::sync;
+use tokio::sync::Mutex as SyncMutex;
 
 use crate::config::BackendConfig;
 use crate::properties::SuperProperties;
+use crate::rest;
 use crate::rest::RequestExtras;
 
 static FINGERPRINT: Mutex<Option<String>> = Mutex::new(None);

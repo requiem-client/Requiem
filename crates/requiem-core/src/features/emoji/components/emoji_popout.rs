@@ -1,33 +1,55 @@
-use crate::models;
-use crate::ui::channel_sidebar;
-use crate::ui::classes::emoji_popout as cls;
-use crate::ui::emoji_names;
-use crate::ui::emoji_text;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::guild;
-use requiem_ui::components::Anchor;
-use requiem_ui::components::PopoverAlign;
-use requiem_ui::components::PopoverProps;
-use requiem_ui::widget::primitives::ImageWidget;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, MessageTextProps, TextProps, TextVariant, div,
-    message_text, popover_backdrop,
+    Anchor,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    MessageTextProps,
+    PopoverAlign,
+    PopoverProps,
+    TextProps,
+    TextVariant,
+    div,
+    message_text,
+    popover_backdrop,
 };
 use requiem_ui::icons;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{EmojiClick, EmojiKind};
+use requiem_ui::widget::primitives::{
+    EmojiClick,
+    EmojiKind,
+    ImageWidget,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
 use crate::state::AppState;
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
+use crate::ui::classes::emoji_popout as cls;
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    channel_sidebar,
+    emoji_names,
+    emoji_text,
+    twemoji,
+};
+use crate::utils::guild;
+use crate::{
+    models,
+    ui,
+};
 
 const GAP: f32 = 8.0;
 
@@ -43,7 +65,10 @@ thread_local! {
     static OPEN: Signal<Option<Open>> = signal(None);
 }
 
-pub fn open(click: EmojiClick, guild_id: Option<Id<GuildMarker>>) {
+pub fn open(
+    click: EmojiClick,
+    guild_id: Option<Id<GuildMarker>>,
+) {
     OPEN.with(|open| {
         open.set(Some(Open {
             kind: click.kind,
@@ -64,7 +89,11 @@ struct Info {
     get_nitro: bool,
 }
 
-fn custom_info(joined: bool, current: bool, nitro: bool) -> Info {
+fn custom_info(
+    joined: bool,
+    current: bool,
+    nitro: bool,
+) -> Info {
     match (nitro, joined, current) {
         (true, true, true) => Info {
             description: "emoji-popout-this-server",
@@ -222,23 +251,16 @@ fn guild_section(
         .as_deref()
         .and_then(|hash| images.get_or_decode_image(&backend.guild_icon_url(guild.id, hash)))
     {
-        Some(image) => Node::new(
-            "div",
-            ImageWidget::new(Some(image)),
-        )
-        .class(cls::GUILD_ICON),
+        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::GUILD_ICON),
         None => div()
             .class(cls::GUILD_ICON)
             .class(cls::GUILD_ICON_TILE)
             .child(
-                TextProps::styled(
-                    guild::acronym(&guild.name),
-                    TextVariant::TEXT_XS_MEDIUM,
-                )
-                .color(TEXT_DEFAULT)
-                .center(true)
-                .line_clamp(1_u32)
-                .build(),
+                TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_XS_MEDIUM)
+                    .color(TEXT_DEFAULT)
+                    .center(true)
+                    .line_clamp(1_u32)
+                    .build(),
             ),
     };
     let open = on_open.clone();
@@ -346,11 +368,7 @@ mod tests {
             ("\u{1FAE3}", "face_with_peeking_eye"),
             ("\u{1F633}", "flushed"),
         ] {
-            assert_eq!(
-                emoji_names::primary_name(emoji),
-                Some(name),
-                "{emoji}"
-            );
+            assert_eq!(emoji_names::primary_name(emoji), Some(name), "{emoji}");
         }
     }
 }

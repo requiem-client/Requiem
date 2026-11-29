@@ -1,12 +1,18 @@
-use crate::gateway::opcodes;
-use crate::gateway;
-use crate::utils::time;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use serde_json::{Value, json};
+use serde_json::{
+    Value,
+    json,
+};
 
-use crate::presence::{CustomStatus, OwnStatus};
+use crate::gateway;
+use crate::gateway::opcodes;
+use crate::presence::{
+    CustomStatus,
+    OwnStatus,
+};
+use crate::utils::time;
 
 pub const IDLE_DURATION_MS: u64 = 10 * 60 * 1000;
 
@@ -37,34 +43,55 @@ impl IdleState {
         self.system_suspended || self.system_locked
     }
 
-    fn check(&mut self, now: u64) {
+    fn check(
+        &mut self,
+        now: u64,
+    ) {
         let quiet = now.saturating_sub(self.idle_since);
         self.idle = quiet > IDLE_DURATION_MS || self.system_idle();
 
         self.afk = quiet > IDLE_DURATION_MS || self.system_idle();
     }
 
-    pub fn note_activity(&mut self, now: u64) {
+    pub fn note_activity(
+        &mut self,
+        now: u64,
+    ) {
         self.idle_since = now;
         self.check(now);
     }
 
-    pub fn note_system_idle(&mut self, now: u64, idle_ms: u64) {
+    pub fn note_system_idle(
+        &mut self,
+        now: u64,
+        idle_ms: u64,
+    ) {
         self.idle_since = self.idle_since.max(now.saturating_sub(idle_ms));
         self.check(now);
     }
 
-    pub fn set_system_suspended(&mut self, suspended: bool, now: u64) {
+    pub fn set_system_suspended(
+        &mut self,
+        suspended: bool,
+        now: u64,
+    ) {
         self.system_suspended = suspended;
         self.note_activity(now);
     }
 
-    pub fn set_system_locked(&mut self, locked: bool, now: u64) {
+    pub fn set_system_locked(
+        &mut self,
+        locked: bool,
+        now: u64,
+    ) {
         self.system_locked = locked;
         self.note_activity(now);
     }
 
-    pub fn tick(&mut self, now: u64) {
+    pub fn tick(
+        &mut self,
+        now: u64,
+    ) {
         self.check(now);
     }
 
@@ -119,7 +146,10 @@ impl LocalPresence {
         }
     }
 
-    pub fn current(&self, now: u64) -> Presence {
+    pub fn current(
+        &self,
+        now: u64,
+    ) -> Presence {
         let since = self.idle.since();
         let status = if self.status == OwnStatus::Online && since > 0 {
             OwnStatus::Idle
@@ -144,7 +174,10 @@ impl LocalPresence {
         }
     }
 
-    pub fn emit_if_changed(&mut self, now: u64) -> Option<Value> {
+    pub fn emit_if_changed(
+        &mut self,
+        now: u64,
+    ) -> Option<Value> {
         let current = self.current(now);
         if current == self.last_sent {
             return None;
@@ -178,27 +211,45 @@ impl LocalPresence {
         self.emit_if_changed(now)
     }
 
-    pub fn set_status(&mut self, status: OwnStatus, now: u64) -> Option<Value> {
+    pub fn set_status(
+        &mut self,
+        status: OwnStatus,
+        now: u64,
+    ) -> Option<Value> {
         self.status = status;
         self.emit_if_changed(now)
     }
 
-    pub fn set_custom(&mut self, custom: Option<CustomStatus>, now: u64) -> Option<Value> {
+    pub fn set_custom(
+        &mut self,
+        custom: Option<CustomStatus>,
+        now: u64,
+    ) -> Option<Value> {
         self.custom = custom;
         self.emit_if_changed(now)
     }
 
-    pub fn note_activity(&mut self, now: u64) -> Option<Value> {
+    pub fn note_activity(
+        &mut self,
+        now: u64,
+    ) -> Option<Value> {
         self.idle.note_activity(now);
         self.emit_if_changed(now)
     }
 
-    pub fn note_system_idle(&mut self, now: u64, idle_ms: u64) -> Option<Value> {
+    pub fn note_system_idle(
+        &mut self,
+        now: u64,
+        idle_ms: u64,
+    ) -> Option<Value> {
         self.idle.note_system_idle(now, idle_ms);
         self.emit_if_changed(now)
     }
 
-    pub fn tick(&mut self, now: u64) -> Option<Value> {
+    pub fn tick(
+        &mut self,
+        now: u64,
+    ) -> Option<Value> {
         self.idle.tick(now);
         self.emit_if_changed(now)
     }
@@ -217,7 +268,10 @@ fn with(f: impl FnOnce(&mut LocalPresence, u64) -> Option<Value>) {
     }
 }
 
-pub fn connection_open(status: OwnStatus, custom: Option<CustomStatus>) {
+pub fn connection_open(
+    status: OwnStatus,
+    custom: Option<CustomStatus>,
+) {
     with(|p, now| p.connection_open(status, custom, now));
 }
 
@@ -225,7 +279,10 @@ pub fn set_status(status: OwnStatus) {
     with(|p, now| p.set_status(status, now));
 }
 
-pub fn set(status: OwnStatus, custom: Option<CustomStatus>) {
+pub fn set(
+    status: OwnStatus,
+    custom: Option<CustomStatus>,
+) {
     with(|p, now| {
         p.status = status;
         p.custom = custom;

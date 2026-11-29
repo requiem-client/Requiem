@@ -1,14 +1,19 @@
-use crate::classes::tab_bar as cls;
-use crate::font_system;
-use super::ButtonVariant;
 use std::rc::Rc;
 
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use super::ButtonProps;
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use super::{
+    ButtonProps,
+    ButtonVariant,
+};
+use crate::classes::tab_bar as cls;
+use crate::font_system;
 use crate::font_system::TextFonts;
 use crate::node::Node;
 
@@ -19,7 +24,10 @@ pub struct TabItem {
 }
 
 impl TabItem {
-    pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
+    pub fn new(
+        id: impl Into<String>,
+        label: impl Into<String>,
+    ) -> Self {
         Self {
             id: id.into(),
             label: label.into(),
@@ -85,7 +93,7 @@ pub fn tab_bar(props: TabBarProps) -> Node {
             size: 14.0,
             line_height: Some(14.0),
             weight: Weight::SEMI_BOLD.into(),
-            color: Color::from_rgb(0xab, 0xac, 0xb2),
+            color: Color::from_rgb(0xAB, 0xAC, 0xB2),
             fonts: Some(fonts.clone()),
             line_clamp: Some(1),
             ..Default::default()

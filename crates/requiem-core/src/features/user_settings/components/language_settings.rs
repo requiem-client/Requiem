@@ -1,12 +1,24 @@
-use crate::ui::twemoji;
-use crate::ui;
-use requiem_ui::components::{MessageTextProps, message_text};
+use requiem_ui::components::{
+    MessageTextProps,
+    message_text,
+};
 use requiem_ui::control;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use crate::utils::prefs::{self, Prefs};
-use crate::utils::time::{TimeFormat, set_time_format};
+use crate::ui;
+use crate::ui::twemoji;
+use crate::utils::prefs::{
+    self,
+    Prefs,
+};
+use crate::utils::time::{
+    TimeFormat,
+    set_time_format,
+};
 
 pub struct Language {
     pub tag: &'static str,
@@ -146,7 +158,10 @@ pub fn time_format() -> Signal<TimeFormat> {
     TIME.with(Clone::clone)
 }
 
-pub fn init(requested: &[&str], forced: bool) -> &'static str {
+pub fn init(
+    requested: &[&str],
+    forced: bool,
+) -> &'static str {
     let mut prefs = prefs::load();
     if forced {
         prefs.language = None;

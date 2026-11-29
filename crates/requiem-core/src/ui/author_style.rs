@@ -1,20 +1,35 @@
-use crate::models;
-use requiem_ui::components::{TextProps, TextVariant, div};
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{
+    Hash,
+    Hasher,
+};
+use std::{
+    collections,
+    env,
+};
+
+use requiem_ui::components::{
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
 use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
-use std::collections::hash_map::DefaultHasher;
-use std::collections;
-use std::env;
-use std::hash::Hash;
-use std::hash::Hasher;
-use super::classes::author_style as cls;
 
+use super::classes::author_style as cls;
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{GuildMarker, RoleMarker};
-use crate::models::{Id, Role, User};
-
+use crate::models;
+use crate::models::id::marker::{
+    GuildMarker,
+    RoleMarker,
+};
+use crate::models::{
+    Id,
+    Role,
+    User,
+};
 use crate::state::AppState;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -49,7 +64,10 @@ pub struct AuthorStyle {
     pub tag: Option<GuildTag>,
 }
 
-pub fn guild_roles(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<Role> {
+pub fn guild_roles(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<Role> {
     spoofed_roles(guild_id, state.permissions.guild_roles(guild_id))
 }
 
@@ -57,7 +75,10 @@ fn spoof_style() -> bool {
     cfg!(debug_assertions) && env::var_os("REQUIEM_SPOOF_STYLE").is_some()
 }
 
-fn spoofed_roles(guild_id: Id<GuildMarker>, roles: Vec<Role>) -> Vec<Role> {
+fn spoofed_roles(
+    guild_id: Id<GuildMarker>,
+    roles: Vec<Role>,
+) -> Vec<Role> {
     if !spoof_style() {
         return roles;
     }
@@ -65,10 +86,10 @@ fn spoofed_roles(guild_id: Id<GuildMarker>, roles: Vec<Role>) -> Vec<Role> {
         .into_iter()
         .map(|mut role| {
             if role.id.get() != guild_id.get() {
-                role.color = 0xe91e63;
+                role.color = 0xE91E63;
                 role.colors = models::RoleColors {
-                    primary_color: 0xe91e63,
-                    secondary_color: (role.position % 2 == 0).then_some(0x3498db),
+                    primary_color: 0xE91E63,
+                    secondary_color: (role.position % 2 == 0).then_some(0x3498DB),
                     tertiary_color: None,
                 };
                 role.unicode_emoji = Some("\u{1f525}".to_string());
@@ -181,14 +202,14 @@ pub fn resolve(
         })
         .unwrap_or_default();
     if spoof_style() && user.id.get().is_multiple_of(2) {
-        style.fill = Some(NameFill::Solid(rgb(0xe91e63)));
+        style.fill = Some(NameFill::Solid(rgb(0xE91E63)));
         style.icon = Some(RoleIcon::Emoji("\u{1f525}".to_string()));
         style.icon_role_name = Some("test role".to_string());
     } else if spoof_style() {
         style.fill = Some(NameFill::Gradient(vec![
-            rgb(0xe91e63),
-            rgb(0x3498db),
-            rgb(0xe91e63),
+            rgb(0xE91E63),
+            rgb(0x3498DB),
+            rgb(0xE91E63),
         ]));
         style.icon = Some(RoleIcon::Emoji("\u{1f525}".to_string()));
         style.icon_role_name = Some("test role".to_string());
@@ -218,7 +239,11 @@ impl AuthorStyle {
 }
 
 impl AuthorStyle {
-    pub fn loaded(&self, images: &ImageCache, backend: &BackendConfig) -> u64 {
+    pub fn loaded(
+        &self,
+        images: &ImageCache,
+        backend: &BackendConfig,
+    ) -> u64 {
         let badge = self
             .tag
             .as_ref()
@@ -244,7 +269,10 @@ impl AuthorStyle {
 
 /// One color for a name drawn inside running text, such as a system
 /// message's author: the role color, or a gradient's first stop.
-pub fn inline_name_color(fill: Option<&NameFill>, default: Color) -> Color {
+pub fn inline_name_color(
+    fill: Option<&NameFill>,
+    default: Color,
+) -> Color {
     match fill {
         Some(NameFill::Solid(color)) => *color,
         Some(NameFill::Gradient(colors)) => colors.first().copied().unwrap_or(default),

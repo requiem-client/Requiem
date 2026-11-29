@@ -1,19 +1,28 @@
-use crate::ui::author_style;
-use crate::ui::classes::pins as cls;
-use crate::ui::profile_popout;
 use std::rc::Rc;
 
-use requiem_ui::components::{MessageTextProps, TextProps, TextVariant, div, icon, message_text};
+use requiem_ui::components::{
+    MessageTextProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    message_text,
+};
+use requiem_ui::icons::ARROW_SMALL_RIGHT;
 use requiem_ui::node::Node;
 use requiem_ui::widget::AbsoluteRect;
 use skia_safe::Color;
 
 use crate::models::Message;
-use crate::ui::TEXT_STRONG;
 use crate::ui::author_style::NameFill;
-use requiem_ui::icons::ARROW_SMALL_RIGHT;
+use crate::ui::classes::pins as cls;
+use crate::ui::{
+    TEXT_STRONG,
+    author_style,
+    profile_popout,
+};
 
-const JOIN_GREEN: Color = Color::from_rgb(0x3d, 0x9e, 0x60);
+const JOIN_GREEN: Color = Color::from_rgb(0x3D, 0x9E, 0x60);
 
 const WELCOMES: i64 = 13;
 
@@ -23,7 +32,10 @@ pub fn system_icon() -> Node {
         .child(icon(ARROW_SMALL_RIGHT, JOIN_GREEN).class(cls::SYSTEM_ICON))
 }
 
-fn welcome(timestamp_ms: i64, user: &str) -> String {
+fn welcome(
+    timestamp_ms: i64,
+    user: &str,
+) -> String {
     let index = timestamp_ms.rem_euclid(WELCOMES) + 1;
     requiem_i18n::t!(&format!("join-message-{index}"), user = user).to_string()
 }

@@ -139,8 +139,10 @@ pub fn plain_text(text: &str) -> String {
             line.to_string()
         })
         .collect();
-    let joined = unmarked.join("
-");
+    let joined = unmarked.join(
+        "
+",
+    );
     let features = MarkdownFeatures {
         masked_links: true,
         ..MarkdownFeatures::ALL
@@ -159,7 +161,10 @@ pub fn plain_text(text: &str) -> String {
         .collect()
 }
 
-pub fn tokenize(text: &str, features: MarkdownFeatures) -> Vec<Span> {
+pub fn tokenize(
+    text: &str,
+    features: MarkdownFeatures,
+) -> Vec<Span> {
     let masked = if features.masked_links && features.link {
         scan_masked_links(text)
     } else {
@@ -204,7 +209,10 @@ pub fn tokenize(text: &str, features: MarkdownFeatures) -> Vec<Span> {
     merge_spans(text.len(), &raw)
 }
 
-fn scan_subtext(text: &str, raw: &mut Vec<Span>) {
+fn scan_subtext(
+    text: &str,
+    raw: &mut Vec<Span>,
+) {
     let mut line_start = 0usize;
     for line in text.split('\n') {
         let indent = line.len() - line.trim_start_matches(' ').len();
@@ -251,7 +259,10 @@ pub struct ComposerCodeBlock {
 }
 
 impl ComposerCodeBlock {
-    pub fn full(&self, text_len: usize) -> Range<usize> {
+    pub fn full(
+        &self,
+        text_len: usize,
+    ) -> Range<usize> {
         self.open.start..self.close.as_ref().map_or(text_len, |c| c.end)
     }
 }
@@ -317,7 +328,10 @@ pub fn composer_code_blocks(text: &str) -> Vec<ComposerCodeBlock> {
         .collect()
 }
 
-pub fn has_open_code_block_before(text: &str, offset: usize) -> bool {
+pub fn has_open_code_block_before(
+    text: &str,
+    offset: usize,
+) -> bool {
     fence_starts(&text[..offset.min(text.len())]).len() % 2 == 1
 }
 
@@ -471,13 +485,19 @@ fn scan_delimited_spans(
     spans
 }
 
-pub fn escape_len(text: &str, i: usize) -> Option<usize> {
+pub fn escape_len(
+    text: &str,
+    i: usize,
+) -> Option<usize> {
     let bytes = text.as_bytes();
     (bytes.get(i) == Some(&b'\\') && bytes.get(i + 1).is_some_and(u8::is_ascii_punctuation))
         .then_some(1)
 }
 
-pub fn is_escaped(text: &str, i: usize) -> bool {
+pub fn is_escaped(
+    text: &str,
+    i: usize,
+) -> bool {
     text.as_bytes()[..i]
         .iter()
         .rev()
@@ -487,7 +507,10 @@ pub fn is_escaped(text: &str, i: usize) -> bool {
         == 1
 }
 
-fn find_unescaped(text: &str, delim: &str) -> Option<usize> {
+fn find_unescaped(
+    text: &str,
+    delim: &str,
+) -> Option<usize> {
     let mut i = 0;
     while i < text.len() {
         if let Some(escaped_len) = escape_len(text, i) {
@@ -566,7 +589,10 @@ fn scan_urls(text: &str) -> Vec<Span> {
     spans
 }
 
-fn merge_spans(len: usize, raw: &[Span]) -> Vec<Span> {
+fn merge_spans(
+    len: usize,
+    raw: &[Span],
+) -> Vec<Span> {
     let mut bounds: Vec<usize> = raw
         .iter()
         .flat_map(|s| [s.range.start, s.range.end])
@@ -635,7 +661,10 @@ pub fn quoted_lines(text: &str) -> Vec<bool> {
     quoted_lines_excluding(text, &[])
 }
 
-pub(crate) fn quoted_lines_excluding(text: &str, excluded: &[Range<usize>]) -> Vec<bool> {
+pub(crate) fn quoted_lines_excluding(
+    text: &str,
+    excluded: &[Range<usize>],
+) -> Vec<bool> {
     let mut line_start = 0usize;
     text.split('\n')
         .map(|line| {
@@ -668,11 +697,17 @@ fn quote_marker_len(line: &str) -> Option<usize> {
     Some(i)
 }
 
-fn next_char_len(text: &str, at: usize) -> usize {
+fn next_char_len(
+    text: &str,
+    at: usize,
+) -> usize {
     text[at..].chars().next().map_or(1, char::len_utf8)
 }
 
-pub(crate) fn visible_subranges(range: Range<usize>, hidden: &[Range<usize>]) -> Vec<Range<usize>> {
+pub(crate) fn visible_subranges(
+    range: Range<usize>,
+    hidden: &[Range<usize>],
+) -> Vec<Range<usize>> {
     let mut pieces = vec![range];
     for h in hidden {
         let mut next = Vec::with_capacity(pieces.len());

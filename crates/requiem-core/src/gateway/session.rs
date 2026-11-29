@@ -1,6 +1,10 @@
-use serde_json::{Value, json};
 use std::mem;
 use std::sync::RwLock;
+
+use serde_json::{
+    Value,
+    json,
+};
 
 pub fn close_code_ends_session(code: u16) -> bool {
     matches!(code, 4003 | 4004 | 4005 | 4007 | 4009 | 4010..=4014)
@@ -28,7 +32,10 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn set_established(&mut self, established: bool) {
+    pub fn set_established(
+        &mut self,
+        established: bool,
+    ) {
         self.established = established;
     }
 
@@ -49,11 +56,17 @@ impl Session {
         *self = Self::default();
     }
 
-    pub fn observe_seq(&mut self, seq: u64) {
+    pub fn observe_seq(
+        &mut self,
+        seq: u64,
+    ) {
         self.seq = Some(seq);
     }
 
-    pub fn on_ready_raw(&mut self, ready: &str) {
+    pub fn on_ready_raw(
+        &mut self,
+        ready: &str,
+    ) {
         #[derive(serde::Deserialize)]
         struct MinimalReady {
             session_id: Option<String>,
@@ -68,7 +81,10 @@ impl Session {
         self.resume_url = ready.resume_gateway_url.filter(|url| !url.is_empty());
     }
 
-    pub fn urls(&self, default_url: &str) -> Vec<String> {
+    pub fn urls(
+        &self,
+        default_url: &str,
+    ) -> Vec<String> {
         let mut urls = Vec::with_capacity(2);
         if self.can_resume() {
             if let Some(resume) = &self.resume_url {
@@ -86,7 +102,10 @@ impl Session {
         urls
     }
 
-    pub fn resume_payload(&self, token: &str) -> Option<Value> {
+    pub fn resume_payload(
+        &self,
+        token: &str,
+    ) -> Option<Value> {
         let (id, seq) = (self.id.as_ref()?, self.seq?);
         Some(
             json!({ "op": super::opcodes::RESUME, "d": { "token": token, "session_id": id, "seq": seq } }),

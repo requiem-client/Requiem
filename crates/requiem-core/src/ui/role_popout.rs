@@ -1,19 +1,28 @@
-use crate::utils::link;
-use requiem_ui::components::Anchor;
-use requiem_ui::components::PopoverAlign;
-use requiem_ui::components::PopoverProps;
 use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, TextProps, TextVariant, div, popover_backdrop,
+    Anchor,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    PopoverAlign,
+    PopoverProps,
+    TextProps,
+    TextVariant,
+    div,
+    popover_backdrop,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
-use super::classes::role_popout as cls;
 
 use super::TEXT_DEFAULT;
 use super::author_style::RoleIcon;
+use super::classes::role_popout as cls;
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
+use crate::utils::link;
 
 const GAP: f32 = 8.0;
 
@@ -30,7 +39,11 @@ thread_local! {
     static OPEN: Signal<Option<Open>> = signal(None);
 }
 
-pub fn open(role_name: String, icon: RoleIcon, anchor: AbsoluteRect) {
+pub fn open(
+    role_name: String,
+    icon: RoleIcon,
+    anchor: AbsoluteRect,
+) {
     OPEN.with(|open| {
         open.set(Some(Open {
             role_name,
@@ -44,7 +57,10 @@ pub fn close() {
     OPEN.with(|open| open.set(None));
 }
 
-pub fn build(images: &ImageCache, backend: &BackendConfig) -> Node {
+pub fn build(
+    images: &ImageCache,
+    backend: &BackendConfig,
+) -> Node {
     let layer = div().class(cls::LAYER);
     let Some(open) = OPEN.with(Signal::get) else {
         return layer;

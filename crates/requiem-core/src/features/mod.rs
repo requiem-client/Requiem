@@ -1,8 +1,6 @@
 pub mod account_popout;
 pub mod channel_sidebar;
 pub mod channel_start;
-pub mod typing;
-pub mod link_warning;
 pub mod composer;
 pub mod context_menus;
 pub mod create_channel;
@@ -16,6 +14,7 @@ pub mod guild_settings;
 pub mod home;
 pub mod inbox;
 pub mod invite;
+pub mod link_warning;
 pub mod loading_screen;
 pub mod media_viewer;
 pub mod member_list;
@@ -28,6 +27,7 @@ pub mod quick_switcher;
 pub mod search;
 pub mod shortcuts;
 pub mod threads;
+pub mod typing;
 pub mod user_panel;
 pub mod user_settings;
 #[cfg(feature = "video")]

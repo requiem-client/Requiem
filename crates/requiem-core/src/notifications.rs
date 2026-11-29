@@ -1,19 +1,29 @@
-use crate::rest::endpoints::relationships;
-use crate::ui::home;
-use crate::ui;
-use crate::utils::voice_settings;
 use requiem_ui::widget::primitives;
 use serde::Deserialize;
 
 use crate::gateway::events::GatewayEvent;
 use crate::models::id::marker::{
-    ChannelMarker, GuildMarker, MessageMarker, RoleMarker, UserMarker,
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+    RoleMarker,
+    UserMarker,
 };
-use crate::models::{Channel, Id, Message};
+use crate::models::{
+    Channel,
+    Id,
+    Message,
+};
 use crate::presence::OwnStatus;
+use crate::rest::endpoints::relationships;
 use crate::sounds::Sound;
 use crate::state::AppState;
-use crate::utils::notification_settings;
+use crate::ui;
+use crate::ui::home;
+use crate::utils::{
+    notification_settings,
+    voice_settings,
+};
 
 const SUPPRESS_NOTIFICATIONS: u64 = 1 << 12;
 
@@ -92,7 +102,10 @@ struct Place {
     private: bool,
 }
 
-fn place(state: &AppState, channel_id: Id<ChannelMarker>) -> Option<Place> {
+fn place(
+    state: &AppState,
+    channel_id: Id<ChannelMarker>,
+) -> Option<Place> {
     if let Some(dm) = state.dms.find(channel_id) {
         return Some(Place {
             guild_id: None,
@@ -108,7 +121,10 @@ fn place(state: &AppState, channel_id: Id<ChannelMarker>) -> Option<Place> {
     })
 }
 
-fn guild_default_level(state: &AppState, guild_id: Id<GuildMarker>) -> u8 {
+fn guild_default_level(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> u8 {
     state.guilds.list.with_untracked(|guilds| {
         guilds
             .iter()
@@ -117,7 +133,11 @@ fn guild_default_level(state: &AppState, guild_id: Id<GuildMarker>) -> u8 {
     })
 }
 
-fn eligible(state: &AppState, message: &Message, place: &Place) -> bool {
+fn eligible(
+    state: &AppState,
+    message: &Message,
+    place: &Place,
+) -> bool {
     let Some(me) = state
         .users
         .current
@@ -128,9 +148,7 @@ fn eligible(state: &AppState, message: &Message, place: &Place) -> bool {
     if message.author.id == me {
         return false;
     }
-    if state.relationships.kind_of(message.author.id)
-        == Some(relationships::BLOCKED)
-    {
+    if state.relationships.kind_of(message.author.id) == Some(relationships::BLOCKED) {
         return false;
     }
     if state.presence.status.peek() == OwnStatus::Dnd {
@@ -268,7 +286,10 @@ pub fn on_message_create(
     }
 }
 
-fn channel_label(channel: &Channel, with_prefix: bool) -> String {
+fn channel_label(
+    channel: &Channel,
+    with_prefix: bool,
+) -> String {
     let name = channel.name.clone().unwrap_or_default();
     if with_prefix && !matches!(channel.kind, 2 | 4 | 13) {
         format!("#{name}")
@@ -277,7 +298,12 @@ fn channel_label(channel: &Channel, with_prefix: bool) -> String {
     }
 }
 
-fn text(state: &AppState, message: &Message, place: &Place, extras: &Extras) -> (String, String) {
+fn text(
+    state: &AppState,
+    message: &Message,
+    place: &Place,
+    extras: &Extras,
+) -> (String, String) {
     let author_name = message
         .author
         .display_name(extras.member.as_ref().and_then(|m| m.nick.as_deref()));
@@ -343,7 +369,11 @@ fn fallback(message: &Message) -> String {
 
 /// The message as plain text for a notification: markdown removed, and mentions, channels
 /// and custom emoji written out as `@Name`, `#channel` and `:name:`.
-pub fn unparse(state: &AppState, content: &str, guild_id: Option<Id<GuildMarker>>) -> String {
+pub fn unparse(
+    state: &AppState,
+    content: &str,
+    guild_id: Option<Id<GuildMarker>>,
+) -> String {
     // Tokens are swapped for placeholders (private-use marks around an index) so the
     // markdown pass can't read a `_` in `@some_name` as italics, then written back.
     let mut shielded = String::with_capacity(content.len());
@@ -366,7 +396,10 @@ pub fn unparse(state: &AppState, content: &str, guild_id: Option<Id<GuildMarker>
             }
             None => tail[..=end].to_string(),
         };
-        shielded.push_str(&format!("{PLACEHOLDER_OPEN}{}{PLACEHOLDER_CLOSE}", tokens.len()));
+        shielded.push_str(&format!(
+            "{PLACEHOLDER_OPEN}{}{PLACEHOLDER_CLOSE}",
+            tokens.len()
+        ));
         tokens.push(text);
         rest = &tail[end + 1..];
     }
@@ -374,7 +407,10 @@ pub fn unparse(state: &AppState, content: &str, guild_id: Option<Id<GuildMarker>
 
     let mut out = primitives::markdown_plain_text(&shielded);
     for (index, text) in tokens.iter().enumerate() {
-        out = out.replace(&format!("{PLACEHOLDER_OPEN}{index}{PLACEHOLDER_CLOSE}"), text);
+        out = out.replace(
+            &format!("{PLACEHOLDER_OPEN}{index}{PLACEHOLDER_CLOSE}"),
+            text,
+        );
     }
     out
 }
@@ -382,7 +418,11 @@ pub fn unparse(state: &AppState, content: &str, guild_id: Option<Id<GuildMarker>
 const PLACEHOLDER_OPEN: char = '\u{E000}';
 const PLACEHOLDER_CLOSE: char = '\u{E001}';
 
-fn replacement(state: &AppState, inner: &str, guild_id: Option<Id<GuildMarker>>) -> Option<String> {
+fn replacement(
+    state: &AppState,
+    inner: &str,
+    guild_id: Option<Id<GuildMarker>>,
+) -> Option<String> {
     let id = |s: &str| s.parse::<u64>().ok().filter(|id| *id != 0);
     if let Some(user) = inner
         .strip_prefix("@!")
@@ -433,7 +473,10 @@ mod tests {
 
     use super::*;
 
-    fn user(id: u64, name: &str) -> serde_json::Value {
+    fn user(
+        id: u64,
+        name: &str,
+    ) -> serde_json::Value {
         json!({ "id": id.to_string(), "username": name, "discriminator": "0", "global_name": null, "avatar": null })
     }
 
@@ -453,7 +496,11 @@ mod tests {
         state
     }
 
-    fn message(channel: u64, author: u64, content: &str) -> GatewayEvent {
+    fn message(
+        channel: u64,
+        author: u64,
+        content: &str,
+    ) -> GatewayEvent {
         GatewayEvent::new(
             "MESSAGE_CREATE",
             json!({ "id": "900", "channel_id": channel.to_string(), "author": user(author, if author == 2 { "pal" } else { "someone" }), "content": content, "timestamp": "2026-10-16T10:00:00+00:00", "mentions": [], "mention_roles": [], "attachments": [], "embeds": [] }),
@@ -591,6 +638,9 @@ mod tests {
         assert_eq!(plain("# Title\n-# small\n> quoted"), "Title\nsmall\nquoted");
         assert_eq!(plain("a \\*star\\* b"), "a *star* b");
         assert_eq!(plain("<https://example.com/x>"), "https://example.com/x");
-        assert_eq!(plain("plain https://example.com/a_b_c link"), "plain https://example.com/a_b_c link");
+        assert_eq!(
+            plain("plain https://example.com/a_b_c link"),
+            "plain https://example.com/a_b_c link"
+        );
     }
 }

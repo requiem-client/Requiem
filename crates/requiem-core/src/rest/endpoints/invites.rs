@@ -1,11 +1,19 @@
+use percent_encoding::{
+    AsciiSet,
+    NON_ALPHANUMERIC,
+    utf8_percent_encode,
+};
+
+use super::super::{
+    HttpClient,
+    RequestExtras,
+};
 use crate::gateway::session;
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use percent_encoding::AsciiSet;
-use percent_encoding::NON_ALPHANUMERIC;
-use percent_encoding::utf8_percent_encode;
-
-use super::super::{HttpClient, RequestExtras};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
 
 #[derive(Clone, Debug, Default)]
 pub struct ResolvedInvite {
@@ -58,7 +66,10 @@ pub struct InvitePreview {
     pub resolved: ResolvedInvite,
 }
 
-pub async fn fetch_preview(http: &HttpClient, code: &str) -> Result<InvitePreview, String> {
+pub async fn fetch_preview(
+    http: &HttpClient,
+    code: &str,
+) -> Result<InvitePreview, String> {
     let path = format!("/invites/{code}?with_counts=true&with_expiration=true");
     let response = http
         .request("GET /invites/:code", wreq::Method::GET, &path)
@@ -248,7 +259,10 @@ pub async fn create_invite(
         .ok_or_else(|| "the invite came back without a code".to_string())
 }
 
-fn create_body(settings: InviteSettings, validate: Validate<'_>) -> serde_json::Value {
+fn create_body(
+    settings: InviteSettings,
+    validate: Validate<'_>,
+) -> serde_json::Value {
     let mut body = serde_json::Map::new();
     if let Validate::Code(code) = validate {
         body.insert(
@@ -292,7 +306,12 @@ pub fn invite_code(input: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        InviteSettings, ResolvedInvite, Validate, create_body, form_encode, invite_code,
+        InviteSettings,
+        ResolvedInvite,
+        Validate,
+        create_body,
+        form_encode,
+        invite_code,
         join_context,
     };
 

@@ -1,8 +1,21 @@
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::{Action, GuildData, Store};
-use crate::models::id::marker::{GuildMarker, UserMarker};
-use crate::models::{Guild, Id};
+use super::{
+    Action,
+    GuildData,
+    Store,
+};
+use crate::models::id::marker::{
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Guild,
+    Id,
+};
 
 #[derive(Clone)]
 pub struct GuildStore {
@@ -22,17 +35,26 @@ impl GuildStore {
         }
     }
 
-    pub fn find(&self, id: Id<GuildMarker>) -> Option<Guild> {
+    pub fn find(
+        &self,
+        id: Id<GuildMarker>,
+    ) -> Option<Guild> {
         self.list
             .with_untracked(|guilds| guilds.iter().find(|g| g.id == id).cloned())
     }
 
-    pub fn owner_of(&self, id: Id<GuildMarker>) -> Option<Id<UserMarker>> {
+    pub fn owner_of(
+        &self,
+        id: Id<GuildMarker>,
+    ) -> Option<Id<UserMarker>> {
         self.list
             .with_untracked(|guilds| guilds.iter().find(|g| g.id == id).and_then(|g| g.owner_id))
     }
 
-    fn add(&self, data: &GuildData) {
+    fn add(
+        &self,
+        data: &GuildData,
+    ) {
         self.list.update(|guilds| {
             if !guilds.iter().any(|g| g.id == data.guild.id) {
                 guilds.push(data.guild.clone());
@@ -42,7 +64,10 @@ impl GuildStore {
 }
 
 impl Store for GuildStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { guilds, .. } => guilds.iter().for_each(|g| self.add(g)),
             Action::GuildCreate(data) => self.add(data),

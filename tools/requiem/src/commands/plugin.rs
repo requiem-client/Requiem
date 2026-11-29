@@ -1,23 +1,43 @@
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::Stdio;
 use std::sync::Arc;
+use std::{
+    env,
+    fs,
+    process,
+};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
+use requiem_plugin_host::{
+    LogLevel,
+    Manifest,
+    PluginHost,
+};
 use serde_json::Value;
+use tokio::process::Command;
 
 use crate::env::BuildEnv;
-use crate::util::{hint, ok, step, warn};
-use requiem_plugin_host::LogLevel;
-use requiem_plugin_host::Manifest;
-use requiem_plugin_host::PluginHost;
-use std::env;
-use std::fs;
-use std::process;
-use std::process::Stdio;
-use tokio::process::Command;
+use crate::util::{
+    hint,
+    ok,
+    step,
+    warn,
+};
 
 const TARGET: &str = "wasm32-wasip2";
 
-pub async fn build(root: &Path, dir: Option<PathBuf>, debug: bool) -> Result<i32> {
+pub async fn build(
+    root: &Path,
+    dir: Option<PathBuf>,
+    debug: bool,
+) -> Result<i32> {
     let dir = fs::canonicalize(dir.unwrap_or_else(|| PathBuf::from(".")))
         .context("finding the plugin folder")?;
     let manifest_text = fs::read_to_string(dir.join("plugin.toml"))
@@ -122,22 +142,48 @@ pub async fn build(root: &Path, dir: Option<PathBuf>, debug: bool) -> Result<i32
     Ok(0)
 }
 
-fn check(package: &Path, id: &str) -> Result<()> {
+fn check(
+    package: &Path,
+    id: &str,
+) -> Result<()> {
     struct Quiet;
     impl requiem_plugin_host::HostServices for Quiet {
-        fn log(&self, _: &str, level: LogLevel, message: &str) {
+        fn log(
+            &self,
+            _: &str,
+            level: LogLevel,
+            message: &str,
+        ) {
             if matches!(level, LogLevel::Warn | LogLevel::Error) {
                 warn(&format!("plugin: {message}"));
             }
         }
-        fn overlay(&self, _: &str, _: requiem_plugin_host::OverlayUpdate) {}
-        fn secret_get(&self, _: &str, _: &str) -> requiem_plugin_host::HostResult<Option<String>> {
+        fn overlay(
+            &self,
+            _: &str,
+            _: requiem_plugin_host::OverlayUpdate,
+        ) {
+        }
+        fn secret_get(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> requiem_plugin_host::HostResult<Option<String>> {
             Ok(None)
         }
-        fn secret_set(&self, _: &str, _: &str, _: &str) -> requiem_plugin_host::HostResult<()> {
+        fn secret_set(
+            &self,
+            _: &str,
+            _: &str,
+            _: &str,
+        ) -> requiem_plugin_host::HostResult<()> {
             Ok(())
         }
-        fn secret_delete(&self, _: &str, _: &str) -> requiem_plugin_host::HostResult<()> {
+        fn secret_delete(
+            &self,
+            _: &str,
+            _: &str,
+        ) -> requiem_plugin_host::HostResult<()> {
             Ok(())
         }
     }
@@ -168,14 +214,22 @@ fn check(package: &Path, id: &str) -> Result<()> {
     result.context("the built plugin doesn't load")
 }
 
-fn same_file(a: &Path, b: &Path) -> bool {
+fn same_file(
+    a: &Path,
+    b: &Path,
+) -> bool {
     match (fs::canonicalize(a), fs::canonicalize(b)) {
         (Ok(a), Ok(b)) => a == b,
         _ => false,
     }
 }
 
-pub fn new(root: &Path, name: &str, id: Option<String>, dir: Option<PathBuf>) -> Result<i32> {
+pub fn new(
+    root: &Path,
+    name: &str,
+    id: Option<String>,
+    dir: Option<PathBuf>,
+) -> Result<i32> {
     let slug: String = name
         .to_lowercase()
         .chars()
@@ -321,7 +375,10 @@ export_plugin!({type_name});
     Ok(0)
 }
 
-fn relative(from: &Path, to: &Path) -> Option<PathBuf> {
+fn relative(
+    from: &Path,
+    to: &Path,
+) -> Option<PathBuf> {
     let to = fs::canonicalize(to).ok()?;
     let from: Vec<_> = from.components().collect();
     let to_parts: Vec<_> = to.components().collect();

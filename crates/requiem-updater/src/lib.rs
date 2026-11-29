@@ -7,7 +7,12 @@ pub mod run;
 pub mod sources;
 pub mod staged;
 
-pub use requiem_update::{KIND_IDENTITY, KIND_UPDATE, KeyEntry, fingerprint};
+pub use requiem_update::{
+    KIND_IDENTITY,
+    KIND_UPDATE,
+    KeyEntry,
+    fingerprint,
+};
 
 pub fn current_target() -> &'static str {
     if cfg!(all(windows, target_arch = "x86_64")) {

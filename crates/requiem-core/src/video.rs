@@ -1,49 +1,80 @@
-use crate::net_profile::Resource;
-use crate::audio_out::AudioOut;
-use crate::audio_out;
-use crate::net_profile::get;
-use crate::net_profile::get_from;
-use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::decoder;
-use ffmpeg_next::ffi;
-use ffmpeg_next::format::Pixel;
-use ffmpeg_next::format::Sample;
-use ffmpeg_next::format::context;
-use ffmpeg_next::format::sample::Type as SampleType;
-use ffmpeg_next::format;
-use ffmpeg_next::frame::Audio;
-use ffmpeg_next::frame::Video;
-use ffmpeg_next::media::Type;
-use ffmpeg_next::software::resampling::Context as ResamplingContext;
-use ffmpeg_next::software::resampling;
-use ffmpeg_next::software::scaling::context::Context as ContextContext;
-use ffmpeg_next::software::scaling::flag::Flags;
-use ffmpeg_next::software::scaling;
-use futures_util::StreamExt;
-use requiem_ui::timer;
-use requiem_ui::waker;
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::collections::VecDeque;
-use std::env;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    VecDeque,
+};
 use std::fs::File;
-use std::fs;
 use std::io::Write as _;
 use std::path::PathBuf;
-use std::process;
 use std::rc::Rc;
 #[cfg(windows)]
 use std::sync::Once;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, mpsc};
-use std::thread;
-use std::time::{Duration, Instant};
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicU32,
+    AtomicU64,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+    mpsc,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    fs,
+    process,
+    thread,
+};
+
+use ffmpeg_next::codec::context::Context;
+use ffmpeg_next::format::sample::Type as SampleType;
+use ffmpeg_next::format::{
+    Pixel,
+    Sample,
+    context,
+};
+use ffmpeg_next::frame::{
+    Audio,
+    Video,
+};
+use ffmpeg_next::media::Type;
+use ffmpeg_next::software::resampling::Context as ResamplingContext;
+use ffmpeg_next::software::scaling::context::Context as ContextContext;
+use ffmpeg_next::software::scaling::flag::Flags;
+use ffmpeg_next::software::{
+    resampling,
+    scaling,
+};
+use ffmpeg_next::{
+    decoder,
+    ffi,
+    format,
+};
+use futures_util::StreamExt;
+use requiem_ui::{
+    timer,
+    waker,
+};
+use tokio::runtime::Handle;
 use tokio::task;
 #[cfg(windows)]
 use windows::Win32::Media;
 
-use tokio::runtime::Handle;
+use crate::audio_out;
+use crate::audio_out::AudioOut;
+use crate::net_profile::{
+    Resource,
+    get,
+    get_from,
+};
 
 const FRAME_SKIP_THRESHOLD: Duration = Duration::from_millis(80);
 
@@ -206,7 +237,10 @@ impl VideoPlayer {
         let _ = self.audio_cmd_tx.send(Command::Pause);
     }
 
-    pub fn seek(&self, position_secs: f64) {
+    pub fn seek(
+        &self,
+        position_secs: f64,
+    ) {
         self.shared.ended.store(false, Ordering::Relaxed);
         let _ = self.cmd_tx.send(Command::Seek(position_secs));
         let _ = self.audio_cmd_tx.send(Command::Seek(position_secs));
@@ -220,11 +254,17 @@ impl VideoPlayer {
         self.shared.ended.load(Ordering::Relaxed)
     }
 
-    pub fn set_muted(&self, muted: bool) {
+    pub fn set_muted(
+        &self,
+        muted: bool,
+    ) {
         self.shared.muted.store(muted, Ordering::Relaxed);
     }
 
-    pub fn set_volume(&self, amplitude: f32) {
+    pub fn set_volume(
+        &self,
+        amplitude: f32,
+    ) {
         self.shared
             .volume
             .store(amplitude.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
@@ -273,7 +313,10 @@ enum Moov {
     NeedMore,
 }
 
-fn locate_moov(prefix: &[u8], total: u64) -> Moov {
+fn locate_moov(
+    prefix: &[u8],
+    total: u64,
+) -> Moov {
     let mut off: u64 = 0;
     loop {
         let at = off as usize;
@@ -405,15 +448,10 @@ async fn download_to_temp_file(
     if !partial.complete {
         let resume = align_to_block(partial.head.len() as u64) as usize;
         partial.head.truncate(resume);
-        let response = get_from(
-            http,
-            url,
-            Resource::Video,
-            resume as u64,
-        )
-        .send()
-        .await?
-        .error_for_status()?;
+        let response = get_from(http, url, Resource::Video, resume as u64)
+            .send()
+            .await?
+            .error_for_status()?;
         let mut stream = response.bytes_stream();
         while let Some(chunk) = stream.next().await {
             partial.head.extend_from_slice(&chunk?);
@@ -446,9 +484,7 @@ fn audio_thread(
     };
     let stream_index = stream.index();
     let time_base = stream.time_base();
-    let Ok(context_decoder) =
-        Context::from_parameters(stream.parameters())
-    else {
+    let Ok(context_decoder) = Context::from_parameters(stream.parameters()) else {
         return;
     };
     let Ok(mut decoder) = context_decoder.decoder().audio() else {
@@ -829,7 +865,10 @@ fn audio_clock_secs(shared: &SharedState) -> Option<f64> {
 
 const RENDEZVOUS_TIMEOUT: Duration = Duration::from_millis(750);
 
-fn rendezvous_play_start(own_ready: &AtomicBool, other_ready: &AtomicBool) {
+fn rendezvous_play_start(
+    own_ready: &AtomicBool,
+    other_ready: &AtomicBool,
+) {
     own_ready.store(true, Ordering::Relaxed);
     let deadline = Instant::now() + RENDEZVOUS_TIMEOUT;
     while Instant::now() < deadline && !other_ready.load(Ordering::Relaxed) {
@@ -864,7 +903,10 @@ fn pace_remaining(
     }
 }
 
-fn coalesce_seeks(cmd_rx: &mpsc::Receiver<Command>, mut secs: f64) -> (f64, Option<Command>) {
+fn coalesce_seeks(
+    cmd_rx: &mpsc::Receiver<Command>,
+    mut secs: f64,
+) -> (f64, Option<Command>) {
     loop {
         match cmd_rx.try_recv() {
             Ok(Command::Seek(next)) => secs = next,
@@ -977,9 +1019,8 @@ fn decode_loop(
         .expect("stream_index came from this same ictx")
         .time_base();
 
-    let context_decoder = Context::from_parameters(
-        ictx.stream(stream_index).unwrap().parameters(),
-    )?;
+    let context_decoder =
+        Context::from_parameters(ictx.stream(stream_index).unwrap().parameters())?;
     let mut decoder = context_decoder.decoder().video()?;
     let width = decoder.width();
     let height = decoder.height();
@@ -1239,16 +1280,15 @@ pub struct VideoCache {
     http: wreq::Client,
     players: Rc<RefCell<HashMap<String, Slot>>>,
 
-    preloads: Rc<
-        RefCell<
-            HashMap<String, task::JoinHandle<Option<Partial>>>,
-        >,
-    >,
+    preloads: Rc<RefCell<HashMap<String, task::JoinHandle<Option<Partial>>>>>,
     waker: Option<waker::FrameWaker>,
 }
 
 impl VideoCache {
-    pub fn new(runtime: Handle, http: wreq::Client) -> Self {
+    pub fn new(
+        runtime: Handle,
+        http: wreq::Client,
+    ) -> Self {
         Self {
             runtime,
             http,
@@ -1258,7 +1298,10 @@ impl VideoCache {
         }
     }
 
-    pub fn with_frame_waker(mut self, waker: waker::FrameWaker) -> Self {
+    pub fn with_frame_waker(
+        mut self,
+        waker: waker::FrameWaker,
+    ) -> Self {
         self.waker = Some(waker);
         self
     }
@@ -1267,7 +1310,10 @@ impl VideoCache {
         self.players.borrow_mut().clear();
     }
 
-    pub fn preload(&self, url: &str) {
+    pub fn preload(
+        &self,
+        url: &str,
+    ) {
         if self.players.borrow().contains_key(url) || self.preloads.borrow().contains_key(url) {
             return;
         }
@@ -1278,21 +1324,30 @@ impl VideoCache {
         self.preloads.borrow_mut().insert(url.to_string(), handle);
     }
 
-    pub fn existing(&self, url: &str) -> Option<VideoPlayer> {
+    pub fn existing(
+        &self,
+        url: &str,
+    ) -> Option<VideoPlayer> {
         self.players
             .borrow()
             .get(url)
             .map(|slot| slot.player.clone())
     }
 
-    pub fn acquire(&self, url: &str) {
+    pub fn acquire(
+        &self,
+        url: &str,
+    ) {
         if let Some(slot) = self.players.borrow_mut().get_mut(url) {
             slot.viewers += 1;
             slot.idle_since = None;
         }
     }
 
-    pub fn release(&self, url: &str) {
+    pub fn release(
+        &self,
+        url: &str,
+    ) {
         {
             let mut players = self.players.borrow_mut();
             let Some(slot) = players.get_mut(url) else {
@@ -1335,7 +1390,11 @@ impl VideoCache {
         self.players.borrow().len()
     }
 
-    pub fn get_or_open(&self, url: &str, loop_playback: bool) -> VideoPlayer {
+    pub fn get_or_open(
+        &self,
+        url: &str,
+        loop_playback: bool,
+    ) -> VideoPlayer {
         if let Some(slot) = self.players.borrow().get(url) {
             return slot.player.clone();
         }
@@ -1361,10 +1420,13 @@ impl VideoCache {
 
 #[cfg(test)]
 mod tests {
-    use crate::rest;
     use super::*;
+    use crate::rest;
 
-    fn boxed(kind: &[u8; 4], size: u32) -> Vec<u8> {
+    fn boxed(
+        kind: &[u8; 4],
+        size: u32,
+    ) -> Vec<u8> {
         let mut v = size.to_be_bytes().to_vec();
         v.extend_from_slice(kind);
         v.resize(size.min(64) as usize, 0);

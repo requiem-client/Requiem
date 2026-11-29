@@ -1,22 +1,40 @@
-use futures_util::StreamExt;
-use requiem_ui::control;
-use requiem_ui::timer;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::env;
 use std::fs::File;
-use std::fs;
-use std::io::BufReader;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{
+    BufReader,
+    Read,
+    Seek,
+    SeekFrom,
+};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicUsize,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    OnceLock,
+};
 use std::time::Duration;
-use tokio::fs as tokio_fs;
+use std::{
+    env,
+    fs,
+};
 
-use requiem_ui::signal::{Signal, signal};
+use futures_util::StreamExt;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::{
+    control,
+    timer,
+};
 use skia_safe::Image;
+use tokio::fs as tokio_fs;
 
 use crate::images::ImageCache;
 use crate::utils::prefs;
@@ -162,7 +180,10 @@ impl PackFile {
         })
     }
 
-    fn tile_bytes(&self, emoji: &str) -> Option<Vec<u8>> {
+    fn tile_bytes(
+        &self,
+        emoji: &str,
+    ) -> Option<Vec<u8>> {
         let (at, len) = self.header.tile(self.header.find(emoji)?)?;
         let mut file = self.file.borrow_mut();
         file.seek(SeekFrom::Start(at)).ok()?;
@@ -244,7 +265,10 @@ pub fn init(image_cache: Option<ImageCache>) {
     });
 }
 
-fn set_status(pack: EmojiPack, status: PackStatus) {
+fn set_status(
+    pack: EmojiPack,
+    status: PackStatus,
+) {
     STATUS.with(|all| {
         let mut next = all.peek();
         if let Some(slot) = next.get_mut(pack.index()) {
@@ -372,7 +396,10 @@ fn download(pack: EmojiPack) {
     poll(pack, progress);
 }
 
-fn poll(pack: EmojiPack, progress: Arc<Progress>) {
+fn poll(
+    pack: EmojiPack,
+    progress: Arc<Progress>,
+) {
     timer::set_timeout(POLL, move || {
         if progress.cancelled.load(Ordering::Relaxed) {
             return;
@@ -407,7 +434,10 @@ pub fn tile_exact(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     tile_for(current(), emoji)
 }
 
-fn tile_for(pack: EmojiPack, emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
+fn tile_for(
+    pack: EmojiPack,
+    emoji: &str,
+) -> Option<(Image, (f32, f32, f32, f32))> {
     match pack {
         EmojiPack::TWEMOJI => super::twemoji::bundled_tile(emoji),
         EmojiPack::NATIVE => None,
@@ -434,7 +464,10 @@ fn open_pack(pack: EmojiPack) -> Option<Rc<PackFile>> {
     })
 }
 
-fn pack_image(pack: EmojiPack, emoji: &str) -> Option<Image> {
+fn pack_image(
+    pack: EmojiPack,
+    emoji: &str,
+) -> Option<Image> {
     let key = (pack, emoji.to_string());
     if let Some(known) = MEMO.with(|memo| memo.borrow().0.get(&key).cloned()) {
         return known;
@@ -519,7 +552,11 @@ pub fn preview(pack: EmojiPack) -> Option<Image> {
     }
 }
 
-fn watch_preview(pack: EmojiPack, path: PathBuf, tries: u32) {
+fn watch_preview(
+    pack: EmojiPack,
+    path: PathBuf,
+    tries: u32,
+) {
     timer::set_timeout(Duration::from_millis(400), move || {
         if path.exists() {
             PREVIEWS.with(|previews| previews.borrow_mut().remove(&pack));
@@ -533,6 +570,7 @@ fn watch_preview(pack: EmojiPack, path: PathBuf, tries: u32) {
 #[cfg(test)]
 mod tests {
     use std::path::Path;
+
     use super::*;
 
     #[test]
@@ -586,8 +624,7 @@ mod tests {
             .join("emoji-packs");
         let mut checked = 0;
         for vendor in vendors() {
-            let Ok(mut file) = File::open(dir.join(format!("{}.pack", vendor.slug)))
-            else {
+            let Ok(mut file) = File::open(dir.join(format!("{}.pack", vendor.slug))) else {
                 continue;
             };
             let header = requiem_emoji::Header::read(&mut BufReader::new(&mut file))

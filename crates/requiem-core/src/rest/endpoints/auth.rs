@@ -1,6 +1,12 @@
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use super::super::{HttpClient, RestError};
+use super::super::{
+    HttpClient,
+    RestError,
+};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct AuthSession {

@@ -3,9 +3,17 @@ use std::str;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use ed25519_dalek::VerifyingKey;
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use crate::{Error, KIND_ROTATION, Result, Signed};
+use crate::{
+    Error,
+    KIND_ROTATION,
+    Result,
+    Signed,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KeyEntry {
@@ -15,7 +23,10 @@ pub struct KeyEntry {
 }
 
 impl KeyEntry {
-    pub fn new(id: &str, key: &VerifyingKey) -> Self {
+    pub fn new(
+        id: &str,
+        key: &VerifyingKey,
+    ) -> Self {
         Self {
             id: id.to_string(),
             public: STANDARD.encode(key.as_bytes()),
@@ -78,14 +89,20 @@ impl KeySet {
         Ok(set)
     }
 
-    pub fn insert(&mut self, entry: &KeyEntry) -> Result<()> {
+    pub fn insert(
+        &mut self,
+        entry: &KeyEntry,
+    ) -> Result<()> {
         let key = entry.verifying_key()?;
         self.keys.retain(|(id, _)| *id != entry.id);
         self.keys.push((entry.id.clone(), key));
         Ok(())
     }
 
-    pub fn get(&self, id: &str) -> Option<&VerifyingKey> {
+    pub fn get(
+        &self,
+        id: &str,
+    ) -> Option<&VerifyingKey> {
         self.keys.iter().find(|(k, _)| k == id).map(|(_, key)| key)
     }
 
@@ -97,7 +114,10 @@ impl KeySet {
         self.keys.is_empty()
     }
 
-    pub fn apply_rotation(&mut self, statement: &Signed) -> Result<()> {
+    pub fn apply_rotation(
+        &mut self,
+        statement: &Signed,
+    ) -> Result<()> {
         let rotation: RotationStatement = statement.open(self, KIND_ROTATION)?;
         rotation.new_key.verifying_key()?;
         self.keys.retain(|(id, _)| !rotation.retire.contains(id));

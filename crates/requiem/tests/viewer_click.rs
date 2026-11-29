@@ -1,57 +1,100 @@
-use requiem::shell;
-use requiem_core::rest::HttpClient;
-use requiem_core::rest;
-use requiem_core::video::VideoCache;
-use requiem_ui::app;
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::font_system;
-use requiem_ui::layout as requiem_ui_layout;
-use requiem_ui::paint;
-use requiem_ui::signal as requiem_ui_signal;
-use requiem_ui::style::cascade;
-use requiem_ui::style::parser;
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::theme;
-use requiem_ui::timer;
-use requiem_ui::widget;
-use skia_safe::font_style::Weight;
-use skia_safe::surfaces;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::env;
-use std::fs;
 use std::path::Path;
 use std::rc::Rc;
-use std::thread;
 use std::time::Duration;
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
+use std::{
+    env,
+    fs,
+    thread,
+};
 
-use requiem_core::ui;
+use requiem::shell;
 use requiem_core::auth::AuthCoordinator;
 use requiem_core::config::BackendConfig;
 use requiem_core::images::ImageCache;
 use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::models::{Channel, Guild, Id, Message, User};
+use requiem_core::models::{
+    Channel,
+    Guild,
+    Id,
+    Message,
+    User,
+};
 use requiem_core::query::QueryClient;
+use requiem_core::rest::HttpClient;
 use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
 use requiem_core::state::AppState;
 use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::ui::emoji_picker::{EmojiPickerSignals, EmojiPickerState, PickerTab};
-use requiem_core::ui::gif_picker::{GifPickerSignals, GifPickerState, GifView};
+use requiem_core::ui::emoji_picker::{
+    EmojiPickerSignals,
+    EmojiPickerState,
+    PickerTab,
+};
+use requiem_core::ui::gif_picker::{
+    GifPickerSignals,
+    GifPickerState,
+    GifView,
+};
 use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::profile_popout::{ProfileOverlays, ProfilePopoutState};
-use requiem_core::ui::{Fonts, RootContext, RootSignals, SettingsUiState};
-use requiem_ui::event::{CursorIcon, MouseButton, UiEvent};
+use requiem_core::ui::profile_popout::{
+    ProfileOverlays,
+    ProfilePopoutState,
+};
+use requiem_core::ui::{
+    Fonts,
+    RootContext,
+    RootSignals,
+    SettingsUiState,
+};
+use requiem_core::video::VideoCache;
+use requiem_core::{
+    rest,
+    ui,
+};
+use requiem_ui::components::toast::ToastState;
+use requiem_ui::event::{
+    CursorIcon,
+    MouseButton,
+    UiEvent,
+};
+use requiem_ui::font_system::TextFonts;
 use requiem_ui::signal::signal;
-use requiem_ui::style::ComputedStyle;
+use requiem_ui::style::{
+    ComputedStyle,
+    cascade,
+    parser,
+};
+use requiem_ui::text_cache::MeasureCache;
 use requiem_ui::widget::anim::ToggleState;
 use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{WidgetId, WidgetTree};
-use taffy::{AvailableSpace, Size};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    app,
+    font_system,
+    layout as requiem_ui_layout,
+    paint,
+    signal as requiem_ui_signal,
+    theme,
+    timer,
+    widget,
+};
+use skia_safe::font_style::Weight;
+use skia_safe::surfaces;
+use taffy::{
+    AvailableSpace,
+    Size,
+};
+use tokio::runtime::Runtime;
+use tokio::sync::mpsc;
 
-fn user(id: u64, name: &str) -> User {
+fn user(
+    id: u64,
+    name: &str,
+) -> User {
     User {
         id: Id::new(id),
         username: name.into(),
@@ -68,7 +111,11 @@ fn user(id: u64, name: &str) -> User {
     }
 }
 
-fn message(id: u64, author: &User, extra: serde_json::Value) -> Message {
+fn message(
+    id: u64,
+    author: &User,
+    extra: serde_json::Value,
+) -> Message {
     let mut value = serde_json::json!({
         "id": id.to_string(), "channel_id": "11", "author": serde_json::to_value(author).unwrap(),
         "content": "", "timestamp": "2026-07-17T13:00:00.000Z", "mentions": [], "mention_everyone": false,
@@ -260,7 +307,10 @@ impl App {
         );
     }
 
-    fn find_center(&self, pred: impl Fn(&[String]) -> bool) -> Option<(f32, f32)> {
+    fn find_center(
+        &self,
+        pred: impl Fn(&[String]) -> bool,
+    ) -> Option<(f32, f32)> {
         fn walk(
             tree: &WidgetTree,
             rects: &HashMap<WidgetId, widget::AbsoluteRect>,
@@ -289,7 +339,11 @@ impl App {
         found
     }
 
-    fn click(&mut self, x: f32, y: f32) {
+    fn click(
+        &mut self,
+        x: f32,
+        y: f32,
+    ) {
         paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x, y });
         self.layout();
         paint::dispatch_event(
@@ -408,7 +462,10 @@ fn the_release_of_the_opening_click_does_not_zoom() {
     assert!(app.viewer.zoomed.peek(), "a full click on the image zooms");
 }
 
-fn open_by_clicking_class(message: Message, class: &'static str) -> (bool, CursorIcon) {
+fn open_by_clicking_class(
+    message: Message,
+    class: &'static str,
+) -> (bool, CursorIcon) {
     let mut app = boot(vec![message]);
     let (x, y) = app
         .find_center(|c| c.iter().any(|c| c == class))
@@ -550,7 +607,10 @@ fn settle(app: &mut App) {
     }
 }
 
-fn snap(app: &mut App, name: &str) {
+fn snap(
+    app: &mut App,
+    name: &str,
+) {
     if let Ok(dir) = env::var("VIEWER_PREVIEW_DIR") {
         let mut surface = surfaces::raster_n32_premul((1400, 900)).unwrap();
         paint::paint(&mut app.tree, surface.canvas());
@@ -562,7 +622,11 @@ fn snap(app: &mut App, name: &str) {
     }
 }
 
-fn hover(app: &mut App, x: f32, y: f32) -> CursorIcon {
+fn hover(
+    app: &mut App,
+    x: f32,
+    y: f32,
+) -> CursorIcon {
     paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x, y });
     app.layout();
     paint::cursor_at(&app.tree, x, y)

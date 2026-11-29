@@ -1,31 +1,55 @@
-use requiem_core::voice::Call;
+use std::io::Error;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    OnceLock,
+};
+use std::time::Duration;
+use std::{
+    env,
+    io,
+    process,
+    thread,
+};
+
+use requiem_core::ui::context_menu::{
+    ConfirmRequest,
+    confirm,
+    notify_failure,
+};
 use requiem_core::voice;
+use requiem_core::voice::Call;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_updater::check::Config;
+use requiem_updater::run::{
+    Handle,
+    State,
+    Updater,
+};
+use requiem_updater::staged::Staged;
+use requiem_updater::{
+    apply,
+    custom,
+    resume,
+    run,
+    sources,
+    staged,
+};
+use tokio::{
+    runtime,
+    time,
+};
+
 use crate::features::user_settings::update_settings;
 use crate::uninstall_entry;
-use requiem_updater::custom;
-use requiem_updater::resume;
-use requiem_updater::run;
-use requiem_updater::sources;
-use requiem_updater::staged;
-use std::env;
-use std::io::Error;
-use std::io;
-use std::path::PathBuf;
-use std::process;
-use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
-use std::thread;
-use std::time::Duration;
-use tokio::runtime;
-use tokio::time;
-
-use requiem_core::ui::context_menu::{ConfirmRequest, confirm, notify_failure};
-use requiem_ui::signal::{Signal, signal};
-use requiem_updater::apply;
-use requiem_updater::check::Config;
-use requiem_updater::run::{Handle, State, Updater};
-use requiem_updater::staged::Staged;
 
 const HEALTHY_AFTER: Duration = Duration::from_secs(15);
 
@@ -217,21 +241,16 @@ pub fn start(
     });
 
     let download_reported = AtomicBool::new(false);
-    let handle = run::spawn(
-        runtime,
-        updater,
-        sources::configured,
-        move |state| {
-            if matches!(state, State::Downloading { .. }) {
-                if download_reported.swap(true, Ordering::Relaxed) {
-                    return;
-                }
-            } else {
-                download_reported.store(false, Ordering::Relaxed);
+    let handle = run::spawn(runtime, updater, sources::configured, move |state| {
+        if matches!(state, State::Downloading { .. }) {
+            if download_reported.swap(true, Ordering::Relaxed) {
+                return;
             }
-            on_state(state);
-        },
-    );
+        } else {
+            download_reported.store(false, Ordering::Relaxed);
+        }
+        on_state(state);
+    });
     let _ = HANDLE.set(handle);
 }
 

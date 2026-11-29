@@ -1,15 +1,31 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use super::calc::{intern, parse_calc, split_tokens};
 use skia_safe::Color;
-use taffy::style_helpers::{FromFr, FromLength, TaffyAuto};
+use taffy::style_helpers::{
+    FromFr,
+    FromLength,
+    TaffyAuto,
+};
 use taffy::{
-    Dimension, GridTemplateComponent, LengthPercentage, LengthPercentageAuto, Rect,
+    Dimension,
+    GridTemplateComponent,
+    LengthPercentage,
+    LengthPercentageAuto,
+    Rect,
     TrackSizingFunction,
 };
 
-pub fn resolve_var(raw: &str, custom_properties: &HashMap<String, String>) -> String {
+use super::calc::{
+    intern,
+    parse_calc,
+    split_tokens,
+};
+
+pub fn resolve_var(
+    raw: &str,
+    custom_properties: &HashMap<String, String>,
+) -> String {
     resolve_var_depth(raw.trim(), custom_properties, 0)
 }
 
@@ -179,7 +195,10 @@ pub fn viewport() -> (f32, f32) {
     VIEWPORT.with(Cell::get)
 }
 
-pub fn set_viewport(width: f32, height: f32) -> bool {
+pub fn set_viewport(
+    width: f32,
+    height: f32,
+) -> bool {
     let changed = VIEWPORT.with(|v| v.replace((width, height))) != (width, height);
     changed && VIEWPORT_UNITS_USED.with(Cell::get)
 }
@@ -372,7 +391,12 @@ pub fn parse_grid_template_columns(value: &str) -> Option<Vec<GridTemplateCompon
 mod margin_shorthand_tests {
     use super::*;
 
-    fn rect(top: f32, right: f32, bottom: f32, left: f32) -> Rect<LengthPercentageAuto> {
+    fn rect(
+        top: f32,
+        right: f32,
+        bottom: f32,
+        left: f32,
+    ) -> Rect<LengthPercentageAuto> {
         Rect {
             top: LengthPercentageAuto::length(top),
             right: LengthPercentageAuto::length(right),
@@ -499,8 +523,9 @@ mod grid_template_columns_tests {
 
 #[cfg(test)]
 mod var_tests {
-    use super::resolve_var;
     use std::collections::HashMap;
+
+    use super::resolve_var;
 
     fn props() -> HashMap<String, String> {
         HashMap::from([

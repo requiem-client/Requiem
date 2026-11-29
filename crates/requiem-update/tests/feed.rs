@@ -43,7 +43,10 @@ fn policy<'a>(current: &'a Version) -> Policy<'a> {
     }
 }
 
-fn signed(m: &UpdateManifest, k: &SigningKey) -> Signed {
+fn signed(
+    m: &UpdateManifest,
+    k: &SigningKey,
+) -> Signed {
     Signed::sign(KIND_UPDATE, m, "k1", k).unwrap()
 }
 

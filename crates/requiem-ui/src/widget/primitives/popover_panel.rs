@@ -1,14 +1,24 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use skia_safe::Canvas;
 
 use super::box_paint::paint_box;
-use crate::event::{EventResult, MouseButton, UiEvent};
+use crate::event::{
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
 use crate::style::ComputedStyle;
 use crate::widget::anim::ease_out;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 struct Surface {
     opened_at: Instant,
@@ -69,7 +79,10 @@ impl Widget for PopoverPanelWidget {
         true
     }
 
-    fn identify(&mut self, identity: &str) {
+    fn identify(
+        &mut self,
+        identity: &str,
+    ) {
         if self.identity.is_some() {
             return;
         }
@@ -95,7 +108,11 @@ impl Widget for PopoverPanelWidget {
         });
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         match *event {
             UiEvent::MouseDown {
                 button: MouseButton::Left,
@@ -110,7 +127,12 @@ impl Widget for PopoverPanelWidget {
         }
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         paint_box(canvas, rect, style);
     }
 

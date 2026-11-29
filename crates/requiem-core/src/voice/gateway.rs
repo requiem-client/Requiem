@@ -1,19 +1,39 @@
-use crate::net_profile;
-use crate::rest;
 use std::time as std_time;
-use std::time::Duration;
-use std::time::SystemTime;
-use tokio::time::MissedTickBehavior;
-use tokio::time;
-use wreq::ws;
+use std::time::{
+    Duration,
+    SystemTime,
+};
 
-use futures_util::{SinkExt, StreamExt};
+use futures_util::{
+    SinkExt,
+    StreamExt,
+};
 use serde::Deserialize;
-use serde_json::{Value, json};
-use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use wreq::ws::message::{CloseFrame, Message as WsMessage};
+use serde_json::{
+    Value,
+    json,
+};
+use tokio::sync::mpsc::{
+    UnboundedReceiver,
+    UnboundedSender,
+    unbounded_channel,
+};
+use tokio::time;
+use tokio::time::MissedTickBehavior;
+use wreq::ws;
+use wreq::ws::message::{
+    CloseFrame,
+    Message as WsMessage,
+};
 
-use super::opcodes::{self, EncryptionMode};
+use super::opcodes::{
+    self,
+    EncryptionMode,
+};
+use crate::{
+    net_profile,
+    rest,
+};
 
 const VOICE_GATEWAY_VERSION: u8 = 10;
 
@@ -140,7 +160,10 @@ impl VoiceGateway {
         ))
     }
 
-    pub fn select_protocol_webrtc(&self, sdp_fragment: &str) {
+    pub fn select_protocol_webrtc(
+        &self,
+        sdp_fragment: &str,
+    ) {
         log::info!("voice: SELECT_PROTOCOL fragment={sdp_fragment:?}");
         self.send_json(
             opcodes::op::SELECT_PROTOCOL,
@@ -156,7 +179,12 @@ impl VoiceGateway {
         );
     }
 
-    pub fn select_protocol_udp(&self, address: &str, port: u16, mode: EncryptionMode) {
+    pub fn select_protocol_udp(
+        &self,
+        address: &str,
+        port: u16,
+        mode: EncryptionMode,
+    ) {
         log::info!("voice: SELECT_PROTOCOL udp {address}:{port} mode={mode:?}");
         self.send_json(
             opcodes::op::SELECT_PROTOCOL,
@@ -176,35 +204,55 @@ impl VoiceGateway {
         );
     }
 
-    pub fn video(&self, audio_ssrc: u32, video_ssrc: u32, rtx_ssrc: u32) {
+    pub fn video(
+        &self,
+        audio_ssrc: u32,
+        video_ssrc: u32,
+        rtx_ssrc: u32,
+    ) {
         self.send_json(
             opcodes::op::VIDEO,
             json!({ "audio_ssrc": audio_ssrc, "video_ssrc": video_ssrc, "rtx_ssrc": rtx_ssrc, "streams": [] }),
         );
     }
 
-    pub fn speaking(&self, speaking: u8, ssrc: u32, delay: u32) {
+    pub fn speaking(
+        &self,
+        speaking: u8,
+        ssrc: u32,
+        delay: u32,
+    ) {
         self.send_json(
             opcodes::op::SPEAKING,
             json!({ "speaking": speaking, "ssrc": ssrc, "delay": delay }),
         );
     }
 
-    pub fn dave_transition_ready(&self, transition_id: u16) {
+    pub fn dave_transition_ready(
+        &self,
+        transition_id: u16,
+    ) {
         self.send_json(
             opcodes::op::DAVE_TRANSITION_READY,
             json!({ "transition_id": transition_id }),
         );
     }
 
-    pub fn dave_invalid_commit_welcome(&self, transition_id: u16) {
+    pub fn dave_invalid_commit_welcome(
+        &self,
+        transition_id: u16,
+    ) {
         self.send_json(
             opcodes::op::DAVE_MLS_INVALID_COMMIT_WELCOME,
             json!({ "transition_id": transition_id }),
         );
     }
 
-    pub fn dave_binary(&self, opcode: u8, payload: Vec<u8>) {
+    pub fn dave_binary(
+        &self,
+        opcode: u8,
+        payload: Vec<u8>,
+    ) {
         let mut frame = Vec::with_capacity(1 + payload.len());
         frame.push(opcode);
         frame.extend_from_slice(&payload);
@@ -215,7 +263,11 @@ impl VoiceGateway {
         self.send_json(opcodes::op::NO_ROUTE, json!({}));
     }
 
-    pub fn send_json(&self, op: u8, d: Value) {
+    pub fn send_json(
+        &self,
+        op: u8,
+        d: Value,
+    ) {
         let _ = self.tx.send(Outgoing::Json { op, d });
     }
 
@@ -224,7 +276,10 @@ impl VoiceGateway {
     }
 }
 
-fn voice_websocket(client: &wreq::Client, url: &str) -> ws::WebSocketRequestBuilder {
+fn voice_websocket(
+    client: &wreq::Client,
+    url: &str,
+) -> ws::WebSocketRequestBuilder {
     let mut emulation = rest::emulation_with_weight(220);
     if let Some(tls) = emulation.tls_options.as_mut() {
         tls.alps_protocols = None;
@@ -370,7 +425,11 @@ fn unix_millis() -> u64 {
         .unwrap_or(0)
 }
 
-fn heartbeat_payload(version: u8, t: u64, last_seq: Option<u64>) -> Value {
+fn heartbeat_payload(
+    version: u8,
+    t: u64,
+    last_seq: Option<u64>,
+) -> Value {
     if version >= 8 {
         json!({ "t": t, "seq_ack": last_seq.map(|seq| seq as i64).unwrap_or(-1) })
     } else {
@@ -378,7 +437,11 @@ fn heartbeat_payload(version: u8, t: u64, last_seq: Option<u64>) -> Value {
     }
 }
 
-fn handle_text(text: &str, last_seq: &mut Option<u64>, tx: &UnboundedSender<VoiceEvent>) {
+fn handle_text(
+    text: &str,
+    last_seq: &mut Option<u64>,
+    tx: &UnboundedSender<VoiceEvent>,
+) {
     let Ok(raw) = serde_json::from_str::<RawPayload>(text) else {
         log::warn!("voice: gateway text was not a payload ({}B)", text.len());
         return;
@@ -537,7 +600,11 @@ fn handle_text(text: &str, last_seq: &mut Option<u64>, tx: &UnboundedSender<Voic
     }
 }
 
-fn handle_binary(bytes: &[u8], last_seq: &mut Option<u64>, tx: &UnboundedSender<VoiceEvent>) {
+fn handle_binary(
+    bytes: &[u8],
+    last_seq: &mut Option<u64>,
+    tx: &UnboundedSender<VoiceEvent>,
+) {
     let Some(frame) = opcodes::BinaryFrame::parse(bytes) else {
         log::debug!("voice: binary frame didn't parse ({}B)", bytes.len());
         return;
@@ -555,7 +622,10 @@ fn handle_binary(bytes: &[u8], last_seq: &mut Option<u64>, tx: &UnboundedSender<
         payload: frame.payload.to_vec(),
     });
 }
-fn note_seq(last_seq: &mut Option<u64>, seq: u64) {
+fn note_seq(
+    last_seq: &mut Option<u64>,
+    seq: u64,
+) {
     if last_seq.is_none_or(|seen| seq > seen) {
         *last_seq = Some(seq);
     }
@@ -593,7 +663,11 @@ fn keys_of(value: &Value) -> String {
         .unwrap_or_else(|| value.to_string())
 }
 
-async fn send_json<S>(write: &mut S, op: u8, d: &Value) -> Result<(), GatewayError>
+async fn send_json<S>(
+    write: &mut S,
+    op: u8,
+    d: &Value,
+) -> Result<(), GatewayError>
 where
     S: futures_util::Sink<WsMessage, Error = wreq::Error> + Unpin,
 {

@@ -1,52 +1,110 @@
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::events;
-use crate::ui::context_menu;
-use crate::ui::playground;
-use crate::utils::format;
-use crate::utils::time;
-use requiem_ui::app;
-use requiem_ui::clipboard;
-use requiem_ui::colors::{TEXT_CRITICAL, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::toast::ToastKind;
-use requiem_ui::components::{Align, Justify, Padding, StackProps};
-use requiem_ui::components::{MenuItem, menu, popover_backdrop};
-use requiem_ui::icons::IconPath;
-use requiem_ui::paint as requiem_ui_paint;
-use requiem_ui::perf;
-use requiem_ui::style;
-use requiem_ui::timer;
 use std::cell::Cell;
 use std::collections::HashSet;
-use std::collections;
-use std::env;
 use std::rc::Rc;
 use std::time::Duration;
+use std::{
+    collections,
+    env,
+};
 
+use requiem_ui::colors::{
+    TEXT_CRITICAL,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::toast::ToastKind;
 use requiem_ui::components::{
-    ButtonProps, ScrollViewProps, SwitchProps, TextProps, div, icon, scroll_view_with, search_bar,
-    switch, text,
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    Justify,
+    MenuItem,
+    Padding,
+    ScrollViewProps,
+    StackProps,
+    SwitchProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    menu,
+    popover_backdrop,
+    scroll_view_with,
+    search_bar,
+    switch,
+    text,
 };
 use requiem_ui::control::section;
-use requiem_ui::event::{CursorIcon, EventResult, MouseButton, UiEvent};
-use requiem_ui::inspect::{self, Details, NodeEntry, Snapshot};
+use requiem_ui::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
+use requiem_ui::icons::{
+    CHEVRON_SMALL_DOWN,
+    CHEVRON_SMALL_RIGHT,
+    DOUBLE_CHEVRON_SMALL_RIGHT,
+    EYE_DROPPER,
+    IconPath,
+    REFRESH,
+    STAFF_BADGE,
+    WINDOW_LAUNCH,
+    X_SMALL,
+};
+use requiem_ui::inspect::{
+    self,
+    Details,
+    NodeEntry,
+    Snapshot,
+};
 use requiem_ui::node::Node;
-use requiem_ui::popout::{self, PopoutSpec};
-use requiem_ui::signal::{Effect, Signal, signal};
+use requiem_ui::popout::{
+    self,
+    PopoutSpec,
+};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    app,
+    clipboard,
+    paint as requiem_ui_paint,
+    perf,
+    style,
+    timer,
+};
 use serde_json::Value;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use crate::netlog::{self, NetEntry};
+use crate::gateway::events;
+use crate::gateway::events::GatewayEvent;
+use crate::netlog::{
+    self,
+    NetEntry,
+};
 use crate::state::AppState;
-use crate::ui::Fonts;
 use crate::ui::classes::devtools as css;
-use requiem_ui::icons::{
-    CHEVRON_SMALL_DOWN, CHEVRON_SMALL_RIGHT, DOUBLE_CHEVRON_SMALL_RIGHT, EYE_DROPPER, REFRESH,
-    STAFF_BADGE, WINDOW_LAUNCH, X_SMALL,
+use crate::ui::{
+    Fonts,
+    context_menu,
+    playground,
+};
+use crate::utils::{
+    format,
+    time,
 };
 
 const TABS: [&str; 9] = [
@@ -75,9 +133,9 @@ const JSON_LIMIT: usize = 12_000;
 
 const REPLAY_LIMIT: usize = 256 * 1024;
 
-const TAG: Color = Color::from_argb(255, 0x7a, 0xa2, 0xf7);
-const CLASS: Color = Color::from_argb(255, 0xe0, 0xaf, 0x68);
-const DOM_ID: Color = Color::from_argb(255, 0x9e, 0xce, 0x6a);
+const TAG: Color = Color::from_argb(255, 0x7A, 0xA2, 0xF7);
+const CLASS: Color = Color::from_argb(255, 0xE0, 0xAF, 0x68);
+const DOM_ID: Color = Color::from_argb(255, 0x9E, 0xCE, 0x6A);
 
 #[derive(Clone)]
 struct Dispatch {
@@ -174,7 +232,10 @@ pub struct DevtoolsContext {
     pub state: AppState,
 }
 
-pub fn record_dispatch(event: &GatewayEvent, handled: bool) {
+pub fn record_dispatch(
+    event: &GatewayEvent,
+    handled: bool,
+) {
     if !is_open() || LOG_PAUSED.with(|p| p.peek()) {
         return;
     }
@@ -214,7 +275,11 @@ fn truncate_json(mut json: String) -> String {
     json
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, ctx: &DevtoolsContext) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    ctx: &DevtoolsContext,
+) -> Vec<Effect> {
     let ctx = ctx.clone();
     vec![section(tree, parent, move || {
         let docked = OPEN.with(Signal::get) && POPPED.with(Signal::get).is_none();
@@ -296,7 +361,11 @@ impl Widget for ResizeHandle {
         );
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         match *event {
             UiEvent::MouseDown {
                 x,
@@ -331,7 +400,11 @@ impl Widget for ResizeHandle {
     }
 }
 
-fn icon_button(glyph: impl IconPath, color: Color, on_click: impl Fn() + 'static) -> Node {
+fn icon_button(
+    glyph: impl IconPath,
+    color: Color,
+    on_click: impl Fn() + 'static,
+) -> Node {
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![css::ICON_BUTTON.to_string()])
@@ -340,7 +413,10 @@ fn icon_button(glyph: impl IconPath, color: Color, on_click: impl Fn() + 'static
         .child(icon(glyph, color).class(css::ICON))
 }
 
-fn panel(ctx: &DevtoolsContext, popped: bool) -> Node {
+fn panel(
+    ctx: &DevtoolsContext,
+    popped: bool,
+) -> Node {
     let title = StackProps::horizontal()
         .align(Align::Center)
         .full_width(false)
@@ -418,7 +494,10 @@ fn tab_width(name: &str) -> f32 {
 
 const OVERFLOW_BUTTON_WIDTH: f32 = 23.0;
 
-fn fit_tabs(width: f32, selected: &str) -> (Vec<&'static str>, Vec<&'static str>) {
+fn fit_tabs(
+    width: f32,
+    selected: &str,
+) -> (Vec<&'static str>, Vec<&'static str>) {
     let budget = width - 8.0;
     let total: f32 = TABS.iter().map(|t| tab_width(t)).sum();
     if total <= budget {
@@ -566,10 +645,9 @@ fn refresh(tab: &str) {
             inspect::request_snapshot();
             PERF_TICK.with(|t| t.update(|t| *t += 1));
         }
-        "Colors"
-            if inspect::tokens().peek().is_empty() => {
-                inspect::request_tokens();
-            }
+        "Colors" if inspect::tokens().peek().is_empty() => {
+            inspect::request_tokens();
+        }
         _ => {}
     }
 }
@@ -762,7 +840,11 @@ struct TreeRow {
 }
 
 impl Widget for TreeRow {
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         if let UiEvent::MouseDown {
             button: MouseButton::Left,
             ..
@@ -774,7 +856,10 @@ impl Widget for TreeRow {
         EventResult::Ignored
     }
 
-    fn hover_path_changed(&mut self, inside: bool) {
+    fn hover_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         if inside {
             inspect::set_highlight(Some(self.id));
         } else if inspect::highlighted() == Some(self.id) {
@@ -787,7 +872,12 @@ impl Widget for TreeRow {
     }
 }
 
-fn tree_row(node: &NodeEntry, expanded: &HashSet<u64>, selected: bool, indent: bool) -> Node {
+fn tree_row(
+    node: &NodeEntry,
+    expanded: &HashSet<u64>,
+    selected: bool,
+    indent: bool,
+) -> Node {
     let depth = if indent { node.depth as f32 } else { 0.0 };
     let open = expanded.contains(&node.id);
     let id = node.id;
@@ -990,9 +1080,9 @@ fn styles_view(details: &Rc<Details>) -> Node {
         } else {
             format!(
                 "({}, {}, {})",
-                (rule.specificity >> 20) & 0x3ff,
-                (rule.specificity >> 10) & 0x3ff,
-                rule.specificity & 0x3ff
+                (rule.specificity >> 20) & 0x3FF,
+                (rule.specificity >> 10) & 0x3FF,
+                rule.specificity & 0x3FF
             )
         };
         block = block.child(
@@ -1090,7 +1180,7 @@ fn key_values(rows: &[(String, String)]) -> Node {
         .build();
     for (key, value) in rows {
         let value_color = match value.as_str() {
-            "true" => Color::from_argb(255, 0x5e, 0xb4, 0x79),
+            "true" => Color::from_argb(255, 0x5E, 0xB4, 0x79),
             "false" => TEXT_SUBTLE,
             _ => TEXT_DEFAULT,
         };
@@ -1306,7 +1396,10 @@ fn code(content: &str) -> Node {
     .class(css::CODE)
 }
 
-fn pill(name: &str, on_click: impl Fn() + 'static) -> Node {
+fn pill(
+    name: &str,
+    on_click: impl Fn() + 'static,
+) -> Node {
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![css::PILL.to_string()])
@@ -1439,10 +1532,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                 if let Some(value) = entry.value.clone() {
                     let (state, name) = (list_ctx.state.clone(), entry.name.clone());
                     actions = actions.child(pill("Replay", move || {
-                        state.apply_event(&GatewayEvent::new(
-                            name.clone(),
-                            value.clone(),
-                        ))
+                        state.apply_event(&GatewayEvent::new(name.clone(), value.clone()))
                     }));
                 }
                 item = item
@@ -1554,7 +1644,7 @@ fn layers_tab() -> Node {
 
 fn status_color(entry: &NetEntry) -> Color {
     match entry.status {
-        Some(s) if s < 300 => Color::from_argb(255, 0x5e, 0xb4, 0x79),
+        Some(s) if s < 300 => Color::from_argb(255, 0x5E, 0xB4, 0x79),
         Some(s) if s < 400 => TEXT_SECONDARY,
         _ => TEXT_CRITICAL,
     }
@@ -1765,7 +1855,11 @@ fn colors_tab() -> Node {
     ])
 }
 
-fn trigger_group(title: &str, description: &str, buttons: Vec<Node>) -> Node {
+fn trigger_group(
+    title: &str,
+    description: &str,
+    buttons: Vec<Node>,
+) -> Node {
     StackProps::vertical().full_width(false).build().children([
         TextProps::styled(title, TextVariant::TEXT_MD_MEDIUM)
             .color(TEXT_STRONG)

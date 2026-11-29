@@ -1,33 +1,64 @@
-use crate::event::CursorIcon;
-use crate::perf::Phase;
-use crate::perf;
-use cssparser::ToCss;
 use std::cell::RefCell;
-use std::cmp;
-use std::collections::{HashMap, HashSet};
-use std::mem;
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
-use super::ScrollbarKind;
-use taffy::style::Dimension;
+use std::{
+    cmp,
+    mem,
+};
 
+use cssparser::ToCss;
 use selectors::context::{
-    MatchingContext, MatchingForInvalidation, MatchingMode, NeedsSelectorFlags, QuirksMode,
+    MatchingContext,
+    MatchingForInvalidation,
+    MatchingMode,
+    NeedsSelectorFlags,
+    QuirksMode,
     SelectorCaches,
 };
 use selectors::matching::matches_selector;
-use selectors::parser::{Combinator, Component};
+use selectors::parser::{
+    Combinator,
+    Component,
+};
+use taffy::style::Dimension;
 use taffy::{
-    AlignItems, Display, FlexDirection, JustifyContent, LengthPercentage, LengthPercentageAuto,
-    Overflow, Position, Rect as TaffyRect, Size as TaffySize,
+    AlignItems,
+    Display,
+    FlexDirection,
+    JustifyContent,
+    LengthPercentage,
+    LengthPercentageAuto,
+    Overflow,
+    Position,
+    Rect as TaffyRect,
+    Size as TaffySize,
 };
 
-use super::ComputedStyle;
 use super::parser::StyleRule;
-use super::selector_impl::{ElementRef, PseudoClass};
-use super::values;
-use crate::widget::{WidgetId, WidgetTree};
+use super::selector_impl::{
+    ElementRef,
+    PseudoClass,
+};
+use super::{
+    ComputedStyle,
+    ScrollbarKind,
+    values,
+};
+use crate::event::CursorIcon;
+use crate::perf;
+use crate::perf::Phase;
+use crate::widget::{
+    WidgetId,
+    WidgetTree,
+};
 
-pub fn apply_stylesheet(tree: &mut WidgetTree, rules: &[StyleRule]) {
+pub fn apply_stylesheet(
+    tree: &mut WidgetTree,
+    rules: &[StyleRule],
+) {
     tree.rules = Some(Rc::new(StyleIndex::new(rules.to_vec())));
     recompute(tree);
 }
@@ -178,7 +209,12 @@ impl StyleIndex {
         true
     }
 
-    fn candidates(&self, tree: &WidgetTree, id: WidgetId, out: &mut Vec<SelectorRef>) {
+    fn candidates(
+        &self,
+        tree: &WidgetTree,
+        id: WidgetId,
+        out: &mut Vec<SelectorRef>,
+    ) {
         out.clear();
         let node = &tree.nodes[id];
         out.extend_from_slice(&self.universal);
@@ -235,12 +271,14 @@ fn recompute_interactive(tree: &mut WidgetTree) {
         return;
     }
     let affected = collect_affected(tree, &index, &changed);
-    perf::time(Phase::Cascade, || {
-        recompute_nodes(tree, &index, &affected)
-    });
+    perf::time(Phase::Cascade, || recompute_nodes(tree, &index, &affected));
 }
 
-fn collect_affected(tree: &WidgetTree, index: &StyleIndex, changed: &[WidgetId]) -> Vec<WidgetId> {
+fn collect_affected(
+    tree: &WidgetTree,
+    index: &StyleIndex,
+    changed: &[WidgetId],
+) -> Vec<WidgetId> {
     let mut seen: HashSet<WidgetId> = HashSet::new();
     let mut out = Vec::new();
     let mut stack: Vec<WidgetId> = changed.to_vec();
@@ -258,12 +296,19 @@ fn collect_affected(tree: &WidgetTree, index: &StyleIndex, changed: &[WidgetId])
     out
 }
 
-fn recompute_all(tree: &mut WidgetTree, index: &StyleIndex) {
+fn recompute_all(
+    tree: &mut WidgetTree,
+    index: &StyleIndex,
+) {
     let ids: Vec<WidgetId> = tree.nodes.keys().collect();
     recompute_nodes(tree, index, &ids);
 }
 
-fn recompute_nodes(tree: &mut WidgetTree, index: &StyleIndex, ids: &[WidgetId]) {
+fn recompute_nodes(
+    tree: &mut WidgetTree,
+    index: &StyleIndex,
+    ids: &[WidgetId],
+) {
     let mut computed_map = HashMap::with_capacity(ids.len());
     {
         let mut caches = SelectorCaches::default();
@@ -393,7 +438,10 @@ pub struct MatchedDeclaration {
     pub overridden: bool,
 }
 
-pub(crate) fn matched_rules(tree: &WidgetTree, id: WidgetId) -> Vec<MatchedRule> {
+pub(crate) fn matched_rules(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> Vec<MatchedRule> {
     let Some(index) = tree.rules.clone() else {
         return Vec::new();
     };
@@ -486,7 +534,10 @@ fn collect_custom_properties(rules: &[StyleRule]) -> HashMap<String, String> {
     props
 }
 
-pub fn custom_properties_for(rules: &[StyleRule], theme: &str) -> HashMap<String, String> {
+pub fn custom_properties_for(
+    rules: &[StyleRule],
+    theme: &str,
+) -> HashMap<String, String> {
     let mut props = collect_custom_properties(rules);
     let class = format!("theme-{theme}");
     for rule in rules {
@@ -507,7 +558,11 @@ pub fn custom_properties_for(rules: &[StyleRule], theme: &str) -> HashMap<String
     props
 }
 
-pub(super) fn apply_declaration(computed: &mut ComputedStyle, name: &str, value: &str) {
+pub(super) fn apply_declaration(
+    computed: &mut ComputedStyle,
+    name: &str,
+    value: &str,
+) {
     match name {
         "background-color" => {
             if let Some(color) = values::parse_color(value) {
@@ -982,8 +1037,8 @@ fn parse_justify_content(value: &str) -> Option<JustifyContent> {
 
 #[cfg(test)]
 mod hover_incremental_tests {
-    use crate::style::parser;
     use super::*;
+    use crate::style::parser;
     use crate::widget::Widget;
 
     struct Plain;
@@ -1102,9 +1157,9 @@ mod justify_content_tests {
 
 #[cfg(test)]
 mod theme_token_tests {
+    use super::*;
     use crate::style::parser;
     use crate::widget::primitives;
-    use super::*;
 
     #[test]
     fn the_selected_theme_overrides_the_default_tokens() {
@@ -1131,10 +1186,7 @@ mod theme_token_tests {
         let rules = parser::parse_stylesheet(
             ".box { background-color: var(--background-primary); } .theme-dark { --background-primary: #111111; } .theme-light { --background-primary: #eeeeee; }",
         );
-        let mut tree = WidgetTree::new(
-            Box::new(primitives::BoxWidget),
-            ComputedStyle::default(),
-        );
+        let mut tree = WidgetTree::new(Box::new(primitives::BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root].classes.push("box".into());
         apply_stylesheet(&mut tree, &rules);
@@ -1147,12 +1199,12 @@ mod theme_token_tests {
         recompute(&mut tree);
         assert_eq!(
             tree.nodes[root].style.background,
-            Some(skia_safe::Color::from_rgb(0xee, 0xee, 0xee))
+            Some(skia_safe::Color::from_rgb(0xEE, 0xEE, 0xEE))
         );
         assert!(!refresh_theme(&mut tree));
         assert_eq!(
             crate::theme_color("background-primary", skia_safe::Color::BLACK),
-            skia_safe::Color::from_rgb(0xee, 0xee, 0xee)
+            skia_safe::Color::from_rgb(0xEE, 0xEE, 0xEE)
         );
     }
 }

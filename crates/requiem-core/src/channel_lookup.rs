@@ -1,18 +1,29 @@
 //! Names for channels mentioned as `<#id>`, for any channel the account can reach: in the
 //! store when it's there, otherwise fetched once.
 
-use crate::models::Permissions;
-use crate::rest::RequestExtras;
-use crate::rest::RestError;
-use crate::ui::home;
-use crate::ui;
-use requiem_ui::widget::primitives;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{
+    AtomicU64,
+    Ordering,
+};
 
-use crate::models::Id;
+use requiem_ui::widget::primitives;
+
+use crate::models::{
+    Id,
+    Permissions,
+};
+use crate::rest::{
+    RequestExtras,
+    RestError,
+};
+use crate::ui;
+use crate::ui::home;
 use crate::ui::home::HomeEnv;
 
 /// What a fetch found: the name, or that the channel exists but isn't open to this
@@ -33,12 +44,13 @@ pub fn revision() -> u64 {
 }
 
 pub fn install(env: Rc<dyn Fn() -> HomeEnv>) {
-    primitives::set_channel_name_resolver(Rc::new(move |id| {
-        name_of(&env(), id)
-    }));
+    primitives::set_channel_name_resolver(Rc::new(move |id| name_of(&env(), id)));
 }
 
-fn name_of(env: &HomeEnv, id: u64) -> Option<String> {
+fn name_of(
+    env: &HomeEnv,
+    id: u64,
+) -> Option<String> {
     let channel_id = Id::new(id);
     if let Some((_, channel)) = ui::find_channel(&env.state, channel_id) {
         if !env.state.can(&channel, Permissions::VIEW_CHANNEL) {
@@ -71,7 +83,10 @@ fn no_access() -> String {
     requiem_i18n::t!("channel-mention-no-access").to_string()
 }
 
-fn fetch(env: &HomeEnv, id: u64) {
+fn fetch(
+    env: &HomeEnv,
+    id: u64,
+) {
     let first = REQUESTED
         .lock()
         .expect("channel names poisoned")

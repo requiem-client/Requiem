@@ -1,12 +1,25 @@
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+
+use skia_safe::{
+    Canvas,
+    Rect,
+    skottie,
+    surfaces,
+};
+
 use crate::paint as crate_paint;
-use skia_safe::surfaces;
-use std::cell::{Cell, RefCell};
-use std::time::{Duration, Instant};
-
-use skia_safe::{Canvas, Rect, skottie};
-
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct AnimatedIconWidget {
     animation: skottie::Animation,
@@ -20,7 +33,12 @@ pub struct AnimatedIconWidget {
 }
 
 impl AnimatedIconWidget {
-    pub fn new(json: &str, start_frame: f64, end_frame: f64, looping: bool) -> Self {
+    pub fn new(
+        json: &str,
+        start_frame: f64,
+        end_frame: f64,
+        looping: bool,
+    ) -> Self {
         let animation = skottie::Animation::from_str(json)
             .expect("animated icon JSON failed to parse as a Lottie animation");
         let fps = animation.fps() as f64;
@@ -33,7 +51,12 @@ impl AnimatedIconWidget {
         }
     }
 
-    pub fn set_scene(&self, start_frame: f64, end_frame: f64, looping: bool) {
+    pub fn set_scene(
+        &self,
+        start_frame: f64,
+        end_frame: f64,
+        looping: bool,
+    ) {
         let next = (start_frame, end_frame, looping);
         if self.scene.get() != next {
             self.scene.set(next);
@@ -43,7 +66,12 @@ impl AnimatedIconWidget {
 }
 
 impl Widget for AnimatedIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let (start_frame, end_frame, looping) = self.scene.get();
         let span = (end_frame - start_frame).max(1.0 / self.fps);
         let started = self.scene_started_at.get();

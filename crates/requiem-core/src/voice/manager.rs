@@ -1,27 +1,59 @@
-use crate::utils::voice_settings;
-use std::collections::BTreeMap;
-use std::collections::HashSet;
 use std::collections::btree_map::Entry;
+use std::collections::{
+    BTreeMap,
+    HashSet,
+};
 use std::mem;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
-use std::time::Instant;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+
 use tokio::sync::mpsc;
-use tokio::time::MissedTickBehavior;
-use tokio::time;
-
 use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::time;
+use tokio::time::MissedTickBehavior;
 
-use super::audio::{AudioInput, AudioOutput};
-use super::dave::{Dave, DaveAction};
+use super::audio::{
+    AudioInput,
+    AudioOutput,
+};
+use super::dave::{
+    Dave,
+    DaveAction,
+};
 use super::engine::CapturePipeline;
-use super::gateway::{VoiceEvent, VoiceGateway, VoiceGatewayConfig};
-use super::opcodes;
-use super::opus::{FRAME_SAMPLES, MAX_PACKET, OpusDecoder, OpusEncoder, STEREO_FRAME_SAMPLES};
-use super::status::{self, RtcState};
-use super::udp::{self, OPUS_PAYLOAD_TYPE, UdpTransport};
-use super::video;
+use super::gateway::{
+    VoiceEvent,
+    VoiceGateway,
+    VoiceGatewayConfig,
+};
+use super::opus::{
+    FRAME_SAMPLES,
+    MAX_PACKET,
+    OpusDecoder,
+    OpusEncoder,
+    STEREO_FRAME_SAMPLES,
+};
+use super::status::{
+    self,
+    RtcState,
+};
+use super::udp::{
+    self,
+    OPUS_PAYLOAD_TYPE,
+    UdpTransport,
+};
+use super::{
+    opcodes,
+    video,
+};
+use crate::utils::voice_settings;
 
 const BROWSER_OPUS_PAYLOAD_TYPE: u8 = 111;
 
@@ -75,7 +107,11 @@ impl JitterBuffer {
         }
     }
 
-    fn push(&mut self, seq: u16, frame: Vec<u8>) -> (Vec<Vec<u8>>, usize) {
+    fn push(
+        &mut self,
+        seq: u16,
+        frame: Vec<u8>,
+    ) -> (Vec<Vec<u8>>, usize) {
         let ext = self.extend(seq);
         self.pending.insert(ext, frame);
         if self.pending.len() > 100 {
@@ -110,7 +146,10 @@ impl JitterBuffer {
         (ready, lost)
     }
 
-    fn extend(&mut self, seq: u16) -> u32 {
+    fn extend(
+        &mut self,
+        seq: u16,
+    ) -> u32 {
         match self.next {
             Some(last_ext) => {
                 let last_low = (last_ext & 0xFFFF) as u16;
@@ -498,7 +537,12 @@ async fn run_inner(
     Ok(())
 }
 
-fn announce_video(gw: &VoiceGateway, audio_ssrc: u32, video_ssrc: Option<u32>, active: bool) {
+fn announce_video(
+    gw: &VoiceGateway,
+    audio_ssrc: u32,
+    video_ssrc: Option<u32>,
+    active: bool,
+) {
     let Some(video_ssrc) = video_ssrc else { return };
     let stream = serde_json::json!({
         "type": "video",
@@ -658,12 +702,21 @@ fn handle_dave_binary(
     }
 }
 
-fn recover_dave(gw: &VoiceGateway, dave: &mut Dave, config: &ConnectionConfig, transition_id: u16) {
+fn recover_dave(
+    gw: &VoiceGateway,
+    dave: &mut Dave,
+    config: &ConnectionConfig,
+    transition_id: u16,
+) {
     gw.dave_invalid_commit_welcome(transition_id);
     let _ = dave.recover(config.user_id, config.channel_id);
 }
 
-fn decrypt_dave(dave: &mut Dave, user_id: Option<u64>, frame: &[u8]) -> Option<Vec<u8>> {
+fn decrypt_dave(
+    dave: &mut Dave,
+    user_id: Option<u64>,
+    frame: &[u8],
+) -> Option<Vec<u8>> {
     let user_id = user_id?;
     if dave.protocol_version() != 0 {
         return dave.decrypt(user_id, frame);

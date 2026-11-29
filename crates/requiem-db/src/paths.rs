@@ -1,8 +1,13 @@
-use std::env;
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::process;
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::sync::OnceLock;
+use std::{
+    env,
+    fs,
+    process,
+};
 
 pub const DATA_DIR_ENV: &str = "REQUIEM_DATA_DIR";
 

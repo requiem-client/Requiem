@@ -10,7 +10,10 @@ const MAX_JUMBO_EMOJI: usize = 30;
 
 pub const JUMBO_SCALE: f32 = 3.0;
 
-pub fn resolver(images: &ImageCache, backend: &BackendConfig) -> CustomEmojiResolver {
+pub fn resolver(
+    images: &ImageCache,
+    backend: &BackendConfig,
+) -> CustomEmojiResolver {
     let (images, backend) = (images.clone(), backend.clone());
     Rc::new(move |id, animated| super::emoji_anim::frame(&images, &backend, id, animated))
 }

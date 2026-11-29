@@ -1,20 +1,42 @@
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-
-use anyhow::{Context, Result, bail};
-use image::{RgbaImage, imageops};
-use serde_json::{Value, json};
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
-
-use crate::util::{DIM, RESET, hint, ok, step, warn};
-use imageops::FilterType;
-use reqwest::Client;
-use reqwest::StatusCode;
 use std::fs;
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::Arc;
 use std::time::Duration;
+
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
+use image::{
+    RgbaImage,
+    imageops,
+};
+use imageops::FilterType;
+use reqwest::{
+    Client,
+    StatusCode,
+};
+use serde_json::{
+    Value,
+    json,
+};
+use tokio::sync::Semaphore;
 use tokio::task;
+use tokio::task::JoinSet;
 use webp::Encoder;
+
+use crate::util::{
+    DIM,
+    RESET,
+    hint,
+    ok,
+    step,
+    warn,
+};
 
 const DATA: &str = "https://bignutty.gitlab.io/emojipedia-data";
 const TILE: u32 = 64;
@@ -35,7 +57,10 @@ fn client() -> Result<Client> {
         .build()?)
 }
 
-async fn fetch(client: &Client, url: &str) -> Option<Vec<u8>> {
+async fn fetch(
+    client: &Client,
+    url: &str,
+) -> Option<Vec<u8>> {
     for _ in 0..3 {
         match client.get(url).send().await {
             Ok(response) if response.status() == StatusCode::NOT_FOUND => return None,
@@ -50,7 +75,10 @@ async fn fetch(client: &Client, url: &str) -> Option<Vec<u8>> {
     None
 }
 
-async fn fetch_json(client: &Client, path: &str) -> Result<Value> {
+async fn fetch_json(
+    client: &Client,
+    path: &str,
+) -> Result<Value> {
     let url = format!("{DATA}/{path}");
     let bytes = fetch(client, &url)
         .await
@@ -109,7 +137,11 @@ pub async fn vendors() -> Result<i32> {
 
 const OFFERED: [&str; 3] = ["apple", "microsoft-3D-fluent", "openmoji"];
 
-pub async fn manifest(root: &Path, out: Option<PathBuf>, all: bool) -> Result<i32> {
+pub async fn manifest(
+    root: &Path,
+    out: Option<PathBuf>,
+    all: bool,
+) -> Result<i32> {
     let out = out.unwrap_or_else(|| default_out(root));
     let client = client()?;
     let mut slugs = vendor_slugs(&client).await?;
@@ -160,7 +192,11 @@ pub async fn manifest(root: &Path, out: Option<PathBuf>, all: bool) -> Result<i3
     Ok(0)
 }
 
-async fn build_vendor(out_dir: &Path, client: &Client, slug: &str) -> Result<()> {
+async fn build_vendor(
+    out_dir: &Path,
+    client: &Client,
+    slug: &str,
+) -> Result<()> {
     let latest = fetch_json(client, &format!("vendors/{slug}/latest.json")).await?;
     let mut images: Vec<(String, String)> = latest
         .as_object()
@@ -228,7 +264,12 @@ async fn build_vendor(out_dir: &Path, client: &Client, slug: &str) -> Result<()>
     Ok(())
 }
 
-pub async fn build(root: &Path, which: &str, out: Option<PathBuf>, force: bool) -> Result<i32> {
+pub async fn build(
+    root: &Path,
+    which: &str,
+    out: Option<PathBuf>,
+    force: bool,
+) -> Result<i32> {
     let out = out.unwrap_or_else(|| default_out(root));
     let client = client()?;
     let all = vendor_slugs(&client).await?;

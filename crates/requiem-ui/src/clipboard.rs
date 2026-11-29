@@ -1,5 +1,5 @@
-use std::path;
 use std::borrow::Cow;
+use std::path;
 
 pub fn get_text() -> Option<String> {
     arboard::Clipboard::new().ok()?.get_text().ok()
@@ -23,7 +23,11 @@ pub fn get_image() -> Option<(usize, usize, Vec<u8>)> {
     Some((image.width, image.height, image.bytes.into_owned()))
 }
 
-pub fn set_image(width: usize, height: usize, rgba: Vec<u8>) -> bool {
+pub fn set_image(
+    width: usize,
+    height: usize,
+    rgba: Vec<u8>,
+) -> bool {
     arboard::Clipboard::new()
         .and_then(|mut clipboard| {
             clipboard.set_image(arboard::ImageData {

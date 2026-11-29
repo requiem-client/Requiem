@@ -1,23 +1,39 @@
+use std::io::Write;
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::time::Duration;
+use std::{
+    env,
+    fs,
+    mem,
+    process,
+};
+
+use futures_util::{
+    SinkExt,
+    StreamExt,
+};
+use requiem_core::config::BackendConfig;
+use requiem_core::gateway::{
+    self,
+    stack,
+};
+use requiem_core::properties::SuperProperties;
 use requiem_core::rest;
 use requiem_db::paths;
-use std::env;
-use std::fs;
-use std::io::Write;
-use std::mem;
-use std::process;
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use tokio::net::TcpListener;
 use tokio::sync::mpsc;
 use tokio::time;
-use tokio_tungstenite::tungstenite::protocol;
-
-use futures_util::{SinkExt, StreamExt};
-use requiem_core::config::BackendConfig;
-use requiem_core::gateway::{self, stack};
-use requiem_core::properties::SuperProperties;
-use tokio::net::TcpListener;
-use tokio_tungstenite::tungstenite::Message;
-use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
+use tokio_tungstenite::tungstenite::handshake::server::{
+    Request,
+    Response,
+};
+use tokio_tungstenite::tungstenite::{
+    Message,
+    protocol,
+};
 
 #[derive(Clone, Copy)]
 enum Speaks {
@@ -26,7 +42,11 @@ enum Speaks {
     Zlib,
 }
 
-async fn serve(listener: TcpListener, speaks: Speaks, queries: Arc<Mutex<Vec<String>>>) {
+async fn serve(
+    listener: TcpListener,
+    speaks: Speaks,
+    queries: Arc<Mutex<Vec<String>>>,
+) {
     loop {
         let Ok((stream, _)) = listener.accept().await else {
             return;
@@ -80,7 +100,7 @@ async fn serve(listener: TcpListener, speaks: Speaks, queries: Arc<Mutex<Vec<Str
 }
 
 async fn connect_to(
-    speaks: Speaks,
+    speaks: Speaks
 ) -> (
     Vec<String>,
     Option<stack::Stack>,
@@ -220,9 +240,7 @@ async fn serve_etf_hello_then_decode_error(
             if query.contains("encoding=etf") {
                 let hello = serde_json::json!({ "op": 10, "d": { "heartbeat_interval": 41250 } });
                 let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
-                encoder
-                    .write_all(&gateway::etf::encode(&hello))
-                    .unwrap();
+                encoder.write_all(&gateway::etf::encode(&hello)).unwrap();
                 encoder.flush().unwrap();
                 let frame = mem::take(encoder.get_mut());
                 let _ = socket.send(Message::binary(frame)).await;

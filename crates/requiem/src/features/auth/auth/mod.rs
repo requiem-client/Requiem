@@ -1,36 +1,60 @@
 mod forms;
 mod instance;
 
-use crate::features::captcha;
-use crate::features::title_bar;
-use crate::shell;
-use requiem_core::config;
-use requiem_core::rest;
-use requiem_core::ui;
-use requiem_ui::form;
-use requiem_ui::paint;
-use std::fmt;
-use std::future;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::runtime;
+use std::{
+    fmt,
+    future,
+};
 
 use requiem_core::auth::{
-    self, ApiError, AuthRequestError, CaptchaChallenge, CaptchaSolution, LoginError, RegisterForm,
+    self,
+    ApiError,
+    AuthRequestError,
+    CaptchaChallenge,
+    CaptchaSolution,
+    LoginError,
+    RegisterForm,
 };
-use requiem_core::instances::{Instance, InstanceStore};
+use requiem_core::instances::{
+    Instance,
+    InstanceStore,
+};
 use requiem_core::properties::SuperProperties;
 use requiem_core::ui::Fonts;
+use requiem_core::{
+    config,
+    rest,
+    ui,
+};
 use requiem_ui::components::div;
 use requiem_ui::control::section;
 use requiem_ui::form::Form;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
 use requiem_ui::style::cascade;
 use requiem_ui::widget::anim::ToggleState;
 use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    form,
+    paint,
+};
+use tokio::runtime;
 
+use crate::features::{
+    captcha,
+    title_bar,
+};
+use crate::shell;
 use crate::shell::classes::auth_screen as cls;
 
 const BACKGROUND_PX: (u32, u32) = (1920, 1200);
@@ -129,7 +153,10 @@ impl AuthState {
             .set((ToggleState::new(false), String::new()));
     }
 
-    fn switch_screen(&self, screen: Screen) {
+    fn switch_screen(
+        &self,
+        screen: Screen,
+    ) {
         self.form.remove("password");
         self.form.clear_errors();
         self.dob_open.set(None);
@@ -146,13 +173,16 @@ fn modal_visible(toggle: &ToggleState) -> bool {
     toggle.on || toggle.changed_at.elapsed() < MODAL_CLOSE_GRACE
 }
 
-pub fn mount(tree: &mut WidgetTree, state: &AuthState, ctx: &AuthContext) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    state: &AuthState,
+    ctx: &AuthContext,
+) -> Vec<Effect> {
     let mut effects = Vec::new();
     let root = tree.root;
     tree.nodes[root].classes.push(cls::ROOT.to_string());
 
-    let background =
-        ui::asset_svg("image/auth_background", BACKGROUND_PX.0, BACKGROUND_PX.1);
+    let background = ui::asset_svg("image/auth_background", BACKGROUND_PX.0, BACKGROUND_PX.1);
     tree.mount(
         root,
         Node::new("div", ImageWidget::new(background).with_cover()).class(cls::BACKGROUND),
@@ -199,10 +229,13 @@ pub fn mount(tree: &mut WidgetTree, state: &AuthState, ctx: &AuthContext) -> Vec
     effects
 }
 
-pub fn handle_mouse_down(state: &AuthState, tree: &WidgetTree, handled_id: Option<WidgetId>) {
-    let inside = |dom_id: &str| {
-        handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, dom_id))
-    };
+pub fn handle_mouse_down(
+    state: &AuthState,
+    tree: &WidgetTree,
+    handled_id: Option<WidgetId>,
+) {
+    let inside =
+        |dom_id: &str| handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, dom_id));
     if state.picker_open.peek() && !inside(PICKER_DOM_ID) {
         state.picker_open.set(false);
     }
@@ -211,7 +244,10 @@ pub fn handle_mouse_down(state: &AuthState, tree: &WidgetTree, handled_id: Optio
     }
 }
 
-pub fn apply_outcome(state: &AuthState, outcome: AuthOutcome) -> Option<(Instance, String)> {
+pub fn apply_outcome(
+    state: &AuthState,
+    outcome: AuthOutcome,
+) -> Option<(Instance, String)> {
     state.submitting.set(false);
     match outcome {
         AuthOutcome::LoggedIn { instance, token } => Some((instance, token)),
@@ -294,8 +330,12 @@ where
     }
 }
 
-fn spawn_request<F, Fut>(state: &AuthState, ctx: &AuthContext, instance: Instance, request: F)
-where
+fn spawn_request<F, Fut>(
+    state: &AuthState,
+    ctx: &AuthContext,
+    instance: Instance,
+    request: F,
+) where
     F: FnOnce(wreq::Client, config::BackendConfig, Instance) -> Fut + Send + 'static,
     Fut: future::Future<Output = AuthOutcome> + Send + 'static,
 {
@@ -320,7 +360,10 @@ where
     });
 }
 
-fn submit_login(state: &AuthState, ctx: &AuthContext) {
+fn submit_login(
+    state: &AuthState,
+    ctx: &AuthContext,
+) {
     if !state.form.require(&["login", "password"]) {
         return;
     }
@@ -363,7 +406,10 @@ fn submit_login(state: &AuthState, ctx: &AuthContext) {
     );
 }
 
-fn submit_register(state: &AuthState, ctx: &AuthContext) {
+fn submit_register(
+    state: &AuthState,
+    ctx: &AuthContext,
+) {
     let dob = state.dob.peek();
     let fields_ok = state.form.require(&["email", "username", "password"]);
     let (Some(month), Some(day), Some(year)) = (dob.month, dob.day, dob.year) else {
@@ -427,7 +473,12 @@ fn submit_register(state: &AuthState, ctx: &AuthContext) {
     );
 }
 
-fn submit_mfa(state: &AuthState, ctx: &AuthContext, ticket: String, instance: Instance) {
+fn submit_mfa(
+    state: &AuthState,
+    ctx: &AuthContext,
+    ticket: String,
+    instance: Instance,
+) {
     if !state.form.require(&["code"]) {
         return;
     }
@@ -453,7 +504,10 @@ fn submit_mfa(state: &AuthState, ctx: &AuthContext, ticket: String, instance: In
     );
 }
 
-fn forgot_password(state: &AuthState, ctx: &AuthContext) {
+fn forgot_password(
+    state: &AuthState,
+    ctx: &AuthContext,
+) {
     if !state.form.require(&["login"]) {
         return;
     }

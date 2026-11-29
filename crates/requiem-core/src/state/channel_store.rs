@@ -3,11 +3,21 @@ use std::mem;
 
 use requiem_ui::signal::KeyedSignal;
 
-use super::{Action, GuildData, Store, UserStore};
-
+use super::{
+    Action,
+    GuildData,
+    Store,
+    UserStore,
+};
 use crate::models::channel::ThreadMember;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Id};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+};
 
 #[derive(Clone)]
 pub struct ChannelStore {
@@ -40,13 +50,20 @@ impl ChannelStore {
         });
     }
 
-    fn set_guild_channels(&self, data: &GuildData) {
+    fn set_guild_channels(
+        &self,
+        data: &GuildData,
+    ) {
         self.by_guild.update_key(&data.guild.id, |by_guild| {
             by_guild.insert(data.guild.id, data.channels.clone());
         });
     }
 
-    pub fn upsert(&self, mut channel: Channel, keep_overwrites: bool) {
+    pub fn upsert(
+        &self,
+        mut channel: Channel,
+        keep_overwrites: bool,
+    ) {
         let Some(guild_id) = channel.guild_id else {
             return;
         };
@@ -70,7 +87,10 @@ impl ChannelStore {
 }
 
 impl Store for ChannelStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { guilds, .. } => {
                 guilds.iter().for_each(|g| self.set_guild_channels(g))

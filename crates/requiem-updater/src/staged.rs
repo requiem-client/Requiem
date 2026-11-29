@@ -1,13 +1,21 @@
-use std::path::{Path, PathBuf};
-
-use semver::Version;
-use serde::{Deserialize, Serialize};
 #[cfg(test)]
 use std::env;
-use std::fs;
-use std::io;
+use std::path::{
+    Path,
+    PathBuf,
+};
 #[cfg(test)]
 use std::process;
+use std::{
+    fs,
+    io,
+};
+
+use semver::Version;
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 const MARKER: &str = "ready.json";
 
@@ -27,7 +35,10 @@ impl Staged {
     }
 }
 
-pub fn save(root: &Path, staged: &Staged) -> io::Result<()> {
+pub fn save(
+    root: &Path,
+    staged: &Staged,
+) -> io::Result<()> {
     fs::create_dir_all(root)?;
     let tmp = root.join(format!("{MARKER}.tmp"));
     fs::write(
@@ -37,7 +48,10 @@ pub fn save(root: &Path, staged: &Staged) -> io::Result<()> {
     fs::rename(tmp, root.join(MARKER))
 }
 
-pub fn load(root: &Path, current: &Version) -> Option<Staged> {
+pub fn load(
+    root: &Path,
+    current: &Version,
+) -> Option<Staged> {
     let staged: Option<Staged> = fs::read(root.join(MARKER))
         .ok()
         .and_then(|raw| serde_json::from_slice(&raw).ok());
@@ -49,7 +63,10 @@ pub fn load(root: &Path, current: &Version) -> Option<Staged> {
     usable
 }
 
-pub fn clean(root: &Path, keep: Option<&str>) {
+pub fn clean(
+    root: &Path,
+    keep: Option<&str>,
+) {
     let Ok(entries) = fs::read_dir(root) else {
         return;
     };

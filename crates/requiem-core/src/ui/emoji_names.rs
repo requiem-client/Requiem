@@ -124,7 +124,10 @@ pub fn primary_name(emoji: &str) -> Option<&'static str> {
     names_of(emoji)?.first().copied()
 }
 
-pub fn name_matches(emoji: &str, query: &str) -> bool {
+pub fn name_matches(
+    emoji: &str,
+    query: &str,
+) -> bool {
     names_of(emoji).is_some_and(|names| names.iter().any(|n| n.contains(query)))
 }
 
@@ -135,7 +138,10 @@ pub struct NameMatch {
     rank: u8,
 }
 
-pub fn lookup(query: &str, limit: usize) -> Vec<NameMatch> {
+pub fn lookup(
+    query: &str,
+    limit: usize,
+) -> Vec<NameMatch> {
     let mut found: Vec<NameMatch> = DISCORD_EMOJI_NAMES
         .iter()
         .chain(fallback_entries().iter())

@@ -1,21 +1,47 @@
+use std::collections::HashMap;
+use std::io::{
+    BufRead,
+    BufReader,
+    Write,
+};
+use std::net::{
+    TcpListener,
+    TcpStream,
+};
+use std::sync::mpsc::{
+    self,
+    Receiver,
+    Sender,
+};
+use std::{
+    env,
+    thread,
+};
+
 use base64::Engine;
 use base64::engine::general_purpose;
-use crate::app::FileDrop;
-use crate::app;
-use crate::keymap::Chord;
-use std::collections::HashMap;
-use std::env;
-use std::io::{BufRead, BufReader, Write};
-use std::net::{TcpListener, TcpStream};
-use std::sync::mpsc::{self, Receiver, Sender};
-use std::thread;
-
-use serde_json::{Value, json};
+use serde_json::{
+    Value,
+    json,
+};
 use slotmap::Key;
 
-use crate::event::{MouseButton, NamedKey, UiEvent};
-use crate::paint;
-use crate::widget::{AbsoluteRect, WidgetId, WidgetTree};
+use crate::app::FileDrop;
+use crate::event::{
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
+use crate::keymap::Chord;
+use crate::widget::{
+    AbsoluteRect,
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    app,
+    paint,
+};
 
 pub const DEFAULT_PORT: u16 = 9231;
 
@@ -75,7 +101,10 @@ impl AutomationServer {
     }
 }
 
-fn handle_connection(stream: TcpStream, tx: Sender<PendingRequest>) {
+fn handle_connection(
+    stream: TcpStream,
+    tx: Sender<PendingRequest>,
+) {
     let mut reader = match stream.try_clone() {
         Ok(clone) => BufReader::new(clone),
         Err(_) => return,
@@ -155,7 +184,11 @@ fn parse_named_key(name: &str) -> Option<NamedKey> {
     })
 }
 
-fn dump_node(tree: &WidgetTree, id: WidgetId, rects: &HashMap<WidgetId, AbsoluteRect>) -> Value {
+fn dump_node(
+    tree: &WidgetTree,
+    id: WidgetId,
+    rects: &HashMap<WidgetId, AbsoluteRect>,
+) -> Value {
     let node = &tree.nodes[id];
     let rect = rects.get(&id).copied().unwrap_or_default();
     json!({
@@ -193,7 +226,11 @@ fn press(
     }
 }
 
-fn execute(tree: &mut WidgetTree, mouse_down: &mut MouseDownHook, cmd: &Value) -> Value {
+fn execute(
+    tree: &mut WidgetTree,
+    mouse_down: &mut MouseDownHook,
+    cmd: &Value,
+) -> Value {
     let name = cmd.get("cmd").and_then(Value::as_str).unwrap_or("");
     match name {
         "mouse_move" => {
@@ -338,7 +375,10 @@ fn bad_args() -> Value {
     json!({"ok": false, "error": "missing/invalid x/y"})
 }
 
-pub fn reply_screenshot(png: Option<Vec<u8>>, reply: Sender<Value>) {
+pub fn reply_screenshot(
+    png: Option<Vec<u8>>,
+    reply: Sender<Value>,
+) {
     let response = match png {
         Some(bytes) => {
             json!({"ok": true, "png_base64": general_purpose::STANDARD.encode(bytes)})

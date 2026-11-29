@@ -1,17 +1,26 @@
-use crate::classes::switch as classes_switch;
-use crate::colors::{TEXT_CRITICAL, TEXT_SECONDARY, TEXT_STRONG};
-use crate::font_system;
-use skia_safe::font_style::Weight;
 use std::rc::Rc;
 
-use crate::font_system::TextFonts;
-
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{ButtonWidget, SwitchWidget};
+use skia_safe::font_style::Weight;
 
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::switch as classes_switch;
+use crate::colors::{
+    TEXT_CRITICAL,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use crate::font_system;
+use crate::font_system::TextFonts;
+use crate::node::Node;
+use crate::widget::anim::ToggleState;
+use crate::widget::primitives::{
+    ButtonWidget,
+    SwitchWidget,
+};
 
 /// New on state.
 pub struct SwitchOnChange(pub Rc<dyn Fn(bool)>);
@@ -59,7 +68,10 @@ crate::builder_fields!(SwitchProps {
 });
 
 impl SwitchProps {
-    pub fn new(state: ToggleState, on_change: impl Into<SwitchOnChange>) -> Self {
+    pub fn new(
+        state: ToggleState,
+        on_change: impl Into<SwitchOnChange>,
+    ) -> Self {
         Self {
             state,
             label: None,

@@ -1,10 +1,12 @@
-use crate::control;
-use crate::widget;
 use std::rc::Rc;
 
 use crate::signal::Signal;
 use crate::widget::Widget;
 use crate::widget::primitives::BoxWidget;
+use crate::{
+    control,
+    widget,
+};
 
 #[derive(Clone)]
 pub struct ClassBinding {
@@ -65,7 +67,10 @@ pub struct Node {
 pub type ContextMenuHandler = Rc<dyn Fn(f32, f32)>;
 
 impl Node {
-    pub fn new(tag: &'static str, widget: impl Widget + 'static) -> Self {
+    pub fn new(
+        tag: &'static str,
+        widget: impl Widget + 'static,
+    ) -> Self {
         Self {
             tag,
             classes: Vec::new(),
@@ -89,28 +94,44 @@ impl Node {
         }
     }
 
-    pub fn retained(mut self, key: u64, version: u64) -> Self {
+    pub fn retained(
+        mut self,
+        key: u64,
+        version: u64,
+    ) -> Self {
         self.retain = Some(Retain::Tag(key, version));
         self
     }
 
-    pub fn reuse(key: u64, version: u64) -> Self {
+    pub fn reuse(
+        key: u64,
+        version: u64,
+    ) -> Self {
         let mut node = Node::new("div", BoxWidget);
         node.retain = Some(Retain::Reuse(key, version));
         node
     }
 
-    pub fn class(mut self, class: impl Into<String>) -> Self {
+    pub fn class(
+        mut self,
+        class: impl Into<String>,
+    ) -> Self {
         self.classes.push(class.into());
         self
     }
 
-    pub fn classes(mut self, classes: impl IntoIterator<Item = impl Into<String>>) -> Self {
+    pub fn classes(
+        mut self,
+        classes: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
         self.classes.extend(classes.into_iter().map(Into::into));
         self
     }
 
-    pub fn style(mut self, css: impl AsRef<str>) -> Self {
+    pub fn style(
+        mut self,
+        css: impl AsRef<str>,
+    ) -> Self {
         let css = css.as_ref();
         self.inline_style = Some(match self.inline_style.take() {
             Some(existing) => format!("{existing}; {css}"),
@@ -119,37 +140,59 @@ impl Node {
         self
     }
 
-    pub fn bind_style(mut self, style: Signal<String>) -> Self {
+    pub fn bind_style(
+        mut self,
+        style: Signal<String>,
+    ) -> Self {
         self.style_binding = Some(style);
         self
     }
 
-    pub fn observe_size(mut self, size: Signal<(f32, f32)>) -> Self {
+    pub fn observe_size(
+        mut self,
+        size: Signal<(f32, f32)>,
+    ) -> Self {
         self.size_observer = Some(size);
         self
     }
 
-    pub fn observe_rect(mut self, rect: Signal<widget::AbsoluteRect>) -> Self {
+    pub fn observe_rect(
+        mut self,
+        rect: Signal<widget::AbsoluteRect>,
+    ) -> Self {
         self.rect_observer = Some(rect);
         self
     }
 
-    pub fn reveal_when_requested(mut self, key: impl Into<String>, padding: f32) -> Self {
+    pub fn reveal_when_requested(
+        mut self,
+        key: impl Into<String>,
+        padding: f32,
+    ) -> Self {
         self.reveal = Some((key.into(), padding));
         self
     }
 
-    pub fn dom_id(mut self, id: impl Into<String>) -> Self {
+    pub fn dom_id(
+        mut self,
+        id: impl Into<String>,
+    ) -> Self {
         self.dom_id = Some(id.into());
         self
     }
 
-    pub fn child(mut self, child: Node) -> Self {
+    pub fn child(
+        mut self,
+        child: Node,
+    ) -> Self {
         self.children.push(child);
         self
     }
 
-    pub fn children(mut self, children: impl IntoIterator<Item = Node>) -> Self {
+    pub fn children(
+        mut self,
+        children: impl IntoIterator<Item = Node>,
+    ) -> Self {
         self.children.extend(children);
         self
     }
@@ -206,12 +249,18 @@ impl Node {
         node
     }
 
-    pub fn on_context_menu(mut self, handler: impl Fn(f32, f32) + 'static) -> Self {
+    pub fn on_context_menu(
+        mut self,
+        handler: impl Fn(f32, f32) + 'static,
+    ) -> Self {
         self.context_menu = Some(Rc::new(handler));
         self
     }
 
-    pub fn bind_text(mut self, text: Signal<String>) -> Self {
+    pub fn bind_text(
+        mut self,
+        text: Signal<String>,
+    ) -> Self {
         self.text_binding = Some(text);
         self
     }

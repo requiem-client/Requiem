@@ -1,12 +1,14 @@
-use super::ModalSize;
 use std::rc::Rc;
 
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-
-use super::button::{ButtonProps, ButtonVariant};
+use super::ModalSize;
+use super::button::{
+    ButtonProps,
+    ButtonVariant,
+};
 use super::modal::ModalProps;
 use super::text::TextProps;
+use crate::node::Node;
+use crate::widget::anim::ToggleState;
 
 pub struct ConfirmModalProps {
     pub title: String,
@@ -78,7 +80,10 @@ impl ConfirmModalProps {
         self
     }
 
-    pub fn on_confirm(mut self, f: impl Fn() + 'static) -> Self {
+    pub fn on_confirm(
+        mut self,
+        f: impl Fn() + 'static,
+    ) -> Self {
         self.on_confirm = Rc::new(f);
         self
     }

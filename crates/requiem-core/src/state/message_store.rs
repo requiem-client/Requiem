@@ -1,16 +1,35 @@
-use crate::models::message::message_type;
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::{Action, Store};
-use crate::models::id::marker::UserMarker;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Id, Message};
-use crate::models::{Reaction, ReactionEmoji};
-use crate::rest::endpoints::messages::{INITIAL_PAGE_SIZE, OLDER_PAGE_SIZE};
+use super::{
+    Action,
+    Store,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+    UserMarker,
+};
+use crate::models::message::message_type;
+use crate::models::{
+    Id,
+    Message,
+    Reaction,
+    ReactionEmoji,
+};
+use crate::rest::endpoints::messages::{
+    INITIAL_PAGE_SIZE,
+    OLDER_PAGE_SIZE,
+};
 
 pub const MAX_LOADED_MESSAGES: usize = 200;
 pub const TRUNCATED_VIEW_SIZE: usize = MAX_LOADED_MESSAGES / 2;
@@ -48,7 +67,10 @@ impl MessageStore {
         }
     }
 
-    pub fn channel_revision(&self, channel_id: Id<ChannelMarker>) -> Signal<u64> {
+    pub fn channel_revision(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) -> Signal<u64> {
         self.revisions
             .borrow_mut()
             .entry(channel_id)
@@ -56,7 +78,10 @@ impl MessageStore {
             .clone()
     }
 
-    pub fn in_channel(&self, channel_id: Id<ChannelMarker>) -> Rc<Vec<Message>> {
+    pub fn in_channel(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) -> Rc<Vec<Message>> {
         let revision = self.channel_revision(channel_id).get();
         if let Some((at, snapshot)) = self.snapshots.borrow().get(&channel_id) {
             if *at == revision {
@@ -73,13 +98,19 @@ impl MessageStore {
         snapshot
     }
 
-    fn bump(&self, channel_id: Id<ChannelMarker>) {
+    fn bump(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) {
         if let Some(revision) = self.revisions.borrow().get(&channel_id) {
             revision.update(|n| *n += 1);
         }
     }
 
-    pub fn insert(&self, message: Message) {
+    pub fn insert(
+        &self,
+        message: Message,
+    ) {
         if self
             .detached
             .with_untracked(|detached| detached.contains(&message.channel_id))
@@ -102,12 +133,19 @@ impl MessageStore {
 
     /// True while the channel shows a window that isn't the latest page (a jump target or a
     /// truncated view), which a late initial fetch must not replace.
-    pub fn is_detached(&self, channel_id: Id<ChannelMarker>) -> bool {
+    pub fn is_detached(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) -> bool {
         self.detached
             .with_untracked(|detached| detached.contains(&channel_id))
     }
 
-    pub fn set_history(&self, channel_id: Id<ChannelMarker>, mut messages: Vec<Message>) {
+    pub fn set_history(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        mut messages: Vec<Message>,
+    ) {
         if self.detached.with_untracked(|d| d.contains(&channel_id)) {
             self.detached.update(|d| {
                 d.remove(&channel_id);
@@ -121,7 +159,11 @@ impl MessageStore {
         self.bump(channel_id);
     }
 
-    pub fn replace_window(&self, channel_id: Id<ChannelMarker>, mut page: Vec<Message>) {
+    pub fn replace_window(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        mut page: Vec<Message>,
+    ) {
         page.reverse();
         self.exhausted.update(|set| {
             set.remove(&channel_id);
@@ -135,7 +177,11 @@ impl MessageStore {
         self.bump(channel_id);
     }
 
-    pub fn prepend_history(&self, channel_id: Id<ChannelMarker>, page: Vec<Message>) {
+    pub fn prepend_history(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        page: Vec<Message>,
+    ) {
         self.note_page_size(channel_id, page.len(), OLDER_PAGE_SIZE);
         let mut truncated = false;
         self.by_channel.update(|by_channel| {
@@ -162,7 +208,12 @@ impl MessageStore {
         }
     }
 
-    fn note_page_size(&self, channel_id: Id<ChannelMarker>, len: usize, asked: u8) {
+    fn note_page_size(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        len: usize,
+        asked: u8,
+    ) {
         if len < usize::from(asked) {
             self.exhausted.update(|set| {
                 set.insert(channel_id);
@@ -170,7 +221,10 @@ impl MessageStore {
         }
     }
 
-    fn replace(&self, message: &Message) {
+    fn replace(
+        &self,
+        message: &Message,
+    ) {
         self.by_channel.update(|by_channel| {
             if let Some(existing) = by_channel
                 .get_mut(&message.channel_id)
@@ -241,7 +295,11 @@ impl MessageStore {
         });
     }
 
-    pub fn is_pinned(&self, channel_id: Id<ChannelMarker>, id: Id<MessageMarker>) -> Option<bool> {
+    pub fn is_pinned(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        id: Id<MessageMarker>,
+    ) -> Option<bool> {
         self.by_channel.with_untracked(|all| {
             all.get(&channel_id)
                 .and_then(|list| list.iter().find(|m| m.id == id))
@@ -277,7 +335,11 @@ impl MessageStore {
         }
     }
 
-    fn remove(&self, channel_id: Id<ChannelMarker>, id: Id<MessageMarker>) {
+    fn remove(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        id: Id<MessageMarker>,
+    ) {
         self.by_channel.update(|by_channel| {
             if let Some(messages) = by_channel.get_mut(&channel_id) {
                 messages.retain(|m| m.id != id);
@@ -288,7 +350,10 @@ impl MessageStore {
 }
 
 impl Store for MessageStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::MessageCreate(message) => {
                 if message.kind == message_type::CHANNEL_PINNED_MESSAGE {

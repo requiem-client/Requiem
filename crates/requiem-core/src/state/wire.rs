@@ -1,25 +1,41 @@
-use crate::models::channel as models_channel;
-use serde::de::DeserializeOwned;
-use serde::{Deserialize, Deserializer};
-use serde_json::value::RawValue;
-use std::any;
-use std::fmt as std_fmt;
-
-use crate::models::id::marker::{
-    ChannelMarker, EmojiMarker, GuildMarker, MessageMarker, RoleMarker, UserMarker,
+use std::{
+    any,
+    fmt as std_fmt,
 };
-use crate::models::{Channel, GuildMember, Id, PermissionOverwrite, User};
+
+use serde::de::DeserializeOwned;
+use serde::{
+    Deserialize,
+    Deserializer,
+};
+use serde_json::value::RawValue;
 
 use super::dm_store::DmChannel;
+use crate::models::id::marker::{
+    ChannelMarker,
+    EmojiMarker,
+    GuildMarker,
+    MessageMarker,
+    RoleMarker,
+    UserMarker,
+};
+use crate::models::{
+    Channel,
+    GuildMember,
+    Id,
+    PermissionOverwrite,
+    User,
+    channel as models_channel,
+};
 
 pub fn nullable<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(
-    deserializer: D,
+    deserializer: D
 ) -> Result<T, D::Error> {
     Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
 }
 
 fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
-    deserializer: D,
+    deserializer: D
 ) -> Result<Option<T>, D::Error> {
     T::deserialize(deserializer).map(Some)
 }
@@ -44,7 +60,7 @@ impl<'de, T: DeserializeOwned> Deserialize<'de> for Lenient<T> {
 }
 
 pub fn lenient_vec<'de, D: Deserializer<'de>, T: DeserializeOwned>(
-    deserializer: D,
+    deserializer: D
 ) -> Result<Vec<T>, D::Error> {
     Ok(Option::<Vec<Lenient<T>>>::deserialize(deserializer)?
         .unwrap_or_default()
@@ -138,7 +154,9 @@ impl ReadySupplementalWire {
                     .and_then(|raw| serde_json::from_str(raw.get()).ok());
                 let id = friend.user_id.or_else(|| {
                     let raw = friend.user.as_ref()?;
-                    serde_json::from_str::<PresenceUser>(raw.get()).ok().map(|u| u.id)
+                    serde_json::from_str::<PresenceUser>(raw.get())
+                        .ok()
+                        .map(|u| u.id)
                 })?;
                 Some(FriendPresence {
                     presence: PresenceWire {
@@ -198,7 +216,10 @@ impl TryFrom<GroupIdWire> for GroupId {
 }
 
 impl std_fmt::Display for GroupId {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         match self {
             Self::Online => f.write_str("online"),
             Self::Offline => f.write_str("offline"),

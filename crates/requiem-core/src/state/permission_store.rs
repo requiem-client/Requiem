@@ -1,23 +1,53 @@
 use std::cell::RefCell;
-use std::cmp;
 use std::collections::HashMap;
-use std::env;
 use std::rc::Rc;
 use std::sync::OnceLock;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    cmp,
+    env,
+};
 
-use requiem_ui::signal::{KeyedSignal, Signal, signal};
-use requiem_ui::timer::{TimeoutHandle, clear_timeout, set_deadline};
+use requiem_ui::signal::{
+    KeyedSignal,
+    Signal,
+    signal,
+};
+use requiem_ui::timer::{
+    TimeoutHandle,
+    clear_timeout,
+    set_deadline,
+};
 
-use super::{Action, GuildData, Store};
-use crate::models::id::marker::{GuildMarker, RoleMarker, UserMarker};
+use super::{
+    Action,
+    GuildData,
+    Store,
+};
+use crate::models::id::marker::{
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
+};
 use crate::models::member::is_timed_out;
 use crate::models::permissions::{
-    MemberContext, compute_base, compute_channel, compute_channel_of_kind, everyone_can,
+    MemberContext,
+    compute_base,
+    compute_channel,
+    compute_channel_of_kind,
+    everyone_can,
     is_thread_kind,
 };
-use crate::models::{Channel, Guild, Id, Permissions, Role};
+use crate::models::{
+    Channel,
+    Guild,
+    Id,
+    Permissions,
+    Role,
+};
 
 #[derive(Clone)]
 pub struct PermissionStore {
@@ -58,13 +88,19 @@ impl PermissionStore {
         }
     }
 
-    pub fn my_role_ids(&self, guild_id: Id<GuildMarker>) -> Vec<Id<RoleMarker>> {
+    pub fn my_role_ids(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Vec<Id<RoleMarker>> {
         self.my_roles.watch(&guild_id);
         self.my_roles
             .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default())
     }
 
-    pub fn guild_roles(&self, guild_id: Id<GuildMarker>) -> Vec<Role> {
+    pub fn guild_roles(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Vec<Role> {
         self.roles.watch(&guild_id);
         let mut roles: Vec<Role> = self.roles.with_untracked(|all| {
             all.get(&guild_id)
@@ -77,18 +113,28 @@ impl PermissionStore {
 
     /// A role by id alone, for places that only carry the id (a mention in a
     /// message, a reply preview). Not tracked: roles change rarely.
-    pub fn role(&self, role_id: Id<RoleMarker>) -> Option<Role> {
+    pub fn role(
+        &self,
+        role_id: Id<RoleMarker>,
+    ) -> Option<Role> {
         self.roles
             .with_untracked(|all| all.values().find_map(|roles| roles.get(&role_id).cloned()))
     }
 
-    pub fn role_in(&self, guild_id: Id<GuildMarker>, role_id: Id<RoleMarker>) -> Option<Role> {
+    pub fn role_in(
+        &self,
+        guild_id: Id<GuildMarker>,
+        role_id: Id<RoleMarker>,
+    ) -> Option<Role> {
         self.roles.watch(&guild_id);
         self.roles
             .with_untracked(|all| all.get(&guild_id)?.get(&role_id).cloned())
     }
 
-    fn bits(&self, guild_id: Id<GuildMarker>) -> Rc<HashMap<Id<RoleMarker>, Permissions>> {
+    fn bits(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Rc<HashMap<Id<RoleMarker>, Permissions>> {
         self.roles.watch(&guild_id);
         if let Some(cached) = self.bits_cache.borrow().get(&guild_id) {
             return cached.clone();
@@ -107,7 +153,10 @@ impl PermissionStore {
         bits
     }
 
-    fn invalidate_bits(&self, guild_id: Id<GuildMarker>) {
+    fn invalidate_bits(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) {
         self.bits_cache.borrow_mut().remove(&guild_id);
     }
 
@@ -134,19 +183,32 @@ impl PermissionStore {
         }))
     }
 
-    pub fn is_timed_out(&self, guild_id: Id<GuildMarker>) -> bool {
+    pub fn is_timed_out(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> bool {
         self.timeout_tick.with(|_| ());
         self.timeouts.watch(&guild_id);
-        let until = self.timeouts.with_untracked(|all| all.get(&guild_id).copied());
+        let until = self
+            .timeouts
+            .with_untracked(|all| all.get(&guild_id).copied());
         is_timed_out(until, chrono::Utc::now().timestamp_millis())
     }
 
-    pub fn timeout_until(&self, guild_id: Id<GuildMarker>) -> Option<i64> {
+    pub fn timeout_until(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Option<i64> {
         self.timeouts.watch(&guild_id);
-        self.timeouts.with_untracked(|all| all.get(&guild_id).copied())
+        self.timeouts
+            .with_untracked(|all| all.get(&guild_id).copied())
     }
 
-    fn set_timeout_until(&self, guild_id: Id<GuildMarker>, until: Option<i64>) {
+    fn set_timeout_until(
+        &self,
+        guild_id: Id<GuildMarker>,
+        until: Option<i64>,
+    ) {
         if self
             .timeouts
             .with_untracked(|all| all.get(&guild_id).copied())
@@ -177,7 +239,10 @@ impl PermissionStore {
         }
     }
 
-    pub fn guild_permissions(&self, guild: &Guild) -> Permissions {
+    pub fn guild_permissions(
+        &self,
+        guild: &Guild,
+    ) -> Permissions {
         if spoofed() {
             return Permissions::ALL;
         }
@@ -185,7 +250,11 @@ impl PermissionStore {
             .unwrap_or(Permissions::ALL)
     }
 
-    pub fn channel_permissions(&self, guild: Option<&Guild>, channel: &Channel) -> Permissions {
+    pub fn channel_permissions(
+        &self,
+        guild: Option<&Guild>,
+        channel: &Channel,
+    ) -> Permissions {
         let Some(guild) = guild.filter(|_| channel.guild_id.is_some()) else {
             return Permissions::ALL;
         };
@@ -233,24 +302,26 @@ impl PermissionStore {
         .unwrap_or(Permissions::ALL)
     }
 
-    pub fn role_required(&self, guild_id: Id<GuildMarker>, channel: &Channel) -> bool {
+    pub fn role_required(
+        &self,
+        guild_id: Id<GuildMarker>,
+        channel: &Channel,
+    ) -> bool {
         if channel.guild_id.is_none() || channel.kind == 4 {
             return false;
         }
         let roles = self.bits(guild_id);
-        let everyone = |permission| {
-            everyone_can(
-                &roles,
-                guild_id,
-                &channel.permission_overwrites,
-                permission,
-            )
-        };
+        let everyone =
+            |permission| everyone_can(&roles, guild_id, &channel.permission_overwrites, permission);
         (matches!(channel.kind, 2 | 13) && !everyone(Permissions::CONNECT))
             || !everyone(Permissions::VIEW_CHANNEL)
     }
 
-    pub fn roles_that_can_view(&self, guild_id: Id<GuildMarker>, channel: &Channel) -> Vec<Role> {
+    pub fn roles_that_can_view(
+        &self,
+        guild_id: Id<GuildMarker>,
+        channel: &Channel,
+    ) -> Vec<Role> {
         let bits = self.bits(guild_id);
         self.guild_roles(guild_id)
             .into_iter()
@@ -270,7 +341,10 @@ impl PermissionStore {
             .collect()
     }
 
-    pub fn highest_role_position(&self, guild: &Guild) -> i32 {
+    pub fn highest_role_position(
+        &self,
+        guild: &Guild,
+    ) -> i32 {
         if self.me.get() == guild.owner_id && guild.owner_id.is_some() {
             return i32::MAX;
         }
@@ -290,7 +364,11 @@ impl PermissionStore {
         })
     }
 
-    pub fn can_manage_role(&self, guild: &Guild, role: &Role) -> bool {
+    pub fn can_manage_role(
+        &self,
+        guild: &Guild,
+        role: &Role,
+    ) -> bool {
         if spoofed() {
             return true;
         }
@@ -317,7 +395,11 @@ impl PermissionStore {
         })
     }
 
-    fn set_roles(&self, guild_id: Id<GuildMarker>, roles: &[Role]) {
+    fn set_roles(
+        &self,
+        guild_id: Id<GuildMarker>,
+        roles: &[Role],
+    ) {
         self.roles.update_key(&guild_id, |all| {
             all.insert(
                 guild_id,
@@ -327,13 +409,20 @@ impl PermissionStore {
         self.invalidate_bits(guild_id);
     }
 
-    fn set_my_roles(&self, guild_id: Id<GuildMarker>, roles: Vec<Id<RoleMarker>>) {
+    fn set_my_roles(
+        &self,
+        guild_id: Id<GuildMarker>,
+        roles: Vec<Id<RoleMarker>>,
+    ) {
         self.my_roles.update_key(&guild_id, |all| {
             all.insert(guild_id, roles);
         });
     }
 
-    fn ingest_guild(&self, data: &GuildData) {
+    fn ingest_guild(
+        &self,
+        data: &GuildData,
+    ) {
         self.set_roles(data.guild.id, &data.roles);
         if let Some(me) = self.me.peek() {
             if let Some(member) = data.members.iter().find(|m| m.user.id == me) {
@@ -345,7 +434,10 @@ impl PermissionStore {
 }
 
 impl Store for PermissionStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen {
                 user,
@@ -391,10 +483,11 @@ impl Store for PermissionStore {
                 self.invalidate_bits(*guild_id);
             }
             Action::GuildMemberUpdate { guild_id, member }
-                if self.me.peek() == Some(member.user.id) => {
-                    self.set_my_roles(*guild_id, member.roles.clone());
-                    self.set_timeout_until(*guild_id, member.communication_disabled_until);
-                }
+                if self.me.peek() == Some(member.user.id) =>
+            {
+                self.set_my_roles(*guild_id, member.roles.clone());
+                self.set_timeout_until(*guild_id, member.communication_disabled_until);
+            }
             _ => {}
         }
     }
@@ -414,9 +507,15 @@ impl Store for PermissionStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::permissions::{OverwriteKind, PermissionOverwrite};
+    use crate::models::permissions::{
+        OverwriteKind,
+        PermissionOverwrite,
+    };
 
-    fn role(id: u64, permissions: Permissions) -> Role {
+    fn role(
+        id: u64,
+        permissions: Permissions,
+    ) -> Role {
         Role {
             id: Id::new(id),
             colors: Default::default(),

@@ -1,5 +1,11 @@
 use crate::data::*;
-use crate::id::{ChannelId, GuildId, MessageId, RoleId, UserId};
+use crate::id::{
+    ChannelId,
+    GuildId,
+    MessageId,
+    RoleId,
+    UserId,
+};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostError {
     pub code: String,
@@ -7,7 +13,10 @@ pub struct HostError {
 }
 
 impl HostError {
-    pub fn new(code: &str, message: impl Into<String>) -> Self {
+    pub fn new(
+        code: &str,
+        message: impl Into<String>,
+    ) -> Self {
         HostError {
             code: code.to_string(),
             message: message.into(),
@@ -42,7 +51,12 @@ fn na<T>() -> HostResult<T> {
 
 #[allow(unused_variables)]
 pub trait HostServices: Send + Sync + 'static {
-    fn log(&self, plugin: &str, level: LogLevel, message: &str) {
+    fn log(
+        &self,
+        plugin: &str,
+        level: LogLevel,
+        message: &str,
+    ) {
         let level = match level {
             LogLevel::Trace => log::Level::Trace,
             LogLevel::Debug => log::Level::Debug,
@@ -53,7 +67,10 @@ pub trait HostServices: Send + Sync + 'static {
         log::log!(target: "plugin", level, "[{plugin}] {message}");
     }
 
-    fn is_discord_host(&self, host: &str) -> bool {
+    fn is_discord_host(
+        &self,
+        host: &str,
+    ) -> bool {
         matches!(
             host,
             "discord.com"
@@ -66,15 +83,32 @@ pub trait HostServices: Send + Sync + 'static {
         ) || host.ends_with(".discord.gg")
     }
 
-    fn status_changed(&self, plugin: &str) {}
+    fn status_changed(
+        &self,
+        plugin: &str,
+    ) {
+    }
 
-    fn secret_get(&self, plugin: &str, key: &str) -> HostResult<Option<String>> {
+    fn secret_get(
+        &self,
+        plugin: &str,
+        key: &str,
+    ) -> HostResult<Option<String>> {
         na()
     }
-    fn secret_set(&self, plugin: &str, key: &str, value: &str) -> HostResult<()> {
+    fn secret_set(
+        &self,
+        plugin: &str,
+        key: &str,
+        value: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn secret_delete(&self, plugin: &str, key: &str) -> HostResult<()> {
+    fn secret_delete(
+        &self,
+        plugin: &str,
+        key: &str,
+    ) -> HostResult<()> {
         na()
     }
 
@@ -90,10 +124,16 @@ pub trait HostServices: Send + Sync + 'static {
     fn selected_channel(&self) -> Option<ChannelId> {
         None
     }
-    fn user(&self, id: UserId) -> Option<UserData> {
+    fn user(
+        &self,
+        id: UserId,
+    ) -> Option<UserData> {
         None
     }
-    fn guild(&self, id: GuildId) -> Option<GuildData> {
+    fn guild(
+        &self,
+        id: GuildId,
+    ) -> Option<GuildData> {
         None
     }
     fn guilds(&self) -> Vec<GuildData> {
@@ -102,34 +142,66 @@ pub trait HostServices: Send + Sync + 'static {
     fn guild_folders(&self) -> String {
         "[]".to_string()
     }
-    fn channel(&self, id: ChannelId) -> Option<ChannelData> {
+    fn channel(
+        &self,
+        id: ChannelId,
+    ) -> Option<ChannelData> {
         None
     }
-    fn channels(&self, guild_id: GuildId) -> Vec<ChannelData> {
+    fn channels(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<ChannelData> {
         Vec::new()
     }
     fn private_channels(&self) -> Vec<ChannelData> {
         Vec::new()
     }
-    fn role(&self, guild_id: GuildId, id: RoleId) -> Option<RoleData> {
+    fn role(
+        &self,
+        guild_id: GuildId,
+        id: RoleId,
+    ) -> Option<RoleData> {
         self.roles(guild_id).into_iter().find(|r| r.id == id)
     }
-    fn roles(&self, guild_id: GuildId) -> Vec<RoleData> {
+    fn roles(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<RoleData> {
         Vec::new()
     }
-    fn member(&self, guild_id: GuildId, user_id: UserId) -> Option<MemberData> {
+    fn member(
+        &self,
+        guild_id: GuildId,
+        user_id: UserId,
+    ) -> Option<MemberData> {
         None
     }
-    fn members(&self, guild_id: GuildId) -> Vec<MemberData> {
+    fn members(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<MemberData> {
         Vec::new()
     }
-    fn user_can(&self, channel_id: ChannelId, user_id: UserId, permission: &str) -> HostResult<bool> {
+    fn user_can(
+        &self,
+        channel_id: ChannelId,
+        user_id: UserId,
+        permission: &str,
+    ) -> HostResult<bool> {
         na()
     }
-    fn messages(&self, channel_id: ChannelId) -> Vec<MessageData> {
+    fn messages(
+        &self,
+        channel_id: ChannelId,
+    ) -> Vec<MessageData> {
         Vec::new()
     }
-    fn message(&self, channel_id: ChannelId, id: MessageId) -> Option<MessageData> {
+    fn message(
+        &self,
+        channel_id: ChannelId,
+        id: MessageId,
+    ) -> Option<MessageData> {
         None
     }
     fn fetch_messages(
@@ -141,34 +213,66 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<Vec<MessageData>> {
         na()
     }
-    fn fetch_message(&self, channel_id: ChannelId, id: MessageId) -> HostResult<MessageData> {
+    fn fetch_message(
+        &self,
+        channel_id: ChannelId,
+        id: MessageId,
+    ) -> HostResult<MessageData> {
         na()
     }
-    fn search_messages(&self, scope_id: u64, query: &str) -> HostResult<Vec<MessageData>> {
+    fn search_messages(
+        &self,
+        scope_id: u64,
+        query: &str,
+    ) -> HostResult<Vec<MessageData>> {
         na()
     }
-    fn presence(&self, user_id: UserId) -> Option<PresenceData> {
+    fn presence(
+        &self,
+        user_id: UserId,
+    ) -> Option<PresenceData> {
         None
     }
-    fn voice_state(&self, user_id: UserId) -> Option<VoiceStateData> {
+    fn voice_state(
+        &self,
+        user_id: UserId,
+    ) -> Option<VoiceStateData> {
         None
     }
-    fn voice_states(&self, channel_id: ChannelId) -> Vec<VoiceStateData> {
+    fn voice_states(
+        &self,
+        channel_id: ChannelId,
+    ) -> Vec<VoiceStateData> {
         Vec::new()
     }
     fn relationships(&self) -> Vec<RelationshipData> {
         Vec::new()
     }
-    fn typing(&self, channel_id: ChannelId) -> Vec<UserId> {
+    fn typing(
+        &self,
+        channel_id: ChannelId,
+    ) -> Vec<UserId> {
         Vec::new()
     }
-    fn read_state(&self, channel_id: ChannelId) -> Option<ReadStateData> {
+    fn read_state(
+        &self,
+        channel_id: ChannelId,
+    ) -> Option<ReadStateData> {
         None
     }
-    fn fetch_profile(&self, user_id: UserId, guild_id: Option<GuildId>) -> HostResult<ProfileData> {
+    fn fetch_profile(
+        &self,
+        user_id: UserId,
+        guild_id: Option<GuildId>,
+    ) -> HostResult<ProfileData> {
         na()
     }
-    fn fetch_members(&self, guild_id: GuildId, query: &str, limit: u32) -> HostResult<Vec<MemberData>> {
+    fn fetch_members(
+        &self,
+        guild_id: GuildId,
+        query: &str,
+        limit: u32,
+    ) -> HostResult<Vec<MemberData>> {
         na()
     }
 
@@ -191,7 +295,12 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn delete_message(&self, plugin: &str, channel_id: ChannelId, message_id: MessageId) -> HostResult<()> {
+    fn delete_message(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+        message_id: MessageId,
+    ) -> HostResult<()> {
         na()
     }
     fn pin_message(
@@ -222,50 +331,108 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn ack_channel(&self, plugin: &str, channel_id: ChannelId) -> HostResult<()> {
+    fn ack_channel(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+    ) -> HostResult<()> {
         na()
     }
-    fn ack_guild(&self, plugin: &str, guild_id: GuildId) -> HostResult<()> {
+    fn ack_guild(
+        &self,
+        plugin: &str,
+        guild_id: GuildId,
+    ) -> HostResult<()> {
         na()
     }
-    fn add_local_message(&self, plugin: &str, channel_id: ChannelId, content: &str) -> HostResult<MessageId> {
+    fn add_local_message(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+        content: &str,
+    ) -> HostResult<MessageId> {
         na()
     }
-    fn remove_local_message(&self, plugin: &str, channel_id: ChannelId, id: MessageId) {}
-    fn start_typing(&self, plugin: &str, channel_id: ChannelId) -> HostResult<()> {
+    fn remove_local_message(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+        id: MessageId,
+    ) {
+    }
+    fn start_typing(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+    ) -> HostResult<()> {
         na()
     }
-    fn open_dm(&self, plugin: &str, user_id: UserId) -> HostResult<ChannelId> {
+    fn open_dm(
+        &self,
+        plugin: &str,
+        user_id: UserId,
+    ) -> HostResult<ChannelId> {
         na()
     }
-    fn copy_to_clipboard(&self, plugin: &str, text: &str) -> HostResult<()> {
+    fn copy_to_clipboard(
+        &self,
+        plugin: &str,
+        text: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn read_clipboard(&self, plugin: &str) -> HostResult<String> {
+    fn read_clipboard(
+        &self,
+        plugin: &str,
+    ) -> HostResult<String> {
         na()
     }
 
-    fn open_url(&self, plugin: &str, url: &str) -> HostResult<()> {
+    fn open_url(
+        &self,
+        plugin: &str,
+        url: &str,
+    ) -> HostResult<()> {
         na()
     }
 
-    fn open_channel(&self, channel_id: ChannelId, message_id: Option<MessageId>) -> HostResult<()> {
+    fn open_channel(
+        &self,
+        channel_id: ChannelId,
+        message_id: Option<MessageId>,
+    ) -> HostResult<()> {
         na()
     }
-    fn open_guild(&self, guild_id: GuildId) -> HostResult<()> {
+    fn open_guild(
+        &self,
+        guild_id: GuildId,
+    ) -> HostResult<()> {
         na()
     }
     fn open_home(&self) {}
-    fn open_profile(&self, user_id: UserId, guild_id: Option<GuildId>) -> HostResult<()> {
+    fn open_profile(
+        &self,
+        user_id: UserId,
+        guild_id: Option<GuildId>,
+    ) -> HostResult<()> {
         na()
     }
-    fn open_settings(&self, page: &str) -> HostResult<()> {
+    fn open_settings(
+        &self,
+        page: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn open_search(&self, query: &str) -> HostResult<()> {
+    fn open_search(
+        &self,
+        query: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn open_media(&self, url: &str) -> HostResult<()> {
+    fn open_media(
+        &self,
+        url: &str,
+    ) -> HostResult<()> {
         na()
     }
 
@@ -279,7 +446,11 @@ pub trait HostServices: Send + Sync + 'static {
         na()
     }
 
-    fn set_status(&self, plugin: &str, status: &str) -> HostResult<()> {
+    fn set_status(
+        &self,
+        plugin: &str,
+        status: &str,
+    ) -> HostResult<()> {
         na()
     }
     fn set_custom_status(
@@ -301,19 +472,36 @@ pub trait HostServices: Send + Sync + 'static {
         na()
     }
 
-    fn voice_join(&self, plugin: &str, channel_id: ChannelId) -> HostResult<()> {
+    fn voice_join(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+    ) -> HostResult<()> {
         na()
     }
-    fn voice_leave(&self, plugin: &str) -> HostResult<()> {
+    fn voice_leave(
+        &self,
+        plugin: &str,
+    ) -> HostResult<()> {
         na()
     }
     fn voice_channel(&self) -> Option<ChannelId> {
         None
     }
-    fn voice_set_self(&self, plugin: &str, what: &str, on: bool) -> HostResult<()> {
+    fn voice_set_self(
+        &self,
+        plugin: &str,
+        what: &str,
+        on: bool,
+    ) -> HostResult<()> {
         na()
     }
-    fn voice_set_user_volume(&self, plugin: &str, user_id: UserId, volume: f32) -> HostResult<()> {
+    fn voice_set_user_volume(
+        &self,
+        plugin: &str,
+        user_id: UserId,
+        volume: f32,
+    ) -> HostResult<()> {
         na()
     }
     fn voice_move_member(
@@ -335,10 +523,17 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn voice_start_screen_share(&self, plugin: &str) -> HostResult<()> {
+    fn voice_start_screen_share(
+        &self,
+        plugin: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn voice_record_message(&self, plugin: &str, channel_id: ChannelId) -> HostResult<()> {
+    fn voice_record_message(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+    ) -> HostResult<()> {
         na()
     }
 
@@ -353,14 +548,35 @@ pub trait HostServices: Send + Sync + 'static {
         na()
     }
 
-    fn play_sound(&self, plugin: &str, source: &str, volume: f32) -> HostResult<u32> {
+    fn play_sound(
+        &self,
+        plugin: &str,
+        source: &str,
+        volume: f32,
+    ) -> HostResult<u32> {
         na()
     }
-    fn stop_sound(&self, plugin: &str, id: u32) {}
-    fn override_sound(&self, plugin: &str, name: &str, source: Option<&str>) -> HostResult<()> {
+    fn stop_sound(
+        &self,
+        plugin: &str,
+        id: u32,
+    ) {
+    }
+    fn override_sound(
+        &self,
+        plugin: &str,
+        name: &str,
+        source: Option<&str>,
+    ) -> HostResult<()> {
         na()
     }
-    fn speak(&self, plugin: &str, text: &str, voice: Option<&str>, rate: f32) -> HostResult<()> {
+    fn speak(
+        &self,
+        plugin: &str,
+        text: &str,
+        voice: Option<&str>,
+        rate: f32,
+    ) -> HostResult<()> {
         na()
     }
     fn known_sounds(&self) -> Vec<String> {
@@ -370,15 +586,28 @@ pub trait HostServices: Send + Sync + 'static {
     fn known_tweaks(&self) -> Vec<String> {
         Vec::new()
     }
-    fn tweak(&self, name: &str) -> Option<String> {
+    fn tweak(
+        &self,
+        name: &str,
+    ) -> Option<String> {
         None
     }
 
-    fn set_tweak(&self, plugin: &str, name: &str, value: Option<&str>) -> HostResult<()> {
+    fn set_tweak(
+        &self,
+        plugin: &str,
+        name: &str,
+        value: Option<&str>,
+    ) -> HostResult<()> {
         na()
     }
 
-    fn save_file(&self, plugin: &str, suggested_name: &str, data: &[u8]) -> HostResult<bool> {
+    fn save_file(
+        &self,
+        plugin: &str,
+        suggested_name: &str,
+        data: &[u8],
+    ) -> HostResult<bool> {
         na()
     }
 
@@ -391,7 +620,11 @@ pub trait HostServices: Send + Sync + 'static {
         na()
     }
 
-    fn http_fetch(&self, plugin: &str, request: HttpRequest) -> HostResult<HttpResponse> {
+    fn http_fetch(
+        &self,
+        plugin: &str,
+        request: HttpRequest,
+    ) -> HostResult<HttpResponse> {
         na()
     }
 
@@ -414,17 +647,35 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn websocket_close(&self, plugin: &str, id: u32) {}
+    fn websocket_close(
+        &self,
+        plugin: &str,
+        id: u32,
+    ) {
+    }
 
-    fn overlay(&self, plugin: &str, update: OverlayUpdate) {}
+    fn overlay(
+        &self,
+        plugin: &str,
+        update: OverlayUpdate,
+    ) {
+    }
 
     fn composer_text(&self) -> Option<String> {
         None
     }
-    fn composer_set_text(&self, plugin: &str, text: &str) -> HostResult<()> {
+    fn composer_set_text(
+        &self,
+        plugin: &str,
+        text: &str,
+    ) -> HostResult<()> {
         na()
     }
-    fn composer_insert(&self, plugin: &str, text: &str) -> HostResult<()> {
+    fn composer_insert(
+        &self,
+        plugin: &str,
+        text: &str,
+    ) -> HostResult<()> {
         na()
     }
     fn composer_focus(&self) {}
@@ -443,15 +694,36 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn composer_edit(&self, plugin: &str, channel_id: ChannelId, message_id: MessageId) -> HostResult<()> {
+    fn composer_edit(
+        &self,
+        plugin: &str,
+        channel_id: ChannelId,
+        message_id: MessageId,
+    ) -> HostResult<()> {
         na()
     }
-    fn composer_add_file(&self, plugin: &str, filename: &str, data: Vec<u8>) -> HostResult<()> {
+    fn composer_add_file(
+        &self,
+        plugin: &str,
+        filename: &str,
+        data: Vec<u8>,
+    ) -> HostResult<()> {
         na()
     }
 
-    fn refresh_view(&self, plugin: &str, view_id: &str) {}
-    fn toast(&self, plugin: &str, text: &str, kind: &str) {}
+    fn refresh_view(
+        &self,
+        plugin: &str,
+        view_id: &str,
+    ) {
+    }
+    fn toast(
+        &self,
+        plugin: &str,
+        text: &str,
+        kind: &str,
+    ) {
+    }
 
     fn open_surface(
         &self,
@@ -463,7 +735,13 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn close_surface(&self, plugin: &str, surface: &str, view_id: &str) {}
+    fn close_surface(
+        &self,
+        plugin: &str,
+        surface: &str,
+        view_id: &str,
+    ) {
+    }
     fn show_notice(
         &self,
         plugin: &str,
@@ -474,5 +752,10 @@ pub trait HostServices: Send + Sync + 'static {
     ) -> HostResult<()> {
         na()
     }
-    fn dismiss_notice(&self, plugin: &str, id: &str) {}
+    fn dismiss_notice(
+        &self,
+        plugin: &str,
+        id: &str,
+    ) {
+    }
 }

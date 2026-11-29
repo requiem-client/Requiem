@@ -1,13 +1,19 @@
 use std::path::Path;
 
-pub fn same_dir(a: &str, b: &str) -> bool {
+pub fn same_dir(
+    a: &str,
+    b: &str,
+) -> bool {
     fn norm(s: &str) -> String {
         s.replace('/', "\\").trim_end_matches('\\').to_lowercase()
     }
     norm(a) == norm(b)
 }
 
-pub fn sync_version(install: &Path, version: &str) {
+pub fn sync_version(
+    install: &Path,
+    version: &str,
+) {
     #[cfg(windows)]
     {
         let changed = imp::sync_in(imp::UNINSTALL_ROOT, &install.to_string_lossy(), version);
@@ -21,12 +27,24 @@ pub fn sync_version(install: &Path, version: &str) {
 
 #[cfg(windows)]
 mod imp {
-    use std::ptr::{null, null_mut};
+    use std::ptr::{
+        null,
+        null_mut,
+    };
 
     use windows_sys::Win32::Foundation::ERROR_SUCCESS;
     use windows_sys::Win32::System::Registry::{
-        HKEY, HKEY_CURRENT_USER, KEY_ENUMERATE_SUB_KEYS, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_SZ,
-        RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
+        HKEY,
+        HKEY_CURRENT_USER,
+        KEY_ENUMERATE_SUB_KEYS,
+        KEY_QUERY_VALUE,
+        KEY_SET_VALUE,
+        REG_SZ,
+        RegCloseKey,
+        RegEnumKeyExW,
+        RegOpenKeyExW,
+        RegQueryValueExW,
+        RegSetValueExW,
     };
 
     pub const UNINSTALL_ROOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
@@ -38,7 +56,11 @@ mod imp {
     struct Key(HKEY);
 
     impl Key {
-        fn open(parent: HKEY, path: &str, access: u32) -> Option<Key> {
+        fn open(
+            parent: HKEY,
+            path: &str,
+            access: u32,
+        ) -> Option<Key> {
             let mut key: HKEY = null_mut();
 
             // SAFETY: `parent` is a valid open key, the path is a NUL-terminated UTF-16 buffer that
@@ -48,7 +70,10 @@ mod imp {
                 .then_some(Key(key))
         }
 
-        fn string(&self, name: &str) -> Option<String> {
+        fn string(
+            &self,
+            name: &str,
+        ) -> Option<String> {
             let name = wide(name);
             let (mut kind, mut bytes) = (0u32, 0u32);
 
@@ -89,7 +114,11 @@ mod imp {
             Some(String::from_utf16_lossy(&buf[..len]))
         }
 
-        fn set_string(&self, name: &str, value: &str) -> bool {
+        fn set_string(
+            &self,
+            name: &str,
+            value: &str,
+        ) -> bool {
             let value = wide(value);
 
             // SAFETY: `self.0` is an open key, `name` is NUL-terminated, and the data pointer and
@@ -142,7 +171,11 @@ mod imp {
         names
     }
 
-    pub fn sync_in(root: &str, install: &str, version: &str) -> usize {
+    pub fn sync_in(
+        root: &str,
+        install: &str,
+        version: &str,
+    ) -> usize {
         let Some(root_key) = Key::open(HKEY_CURRENT_USER, root, KEY_ENUMERATE_SUB_KEYS) else {
             return 0;
         };
@@ -171,11 +204,19 @@ mod imp {
     #[cfg(test)]
     mod tests {
         use std::process;
-        use windows_sys::Win32::System::Registry::{RegCreateKeyW, RegDeleteTreeW};
+
+        use windows_sys::Win32::System::Registry::{
+            RegCreateKeyW,
+            RegDeleteTreeW,
+        };
 
         use super::*;
 
-        fn create(root: &str, name: &str, values: &[(&str, &str)]) {
+        fn create(
+            root: &str,
+            name: &str,
+            values: &[(&str, &str)],
+        ) {
             let mut key: HKEY = null_mut();
 
             assert_eq!(
@@ -196,7 +237,10 @@ mod imp {
             }
         }
 
-        fn version(root: &str, name: &str) -> Option<String> {
+        fn version(
+            root: &str,
+            name: &str,
+        ) -> Option<String> {
             Key::open(
                 HKEY_CURRENT_USER,
                 &format!(r"{root}\{name}"),

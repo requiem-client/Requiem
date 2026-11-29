@@ -1,33 +1,67 @@
-use crate::ui::classes::reply as cls;
-use crate::models;
-use crate::ui::author_style;
-use crate::ui::twemoji;
-use crate::ui;
-use requiem_ui::colors;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{MessageTextProps, line_clamp_class, message_text};
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::primitives::MarkdownFeatures;
-use requiem_ui::widget::primitives;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Mutex;
 
+use requiem_ui::colors;
 use requiem_ui::colors::TEXT_ANCHOR;
-use requiem_ui::components::{ButtonProps, TextProps, div, icon};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    MessageTextProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    line_clamp_class,
+    message_text,
+};
+use requiem_ui::icons::{
+    AT,
+    CIRCLE_X,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::ClickAreaWidget;
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::widget::primitives::{
+    ClickAreaWidget,
+    ImageWidget,
+    MarkdownFeatures,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    primitives,
+};
 use skia_safe::font_style::Weight;
-use skia_safe::{Canvas, Color, Paint, PaintStyle, PathBuilder, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    PaintStyle,
+    PathBuilder,
+    Rect,
+};
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker, UserMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+    UserMarker,
+};
 use crate::rest::endpoints::messages::ReplyTo;
-use requiem_ui::icons::{AT, CIRCLE_X};
+use crate::ui::classes::reply as cls;
+use crate::ui::{
+    author_style,
+    twemoji,
+};
+use crate::{
+    models,
+    ui,
+};
 
 #[derive(Clone)]
 pub struct ReplyTarget {
@@ -107,7 +141,10 @@ pub fn take_outgoing(channel: Id<ChannelMarker>) -> Option<ReplyTo> {
         .remove(&channel.get())
 }
 
-pub fn bar(channel: Id<ChannelMarker>, own_id: Option<Id<UserMarker>>) -> Node {
+pub fn bar(
+    channel: Id<ChannelMarker>,
+    own_id: Option<Id<UserMarker>>,
+) -> Node {
     Node::reactive(move || {
         let Some(target) = target_in(channel) else {
             return div();
@@ -136,7 +173,7 @@ pub fn bar(channel: Id<ChannelMarker>, own_id: Option<Id<UserMarker>>) -> Node {
             let color = if target.pings {
                 TEXT_ANCHOR
             } else {
-                Color::from_rgb(0x96, 0x97, 0x9e)
+                Color::from_rgb(0x96, 0x97, 0x9E)
             };
             let toggle = ButtonProps::default()
                 .variant(ButtonVariant::Bare)
@@ -227,12 +264,12 @@ pub fn preview(
                 TextVariant::TEXT_SM_MEDIUM,
                 16.0,
                 fill,
-                Color::from_argb(163, 0xfb, 0xfb, 0xfb),
+                Color::from_argb(163, 0xFB, 0xFB, 0xFB),
             )
             .class(cls::REPLY_AUTHOR)
         })
         .map(|name| wrap_author(name, AuthorPart::Name));
-    let muted = Color::from_rgb(0x96, 0x97, 0x9e);
+    let muted = Color::from_rgb(0x96, 0x97, 0x9E);
     let snippet = match snippet {
         Snippet::Text(content) => message_text(MessageTextProps {
             content,
@@ -283,7 +320,12 @@ pub fn preview(
     }
 }
 
-pub fn used_line(avatar: Option<Node>, name: Node, tag: Option<Node>, command: Node) -> Node {
+pub fn used_line(
+    avatar: Option<Node>,
+    name: Node,
+    tag: Option<Node>,
+    command: Node,
+) -> Node {
     let mut line = div()
         .class(cls::REPLY_CONTEXT)
         .child(Node::new("div", ConnectorWidget).class(cls::REPLY_CONNECTOR));
@@ -299,7 +341,7 @@ pub fn used_line(avatar: Option<Node>, name: Node, tag: Option<Node>, command: N
             requiem_i18n::t!("reply-used").to_string(),
             TextVariant::TEXT_SM_NORMAL,
         )
-        .color(Color::from_argb(163, 0xfb, 0xfb, 0xfb))
+        .color(Color::from_argb(163, 0xFB, 0xFB, 0xFB))
         .build()
         .class(cls::USED_TEXT),
     )
@@ -309,13 +351,8 @@ pub fn used_line(avatar: Option<Node>, name: Node, tag: Option<Node>, command: N
 pub fn command_chip(name: &str) -> Node {
     let mut chip = div().class(cls::USED_CHIP);
     if let Some(image) = ui::asset_svg("image/application_command", 28, 28) {
-        chip = chip.child(
-            Node::new(
-                "div",
-                ImageWidget::new(Some(image)),
-            )
-            .class(cls::USED_CHIP_ICON),
-        );
+        chip =
+            chip.child(Node::new("div", ImageWidget::new(Some(image))).class(cls::USED_CHIP_ICON));
     }
     chip.child(
         TextProps::styled(name.to_string(), TextVariant::TEXT_SM_NORMAL)
@@ -327,7 +364,12 @@ pub fn command_chip(name: &str) -> Node {
 struct ConnectorWidget;
 
 impl Widget for ConnectorWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         const STROKE: f32 = 2.0;
         const RADIUS: f32 = 6.0;
         let mut paint = Paint::default();
@@ -353,14 +395,21 @@ impl Widget for ConnectorWidget {
 #[cfg(test)]
 mod tests {
     use requiem_ui::font_system::TextFonts;
-    use requiem_ui::layout;
-    use requiem_ui::paint as requiem_ui_paint;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::style::cascade;
-    use requiem_ui::style::parser;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use requiem_ui::widget::WidgetTree;
     use requiem_ui::widget::primitives::BoxWidget;
-    use taffy::{AvailableSpace, Size};
+    use requiem_ui::{
+        layout,
+        paint as requiem_ui_paint,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
 
     use super::*;
     use crate::ui::classes::message_list as message_list_cls;

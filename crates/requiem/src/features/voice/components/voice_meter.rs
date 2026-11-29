@@ -1,16 +1,35 @@
-use requiem_core::voice::capture::preview;
-use requiem_ui::paint as requiem_ui_paint;
-use skia_safe::images;
 use std::cell::RefCell;
 
+use requiem_core::voice::capture::preview;
+use requiem_core::voice::engine::{
+    self,
+    SILENCE_DB,
+    meter,
+};
 use requiem_ui::node::Node;
+use requiem_ui::paint as requiem_ui_paint;
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
 use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{Colors, Gradient, Interpolation};
-use skia_safe::{Canvas, Color, Color4f, Paint, Point, RRect, Rect, TileMode};
-
-use requiem_core::voice::engine::{self, SILENCE_DB, meter};
+use skia_safe::gradient::{
+    Colors,
+    Gradient,
+    Interpolation,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Color4f,
+    Paint,
+    Point,
+    RRect,
+    Rect,
+    TileMode,
+    images,
+};
 
 use crate::shell::classes::voice_settings as cls;
 
@@ -19,7 +38,12 @@ struct MicTestMeter {
 }
 
 impl Widget for MicTestMeter {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         engine::keepalive();
         let (level, _) = meter::read();
         let progress = if self.active {
@@ -84,7 +108,12 @@ struct SpeakingBar {
 }
 
 impl Widget for SpeakingBar {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         engine::keepalive();
         let (_, speaking) = meter::read();
         let color = if speaking && !self.disabled {
@@ -129,7 +158,12 @@ struct CameraPreview {
 }
 
 impl Widget for CameraPreview {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         preview::keepalive();
         if let Some((id, frame)) = preview::latest() {
             let mut cached = self.image.borrow_mut();
@@ -141,9 +175,8 @@ impl Widget for CameraPreview {
                     None,
                 );
                 let data = skia_safe::Data::new_copy(&frame.rgba);
-                *cached =
-                    images::raster_from_data(&info, data, frame.width as usize * 4)
-                        .map(|image| (id, image));
+                *cached = images::raster_from_data(&info, data, frame.width as usize * 4)
+                    .map(|image| (id, image));
             }
             if let Some((_, image)) = cached.as_ref() {
                 let scale =

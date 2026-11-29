@@ -1,4 +1,8 @@
-use winit::keyboard::{Key, ModifiersState, NamedKey as WinitNamedKey};
+use winit::keyboard::{
+    Key,
+    ModifiersState,
+    NamedKey as WinitNamedKey,
+};
 
 use crate::event::NamedKey;
 
@@ -164,7 +168,10 @@ impl Chord {
     }
 }
 
-pub fn ctrl_shortcut(ch: &str, shift: bool) -> Option<NamedKey> {
+pub fn ctrl_shortcut(
+    ch: &str,
+    shift: bool,
+) -> Option<NamedKey> {
     match ch.to_lowercase().as_str() {
         "a" if !shift => Some(NamedKey::SelectAll),
         "c" => Some(NamedKey::Copy),

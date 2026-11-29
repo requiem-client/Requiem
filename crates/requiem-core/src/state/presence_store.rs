@@ -2,11 +2,17 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::wire::PresenceWire;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::PresenceStatus;
 
-use super::{Action, Store};
+use super::wire::PresenceWire;
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
 use crate::models::id::marker::UserMarker;
 use crate::presence::CustomStatus;
@@ -52,11 +58,17 @@ impl PresenceStore {
         }
     }
 
-    pub fn of(&self, user_id: Id<UserMarker>) -> UserPresence {
+    pub fn of(
+        &self,
+        user_id: Id<UserMarker>,
+    ) -> UserPresence {
         self.watch(user_id).get()
     }
 
-    fn watch(&self, user_id: Id<UserMarker>) -> Signal<UserPresence> {
+    fn watch(
+        &self,
+        user_id: Id<UserMarker>,
+    ) -> Signal<UserPresence> {
         if let Some(existing) = self.watched.borrow().get(&user_id) {
             return existing.clone();
         }
@@ -68,7 +80,11 @@ impl PresenceStore {
         watched
     }
 
-    fn set(&self, id: Id<UserMarker>, presence: UserPresence) {
+    fn set(
+        &self,
+        id: Id<UserMarker>,
+        presence: UserPresence,
+    ) {
         if self.by_user.with_untracked(|all| {
             all.get(&id) != Some(&presence)
                 && (presence.status != PresenceStatus::Offline || all.contains_key(&id))
@@ -85,7 +101,10 @@ impl PresenceStore {
 }
 
 impl Store for PresenceStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ReadySupplemental(friends) => {
                 log::debug!("presences: {} from READY_SUPPLEMENTAL", friends.len());

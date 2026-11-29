@@ -1,15 +1,26 @@
-use std::env;
-use std::fs;
 use std::path::PathBuf;
-use std::process;
 use std::sync::Arc;
+use std::{
+    env,
+    fs,
+    process,
+};
 
-use requiem_plugin_host::{HostServices, OverlayUpdate, PluginHost};
+use requiem_plugin_host::{
+    HostServices,
+    OverlayUpdate,
+    PluginHost,
+};
 
 struct Services;
 
 impl HostServices for Services {
-    fn overlay(&self, _plugin_id: &str, _update: OverlayUpdate) {}
+    fn overlay(
+        &self,
+        _plugin_id: &str,
+        _update: OverlayUpdate,
+    ) {
+    }
 }
 
 const ID: &str = "dev.requiem.word-filter";
@@ -17,8 +28,7 @@ const INCOMING: &str = "messages.intercept-incoming";
 const OUTGOING: &str = "messages.intercept-outgoing";
 
 fn temp(name: &str) -> PathBuf {
-    let dir =
-        env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
+    let dir = env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

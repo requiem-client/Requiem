@@ -1,25 +1,38 @@
 use crate::resolve::Recipe;
 
-
-fn icon(name: &str, export: &str) -> Recipe {
+fn icon(
+    name: &str,
+    export: &str,
+) -> Recipe {
     Recipe::SvgComponent {
         name: name.into(),
         export: export.into(),
     }
 }
-fn by_path(name: &str, d_prefix: &str) -> Recipe {
+fn by_path(
+    name: &str,
+    d_prefix: &str,
+) -> Recipe {
     Recipe::SvgByPath {
         name: name.into(),
         d_prefix: d_prefix.into(),
     }
 }
-fn by_markup(name: &str, needles: &[&str]) -> Recipe {
+fn by_markup(
+    name: &str,
+    needles: &[&str],
+) -> Recipe {
     Recipe::SvgByMarkup {
         name: name.into(),
         needles: needles.iter().map(|n| n.to_string()).collect(),
     }
 }
-fn font(name: &str, family: &str, weight: u16, italic: bool) -> Recipe {
+fn font(
+    name: &str,
+    family: &str,
+    weight: u16,
+    italic: bool,
+) -> Recipe {
     Recipe::FontFace {
         name: name.into(),
         family: family.into(),
@@ -27,37 +40,55 @@ fn font(name: &str, family: &str, weight: u16, italic: bool) -> Recipe {
         italic,
     }
 }
-fn lottie(name: &str, nm: &str) -> Recipe {
+fn lottie(
+    name: &str,
+    nm: &str,
+) -> Recipe {
     Recipe::LottieJson {
         name: name.into(),
         nm: nm.into(),
     }
 }
-fn context_file(name: &str, file: &str) -> Recipe {
+fn context_file(
+    name: &str,
+    file: &str,
+) -> Recipe {
     Recipe::ContextFile {
         name: name.into(),
         file: file.into(),
     }
 }
-fn path_literal(name: &str, d_prefix: &str) -> Recipe {
+fn path_literal(
+    name: &str,
+    d_prefix: &str,
+) -> Recipe {
     Recipe::PathLiteral {
         name: name.into(),
         d_prefix: d_prefix.into(),
     }
 }
-fn content_url(name: &str, hash_prefix: &str) -> Recipe {
+fn content_url(
+    name: &str,
+    hash_prefix: &str,
+) -> Recipe {
     Recipe::ContentUrl {
         name: name.into(),
         hash_prefix: hash_prefix.into(),
     }
 }
-fn defaulted(name: &str, key: &str) -> Recipe {
+fn defaulted(
+    name: &str,
+    key: &str,
+) -> Recipe {
     Recipe::DefaultedAsset {
         name: name.into(),
         key: key.into(),
     }
 }
-fn pinned(name: &str, file: &str) -> Recipe {
+fn pinned(
+    name: &str,
+    file: &str,
+) -> Recipe {
     Recipe::AssetFile {
         name: name.into(),
         file: file.into(),
@@ -539,4 +570,3 @@ pub const NOT_FROM_DISCORD: &[&str] = &[
     "send",
     "status",
 ];
-

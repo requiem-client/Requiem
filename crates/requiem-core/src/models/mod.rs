@@ -13,12 +13,38 @@ pub use channel::Channel;
 pub mod application_command;
 pub use component::Component;
 pub use embed::{
-    Attachment, Embed, EmbedAuthor, EmbedField, EmbedFooter, EmbedMedia, EmbedProvider,
+    Attachment,
+    Embed,
+    EmbedAuthor,
+    EmbedField,
+    EmbedFooter,
+    EmbedMedia,
+    EmbedProvider,
 };
-pub use guild::{CustomEmoji, Guild, Role, RoleColors, RoleStyle};
-pub use id::{Id, marker};
+pub use guild::{
+    CustomEmoji,
+    Guild,
+    Role,
+    RoleColors,
+    RoleStyle,
+};
+pub use id::{
+    Id,
+    marker,
+};
 pub use member::GuildMember;
-pub use message::{Message, Reaction, ReactionEmoji, embed_timestamp};
-pub use permissions::{PermissionOverwrite, Permissions};
-pub use user::{PrimaryGuild, User};
+pub use message::{
+    Message,
+    Reaction,
+    ReactionEmoji,
+    embed_timestamp,
+};
+pub use permissions::{
+    PermissionOverwrite,
+    Permissions,
+};
+pub use user::{
+    PrimaryGuild,
+    User,
+};
 pub use user_profile::UserProfile;

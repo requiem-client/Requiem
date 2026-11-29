@@ -1,22 +1,44 @@
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::time::{
+    Duration,
+    SystemTime,
+};
+use std::{
+    fs,
+    time as std_time,
+};
 
-use requiem_update::{ExtractRules, extract_zip};
+use requiem_update::{
+    ExtractRules,
+    extract_zip,
+};
 use semver::Version;
 use tokio::sync::Notify;
+use tokio::{
+    runtime,
+    task,
+    time,
+};
 
-use crate::check::{self, Checked, Config};
-use crate::download::{self, DownloadError};
+use crate::check::{
+    self,
+    Checked,
+    Config,
+};
+use crate::download::{
+    self,
+    DownloadError,
+};
 use crate::sources::Source;
-use crate::staged::{self, Staged};
-use std::fs;
-use std::time as std_time;
-use std::time::SystemTime;
-use tokio::runtime;
-use tokio::task;
-use tokio::time;
+use crate::staged::{
+    self,
+    Staged,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum State {
@@ -46,7 +68,10 @@ pub struct Updater {
 const AUTO_KEY: &str = "update.auto";
 const SKIP_KEY: &str = "update.skip";
 
-pub fn skip_version(db: &requiem_db::Db, version: &str) {
+pub fn skip_version(
+    db: &requiem_db::Db,
+    version: &str,
+) {
     let _ = db.set_meta(SKIP_KEY, version);
 }
 
@@ -54,7 +79,10 @@ pub fn auto_update(db: &requiem_db::Db) -> bool {
     db.meta(AUTO_KEY).is_none_or(|v| v != "0")
 }
 
-pub fn set_auto_update(db: &requiem_db::Db, on: bool) {
+pub fn set_auto_update(
+    db: &requiem_db::Db,
+    on: bool,
+) {
     let _ = db.set_meta(AUTO_KEY, if on { "1" } else { "0" });
 }
 
@@ -72,7 +100,11 @@ impl Updater {
         }
     }
 
-    pub async fn run_once(&self, sources: &[Source], on_state: &(dyn Fn(State) + Sync)) -> State {
+    pub async fn run_once(
+        &self,
+        sources: &[Source],
+        on_state: &(dyn Fn(State) + Sync),
+    ) -> State {
         let end = |state: State| {
             on_state(state.clone());
             state
@@ -179,7 +211,10 @@ impl Handle {
         self.check_now.notify_one();
     }
 
-    pub fn set_auto(&self, on: bool) {
+    pub fn set_auto(
+        &self,
+        on: bool,
+    ) {
         self.auto.store(on, Ordering::Relaxed);
     }
 }

@@ -29,7 +29,10 @@ pub fn idle_ms() -> Option<u64> {
 pub fn idle_ms() -> Option<u64> {
     #[link(name = "CoreGraphics", kind = "framework")]
     unsafe extern "C" {
-        fn CGEventSourceSecondsSinceLastEventType(state: i32, event_type: u32) -> f64;
+        fn CGEventSourceSecondsSinceLastEventType(
+            state: i32,
+            event_type: u32,
+        ) -> f64;
     }
     // kCGEventSourceStateCombinedSessionState and kCGAnyInputEventType (all bits set).
     const COMBINED_SESSION_STATE: i32 = 0;
@@ -55,7 +58,10 @@ mod x11 {
     use std::cell::RefCell;
     use std::ptr;
 
-    use x11_dl::xlib::{Display, Xlib};
+    use x11_dl::xlib::{
+        Display,
+        Xlib,
+    };
     use x11_dl::xss::Xss;
 
     struct Connection {
@@ -97,7 +103,8 @@ mod x11 {
                     return None;
                 }
                 let root = (connection.xlib.XDefaultRootWindow)(connection.display);
-                let queried = (connection.xss.XScreenSaverQueryInfo)(connection.display, root, info);
+                let queried =
+                    (connection.xss.XScreenSaverQueryInfo)(connection.display, root, info);
                 let idle = (queried != 0).then(|| (*info).idle as u64);
                 (connection.xlib.XFree)(info.cast());
                 idle
@@ -109,7 +116,10 @@ mod x11 {
 /// Wayland has no portable idle query; GNOME's compositor answers over D-Bus.
 #[cfg(all(unix, not(target_os = "macos")))]
 mod wayland {
-    use std::process::{Command, Stdio};
+    use std::process::{
+        Command,
+        Stdio,
+    };
 
     pub fn idle_ms() -> Option<u64> {
         let output = Command::new("gdbus")

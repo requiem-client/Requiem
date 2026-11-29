@@ -1,12 +1,20 @@
-use requiem_ui::icon_handle;
-use requiem_ui::icons;
-use std::env;
-use std::fs;
 use std::path::PathBuf;
-use std::process;
 use std::sync::OnceLock;
+use std::{
+    env,
+    fs,
+    process,
+};
 
-use requiem_asset_store::{AssetStore, Manifest, ManifestSource};
+use requiem_asset_store::{
+    AssetStore,
+    Manifest,
+    ManifestSource,
+};
+use requiem_ui::{
+    icon_handle,
+    icons,
+};
 
 const MANIFEST: &str = include_str!("../../../assets/manifest.json");
 

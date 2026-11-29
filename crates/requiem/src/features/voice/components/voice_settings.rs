@@ -1,42 +1,89 @@
-use requiem_core::models;
-use requiem_core::sounds;
-use requiem_core::utils::link;
-use requiem_ui::colors;
-use requiem_ui::components;
-use requiem_ui::signal as requiem_ui_signal;
-use requiem_ui::timer;
 use std::cell::Cell;
 use std::fs;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
-
-use requiem_ui::colors::{TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::components::{
-    AccordionProps, ButtonProps, ButtonSize, ButtonVariant, ConfirmModalProps, ControlItemProps,
-    FormItemProps, MessageTextProps, RadioGroupProps, RadioOption, SelectOption, SelectProps,
-    SliderProps, SwitchProps, TextProps, TextVariant, TooltipProps, div,
+use std::time::{
+    Duration,
+    Instant,
 };
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{WidgetId, WidgetTree};
 
 use requiem_core::sounds::Sound;
 use requiem_core::state::AppState;
 use requiem_core::ui::SettingsUiState;
 use requiem_core::ui::dialog::Dialog;
+use requiem_core::utils::link;
 use requiem_core::utils::voice_settings::{
-    self, AudioSubsystem, InputMode, InputProfile, MAX_PTT_RELEASE_DELAY, VoiceSettings,
-    slider_to_volume, volume_to_slider,
+    self,
+    AudioSubsystem,
+    InputMode,
+    InputProfile,
+    MAX_PTT_RELEASE_DELAY,
+    VoiceSettings,
+    slider_to_volume,
+    volume_to_slider,
 };
-use requiem_core::voice;
-
-use crate::features::user_settings::settings_page::{self, Anchors, Switches, category, plain, rich, setting};
-use super::voice_meter;
-use crate::shell::classes::settings_page as settings_page_cls;
-use crate::shell::classes::voice_settings as cls;
+use requiem_core::{
+    models,
+    sounds,
+    voice,
+};
+use requiem_ui::colors::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use requiem_ui::components::{
+    AccordionProps,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ConfirmModalProps,
+    ControlItemProps,
+    FormItemProps,
+    MessageTextProps,
+    RadioGroupProps,
+    RadioOption,
+    SelectOption,
+    SelectProps,
+    SliderProps,
+    SwitchProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+};
+use requiem_ui::control::section;
 use requiem_ui::icons::BELL;
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    colors,
+    components,
+    signal as requiem_ui_signal,
+    timer,
+};
+
+use super::voice_meter;
+use crate::features::user_settings::settings_page::{
+    self,
+    Anchors,
+    Switches,
+    category,
+    plain,
+    rich,
+    setting,
+};
+use crate::shell::classes::{
+    settings_page as settings_page_cls,
+    voice_settings as cls,
+};
 
 const TROUBLESHOOTING_URL: &str = "https://support.discord.com/hc/en-us/articles/360045138471?utm_source=discord&utm_medium=blog&utm_campaign=2020-06_help-voice-video&utm_content=--t%3Apm";
 const NO_INPUT_URL: &str = "https://support.discord.com/hc/en-us/articles/214925018";
@@ -204,7 +251,10 @@ fn change(f: impl FnOnce(&mut VoiceSettings)) {
     settings_page().revision.update(|r| *r += 1);
 }
 
-fn switch_state(key: &'static str, on: bool) -> ToggleState {
+fn switch_state(
+    key: &'static str,
+    on: bool,
+) -> ToggleState {
     settings_page().switches.state(key, on)
 }
 
@@ -343,7 +393,10 @@ fn select(
     .build()
 }
 
-fn list_subtitle(titles: &[String], limit: usize) -> String {
+fn list_subtitle(
+    titles: &[String],
+    limit: usize,
+) -> String {
     let shown: Vec<&String> = titles.iter().take(limit).collect();
     let joined = |items: &[&String]| {
         items
@@ -524,7 +577,10 @@ fn voice_category(settings: &VoiceSettings) -> Node {
     )
 }
 
-fn input_profile_category(settings: &VoiceSettings, settings_ui: &Signal<SettingsUiState>) -> Node {
+fn input_profile_category(
+    settings: &VoiceSettings,
+    settings_ui: &Signal<SettingsUiState>,
+) -> Node {
     let page = settings_page();
     let effective = settings.effective();
     let custom = settings.is_input_profile_custom();
@@ -601,9 +657,8 @@ fn input_profile_category(settings: &VoiceSettings, settings_ui: &Signal<Setting
         };
         let mut sensitivity = vec![auto_switch.build(), meter];
         if voice::audio::device_names(true).is_empty() {
-            let on_link: Rc<dyn Fn(&str)> = Rc::new(|_url: &str| {
-                link::open_url("ms-settings:privacy-microphone")
-            });
+            let on_link: Rc<dyn Fn(&str)> =
+                Rc::new(|_url: &str| link::open_url("ms-settings:privacy-microphone"));
             let message = rich(
                 requiem_i18n::t!(
                     "voice-settings-no-input-devices",
@@ -837,7 +892,10 @@ fn input_profile_category(settings: &VoiceSettings, settings_ui: &Signal<Setting
     category(None, rows)
 }
 
-fn keybind_row(settings: &VoiceSettings, settings_ui: &Signal<SettingsUiState>) -> Node {
+fn keybind_row(
+    settings: &VoiceSettings,
+    settings_ui: &Signal<SettingsUiState>,
+) -> Node {
     let page = settings_page();
     let recording = page.recording.get();
     let keys = if recording {
@@ -1068,7 +1126,11 @@ fn streaming_category(settings: &VoiceSettings) -> Node {
     category(Some(requiem_i18n::t!("voice-settings-streaming")), rows)
 }
 
-fn sound_row(sound: Sound, title: &'static str, enabled: bool) -> Node {
+fn sound_row(
+    sound: Sound,
+    title: &'static str,
+    enabled: bool,
+) -> Node {
     let preview: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| sounds::preview(sound));
     let description = rich(
         requiem_i18n::t!("voice-settings-preview-sound", onClick = PREVIEW_LINK),
@@ -1087,7 +1149,10 @@ fn sound_row(sound: Sound, title: &'static str, enabled: bool) -> Node {
     setting(props.build())
 }
 
-fn sounds_category(settings: &VoiceSettings, settings_ui: &Signal<SettingsUiState>) -> Node {
+fn sounds_category(
+    settings: &VoiceSettings,
+    settings_ui: &Signal<SettingsUiState>,
+) -> Node {
     let page = settings_page();
     let mut rows = Vec::new();
     let divider = settings_page::divider;
@@ -1274,7 +1339,11 @@ fn close_confirm() {
     settings_page().dialog.close();
 }
 
-pub fn join_voice(state: &AppState, guild_id: u64, channel: &models::Channel) {
+pub fn join_voice(
+    state: &AppState,
+    guild_id: u64,
+    channel: &models::Channel,
+) {
     let in_other = voice::current_channel().is_some_and(|(_, current)| current != channel.id.get());
     if in_other && !voice_settings::get().disable_voice_channel_change_alert {
         let (state, channel_owned) = (state.clone(), channel.clone());
@@ -1352,7 +1421,10 @@ fn confirm_dialog() -> Node {
     }
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+) -> Effect {
     section(tree, parent, move || {
         if settings_page().dialog.is_mounted() {
             confirm_dialog()
@@ -1362,7 +1434,10 @@ pub fn mount(tree: &mut WidgetTree, parent: WidgetId) -> Effect {
     })
 }
 
-pub fn end_on_close(settings_modal_open: Signal<ToggleState>, tree: &mut WidgetTree) -> Effect {
+pub fn end_on_close(
+    settings_modal_open: Signal<ToggleState>,
+    tree: &mut WidgetTree,
+) -> Effect {
     requiem_ui_signal::create_effect(
         move |_| {
             if !settings_modal_open.get().on {
@@ -1388,14 +1463,23 @@ pub fn active_subnav() -> usize {
     anchors().active()
 }
 
-pub fn jump_to(index: usize, rebuild: impl FnOnce()) {
+pub fn jump_to(
+    index: usize,
+    rebuild: impl FnOnce(),
+) {
     anchors().jump_to(index, rebuild);
 }
 
-pub fn scroll_view(class: &'static str, page: Node) -> Node {
+pub fn scroll_view(
+    class: &'static str,
+    page: Node,
+) -> Node {
     anchors().scroll_view(class, page)
 }
 
-fn anchored(index: usize, node: Node) -> Node {
+fn anchored(
+    index: usize,
+    node: Node,
+) -> Node {
     anchors().anchored(index, node)
 }

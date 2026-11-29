@@ -1,19 +1,50 @@
-use crate::ui::classes::playground as css;
-use requiem_ui::colors::{TEXT_DEFAULT, TEXT_SECONDARY, TEXT_SUBTLE};
-use requiem_ui::components::TextLinkVariant;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::components::{TextLinkProps, TextProps, div, icon, scroll_view, search_bar, text};
+use requiem_ui::colors::{
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::{
+    Align,
+    StackProps,
+    TextLinkProps,
+    TextLinkVariant,
+    TextProps,
+    div,
+    icon,
+    scroll_view,
+    search_bar,
+    text,
+};
 use requiem_ui::control::section;
+use requiem_ui::icons::{
+    CHEVRON_SMALL_RIGHT,
+    COPY,
+    SETTINGS,
+    X_SMALL,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
-use requiem_ui::widget::primitives::{ButtonWidget, ClickAreaWidget};
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use requiem_ui::widget::primitives::{
+    ButtonWidget,
+    ClickAreaWidget,
+};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use super::playground_stories::{self as stories, Story};
+use super::playground_stories::{
+    self as stories,
+    Story,
+};
 use crate::ui::TEXT_STRONG;
-use requiem_ui::icons::{CHEVRON_SMALL_RIGHT, COPY, SETTINGS, X_SMALL};
+use crate::ui::classes::playground as css;
 
 pub struct Playground {
     pub name: &'static str,
@@ -109,7 +140,10 @@ pub fn close() {
     OPEN.with(|o| o.set(None));
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+) -> Vec<Effect> {
     vec![section(tree, parent, move || {
         match OPEN.with(Signal::get) {
             Some(name) => layer(name),
@@ -184,7 +218,7 @@ fn header(current: &'static str) -> Node {
         if let Some(story) = STORY.with(Signal::get) {
             crumbs = crumbs
                 .child(
-                    icon(CHEVRON_SMALL_RIGHT, Color::from_argb(255, 0x96, 0x97, 0x9e))
+                    icon(CHEVRON_SMALL_RIGHT, Color::from_argb(255, 0x96, 0x97, 0x9E))
                         .class(css::CRUMB_CHEVRON),
                 )
                 .child(heading(story))

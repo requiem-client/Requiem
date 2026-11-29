@@ -1,12 +1,21 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use usvg::tiny_skia_path;
 
-use skia_safe::{Color, Matrix, Paint, PaintCap, PaintJoin, Path, PathBuilder, PathFillType};
+use skia_safe::{
+    Color,
+    Matrix,
+    Paint,
+    PaintCap,
+    PaintJoin,
+    Path,
+    PathBuilder,
+    PathFillType,
+};
+use usvg::tiny_skia_path;
 use usvg::tiny_skia_path::PathSegment;
 
-const TINT: (u8, u8, u8) = (0xfe, 0x00, 0xfe);
+const TINT: (u8, u8, u8) = (0xFE, 0x00, 0xFE);
 
 pub enum PartKind {
     Fill,
@@ -57,7 +66,10 @@ pub fn from_path_data(d: &str) -> Option<Rc<ParsedSvg>> {
     })
 }
 
-fn cached(key: &str, make: impl FnOnce(&str) -> Option<ParsedSvg>) -> Option<Rc<ParsedSvg>> {
+fn cached(
+    key: &str,
+    make: impl FnOnce(&str) -> Option<ParsedSvg>,
+) -> Option<Rc<ParsedSvg>> {
     CACHE.with(|cache| {
         if let Some(hit) = cache.borrow().get(key) {
             return hit.clone();
@@ -69,7 +81,12 @@ fn cached(key: &str, make: impl FnOnce(&str) -> Option<ParsedSvg>) -> Option<Rc<
 }
 
 impl ParsedSvg {
-    pub fn draw(&self, canvas: &skia_safe::Canvas, tint: Color, alpha: f32) {
+    pub fn draw(
+        &self,
+        canvas: &skia_safe::Canvas,
+        tint: Color,
+        alpha: f32,
+    ) {
         for part in &self.parts {
             let mut paint = part.paint(tint);
             paint.set_alpha_f(paint.alpha_f() * alpha);
@@ -137,7 +154,10 @@ fn parse_uncached(svg: &str) -> Option<ParsedSvg> {
     })
 }
 
-fn collect(group: &usvg::Group, parts: &mut Vec<SvgPart>) {
+fn collect(
+    group: &usvg::Group,
+    parts: &mut Vec<SvgPart>,
+) {
     for node in group.children() {
         match node {
             usvg::Node::Group(inner) => {
@@ -200,7 +220,10 @@ fn collect(group: &usvg::Group, parts: &mut Vec<SvgPart>) {
     }
 }
 
-fn paint(paint: &usvg::Paint, opacity: f32) -> Option<(Option<Color>, f32)> {
+fn paint(
+    paint: &usvg::Paint,
+    opacity: f32,
+) -> Option<(Option<Color>, f32)> {
     let usvg::Paint::Color(c) = paint else {
         return None;
     };
@@ -214,7 +237,10 @@ fn paint(paint: &usvg::Paint, opacity: f32) -> Option<(Option<Color>, f32)> {
     })
 }
 
-fn to_skia(data: &tiny_skia_path::Path, transform: tiny_skia_path::Transform) -> Path {
+fn to_skia(
+    data: &tiny_skia_path::Path,
+    transform: tiny_skia_path::Transform,
+) -> Path {
     let mut builder = PathBuilder::new();
     for segment in data.segments() {
         match segment {
@@ -251,7 +277,10 @@ fn to_skia(data: &tiny_skia_path::Path, transform: tiny_skia_path::Transform) ->
 }
 
 impl SvgPart {
-    pub fn paint(&self, tint: Color) -> Paint {
+    pub fn paint(
+        &self,
+        tint: Color,
+    ) -> Paint {
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
         let base = self.color.map(|c| c.with_a(255)).unwrap_or(tint);

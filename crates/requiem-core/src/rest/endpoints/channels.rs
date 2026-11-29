@@ -1,9 +1,20 @@
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use crate::models::permissions::OverwriteKind;
-use crate::models::{Channel, Id, Permissions};
+use super::super::{
+    HttpClient,
+    RequestExtras,
+    RestError,
+};
 use crate::models;
-
-use super::super::{HttpClient, RequestExtras, RestError};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::permissions::OverwriteKind;
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
 
 pub async fn get_guild_channels(
     http: &HttpClient,
@@ -127,7 +138,11 @@ pub async fn delete_permission_overwrite(
     Ok(())
 }
 
-fn overwrite_body(kind: OverwriteKind, allow: Permissions, deny: Permissions) -> serde_json::Value {
+fn overwrite_body(
+    kind: OverwriteKind,
+    allow: Permissions,
+    deny: Permissions,
+) -> serde_json::Value {
     serde_json::json!({ "type": kind, "allow": allow.0.to_string(), "deny": deny.0.to_string() })
 }
 

@@ -1,17 +1,36 @@
-use crate::perf;
-use crate::signal;
-use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::hash::Hash;
-use std::panic;
-use std::path;
 use std::rc::Rc;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    panic,
+    path,
+};
 
 use crate::node::Node;
-use crate::signal::{Effect, Signal, create_effect};
-use crate::widget::{WidgetId, WidgetTree};
+use crate::signal::{
+    Effect,
+    Signal,
+    create_effect,
+};
+use crate::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    perf,
+    signal,
+};
 
 fn recompute_if_styled(tree: &mut WidgetTree) {
     tree.invalidate_styles();
@@ -52,7 +71,10 @@ thread_local! {
     static AVAILABLE_RETAINED: RefCell<HashSet<(u64, u64)>> = RefCell::new(HashSet::new());
 }
 
-pub fn retained_available(key: u64, version: u64) -> bool {
+pub fn retained_available(
+    key: u64,
+    version: u64,
+) -> bool {
     AVAILABLE_RETAINED.with(|set| set.borrow().contains(&(key, version)))
 }
 

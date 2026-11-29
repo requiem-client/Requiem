@@ -1,27 +1,55 @@
 use std::collections::HashMap;
-use std::env;
-use std::fs;
-use std::io::Cursor;
-use std::io::Write;
+use std::io::{
+    Cursor,
+    Write,
+};
 use std::path::PathBuf;
-use std::process;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::{
+    env,
+    fs,
+    process,
+};
 
 use requiem_db::Db;
 use requiem_update::{
-    Artifact, KIND_UPDATE, KeyEntry, KeySet, Signed, SigningKey, UpdateManifest, sha256_hex,
+    Artifact,
+    KIND_UPDATE,
+    KeyEntry,
+    KeySet,
+    Signed,
+    SigningKey,
+    UpdateManifest,
+    sha256_hex,
     sign_key_from_seed,
 };
-use requiem_updater::check::{self, Checked, Config};
-use requiem_updater::run::{State, Updater, auto_update, set_auto_update};
+use requiem_updater::check::{
+    self,
+    Checked,
+    Config,
+};
+use requiem_updater::run::{
+    State,
+    Updater,
+    auto_update,
+    set_auto_update,
+};
 use requiem_updater::sources::Source;
 use semver::Version;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{
+    AsyncReadExt,
+    AsyncWriteExt,
+};
 use tokio::net::TcpListener;
 use wreq::Client;
-use zip::CompressionMethod;
-use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
+use zip::{
+    CompressionMethod,
+    ZipWriter,
+};
 
 fn key(n: u8) -> SigningKey {
     sign_key_from_seed(&[n; 32])
@@ -152,7 +180,11 @@ struct Release {
     serial: u64,
 }
 
-fn feed(release: &Release, urls: Vec<String>, signer: &SigningKey) -> String {
+fn feed(
+    release: &Release,
+    urls: Vec<String>,
+    signer: &SigningKey,
+) -> String {
     let manifest = UpdateManifest {
         schema: 1,
         channel: "stable".into(),
@@ -325,7 +357,7 @@ async fn a_tampered_zip_is_rejected_and_nothing_is_staged() {
     let r = release();
     let mut tampered = r.zip.clone();
     let last = tampered.len() / 2;
-    tampered[last] ^= 0xff;
+    tampered[last] ^= 0xFF;
     let s = setup("tamper", &r, "1.1.0", |files, _| {
         files.insert(ZIP_PATH.to_string(), tampered);
     })

@@ -1,34 +1,71 @@
-use crate::ui::classes::member_list as member_list_cls;
-use crate::ui::classes::dm_profile as cls;
-use crate::models;
-use crate::rest::endpoints::relationships::location;
-use crate::ui::channel_sidebar;
-use crate::ui::classes::profile_popout;
-use crate::ui::profile_card;
-use crate::ui::profile_popout::ProfileSurface;
-use crate::utils::guild;
-use crate::utils::time;
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ButtonSize, ButtonVariant, ScrollViewProps, TextProps,
-    TextVariant, TooltipProps, avatar_with_status, div, icon, popover_backdrop,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ScrollViewProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    avatar_with_status,
+    div,
+    icon,
+    popover_backdrop,
 };
 use requiem_ui::icons;
 use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{ImageWidget, PresenceStatus};
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    PresenceStatus,
+};
 use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
+use crate::models;
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
-use crate::rest::endpoints::relationships::FRIEND;
-use crate::state::{AppState, DmChannel};
+use crate::rest::endpoints::relationships::{
+    FRIEND,
+    location,
+};
+use crate::state::{
+    AppState,
+    DmChannel,
+};
+use crate::ui::classes::{
+    dm_profile as cls,
+    member_list as member_list_cls,
+    profile_popout,
+};
 use crate::ui::member_list::MemberListState;
 use crate::ui::profile_popout::{
-    ColorBoxWidget, FullProfileTab, FullProfileTarget, ProfilePopoutState, badges_row,
-    banner_buttons, banner_color, friend_menu, load_profile, more_menu, separator_dot,
+    ColorBoxWidget,
+    FullProfileTab,
+    FullProfileTarget,
+    ProfilePopoutState,
+    ProfileSurface,
+    badges_row,
+    banner_buttons,
+    banner_color,
+    friend_menu,
+    load_profile,
+    more_menu,
+    separator_dot,
 };
-use crate::ui::{Fonts, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE, user_avatar_props};
+use crate::ui::{
+    Fonts,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    channel_sidebar,
+    profile_card,
+    user_avatar_props,
+};
+use crate::utils::{
+    guild,
+    time,
+};
 
 #[allow(clippy::too_many_arguments)]
 pub fn build(
@@ -142,9 +179,7 @@ pub fn build(
     let note_overlays = popout.overlays.clone();
     let note = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            profile_popout::NOTE_BTN.to_string(),
-        ])
+        .extra_classes(vec![profile_popout::NOTE_BTN.to_string()])
         .on_click(move || {
             note_overlays.open_full_profile(FullProfileTarget {
                 user_id,
@@ -155,10 +190,7 @@ pub fn build(
             })
         })
         .build()
-        .child(
-            icon(icons::PAPER_PLUS, TEXT_SECONDARY)
-                .class(profile_popout::NOTE_ICON),
-        );
+        .child(icon(icons::PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON));
     let note = TooltipProps::default()
         .text(requiem_i18n::t!("full-profile-note-only-visible-to-you").to_string())
         .build(note);

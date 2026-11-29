@@ -1,20 +1,34 @@
-use crate::classes::copy_input as cls;
-use crate::clipboard;
-use crate::font_system;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use crate::colors::{INPUT_PLACEHOLDER, TEXT_DEFAULT};
-use crate::node::Node;
-use crate::signal::{Signal, signal};
-use crate::timer::{TimeoutHandle, clear_timeout, set_timeout};
-use crate::typography::TextVariant;
-use crate::widget::primitives::TextInputWidget;
-
-use super::button::{ButtonProps, ButtonVariant};
+use super::button::{
+    ButtonProps,
+    ButtonVariant,
+};
 use super::container::div;
 use super::text::TextProps;
+use crate::classes::copy_input as cls;
+use crate::colors::{
+    INPUT_PLACEHOLDER,
+    TEXT_DEFAULT,
+};
+use crate::node::Node;
+use crate::signal::{
+    Signal,
+    signal,
+};
+use crate::timer::{
+    TimeoutHandle,
+    clear_timeout,
+    set_timeout,
+};
+use crate::typography::TextVariant;
+use crate::widget::primitives::TextInputWidget;
+use crate::{
+    clipboard,
+    font_system,
+};
 
 const COPIED_FOR: Duration = Duration::from_millis(1000);
 
@@ -35,12 +49,18 @@ impl CopyInputProps {
         }
     }
 
-    pub fn on_copy(mut self, f: impl Fn(&str) + 'static) -> Self {
+    pub fn on_copy(
+        mut self,
+        f: impl Fn(&str) + 'static,
+    ) -> Self {
         self.on_copy = Some(Rc::new(f));
         self
     }
 
-    pub fn disabled(mut self, disabled: bool) -> Self {
+    pub fn disabled(
+        mut self,
+        disabled: bool,
+    ) -> Self {
         self.disabled = disabled;
         self
     }

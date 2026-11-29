@@ -1,31 +1,60 @@
-use crate::models::Permissions;
-use crate::rest::endpoints::reactions as endpoints_reactions;
-use crate::ui::classes::message_list;
-use crate::ui::classes::message_list as cls;
-use crate::ui::context_menus;
-use crate::ui::message_edit;
-use crate::ui::pins;
-use crate::ui::reactions;
-use crate::ui;
-use crate::utils::prefs;
-use requiem_ui::app;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::icons::Icon;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use requiem_ui::components::{ButtonProps, TooltipPosition, TooltipProps, div, icon, tooltip};
+use requiem_ui::app;
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    icon,
+    tooltip,
+};
+use requiem_ui::icons::{
+    ARROW_ANGLE_LEFT_UP,
+    ARROW_ANGLE_RIGHT_UP,
+    CHAT_MARK_UNREAD,
+    EMOJI_SLIGHTLY_SMILING_FACE,
+    ID,
+    Icon,
+    LINK,
+    MORE_HORIZONTAL,
+    PENCIL,
+    PIN,
+    TRASH,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
 
-use crate::ui::context_menu as menu;
-use crate::ui::context_menus::{MenuEnv, MessageTarget, message_items};
-use requiem_ui::icons::{
-    ARROW_ANGLE_LEFT_UP, ARROW_ANGLE_RIGHT_UP, CHAT_MARK_UNREAD, EMOJI_SLIGHTLY_SMILING_FACE, ID,
-    LINK, MORE_HORIZONTAL, PENCIL, PIN, TRASH,
+use crate::models::Permissions;
+use crate::rest::endpoints::reactions as endpoints_reactions;
+use crate::ui;
+use crate::ui::classes::{
+    message_list,
+    message_list as cls,
 };
+use crate::ui::context_menus::{
+    MenuEnv,
+    MessageTarget,
+    message_items,
+};
+use crate::ui::{
+    context_menu as menu,
+    context_menus,
+    message_edit,
+    pins,
+    reactions,
+};
+use crate::utils::prefs;
 
 thread_local! {
 
@@ -69,7 +98,10 @@ pub fn on_row_hover(message_id: u64) -> impl FnMut(bool) + 'static {
     }
 }
 
-pub fn slot(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
+pub fn slot(
+    env: &MenuEnv,
+    target: &Rc<MessageTarget>,
+) -> Node {
     let (env, target) = (env.clone(), target.clone());
     let id = target.id.get();
     let hovered = row_flag(id);
@@ -83,7 +115,10 @@ pub fn slot(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
     .class(message_list::MESSAGE_TOOLBAR_SLOT)
 }
 
-fn build(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
+fn build(
+    env: &MenuEnv,
+    target: &Rc<MessageTarget>,
+) -> Node {
     let own = env.own_user_id == Some(target.author_id);
     let permissions = context_menus::message_permissions(&env.state, target.channel_id);
 
@@ -152,12 +187,7 @@ fn build(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
                 &label,
                 glyph(PIN),
                 Some(Rc::new(move || {
-                    pins::pin_action(
-                        channel_id,
-                        message_id,
-                        pinned,
-                        app::shift_held(),
-                    )
+                    pins::pin_action(channel_id, message_id, pinned, app::shift_held())
                 })),
             ));
         }
@@ -166,9 +196,7 @@ fn build(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
             bar = bar.child(button(
                 &requiem_i18n::t!("message-toolbar-reply"),
                 glyph(ARROW_ANGLE_LEFT_UP),
-                Some(Rc::new(move || {
-                    context_menus::start_reply(&target)
-                })),
+                Some(Rc::new(move || context_menus::start_reply(&target))),
             ));
         }
     }
@@ -243,9 +271,7 @@ fn build(env: &MenuEnv, target: &Rc<MessageTarget>) -> Node {
         bar = bar.child(button(
             &requiem_i18n::t!("message-toolbar-reply"),
             glyph(ARROW_ANGLE_LEFT_UP),
-            Some(Rc::new(move || {
-                context_menus::start_reply(&target)
-            })),
+            Some(Rc::new(move || context_menus::start_reply(&target))),
         ));
     }
     bar = bar.child(button(

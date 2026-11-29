@@ -1,8 +1,21 @@
-use crate::icon_handle::Icon;
-use skia_safe::{Canvas, Matrix, Paint, PaintStyle, Path, PathBuilder, Point, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Matrix,
+    Paint,
+    PaintStyle,
+    Path,
+    PathBuilder,
+    Point,
+    RRect,
+    Rect,
+};
 
+use crate::icon_handle::Icon;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct BoxWidget;
 
@@ -55,18 +68,29 @@ impl HoverBoxWidget {
         }
     }
 
-    pub fn focusable(mut self, tab_stop: bool) -> Self {
+    pub fn focusable(
+        mut self,
+        tab_stop: bool,
+    ) -> Self {
         self.focus = Some(tab_stop);
         self
     }
 }
 
 impl Widget for HoverBoxWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         BoxWidget.paint(canvas, rect, style);
     }
 
-    fn hover_path_changed(&mut self, inside: bool) {
+    fn hover_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         (self.on_change)(inside);
     }
 
@@ -80,7 +104,12 @@ impl Widget for HoverBoxWidget {
 }
 
 impl Widget for BoxWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
 
         if let Some(color) = style.background {
@@ -103,7 +132,11 @@ impl Widget for BoxWidget {
     }
 }
 
-pub(crate) fn paint_borders(canvas: &Canvas, bounds: Rect, style: &ComputedStyle) {
+pub(crate) fn paint_borders(
+    canvas: &Canvas,
+    bounds: Rect,
+    style: &ComputedStyle,
+) {
     if let (Some(color), width) = (style.border_color, style.border_width) {
         if width > 0.0 {
             let mut paint = Paint::default();

@@ -1,64 +1,149 @@
-use requiem_core::ui::message_list;
-use crate::shell::classes::guild_settings as classes_guild_settings;
-use crate::shell::classes::guild_settings as c;
-use crate::shell::classes::profile_settings as bar;
-use crate::shell;
-use requiem_core::rest::endpoints::guilds;
-use requiem_core::ui::emoji_button_icon::EmojiButtonIconWidget;
-use requiem_core::ui::message_list::PreviewMessage;
-use requiem_core::ui::profile_image;
-use requiem_core::ui;
-use requiem_core::utils::guild;
-use requiem_core::utils::time;
-use requiem_ui::colors::{DEFAULT_ROLE, TEXT_CRITICAL, TEXT_SUBTLE};
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Justify, Padding, StackProps};
-use requiem_ui::components::{ButtonSize, ButtonVariant, ModalSize};
-use requiem_ui::components::{
-    HelpMessageProps, IconPosition, TextLinkProps, line_clamp_class, text_area,
+use std::cell::{
+    Cell,
+    RefCell,
 };
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::primitives::PopoverPanelWidget;
-use skia_safe::gradient::Interpolation;
-use skia_safe::gradient::shaders;
-use std::cell::Cell;
-use std::cell::RefCell;
 use std::env;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    ButtonProps, CheckboxProps, ColorPickerProps, FormItemProps, FormSectionProps, HeadingLevel,
-    HeadingProps, InlineNoticeProps, ModalProps, SwitchProps, TabBarProps, TabItem, TextInputProps,
-    TextProps, div, form_section, icon, rgb_color, scroll_view, search_bar,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{corner_radii, has_any_corner_radius};
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::font_style::Weight;
-use skia_safe::{Canvas, Color, Matrix, Paint};
-
 use requiem_core::config::BackendConfig;
 use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::{GuildMarker, RoleMarker, UserMarker};
-use requiem_core::models::{Guild, Id, Permissions, Role, RoleStyle};
+use requiem_core::models::id::marker::{
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
+};
+use requiem_core::models::{
+    Guild,
+    Id,
+    Permissions,
+    Role,
+    RoleStyle,
+};
 use requiem_core::query::QueryClient;
 use requiem_core::rest::HttpClient;
+use requiem_core::rest::endpoints::guilds;
 use requiem_core::rest::endpoints::guilds::RoleEdit;
 use requiem_core::state::AppState;
-use requiem_core::ui::context_menu::{self as menu, ConfirmRequest};
-use requiem_core::ui::guild_settings::{self as gs, Dialog, RoleTab};
-use requiem_core::ui::permission_spec;
-use requiem_core::ui::{Fonts, PendingImage, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::components::ContextItem;
-
-use requiem_ui::colors::TEXT_MUTED;
+use requiem_core::ui;
+use requiem_core::ui::context_menu::{
+    self as menu,
+    ConfirmRequest,
+};
+use requiem_core::ui::emoji_button_icon::EmojiButtonIconWidget;
+use requiem_core::ui::guild_settings::{
+    self as gs,
+    Dialog,
+    RoleTab,
+};
+use requiem_core::ui::message_list::PreviewMessage;
+use requiem_core::ui::{
+    Fonts,
+    PendingImage,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    message_list,
+    permission_spec,
+    profile_image,
+};
+use requiem_core::utils::{
+    guild,
+    time,
+};
+use requiem_ui::colors::{
+    DEFAULT_ROLE,
+    TEXT_CRITICAL,
+    TEXT_MUTED,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::{
+    Align,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    CheckboxProps,
+    ColorPickerProps,
+    ContextItem,
+    FormItemProps,
+    FormSectionProps,
+    HeadingLevel,
+    HeadingProps,
+    HelpMessageProps,
+    IconPosition,
+    InlineNoticeProps,
+    Justify,
+    ModalProps,
+    ModalSize,
+    Padding,
+    StackProps,
+    SwitchProps,
+    TabBarProps,
+    TabItem,
+    TextInputProps,
+    TextLinkProps,
+    TextProps,
+    TextVariant,
+    div,
+    form_section,
+    icon,
+    line_clamp_class,
+    rgb_color,
+    scroll_view,
+    search_bar,
+    text_area,
+};
 use requiem_ui::icons::{
-    ARROW_LARGE_LEFT, BOOST_GEM, CHECKMARK_LARGE, CHEVRON_LARGE_RIGHT, CIRCLE_X, DRAG, EYE_DROPPER,
-    GROUP, IMAGE_PLUS, MORE_HORIZONTAL, PLUS_LARGE, SHIELD_USER, TRASH, USER, X_LARGE,
+    ARROW_LARGE_LEFT,
+    BOOST_GEM,
+    CHECKMARK_LARGE,
+    CHEVRON_LARGE_RIGHT,
+    CIRCLE_X,
+    DRAG,
+    EYE_DROPPER,
+    GROUP,
+    IMAGE_PLUS,
+    MORE_HORIZONTAL,
+    PLUS_LARGE,
+    SHIELD_USER,
+    TRASH,
+    USER,
+    X_LARGE,
+};
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::style::ComputedStyle;
+use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    PopoverPanelWidget,
+    corner_radii,
+    has_any_corner_radius,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use skia_safe::font_style::Weight;
+use skia_safe::gradient::{
+    Interpolation,
+    shaders,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Matrix,
+    Paint,
+};
+
+use crate::shell;
+use crate::shell::classes::{
+    guild_settings as classes_guild_settings,
+    guild_settings as c,
+    profile_settings as bar,
 };
 
 const NAV: &[(Option<&str>, &[&str])] = &[
@@ -153,7 +238,11 @@ fn solid(color: Color) -> String {
     )
 }
 
-pub fn build(env: &Env, _open: ToggleState, on_dismiss: Rc<dyn Fn()>) -> Node {
+pub fn build(
+    env: &Env,
+    _open: ToggleState,
+    on_dismiss: Rc<dyn Fn()>,
+) -> Node {
     let s = gs::state();
     let Some(guild_id) = s.guild.get() else {
         return div();
@@ -205,7 +294,10 @@ fn content_scroll(page: Node) -> Node {
     scroll_view().class(c::CONTENT_SCROLL).child(page)
 }
 
-fn close_button(on_dismiss: Rc<dyn Fn()>, overlay: bool) -> Node {
+fn close_button(
+    on_dismiss: Rc<dyn Fn()>,
+    overlay: bool,
+) -> Node {
     let ring = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![c::CLOSE_RING.to_string()])
@@ -233,7 +325,11 @@ fn close_button(on_dismiss: Rc<dyn Fn()>, overlay: bool) -> Node {
         )
 }
 
-fn build_nav(env: &Env, guild: &Guild, page: &str) -> Node {
+fn build_nav(
+    env: &Env,
+    guild: &Guild,
+    page: &str,
+) -> Node {
     let on_delete_server: Rc<dyn Fn()> = {
         let (env, guild_id) = (env.clone(), guild.id);
         Rc::new(move || confirm_delete_server(&env, guild_id))
@@ -269,7 +365,14 @@ fn build_nav(env: &Env, guild: &Guild, page: &str) -> Node {
             children.push(heading(&requiem_i18n::text(group), false));
         }
         for name in pages {
-            children.push(nav_item(env, guild, name, name == page, false, &on_delete_server));
+            children.push(nav_item(
+                env,
+                guild,
+                name,
+                name == page,
+                false,
+                &on_delete_server,
+            ));
         }
     }
     let owner = env
@@ -281,7 +384,14 @@ fn build_nav(env: &Env, guild: &Guild, page: &str) -> Node {
         && guild.owner_id.is_some();
     if owner {
         children.push(div().class(c::NAV_SEPARATOR));
-        children.push(nav_item(env, guild, DELETE_SERVER, false, true, &on_delete_server));
+        children.push(nav_item(
+            env,
+            guild,
+            DELETE_SERVER,
+            false,
+            true,
+            &on_delete_server,
+        ));
     }
     scroll_view().class(c::NAV).child(
         StackProps::vertical()
@@ -382,7 +492,12 @@ struct RadialBox {
 }
 
 impl Widget for RadialBox {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let (w, h) = (rect.width, rect.height);
         if w <= 0.0 || h <= 0.0 {
             return;
@@ -405,11 +520,8 @@ impl Widget for RadialBox {
             ),
             Interpolation::default(),
         );
-        let Some(shader) = shaders::radial_gradient(
-            ((0.0, 0.0), 1.0),
-            &gradient,
-            Some(&matrix),
-        ) else {
+        let Some(shader) = shaders::radial_gradient(((0.0, 0.0), 1.0), &gradient, Some(&matrix))
+        else {
             return;
         };
         let mut paint = Paint::default();
@@ -438,7 +550,10 @@ fn radial(swatch: usize) -> Node {
     )
 }
 
-fn profile_page(env: &Env, guild: &Guild) -> Node {
+fn profile_page(
+    env: &Env,
+    guild: &Guild,
+) -> Node {
     let f = &env.fonts;
     let s = gs::state();
     let draft = s.profile.clone();
@@ -539,13 +654,9 @@ fn profile_page(env: &Env, guild: &Guild) -> Node {
             .build();
         for index in 0..gs::TRAIT_SLOTS {
             let draft = draft.clone();
-            let emoji = div().class(c::TRAIT_EMOJI).child(
-                Node::new(
-                    "span",
-                    EmojiButtonIconWidget::new(),
-                )
-                .class(c::TRAIT_EMOJI_ICON),
-            );
+            let emoji = div()
+                .class(c::TRAIT_EMOJI)
+                .child(Node::new("span", EmojiButtonIconWidget::new()).class(c::TRAIT_EMOJI_ICON));
             let input = input_props(d.traits.get(index).cloned().unwrap_or_default())
                 .max_length(24_usize)
                 .leading(emoji)
@@ -714,19 +825,14 @@ fn profile_preview(
             }),
         };
         let inner = match icon_image {
-            Some(image) => Node::new(
-                "div",
-                ImageWidget::new(Some(image)),
-            )
-            .class(c::PREVIEW_AVATAR_IMAGE),
+            Some(image) => {
+                Node::new("div", ImageWidget::new(Some(image))).class(c::PREVIEW_AVATAR_IMAGE)
+            }
             None => div().class(c::PREVIEW_AVATAR_LETTERS).child(
-                TextProps::styled(
-                    guild::acronym(&d.name),
-                    TextVariant::TEXT_SM_MEDIUM,
-                )
-                .line_height(14.0_f32)
-                .color(TEXT_DEFAULT)
-                .build(),
+                TextProps::styled(guild::acronym(&d.name), TextVariant::TEXT_SM_MEDIUM)
+                    .line_height(14.0_f32)
+                    .color(TEXT_DEFAULT)
+                    .build(),
             ),
         };
         let dot = |color: Color| div().class(c::PREVIEW_DOT).style(solid(color));
@@ -757,11 +863,11 @@ fn profile_preview(
                     .build()
                     .children([
                         count(
-                            Color::from_rgb(0x3b, 0xa5, 0x5c),
+                            Color::from_rgb(0x3B, 0xA5, 0x5C),
                             requiem_i18n::t!("guild-settings-preview-online", count = online),
                         ),
                         count(
-                            Color::from_rgb(0x7f, 0x80, 0x8a),
+                            Color::from_rgb(0x7F, 0x80, 0x8A),
                             requiem_i18n::t!("guild-settings-preview-members", count = members),
                         ),
                     ]),
@@ -784,7 +890,10 @@ fn profile_preview(
     })
 }
 
-fn listed_roles(env: &Env, guild: &Guild) -> Vec<Role> {
+fn listed_roles(
+    env: &Env,
+    guild: &Guild,
+) -> Vec<Role> {
     env.state
         .permissions
         .guild_roles(guild.id)
@@ -793,7 +902,10 @@ fn listed_roles(env: &Env, guild: &Guild) -> Vec<Role> {
         .collect()
 }
 
-fn roles_page(env: &Env, guild: &Guild) -> Node {
+fn roles_page(
+    env: &Env,
+    guild: &Guild,
+) -> Node {
     if !env
         .state
         .permissions
@@ -941,7 +1053,12 @@ fn roles_page(env: &Env, guild: &Guild) -> Node {
     ])
 }
 
-fn role_row(env: &Env, guild: &Guild, role: &Role, members: u64) -> Node {
+fn role_row(
+    env: &Env,
+    guild: &Guild,
+    role: &Role,
+    members: u64,
+) -> Node {
     let locked = !env.state.permissions.can_manage_role(guild, role);
     let color = role_color(role.color);
     let name = div().class(c::ROLE_NAME_CELL).children([
@@ -1000,7 +1117,11 @@ fn role_row(env: &Env, guild: &Guild, role: &Role, members: u64) -> Node {
         ])
 }
 
-fn role_menu(env: &Env, guild: &Guild, role: &Role) -> Vec<ContextItem> {
+fn role_menu(
+    env: &Env,
+    guild: &Guild,
+    role: &Role,
+) -> Vec<ContextItem> {
     let id = role.id.to_string();
     let mut items = vec![ContextItem::action(
         requiem_i18n::t!("guild-settings-copy-role-id"),
@@ -1021,7 +1142,11 @@ fn role_menu(env: &Env, guild: &Guild, role: &Role) -> Vec<ContextItem> {
     items
 }
 
-fn role_header_menu(env: &Env, guild: &Guild, role: &Role) -> Vec<ContextItem> {
+fn role_header_menu(
+    env: &Env,
+    guild: &Guild,
+    role: &Role,
+) -> Vec<ContextItem> {
     let mut items = vec![
         ContextItem::unavailable(requiem_i18n::t!("guild-settings-duplicate-role")),
         ContextItem::unavailable(requiem_i18n::t!("guild-settings-view-server-as-role")),
@@ -1041,7 +1166,11 @@ fn role_header_menu(env: &Env, guild: &Guild, role: &Role) -> Vec<ContextItem> {
     items
 }
 
-fn confirm_delete_role(env: &Env, guild_id: Id<GuildMarker>, role: &Role) {
+fn confirm_delete_role(
+    env: &Env,
+    guild_id: Id<GuildMarker>,
+    role: &Role,
+) {
     let (queries, http, role_id, name) = (
         env.queries.clone(),
         env.http.clone(),
@@ -1058,7 +1187,10 @@ fn confirm_delete_role(env: &Env, guild_id: Id<GuildMarker>, role: &Role) {
     });
 }
 
-fn confirm_delete_server(env: &Env, guild_id: Id<GuildMarker>) {
+fn confirm_delete_server(
+    env: &Env,
+    guild_id: Id<GuildMarker>,
+) {
     let Some(name) = env.state.guilds.find(guild_id).map(|g| g.name) else {
         return;
     };
@@ -1072,9 +1204,7 @@ fn confirm_delete_server(env: &Env, guild_id: Id<GuildMarker>) {
             let http = http.clone();
             gs::run(
                 &queries,
-                move || async move {
-                    guilds::delete_guild(&http, guild_id).await
-                },
+                move || async move { guilds::delete_guild(&http, guild_id).await },
                 |result| {
                     if let Err(message) = result {
                         menu::notify_failure(&message);
@@ -1087,7 +1217,11 @@ fn confirm_delete_server(env: &Env, guild_id: Id<GuildMarker>) {
     });
 }
 
-fn role_editor(env: &Env, guild: &Guild, role_id: Id<RoleMarker>) -> Node {
+fn role_editor(
+    env: &Env,
+    guild: &Guild,
+    role_id: Id<RoleMarker>,
+) -> Node {
     let s = gs::state();
     let all = env.state.permissions.guild_roles(guild.id);
     let Some(role) = all.iter().find(|r| r.id == role_id).cloned() else {
@@ -1339,12 +1473,12 @@ pub fn close_color_popout() -> bool {
 
 const PRESETS: [[u32; 10]; 2] = [
     [
-        0x1abc9c, 0x2ecc71, 0x3498db, 0x9b59b6, 0xe91e63, 0xf1c40f, 0xe67e22, 0xe74c3c, 0x95a5a6,
-        0x607d8b,
+        0x1ABC9C, 0x2ECC71, 0x3498DB, 0x9B59B6, 0xE91E63, 0xF1C40F, 0xE67E22, 0xE74C3C, 0x95A5A6,
+        0x607D8B,
     ],
     [
-        0x11806a, 0x1f8b4c, 0x206694, 0x71368a, 0xad1457, 0xc27c0e, 0xa84300, 0x992d22, 0x979c9f,
-        0x546e7a,
+        0x11806A, 0x1F8B4C, 0x206694, 0x71368A, 0xAD1457, 0xC27C0E, 0xA84300, 0x992D22, 0x979C9F,
+        0x546E7A,
     ],
 ];
 
@@ -1422,12 +1556,9 @@ fn role_color_control(locked: bool) -> Node {
                     .autofocus(true)
                     .on_change(Rc::new(move |rgb: u32| set(rgb as i64)) as Rc<dyn Fn(u32)>)
                     .build();
-                Node::new(
-                    "div",
-                    PopoverPanelWidget::new(),
-                )
-                .dom_id("role-color-popout")
-                .child(picker)
+                Node::new("div", PopoverPanelWidget::new())
+                    .dom_id("role-color-popout")
+                    .child(picker)
             })
             .class(c::CP_POPOUT_SLOT)
         };
@@ -1481,7 +1612,10 @@ impl NameFill {
         }
     }
 
-    fn of_style(style: RoleStyle, edit: &RoleEdit) -> Self {
+    fn of_style(
+        style: RoleStyle,
+        edit: &RoleEdit,
+    ) -> Self {
         match style {
             RoleStyle::Solid => NameFill::of(&RoleEdit {
                 secondary: None,
@@ -1573,9 +1707,13 @@ fn gradient_label(
         .build()
 }
 
-fn role_style(env: &Env, guild: &Guild, locked: bool) -> Node {
-    let enhanced = guild.has_feature("ENHANCED_ROLE_COLORS")
-        || env::var_os("REQUIEM_SPOOF_BOOST").is_some();
+fn role_style(
+    env: &Env,
+    guild: &Guild,
+    locked: bool,
+) -> Node {
+    let enhanced =
+        guild.has_feature("ENHANCED_ROLE_COLORS") || env::var_os("REQUIEM_SPOOF_BOOST").is_some();
     let draft = gs::state().draft.clone();
     let Some(current) = draft.get().map(|d| d.current.clone()) else {
         return div();
@@ -1615,8 +1753,8 @@ fn role_style(env: &Env, guild: &Guild, locked: bool) -> Node {
             env,
             &fill,
             Color::WHITE,
-            Color::from_rgb(0x9d, 0x9e, 0xa5),
-            Color::from_rgb(0xf3, 0xf3, 0xf4),
+            Color::from_rgb(0x9D, 0x9E, 0xA5),
+            Color::from_rgb(0xF3, 0xF3, 0xF4),
             false,
         ));
         let mut label_bar = div().class(c::RS_LABEL);
@@ -1656,10 +1794,10 @@ fn role_style(env: &Env, guild: &Guild, locked: bool) -> Node {
     let mut parts = vec![cards];
     if !enhanced {
         let magical = vec![
-            Color::from_rgb(0xa9, 0xc9, 0xff),
-            Color::from_rgb(0xff, 0xbb, 0xec),
-            Color::from_rgb(0xff, 0xc3, 0xa0),
-            Color::from_rgb(0xa9, 0xc9, 0xff),
+            Color::from_rgb(0xA9, 0xC9, 0xFF),
+            Color::from_rgb(0xFF, 0xBB, 0xEC),
+            Color::from_rgb(0xFF, 0xC3, 0xA0),
+            Color::from_rgb(0xA9, 0xC9, 0xFF),
         ];
         let text = div().class(c::RS_UPSELL_TEXT).children([
             StackProps::horizontal()
@@ -1704,7 +1842,7 @@ fn role_style(env: &Env, guild: &Guild, locked: bool) -> Node {
 
 fn role_icon_section() -> Node {
     let pill = div().class(c::AVAILABILITY).children([
-        icon(BOOST_GEM, Color::from_rgb(0xff, 0x73, 0xfa)).class(c::AVAILABILITY_ICON),
+        icon(BOOST_GEM, Color::from_rgb(0xFF, 0x73, 0xFA)).class(c::AVAILABILITY_ICON),
         TextProps::styled(
             requiem_i18n::t!("guild-settings-unlocked"),
             TextVariant::TEXT_XS_BOLD,
@@ -1746,33 +1884,36 @@ fn role_icon_section() -> Node {
     ])
 }
 
-fn theme_previews(env: &Env, fill: &NameFill) -> Node {
+fn theme_previews(
+    env: &Env,
+    fill: &NameFill,
+) -> Node {
     let rgb = |r: u8, g: u8, b: u8| Color::from_rgb(r, g, b);
 
     let themes = [
         (
-            rgb(0x36, 0x37, 0x3e),
-            rgb(0xff, 0xff, 0xff),
-            rgb(0x9d, 0x9e, 0xa5),
-            rgb(0xf3, 0xf3, 0xf4),
+            rgb(0x36, 0x37, 0x3E),
+            rgb(0xFF, 0xFF, 0xFF),
+            rgb(0x9D, 0x9E, 0xA5),
+            rgb(0xF3, 0xF3, 0xF4),
         ),
         (
             rgb(0x20, 0x20, 0x24),
-            rgb(0xfb, 0xfb, 0xfb),
-            rgb(0x81, 0x82, 0x8a),
-            rgb(0xef, 0xef, 0xf1),
+            rgb(0xFB, 0xFB, 0xFB),
+            rgb(0x81, 0x82, 0x8A),
+            rgb(0xEF, 0xEF, 0xF1),
         ),
         (
             rgb(0x00, 0x00, 0x00),
-            rgb(0xdc, 0xdc, 0xdf),
-            rgb(0x73, 0x74, 0x7d),
-            rgb(0xd4, 0xd5, 0xd8),
+            rgb(0xDC, 0xDC, 0xDF),
+            rgb(0x73, 0x74, 0x7D),
+            rgb(0xD4, 0xD5, 0xD8),
         ),
         (
-            rgb(0xfb, 0xfb, 0xfb),
-            rgb(0x28, 0x28, 0x2d),
-            rgb(0x70, 0x71, 0x7a),
-            rgb(0x2e, 0x2e, 0x34),
+            rgb(0xFB, 0xFB, 0xFB),
+            rgb(0x28, 0x28, 0x2D),
+            rgb(0x70, 0x71, 0x7A),
+            rgb(0x2E, 0x2E, 0x34),
         ),
     ];
     let mut out = div().class(c::PV_CONTAINER);
@@ -1794,7 +1935,12 @@ fn theme_previews(env: &Env, fill: &NameFill) -> Node {
     out
 }
 
-fn display_tab(env: &Env, guild: &Guild, role: &Role, locked: bool) -> Node {
+fn display_tab(
+    env: &Env,
+    guild: &Guild,
+    role: &Role,
+    locked: bool,
+) -> Node {
     let draft = gs::state().draft.clone();
 
     let name = {
@@ -1910,7 +2056,11 @@ fn permissions_search() -> Node {
     )
 }
 
-fn permissions_tab(env: &Env, guild: &Guild, locked: bool) -> Node {
+fn permissions_tab(
+    env: &Env,
+    guild: &Guild,
+    locked: bool,
+) -> Node {
     let draft = gs::state().draft.clone();
     let clear = {
         let draft = draft.clone();
@@ -2018,7 +2168,11 @@ fn permissions_tab(env: &Env, guild: &Guild, locked: bool) -> Node {
         .children([div().class(c::PERM_CLEAR).child(clear), sections])
 }
 
-fn members_search(_guild: &Guild, role: &Role, locked: bool) -> Node {
+fn members_search(
+    _guild: &Guild,
+    role: &Role,
+    locked: bool,
+) -> Node {
     let query = MEMBER_QUERY.with(Clone::clone);
     let add = {
         let role = role.clone();
@@ -2045,7 +2199,12 @@ fn members_search(_guild: &Guild, role: &Role, locked: bool) -> Node {
     ])
 }
 
-fn members_tab(env: &Env, guild: &Guild, role: &Role, locked: bool) -> Node {
+fn members_tab(
+    env: &Env,
+    guild: &Guild,
+    role: &Role,
+    locked: bool,
+) -> Node {
     let ids = gs::role_members(&env.queries, &env.http, guild.id, role.id);
     if ids.is_none() {
         let _ = env.tick.get();
@@ -2202,7 +2361,12 @@ fn member_row(
     ])
 }
 
-fn save_bar(env: &Env, guild: &Guild, page: &str, editing_role: bool) -> Option<Node> {
+fn save_bar(
+    env: &Env,
+    guild: &Guild,
+    page: &str,
+    editing_role: bool,
+) -> Option<Node> {
     let s = gs::state();
     let on_roles = page == gs::ROLES_PAGE && editing_role;
     let on_profile = page == gs::SERVER_PROFILE_PAGE;

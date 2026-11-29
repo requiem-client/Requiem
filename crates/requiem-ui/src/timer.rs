@@ -1,5 +1,11 @@
-use std::cell::{Cell, RefCell};
-use std::time::{Duration, Instant};
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 struct Pending {
     id: u64,
@@ -15,11 +21,17 @@ thread_local! {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TimeoutHandle(u64);
 
-pub fn set_timeout(delay: Duration, callback: impl FnOnce() + 'static) -> TimeoutHandle {
+pub fn set_timeout(
+    delay: Duration,
+    callback: impl FnOnce() + 'static,
+) -> TimeoutHandle {
     set_deadline(Instant::now() + delay, callback)
 }
 
-pub fn set_deadline(deadline: Instant, callback: impl FnOnce() + 'static) -> TimeoutHandle {
+pub fn set_deadline(
+    deadline: Instant,
+    callback: impl FnOnce() + 'static,
+) -> TimeoutHandle {
     let id = NEXT_ID.with(|n| {
         let id = n.get();
         n.set(id + 1);
@@ -65,8 +77,9 @@ pub(crate) fn next_deadline() -> Option<Instant> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::rc::Rc;
+
+    use super::*;
 
     #[test]
     fn runs_only_due_and_respects_clear() {

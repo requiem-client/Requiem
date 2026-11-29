@@ -1,10 +1,18 @@
-use crate::rest::RequestExtras;
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
+use super::super::{
+    HttpClient,
+    RestError,
+};
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Id, Message};
-
-use super::super::{HttpClient, RestError};
+use crate::models::{
+    Id,
+    Message,
+};
+use crate::rest::RequestExtras;
 
 pub const MAX_ATTACHMENTS_PER_MESSAGE: usize = 10;
 
@@ -99,7 +107,10 @@ pub async fn send_message_with_attachments(
     Ok(response.json().await?)
 }
 
-pub async fn delete_upload(http: &HttpClient, upload_filename: &str) -> Result<(), RestError> {
+pub async fn delete_upload(
+    http: &HttpClient,
+    upload_filename: &str,
+) -> Result<(), RestError> {
     let segment =
         percent_encoding::utf8_percent_encode(upload_filename, percent_encoding::NON_ALPHANUMERIC);
     http.request(

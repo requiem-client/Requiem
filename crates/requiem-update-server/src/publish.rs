@@ -1,15 +1,28 @@
+use std::time::SystemTime;
+use std::{
+    str,
+    time,
+};
+
 use axum::body::Body;
 use axum::http::StatusCode;
-use requiem_update::{Decision, KIND_IDENTITY, KIND_UPDATE, Policy, Signed, UpdateManifest};
+use requiem_update::{
+    Decision,
+    Error,
+    KIND_IDENTITY,
+    KIND_UPDATE,
+    Policy,
+    Signed,
+    UpdateManifest,
+};
 use semver::Version;
+use tokio::fs;
 
 use crate::error::ApiError;
-use crate::{AppState, store};
-use requiem_update::Error;
-use std::str;
-use std::time;
-use std::time::SystemTime;
-use tokio::fs;
+use crate::{
+    AppState,
+    store,
+};
 
 const MAX_DOCUMENT: usize = 256 * 1024;
 
@@ -18,7 +31,10 @@ pub struct Outcome {
     pub message: String,
 }
 
-fn ok(status: StatusCode, message: impl Into<String>) -> Result<Outcome, ApiError> {
+fn ok(
+    status: StatusCode,
+    message: impl Into<String>,
+) -> Result<Outcome, ApiError> {
     Ok(Outcome {
         status,
         message: message.into(),
@@ -324,7 +340,10 @@ pub async fn put_feed(
     )
 }
 
-pub async fn put_identity(state: &AppState, body: Body) -> Result<Outcome, ApiError> {
+pub async fn put_identity(
+    state: &AppState,
+    body: Body,
+) -> Result<Outcome, ApiError> {
     let bytes = store::read_capped(body, MAX_DOCUMENT).await?;
     let text = str::from_utf8(&bytes).map_err(|_| ApiError::bad("not UTF-8"))?;
     let signed = Signed::parse(text).map_err(|e| ApiError::bad(e.to_string()))?;

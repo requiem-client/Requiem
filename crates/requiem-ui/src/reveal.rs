@@ -13,7 +13,13 @@ pub(crate) fn take(key: &str) -> bool {
     REQUESTED.with(|requested| requested.borrow_mut().remove(key))
 }
 
-pub(crate) fn nearest_offset(offset: f32, top: f32, height: f32, view: f32, padding: f32) -> f32 {
+pub(crate) fn nearest_offset(
+    offset: f32,
+    top: f32,
+    height: f32,
+    view: f32,
+    padding: f32,
+) -> f32 {
     if height > view - padding * 2.0 || top < padding {
         offset + top - padding
     } else if top + height > view - padding {

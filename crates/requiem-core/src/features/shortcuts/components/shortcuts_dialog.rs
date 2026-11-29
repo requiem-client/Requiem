@@ -1,17 +1,33 @@
-use crate::keybinds;
-use crate::ui::classes::shortcuts_dialog as cls;
-use requiem_ui::components::ButtonVariant;
 use requiem_ui::components::{
-    ButtonProps, ModalProps, ModalSize, TextProps, TextVariant, div, scroll_view,
+    ButtonProps,
+    ButtonVariant,
+    ModalProps,
+    ModalSize,
+    TextProps,
+    TextVariant,
+    div,
+    scroll_view,
 };
 use requiem_ui::control::section;
 use requiem_ui::node::Node;
 use requiem_ui::signal::Effect;
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
 
-use crate::keybinds::{ENTRIES, Group, display_groups};
+use crate::keybinds;
+use crate::keybinds::{
+    ENTRIES,
+    Group,
+    display_groups,
+};
+use crate::ui::classes::shortcuts_dialog as cls;
 use crate::ui::dialog::Dialog;
-use crate::ui::{TEXT_STRONG, TEXT_SUBTLE};
+use crate::ui::{
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
 
 thread_local! {
     static DIALOG: Dialog = Dialog::new();
@@ -73,8 +89,7 @@ fn entry(entry: &keybinds::Entry) -> Node {
 fn body() -> Node {
     let mut list = scroll_view().class(cls::LIST);
     for group in Group::ALL {
-        let entries: Vec<&keybinds::Entry> =
-            ENTRIES.iter().filter(|e| e.group == group).collect();
+        let entries: Vec<&keybinds::Entry> = ENTRIES.iter().filter(|e| e.group == group).collect();
         if entries.is_empty() {
             continue;
         }
@@ -119,7 +134,10 @@ fn dialog() -> Node {
         .build()
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+) -> Effect {
     section(tree, parent, move || {
         if DIALOG.with(Dialog::is_mounted) {
             dialog()

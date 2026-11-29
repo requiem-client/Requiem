@@ -1,12 +1,24 @@
-use crate::paint as crate_paint;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
+use crate::paint as crate_paint;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 const FILL_TRANSITION: Duration = Duration::from_millis(200);
 
@@ -40,7 +52,10 @@ pub struct ProgressFillWidget {
 }
 
 impl ProgressFillWidget {
-    pub fn new(key: u64, fraction: f32) -> Self {
+    pub fn new(
+        key: u64,
+        fraction: f32,
+    ) -> Self {
         FILLS.with(|fills| {
             let mut fills = fills.borrow_mut();
             match fills.get_mut(&key) {
@@ -69,7 +84,12 @@ impl ProgressFillWidget {
 }
 
 impl Widget for ProgressFillWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let Some(anim) = FILLS.with(|fills| fills.borrow().get(&self.key).copied()) else {
             return;
         };
@@ -80,7 +100,7 @@ impl Widget for ProgressFillWidget {
             paint.set_color(
                 style
                     .text_color
-                    .unwrap_or(Color::from_rgb(0x58, 0x65, 0xf2)),
+                    .unwrap_or(Color::from_rgb(0x58, 0x65, 0xF2)),
             );
             let radius = rect.height / 2.0;
             canvas.draw_rrect(

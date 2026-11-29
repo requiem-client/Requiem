@@ -1,13 +1,33 @@
-use crate::colors::{BACKGROUND_MOD_SUBTLE, BRAND};
-use crate::icon_handle::IconPath;
-use crate::icons;
-use crate::svg_icon;
-use skia_safe::{Canvas, Color, Paint, PaintStyle, RRect, Rect};
 use std::rc;
 
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+};
+
+use crate::colors::{
+    BACKGROUND_MOD_SUBTLE,
+    BRAND,
+};
+use crate::icon_handle::IconPath;
 use crate::style::ComputedStyle;
-use crate::widget::anim::{ToggleState, keyframe_eased, lerp_color};
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::anim::{
+    ToggleState,
+    keyframe_eased,
+    lerp_color,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    icons,
+    svg_icon,
+};
 
 pub struct CheckboxWidget {
     state: ToggleState,
@@ -15,7 +35,7 @@ pub struct CheckboxWidget {
 }
 
 const UNCHECKED_BG: Color = Color::from_argb(0x14, 0x00, 0x00, 0x00);
-const UNCHECKED_BORDER: Color = Color::from_argb(0xa3, 0x97, 0x97, 0x9f);
+const UNCHECKED_BORDER: Color = Color::from_argb(0xA3, 0x97, 0x97, 0x9F);
 const CHECK_COLOR: Color = Color::WHITE;
 const RADIUS: f32 = 4.0;
 
@@ -42,7 +62,12 @@ impl CheckboxWidget {
 }
 
 impl Widget for CheckboxWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let elapsed = self.state.changed_at.elapsed().as_secs_f32();
         let duration = if self.state.on {
             CHECK_DURATION_SECS

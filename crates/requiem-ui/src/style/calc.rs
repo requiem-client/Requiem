@@ -16,7 +16,10 @@ struct Val {
 }
 
 impl Val {
-    fn scale(self, k: f32) -> Val {
+    fn scale(
+        self,
+        k: f32,
+    ) -> Val {
         Val {
             lin: Linear {
                 pct: self.lin.pct * k,
@@ -40,7 +43,10 @@ impl Parser<'_> {
         self.s[self.i..].chars().next()
     }
 
-    fn eat(&mut self, c: char) -> bool {
+    fn eat(
+        &mut self,
+        c: char,
+    ) -> bool {
         if self.peek() == Some(c) {
             self.i += c.len_utf8();
             true
@@ -168,7 +174,10 @@ pub fn intern(lin: Linear) -> *const () {
     })
 }
 
-pub fn resolve(handle: *const (), basis: f32) -> f32 {
+pub fn resolve(
+    handle: *const (),
+    basis: f32,
+) -> f32 {
     // SAFETY: `handle` was produced by `intern`, which leaks a `Linear` and returns a pointer to
     // it, so it is valid, aligned and never freed.
     let lin = unsafe { &*(handle as *const Linear) };
@@ -205,7 +214,10 @@ pub fn split_tokens(value: &str) -> Vec<&str> {
 mod tests {
     use super::*;
 
-    fn lin(pct: f32, px: f32) -> Option<Linear> {
+    fn lin(
+        pct: f32,
+        px: f32,
+    ) -> Option<Linear> {
         Some(Linear { pct, px })
     }
 

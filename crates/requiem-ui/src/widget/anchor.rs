@@ -1,6 +1,9 @@
-use crate::app;
 use super::AbsoluteRect;
-use crate::components::{PopoverAlign, PopoverSide};
+use crate::app;
+use crate::components::{
+    PopoverAlign,
+    PopoverSide,
+};
 
 pub const VIEWPORT_MARGIN: f32 = 12.0;
 
@@ -30,27 +33,42 @@ impl Anchor {
         }
     }
 
-    pub fn position(mut self, position: PopoverSide) -> Self {
+    pub fn position(
+        mut self,
+        position: PopoverSide,
+    ) -> Self {
         self.position = position;
         self
     }
 
-    pub fn align(mut self, align: PopoverAlign) -> Self {
+    pub fn align(
+        mut self,
+        align: PopoverAlign,
+    ) -> Self {
         self.align = Some(align);
         self
     }
 
-    pub fn spacing(mut self, spacing: f32) -> Self {
+    pub fn spacing(
+        mut self,
+        spacing: f32,
+    ) -> Self {
         self.spacing = spacing;
         self
     }
 
-    pub fn auto_invert(mut self, on: bool) -> Self {
+    pub fn auto_invert(
+        mut self,
+        on: bool,
+    ) -> Self {
         self.auto_invert = on;
         self
     }
 
-    pub fn nudge(mut self, on: bool) -> Self {
+    pub fn nudge(
+        mut self,
+        on: bool,
+    ) -> Self {
         self.nudge = on;
         self
     }
@@ -75,7 +93,11 @@ fn opposite(side: PopoverSide) -> PopoverSide {
     }
 }
 
-pub fn place(anchor: &Anchor, size: (f32, f32), viewport: AbsoluteRect) -> (f32, f32) {
+pub fn place(
+    anchor: &Anchor,
+    size: (f32, f32),
+    viewport: AbsoluteRect,
+) -> (f32, f32) {
     let target = AbsoluteRect {
         x: anchor.target.x - viewport.x,
         y: anchor.target.y - viewport.y,
@@ -146,7 +168,13 @@ fn position_style(
     }
 }
 
-fn vertical(anchor: &Anchor, align: PopoverAlign, t: AbsoluteRect, h: f32, lh: f32) -> f32 {
+fn vertical(
+    anchor: &Anchor,
+    align: PopoverAlign,
+    t: AbsoluteRect,
+    h: f32,
+    lh: f32,
+) -> f32 {
     let nudge_top = |top: f32| {
         if !anchor.nudge {
             return top;
@@ -181,7 +209,13 @@ fn vertical(anchor: &Anchor, align: PopoverAlign, t: AbsoluteRect, h: f32, lh: f
     }
 }
 
-fn horizontal(anchor: &Anchor, align: PopoverAlign, t: AbsoluteRect, w: f32, lw: f32) -> f32 {
+fn horizontal(
+    anchor: &Anchor,
+    align: PopoverAlign,
+    t: AbsoluteRect,
+    w: f32,
+    lw: f32,
+) -> f32 {
     let nudge_left = |left: f32| {
         if !anchor.nudge {
             return left;

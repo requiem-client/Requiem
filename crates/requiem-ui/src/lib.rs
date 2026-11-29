@@ -1,5 +1,7 @@
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 
 pub mod app;
@@ -47,7 +49,11 @@ pub mod icon_handle;
 pub mod svg_icon;
 
 pub mod icons {
-    pub use crate::icon_handle::{Icon, IconPath, install_resolver};
+    pub use crate::icon_handle::{
+        Icon,
+        IconPath,
+        install_resolver,
+    };
     include!(concat!(env!("OUT_DIR"), "/requiem_icons.rs"));
 }
 
@@ -86,7 +92,10 @@ pub(crate) fn install_theme_tokens(tokens: HashMap<String, String>) {
 }
 
 /// Active theme value for `name`, or `fallback` before a stylesheet is installed.
-pub fn theme_color(name: &str, fallback: skia_safe::Color) -> skia_safe::Color {
+pub fn theme_color(
+    name: &str,
+    fallback: skia_safe::Color,
+) -> skia_safe::Color {
     THEME_TOKENS.with(|slot| {
         slot.borrow()
             .get(name)

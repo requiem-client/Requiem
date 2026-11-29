@@ -1,13 +1,28 @@
-use std::env;
-use std::fs;
 use std::path::PathBuf;
-use std::process;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Instant;
+use std::{
+    env,
+    fs,
+    process,
+};
 
 use requiem_plugin_host::{
-    ChannelId, HostServices, IncomingItem, IncomingSource, LogLevel, MessageData, MessageId,
-    OutgoingDraft, OverlayUpdate, PluginHost, Status, budget,
+    ChannelId,
+    HostServices,
+    IncomingItem,
+    IncomingSource,
+    LogLevel,
+    MessageData,
+    MessageId,
+    OutgoingDraft,
+    OverlayUpdate,
+    PluginHost,
+    Status,
+    budget,
 };
 
 #[derive(Default)]
@@ -16,17 +31,40 @@ struct Services {
 }
 
 impl HostServices for Services {
-    fn log(&self, _plugin_id: &str, _level: LogLevel, message: &str) {
+    fn log(
+        &self,
+        _plugin_id: &str,
+        _level: LogLevel,
+        message: &str,
+    ) {
         self.logs.lock().unwrap().push(message.to_string());
     }
-    fn overlay(&self, _plugin_id: &str, _update: OverlayUpdate) {}
-    fn secret_get(&self, _: &str, _: &str) -> requiem_plugin_host::HostResult<Option<String>> {
+    fn overlay(
+        &self,
+        _plugin_id: &str,
+        _update: OverlayUpdate,
+    ) {
+    }
+    fn secret_get(
+        &self,
+        _: &str,
+        _: &str,
+    ) -> requiem_plugin_host::HostResult<Option<String>> {
         Ok(None)
     }
-    fn secret_set(&self, _: &str, _: &str, _: &str) -> requiem_plugin_host::HostResult<()> {
+    fn secret_set(
+        &self,
+        _: &str,
+        _: &str,
+        _: &str,
+    ) -> requiem_plugin_host::HostResult<()> {
         Ok(())
     }
-    fn secret_delete(&self, _: &str, _: &str) -> requiem_plugin_host::HostResult<()> {
+    fn secret_delete(
+        &self,
+        _: &str,
+        _: &str,
+    ) -> requiem_plugin_host::HostResult<()> {
         Ok(())
     }
 }
@@ -42,10 +80,7 @@ fn item(message: MessageData) -> IncomingItem {
 const ID: &str = "dev.requiem.misbehaving";
 
 fn host(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
-    let root = env::temp_dir().join(format!(
-        "requiem-plugin-host-test-{name}-{}",
-        process::id()
-    ));
+    let root = env::temp_dir().join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     let services = Arc::new(Services::default());
     let host = PluginHost::new(&root, services.clone()).unwrap();

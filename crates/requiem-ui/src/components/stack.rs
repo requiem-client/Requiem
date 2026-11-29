@@ -1,7 +1,6 @@
+use super::container::div;
 use crate::classes::stack as cls;
 use crate::node::Node;
-
-use super::container::div;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Space(pub f32);
@@ -88,22 +87,34 @@ impl Padding {
         }
     }
 
-    pub fn with_top(mut self, space: impl Into<Space>) -> Self {
+    pub fn with_top(
+        mut self,
+        space: impl Into<Space>,
+    ) -> Self {
         self.top = Some(space.into());
         self
     }
 
-    pub fn with_right(mut self, space: impl Into<Space>) -> Self {
+    pub fn with_right(
+        mut self,
+        space: impl Into<Space>,
+    ) -> Self {
         self.right = Some(space.into());
         self
     }
 
-    pub fn with_bottom(mut self, space: impl Into<Space>) -> Self {
+    pub fn with_bottom(
+        mut self,
+        space: impl Into<Space>,
+    ) -> Self {
         self.bottom = Some(space.into());
         self
     }
 
-    pub fn with_left(mut self, space: impl Into<Space>) -> Self {
+    pub fn with_left(
+        mut self,
+        space: impl Into<Space>,
+    ) -> Self {
         self.left = Some(space.into());
         self
     }
@@ -268,16 +279,23 @@ pub fn stack(props: StackProps) -> Node {
 
 #[cfg(test)]
 mod tests {
-    use crate::layout;
-    use crate::paint;
-    use crate::style::ComputedStyle;
-    use crate::style::cascade;
-    use crate::style::parser;
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
+
+    use super::*;
+    use crate::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use crate::widget::WidgetTree;
     use crate::widget::primitives::BoxWidget;
-    use super::*;
-    use taffy::AvailableSpace;
-    use taffy::Size;
+    use crate::{
+        layout,
+        paint,
+    };
 
     #[test]
     fn padding_css_skips_unset_sides() {

@@ -1,24 +1,48 @@
-use crate::ui::classes::message_components;
-use crate::ui::classes::message_components as cls;
-use crate::utils::link;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use requiem_ui::colors::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::components::{ButtonProps, ButtonSize, ButtonVariant, TextProps, TextVariant, div};
+use requiem_ui::colors::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 use requiem_ui::text_cache::MeasureCache;
 
 use super::message_embed::{
-    MosaicItem, ViewerLink, cap_width, capped_width, cover_picture, embed_markdown, media_node,
-    mosaic, viewable_row,
+    MosaicItem,
+    ViewerLink,
+    cap_width,
+    capped_width,
+    cover_picture,
+    embed_markdown,
+    media_node,
+    mosaic,
+    viewable_row,
 };
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
 use crate::models::Message;
-use crate::models::component::{Component, button_style, component_type};
+use crate::models::component::{
+    Component,
+    button_style,
+    component_type,
+};
+use crate::ui::classes::{
+    message_components,
+    message_components as cls,
+};
 use crate::utils::format::file_size;
+use crate::utils::link;
 
 const TEXT_LINE_HEIGHT: f32 = 19.25;
 const THUMBNAIL_SIZE: f32 = 85.0;
@@ -72,14 +96,14 @@ pub fn cards(
     if nodes.is_empty() {
         return None;
     }
-    Some(
-        div()
-            .class(message_components::COMPONENTS)
-            .children(nodes),
-    )
+    Some(div().class(message_components::COMPONENTS).children(nodes))
 }
 
-fn node(component: &Component, ctx: &Ctx, salt: u64) -> Option<Node> {
+fn node(
+    component: &Component,
+    ctx: &Ctx,
+    salt: u64,
+) -> Option<Node> {
     match component.kind {
         component_type::TEXT_DISPLAY => Some(text(component.text(), ctx, salt)),
         component_type::SEPARATOR => Some(separator(component)),
@@ -102,18 +126,20 @@ fn node(component: &Component, ctx: &Ctx, salt: u64) -> Option<Node> {
     }
 }
 
-fn text(content: &str, ctx: &Ctx, salt: u64) -> Node {
-    div()
-        .class(message_components::TEXT)
-        .child(embed_markdown(
-            content,
-            TEXT_LINE_HEIGHT,
-            ctx.images,
-            ctx.backend,
-            ctx.tick,
-            ctx.measure_cache,
-            ctx.key ^ (salt << 32),
-        ))
+fn text(
+    content: &str,
+    ctx: &Ctx,
+    salt: u64,
+) -> Node {
+    div().class(message_components::TEXT).child(embed_markdown(
+        content,
+        TEXT_LINE_HEIGHT,
+        ctx.images,
+        ctx.backend,
+        ctx.tick,
+        ctx.measure_cache,
+        ctx.key ^ (salt << 32),
+    ))
 }
 
 fn separator(component: &Component) -> Node {
@@ -127,13 +153,17 @@ fn separator(component: &Component) -> Node {
     node
 }
 
-fn container(component: &Component, ctx: &Ctx, salt: u64) -> Node {
+fn container(
+    component: &Component,
+    ctx: &Ctx,
+    salt: u64,
+) -> Node {
     let mut node = div().class(cls::CONTAINER);
     if let Some(rgb) = component.accent_color {
         node = node.child(
             div()
                 .class(cls::CONTAINER_ACCENT)
-                .style(format!("background-color: #{:06x}", rgb & 0xff_ffff)),
+                .style(format!("background-color: #{:06x}", rgb & 0xFF_FFFF)),
         );
     }
     let outer = ctx.width.get();
@@ -147,7 +177,11 @@ fn container(component: &Component, ctx: &Ctx, salt: u64) -> Node {
     capped_width(node, false)
 }
 
-fn section(component: &Component, ctx: &Ctx, salt: u64) -> Node {
+fn section(
+    component: &Component,
+    ctx: &Ctx,
+    salt: u64,
+) -> Node {
     let mut texts = div().class(cls::SECTION_TEXT);
     for (index, child) in component.components.iter().enumerate() {
         if child.kind == component_type::TEXT_DISPLAY {
@@ -166,7 +200,10 @@ fn section(component: &Component, ctx: &Ctx, salt: u64) -> Node {
     row
 }
 
-fn thumbnail(component: &Component, ctx: &Ctx) -> Option<Node> {
+fn thumbnail(
+    component: &Component,
+    ctx: &Ctx,
+) -> Option<Node> {
     let media = component.media.as_ref()?;
     Some(
         div()
@@ -182,7 +219,10 @@ fn thumbnail(component: &Component, ctx: &Ctx) -> Option<Node> {
     )
 }
 
-fn gallery(component: &Component, ctx: &Ctx) -> Option<Node> {
+fn gallery(
+    component: &Component,
+    ctx: &Ctx,
+) -> Option<Node> {
     let width = ctx.width.get();
     let items: Vec<MosaicItem> = component
         .items
@@ -225,14 +265,12 @@ fn file(component: &Component) -> Option<Node> {
         .or_else(|| media.url.rsplit('/').next().map(str::to_string))
         .filter(|name| !name.is_empty())?;
     let url = media.url.clone();
-    let mut card = div()
-        .class(message_components::FILE)
-        .child(
-            TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build(),
-        );
+    let mut card = div().class(message_components::FILE).child(
+        TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
+            .color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build(),
+    );
     if let Some(size) = component.size {
         card = card.child(
             TextProps::styled(file_size(size), TextVariant::TEXT_XS_NORMAL)
@@ -265,7 +303,10 @@ fn button(component: &Component) -> Node {
     {
         label = format!("{emoji} {label}").trim().to_string();
     }
-    let url = component.url.clone().filter(|_| style == button_style::LINK);
+    let url = component
+        .url
+        .clone()
+        .filter(|_| style == button_style::LINK);
     let mut props = ButtonProps::default()
         .variant(variant)
         .size(ButtonSize::Small)
@@ -282,12 +323,10 @@ fn button(component: &Component) -> Node {
 
 fn select(component: &Component) -> Node {
     let placeholder = component.placeholder.clone().unwrap_or_default();
-    div()
-        .class(message_components::SELECT)
-        .child(
-            TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_DEFAULT)
-                .line_clamp(1_u32)
-                .build(),
-        )
+    div().class(message_components::SELECT).child(
+        TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
+            .color(TEXT_DEFAULT)
+            .line_clamp(1_u32)
+            .build(),
+    )
 }

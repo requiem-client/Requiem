@@ -1,11 +1,18 @@
 use std::collections::HashMap;
 use std::ops;
 
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{
+    Deserialize,
+    Deserializer,
+    Serialize,
+    Serializer,
+};
 
-use super::id::{
-    Id,
-    marker::{GuildMarker, RoleMarker, UserMarker},
+use super::id::Id;
+use super::id::marker::{
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -89,36 +96,54 @@ impl Permissions {
             .collect()
     }
 
-    pub const fn contains(self, other: Permissions) -> bool {
+    pub const fn contains(
+        self,
+        other: Permissions,
+    ) -> bool {
         self.0 & other.0 == other.0
     }
 
-    pub const fn union(self, other: Permissions) -> Permissions {
+    pub const fn union(
+        self,
+        other: Permissions,
+    ) -> Permissions {
         Permissions(self.0 | other.0)
     }
 
-    pub const fn without(self, other: Permissions) -> Permissions {
+    pub const fn without(
+        self,
+        other: Permissions,
+    ) -> Permissions {
         Permissions(self.0 & !other.0)
     }
 }
 
 impl ops::BitOr for Permissions {
     type Output = Permissions;
-    fn bitor(self, rhs: Permissions) -> Permissions {
+    fn bitor(
+        self,
+        rhs: Permissions,
+    ) -> Permissions {
         self.union(rhs)
     }
 }
 
-fn serialize_bits<S: Serializer>(bits: &Permissions, serializer: S) -> Result<S::Ok, S::Error> {
+fn serialize_bits<S: Serializer>(
+    bits: &Permissions,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
     serializer.serialize_str(&bits.0.to_string())
 }
 
-fn serialize_raw_id<S: Serializer>(id: &u64, serializer: S) -> Result<S::Ok, S::Error> {
+fn serialize_raw_id<S: Serializer>(
+    id: &u64,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
     serializer.serialize_str(&id.to_string())
 }
 
 pub fn deserialize_bits<'de, D: Deserializer<'de>>(
-    deserializer: D,
+    deserializer: D
 ) -> Result<Permissions, D::Error> {
     #[derive(Deserialize)]
     #[serde(untagged)]
@@ -152,7 +177,10 @@ pub enum OverwriteKind {
 }
 
 impl Serialize for OverwriteKind {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    fn serialize<S: Serializer>(
+        &self,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
         serializer.serialize_u8(match self {
             OverwriteKind::Role => 0,
             OverwriteKind::Member => 1,
@@ -239,7 +267,10 @@ pub fn compute_base(ctx: &MemberContext) -> Permissions {
     bits
 }
 
-pub fn compute_channel(ctx: &MemberContext, overwrites: &[PermissionOverwrite]) -> Permissions {
+pub fn compute_channel(
+    ctx: &MemberContext,
+    overwrites: &[PermissionOverwrite],
+) -> Permissions {
     compute_channel_of_kind(ctx, overwrites, 0)
 }
 
@@ -356,7 +387,11 @@ mod tests {
         }
     }
 
-    fn role_overwrite(id: u64, allow: Permissions, deny: Permissions) -> PermissionOverwrite {
+    fn role_overwrite(
+        id: u64,
+        allow: Permissions,
+        deny: Permissions,
+    ) -> PermissionOverwrite {
         PermissionOverwrite {
             id,
             kind: OverwriteKind::Role,

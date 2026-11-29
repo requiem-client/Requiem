@@ -1,19 +1,38 @@
+use std::path::Path;
+use std::process::Command;
+use std::{
+    env,
+    fs,
+};
+
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
 use base64::engine::general_purpose;
 use requiem_core::properties::SuperProperties;
-use requiem_core::properties;
 use requiem_core::rest::RequestExtras;
-use requiem_core::rest;
-use std::path::Path;
+use requiem_core::{
+    properties,
+    rest,
+};
+use serde_json::{
+    Map,
+    Value,
+};
 use wreq::header;
 
-use anyhow::{Context, Result, bail};
-use serde_json::Value;
-
-use crate::util::{BOLD, DIM, RESET, bad, hint, ok, step, warn};
-use serde_json::Map;
-use std::env;
-use std::fs;
-use std::process::Command;
+use crate::util::{
+    BOLD,
+    DIM,
+    RESET,
+    bad,
+    hint,
+    ok,
+    step,
+    warn,
+};
 
 const REFERENCE_REPO: &str = "https://github.com/dolfies/discord.py-self";
 
@@ -172,7 +191,11 @@ pub async fn run(
     }
 }
 
-fn run_tool(program: &str, args: &[&str], cwd: Option<&Path>) -> Result<()> {
+fn run_tool(
+    program: &str,
+    args: &[&str],
+    cwd: Option<&Path>,
+) -> Result<()> {
     let mut command = Command::new(program);
     command.args(args);
     if let Some(cwd) = cwd {
@@ -187,7 +210,10 @@ fn run_tool(program: &str, args: &[&str], cwd: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
-async fn capture_ours(out: &Path, url: &str) -> Result<()> {
+async fn capture_ours(
+    out: &Path,
+    url: &str,
+) -> Result<()> {
     if let Some(major) = env::var("FINGERPRINT_CHROME_MAJOR")
         .ok()
         .and_then(|v| v.parse().ok())
@@ -216,10 +242,7 @@ async fn capture_ours(out: &Path, url: &str) -> Result<()> {
             &RequestExtras::default(),
         );
         if let Ok(cookie) = env::var("FINGERPRINT_COOKIE") {
-            headers.insert(
-                header::COOKIE,
-                cookie.parse().context("cookie header")?,
-            );
+            headers.insert(header::COOKIE, cookie.parse().context("cookie header")?);
         }
         let mut request = client
             .request(method, url)
@@ -261,7 +284,11 @@ async fn capture_ours(out: &Path, url: &str) -> Result<()> {
     Ok(())
 }
 
-fn capture(program: &str, args: &[&str], cwd: Option<&Path>) -> Result<String> {
+fn capture(
+    program: &str,
+    args: &[&str],
+    cwd: Option<&Path>,
+) -> Result<String> {
     let mut command = Command::new(program);
     command.args(args);
     if let Some(cwd) = cwd {
@@ -299,7 +326,10 @@ fn normalise(value: &Value) -> Value {
     Value::Object(root)
 }
 
-fn clean(value: &Value, key: &str) -> Value {
+fn clean(
+    value: &Value,
+    key: &str,
+) -> Value {
     match value {
         Value::Object(map) if key == "shared_keys" || key == "data" => Value::Object(
             map.iter()
@@ -353,7 +383,10 @@ fn grease(key: &str) -> String {
     }
 }
 
-fn compare(ours: &Value, theirs: &Value) -> usize {
+fn compare(
+    ours: &Value,
+    theirs: &Value,
+) -> usize {
     let (a, b) = (normalise(ours), normalise(theirs));
     let mut diffs = Vec::new();
     diff("", &a, &b, &mut diffs);
@@ -408,7 +441,12 @@ fn header_lines(value: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
+fn diff(
+    path: &str,
+    a: &Value,
+    b: &Value,
+    out: &mut Vec<String>,
+) {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
             for key in x.keys().chain(y.keys().filter(|k| !x.contains_key(*k))) {
@@ -434,7 +472,12 @@ fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
     }
 }
 
-fn side(path: &str, ours: Option<&Value>, theirs: Option<&Value>, out: &mut Vec<String>) {
+fn side(
+    path: &str,
+    ours: Option<&Value>,
+    theirs: Option<&Value>,
+    out: &mut Vec<String>,
+) {
     match (ours, theirs) {
         (Some(l), Some(r)) => diff(path, l, r, out),
         (Some(l), None) => out.push(format!("{path}: only ours = {}", short(l))),

@@ -1,6 +1,8 @@
-use std::env;
-use std::fs;
 use std::path::Path;
+use std::{
+    env,
+    fs,
+};
 
 fn main() {
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set by cargo");

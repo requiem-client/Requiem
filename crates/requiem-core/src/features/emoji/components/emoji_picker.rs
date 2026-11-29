@@ -1,68 +1,128 @@
-use crate::ui::classes::emoji_picker as cls;
-use std::cell::Cell;
-use crate::models;
-use crate::state;
-use crate::ui::classes::emoji_picker;
-use crate::ui::context_menus;
-use crate::ui::emoji_anim::EmojiImageWidget;
-use crate::ui::emoji_anim;
-use crate::ui::emoji_names;
-use crate::ui::emoji_skin;
-use crate::ui::emoji_style_menu;
-use crate::ui::emoji_usage;
-use crate::utils::guild;
-use crate::utils::time;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::input_leading_icon;
-use requiem_ui::control;
-use requiem_ui::icons::Icon;
-use requiem_ui::widget::primitives;
-use skia_safe::font_style::Weight;
-use std::cell::OnceCell;
-use std::cell::RefCell;
-use std::cmp;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::env;
-use std::ptr;
+use std::cell::{
+    Cell,
+    OnceCell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 use std::sync::OnceLock;
-use virtualization::CATEGORY_GAP_PX;
-use virtualization::COLUMNS;
-use virtualization::HEADER_ROW_HEIGHT;
-use virtualization::TILE_ROW_HEIGHT;
+use std::{
+    cmp,
+    env,
+    ptr,
+};
 
-use emojis::{Emoji, Group};
-use skia_safe::Color;
-use taffy::{AvailableSpace, Size};
-
+use emojis::{
+    Emoji,
+    Group,
+};
 use requiem_ui::components::{
-    ButtonProps, PopoverProps, ScrollViewProps, TextInputProps, TextProps, div, icon, text,
+    ButtonProps,
+    ButtonVariant,
+    PopoverProps,
+    ScrollViewProps,
+    TextInputProps,
+    TextProps,
+    div,
+    icon,
+    input_leading_icon,
+    text,
+};
+use requiem_ui::control;
+use requiem_ui::icons::{
+    BICYCLE,
+    CHEVRON_SMALL_DOWN,
+    CHEVRON_SMALL_RIGHT,
+    CLOCK,
+    EMOJI_SLIGHTLY_SMILING_FACE,
+    FLAG,
+    FOOD,
+    GAME_CONTROLLER,
+    HEART,
+    Icon,
+    LOCK,
+    MAGNIFYING_GLASS,
+    NATURE,
+    OBJECT,
+    TROPHY,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::Widget;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::ImageWidget;
+use requiem_ui::widget::{
+    Widget,
+    primitives,
+};
+use skia_safe::Color;
+use skia_safe::font_style::Weight;
+use taffy::{
+    AvailableSpace,
+    Size,
+};
+use virtualization::{
+    CATEGORY_GAP_PX,
+    COLUMNS,
+    HEADER_ROW_HEIGHT,
+    TILE_ROW_HEIGHT,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
 use crate::models::id::marker::GuildMarker;
-use crate::models::{CustomEmoji, Id};
-
-use crate::ui::gif_picker::{self, GifPickerState};
+use crate::models::{
+    CustomEmoji,
+    Id,
+};
+use crate::ui::classes::{
+    emoji_picker as cls,
+    emoji_picker,
+};
+use crate::ui::emoji_anim::EmojiImageWidget;
+use crate::ui::gif_picker::{
+    self,
+    GifPickerState,
+};
 use crate::ui::guild_rail::RailPillWidget;
-use crate::ui::twemoji;
-use crate::ui::{TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::icons::{
-    BICYCLE, CHEVRON_SMALL_DOWN, CHEVRON_SMALL_RIGHT, CLOCK, EMOJI_SLIGHTLY_SMILING_FACE, FLAG,
-    FOOD, GAME_CONTROLLER, HEART, LOCK, MAGNIFYING_GLASS, NATURE, OBJECT, TROPHY,
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    context_menus,
+    emoji_anim,
+    emoji_names,
+    emoji_skin,
+    emoji_style_menu,
+    emoji_usage,
+    twemoji,
+};
+use crate::utils::{
+    guild,
+    time,
+};
+use crate::{
+    models,
+    state,
 };
 
-pub(super) fn emoji_glyph(emoji: &str, size_class: &'static str, text_size: f32) -> Node {
+pub(super) fn emoji_glyph(
+    emoji: &str,
+    size_class: &'static str,
+    text_size: f32,
+) -> Node {
     emoji_glyph_with(emoji, size_class, text_size, twemoji::tile)
 }
 
-pub(super) fn emoji_glyph_exact(emoji: &str, size_class: &'static str, text_size: f32) -> Node {
+pub(super) fn emoji_glyph_exact(
+    emoji: &str,
+    size_class: &'static str,
+    text_size: f32,
+) -> Node {
     emoji_glyph_with(emoji, size_class, text_size, twemoji::exact_tile)
 }
 
@@ -99,7 +159,7 @@ pub(super) fn matching_emoji(query: &str) -> impl Iterator<Item = &'static Emoji
 const EMOJI_LOOKUP_ROWS: usize = 10;
 
 pub fn emoji_lookup(
-    custom: Option<Rc<dyn Fn() -> Rc<Vec<GuildSection>>>>,
+    custom: Option<Rc<dyn Fn() -> Rc<Vec<GuildSection>>>>
 ) -> primitives::DynamicAutocomplete {
     primitives::DynamicAutocomplete {
         trigger_char: ':',
@@ -288,10 +348,7 @@ impl CustomEmojiSource {
             let env = &build_env;
             let sections = guild_sections(&env.state, guild_id, everywhere);
             let frequent = frequent_tiles(
-                &emoji_usage::frequent_keys(
-                    env,
-                    emoji_usage::FREQUENT_LIMIT * 2,
-                ),
+                &emoji_usage::frequent_keys(env, emoji_usage::FREQUENT_LIMIT * 2),
                 &sections,
             );
             let (top, top_label) = match guild_id
@@ -300,11 +357,7 @@ impl CustomEmojiSource {
                 Some(section) => {
                     let top_ids = emoji_usage::top_emoji_ids(env, section.guild_id);
                     (
-                        top_tiles(
-                            section,
-                            &top_ids,
-                            time::snowflake_days_ago(NEWEST_DAYS),
-                        ),
+                        top_tiles(section, &top_ids, time::snowflake_days_ago(NEWEST_DAYS)),
                         requiem_i18n::t!("emoji-picker-top-emoji-in", name = section.name.as_str()),
                     )
                 }
@@ -321,9 +374,7 @@ impl CustomEmojiSource {
             images: env.images.clone(),
             backend: env.backend.clone(),
             image_tick: image_tick.clone(),
-            on_pick_used: Some(Rc::new(move |picked| {
-                emoji_usage::track(&used_env, picked)
-            })),
+            on_pick_used: Some(Rc::new(move |picked| emoji_usage::track(&used_env, picked))),
             data: Rc::new(LazyEmoji {
                 build: Box::new(build),
                 cell: OnceCell::new(),
@@ -353,7 +404,10 @@ impl CustomEmojiSource {
     }
 }
 
-fn frequent_tiles(keys: &[String], sections: &[GuildSection]) -> Vec<Tile> {
+fn frequent_tiles(
+    keys: &[String],
+    sections: &[GuildSection],
+) -> Vec<Tile> {
     let mut seen = HashSet::new();
     keys.iter()
         .filter_map(|key| match key.parse::<u64>() {
@@ -365,8 +419,7 @@ fn frequent_tiles(keys: &[String], sections: &[GuildSection]) -> Vec<Tile> {
                 .map(Tile::Custom),
             Err(_) => {
                 let emoji = emoji_names::emoji_for_name(key).and_then(emojis::get)?;
-                let plain =
-                    emojis::get(&emoji_skin::plain(emoji.as_str())).unwrap_or(emoji);
+                let plain = emojis::get(&emoji_skin::plain(emoji.as_str())).unwrap_or(emoji);
                 seen.insert(plain.as_str()).then_some(Tile::Unicode(plain))
             }
         })
@@ -374,7 +427,11 @@ fn frequent_tiles(keys: &[String], sections: &[GuildSection]) -> Vec<Tile> {
         .collect()
 }
 
-fn top_tiles(section: &GuildSection, top_ids: &[u64], newest_from: u64) -> Vec<CustomTile> {
+fn top_tiles(
+    section: &GuildSection,
+    top_ids: &[u64],
+    newest_from: u64,
+) -> Vec<CustomTile> {
     let mut newest: Vec<&CustomTile> = section
         .emojis
         .iter()
@@ -394,7 +451,10 @@ fn top_tiles(section: &GuildSection, top_ids: &[u64], newest_from: u64) -> Vec<C
 }
 
 impl CustomEmojiSource {
-    fn section(&self, guild_id: Id<GuildMarker>) -> Option<(String, Option<String>)> {
+    fn section(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Option<(String, Option<String>)> {
         self.data
             .get()
             .sections
@@ -460,7 +520,10 @@ impl Tile {
     }
 }
 
-fn occurrence_key(tile_key: usize, salt: usize) -> usize {
+fn occurrence_key(
+    tile_key: usize,
+    salt: usize,
+) -> usize {
     tile_key.wrapping_mul(0x9E37_79B1).wrapping_add(salt)
 }
 
@@ -493,7 +556,11 @@ fn guild_icon_node(
     }
 }
 
-fn custom_emoji_node(source: &CustomEmojiSource, emoji: &CustomEmoji, class: &'static str) -> Node {
+fn custom_emoji_node(
+    source: &CustomEmojiSource,
+    emoji: &CustomEmoji,
+    class: &'static str,
+) -> Node {
     Node::new(
         "div",
         EmojiImageWidget::new(
@@ -506,7 +573,11 @@ fn custom_emoji_node(source: &CustomEmojiSource, emoji: &CustomEmoji, class: &'s
     .class(class)
 }
 
-fn tile_emoji_node(source: &CustomEmojiSource, emoji: &CustomEmoji, class: &'static str) -> Node {
+fn tile_emoji_node(
+    source: &CustomEmojiSource,
+    emoji: &CustomEmoji,
+    class: &'static str,
+) -> Node {
     Node::new(
         "div",
         EmojiImageWidget::new(
@@ -647,9 +718,7 @@ fn build_nav_row(
     let on_open_gif_tab = on_open_gif_tab.clone();
     let mut gif_tab = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            emoji_picker::PICKER_NAV_TAB.to_string(),
-        ])
+        .extra_classes(vec![emoji_picker::PICKER_NAV_TAB.to_string()])
         .on_click(move || {
             gif_tab_signal.set(PickerTab::Gif);
             on_open_gif_tab();
@@ -663,9 +732,7 @@ fn build_nav_row(
     let emoji_tab_signal = tab_signal.clone();
     let mut emoji_tab = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            emoji_picker::PICKER_NAV_TAB.to_string(),
-        ])
+        .extra_classes(vec![emoji_picker::PICKER_NAV_TAB.to_string()])
         .on_click(move || emoji_tab_signal.set(PickerTab::Emoji))
         .build()
         .child(nav_tab_label(&requiem_i18n::t!("emoji-picker-emoji")));
@@ -780,7 +847,10 @@ fn build_header(
 
 mod session {
     use std::cell::Cell;
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
     use requiem_ui::widget::Widget;
 
@@ -865,9 +935,7 @@ pub fn search_header(
     let input = input
         .build()
         .style("width: 0px; flex-grow: 1; flex-shrink: 1; min-width: 0px");
-    let header = div()
-        .class(emoji_picker::PICKER_HEADER)
-        .child(input);
+    let header = div().class(emoji_picker::PICKER_HEADER).child(input);
     match trailing {
         Some(trailing) => header.child(trailing),
         None => header,
@@ -875,7 +943,7 @@ pub fn search_header(
 }
 
 fn special_categories(
-    custom: &Option<CustomEmojiSource>,
+    custom: &Option<CustomEmojiSource>
 ) -> impl Iterator<Item = PickerCategory> + '_ {
     let mut cats = Vec::new();
     if let Some(c) = custom {
@@ -1042,7 +1110,10 @@ struct GridKey {
     collapsed: Vec<PickerCategory>,
 }
 
-fn same_rc<T>(a: &Option<Rc<T>>, b: &Option<Rc<T>>) -> bool {
+fn same_rc<T>(
+    a: &Option<Rc<T>>,
+    b: &Option<Rc<T>>,
+) -> bool {
     match (a, b) {
         (Some(a), Some(b)) => Rc::ptr_eq(a, b),
         (None, None) => true,
@@ -1060,7 +1131,10 @@ fn rows_are_reused() -> bool {
     *ON.get_or_init(|| env::var("REQUIEM_ROW_REUSE").map_or(true, |v| v != "0"))
 }
 
-fn name_contains(name: &str, query: &str) -> bool {
+fn name_contains(
+    name: &str,
+    query: &str,
+) -> bool {
     if name.is_ascii() && query.is_ascii() {
         return query.is_empty()
             || name
@@ -1370,11 +1444,7 @@ fn build_grid(
         for (cat, flag) in sticky_flags.iter() {
             let slot = div()
                 .class(emoji_picker::PICKER_STICKY_SLOT)
-                .bind_class(
-                    flag.clone(),
-                    "",
-                    emoji_picker::PICKER_STICKY_SLOT_HIDDEN,
-                )
+                .bind_class(flag.clone(), "", emoji_picker::PICKER_STICKY_SLOT_HIDDEN)
                 .child(category_header(*cat, &collapsed, signals, custom));
             overlay = overlay.child(slot);
         }
@@ -1402,9 +1472,7 @@ impl Widget for StickyOverlayWidget {
             .starts
             .iter()
             .find(|&&start| start > offset + 0.5)
-            .map_or(0.0, |&next| {
-                (HEADER_ROW_HEIGHT - (next - offset)).max(0.0)
-            });
+            .map_or(0.0, |&next| (HEADER_ROW_HEIGHT - (next - offset)).max(0.0));
         Some((0.0, push))
     }
 }
@@ -1423,7 +1491,10 @@ struct TileSelection {
 }
 
 impl TileSelection {
-    fn flag_for(&self, key: usize) -> Signal<bool> {
+    fn flag_for(
+        &self,
+        key: usize,
+    ) -> Signal<bool> {
         let selected = self.current.get() == Some(key);
         self.flags
             .borrow_mut()
@@ -1432,7 +1503,10 @@ impl TileSelection {
             .clone()
     }
 
-    fn select(&self, key: usize) {
+    fn select(
+        &self,
+        key: usize,
+    ) {
         if self.current.get() == Some(key) {
             return;
         }
@@ -1602,9 +1676,7 @@ fn build_tile(
     let selected_flag = selection.flag_for(key);
     let tile = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            emoji_picker::PICKER_TILE.to_string(),
-        ])
+        .extra_classes(vec![emoji_picker::PICKER_TILE.to_string()])
         .on_click_shift(move |shift: bool| on_pick(emoji.as_str().to_string(), shift))
         .on_hover_change(move |now_hovered: bool| {
             if now_hovered {
@@ -1628,14 +1700,13 @@ fn build_tile(
             emoji_picker::PICKER_TILE_GLYPH,
             40.0,
         ));
-    tile.bind_class(
-        selected_flag,
-        emoji_picker::PICKER_TILE_SELECTED,
-        "",
-    )
+    tile.bind_class(selected_flag, emoji_picker::PICKER_TILE_SELECTED, "")
 }
 
-fn build_footer(selected: Option<Tile>, custom: &Option<CustomEmojiSource>) -> Node {
+fn build_footer(
+    selected: Option<Tile>,
+    custom: &Option<CustomEmojiSource>,
+) -> Node {
     let footer = div().class(emoji_picker::PICKER_FOOTER);
     let emoji = match selected {
         Some(Tile::Unicode(emoji)) => emoji,
@@ -1703,8 +1774,8 @@ fn build_footer(selected: Option<Tile>, custom: &Option<CustomEmojiSource>) -> N
 
 #[cfg(test)]
 mod lookup_tests {
-    use crate::gateway::events::GatewayEvent;
     use super::*;
+    use crate::gateway::events::GatewayEvent;
 
     fn state_with_emojis() -> state::AppState {
         let state = state::AppState::new();

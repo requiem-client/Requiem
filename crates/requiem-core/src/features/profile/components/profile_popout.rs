@@ -1,75 +1,136 @@
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::ui::classes::profile_popout as cls;
-use requiem_ui::components::MenuItem;
-use requiem_ui::signal::signal;
-use std::time::Duration;
-use chrono::{TimeZone, Utc};
-use crate::models::user_profile;
-use crate::models;
-use crate::rest::endpoints::channels;
-use crate::rest::endpoints::messages::send_location;
-use crate::rest::endpoints::messages;
-use crate::rest::endpoints::relationships::location;
-use crate::rest::endpoints::relationships;
-use crate::rest::endpoints::users;
-use crate::state;
-use crate::ui::author_style;
-use crate::ui::avatar_color;
-use crate::ui::classes::author_style as classes_author_style;
-use crate::ui::classes::profile_popout;
-use crate::ui::context_menu;
-use crate::ui::custom_status;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::full_profile::FullProfileState;
-use crate::ui::message_list;
-use crate::ui::profile_card::CardContainer;
-use crate::ui::profile_card;
-use crate::ui;
-use crate::utils::prefs;
-use crate::utils::time;
-use requiem_ui::colors::{DEFAULT_ROLE, TEXT_MUTED};
-use requiem_ui::components::Anchor;
-use requiem_ui::components::HelpMessageProps;
-use requiem_ui::components::PopoverSide;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::menu;
-use requiem_ui::components::{Align, Padding, StackProps, skeleton};
-use requiem_ui::components::{ButtonSize, ButtonVariant};
-use requiem_ui::timer;
-use requiem_ui::widget::primitives::PopoverPanelWidget;
-use skia_safe::{Canvas, Color, Paint, Rect};
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashSet;
-use std::sync::Arc;
-
-use skia_safe::RRect;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
 
+use chrono::{
+    TimeZone,
+    Utc,
+};
+use requiem_ui::colors::{
+    DEFAULT_ROLE,
+    TEXT_MUTED,
+};
 use requiem_ui::components::{
-    ButtonProps, PopoverProps, TextInputProps, TextProps, TooltipProps, div, icon, popover_backdrop,
+    Align,
+    Anchor,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    HelpMessageProps,
+    MenuItem,
+    Padding,
+    PopoverProps,
+    PopoverSide,
+    StackProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+    icon,
+    menu,
+    popover_backdrop,
+    skeleton,
 };
-use requiem_ui::widget::anim::ToggleState;
-
-use crate::presence::CustomStatus;
 use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ImageWidget, PresenceStatus, corner_radii, has_any_corner_radius,
+use requiem_ui::signal::{
+    Signal,
+    signal,
 };
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::style::ComputedStyle;
+use requiem_ui::timer;
+use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    PopoverPanelWidget,
+    PresenceStatus,
+    corner_radii,
+    has_any_corner_radius,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{GuildMarker, MessageMarker, RoleMarker, UserMarker};
-use crate::models::{Id, Role, UserProfile};
+use crate::models::id::marker::{
+    GuildMarker,
+    MessageMarker,
+    RoleMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    Role,
+    UserProfile,
+    user_profile,
+};
+use crate::presence::CustomStatus;
 use crate::query::QueryClient;
-use crate::rest::{HttpClient, RestError};
-
-use crate::ui::emoji_picker::{self, EmojiPickerSignals, EmojiPickerState, PickerTab};
+use crate::rest::endpoints::messages::send_location;
+use crate::rest::endpoints::relationships::{
+    BLOCKED,
+    location,
+};
+use crate::rest::endpoints::{
+    channels,
+    messages,
+    relationships,
+    users,
+};
+use crate::rest::{
+    HttpClient,
+    RestError,
+};
+use crate::ui::classes::{
+    author_style as classes_author_style,
+    profile_popout as cls,
+    profile_popout,
+};
+use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
+use crate::ui::emoji_picker::{
+    self,
+    EmojiPickerSignals,
+    EmojiPickerState,
+    PickerTab,
+};
+use crate::ui::full_profile::FullProfileState;
 use crate::ui::gif_picker::GifPickerState;
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
+use crate::ui::profile_card::CardContainer;
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    author_style,
+    avatar_color,
+    context_menu,
+    custom_status,
+    message_list,
+    profile_card,
+};
+use crate::utils::{
+    prefs,
+    time,
+};
+use crate::{
+    models,
+    state,
+    ui,
+};
 
 #[derive(Clone)]
 pub struct ProfilePopoutState {
@@ -148,7 +209,10 @@ impl ProfileOverlays {
         }
     }
 
-    fn set_popout_hovered(&self, inside: bool) {
+    fn set_popout_hovered(
+        &self,
+        inside: bool,
+    ) {
         if let Some(handle) = self.popout_hover_timer.take() {
             timer::clear_timeout(handle);
         }
@@ -158,20 +222,27 @@ impl ProfileOverlays {
             }
         } else {
             let hovered = self.popout_hovered.clone();
-            self.popout_hover_timer
-                .set(Some(timer::set_timeout(
-                    Duration::from_millis(500),
-                    move || hovered.set(false),
-                )));
+            self.popout_hover_timer.set(Some(timer::set_timeout(
+                Duration::from_millis(500),
+                move || hovered.set(false),
+            )));
         }
     }
 
-    pub fn open_full_profile(&self, target: FullProfileTarget) {
+    pub fn open_full_profile(
+        &self,
+        target: FullProfileTarget,
+    ) {
         self.full_profile.set(Some(target));
         self.full_profile_ui.open_on(target);
     }
 
-    pub fn confirm_block(&self, user_id: Id<UserMarker>, name: String, location: &'static str) {
+    pub fn confirm_block(
+        &self,
+        user_id: Id<UserMarker>,
+        name: String,
+        location: &'static str,
+    ) {
         self.block_confirm.set(Some((user_id, name, location)));
         self.block_open.update(|t| *t = t.set(true));
     }
@@ -275,13 +346,10 @@ pub fn load_profile(
                 ProfileSurface::Sidebar => ProfileView::Sidebar,
                 ProfileSurface::Plain => ProfileView::Plain,
             };
-            let result = queries.query_default::<UserProfile, _, RestError>(
-                &key,
-                move || async move {
-                    users::get_user_profile(&http, user_id, guild_id, view)
-                        .await
-                },
-            );
+            let result = queries
+                .query_default::<UserProfile, _, RestError>(&key, move || async move {
+                    users::get_user_profile(&http, user_id, guild_id, view).await
+                });
             if result.is_hard_error() {
                 // The request failed: show what the client already knows. The full profile
                 // says so with a toast; the popout just shows the smaller card.
@@ -318,15 +386,21 @@ fn partial_notice() -> Node {
 }
 
 /// A profile made only of what the client has already seen of the user.
-fn known_profile(users: &state::UserStore, user_id: Id<UserMarker>) -> UserProfile {
+fn known_profile(
+    users: &state::UserStore,
+    user_id: Id<UserMarker>,
+) -> UserProfile {
     let user = users.get(user_id);
     UserProfile {
         user: user_profile::ProfileUser {
             id: user_id,
-            username: user
+            username: user.as_ref().map_or_else(
+                || requiem_i18n::t!("home-unknown").to_string(),
+                |u| u.username.clone(),
+            ),
+            discriminator: user
                 .as_ref()
-                .map_or_else(|| requiem_i18n::t!("home-unknown").to_string(), |u| u.username.clone()),
-            discriminator: user.as_ref().map_or_else(|| "0".to_string(), |u| u.discriminator.clone()),
+                .map_or_else(|| "0".to_string(), |u| u.discriminator.clone()),
             global_name: user.as_ref().and_then(|u| u.global_name.clone()),
             avatar: user.as_ref().and_then(|u| u.avatar.clone()),
             bot: user.as_ref().is_some_and(|u| u.bot),
@@ -371,10 +445,18 @@ pub enum ProfileSurface {
     Plain,
 }
 
-use crate::rest::endpoints::users::ProfileView;
 use requiem_ui::icons::{
-    ID, MORE_HORIZONTAL, PAPER_PLUS, PENCIL, PLUS_MEDIUM, USER_CHECK, USER_PLUS, X_SMALL,
+    ID,
+    MORE_HORIZONTAL,
+    PAPER_PLUS,
+    PENCIL,
+    PLUS_MEDIUM,
+    USER_CHECK,
+    USER_PLUS,
+    X_SMALL,
 };
+
+use crate::rest::endpoints::users::ProfileView;
 
 pub fn profile_query_key_for(
     surface: ProfileSurface,
@@ -389,21 +471,29 @@ pub fn profile_query_key_for(
     }
 }
 
-pub fn profile_query_key(user_id: Id<UserMarker>, guild_id: Option<Id<GuildMarker>>) -> String {
+pub fn profile_query_key(
+    user_id: Id<UserMarker>,
+    guild_id: Option<Id<GuildMarker>>,
+) -> String {
     match guild_id {
         Some(guild_id) => format!("user-profile:{user_id}:{guild_id}"),
         None => format!("user-profile:{user_id}"),
     }
 }
 
-pub const DEFAULT_ROLE_COLOR: Color = Color::from_argb(255, 0xc4, 0xc9, 0xce);
+pub const DEFAULT_ROLE_COLOR: Color = Color::from_argb(255, 0xC4, 0xC9, 0xCE);
 
 pub struct ColorBoxWidget {
     pub color: Color,
 }
 
 impl Widget for ColorBoxWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let mut paint = Paint::default();
         paint.set_color(self.color);
@@ -430,9 +520,10 @@ pub fn banner_color(
         return accent_to_color(accent);
     }
     let Some(hash) = avatar_hash else {
-        return avatar_color::default_avatar_primary_color(
-            ui::default_avatar_color(user_id, discriminator),
-        );
+        return avatar_color::default_avatar_primary_color(ui::default_avatar_color(
+            user_id,
+            discriminator,
+        ));
     };
     let url = backend.avatar_url_sized(user_id, hash, 80);
     match images.get_or_decode_image(&url) {
@@ -458,8 +549,7 @@ pub fn badges_row(
     for hash in icons {
         if let Some(image) = images.get_or_decode_image(&backend.badge_icon_url(hash)) {
             row = row.child(
-                Node::new("div", ImageWidget::new(Some(image)))
-                    .class(profile_popout::BADGE_ICON),
+                Node::new("div", ImageWidget::new(Some(image))).class(profile_popout::BADGE_ICON),
             );
         }
     }
@@ -467,18 +557,17 @@ pub fn badges_row(
 }
 
 pub fn accent_to_color(accent: i64) -> Color {
-    let accent = accent.clamp(0, 0xff_ffff) as u32;
+    let accent = accent.clamp(0, 0xFF_FFFF) as u32;
     Color::from_argb(
         255,
-        ((accent >> 16) & 0xff) as u8,
-        ((accent >> 8) & 0xff) as u8,
-        (accent & 0xff) as u8,
+        ((accent >> 16) & 0xFF) as u8,
+        ((accent >> 8) & 0xFF) as u8,
+        (accent & 0xFF) as u8,
     )
 }
 
 pub fn separator_dot(color: Color) -> Node {
-    Node::new("div", ColorBoxWidget { color })
-        .class(profile_popout::SEPARATOR_DOT)
+    Node::new("div", ColorBoxWidget { color }).class(profile_popout::SEPARATOR_DOT)
 }
 
 fn loading_skeleton() -> Node {
@@ -555,8 +644,7 @@ pub fn build(
         return panel.child(loading_skeleton());
     };
 
-    let all_roles = guild_id
-        .map(|guild_id| Arc::new(author_style::guild_roles(app, guild_id)));
+    let all_roles = guild_id.map(|guild_id| Arc::new(author_style::guild_roles(app, guild_id)));
 
     let banner_image =
         profile.user.banner.as_deref().and_then(|hash| {
@@ -596,14 +684,10 @@ pub fn build(
     let open_full_for_note = open_full.clone();
     let note_button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            profile_popout::NOTE_BTN.to_string(),
-        ])
+        .extra_classes(vec![profile_popout::NOTE_BTN.to_string()])
         .on_click(move || open_full_for_note(true))
         .build()
-        .child(
-            icon(PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON),
-        );
+        .child(icon(PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON));
     let note_slot = StackProps::horizontal()
         .gap(0)
         .full_width(false)
@@ -650,11 +734,7 @@ pub fn build(
                     if let Some(image) = image {
                         props = props.image(image);
                     }
-                    avatars = avatars.child(
-                        props
-                            .build()
-                            .class(profile_popout::MUTUAL_AVATAR),
-                    );
+                    avatars = avatars.child(props.build().class(profile_popout::MUTUAL_AVATAR));
                 }
                 friend_section = friend_section.child(avatars);
             }
@@ -669,9 +749,7 @@ pub fn build(
             mutuals_row = mutuals_row.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![
-                        profile_popout::MUTUAL_LINK.to_string(),
-                    ])
+                    .extra_classes(vec![profile_popout::MUTUAL_LINK.to_string()])
                     .on_click(move || open(false, FullProfileTab::MutualFriends))
                     .build()
                     .child(friend_section),
@@ -697,9 +775,7 @@ pub fn build(
             mutuals_row = mutuals_row.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![
-                        profile_popout::MUTUAL_LINK.to_string(),
-                    ])
+                    .extra_classes(vec![profile_popout::MUTUAL_LINK.to_string()])
                     .on_click(move || open(false, FullProfileTab::MutualServers))
                     .build()
                     .child(section),
@@ -755,9 +831,7 @@ pub fn build(
                 on_edit();
             })
             .build();
-        div()
-            .class(profile_popout::FOOTER)
-            .child(button)
+        div().class(profile_popout::FOOTER).child(button)
     } else {
         build_footer(user_id, &footer_display_name, images, queries, http, state)
     };
@@ -901,10 +975,7 @@ pub fn banner_buttons(
             .on_click(move || {
                 let Some(http) = http.clone() else { return };
                 queries.mutate(Vec::new(), move || async move {
-                    relationships::send_friend_request(
-                        &http, user_id, location,
-                    )
-                    .await
+                    relationships::send_friend_request(&http, user_id, location).await
                 });
             })
             .build()
@@ -980,12 +1051,7 @@ pub fn more_menu(
             c.set(false);
             let Some(http) = h.clone() else { return };
             q.mutate(Vec::new(), move || async move {
-                relationships::ignore(
-                    &http,
-                    user_id,
-                    location::PROFILE_OVERFLOW_MENU,
-                )
-                .await
+                relationships::ignore(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
             });
         },
     ));
@@ -998,12 +1064,7 @@ pub fn more_menu(
                 c.set(false);
                 let Some(http) = h.clone() else { return };
                 q.mutate(Vec::new(), move || async move {
-                    relationships::remove(
-                        &http,
-                        user_id,
-                        location::PROFILE_OVERFLOW_MENU,
-                    )
-                    .await
+                    relationships::remove(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
                 });
             },
         ));
@@ -1013,11 +1074,7 @@ pub fn more_menu(
             requiem_i18n::t!("profile-popout-block"),
             move || {
                 close.set(false);
-                overlays.confirm_block(
-                    user_id,
-                    name.clone(),
-                    location::PROFILE_OVERFLOW_MENU,
-                );
+                overlays.confirm_block(user_id, name.clone(), location::PROFILE_OVERFLOW_MENU);
             },
         ));
     }
@@ -1113,10 +1170,7 @@ pub fn build_webhook(
         let (backdrop_close, id) = (close.clone(), author.id.to_string());
         let copy = MenuItem::action(requiem_i18n::t!("context-menus-copy-user-id"), move || {
             close.set(false);
-            context_menu::copy_with_toast(
-                id.clone(),
-                &requiem_i18n::t!("context-menus-id-copied"),
-            );
+            context_menu::copy_with_toast(id.clone(), &requiem_i18n::t!("context-menus-id-copied"));
         });
         panel = panel.child(popover_backdrop(move || backdrop_close.set(false)));
         panel = panel.child(
@@ -1168,8 +1222,8 @@ pub fn build_role_section(
         } else {
             accent_to_color(role.color)
         };
-        let dot = Node::new("div", ColorBoxWidget { color: circle })
-            .class(profile_popout::ROLE_CHIP_DOT);
+        let dot =
+            Node::new("div", ColorBoxWidget { color: circle }).class(profile_popout::ROLE_CHIP_DOT);
         let name = TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
             .color(TEXT_DEFAULT)
             .build()
@@ -1184,24 +1238,18 @@ pub fn build_role_section(
             Some(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![
-                        profile_popout::ROLE_CHIP_REMOVE.to_string(),
-                    ])
+                    .extra_classes(vec![profile_popout::ROLE_CHIP_REMOVE.to_string()])
                     .on_click(move || {
                         let Some(http) = http_owned.clone() else {
                             return;
                         };
                         queries_owned.mutate(vec![profile_key_owned.clone()], move || async move {
-                            users::remove_member_role(
-                                &http, guild_id, user_id, role_id,
-                            )
-                            .await
+                            users::remove_member_role(&http, guild_id, user_id, role_id).await
                         });
                     })
                     .build()
                     .child(
-                        icon(X_SMALL, TEXT_SECONDARY)
-                            .class(profile_popout::ROLE_CHIP_REMOVE_ICON),
+                        icon(X_SMALL, TEXT_SECONDARY).class(profile_popout::ROLE_CHIP_REMOVE_ICON),
                     ),
             )
         } else {
@@ -1240,9 +1288,7 @@ pub fn build_role_section(
     let search_reset = role_search.clone();
     let add_button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            profile_popout::ADD_ROLE_BTN.to_string(),
-        ])
+        .extra_classes(vec![profile_popout::ADD_ROLE_BTN.to_string()])
         .on_click(move || {
             if !toggle_signal.peek() && !search_reset.peek().is_empty() {
                 search_reset.set(String::new());
@@ -1270,9 +1316,7 @@ pub fn build_role_section(
         add_button.class(profile_popout::ADD_ROLE_BTN_ICON_ONLY)
     };
 
-    let mut add_wrap = div()
-        .class(profile_popout::ADD_ROLE_WRAP)
-        .child(add_button);
+    let mut add_wrap = div().class(profile_popout::ADD_ROLE_WRAP).child(add_button);
     if picker_open {
         add_wrap = add_wrap.child(role_picker(
             user_id,
@@ -1303,10 +1347,7 @@ fn role_picker(
     let matches = |name: &str, query: &str| name.to_lowercase().contains(query);
 
     let names: Vec<String> = assignable.iter().map(|r| r.name.clone()).collect();
-    let visible: Vec<Signal<bool>> = names
-        .iter()
-        .map(|n| signal(matches(n, &query)))
-        .collect();
+    let visible: Vec<Signal<bool>> = names.iter().map(|n| signal(matches(n, &query))).collect();
     let any_visible = signal(visible.iter().any(|v| v.peek()));
 
     let field = {
@@ -1371,10 +1412,7 @@ fn role_picker(
                     return;
                 };
                 queries_owned.mutate(vec![profile_key_owned.clone()], move || async move {
-                    users::add_member_role(
-                        &http, guild_id, user_id, role_id,
-                    )
-                    .await
+                    users::add_member_role(&http, guild_id, user_id, role_id).await
                 });
             })
             .build()
@@ -1401,13 +1439,10 @@ fn role_picker(
         );
     list = list.child(empty);
 
-    Node::new(
-        "div",
-        PopoverPanelWidget::new(),
-    )
-    .class(cls::ROLE_PICKER)
-    .child(field)
-    .child(list)
+    Node::new("div", PopoverPanelWidget::new())
+        .class(cls::ROLE_PICKER)
+        .child(field)
+        .child(list)
 }
 
 fn build_footer(
@@ -1449,13 +1484,9 @@ fn build_footer(
                 let channel_id = match known_dm {
                     Some(id) => id,
                     None => {
-                        channels::create_dm(
-                            &http,
-                            user_id,
-                            Some(location::PROFILE_POPOUT),
-                        )
-                        .await?
-                        .id
+                        channels::create_dm(&http, user_id, Some(location::PROFILE_POPOUT))
+                            .await?
+                            .id
                     }
                 };
                 messages::send_reply_from(
@@ -1476,9 +1507,7 @@ fn build_footer(
     let emoji_hovered_reset = state.emoji_hovered.clone();
     let emoji_btn = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            profile_popout::EMOJI_BTN.to_string(),
-        ])
+        .extra_classes(vec![profile_popout::EMOJI_BTN.to_string()])
         .on_click(move || {
             let opening = !emoji_open_toggle.peek();
 
@@ -1489,19 +1518,13 @@ fn build_footer(
         })
         .build()
         .child(
-            Node::new(
-                "span",
-                EmojiButtonIconWidget::new(),
-            )
-            .class(profile_popout::EMOJI_BTN_ICON),
+            Node::new("span", EmojiButtonIconWidget::new()).class(profile_popout::EMOJI_BTN_ICON),
         );
 
     let input_row = div()
         .class(profile_popout::MESSAGE_INPUT_ROW)
         .children([input, emoji_btn]);
-    let mut footer = div()
-        .class(profile_popout::FOOTER)
-        .child(input_row);
+    let mut footer = div().class(profile_popout::FOOTER).child(input_row);
 
     if state.emoji_open.get() {
         let picker_state = EmojiPickerState {
@@ -1545,10 +1568,7 @@ fn member_since(user_id: Id<UserMarker>) -> String {
         .timestamp_millis_opt(millis)
         .single()
         .unwrap_or_else(Utc::now);
-    requiem_i18n::t!(
-        "profile-popout-member-since",
-        date = time::date_medium(&dt)
-    )
+    requiem_i18n::t!("profile-popout-member-since", date = time::date_medium(&dt))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1666,9 +1686,7 @@ pub fn toggle_for(
     }
     overlays.more_menu_open.set(false);
     if next.is_some() {
-        overlays
-            .prompt
-            .set(custom_status::random_prompt());
+        overlays.prompt.set(custom_status::random_prompt());
     }
     overlays
         .popout_user
@@ -1681,22 +1699,31 @@ pub fn toggle_for(
 
 #[cfg(test)]
 mod tests {
-    use requiem_ui::layout;
-    use requiem_ui::paint as requiem_ui_paint;
-    use requiem_ui::style::cascade;
-    use requiem_ui::style::parser;
-    use requiem_ui::widget;
-    use skia_safe::surfaces;
-    use std::env;
-    use std::fs;
     use std::path::Path;
-    use std::thread;
     use std::time::Duration;
+    use std::{
+        env,
+        fs,
+        thread,
+    };
 
-    use requiem_ui::style::ComputedStyle;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use requiem_ui::widget::WidgetTree;
     use requiem_ui::widget::primitives::BoxWidget;
-    use taffy::{AvailableSpace, Size};
+    use requiem_ui::{
+        layout,
+        paint as requiem_ui_paint,
+        widget,
+    };
+    use skia_safe::surfaces;
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
 
     use super::*;
 
@@ -1788,7 +1815,7 @@ mod tests {
         for (name, wait) in [("skeleton_start.png", 0), ("skeleton_mid.png", 800)] {
             thread::sleep(Duration::from_millis(wait));
             let mut surface = surfaces::raster_n32_premul((300, 360)).unwrap();
-            surface.canvas().clear(Color::from_rgb(0x1a, 0x1a, 0x1e));
+            surface.canvas().clear(Color::from_rgb(0x1A, 0x1A, 0x1E));
             requiem_ui_paint::paint(&mut tree, surface.canvas());
             let png = surface
                 .image_snapshot()

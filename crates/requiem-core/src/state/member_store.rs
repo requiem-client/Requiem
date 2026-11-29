@@ -1,16 +1,31 @@
-use crate::gateway::member_requests;
-use crate::presence;
-use requiem_ui::widget::primitives;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::primitives;
 
 use super::member_list::MemberList;
-use super::wire::{ListOpKind, MemberListUpdate};
-use super::{Action, Store};
-use crate::models::id::marker::{GuildMarker, UserMarker};
-use crate::models::{GuildMember, Id};
+use super::wire::{
+    ListOpKind,
+    MemberListUpdate,
+};
+use super::{
+    Action,
+    Store,
+};
+use crate::gateway::member_requests;
+use crate::models::id::marker::{
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    GuildMember,
+    Id,
+};
+use crate::presence;
 
 #[derive(Clone)]
 pub struct MemberStore {
@@ -36,7 +51,10 @@ impl MemberStore {
         }
     }
 
-    pub fn active_list(&self, guild_id: Id<GuildMarker>) -> Option<Rc<MemberList>> {
+    pub fn active_list(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Option<Rc<MemberList>> {
         let id = self
             .active_ids
             .with(|active| active.get(&guild_id).cloned())?;
@@ -48,7 +66,11 @@ impl MemberStore {
         })
     }
 
-    pub fn nick_of(&self, guild_id: Id<GuildMarker>, user_id: Id<UserMarker>) -> Option<String> {
+    pub fn nick_of(
+        &self,
+        guild_id: Id<GuildMarker>,
+        user_id: Id<UserMarker>,
+    ) -> Option<String> {
         self.by_guild
             .with_untracked(|all| all.get(&guild_id)?.get(&user_id)?.nick.clone())
     }
@@ -79,7 +101,10 @@ impl MemberStore {
         })
     }
 
-    fn apply_list_update(&self, update: &MemberListUpdate) {
+    fn apply_list_update(
+        &self,
+        update: &MemberListUpdate,
+    ) {
         let guild_id = update.guild_id;
         if let Some(list_id) = update.id.as_deref() {
             self.lists.update(|lists| {
@@ -128,14 +153,21 @@ impl MemberStore {
 }
 
 impl MemberStore {
-    pub fn is_member(&self, guild: Id<GuildMarker>, user: Id<UserMarker>) -> bool {
+    pub fn is_member(
+        &self,
+        guild: Id<GuildMarker>,
+        user: Id<UserMarker>,
+    ) -> bool {
         self.by_guild.with_untracked(|all| {
             all.get(&guild)
                 .is_some_and(|members| members.contains_key(&user))
         })
     }
 
-    fn apply_chunk(&self, chunk: &super::wire::MembersChunk) {
+    fn apply_chunk(
+        &self,
+        chunk: &super::wire::MembersChunk,
+    ) {
         self.by_guild.update(|all| {
             let members = all.entry(chunk.guild_id).or_default();
             for member in &chunk.members {
@@ -154,17 +186,18 @@ impl MemberStore {
 }
 
 impl Store for MemberStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::MemberListUpdate(update) => self.apply_list_update(update),
             Action::GuildMembersChunk(chunk) => self.apply_chunk(chunk),
 
             Action::ConnectionOpen { .. } => member_requests::reset(),
-            Action::Resumed => {
-                member_requests::resend_unacknowledged(|guild, user| {
-                    self.is_member(Id::new(guild), Id::new(user))
-                })
-            }
+            Action::Resumed => member_requests::resend_unacknowledged(|guild, user| {
+                self.is_member(Id::new(guild), Id::new(user))
+            }),
             _ => {}
         }
     }

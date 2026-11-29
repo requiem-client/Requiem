@@ -1,15 +1,36 @@
-use requiem_ui::timer;
-use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::timer;
 
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::id::marker::GuildMarker;
-use crate::models::{Guild, Id};
-use crate::rest::endpoints::user_settings::{self, GuildFolderSettings};
+use crate::models::{
+    Guild,
+    Id,
+};
+use crate::rest::endpoints::user_settings::{
+    self,
+    GuildFolderSettings,
+};
 use crate::state::wire::LegacyFolderWire;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,7 +69,10 @@ struct Motion {
     generation: Cell<u64>,
 }
 
-fn list_style(progress: f32, rows: usize) -> String {
+fn list_style(
+    progress: f32,
+    rows: usize,
+) -> String {
     if progress <= 0.0 {
         "display: none".to_string()
     } else {
@@ -56,7 +80,13 @@ fn list_style(progress: f32, rows: usize) -> String {
     }
 }
 
-fn tween(motion: Rc<Motion>, from: f32, to: f32, start: Instant, generation: u64) {
+fn tween(
+    motion: Rc<Motion>,
+    from: f32,
+    to: f32,
+    start: Instant,
+    generation: u64,
+) {
     timer::request_animation_frame(move || {
         if motion.generation.get() != generation {
             return;
@@ -105,7 +135,11 @@ impl GuildFolderStore {
     /// Whether the folder is open, and the style that sizes its list, for a folder with
     /// `rows` servers. The signals outlive rebuilds of the rail, so a rebuild mid-animation
     /// carries on from where it was.
-    pub fn motion(&self, id: i64, rows: usize) -> (Signal<bool>, Signal<String>) {
+    pub fn motion(
+        &self,
+        id: i64,
+        rows: usize,
+    ) -> (Signal<bool>, Signal<String>) {
         let open = self.expanded.with_untracked(|set| set.contains(&id));
         let motion = self
             .motion
@@ -130,7 +164,10 @@ impl GuildFolderStore {
         (motion.open.clone(), motion.list_style.clone())
     }
 
-    pub fn toggle(&self, id: i64) {
+    pub fn toggle(
+        &self,
+        id: i64,
+    ) {
         let open = !self.expanded.with_untracked(|set| set.contains(&id));
         self.set_open(id, open);
     }
@@ -144,7 +181,11 @@ impl GuildFolderStore {
         }
     }
 
-    fn set_open(&self, id: i64, open: bool) {
+    fn set_open(
+        &self,
+        id: i64,
+        open: bool,
+    ) {
         self.expanded.update(|set| {
             if open {
                 set.insert(id);
@@ -168,12 +209,18 @@ impl GuildFolderStore {
         );
     }
 
-    pub fn is_expanded(&self, id: i64) -> bool {
+    pub fn is_expanded(
+        &self,
+        id: i64,
+    ) -> bool {
         self.expanded.with(|open| open.contains(&id))
     }
 
     /// The folder holding `guild`, if the user filed it.
-    pub fn folder_of(&self, guild: Id<GuildMarker>) -> Option<GuildFolder> {
+    pub fn folder_of(
+        &self,
+        guild: Id<GuildMarker>,
+    ) -> Option<GuildFolder> {
         self.folders.with_untracked(|folders| {
             folders
                 .iter()
@@ -184,13 +231,19 @@ impl GuildFolderStore {
 
     /// The rail in the user's order. Servers the settings don't mention yet, such as one just
     /// joined, follow the rest.
-    pub fn arrange(&self, guilds: &[Guild]) -> Vec<RailEntry> {
+    pub fn arrange(
+        &self,
+        guilds: &[Guild],
+    ) -> Vec<RailEntry> {
         let folders = self.folders.get();
         let positions = self.positions.get();
         arrange(&folders, &positions, guilds)
     }
 
-    fn apply_legacy(&self, folders: &[LegacyFolderWire]) {
+    fn apply_legacy(
+        &self,
+        folders: &[LegacyFolderWire],
+    ) {
         self.folders.set(
             folders
                 .iter()
@@ -205,7 +258,10 @@ impl GuildFolderStore {
         self.positions.set(Vec::new());
     }
 
-    fn apply(&self, settings: GuildFolderSettings) {
+    fn apply(
+        &self,
+        settings: GuildFolderSettings,
+    ) {
         let id = |raw: &u64| Id::new(*raw);
         self.folders.set(
             settings
@@ -266,7 +322,10 @@ fn arrange(
 }
 
 impl Store for GuildFolderStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         let (blob, legacy) = match action {
             Action::ConnectionOpen {
                 user_settings_proto,
@@ -300,6 +359,7 @@ impl Store for GuildFolderStore {
 #[cfg(test)]
 mod tests {
     use std::thread;
+
     use super::*;
     use crate::models::Guild;
 
@@ -310,7 +370,10 @@ mod tests {
         .expect("guild")
     }
 
-    fn folder(id: Option<i64>, ids: &[u64]) -> GuildFolder {
+    fn folder(
+        id: Option<i64>,
+        ids: &[u64],
+    ) -> GuildFolder {
         GuildFolder {
             id,
             name: None,

@@ -1,14 +1,28 @@
+use std::{
+    iter,
+    str,
+};
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crate::utils::time;
 use serde::Deserialize;
 use serde_json::json;
-use std::iter;
-use std::str;
 
-use super::super::{HttpClient, RestError};
-use super::protobuf::{put_bytes, put_fixed64, read_varint};
-use crate::presence::{CustomStatus, OwnStatus, StatusEmoji};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use super::protobuf::{
+    put_bytes,
+    put_fixed64,
+    read_varint,
+};
+use crate::presence::{
+    CustomStatus,
+    OwnStatus,
+    StatusEmoji,
+};
+use crate::utils::time;
 
 const PRELOADED_SETTINGS_TYPE: u8 = 1;
 const FIELD_STATUS_SETTINGS: u64 = 11;
@@ -164,7 +178,10 @@ fn custom_status_from_settings(settings: &[u8]) -> Option<CustomStatus> {
     (!status.is_empty()).then_some(status)
 }
 
-async fn read_settings(http: &HttpClient, path: &str) -> Result<Vec<u8>, RestError> {
+async fn read_settings(
+    http: &HttpClient,
+    path: &str,
+) -> Result<Vec<u8>, RestError> {
     let response = http
         .request(
             "GET /users/@me/settings-proto/{type}",
@@ -176,7 +193,11 @@ async fn read_settings(http: &HttpClient, path: &str) -> Result<Vec<u8>, RestErr
     Ok(STANDARD.decode(current.settings.trim()).unwrap_or_default())
 }
 
-async fn write_settings(http: &HttpClient, path: &str, patch: Vec<u8>) -> Result<(), RestError> {
+async fn write_settings(
+    http: &HttpClient,
+    path: &str,
+    patch: Vec<u8>,
+) -> Result<(), RestError> {
     let body = json!({ "settings": STANDARD.encode(patch) });
     http.request_with_json(
         "PATCH /users/@me/settings-proto/{type}",
@@ -188,7 +209,10 @@ async fn write_settings(http: &HttpClient, path: &str, patch: Vec<u8>) -> Result
     Ok(())
 }
 
-pub async fn set_status(http: &HttpClient, status: OwnStatus) -> Result<(), RestError> {
+pub async fn set_status(
+    http: &HttpClient,
+    status: OwnStatus,
+) -> Result<(), RestError> {
     let path = format!("/users/@me/settings-proto/{PRELOADED_SETTINGS_TYPE}");
     let current = read_settings(http, &path).await?;
     write_settings(http, &path, status_patch(&current, status)).await
@@ -208,7 +232,11 @@ pub async fn set_custom_status(
     .await
 }
 
-fn custom_status_patch(current: &[u8], custom: Option<&CustomStatus>, now_ms: u64) -> Vec<u8> {
+fn custom_status_patch(
+    current: &[u8],
+    custom: Option<&CustomStatus>,
+    now_ms: u64,
+) -> Vec<u8> {
     let existing = fields(current)
         .find(|f| f.number == FIELD_STATUS_SETTINGS)
         .and_then(|f| f.payload)
@@ -239,7 +267,10 @@ fn custom_status_patch(current: &[u8], custom: Option<&CustomStatus>, now_ms: u6
     out
 }
 
-fn status_patch(current: &[u8], status: OwnStatus) -> Vec<u8> {
+fn status_patch(
+    current: &[u8],
+    status: OwnStatus,
+) -> Vec<u8> {
     let existing = fields(current)
         .find(|f| f.number == FIELD_STATUS_SETTINGS)
         .and_then(|f| f.payload)
@@ -318,9 +349,11 @@ fn fixed64(field: &Field<'_>) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use crate::rest::endpoints::protobuf::put_key;
     use super::*;
-    use crate::rest::endpoints::protobuf::put_varint;
+    use crate::rest::endpoints::protobuf::{
+        put_key,
+        put_varint,
+    };
 
     fn wrapper(value_field: impl FnOnce(&mut Vec<u8>)) -> Vec<u8> {
         let mut out = Vec::new();
@@ -347,7 +380,7 @@ mod tests {
             4,
             &wrapper(|o| {
                 put_key(o, 1, 0);
-                put_varint(o, 0x5865f2);
+                put_varint(o, 0x5865F2);
             }),
         );
         let mut lone = Vec::new();
@@ -368,7 +401,7 @@ mod tests {
                     FolderSetting {
                         id: Some(987_654_321_012),
                         name: Some("Games".into()),
-                        color: Some(0x5865f2),
+                        color: Some(0x5865F2),
                         guild_ids: vec![11, 22],
                     },
                     FolderSetting {

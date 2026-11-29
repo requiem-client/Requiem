@@ -1,25 +1,38 @@
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use async_trait::async_trait;
 use jsonwebtoken::jwk::JwkSet;
-use jsonwebtoken::{Algorithm, DecodingKey, Validation};
+use jsonwebtoken::{
+    Algorithm,
+    DecodingKey,
+    Validation,
+};
+use reqwest::Client;
 use serde::Deserialize;
 use tokio::sync::Mutex;
 
 use crate::error::ApiError;
-use reqwest::Client;
 
 #[async_trait]
 pub trait Authenticator: Send + Sync {
-    async fn authenticate(&self, token: &str) -> Result<String, ApiError>;
+    async fn authenticate(
+        &self,
+        token: &str,
+    ) -> Result<String, ApiError>;
 }
 
 pub struct StaticToken(pub String);
 
 #[async_trait]
 impl Authenticator for StaticToken {
-    async fn authenticate(&self, token: &str) -> Result<String, ApiError> {
+    async fn authenticate(
+        &self,
+        token: &str,
+    ) -> Result<String, ApiError> {
         let (a, b) = (self.0.as_bytes(), token.as_bytes());
         let mut diff = a.len() ^ b.len();
         for i in 0..a.len().min(b.len()) {
@@ -35,7 +48,10 @@ impl Authenticator for StaticToken {
 
 #[async_trait]
 pub trait KeyProvider: Send + Sync {
-    async fn key(&self, kid: &str) -> Option<DecodingKey>;
+    async fn key(
+        &self,
+        kid: &str,
+    ) -> Option<DecodingKey>;
 }
 
 pub struct GithubJwks {
@@ -72,7 +88,10 @@ impl GithubJwks {
 
 #[async_trait]
 impl KeyProvider for GithubJwks {
-    async fn key(&self, kid: &str) -> Option<DecodingKey> {
+    async fn key(
+        &self,
+        kid: &str,
+    ) -> Option<DecodingKey> {
         let mut cache = self.cache.lock().await;
         let find = |set: &JwkSet| {
             set.find(kid)
@@ -131,7 +150,10 @@ struct Claims {
 
 #[async_trait]
 impl Authenticator for GithubOidc {
-    async fn authenticate(&self, token: &str) -> Result<String, ApiError> {
+    async fn authenticate(
+        &self,
+        token: &str,
+    ) -> Result<String, ApiError> {
         let denied = |why: &str| ApiError::Unauthorized(format!("token rejected: {why}"));
         let header = jsonwebtoken::decode_header(token).map_err(|_| denied("not a token"))?;
         if header.alg != Algorithm::RS256 {

@@ -1,16 +1,31 @@
-use crate::ui::reply;
-use crate::utils::backoff::Backoff;
-use futures_util::future;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::slice;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+
+use futures_util::future;
 use tokio::time;
 
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Id, Message};
-use crate::rest::endpoints::attachments::{self, MessageAttachmentRef, UploadFileRequest};
-use crate::rest::{HttpClient, RestError, UploadStatus};
+use crate::models::{
+    Id,
+    Message,
+};
+use crate::rest::endpoints::attachments::{
+    self,
+    MessageAttachmentRef,
+    UploadFileRequest,
+};
+use crate::rest::{
+    HttpClient,
+    RestError,
+    UploadStatus,
+};
+use crate::ui::reply;
+use crate::utils::backoff::Backoff;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct UploadFile {
@@ -258,21 +273,28 @@ pub async fn upload_and_send(
 
 #[cfg(test)]
 mod tests {
-    use crate::instances::Instance;
-    use std::env;
-    use std::fs;
-    use std::io::Error;
-    use std::io::ErrorKind;
-    use std::process;
+    use std::io::{
+        Error,
+        ErrorKind,
+    };
     use std::sync::Mutex;
+    use std::{
+        env,
+        fs,
+        process,
+    };
+
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::TcpListener;
     use tokio::task;
-
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     use super::*;
     use crate::auth::AuthCoordinator;
     use crate::config::BackendConfig;
+    use crate::instances::Instance;
 
     fn offline_client() -> HttpClient {
         let backend = BackendConfig {
@@ -288,7 +310,7 @@ mod tests {
     }
 
     async fn one_shot_server(
-        status_line: &'static str,
+        status_line: &'static str
     ) -> (String, task::JoinHandle<(String, Vec<u8>)>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/upload?sig=abc", listener.local_addr().unwrap());
@@ -365,8 +387,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_resumed_put_sends_the_rest_with_a_content_range() {
-        let path =
-            env::temp_dir().join(format!("upload-test-resume-{}.bin", process::id()));
+        let path = env::temp_dir().join(format!("upload-test-resume-{}.bin", process::id()));
         let data: Vec<u8> = (0..1000u32).map(|i| (i % 251) as u8).collect();
         fs::write(&path, &data).unwrap();
         let (url, server) = one_shot_server("200 OK").await;
@@ -419,8 +440,7 @@ mod tests {
 
     #[tokio::test]
     async fn put_file_reports_a_rejected_upload() {
-        let path =
-            env::temp_dir().join(format!("upload-test-rejected-{}.bin", process::id()));
+        let path = env::temp_dir().join(format!("upload-test-rejected-{}.bin", process::id()));
         fs::write(&path, b"tiny").unwrap();
         let (url, server) = one_shot_server("403 Forbidden").await;
         let error = offline_client()
@@ -459,20 +479,15 @@ mod tests {
         assert_eq!(describe_error(&too_big), "The file is too large.");
         assert!(describe_error(&body("not json")).contains("400"));
         assert!(
-            describe_error(&RestError::Io(Error::new(
-                ErrorKind::NotFound,
-                "gone"
-            )))
-            .contains("gone")
+            describe_error(&RestError::Io(Error::new(ErrorKind::NotFound, "gone")))
+                .contains("gone")
         );
     }
 
     #[tokio::test]
     #[ignore]
     async fn live_upload_and_send_round_trip() {
-        let backend = Instance::official()
-            .backend()
-            .expect("official");
+        let backend = Instance::official().backend().expect("official");
         let token = env::var("REQUIEM_TEST_TOKEN").expect("REQUIEM_TEST_TOKEN");
         let channel: u64 = env::var("REQUIEM_TEST_CHANNEL")
             .expect("REQUIEM_TEST_CHANNEL")

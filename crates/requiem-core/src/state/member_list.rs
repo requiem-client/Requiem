@@ -1,10 +1,15 @@
-use crate::models::id::marker;
-use crate::models;
-use crate::presence::CustomStatus;
 use requiem_ui::widget::primitives::PresenceStatus;
 
-use super::wire::{GroupId, ListItem, ListOpKind, MemberListUpdate};
+use super::wire::{
+    GroupId,
+    ListItem,
+    ListOpKind,
+    MemberListUpdate,
+};
+use crate::models;
 use crate::models::GuildMember;
+use crate::models::id::marker;
+use crate::presence::CustomStatus;
 
 #[derive(Clone, Debug)]
 pub enum MemberListRow {
@@ -60,7 +65,10 @@ fn parse_row(item: &ListItem) -> Option<MemberListRow> {
 }
 
 impl MemberList {
-    pub fn apply(&mut self, update: &MemberListUpdate) {
+    pub fn apply(
+        &mut self,
+        update: &MemberListUpdate,
+    ) {
         if let Some(n) = update.member_count {
             self.member_count = n as usize;
         }
@@ -118,7 +126,11 @@ impl MemberList {
         self.set_groups(update);
     }
 
-    fn set(&mut self, index: usize, row: Option<MemberListRow>) {
+    fn set(
+        &mut self,
+        index: usize,
+        row: Option<MemberListRow>,
+    ) {
         if row.is_none() && index >= self.rows.len() {
             return;
         }
@@ -128,7 +140,10 @@ impl MemberList {
         self.rows[index] = row;
     }
 
-    fn set_groups(&mut self, update: &MemberListUpdate) {
+    fn set_groups(
+        &mut self,
+        update: &MemberListUpdate,
+    ) {
         if update.groups.is_empty() && !self.groups.is_empty() {
             return;
         }
@@ -178,15 +193,25 @@ impl MemberList {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use serde_json::{Value, json};
+    use serde_json::{
+        Value,
+        json,
+    };
 
-    fn apply(list: &mut MemberList, mut value: Value) {
+    use super::*;
+
+    fn apply(
+        list: &mut MemberList,
+        mut value: Value,
+    ) {
         value["guild_id"] = json!("1");
         list.apply(&serde_json::from_str(&value.to_string()).unwrap());
     }
 
-    fn member(id: &str, status: &str) -> Value {
+    fn member(
+        id: &str,
+        status: &str,
+    ) -> Value {
         json!({ "member": { "user": { "id": id, "username": format!("u{id}"), "discriminator": "0" }, "roles": [], "presence": { "status": status } } })
     }
 

@@ -1,27 +1,48 @@
-use crate::shell::classes::profile_settings as c;
-use requiem_core::rest::endpoints::users;
-use requiem_core::ui;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::components::{HeadingLevel, TextVariant};
 use std::rc::Rc;
 
+use requiem_core::models::Id;
+use requiem_core::query::QueryClient;
+use requiem_core::rest::endpoints::users;
+use requiem_core::rest::endpoints::users::CatalogItem;
+use requiem_core::rest::{
+    HttpClient,
+    RestError,
+};
+use requiem_core::state::AppState;
+use requiem_core::ui;
+use requiem_core::ui::{
+    CatalogKind,
+    Fonts,
+    ImageTarget,
+    PendingImage,
+    PendingUpload,
+    ProfileDialog,
+    ProfileDialogState,
+    SettingsUiState,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, HeadingProps, ModalProps, TextProps, avatar_with_status, div,
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    HeadingLevel,
+    HeadingProps,
+    ModalProps,
+    ModalSize,
+    StackProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
     image,
 };
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 
-use requiem_core::models::Id;
-use requiem_core::query::QueryClient;
-use requiem_core::rest::endpoints::users::CatalogItem;
-use requiem_core::rest::{HttpClient, RestError};
-use requiem_core::state::AppState;
-use requiem_core::ui::{
-    CatalogKind, Fonts, ImageTarget, PendingImage, PendingUpload, ProfileDialog,
-    ProfileDialogState, SettingsUiState, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG,
-};
+use crate::shell::classes::profile_settings as c;
 
 const CATALOG_QUERY_KEY: &str = "collectibles-categories";
 
@@ -138,16 +159,18 @@ fn image_preview(
         .children([preview, note])
 }
 
-fn catalog_body(kind: CatalogKind, queries: &QueryClient, http: Option<&HttpClient>) -> Node {
+fn catalog_body(
+    kind: CatalogKind,
+    queries: &QueryClient,
+    http: Option<&HttpClient>,
+) -> Node {
     let items: Option<Vec<CatalogItem>> = match (kind.collectible_type(), http) {
         (Some(wanted), Some(http)) => {
             let http = http.clone();
             queries
                 .query_default::<Vec<CatalogItem>, _, RestError>(
                     CATALOG_QUERY_KEY,
-                    move || async move {
-                        users::list_catalog(&http).await
-                    },
+                    move || async move { users::list_catalog(&http).await },
                 )
                 .data
                 .map(|all| {

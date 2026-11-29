@@ -2,13 +2,24 @@ use std::collections::HashMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast_visit::{
+    Visit,
+    walk,
+};
 use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
+use oxc_span::{
+    GetSpan,
+    SourceType,
+};
 
-use crate::Error;
-use crate::resolve;
-use crate::svg::{self, SvgIcon};
+use crate::svg::{
+    self,
+    SvgIcon,
+};
+use crate::{
+    Error,
+    resolve,
+};
 
 #[derive(Debug, Clone)]
 pub enum ExportTarget {
@@ -106,7 +117,10 @@ fn module_id(key: &PropertyKey<'_>) -> Option<String> {
 }
 
 impl<'a> Visit<'a> for Scanner {
-    fn visit_object_property(&mut self, prop: &ObjectProperty<'a>) {
+    fn visit_object_property(
+        &mut self,
+        prop: &ObjectProperty<'a>,
+    ) {
         if let Some(id) = module_id(&prop.key) {
             let body = match &prop.value {
                 Expression::FunctionExpression(f) => f.body.as_deref(),
@@ -143,7 +157,10 @@ struct LiteralCollector {
 }
 
 impl<'a> Visit<'a> for LiteralCollector {
-    fn visit_string_literal(&mut self, lit: &StringLiteral<'a>) {
+    fn visit_string_literal(
+        &mut self,
+        lit: &StringLiteral<'a>,
+    ) {
         let value = lit.value.as_str();
         let mut chars = value.chars();
         let starts_with_move = matches!(chars.next(), Some('M' | 'm'));
@@ -165,7 +182,10 @@ impl<'a> Visit<'a> for LiteralCollector {
     }
 }
 
-fn scan_module_body(body: &FunctionBody<'_>, module: &mut Module) {
+fn scan_module_body(
+    body: &FunctionBody<'_>,
+    module: &mut Module,
+) {
     for stmt in &body.statements {
         match stmt {
             Statement::VariableDeclaration(decl) => {
@@ -237,7 +257,10 @@ fn scan_module_body(body: &FunctionBody<'_>, module: &mut Module) {
     }
 }
 
-fn collect_param_defaults(pattern: &BindingPattern<'_>, out: &mut Vec<(String, ParamDefault)>) {
+fn collect_param_defaults(
+    pattern: &BindingPattern<'_>,
+    out: &mut Vec<(String, ParamDefault)>,
+) {
     let BindingPattern::ObjectPattern(object) = pattern else {
         return;
     };
@@ -263,7 +286,10 @@ fn collect_param_defaults(pattern: &BindingPattern<'_>, out: &mut Vec<(String, P
     }
 }
 
-fn scan_expression(expr: &Expression<'_>, module: &mut Module) {
+fn scan_expression(
+    expr: &Expression<'_>,
+    module: &mut Module,
+) {
     match expr {
         Expression::SequenceExpression(seq) => {
             for e in &seq.expressions {
@@ -314,7 +340,10 @@ fn scan_expression(expr: &Expression<'_>, module: &mut Module) {
     }
 }
 
-fn read_export_map(map: &ObjectExpression<'_>, module: &mut Module) {
+fn read_export_map(
+    map: &ObjectExpression<'_>,
+    module: &mut Module,
+) {
     for prop in &map.properties {
         let ObjectPropertyKind::ObjectProperty(p) = prop else {
             continue;

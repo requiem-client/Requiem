@@ -1,7 +1,19 @@
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use crate::models::{Channel, Id};
+#[cfg(feature = "voice")]
+use std::sync;
+
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+};
 use crate::state::AppState;
 use crate::utils::voice_settings;
+#[cfg(feature = "voice")]
+use crate::voice;
 #[cfg(feature = "voice")]
 use crate::voice::audio;
 #[cfg(feature = "voice")]
@@ -10,12 +22,12 @@ use crate::voice::capture::preview;
 use crate::voice::local_mute;
 #[cfg(feature = "voice")]
 use crate::voice::video::frames;
-#[cfg(feature = "voice")]
-use crate::voice;
-#[cfg(feature = "voice")]
-use std::sync;
 
-pub fn join(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel) -> bool {
+pub fn join(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+    channel: &Channel,
+) -> bool {
     #[cfg(feature = "voice")]
     {
         if voice::current_channel() == Some((guild_id.get(), channel.id.get())) {
@@ -75,7 +87,10 @@ pub fn is_locally_muted(user_id: Id<UserMarker>) -> bool {
     }
 }
 
-pub fn set_locally_muted(user_id: Id<UserMarker>, muted: bool) {
+pub fn set_locally_muted(
+    user_id: Id<UserMarker>,
+    muted: bool,
+) {
     #[cfg(feature = "voice")]
     local_mute::set_muted(user_id.get(), muted);
     #[cfg(not(feature = "voice"))]
@@ -92,7 +107,10 @@ pub fn user_volume(user_id: Id<UserMarker>) -> f32 {
     }
 }
 
-pub fn set_user_volume(user_id: Id<UserMarker>, percent: f32) {
+pub fn set_user_volume(
+    user_id: Id<UserMarker>,
+    percent: f32,
+) {
     #[cfg(feature = "voice")]
     local_mute::set_volume_percent(user_id.get(), percent);
     #[cfg(not(feature = "voice"))]
@@ -100,12 +118,7 @@ pub fn set_user_volume(user_id: Id<UserMarker>, percent: f32) {
 }
 
 #[cfg(feature = "voice")]
-pub fn video_frame(
-    user_id: Id<UserMarker>,
-) -> Option<(
-    u64,
-    sync::Arc<preview::PreviewFrame>,
-)> {
+pub fn video_frame(user_id: Id<UserMarker>) -> Option<(u64, sync::Arc<preview::PreviewFrame>)> {
     frames::latest(user_id.get())
 }
 
@@ -116,7 +129,10 @@ pub fn is_streaming() -> bool {
     false
 }
 
-pub fn toggle_stream(guild_id: Id<GuildMarker>, channel_id: Id<ChannelMarker>) {
+pub fn toggle_stream(
+    guild_id: Id<GuildMarker>,
+    channel_id: Id<ChannelMarker>,
+) {
     #[cfg(feature = "voice")]
     match voice::own_stream_key() {
         Some(key) => voice::stop_stream(&key),

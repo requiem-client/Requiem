@@ -1,28 +1,28 @@
 [package]
-name = "requiem-h3"
-version = "0.1.0"
+name              = "requiem-h3"
+version           = "0.1.0"
 edition.workspace = true
+description       = "An HTTP/3 client whose QUIC handshake and HTTP/3 settings follow Chromium's: quinn-proto's state machine over BoringSSL (the same one the TCP connections use)"
 license.workspace = true
-publish = false
-description = "An HTTP/3 client whose QUIC handshake and HTTP/3 settings follow Chromium's: quinn-proto's state machine over BoringSSL (the same one the TCP connections use)"
+publish           = false
 
 [dependencies]
-requiem-db = { workspace = true }
-serde_json.workspace = true
-btls.workspace = true
-btls-sys.workspace = true
-bytes.workspace = true
+btls.workspace          = true
+btls-sys.workspace      = true
+bytes.workspace         = true
 foreign-types.workspace = true
-futures-core.workspace = true
-futures-util.workspace = true
-http.workspace = true
-quinn-proto = { workspace = true, features = ["ring"] }
-rand.workspace = true
-ring.workspace = true
-thiserror.workspace = true
-tokio = { workspace = true, features = ["net", "time", "sync", "rt", "macros"] }
-tracing = { workspace = true, features = ["log"] }
-wreq = { workspace = true, features = ["json", "stream", "cookies", "gzip", "brotli", "deflate", "zstd"] }
+futures-core.workspace  = true
+futures-util.workspace  = true
+http.workspace          = true
+quinn-proto             = { workspace = true, features = ["ring"] }
+rand.workspace          = true
+requiem-db              = { workspace = true }
+ring.workspace          = true
+serde_json.workspace    = true
+thiserror.workspace     = true
+tokio                   = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
+tracing                 = { workspace = true, features = ["log"] }
+wreq                    = { workspace = true, features = ["brotli", "cookies", "deflate", "gzip", "json", "stream", "zstd"] }
 
 [dev-dependencies]
 wreq-util.workspace = true

@@ -1,12 +1,25 @@
-use crate::plugins;
-use crate::ui::full_profile;
 use std::rc::Rc;
 
-use requiem_ui::components::{ModalProps, ModalSize, TextProps, TextVariant, div};
+use requiem_ui::components::{
+    ModalProps,
+    ModalSize,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
 
-use crate::state::{AppState, PLUGIN_MODAL_CONTEXT, PluginSurface};
-use crate::ui::plugin_view::{self, ViewEnv};
+use crate::plugins;
+use crate::state::{
+    AppState,
+    PLUGIN_MODAL_CONTEXT,
+    PluginSurface,
+};
+use crate::ui::full_profile;
+use crate::ui::plugin_view::{
+    self,
+    ViewEnv,
+};
 
 pub fn current(state: &AppState) -> Option<PluginSurface> {
     state.plugins.surfaces.with(|surfaces| {
@@ -28,7 +41,11 @@ fn modal_size(name: &str) -> ModalSize {
     }
 }
 
-pub fn build(surface: &PluginSurface, state: &AppState, env: &ViewEnv) -> Node {
+pub fn build(
+    surface: &PluginSurface,
+    state: &AppState,
+    env: &ViewEnv,
+) -> Node {
     let dismiss: Rc<dyn Fn()> = {
         let (plugins, plugin, view_id) = (
             state.plugins.clone(),

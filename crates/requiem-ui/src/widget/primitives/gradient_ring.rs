@@ -1,9 +1,26 @@
 use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{Colors, Gradient, Interpolation};
-use skia_safe::{Canvas, Color, Color4f, Paint, PaintStyle, Point, RRect, Rect, TileMode};
+use skia_safe::gradient::{
+    Colors,
+    Gradient,
+    Interpolation,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Color4f,
+    Paint,
+    PaintStyle,
+    Point,
+    RRect,
+    Rect,
+    TileMode,
+};
 
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct GradientRingWidget {
     start: Color,
@@ -13,13 +30,22 @@ pub struct GradientRingWidget {
 }
 
 impl GradientRingWidget {
-    pub fn new(start: Color, end: Color, angle: f32) -> Self {
+    pub fn new(
+        start: Color,
+        end: Color,
+        angle: f32,
+    ) -> Self {
         Self { start, end, angle }
     }
 }
 
 impl Widget for GradientRingWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let radius = style.corner_radius.min(rect.height / 2.0);
         if let Some(bg) = style.background {

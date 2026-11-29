@@ -1,9 +1,7 @@
+use super::container::div;
 use crate::classes::progress_bar as cls;
 use crate::node::Node;
 use crate::widget::primitives::ProgressFillWidget;
-
-use super::container::div;
-
 pub use crate::widget::primitives::forget_progress;
 
 pub struct ProgressBarProps {
@@ -15,7 +13,10 @@ pub struct ProgressBarProps {
 }
 
 impl ProgressBarProps {
-    pub fn new(key: u64, fraction: f32) -> Self {
+    pub fn new(
+        key: u64,
+        fraction: f32,
+    ) -> Self {
         Self { key, fraction }
     }
 

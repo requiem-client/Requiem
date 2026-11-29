@@ -1,13 +1,21 @@
-use crate::gateway::qos;
-use std::fs;
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
 use std::time::SystemTime;
-use std::time;
+use std::{
+    fs,
+    time,
+};
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
+
+use crate::gateway::qos;
 
 #[derive(Default, Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub struct Prefs {
@@ -69,12 +77,10 @@ fn db() -> &'static requiem_db::Db {
     db
 }
 
-static DEVELOPER_MODE: OnceLock<AtomicBool> =
-    OnceLock::new();
+static DEVELOPER_MODE: OnceLock<AtomicBool> = OnceLock::new();
 
 fn developer_mode_cell() -> &'static AtomicBool {
-    DEVELOPER_MODE
-        .get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
+    DEVELOPER_MODE.get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
 }
 
 pub fn developer_mode() -> bool {

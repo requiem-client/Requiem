@@ -1,7 +1,10 @@
 use std::collections::HashMap;
 use std::num::NonZeroU16;
 
-use davey::{DaveSession, MediaType};
+use davey::{
+    DaveSession,
+    MediaType,
+};
 
 use super::opcodes;
 
@@ -45,7 +48,10 @@ impl Dave {
         self.protocol_version != 0 && self.session.as_ref().is_some_and(DaveSession::is_ready)
     }
 
-    pub fn can_passthrough(&self, user_id: u64) -> bool {
+    pub fn can_passthrough(
+        &self,
+        user_id: u64,
+    ) -> bool {
         self.session
             .as_ref()
             .is_some_and(|s| s.is_ready() && s.can_passthrough(user_id))
@@ -109,7 +115,10 @@ impl Dave {
         }
     }
 
-    pub fn set_external_sender(&mut self, data: &[u8]) {
+    pub fn set_external_sender(
+        &mut self,
+        data: &[u8],
+    ) {
         tracing::debug!(bytes = data.len(), "dave external sender");
         let Some(session) = &mut self.session else {
             tracing::warn!("dave external sender arrived before the session existed");
@@ -204,7 +213,10 @@ impl Dave {
         DaveAction::TransitionReady(transition_id)
     }
 
-    pub fn on_execute_transition(&mut self, transition_id: u16) {
+    pub fn on_execute_transition(
+        &mut self,
+        transition_id: u16,
+    ) {
         self.execute_transition(transition_id);
     }
 
@@ -221,13 +233,20 @@ impl Dave {
         self.on_session_description(protocol_version, user_id, channel_id)
     }
 
-    pub fn recover(&mut self, user_id: u64, channel_id: u64) -> DaveAction {
+    pub fn recover(
+        &mut self,
+        user_id: u64,
+        channel_id: u64,
+    ) -> DaveAction {
         let version = self.protocol_version;
         self.on_session_description(version, user_id, channel_id);
         DaveAction::None
     }
 
-    fn execute_transition(&mut self, transition_id: u16) {
+    fn execute_transition(
+        &mut self,
+        transition_id: u16,
+    ) {
         let Some(target) = self.pending.remove(&transition_id) else {
             return;
         };
@@ -244,7 +263,10 @@ impl Dave {
         }
     }
 
-    pub fn encrypt_opus(&mut self, frame: &[u8]) -> Option<Vec<u8>> {
+    pub fn encrypt_opus(
+        &mut self,
+        frame: &[u8],
+    ) -> Option<Vec<u8>> {
         if !self.ready() {
             tracing::trace!(
                 bytes = frame.len(),
@@ -261,7 +283,10 @@ impl Dave {
         }
     }
 
-    pub fn encrypt_video(&mut self, frame: &[u8]) -> Option<Vec<u8>> {
+    pub fn encrypt_video(
+        &mut self,
+        frame: &[u8],
+    ) -> Option<Vec<u8>> {
         if !self.ready() {
             return None;
         }
@@ -278,7 +303,11 @@ impl Dave {
         }
     }
 
-    pub fn decrypt(&mut self, user_id: u64, frame: &[u8]) -> Option<Vec<u8>> {
+    pub fn decrypt(
+        &mut self,
+        user_id: u64,
+        frame: &[u8],
+    ) -> Option<Vec<u8>> {
         let session = self.session.as_mut()?;
         if !session.is_ready() && !session.can_passthrough(user_id) {
             tracing::trace!(

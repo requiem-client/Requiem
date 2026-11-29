@@ -1,14 +1,20 @@
+use std::cell::OnceCell;
+use std::collections;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+
+use serde::de::DeserializeOwned;
+use serde_json::value::RawValue;
+use serde_json::{
+    Value,
+    value as serde_json_value,
+};
+
 use crate::state::Action;
 #[cfg(feature = "voice")]
 use crate::voice;
-use serde_json::value as serde_json_value;
-use std::cell::OnceCell;
-use std::collections;
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use serde::de::DeserializeOwned;
-use serde_json::Value;
-use serde_json::value::RawValue;
 
 #[derive(Clone, Debug)]
 pub struct GatewayEvent {
@@ -18,7 +24,10 @@ pub struct GatewayEvent {
 }
 
 impl GatewayEvent {
-    pub fn from_raw(name: String, raw: Box<RawValue>) -> Self {
+    pub fn from_raw(
+        name: String,
+        raw: Box<RawValue>,
+    ) -> Self {
         Self {
             name,
             raw,
@@ -26,7 +35,10 @@ impl GatewayEvent {
         }
     }
 
-    pub fn new(name: impl Into<String>, data: Value) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        data: Value,
+    ) -> Self {
         let raw = serde_json_value::to_raw_value(&data).expect("a Value always serializes");
         Self {
             name: name.into(),
@@ -70,7 +82,10 @@ fn voice_wants(_name: &str) -> bool {
     false
 }
 
-pub fn summarize(name: &str, raw: &str) -> String {
+pub fn summarize(
+    name: &str,
+    raw: &str,
+) -> String {
     let value: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
     match name {
         "READY" => ready_summary(&value),
@@ -206,7 +221,10 @@ fn channel_summary(value: &Value) -> String {
     )
 }
 
-fn id_of(value: &Value, key: &str) -> String {
+fn id_of(
+    value: &Value,
+    key: &str,
+) -> String {
     match value.get(key) {
         Some(Value::String(id)) if !id.is_empty() => id.clone(),
         Some(Value::Number(id)) => id.to_string(),
@@ -215,7 +233,10 @@ fn id_of(value: &Value, key: &str) -> String {
     }
 }
 
-fn present(value: &Value, key: &str) -> &'static str {
+fn present(
+    value: &Value,
+    key: &str,
+) -> &'static str {
     match value.get(key) {
         Some(Value::String(text)) if !text.is_empty() => "present",
         Some(Value::Null) | None => "absent",

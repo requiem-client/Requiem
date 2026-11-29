@@ -1,63 +1,120 @@
-use crate::models::id;
-use crate::state::RtcState;
-use crate::ui::classes::channel_sidebar;
-use crate::ui::classes::channel_sidebar as cls;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::create_channel;
-use crate::ui::invite_modal::location;
-use crate::ui::invite_modal;
-use crate::ui::sidebar_resize;
-use crate::ui::voice_users;
-use crate::ui;
-use crate::utils::time;
-use crate::voice_control;
-use requiem_ui::colors;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TooltipProps;
-use requiem_ui::components::line_clamp_class;
-use requiem_ui::components::{HeadingLevel, TextVariant};
-use requiem_ui::icon_handle::Icon;
-use requiem_ui::icon_handle::IconSpec;
-use requiem_ui::widget::primitives::corner_radii;
-use requiem_ui::widget::primitives::has_any_corner_radius;
-use requiem_ui::widget::primitives;
-use skia_safe::RRect;
-use skia_safe::Rect;
-use skia_safe::image_filters;
 use std::cell::Cell;
-use std::cell;
-use std::cmp;
 use std::collections::HashMap;
-use std::collections;
-use std::env;
-use std::fs;
 use std::rc::Rc;
 use std::time::Duration;
+use std::{
+    cell,
+    cmp,
+    collections,
+    env,
+    fs,
+};
 
+use requiem_ui::colors;
 use requiem_ui::colors::SPINE_DEFAULT;
 use requiem_ui::components::{
-    ButtonProps, HeadingProps, NumberBadgeProps, Padding, StackProps, TextProps, div, icon,
-    icon_with_hover, number_badge, ScrollViewProps,
+    ButtonProps,
+    ButtonVariant,
+    HeadingLevel,
+    HeadingProps,
+    NumberBadgeProps,
+    Padding,
+    ScrollViewProps,
+    StackProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+    icon,
+    icon_with_hover,
+    line_clamp_class,
+    number_badge,
+};
+use requiem_ui::icon_handle::{
+    Icon,
+    IconSpec,
+};
+use requiem_ui::icons::{
+    CHEVRON_SMALL_DOWN,
+    CHEVRON_SMALL_UP,
+    GROUP_PLUS,
+    PLUS_SMALL,
+    THREAD_SPINE,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::timer::{TimeoutHandle, clear_timeout, set_timeout};
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetId, WidgetTree};
-use skia_safe::{Canvas, Color, Paint, Path, PathFillType};
+use requiem_ui::timer::{
+    TimeoutHandle,
+    clear_timeout,
+    set_timeout,
+};
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    corner_radii,
+    has_any_corner_radius,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetId,
+    WidgetTree,
+    primitives,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    Path,
+    PathFillType,
+    RRect,
+    Rect,
+    image_filters,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Guild, Id, Permissions};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Guild,
+    Id,
+    Permissions,
+    id,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
-use crate::state::AppState;
-use crate::ui::{TEXT_MUTED, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::icons::{
-    CHEVRON_SMALL_DOWN, CHEVRON_SMALL_UP, GROUP_PLUS, PLUS_SMALL, THREAD_SPINE,
+use crate::state::{
+    AppState,
+    RtcState,
+};
+use crate::ui::classes::{
+    channel_sidebar,
+    channel_sidebar as cls,
+};
+use crate::ui::invite_modal::location;
+use crate::ui::{
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    context_menu,
+    context_menus,
+    create_channel,
+    invite_modal,
+    sidebar_resize,
+    voice_users,
+};
+use crate::utils::time;
+use crate::{
+    ui,
+    voice_control,
 };
 
 #[derive(Clone)]
@@ -72,17 +129,20 @@ pub struct SidebarEnv {
     pub fonts: ui::Fonts,
 }
 
-const VERIFIED_GREEN: Color = Color::from_rgb(0x3d, 0x9e, 0x60);
+const VERIFIED_GREEN: Color = Color::from_rgb(0x3D, 0x9E, 0x60);
 
 struct FlowerBadge {
     color: Color,
 }
 
 impl Widget for FlowerBadge {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
-        let Some(mut flower) =
-            Path::from_svg(Icon::Named("shape/flower_star").path())
-        else {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
+        let Some(mut flower) = Path::from_svg(Icon::Named("shape/flower_star").path()) else {
             return;
         };
         flower.set_fill_type(PathFillType::EvenOdd);
@@ -99,18 +159,13 @@ impl Widget for FlowerBadge {
 }
 
 pub fn verified_badge() -> Node {
-    let check = Path::from_svg(Icon::Named("shape/badge_check").path())
-        .map(|_| {
-            icon(
-                IconSpec::Path(
-                    Icon::Named("shape/badge_check")
-                        .path()
-                        .to_string(),
-                ),
-                Color::WHITE,
-            )
-            .class(cls::BADGE_CHECK)
-        });
+    let check = Path::from_svg(Icon::Named("shape/badge_check").path()).map(|_| {
+        icon(
+            IconSpec::Path(Icon::Named("shape/badge_check").path().to_string()),
+            Color::WHITE,
+        )
+        .class(cls::BADGE_CHECK)
+    });
     let mut badge = div().class(cls::BADGE).child(
         Node::new(
             "span",
@@ -129,7 +184,12 @@ pub fn verified_badge() -> Node {
 struct PartnerMark;
 
 impl Widget for PartnerMark {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let scale = rect.width / 16.0;
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
@@ -153,7 +213,7 @@ pub fn partnered_badge() -> Node {
             Node::new(
                 "span",
                 FlowerBadge {
-                    color: Color::from_rgb(0x58, 0x65, 0xf2),
+                    color: Color::from_rgb(0x58, 0x65, 0xF2),
                 },
             )
             .class(cls::BADGE_FLOWER),
@@ -291,8 +351,7 @@ pub fn build(
                 .collect();
             categories.sort_by_key(|c| c.position.unwrap_or(0));
 
-            let mut by_parent: HashMap<Id<ChannelMarker>, Vec<&Channel>> =
-                HashMap::new();
+            let mut by_parent: HashMap<Id<ChannelMarker>, Vec<&Channel>> = HashMap::new();
             for channel in channels.iter().filter(viewable).filter(|c| !c.is_thread()) {
                 if let Some(parent) = channel.parent_id {
                     by_parent.entry(parent).or_default().push(channel);
@@ -324,12 +383,8 @@ pub fn build(
                     let (guild_id, category_id) = (guild.id, category.id);
                     let add = ButtonProps::default()
                         .variant(ButtonVariant::Bare)
-                        .extra_classes(vec![
-                            channel_sidebar::CATEGORY_ADD.to_string(),
-                        ])
-                        .on_click(move || {
-                            create_channel::open(guild_id, Some(category_id))
-                        })
+                        .extra_classes(vec![channel_sidebar::CATEGORY_ADD.to_string()])
+                        .on_click(move || create_channel::open(guild_id, Some(category_id)))
                         .build()
                         .child(
                             icon_with_hover(PLUS_SMALL, TEXT_SUBTLE, TEXT_STRONG)
@@ -385,7 +440,11 @@ fn spoofed_banner() -> Option<skia_safe::Image> {
     BANNER.with(Clone::clone)
 }
 
-fn guild_header(state: &AppState, guild: Option<&Guild>, env: &SidebarEnv) -> Node {
+fn guild_header(
+    state: &AppState,
+    guild: Option<&Guild>,
+    env: &SidebarEnv,
+) -> Node {
     let Some(guild) = guild else {
         return div().class(cls::GUILD_HEADER_WRAP).child(
             div().class(cls::GUILD_HEADER).child(
@@ -429,11 +488,9 @@ fn guild_header(state: &AppState, guild: Option<&Guild>, env: &SidebarEnv) -> No
     };
     if let Some((badge, label)) = badge {
         name_row = name_row.child(
-            div().class(cls::GUILD_BADGE_BOX).child(
-                TooltipProps::default()
-                    .text(label)
-                    .build(badge),
-            ),
+            div()
+                .class(cls::GUILD_BADGE_BOX)
+                .child(TooltipProps::default().text(label).build(badge)),
         );
     }
     name_row = name_row.child(
@@ -472,12 +529,7 @@ fn guild_header(state: &AppState, guild: Option<&Guild>, env: &SidebarEnv) -> No
             );
             HEADER_MENU.with(|m| m.set(Some(at)));
             context_menu::open(at.0, at.1, move || {
-                context_menus::guild_header_items(
-                    &state,
-                    &env.queries,
-                    &env.http,
-                    guild_id,
-                )
+                context_menus::guild_header_items(&state, &env.queries, &env.http, guild_id)
             });
         })
         .build()
@@ -492,12 +544,7 @@ fn guild_header(state: &AppState, guild: Option<&Guild>, env: &SidebarEnv) -> No
             ButtonProps::default()
                 .variant(ButtonVariant::Bare)
                 .extra_classes(vec![cls::GUILD_INVITE.to_string()])
-                .on_click(move || {
-                    invite_modal::open(
-                        invite_guild,
-                        location::HEADER_BUTTON,
-                    )
-                })
+                .on_click(move || invite_modal::open(invite_guild, location::HEADER_BUTTON))
                 .build()
                 .child(icon(GROUP_PLUS, TEXT_STRONG).class(cls::GUILD_INVITE_ICON)),
         );
@@ -601,11 +648,19 @@ struct HeaderLayerWidget {
 struct HoverProbeWidget(Box<dyn FnMut(bool)>);
 
 impl Widget for HoverProbeWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         primitives::BoxWidget.paint(canvas, rect, style);
     }
 
-    fn hover_path_changed(&mut self, inside: bool) {
+    fn hover_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         (self.0)(inside);
     }
 }
@@ -614,12 +669,16 @@ const HEADER_HEIGHT: f32 = 49.0;
 /// How far the list scrolls before the banner is gone.
 const BANNER_COLLAPSE_PX: f32 = 88.0;
 
-fn backdrop_blur(canvas: &Canvas, bounds: Rect, sigma: f32, alpha: f32) {
+fn backdrop_blur(
+    canvas: &Canvas,
+    bounds: Rect,
+    sigma: f32,
+    alpha: f32,
+) {
     if alpha <= 0.0 {
         return;
     }
-    let Some(blur) =
-        image_filters::blur((sigma, sigma), skia_safe::TileMode::Clamp, None, None)
+    let Some(blur) = image_filters::blur((sigma, sigma), skia_safe::TileMode::Clamp, None, None)
     else {
         return;
     };
@@ -634,13 +693,22 @@ fn backdrop_blur(canvas: &Canvas, bounds: Rect, sigma: f32, alpha: f32) {
 }
 
 impl Widget for HeaderLayerWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let value = self.value.clamp(0.0, 1.0);
         let area = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         canvas.save();
         // Round-clipped like the banner, so the sidebar's rounded corner holds.
         if has_any_corner_radius(style) {
-            canvas.clip_rrect(RRect::new_rect_radii(area, &corner_radii(style)), None, true);
+            canvas.clip_rrect(
+                RRect::new_rect_radii(area, &corner_radii(style)),
+                None,
+                true,
+            );
         } else {
             canvas.clip_rect(area, None, true);
         }
@@ -667,7 +735,12 @@ impl Widget for HeaderLayerWidget {
                 }
                 if glass > 0.0 {
                     let mut line = Paint::default();
-                    line.set_color(Color::from_argb((glass * 0.12 * 255.0) as u8, 171, 172, 178));
+                    line.set_color(Color::from_argb(
+                        (glass * 0.12 * 255.0) as u8,
+                        171,
+                        172,
+                        178,
+                    ));
                     canvas.draw_rect(
                         Rect::from_xywh(
                             glass_area.left,
@@ -708,7 +781,10 @@ fn thread_muted(thread: &Channel) -> bool {
 
 // Discord's thread relevance deadline: the latest activity plus the
 // auto-archive duration.
-fn relevance_deadline(state: &AppState, thread: &Channel) -> Option<i64> {
+fn relevance_deadline(
+    state: &AppState,
+    thread: &Channel,
+) -> Option<i64> {
     let metadata = thread.thread_metadata.as_ref()?;
     let last_message = state
         .read_states
@@ -726,7 +802,11 @@ struct ThreadStatus {
     relevant_until: Option<i64>,
 }
 
-fn thread_status(state: &AppState, thread: &Channel, now: i64) -> ThreadStatus {
+fn thread_status(
+    state: &AppState,
+    thread: &Channel,
+    now: i64,
+) -> ThreadStatus {
     let badge = state.read_states.badge(thread.id).get();
     let mentioned = badge.mentions > 0;
     let unread = badge.unread && !thread_muted(thread);
@@ -1008,8 +1088,7 @@ fn add_channel_row(
             let rtc = voice_state.voice.rtc.get();
             (
                 !voice_state.voice.in_channel(channel_id).is_empty(),
-                rtc.channel_id == Some(channel_id)
-                    && rtc.state != RtcState::Disconnected,
+                rtc.channel_id == Some(channel_id) && rtc.state != RtcState::Disconnected,
             )
         } else {
             (false, false)
@@ -1074,9 +1153,7 @@ fn add_channel_row(
                         ButtonProps::default()
                             .variant(ButtonVariant::Bare)
                             .extra_classes(vec![cls::CHANNEL_ROW_INVITE.to_string()])
-                            .on_click(move || {
-                                invite_modal::open_channel(guild_id, channel_id)
-                            })
+                            .on_click(move || invite_modal::open_channel(guild_id, channel_id))
                             .build()
                             .child(
                                 icon(GROUP_PLUS, TEXT_SECONDARY)
@@ -1107,9 +1184,6 @@ fn add_channel_row(
 
     tree.mount(list_id, row);
     if is_voice {
-        tree.mount(
-            list_id,
-            voice_users::list(state, guild_id, channel_id, env),
-        );
+        tree.mount(list_id, voice_users::list(state, guild_id, channel_id, env));
     }
 }

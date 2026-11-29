@@ -1,69 +1,114 @@
-use crate::images;
-use crate::models::Channel;
-use crate::models;
-use crate::plugins;
-use crate::rest::endpoints::guilds;
-use crate::rest::endpoints::messages::AttachmentPatch;
-use crate::rest::endpoints::messages::edit_message_attachments;
-use crate::rest::endpoints::messages;
-use crate::rest;
-use crate::state;
-use crate::ui::attachments;
-use crate::ui::classes::voice_users as classes_voice_users;
-use crate::ui::create_channel;
-use crate::ui::emoji_skin;
-use crate::ui::guild_settings;
-use crate::ui::invite_modal::location;
-use crate::ui::invite_modal;
-use crate::ui::media_viewer;
-use crate::ui::message_confirm;
-use crate::ui::message_edit;
-use crate::ui::message_embed;
-use crate::ui::notification_settings;
-use crate::ui::pins;
-use crate::ui::playground;
-use crate::ui::plugin_view;
-use crate::ui::reactions;
-use crate::ui::reply;
-use crate::ui::threads;
-use crate::ui::voice_users;
-use crate::ui;
-use crate::utils::link;
-use crate::utils::prefs;
-use crate::utils::voice_settings::slider_to_volume;
-use crate::utils::voice_settings::volume_to_slider;
-use crate::voice_control;
-use requiem_ui::app;
-use requiem_ui::classes::context_menu as classes_context_menu;
-use requiem_ui::components::IconPosition;
-use requiem_ui::components::SliderProps;
-use requiem_ui::components::TextProps;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::div;
-use requiem_ui::icons::Icon;
-use requiem_ui::node;
-use requiem_ui::timer;
-use requiem_ui::widget;
 use std::fmt::Display;
 use std::future::Future;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Duration;
 
-use requiem_ui::components::ContextItem;
+use requiem_ui::classes::context_menu as classes_context_menu;
+use requiem_ui::components::{
+    ContextItem,
+    IconPosition,
+    SliderProps,
+    TextProps,
+    TextVariant,
+    div,
+};
+use requiem_ui::icons::{
+    APPS,
+    BELL,
+    BOOST_GEM,
+    CALENDAR_PLUS,
+    CIRCLE_PLUS,
+    DOOR_EXIT,
+    FOLDER_PLUS,
+    GROUP_PLUS,
+    Icon,
+    SETTINGS,
+    SHIELD,
+};
+use requiem_ui::{
+    app,
+    icons,
+    node,
+    timer,
+    widget,
+};
 
 use crate::config::BackendConfig;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker, UserMarker};
-use crate::models::{Attachment, Id, Permissions};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+    UserMarker,
+};
+use crate::models::{
+    Attachment,
+    Channel,
+    Id,
+    Permissions,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
-use crate::rest::endpoints::relationships::{self, BLOCKED, FRIEND, PENDING_OUTGOING};
-use crate::ui::context_menu::{self as menu, ConfirmRequest, EditorCommand};
+use crate::rest::endpoints::messages::{
+    AttachmentPatch,
+    edit_message_attachments,
+};
+use crate::rest::endpoints::relationships::{
+    self,
+    BLOCKED,
+    FRIEND,
+    PENDING_OUTGOING,
+};
+use crate::rest::endpoints::{
+    guilds,
+    messages,
+};
+use crate::ui::classes::voice_users as classes_voice_users;
+use crate::ui::context_menu::{
+    self as menu,
+    ConfirmRequest,
+    EditorCommand,
+};
+use crate::ui::invite_modal::location;
 use crate::ui::profile_popout::relationship_kind;
-use requiem_ui::icons;
-use requiem_ui::icons::{
-    APPS, BELL, BOOST_GEM, CALENDAR_PLUS, CIRCLE_PLUS, DOOR_EXIT, FOLDER_PLUS, GROUP_PLUS,
-    SETTINGS, SHIELD,
+use crate::ui::{
+    attachments,
+    create_channel,
+    emoji_skin,
+    guild_settings,
+    invite_modal,
+    media_viewer,
+    message_confirm,
+    message_edit,
+    message_embed,
+    notification_settings,
+    pins,
+    playground,
+    plugin_view,
+    reactions,
+    reply,
+    threads,
+    voice_users,
+};
+use crate::utils::voice_settings::{
+    slider_to_volume,
+    volume_to_slider,
+};
+use crate::utils::{
+    link,
+    prefs,
+};
+use crate::{
+    images,
+    models,
+    plugins,
+    rest,
+    state,
+    ui,
+    voice_control,
 };
 
 #[derive(Clone)]
@@ -99,7 +144,12 @@ pub fn run_with_toast<E, Fut>(
     poll_outcome(outcome, success, failure, 0);
 }
 
-fn poll_outcome(outcome: Arc<Mutex<Option<bool>>>, success: String, failure: String, attempt: u32) {
+fn poll_outcome(
+    outcome: Arc<Mutex<Option<bool>>>,
+    success: String,
+    failure: String,
+    attempt: u32,
+) {
     timer::set_timeout(Duration::from_millis(100), move || {
         let done = outcome.lock().expect("outcome mutex poisoned").take();
         match done {
@@ -135,7 +185,10 @@ pub fn start_reply(target: &MessageTarget) {
     (menu::actions().editor_command)(EditorCommand::Focus);
 }
 
-pub fn message_link(env: &MenuEnv, target: &MessageTarget) -> String {
+pub fn message_link(
+    env: &MenuEnv,
+    target: &MessageTarget,
+) -> String {
     let guild = target.guild_id.map_or("@me".to_string(), |g| g.to_string());
     format!(
         "{}/channels/{guild}/{}/{}",
@@ -154,7 +207,10 @@ pub fn message_permissions(
     })
 }
 
-pub fn message_items(env: &MenuEnv, target: &MessageTarget) -> Vec<ContextItem> {
+pub fn message_items(
+    env: &MenuEnv,
+    target: &MessageTarget,
+) -> Vec<ContextItem> {
     let own = env.own_user_id == Some(target.author_id);
     let permissions = message_permissions(&env.state, target.channel_id);
     let mut items = Vec::new();
@@ -258,21 +314,11 @@ pub fn message_items(env: &MenuEnv, target: &MessageTarget) -> Vec<ContextItem> 
             .unwrap_or(false)
         {
             ContextItem::action(requiem_i18n::t!("pins-unpin-message"), move || {
-                pins::pin_action(
-                    channel_id,
-                    message_id,
-                    true,
-                    app::shift_held(),
-                )
+                pins::pin_action(channel_id, message_id, true, app::shift_held())
             })
         } else {
             ContextItem::action(requiem_i18n::t!("context-menus-pin-message"), move || {
-                pins::pin_action(
-                    channel_id,
-                    message_id,
-                    false,
-                    app::shift_held(),
-                )
+                pins::pin_action(channel_id, message_id, false, app::shift_held())
             })
         };
         items.push(item.icon_position(IconPosition::Leading).icon(icons::PIN));
@@ -320,20 +366,15 @@ pub fn message_items(env: &MenuEnv, target: &MessageTarget) -> Vec<ContextItem> 
     items
 }
 
-fn delete_item(env: &MenuEnv, target: &MessageTarget) -> ContextItem {
+fn delete_item(
+    env: &MenuEnv,
+    target: &MessageTarget,
+) -> ContextItem {
     let (env, channel_id, message_id) = (env.clone(), target.channel_id, target.id);
 
     ContextItem::action(
         requiem_i18n::t!("context-menus-delete-message"),
-        move || {
-            delete(
-                &env,
-                channel_id,
-                message_id,
-                app::shift_held(),
-                true,
-            )
-        },
+        move || delete(&env, channel_id, message_id, app::shift_held(), true),
     )
     .icon_position(IconPosition::Leading)
     .icon(icons::TRASH)
@@ -354,16 +395,18 @@ pub fn delete(
     }
 }
 
-pub fn delete_now(env: &MenuEnv, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
+pub fn delete_now(
+    env: &MenuEnv,
+    channel_id: Id<ChannelMarker>,
+    message_id: Id<MessageMarker>,
+) {
     let Some(http) = env.http.clone() else { return };
     run_with_toast(
         &env.queries,
         Vec::new(),
         requiem_i18n::t!("context-menus-message-deleted"),
         requiem_i18n::t!("context-menus-unable-to-delete-message"),
-        move || async move {
-            messages::delete_message(&http, channel_id, message_id).await
-        },
+        move || async move { messages::delete_message(&http, channel_id, message_id).await },
     );
 }
 
@@ -415,10 +458,7 @@ pub fn save_edit(
         String::new(),
         requiem_i18n::t!("context-menus-unable-to-edit-message"),
         move || async move {
-            messages::edit_message_content(
-                &http, channel_id, message_id, &original, &content,
-            )
-            .await
+            messages::edit_message_content(&http, channel_id, message_id, &original, &content).await
         },
     );
 }
@@ -483,9 +523,8 @@ pub fn file_actions(
     attachments: Option<&attachments::AttachmentsState>,
 ) -> message_embed::FileActions {
     let (images, on_save) = (env.images.clone(), env.on_save.clone());
-    let download: Rc<dyn Fn(&Attachment)> = Rc::new(move |a| {
-        message_embed::download_attachment(&images, on_save.clone(), a)
-    });
+    let download: Rc<dyn Fn(&Attachment)> =
+        Rc::new(move |a| message_embed::download_attachment(&images, on_save.clone(), a));
     let Some(state) = attachments else {
         return message_embed::FileActions {
             download,
@@ -608,11 +647,13 @@ pub struct UserTarget {
     pub webhook: bool,
 }
 
-pub fn voice_user_items(env: &MenuEnv, target: &UserTarget) -> Vec<ContextItem> {
+pub fn voice_user_items(
+    env: &MenuEnv,
+    target: &UserTarget,
+) -> Vec<ContextItem> {
     let mut items = user_items(env, target);
     let user_id = target.user_id;
-    if env.own_user_id == Some(user_id) || !voice_users::in_my_call(&env.state, user_id)
-    {
+    if env.own_user_id == Some(user_id) || !voice_users::in_my_call(&env.state, user_id) {
         return items;
     }
     let volume = SliderProps::default()
@@ -653,7 +694,10 @@ pub fn voice_user_items(env: &MenuEnv, target: &UserTarget) -> Vec<ContextItem> 
     items
 }
 
-pub fn user_items(env: &MenuEnv, target: &UserTarget) -> Vec<ContextItem> {
+pub fn user_items(
+    env: &MenuEnv,
+    target: &UserTarget,
+) -> Vec<ContextItem> {
     if target.webhook {
         return if prefs::developer_mode() {
             vec![copy_id_item(
@@ -713,7 +757,10 @@ pub fn user_items(env: &MenuEnv, target: &UserTarget) -> Vec<ContextItem> {
     items
 }
 
-fn copy_id_item(id: String, label: String) -> ContextItem {
+fn copy_id_item(
+    id: String,
+    label: String,
+) -> ContextItem {
     ContextItem::action(label, move || {
         menu::copy_with_toast(id.clone(), &requiem_i18n::t!("context-menus-id-copied"))
     })
@@ -771,7 +818,10 @@ fn relation_item(
     })
 }
 
-fn relationship_items(env: &MenuEnv, target: &UserTarget) -> Vec<ContextItem> {
+fn relationship_items(
+    env: &MenuEnv,
+    target: &UserTarget,
+) -> Vec<ContextItem> {
     let user_id = target.user_id;
     let kind = relationship_kind(&env.state.relationships, user_id);
     let menu_name = if target.guild_id.is_some() {
@@ -946,7 +996,10 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     ]
 }
 
-pub fn channel_link(guild_id: Option<Id<GuildMarker>>, channel_id: Id<ChannelMarker>) -> String {
+pub fn channel_link(
+    guild_id: Option<Id<GuildMarker>>,
+    channel_id: Id<ChannelMarker>,
+) -> String {
     let guild = guild_id.map_or("@me".to_string(), |g| g.to_string());
     format!("{}/channels/{guild}/{channel_id}", menu::web_base_url())
 }
@@ -966,9 +1019,7 @@ pub fn channel_items(
         .map(|channel| threads::menu_items(state, &channel))
         .unwrap_or_default();
     let notifications = guild_id
-        .map(|guild_id| {
-            notification_settings::channel_items(state, guild_id, channel_id)
-        })
+        .map(|guild_id| notification_settings::channel_items(state, guild_id, channel_id))
         .unwrap_or_default();
     let mut items = vec![
         ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-as-read")),
@@ -1127,7 +1178,10 @@ pub fn folder_items(
     ]
 }
 
-pub fn guild_items(state: &state::AppState, guild_id: Id<GuildMarker>) -> Vec<ContextItem> {
+pub fn guild_items(
+    state: &state::AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<ContextItem> {
     let can_manage = state.guilds.find(guild_id).is_some_and(|guild| {
         state
             .permissions
@@ -1139,18 +1193,11 @@ pub fn guild_items(state: &state::AppState, guild_id: Id<GuildMarker>) -> Vec<Co
         ContextItem::Separator,
         ContextItem::action(
             requiem_i18n::t!("context-menus-invite-to-server"),
-            move || {
-                invite_modal::open(
-                    guild_id,
-                    location::CONTEXT_MENU,
-                )
-            },
+            move || invite_modal::open(guild_id, location::CONTEXT_MENU),
         ),
         ContextItem::Separator,
     ];
-    items.extend(notification_settings::guild_items(
-        state, guild_id,
-    ));
+    items.extend(notification_settings::guild_items(state, guild_id));
     items.extend([
         ContextItem::unavailable(requiem_i18n::t!("context-menus-hide-muted-channels"))
             .checkbox(false),
@@ -1221,9 +1268,7 @@ pub fn channel_list_items(
     }
     items.push(ContextItem::action(
         requiem_i18n::t!("context-menus-invite-to-server"),
-        move || {
-            invite_modal::open(guild_id, location::CONTEXT_MENU)
-        },
+        move || invite_modal::open(guild_id, location::CONTEXT_MENU),
     ));
     items
 }
@@ -1252,9 +1297,7 @@ pub fn guild_header_items(
     manage.push(lead(
         ContextItem::action(
             requiem_i18n::t!("context-menus-invite-to-server"),
-            move || {
-                invite_modal::open(guild_id, location::HEADER)
-            },
+            move || invite_modal::open(guild_id, location::HEADER),
         ),
         GROUP_PLUS,
     ));
@@ -1263,13 +1306,7 @@ pub fn guild_header_items(
         manage.push(lead(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-server-settings"),
-                move || {
-                    guild_settings::open(
-                        &state,
-                        guild_id,
-                        guild_settings::SERVER_PROFILE_PAGE,
-                    )
-                },
+                move || guild_settings::open(&state, guild_id, guild_settings::SERVER_PROFILE_PAGE),
             ),
             SETTINGS,
         ));
@@ -1351,7 +1388,12 @@ pub fn guild_header_items(
     items
 }
 
-fn confirm_leave(queries: &QueryClient, http: &HttpClient, guild_id: Id<GuildMarker>, name: &str) {
+fn confirm_leave(
+    queries: &QueryClient,
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+    name: &str,
+) {
     let (queries, http) = (queries.clone(), http.clone());
     menu::confirm(ConfirmRequest {
         title: requiem_i18n::t!("context-menus-leave-server-title", name = name),
@@ -1364,9 +1406,7 @@ fn confirm_leave(queries: &QueryClient, http: &HttpClient, guild_id: Id<GuildMar
                 Vec::new(),
                 String::new(),
                 requiem_i18n::t!("context-menus-unable-to-leave-the-server"),
-                move || async move {
-                    guilds::leave_guild(&http, guild_id).await
-                },
+                move || async move { guilds::leave_guild(&http, guild_id).await },
             );
         }),
         critical: true,

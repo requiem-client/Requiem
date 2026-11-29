@@ -1,7 +1,10 @@
+use super::super::{
+    HttpClient,
+    RequestExtras,
+    RestError,
+};
 use crate::models::Id;
 use crate::models::id::marker::UserMarker;
-
-use super::super::{HttpClient, RequestExtras, RestError};
 
 pub const FRIEND: u8 = 1;
 pub const BLOCKED: u8 = 2;

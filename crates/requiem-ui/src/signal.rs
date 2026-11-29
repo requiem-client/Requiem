@@ -1,16 +1,30 @@
-use crate::paint;
-use crate::perf::Phase;
-use crate::perf;
 use std::any::Any;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
-use std::fmt as std_fmt;
-use std::hash;
-use std::mem;
-use std::path;
-use std::rc::{Rc, Weak};
+use std::rc::{
+    Rc,
+    Weak,
+};
+use std::{
+    fmt as std_fmt,
+    hash,
+    mem,
+    path,
+};
 
-use crate::widget::{Widget, WidgetId, WidgetTree};
+use crate::perf::Phase;
+use crate::widget::{
+    Widget,
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    paint,
+    perf,
+};
 
 thread_local! {
 
@@ -51,7 +65,10 @@ struct EffectState {
     owner: u64,
 }
 
-fn run_effect(effect: &Rc<EffectState>, tree: &mut WidgetTree) {
+fn run_effect(
+    effect: &Rc<EffectState>,
+    tree: &mut WidgetTree,
+) {
     effect.generation.set(effect.generation.get() + 1);
     RUNNING.with(|stack| stack.borrow_mut().push(effect.clone()));
     (effect.run)(tree);
@@ -67,7 +84,10 @@ fn run_effect(effect: &Rc<EffectState>, tree: &mut WidgetTree) {
 )]
 pub struct Effect(Rc<EffectState>);
 
-pub fn create_effect(f: impl Fn(&mut WidgetTree) + 'static, tree: &mut WidgetTree) -> Effect {
+pub fn create_effect(
+    f: impl Fn(&mut WidgetTree) + 'static,
+    tree: &mut WidgetTree,
+) -> Effect {
     let effect = Rc::new(EffectState {
         id: next_effect_id(),
         run: Box::new(f),
@@ -133,7 +153,10 @@ impl<T> Clone for Signal<T> {
 }
 
 impl<T> std_fmt::Debug for Signal<T> {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         f.write_str("Signal(..)")
     }
 }
@@ -164,17 +187,26 @@ impl<T> Signal<T> {
         });
     }
 
-    pub fn with<R>(&self, f: impl FnOnce(&T) -> R) -> R {
+    pub fn with<R>(
+        &self,
+        f: impl FnOnce(&T) -> R,
+    ) -> R {
         self.track();
         f(&self.0.borrow().value)
     }
 
-    pub fn with_untracked<R>(&self, f: impl FnOnce(&T) -> R) -> R {
+    pub fn with_untracked<R>(
+        &self,
+        f: impl FnOnce(&T) -> R,
+    ) -> R {
         f(&self.0.borrow().value)
     }
 
     #[track_caller]
-    pub fn set(&self, value: T) {
+    pub fn set(
+        &self,
+        value: T,
+    ) {
         if perf::profile_paint() {
             let at = std::panic::Location::caller();
             perf::record_widget_paint(
@@ -194,7 +226,10 @@ impl<T> Signal<T> {
     }
 
     #[track_caller]
-    pub fn update(&self, f: impl FnOnce(&mut T)) {
+    pub fn update(
+        &self,
+        f: impl FnOnce(&mut T),
+    ) {
         if perf::profile_paint() {
             let at = std::panic::Location::caller();
             perf::record_widget_paint(
@@ -214,7 +249,10 @@ impl<T> Signal<T> {
     }
 
     /// Changes the value without waking anyone. Pair it with `notify` or a narrower signal.
-    pub fn update_silent(&self, f: impl FnOnce(&mut T)) {
+    pub fn update_silent(
+        &self,
+        f: impl FnOnce(&mut T),
+    ) {
         f(&mut self.0.borrow_mut().value);
     }
 
@@ -289,7 +327,10 @@ impl<K: hash::Hash + Eq + Clone, V> KeyedSignal<K, V> {
     }
 
     /// Tracks `key` and nothing else.
-    pub fn watch(&self, key: &K) {
+    pub fn watch(
+        &self,
+        key: &K,
+    ) {
         let watched = self
             .keys
             .borrow_mut()
@@ -300,16 +341,26 @@ impl<K: hash::Hash + Eq + Clone, V> KeyedSignal<K, V> {
     }
 
     /// Reads the whole map, tracked on every key.
-    pub fn with<R>(&self, f: impl FnOnce(&HashMap<K, V>) -> R) -> R {
+    pub fn with<R>(
+        &self,
+        f: impl FnOnce(&HashMap<K, V>) -> R,
+    ) -> R {
         self.map.with(f)
     }
 
-    pub fn with_untracked<R>(&self, f: impl FnOnce(&HashMap<K, V>) -> R) -> R {
+    pub fn with_untracked<R>(
+        &self,
+        f: impl FnOnce(&HashMap<K, V>) -> R,
+    ) -> R {
         self.map.with_untracked(f)
     }
 
     /// Changes what is stored under `key` and wakes that key's readers and the whole-map readers.
-    pub fn update_key(&self, key: &K, f: impl FnOnce(&mut HashMap<K, V>)) {
+    pub fn update_key(
+        &self,
+        key: &K,
+        f: impl FnOnce(&mut HashMap<K, V>),
+    ) {
         self.map.update_silent(f);
         let watched = self.keys.borrow().get(key).cloned();
         if let Some(watched) = watched {
@@ -319,12 +370,18 @@ impl<K: hash::Hash + Eq + Clone, V> KeyedSignal<K, V> {
     }
 
     /// Changes the map in ways that can touch any key; wakes every reader.
-    pub fn update(&self, f: impl FnOnce(&mut HashMap<K, V>)) {
+    pub fn update(
+        &self,
+        f: impl FnOnce(&mut HashMap<K, V>),
+    ) {
         self.map.update_silent(f);
         self.wake_all();
     }
 
-    pub fn set(&self, value: HashMap<K, V>) {
+    pub fn set(
+        &self,
+        value: HashMap<K, V>,
+    ) {
         self.map.update_silent(|current| *current = value);
         self.wake_all();
     }
@@ -367,7 +424,10 @@ impl<T: Clone> Memo<T> {
     }
 }
 
-pub fn computed<T: Clone + 'static>(f: impl Fn() -> T + 'static, tree: &mut WidgetTree) -> Memo<T> {
+pub fn computed<T: Clone + 'static>(
+    f: impl Fn() -> T + 'static,
+    tree: &mut WidgetTree,
+) -> Memo<T> {
     let signal = Signal::new(None);
     let write = signal.clone();
     let effect = create_effect(
@@ -404,15 +464,19 @@ pub fn bind<W: Widget, T: Clone + 'static>(
 
 #[cfg(test)]
 mod tests {
-    use crate::font_system::make_font_system;
-    use crate::glyph_cache::GlyphCache;
-    use crate::widget::primitives::TextWidget;
-    use skia_safe::Color;
     use std::cell::RefCell;
     use std::rc::Rc;
+
+    use skia_safe::Color;
+
     use super::*;
+    use crate::font_system::make_font_system;
+    use crate::glyph_cache::GlyphCache;
     use crate::style::ComputedStyle;
-    use crate::widget::primitives::BoxWidget;
+    use crate::widget::primitives::{
+        BoxWidget,
+        TextWidget,
+    };
 
     fn test_tree() -> WidgetTree {
         WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default())

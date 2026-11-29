@@ -1,39 +1,82 @@
-use crate::shell;
-use requiem_core::logo_video;
-use requiem_core::rest;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::font_system;
-use requiem_ui::theme;
 use std::cell::RefCell;
-use std::panic;
-use std::process;
 use std::rc::Rc;
-use std::sync::Arc;
-use std::sync::Mutex;
-use tokio::runtime::Runtime;
-use tokio::task;
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::{
+    panic,
+    process,
+};
 
-use requiem_core::assets::{self, AssetsConfig, Progress, Stage};
+use requiem_core::assets::{
+    self,
+    AssetsConfig,
+    Progress,
+    Stage,
+};
 use requiem_core::logo_video::LogoFrames;
-use requiem_core::ui::logo::{Logo, LogoWidget};
-use requiem_core::ui::{Fonts, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::app::App;
-use requiem_ui::app::{WindowAction, request_window_action};
-use requiem_ui::components::{ButtonProps, TextProps, div};
+use requiem_core::ui::logo::{
+    Logo,
+    LogoWidget,
+};
+use requiem_core::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use requiem_core::{
+    logo_video,
+    rest,
+};
+use requiem_ui::app::{
+    App,
+    WindowAction,
+    request_window_action,
+};
+use requiem_ui::components::{
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    StackProps,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::control::section;
-use requiem_ui::event::{EventResult, MouseButton, UiEvent};
+use requiem_ui::event::{
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
+use requiem_ui::font_system::TextFonts;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::style::{ComputedStyle, cascade};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::style::{
+    ComputedStyle,
+    cascade,
+};
 use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetTree};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetTree,
+};
+use requiem_ui::{
+    font_system,
+    theme,
+};
 use skia_safe::Canvas;
 use skia_safe::font_style::Weight;
+use tokio::runtime::Runtime;
+use tokio::task;
 use winit::event_loop::EventLoopProxy;
 
+use crate::shell;
 use crate::shell::classes::splash as cls;
 
 pub const FLAG: &str = "--assets-splash";
@@ -59,11 +102,20 @@ pub enum SplashEvent {
 struct DragRoot;
 
 impl Widget for DragRoot {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         BoxWidget.paint(canvas, rect, style);
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         if let UiEvent::MouseDown {
             button: MouseButton::Left,
             ..
@@ -124,7 +176,11 @@ fn progress_phase(progress: Progress) -> Phase {
     }
 }
 
-fn build(state: &State, actions: &Actions, _config: &AssetsConfig) -> Node {
+fn build(
+    state: &State,
+    actions: &Actions,
+    _config: &AssetsConfig,
+) -> Node {
     let mut card = div().class(cls::CARD);
     match &state.phase {
         Phase::Working { label, fraction } => {
@@ -258,11 +314,9 @@ async fn load_logo(
             return None;
         }
     };
-    let decoded = task::spawn_blocking(move || {
-        logo_video::decode_logo_video(&path, LOGO_PX)
-    })
-    .await
-    .ok()?;
+    let decoded = task::spawn_blocking(move || logo_video::decode_logo_video(&path, LOGO_PX))
+        .await
+        .ok()?;
     match decoded {
         Ok(logo) => Some(logo),
         Err(e) => {
@@ -351,8 +405,7 @@ pub fn run(config: AssetsConfig) -> i32 {
     let state = Rc::new(RefCell::new(state));
     let tick: Signal<u64> = signal(0);
 
-    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> =
-        Arc::new(Mutex::new(None));
+    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> = Arc::new(Mutex::new(None));
     let send: Arc<dyn Fn(SplashEvent) + Send + Sync> = {
         let proxy_slot = proxy_slot.clone();
         Arc::new(move |event| {

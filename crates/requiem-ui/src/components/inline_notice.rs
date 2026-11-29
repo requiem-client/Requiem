@@ -1,8 +1,7 @@
-use crate::classes::inline_notice as classes_inline_notice;
-use crate::node::Node;
-
 use super::container::div;
 use super::text::TextProps;
+use crate::classes::inline_notice as classes_inline_notice;
+use crate::node::Node;
 
 pub struct InlineNoticeProps {
     pub text: String,

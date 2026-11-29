@@ -1,5 +1,3 @@
-use crate::fonts;
-use crate::perf;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -7,6 +5,10 @@ use cosmic_text::FontSystem;
 use cosmic_text::fontdb::Weight;
 
 use crate::glyph_cache::GlyphCache;
+use crate::{
+    fonts,
+    perf,
+};
 
 #[derive(Clone)]
 pub struct TextFonts {
@@ -56,16 +58,16 @@ pub const GG_SANS_MONO_FAMILY: &str = "gg sans mono";
 pub fn make_font_system() -> FontSystem {
     let mut system = FontSystem::new();
     let db = system.db_mut();
-    for bytes in fonts::gg_sans()
-        .iter()
-        .chain(fonts::gg_sans_mono())
-    {
+    for bytes in fonts::gg_sans().iter().chain(fonts::gg_sans_mono()) {
         db.load_font_data(bytes.clone());
     }
     system
 }
 
-pub fn gg_sans_family(weight: Weight, italic: bool) -> &'static str {
+pub fn gg_sans_family(
+    weight: Weight,
+    italic: bool,
+) -> &'static str {
     if !italic {
         return "gg sans";
     }

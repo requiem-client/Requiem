@@ -1,38 +1,72 @@
 pub type FillFn = Box<dyn FnMut(&mut [f32], f64) + Send>;
 
+#[cfg(not(windows))]
+pub use fallback::AudioOut;
 #[cfg(windows)]
 pub use wasapi::AudioOut;
 
-#[cfg(not(windows))]
-pub use fallback::AudioOut;
-
 #[cfg(windows)]
 mod wasapi {
-    use cpal::traits::DeviceTrait;
-    use cpal::traits::HostTrait;
-    use std::ptr;
-    use std::slice;
-    use std::sync::atomic::{AtomicBool, Ordering};
-    use std::sync::{Arc, mpsc};
-    use std::thread::Builder;
-    use std::thread::JoinHandle;
-    use windows::core::Error;
-    use windows::core;
+    use std::sync::atomic::{
+        AtomicBool,
+        Ordering,
+    };
+    use std::sync::{
+        Arc,
+        mpsc,
+    };
+    use std::thread::{
+        Builder,
+        JoinHandle,
+    };
+    use std::{
+        ptr,
+        slice,
+    };
 
-    use windows::Win32::Foundation::{CloseHandle, HANDLE};
+    use cpal::traits::{
+        DeviceTrait,
+        HostTrait,
+    };
+    use windows::Win32::Foundation::{
+        CloseHandle,
+        HANDLE,
+    };
     use windows::Win32::Media::Audio::{
-        AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, IAudioClient, IAudioClock,
-        IAudioRenderClient, IMMDeviceEnumerator, MMDeviceEnumerator, WAVEFORMATEX,
-        WAVEFORMATEXTENSIBLE, eConsole, eRender,
+        AUDCLNT_SHAREMODE_SHARED,
+        AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+        IAudioClient,
+        IAudioClock,
+        IAudioRenderClient,
+        IMMDeviceEnumerator,
+        MMDeviceEnumerator,
+        WAVEFORMATEX,
+        WAVEFORMATEXTENSIBLE,
+        eConsole,
+        eRender,
     };
     use windows::Win32::Media::Multimedia::KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
     use windows::Win32::System::Com::{
-        CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
+        CLSCTX_ALL,
+        COINIT_MULTITHREADED,
+        CoCreateInstance,
+        CoInitializeEx,
+        CoTaskMemFree,
         CoUninitialize,
     };
-    use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
-    use windows::Win32::System::Threading::{CreateEventA, WaitForSingleObject};
-    use windows::core::PCSTR;
+    use windows::Win32::System::Performance::{
+        QueryPerformanceCounter,
+        QueryPerformanceFrequency,
+    };
+    use windows::Win32::System::Threading::{
+        CreateEventA,
+        WaitForSingleObject,
+    };
+    use windows::core;
+    use windows::core::{
+        Error,
+        PCSTR,
+    };
 
     use super::FillFn;
 
@@ -102,7 +136,10 @@ mod wasapi {
             self.channels
         }
 
-        pub fn set_playing(&self, playing: bool) {
+        pub fn set_playing(
+            &self,
+            playing: bool,
+        ) {
             self.control.playing.store(playing, Ordering::Release);
         }
 
@@ -225,7 +262,10 @@ mod wasapi {
             })
         }
 
-        fn device_delay(&self, written_frames: u64) -> f64 {
+        fn device_delay(
+            &self,
+            written_frames: u64,
+        ) -> f64 {
             let (mut position, mut qpc_position) = (0u64, 0u64);
             // SAFETY: `self.clock` is a live IAudioClock and the out-pointers are valid locals.
             if unsafe {
@@ -285,7 +325,11 @@ mod wasapi {
             Ok(())
         }
 
-        fn run(self, control: &Control, mut fill: FillFn) {
+        fn run(
+            self,
+            control: &Control,
+            mut fill: FillFn,
+        ) {
             let mut started = false;
             let mut written_frames: u64 = 0;
             let result = (|| -> core::Result<()> {
@@ -343,10 +387,20 @@ mod wasapi {
 
 #[cfg(not(windows))]
 mod fallback {
-    use std::cell::{Cell, RefCell};
-    use std::sync::{Arc, Mutex};
+    use std::cell::{
+        Cell,
+        RefCell,
+    };
+    use std::sync::{
+        Arc,
+        Mutex,
+    };
 
-    use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+    use cpal::traits::{
+        DeviceTrait,
+        HostTrait,
+        StreamTrait,
+    };
 
     use super::FillFn;
 
@@ -386,7 +440,10 @@ mod fallback {
             self.config.channels
         }
 
-        pub fn set_playing(&self, playing: bool) {
+        pub fn set_playing(
+            &self,
+            playing: bool,
+        ) {
             self.playing.set(playing);
             let stream = self.stream.borrow();
             if playing {

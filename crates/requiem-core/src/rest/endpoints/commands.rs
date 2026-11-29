@@ -1,8 +1,10 @@
+use super::super::HttpClient;
 use crate::models::Id;
 use crate::models::application_command::CommandIndex;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-
-use super::super::HttpClient;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
 
 pub async fn fetch_index(
     http: &HttpClient,
@@ -26,7 +28,10 @@ pub async fn fetch_index(
     response.json().await.map_err(|e| e.to_string())
 }
 
-pub async fn send_interaction(http: &HttpClient, body: &serde_json::Value) -> Result<(), String> {
+pub async fn send_interaction(
+    http: &HttpClient,
+    body: &serde_json::Value,
+) -> Result<(), String> {
     http.request_with_json(
         "POST /interactions",
         wreq::Method::POST,

@@ -1,8 +1,12 @@
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use super::id::{
-    Id,
-    marker::{GuildMarker, UserMarker},
+use super::id::Id;
+use super::id::marker::{
+    GuildMarker,
+    UserMarker,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -34,7 +38,10 @@ pub struct User {
 }
 
 impl User {
-    pub fn display_name(&self, nick: Option<&str>) -> String {
+    pub fn display_name(
+        &self,
+        nick: Option<&str>,
+    ) -> String {
         nick.map(str::to_string)
             .or_else(|| self.global_name.clone())
             .unwrap_or_else(|| self.username.clone())
@@ -80,7 +87,10 @@ mod tests {
 
     #[test]
     fn censor_email_masks_local_part_to_its_exact_length() {
-        assert_eq!(User::censor_email("testing@example.com"), "*******@example.com");
+        assert_eq!(
+            User::censor_email("testing@example.com"),
+            "*******@example.com"
+        );
         assert_eq!(User::censor_email("a@b.co"), "*@b.co");
     }
 

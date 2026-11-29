@@ -1,19 +1,50 @@
-use crate::paint;
-use crate::perf;
-use crate::reveal;
-use crate::style::calc;
-use slotmap::{Key, KeyData};
 use std::slice;
 use std::time::Instant;
+
+use slotmap::{
+    Key,
+    KeyData,
+};
 use taffy::{
-    AvailableSpace, BlockContext, CacheTree, Display, Layout, LayoutBlockContainer,
-    LayoutFlexboxContainer, LayoutGridContainer, LayoutInput, LayoutOutput, LayoutPartialTree,
-    NodeId, ResolveOrZero, RoundTree, RunMode, Size, Style, TraversePartialTree, TraverseTree,
-    compute_block_layout, compute_cached_layout, compute_flexbox_layout, compute_grid_layout,
-    compute_hidden_layout, compute_leaf_layout, compute_root_layout, round_layout,
+    AvailableSpace,
+    BlockContext,
+    CacheTree,
+    Display,
+    Layout,
+    LayoutBlockContainer,
+    LayoutFlexboxContainer,
+    LayoutGridContainer,
+    LayoutInput,
+    LayoutOutput,
+    LayoutPartialTree,
+    NodeId,
+    ResolveOrZero,
+    RoundTree,
+    RunMode,
+    Size,
+    Style,
+    TraversePartialTree,
+    TraverseTree,
+    compute_block_layout,
+    compute_cached_layout,
+    compute_flexbox_layout,
+    compute_grid_layout,
+    compute_hidden_layout,
+    compute_leaf_layout,
+    compute_root_layout,
+    round_layout,
 };
 
-use crate::widget::{WidgetId, WidgetTree};
+use crate::style::calc;
+use crate::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    paint,
+    perf,
+    reveal,
+};
 
 pub(crate) fn node_id(id: WidgetId) -> NodeId {
     NodeId::from(id.data().as_ffi())
@@ -23,7 +54,10 @@ pub(crate) fn widget_id(node: NodeId) -> WidgetId {
     KeyData::from_ffi(u64::from(node)).into()
 }
 
-pub fn compute_layout(tree: &mut WidgetTree, available: Size<AvailableSpace>) {
+pub fn compute_layout(
+    tree: &mut WidgetTree,
+    available: Size<AvailableSpace>,
+) {
     let space_key = |space: AvailableSpace| match space {
         AvailableSpace::Definite(px) => px.to_bits(),
         AvailableSpace::MinContent => u32::MAX - 1,
@@ -106,7 +140,10 @@ fn reveal_requested(tree: &mut WidgetTree) -> bool {
 }
 
 impl WidgetTree {
-    fn style_of(&self, node: NodeId) -> &Style {
+    fn style_of(
+        &self,
+        node: NodeId,
+    ) -> &Style {
         &self.nodes[widget_id(node)].layout_style
     }
 
@@ -139,11 +176,8 @@ impl WidgetTree {
                             widget_node.classes.first().map_or("", String::as_str)
                         )
                     });
-                    let mut output = compute_leaf_layout(
-                        inputs,
-                        style,
-                        calc::resolve,
-                        |known, available| {
+                    let mut output =
+                        compute_leaf_layout(inputs, style, calc::resolve, |known, available| {
                             let started = Instant::now();
                             let size = widget.measure(known, available);
                             if let Some(name) = &profile {
@@ -153,8 +187,7 @@ impl WidgetTree {
                                 );
                             }
                             size
-                        },
-                    );
+                        });
 
                     let padding = style
                         .padding
@@ -193,15 +226,25 @@ impl TraversePartialTree for WidgetTree {
     where
         Self: 'a;
 
-    fn child_ids(&self, parent: NodeId) -> Self::ChildIter<'_> {
+    fn child_ids(
+        &self,
+        parent: NodeId,
+    ) -> Self::ChildIter<'_> {
         ChildIds(self.nodes[widget_id(parent)].children.iter())
     }
 
-    fn child_count(&self, parent: NodeId) -> usize {
+    fn child_count(
+        &self,
+        parent: NodeId,
+    ) -> usize {
         self.nodes[widget_id(parent)].children.len()
     }
 
-    fn get_child_id(&self, parent: NodeId, index: usize) -> NodeId {
+    fn get_child_id(
+        &self,
+        parent: NodeId,
+        index: usize,
+    ) -> NodeId {
         node_id(self.nodes[widget_id(parent)].children[index])
     }
 }
@@ -216,35 +259,62 @@ impl LayoutPartialTree for WidgetTree {
 
     type CustomIdent = String;
 
-    fn get_core_container_style(&self, node: NodeId) -> Self::CoreContainerStyle<'_> {
+    fn get_core_container_style(
+        &self,
+        node: NodeId,
+    ) -> Self::CoreContainerStyle<'_> {
         self.style_of(node)
     }
 
-    fn set_unrounded_layout(&mut self, node: NodeId, layout: &Layout) {
+    fn set_unrounded_layout(
+        &mut self,
+        node: NodeId,
+        layout: &Layout,
+    ) {
         self.nodes[widget_id(node)].unrounded_layout = *layout;
     }
 
-    fn resolve_calc_value(&self, val: *const (), basis: f32) -> f32 {
+    fn resolve_calc_value(
+        &self,
+        val: *const (),
+        basis: f32,
+    ) -> f32 {
         calc::resolve(val, basis)
     }
 
-    fn compute_child_layout(&mut self, node: NodeId, inputs: LayoutInput) -> LayoutOutput {
+    fn compute_child_layout(
+        &mut self,
+        node: NodeId,
+        inputs: LayoutInput,
+    ) -> LayoutOutput {
         self.compute_node(node, inputs, None)
     }
 }
 
 impl CacheTree for WidgetTree {
-    fn cache_get(&self, node: NodeId, input: &LayoutInput) -> Option<LayoutOutput> {
+    fn cache_get(
+        &self,
+        node: NodeId,
+        input: &LayoutInput,
+    ) -> Option<LayoutOutput> {
         self.nodes[widget_id(node)].layout_cache.get(input)
     }
 
-    fn cache_store(&mut self, node: NodeId, input: &LayoutInput, output: LayoutOutput) {
+    fn cache_store(
+        &mut self,
+        node: NodeId,
+        input: &LayoutInput,
+        output: LayoutOutput,
+    ) {
         self.nodes[widget_id(node)]
             .layout_cache
             .store(input, output)
     }
 
-    fn cache_clear(&mut self, node: NodeId) {
+    fn cache_clear(
+        &mut self,
+        node: NodeId,
+    ) {
         self.nodes[widget_id(node)].layout_cache.clear();
     }
 }
@@ -259,11 +329,17 @@ impl LayoutFlexboxContainer for WidgetTree {
     where
         Self: 'a;
 
-    fn get_flexbox_container_style(&self, node: NodeId) -> Self::FlexboxContainerStyle<'_> {
+    fn get_flexbox_container_style(
+        &self,
+        node: NodeId,
+    ) -> Self::FlexboxContainerStyle<'_> {
         self.style_of(node)
     }
 
-    fn get_flexbox_child_style(&self, child: NodeId) -> Self::FlexboxItemStyle<'_> {
+    fn get_flexbox_child_style(
+        &self,
+        child: NodeId,
+    ) -> Self::FlexboxItemStyle<'_> {
         self.style_of(child)
     }
 }
@@ -278,11 +354,17 @@ impl LayoutBlockContainer for WidgetTree {
     where
         Self: 'a;
 
-    fn get_block_container_style(&self, node: NodeId) -> Self::BlockContainerStyle<'_> {
+    fn get_block_container_style(
+        &self,
+        node: NodeId,
+    ) -> Self::BlockContainerStyle<'_> {
         self.style_of(node)
     }
 
-    fn get_block_child_style(&self, child: NodeId) -> Self::BlockItemStyle<'_> {
+    fn get_block_child_style(
+        &self,
+        child: NodeId,
+    ) -> Self::BlockItemStyle<'_> {
         self.style_of(child)
     }
 
@@ -306,39 +388,58 @@ impl LayoutGridContainer for WidgetTree {
     where
         Self: 'a;
 
-    fn get_grid_container_style(&self, node: NodeId) -> Self::GridContainerStyle<'_> {
+    fn get_grid_container_style(
+        &self,
+        node: NodeId,
+    ) -> Self::GridContainerStyle<'_> {
         self.style_of(node)
     }
 
-    fn get_grid_child_style(&self, child: NodeId) -> Self::GridItemStyle<'_> {
+    fn get_grid_child_style(
+        &self,
+        child: NodeId,
+    ) -> Self::GridItemStyle<'_> {
         self.style_of(child)
     }
 }
 
 impl RoundTree for WidgetTree {
-    fn get_unrounded_layout(&self, node: NodeId) -> Layout {
+    fn get_unrounded_layout(
+        &self,
+        node: NodeId,
+    ) -> Layout {
         self.nodes[widget_id(node)].unrounded_layout
     }
 
-    fn set_final_layout(&mut self, node: NodeId, layout: &Layout) {
+    fn set_final_layout(
+        &mut self,
+        node: NodeId,
+        layout: &Layout,
+    ) {
         self.nodes[widget_id(node)].layout = *layout;
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::font_system;
     use std::cell::RefCell;
     use std::rc::Rc;
 
     use skia_safe::Color;
     use skia_safe::font_style::Weight;
-    use taffy::{AlignItems, FlexDirection};
+    use taffy::{
+        AlignItems,
+        FlexDirection,
+    };
 
     use super::*;
+    use crate::font_system;
     use crate::glyph_cache::GlyphCache;
     use crate::style::ComputedStyle;
-    use crate::widget::primitives::{BoxWidget, TextWidget};
+    use crate::widget::primitives::{
+        BoxWidget,
+        TextWidget,
+    };
 
     #[test]
     fn baseline_alignment_uses_text_baselines() {
@@ -401,18 +502,29 @@ mod tests {
 
 #[cfg(test)]
 mod overflow_tests {
-    use crate::font_system;
     use std::cell::RefCell;
     use std::rc::Rc;
 
     use skia_safe::Color;
-    use taffy::{Dimension, FlexDirection, Overflow, Point};
+    use taffy::{
+        Dimension,
+        FlexDirection,
+        Overflow,
+        Point,
+    };
 
     use super::*;
+    use crate::font_system;
     use crate::glyph_cache::GlyphCache;
-    use crate::style::{ComputedStyle, TextLayoutStyle};
+    use crate::style::{
+        ComputedStyle,
+        TextLayoutStyle,
+    };
     use crate::widget::Widget;
-    use crate::widget::primitives::{BoxWidget, TextWidget};
+    use crate::widget::primitives::{
+        BoxWidget,
+        TextWidget,
+    };
 
     #[test]
     fn overflow_hidden_text_shrinks_in_a_narrow_row() {
@@ -460,11 +572,17 @@ mod overflow_tests {
 
 #[cfg(test)]
 mod calc_tests {
-    use taffy::{Dimension, FlexDirection};
+    use taffy::{
+        Dimension,
+        FlexDirection,
+    };
 
     use super::*;
     use crate::style::ComputedStyle;
-    use crate::style::values::{parse_dimension, parse_margin_token};
+    use crate::style::values::{
+        parse_dimension,
+        parse_margin_token,
+    };
     use crate::widget::primitives::BoxWidget;
 
     #[test]
@@ -494,21 +612,30 @@ mod calc_tests {
 
 #[cfg(test)]
 mod wrap_edge_tests {
-    use crate::font_system;
-    use crate::widget::primitives;
-    use skia_safe::font_style::Weight as Font_styleWeight;
-    use skia_safe::surfaces;
     use std::cell::RefCell;
     use std::collections::BTreeSet;
     use std::rc::Rc;
 
-    use skia_safe::Color;
-    use taffy::{Dimension, FlexDirection, LengthPercentage};
+    use skia_safe::font_style::Weight as Font_styleWeight;
+    use skia_safe::{
+        Color,
+        surfaces,
+    };
+    use taffy::{
+        Dimension,
+        FlexDirection,
+        LengthPercentage,
+    };
 
     use super::*;
+    use crate::font_system;
     use crate::glyph_cache::GlyphCache;
     use crate::style::ComputedStyle;
-    use crate::widget::primitives::{BoxWidget, TextWidget};
+    use crate::widget::primitives;
+    use crate::widget::primitives::{
+        BoxWidget,
+        TextWidget,
+    };
 
     #[test]
     fn text_beside_a_button_paints_the_lines_layout_reserved_room_for() {
@@ -571,14 +698,12 @@ mod wrap_edge_tests {
             let laid_out = tree.layout(body).size;
             heights.insert(laid_out.height as i32);
 
-            let mut surface =
-                surfaces::raster_n32_premul((1400, 400)).expect("raster surface");
+            let mut surface = surfaces::raster_n32_premul((1400, 400)).expect("raster surface");
             paint::paint(&mut tree, surface.canvas());
-            let painted_lines = primitives::painted_lines_of(
-                "Please check your email and follow the",
-            )
-            .expect("body painted")
-            .0;
+            let painted_lines =
+                primitives::painted_lines_of("Please check your email and follow the")
+                    .expect("body painted")
+                    .0;
             let reserved_lines = (laid_out.height / (14.0 * 1.2)).round() as usize;
             if painted_lines != reserved_lines {
                 mismatches.push((width, laid_out.width, reserved_lines, painted_lines));

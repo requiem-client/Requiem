@@ -1,5 +1,9 @@
-use sha2::{Digest, Sha256};
 use std::mem;
+
+use sha2::{
+    Digest,
+    Sha256,
+};
 
 pub fn prefix(plugin_id: &str) -> String {
     let hash = Sha256::digest(plugin_id.as_bytes());
@@ -13,7 +17,10 @@ pub fn view_class(plugin_id: &str) -> String {
     format!("{}--view", prefix(plugin_id))
 }
 
-pub fn scope_class(plugin_id: &str, class: &str) -> String {
+pub fn scope_class(
+    plugin_id: &str,
+    class: &str,
+) -> String {
     format!("{}-{}", prefix(plugin_id), sanitize_ident(class))
 }
 
@@ -35,7 +42,10 @@ pub struct Scoped {
     pub warnings: Vec<String>,
 }
 
-pub fn scope_stylesheet(plugin_id: &str, css: &str) -> Scoped {
+pub fn scope_stylesheet(
+    plugin_id: &str,
+    css: &str,
+) -> Scoped {
     let prefix = prefix(plugin_id);
     let root = format!(".{prefix}--view");
     let css = strip_comments(css);
@@ -129,7 +139,10 @@ fn scope_declarations(
     out
 }
 
-fn prefix_classes(selector: &str, prefix: &str) -> String {
+fn prefix_classes(
+    selector: &str,
+    prefix: &str,
+) -> String {
     let mut out = String::with_capacity(selector.len() + 16);
     let mut chars = selector.chars().peekable();
     while let Some(c) = chars.next() {
@@ -188,7 +201,10 @@ fn split_blocks(css: &str) -> Vec<(String, String)> {
     blocks
 }
 
-fn split_top_level(text: &str, separator: char) -> Vec<&str> {
+fn split_top_level(
+    text: &str,
+    separator: char,
+) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut depth = 0i32;
     let mut start = 0;

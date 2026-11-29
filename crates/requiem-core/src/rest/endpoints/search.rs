@@ -1,12 +1,20 @@
 use std::time::Duration;
-use tokio::time;
 
 use serde::Deserialize;
+use tokio::time;
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Id, Message};
-
-use super::super::{HttpClient, RestError};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+};
 
 pub const PAGE_SIZE: u32 = 25;
 
@@ -74,7 +82,10 @@ impl SearchParams {
             + usize::from(self.max_id.is_some())
     }
 
-    fn query_string(&self, offset: u32) -> String {
+    fn query_string(
+        &self,
+        offset: u32,
+    ) -> String {
         fn join(ids: impl IntoIterator<Item = String>) -> String {
             ids.into_iter().collect::<Vec<_>>().join(",")
         }

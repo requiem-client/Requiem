@@ -1,8 +1,14 @@
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use super::id::{
-    Id,
-    marker::{EmojiMarker, GuildMarker, RoleMarker, UserMarker},
+use super::id::Id;
+use super::id::marker::{
+    EmojiMarker,
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -64,7 +70,10 @@ impl Guild {
         }
     }
 
-    pub fn has_feature(&self, feature: &str) -> bool {
+    pub fn has_feature(
+        &self,
+        feature: &str,
+    ) -> bool {
         self.features.iter().any(|f| f == feature)
     }
 
@@ -124,15 +133,21 @@ pub enum RoleStyle {
 }
 
 impl RoleStyle {
-    pub fn defaults(self, solid: i64) -> (i64, Option<i64>, Option<i64>) {
+    pub fn defaults(
+        self,
+        solid: i64,
+    ) -> (i64, Option<i64>, Option<i64>) {
         match self {
             RoleStyle::Solid => (solid, None, None),
-            RoleStyle::Gradient => (0x9e6bff, Some(0x9fc1ff), None),
-            RoleStyle::Holographic => (0xa9c9ff, Some(0xffbbec), Some(0xffc3a0)),
+            RoleStyle::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
+            RoleStyle::Holographic => (0xA9C9FF, Some(0xFFBBEC), Some(0xFFC3A0)),
         }
     }
 
-    pub fn of(secondary: Option<i64>, tertiary: Option<i64>) -> Self {
+    pub fn of(
+        secondary: Option<i64>,
+        tertiary: Option<i64>,
+    ) -> Self {
         match (secondary, tertiary) {
             (_, Some(_)) => RoleStyle::Holographic,
             (Some(_), None) => RoleStyle::Gradient,

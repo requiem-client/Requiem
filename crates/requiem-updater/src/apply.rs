@@ -1,17 +1,32 @@
-use std::io::Write;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::process::Stdio;
-use std::time::{Duration, Instant};
-
-use serde::{Deserialize, Serialize};
-use std::env;
-use std::fs;
 use std::fs::OpenOptions;
-use std::io;
-use std::io::Error;
-use std::process;
-use std::thread;
+use std::io::{
+    Error,
+    Write,
+};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Command,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    fs,
+    io,
+    process,
+    thread,
+};
+
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 const JOURNAL: &str = "pending.json";
 const HEALTHY: &str = "healthy";
@@ -44,7 +59,11 @@ fn other(msg: impl Into<String>) -> Error {
 }
 
 fn files_under(dir: &Path) -> io::Result<Vec<PathBuf>> {
-    fn walk(base: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> io::Result<()> {
+    fn walk(
+        base: &Path,
+        dir: &Path,
+        out: &mut Vec<PathBuf>,
+    ) -> io::Result<()> {
         for entry in fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
@@ -77,7 +96,10 @@ fn old_name(target: &Path) -> PathBuf {
         .expect("some name is free")
 }
 
-fn move_file(from: &Path, to: &Path) -> io::Result<()> {
+fn move_file(
+    from: &Path,
+    to: &Path,
+) -> io::Result<()> {
     if fs::rename(from, to).is_ok() {
         return Ok(());
     }
@@ -86,7 +108,11 @@ fn move_file(from: &Path, to: &Path) -> io::Result<()> {
     Ok(())
 }
 
-pub fn swap(install: &Path, staged: &Path, version: &str) -> io::Result<Journal> {
+pub fn swap(
+    install: &Path,
+    staged: &Path,
+    version: &str,
+) -> io::Result<Journal> {
     let mut journal = Journal {
         version: version.to_string(),
         entries: Vec::new(),
@@ -128,7 +154,10 @@ pub fn swap(install: &Path, staged: &Path, version: &str) -> io::Result<Journal>
     }
 }
 
-pub fn rollback(install: &Path, journal: &Journal) -> io::Result<()> {
+pub fn rollback(
+    install: &Path,
+    journal: &Journal,
+) -> io::Result<()> {
     let mut first_error = None;
     for entry in journal.entries.iter().rev() {
         let target = install.join(&entry.target);
@@ -144,7 +173,10 @@ pub fn rollback(install: &Path, journal: &Journal) -> io::Result<()> {
     first_error.map_or(Ok(()), Err)
 }
 
-pub fn commit(install: &Path, journal: &Journal) {
+pub fn commit(
+    install: &Path,
+    journal: &Journal,
+) {
     for entry in &journal.entries {
         if let Some(old) = &entry.old {
             let _ = fs::remove_file(install.join(old));
@@ -152,7 +184,10 @@ pub fn commit(install: &Path, journal: &Journal) {
     }
 }
 
-fn save_journal(root: &Path, journal: &Journal) -> io::Result<()> {
+fn save_journal(
+    root: &Path,
+    journal: &Journal,
+) -> io::Result<()> {
     fs::create_dir_all(root)?;
     fs::write(
         root.join(JOURNAL),
@@ -164,7 +199,10 @@ fn load_journal(root: &Path) -> Option<Journal> {
     serde_json::from_slice(&fs::read(root.join(JOURNAL)).ok()?).ok()
 }
 
-pub fn commit_pending(install: &Path, root: &Path) {
+pub fn commit_pending(
+    install: &Path,
+    root: &Path,
+) {
     if let Some(journal) = load_journal(root) {
         commit(install, &journal);
         let _ = fs::remove_file(root.join(JOURNAL));
@@ -193,7 +231,10 @@ pub fn sweep_helpers(install: &Path) {
     }
 }
 
-fn log(root: &Path, line: &str) {
+fn log(
+    root: &Path,
+    line: &str,
+) {
     if let Ok(mut file) = OpenOptions::new()
         .create(true)
         .append(true)
@@ -207,7 +248,10 @@ fn writable_now(path: &Path) -> bool {
     !path.exists() || OpenOptions::new().write(true).open(path).is_ok()
 }
 
-pub fn wait_until_free(path: &Path, timeout: Duration) -> bool {
+pub fn wait_until_free(
+    path: &Path,
+    timeout: Duration,
+) -> bool {
     let start = Instant::now();
     while start.elapsed() < timeout {
         if writable_now(path) {
@@ -233,7 +277,12 @@ pub struct HelperArgs {
 }
 
 impl HelperArgs {
-    pub fn new(install: PathBuf, staged: PathBuf, version: String, exe_name: String) -> Self {
+    pub fn new(
+        install: PathBuf,
+        staged: PathBuf,
+        version: String,
+        exe_name: String,
+    ) -> Self {
         Self {
             install,
             staged,
@@ -253,7 +302,11 @@ impl HelperArgs {
     }
 }
 
-fn start(install: &Path, exe_name: &str, args: &[String]) -> io::Result<process::Child> {
+fn start(
+    install: &Path,
+    exe_name: &str,
+    args: &[String],
+) -> io::Result<process::Child> {
     Command::new(install.join(exe_name))
         .args(args)
         .current_dir(install)
@@ -334,7 +387,11 @@ pub fn run_helper(args: &HelperArgs) -> i32 {
     0
 }
 
-fn report(root: &Path, version: &str, reason: &str) {
+fn report(
+    root: &Path,
+    version: &str,
+    reason: &str,
+) {
     let report = Report {
         version: version.to_string(),
         reason: reason.to_string(),

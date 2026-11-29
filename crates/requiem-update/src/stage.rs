@@ -1,8 +1,22 @@
-use std::fs::{self, File};
-use std::io::{self, Read, Write};
-use std::path::{Component, Path, PathBuf};
+use std::fs::{
+    self,
+    File,
+};
+use std::io::{
+    self,
+    Read,
+    Write,
+};
+use std::path::{
+    Component,
+    Path,
+    PathBuf,
+};
 
-use crate::{Error, Result};
+use crate::{
+    Error,
+    Result,
+};
 
 #[derive(Debug, Clone)]
 pub struct ExtractRules {
@@ -55,7 +69,11 @@ struct Entry {
     is_dir: bool,
 }
 
-pub fn extract_zip(zip_path: &Path, dest: &Path, rules: &ExtractRules) -> Result<Vec<PathBuf>> {
+pub fn extract_zip(
+    zip_path: &Path,
+    dest: &Path,
+    rules: &ExtractRules,
+) -> Result<Vec<PathBuf>> {
     if dest.exists() {
         return Err(bad(format!("{} exists already", dest.display())));
     }

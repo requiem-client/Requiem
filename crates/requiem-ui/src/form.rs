@@ -1,11 +1,21 @@
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use crate::colors::TEXT_CRITICAL;
-use crate::components::{TextFieldProps, TextInputProps, TextProps};
+use crate::components::{
+    TextFieldProps,
+    TextInputProps,
+    TextProps,
+};
 use crate::node::Node;
-use crate::signal::{Signal, signal};
+use crate::signal::{
+    Signal,
+    signal,
+};
 
 pub const REQUIRED_MESSAGE: &str = "This field is required";
 
@@ -27,7 +37,10 @@ impl FormErrors {
         self.fields.is_empty() && self.general.is_none()
     }
 
-    pub fn field(&self, name: &str) -> Option<String> {
+    pub fn field(
+        &self,
+        name: &str,
+    ) -> Option<String> {
         self.fields.get(name).cloned()
     }
 
@@ -57,23 +70,38 @@ impl Form {
         }
     }
 
-    pub fn value(&self, key: &str) -> String {
+    pub fn value(
+        &self,
+        key: &str,
+    ) -> String {
         self.text.borrow().get(key).cloned().unwrap_or_default()
     }
 
-    pub fn trimmed(&self, key: &str) -> String {
+    pub fn trimmed(
+        &self,
+        key: &str,
+    ) -> String {
         self.value(key).trim().to_string()
     }
 
-    pub fn remove(&self, key: &str) {
+    pub fn remove(
+        &self,
+        key: &str,
+    ) {
         self.text.borrow_mut().remove(key);
     }
 
-    pub fn focus_on(&self, key: &'static str) {
+    pub fn focus_on(
+        &self,
+        key: &'static str,
+    ) {
         self.focus.set(Some(key));
     }
 
-    pub fn reset(&self, focus: Option<&'static str>) {
+    pub fn reset(
+        &self,
+        focus: Option<&'static str>,
+    ) {
         self.text.borrow_mut().clear();
         self.focus.set(focus);
         self.errors.set(FormErrors::default());
@@ -83,7 +111,10 @@ impl Form {
         self.errors.get()
     }
 
-    pub fn set_errors(&self, errors: FormErrors) {
+    pub fn set_errors(
+        &self,
+        errors: FormErrors,
+    ) {
         self.errors.set(errors);
     }
 
@@ -93,18 +124,28 @@ impl Form {
         }
     }
 
-    pub fn set_error(&self, field: &str, message: impl Into<String>) {
+    pub fn set_error(
+        &self,
+        field: &str,
+        message: impl Into<String>,
+    ) {
         let message = message.into();
         self.errors.update(|e| {
             e.fields.insert(field.to_string(), message);
         });
     }
 
-    pub fn set_general_error(&self, message: impl Into<String>) {
+    pub fn set_general_error(
+        &self,
+        message: impl Into<String>,
+    ) {
         self.errors.set(FormErrors::with_general(message));
     }
 
-    pub fn require(&self, keys: &[&'static str]) -> bool {
+    pub fn require(
+        &self,
+        keys: &[&'static str],
+    ) -> bool {
         let missing: HashMap<String, String> = keys
             .iter()
             .filter(|k| self.trimmed(k).is_empty())
@@ -124,7 +165,10 @@ impl Form {
         self.errors.get().general_message()
     }
 
-    pub fn input(&self, key: &'static str) -> TextInputProps {
+    pub fn input(
+        &self,
+        key: &'static str,
+    ) -> TextInputProps {
         let focused = self.focus.get() == Some(key);
         let (text, focus) = (self.text.clone(), self.focus.clone());
         TextInputProps::new()

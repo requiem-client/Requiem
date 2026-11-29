@@ -1,5 +1,7 @@
-use crate::utils::notification_settings;
-use crate::utils::voice_settings;
+use crate::utils::{
+    notification_settings,
+    voice_settings,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sound {
@@ -131,7 +133,11 @@ struct Pcm {
 }
 
 #[cfg_attr(not(feature = "sound"), allow(dead_code))]
-fn convert(pcm: &Pcm, rate: u32, channels: usize) -> Vec<f32> {
+fn convert(
+    pcm: &Pcm,
+    rate: u32,
+    channels: usize,
+) -> Vec<f32> {
     if pcm.channels == 0 || channels == 0 || pcm.samples.is_empty() {
         return Vec::new();
     }
@@ -162,18 +168,28 @@ fn convert(pcm: &Pcm, rate: u32, channels: usize) -> Vec<f32> {
 
 #[cfg(feature = "sound")]
 mod player {
-    use crate::utils::voice_settings;
-    use std::io::Cursor;
-    use std::io::ErrorKind;
+    use std::io::{
+        Cursor,
+        ErrorKind,
+    };
     use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-    use std::thread::Builder;
+    use std::sync::atomic::{
+        AtomicBool,
+        AtomicUsize,
+        Ordering,
+    };
     use std::thread;
-    use std::time::Duration;
-    use std::time::Instant;
-    use symphonia::default;
+    use std::thread::Builder;
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
-    use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+    use cpal::traits::{
+        DeviceTrait,
+        HostTrait,
+        StreamTrait,
+    };
     use symphonia::core::audio::SampleBuffer;
     use symphonia::core::codecs::DecoderOptions;
     use symphonia::core::errors::Error as SymphoniaError;
@@ -181,8 +197,14 @@ mod player {
     use symphonia::core::io::MediaSourceStream;
     use symphonia::core::meta::MetadataOptions;
     use symphonia::core::probe::Hint;
+    use symphonia::default;
 
-    use super::{Pcm, Sound, convert};
+    use super::{
+        Pcm,
+        Sound,
+        convert,
+    };
+    use crate::utils::voice_settings;
 
     const GAIN: f32 = 0.6;
 
@@ -193,13 +215,11 @@ mod player {
             log::debug!("sound {}: asset not available", sound.asset());
             return;
         };
-        let spawned = Builder::new()
-            .name("ui-sound".into())
-            .spawn(move || {
-                if let Err(why) = play_bytes(&bytes) {
-                    log::warn!("sound {}: {why}", sound.asset());
-                }
-            });
+        let spawned = Builder::new().name("ui-sound".into()).spawn(move || {
+            if let Err(why) = play_bytes(&bytes) {
+                log::warn!("sound {}: {why}", sound.asset());
+            }
+        });
         if let Err(err) = spawned {
             log::warn!("sound {}: could not start a thread: {err}", sound.asset());
         }
@@ -232,9 +252,7 @@ mod player {
         loop {
             let packet = match format.next_packet() {
                 Ok(packet) => packet,
-                Err(SymphoniaError::IoError(e))
-                    if e.kind() == ErrorKind::UnexpectedEof =>
-                {
+                Err(SymphoniaError::IoError(e)) if e.kind() == ErrorKind::UnexpectedEof => {
                     break;
                 }
                 Err(SymphoniaError::ResetRequired) => break,
@@ -343,8 +361,11 @@ mod player {
 
 #[cfg(test)]
 mod tests {
-    use std::env;
-    use std::fs;
+    use std::{
+        env,
+        fs,
+    };
+
     use super::*;
 
     #[test]

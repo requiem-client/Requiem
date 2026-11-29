@@ -1,26 +1,63 @@
-use quinn_proto::coding::Codec;
-use std::collections::{HashMap, VecDeque};
-use std::env;
-use std::error;
-use std::future;
-use std::mem;
+use std::collections::{
+    HashMap,
+    VecDeque,
+};
 use std::pin::Pin;
-use std::sync::Arc;
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
-use std::task::{Context, Poll};
-use std::time::Duration;
-use std::time::Instant;
-use tokio::time;
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicU8,
+    AtomicU64,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::task::{
+    Context,
+    Poll,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    error,
+    future,
+    mem,
+};
 
 use bytes::Bytes;
 use futures_core::Stream;
-use quinn_proto::{Dir, Event, ReadError, StreamId, VarInt, WriteError};
-use rand::{Rng, RngExt};
-use tokio::sync::{mpsc, oneshot};
+use quinn_proto::coding::Codec;
+use quinn_proto::{
+    Dir,
+    Event,
+    ReadError,
+    StreamId,
+    VarInt,
+    WriteError,
+};
+use rand::{
+    Rng,
+    RngExt,
+};
+use tokio::sync::{
+    mpsc,
+    oneshot,
+};
+use tokio::time;
 
-use crate::driver::{Driver, Error};
-use crate::qpack::{self, Decoder, Section};
+use crate::driver::{
+    Driver,
+    Error,
+};
+use crate::qpack::{
+    self,
+    Decoder,
+    Section,
+};
 
 pub const QPACK_MAX_TABLE_CAPACITY: u64 = 65536;
 pub const MAX_FIELD_SECTION_SIZE: u64 = 262144;
@@ -35,7 +72,7 @@ const STREAM_QPACK_ENCODER: u64 = 0x02;
 const STREAM_QPACK_DECODER: u64 = 0x03;
 
 const H3_NO_ERROR: u32 = 0x100;
-const H3_REQUEST_CANCELLED: u32 = 0x10c;
+const H3_REQUEST_CANCELLED: u32 = 0x10C;
 
 const READ_BUDGET: usize = 256 * 1024;
 const BODY_QUEUE: usize = 8;
@@ -72,7 +109,10 @@ pub struct ResponseBody {
 impl Stream for ResponseBody {
     type Item = Result<Bytes, Error>;
 
-    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+    fn poll_next(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Self::Item>> {
         let polled = self.rx.poll_recv(cx);
         if polled.is_ready() {
             let _ = self.wake.send(Command::Drained);
@@ -204,7 +244,11 @@ impl Connection {
         self.confirmed.load(Ordering::Acquire)
     }
 
-    pub async fn send(&self, head: RequestHead, body: RequestBody) -> Result<ResponseHead, Error> {
+    pub async fn send(
+        &self,
+        head: RequestHead,
+        body: RequestBody,
+    ) -> Result<ResponseHead, Error> {
         let (respond, response) = oneshot::channel();
         let key = self.keys.fetch_add(1, Ordering::Relaxed);
         self.commands
@@ -221,7 +265,10 @@ impl Connection {
     }
 }
 
-fn put_varint(out: &mut Vec<u8>, value: u64) {
+fn put_varint(
+    out: &mut Vec<u8>,
+    value: u64,
+) {
     let v = VarInt::from_u64(value).expect("varint range");
     let mut buf = bytes::BytesMut::new();
     Codec::encode(&v, &mut buf);
@@ -234,7 +281,7 @@ fn get_varint(data: &[u8]) -> Option<(u64, usize)> {
     if data.len() < len {
         return None;
     }
-    let mut value = (first & 0x3f) as u64;
+    let mut value = (first & 0x3F) as u64;
     for byte in &data[1..len] {
         value = (value << 8) | *byte as u64;
     }
@@ -255,7 +302,7 @@ pub fn settings_frame(rng: &mut impl Rng) -> Vec<u8> {
 
     put_varint(
         &mut payload,
-        0x1f * rng.random_range(0..(1u64 << 30)) + 0x21,
+        0x1F * rng.random_range(0..(1u64 << 30)) + 0x21,
     );
     put_varint(&mut payload, rng.random_range(0..u32::MAX) as u64);
     let mut frame = Vec::new();
@@ -415,7 +462,10 @@ impl Task {
         }
     }
 
-    fn handle(&mut self, command: Command) {
+    fn handle(
+        &mut self,
+        command: Command,
+    ) {
         match command {
             Command::Request {
                 key,
@@ -475,7 +525,12 @@ impl Task {
         }
     }
 
-    fn queue(&mut self, id: StreamId, data: &[u8], fin: bool) {
+    fn queue(
+        &mut self,
+        id: StreamId,
+        data: &[u8],
+        fin: bool,
+    ) {
         let out = self.out.entry(id).or_default();
         out.buf.extend_from_slice(data);
         out.fin |= fin;
@@ -721,7 +776,10 @@ impl Task {
         Ok(())
     }
 
-    fn process_uni(&mut self, id: StreamId) -> Result<(), Error> {
+    fn process_uni(
+        &mut self,
+        id: StreamId,
+    ) -> Result<(), Error> {
         let (kind, incoming) = self.peer_uni.get_mut(&id).unwrap();
         if kind.is_none() {
             match get_varint(&incoming.buf) {
@@ -802,7 +860,11 @@ impl Task {
         true
     }
 
-    fn progress(&mut self, id: StreamId, exchange: &mut Exchange) -> Result<(), Error> {
+    fn progress(
+        &mut self,
+        id: StreamId,
+        exchange: &mut Exchange,
+    ) -> Result<(), Error> {
         if !Self::deliver(exchange) {
             exchange.queued.clear();
             let _ = self

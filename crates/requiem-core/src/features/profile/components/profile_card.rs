@@ -1,40 +1,82 @@
-use crate::ui::author_style::TagPlace;
-use crate::ui::author_style;
-use crate::ui::classes::profile_popout;
-use crate::ui::classes::profile_popout as cls;
-use crate::ui::dim;
-use crate::ui::emoji_text;
-use crate::ui::twemoji;
-use requiem_ui::components::AvatarStatusSize;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Padding, StackProps};
-use requiem_ui::components;
-use requiem_ui::widget::primitives::MarkdownFeatures;
-use requiem_ui::widget::primitives::StatusCutout;
 use std::rc::Rc;
 
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{Colors, Gradient, Interpolation};
-use skia_safe::{Canvas, Color, Color4f, Paint, Point, RRect, Rect, TileMode};
-
-use requiem_ui::components::{ButtonProps, TextProps, avatar_with_status, div};
+use requiem_ui::components;
+use requiem_ui::components::{
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    Padding,
+    StackProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
+};
 use requiem_ui::node::Node;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::primitives::{
-    ImageWidget, PresenceStatus, corner_radii, has_any_corner_radius,
+    ImageWidget,
+    MarkdownFeatures,
+    PresenceStatus,
+    StatusCutout,
+    corner_radii,
+    has_any_corner_radius,
 };
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use skia_safe::gradient::shaders::linear_gradient;
+use skia_safe::gradient::{
+    Colors,
+    Gradient,
+    Interpolation,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Color4f,
+    Paint,
+    Point,
+    RRect,
+    Rect,
+    TileMode,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
 use crate::models::id::marker::UserMarker;
-use crate::models::{Id, UserProfile};
+use crate::models::{
+    Id,
+    UserProfile,
+};
 use crate::presence::CustomStatus;
-
-use crate::ui::custom_status::{BubbleActions, BubbleContent, bubble};
-use crate::ui::profile_popout::{ColorBoxWidget, badges_row, separator_dot};
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_STRONG, user_avatar_props};
+use crate::ui::author_style::TagPlace;
+use crate::ui::classes::{
+    profile_popout,
+    profile_popout as cls,
+};
+use crate::ui::custom_status::{
+    BubbleActions,
+    BubbleContent,
+    bubble,
+};
+use crate::ui::profile_popout::{
+    ColorBoxWidget,
+    badges_row,
+    separator_dot,
+};
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    author_style,
+    dim,
+    emoji_text,
+    twemoji,
+    user_avatar_props,
+};
 
 pub struct GradientBoxWidget {
     pub top: Color,
@@ -43,7 +85,12 @@ pub struct GradientBoxWidget {
 }
 
 impl Widget for GradientBoxWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let stop = (self.stop / rect.height.max(1.0)).clamp(0.0, 1.0);
         let colors = [
@@ -132,9 +179,7 @@ pub enum CardContainer {
 }
 
 pub fn footer_slot(child: Node) -> Node {
-    div()
-        .class(profile_popout::FOOTER)
-        .child(child)
+    div().class(profile_popout::FOOTER).child(child)
 }
 
 /// A user's bio with its inline markdown and emoji.
@@ -202,9 +247,7 @@ pub fn profile_card(
                     Node::new(
                         "div",
                         dim::DimWidget {
-                            cutout: view
-                                .status
-                                .map(|_| StatusCutout::ROUND_80),
+                            cutout: view.status.map(|_| StatusCutout::ROUND_80),
                         },
                     )
                     .class(cls::AVATAR_OVERLAY),

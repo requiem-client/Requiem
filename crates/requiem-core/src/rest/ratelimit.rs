@@ -1,9 +1,20 @@
-use crate::utils::backoff::Backoff;
-use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+
 use tokio::time;
 use wreq::header;
+
+use crate::utils::backoff::Backoff;
 
 const PROBE_POLL: Duration = Duration::from_millis(20);
 
@@ -34,7 +45,11 @@ enum Gate {
 }
 
 impl Inner {
-    fn gate(&mut self, route: &str, now: Instant) -> Gate {
+    fn gate(
+        &mut self,
+        route: &str,
+        now: Instant,
+    ) -> Gate {
         if let Some(at) = self.global_retry_after.filter(|&at| at > now) {
             return Gate::WaitUntil(at);
         }
@@ -83,7 +98,10 @@ impl RateLimiter {
         Self::default()
     }
 
-    pub async fn acquire(&self, route: &str) -> Permit {
+    pub async fn acquire(
+        &self,
+        route: &str,
+    ) -> Permit {
         loop {
             let gate = self.inner.lock().unwrap().gate(route, Instant::now());
             match gate {
@@ -102,7 +120,11 @@ impl RateLimiter {
         }
     }
 
-    pub fn observe(&self, route: &str, headers: &header::HeaderMap) {
+    pub fn observe(
+        &self,
+        route: &str,
+        headers: &header::HeaderMap,
+    ) {
         let get = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
         self.observe_values(
             route,
@@ -148,18 +170,17 @@ impl RateLimiter {
     }
 }
 
-static URL_BLOCKS: Mutex<Option<HashMap<String, (Instant, Backoff)>>> =
-    Mutex::new(None);
+static URL_BLOCKS: Mutex<Option<HashMap<String, (Instant, Backoff)>>> = Mutex::new(None);
 
-pub fn block_url(url: &str, retry_after_secs: Option<f64>) -> Duration {
+pub fn block_url(
+    url: &str,
+    retry_after_secs: Option<f64>,
+) -> Duration {
     let mut guard = URL_BLOCKS.lock().unwrap_or_else(|e| e.into_inner());
     let blocks = guard.get_or_insert_with(Default::default);
-    let entry = blocks.entry(url.to_string()).or_insert_with(|| {
-        (
-            Instant::now(),
-            Backoff::with_range(1_000, Some(60_000)),
-        )
-    });
+    let entry = blocks
+        .entry(url.to_string())
+        .or_insert_with(|| (Instant::now(), Backoff::with_range(1_000, Some(60_000))));
     let minimum = Duration::from_secs_f64(retry_after_secs.unwrap_or(5.0).clamp(0.0, 3600.0));
     let wait = entry.1.fail(Some(minimum));
     let until = Instant::now() + wait;
@@ -185,7 +206,10 @@ pub async fn wait_for_url(url: &str) {
     time::sleep_until(until.into()).await;
 }
 
-pub fn retry_delay(header: Option<f64>, body: Option<f64>) -> Duration {
+pub fn retry_delay(
+    header: Option<f64>,
+    body: Option<f64>,
+) -> Duration {
     Duration::from_secs_f64(header.or(body).unwrap_or(1.0).clamp(0.05, 30.0))
 }
 

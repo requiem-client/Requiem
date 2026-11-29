@@ -1,17 +1,28 @@
 mod helper;
 mod page;
 
-use base64::engine::general_purpose;
-use requiem_core::ui;
-use std::env;
-use std::fmt;
 use std::io::Write;
-use std::process::{Command, Stdio};
-use tokio::task;
+use std::process::{
+    Command,
+    Stdio,
+};
+use std::{
+    env,
+    fmt,
+};
 
 use base64::Engine;
-use requiem_core::auth::{CaptchaChallenge, CaptchaSolution};
-use serde::{Deserialize, Serialize};
+use base64::engine::general_purpose;
+use requiem_core::auth::{
+    CaptchaChallenge,
+    CaptchaSolution,
+};
+use requiem_core::ui;
+use serde::{
+    Deserialize,
+    Serialize,
+};
+use tokio::task;
 
 pub const FLAG: &str = "--captcha";
 

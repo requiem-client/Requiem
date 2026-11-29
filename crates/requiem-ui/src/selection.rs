@@ -1,12 +1,26 @@
-use crate::clipboard;
-use crate::paint;
 use std::cell::RefCell;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::time::{Duration, Instant};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use crate::event::{MouseButton, UiEvent};
-use crate::widget::{AbsoluteRect, WidgetId, WidgetTree};
+use crate::event::{
+    MouseButton,
+    UiEvent,
+};
+use crate::widget::{
+    AbsoluteRect,
+    WidgetId,
+    WidgetTree,
+};
+use crate::{
+    clipboard,
+    paint,
+};
 
 const MULTI_CLICK: Duration = Duration::from_millis(500);
 const MULTI_CLICK_SLOP: f32 = 4.0;
@@ -80,7 +94,10 @@ fn targets(tree: &WidgetTree) -> Vec<Target> {
     found
 }
 
-fn press_count(x: f32, y: f32) -> u32 {
+fn press_count(
+    x: f32,
+    y: f32,
+) -> u32 {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         let now = Instant::now();
@@ -99,7 +116,11 @@ fn press_count(x: f32, y: f32) -> u32 {
     })
 }
 
-pub fn after_dispatch(tree: &WidgetTree, event: &UiEvent, handler: Option<WidgetId>) -> bool {
+pub fn after_dispatch(
+    tree: &WidgetTree,
+    event: &UiEvent,
+    handler: Option<WidgetId>,
+) -> bool {
     match *event {
         UiEvent::MouseDown {
             x,
@@ -156,7 +177,11 @@ pub fn after_dispatch(tree: &WidgetTree, event: &UiEvent, handler: Option<Widget
     }
 }
 
-fn drag_to(tree: &WidgetTree, x: f32, y: f32) -> bool {
+fn drag_to(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> bool {
     let Some(anchor) = STATE.with(|s| s.borrow().anchor) else {
         return false;
     };

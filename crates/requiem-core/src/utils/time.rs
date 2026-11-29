@@ -1,8 +1,18 @@
-use chrono::{DateTime, Datelike, Local, TimeZone, Timelike, Utc};
-use std::sync::atomic::AtomicU8;
-use std::sync::atomic::Ordering;
-use std::time::SystemTime;
+use std::sync::atomic::{
+    AtomicU8,
+    Ordering,
+};
 use std::time;
+use std::time::SystemTime;
+
+use chrono::{
+    DateTime,
+    Datelike,
+    Local,
+    TimeZone,
+    Timelike,
+    Utc,
+};
 
 pub use crate::models::id::DISCORD_EPOCH_MS;
 

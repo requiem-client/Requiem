@@ -78,7 +78,10 @@ impl BackendConfig {
         )
     }
 
-    pub fn badge_icon_url(&self, icon_hash: &str) -> String {
+    pub fn badge_icon_url(
+        &self,
+        icon_hash: &str,
+    ) -> String {
         format!(
             "{}/badge-icons/{}.png?size=64",
             self.cdn_base_url.trim_end_matches('/'),
@@ -86,7 +89,10 @@ impl BackendConfig {
         )
     }
 
-    pub fn emoji_picture_url(&self, emoji_id: u64) -> String {
+    pub fn emoji_picture_url(
+        &self,
+        emoji_id: u64,
+    ) -> String {
         format!(
             "{}/emojis/{}.png?size=96",
             self.cdn_base_url.trim_end_matches('/'),
@@ -94,7 +100,10 @@ impl BackendConfig {
         )
     }
 
-    pub fn animated_emoji_url(&self, emoji_id: u64) -> String {
+    pub fn animated_emoji_url(
+        &self,
+        emoji_id: u64,
+    ) -> String {
         format!(
             "{}/emojis/{}.webp?size=96&animated=true",
             self.cdn_base_url.trim_end_matches('/'),
@@ -102,7 +111,10 @@ impl BackendConfig {
         )
     }
 
-    pub fn gif_emoji_url(&self, emoji_id: u64) -> String {
+    pub fn gif_emoji_url(
+        &self,
+        emoji_id: u64,
+    ) -> String {
         format!(
             "{}/emojis/{}.gif",
             self.cdn_base_url.trim_end_matches('/'),
@@ -136,7 +148,11 @@ impl BackendConfig {
         )
     }
 
-    pub fn app_icon_url(&self, application_id: &str, icon_hash: &str) -> String {
+    pub fn app_icon_url(
+        &self,
+        application_id: &str,
+        icon_hash: &str,
+    ) -> String {
         format!(
             "{}/app-icons/{}/{}.png?size=48",
             self.cdn_base_url.trim_end_matches('/'),
@@ -145,7 +161,10 @@ impl BackendConfig {
         )
     }
 
-    pub fn emoji_url(&self, emoji_id: u64) -> String {
+    pub fn emoji_url(
+        &self,
+        emoji_id: u64,
+    ) -> String {
         format!(
             "{}/emojis/{}.png?size=48",
             self.cdn_base_url.trim_end_matches('/'),

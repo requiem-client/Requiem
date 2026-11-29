@@ -1,8 +1,11 @@
-use crate::classes::status;
 use skia_safe::Color;
 
+use crate::classes::status;
 use crate::node::Node;
-use crate::widget::primitives::{PresenceStatus, StatusIndicatorWidget};
+use crate::widget::primitives::{
+    PresenceStatus,
+    StatusIndicatorWidget,
+};
 
 pub fn status_indicator(status: PresenceStatus) -> Node {
     let class = match status {
@@ -13,7 +16,7 @@ pub fn status_indicator(status: PresenceStatus) -> Node {
     };
     Node::new(
         "div",
-        StatusIndicatorWidget::new(status, Color::from_rgb(0x84, 0x85, 0x8d)),
+        StatusIndicatorWidget::new(status, Color::from_rgb(0x84, 0x85, 0x8D)),
     )
     .class(class)
 }

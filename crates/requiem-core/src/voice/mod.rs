@@ -1,22 +1,47 @@
-use crate::gateway::events;
-use crate::models::Permissions;
-use crate::models;
-use crate::state;
-use parking_lot::Mutex;
-use serde_json::{Value, json};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::sync::atomic;
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use std::sync::{
+    Arc,
+    atomic,
+};
 
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::opcodes as gw;
-use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
+use parking_lot::Mutex;
+use serde_json::{
+    Value,
+    json,
+};
+use tokio::sync::mpsc::{
+    UnboundedSender,
+    unbounded_channel,
+};
 
-use self::manager::{ConnectionConfig, VoiceFlags};
+use self::manager::{
+    ConnectionConfig,
+    VoiceFlags,
+};
 use self::status::RtcState;
-use self::stream::{StreamCreate, StreamServerUpdate, StreamType};
+use self::stream::{
+    StreamCreate,
+    StreamServerUpdate,
+    StreamType,
+};
+use crate::gateway::events::GatewayEvent;
+use crate::gateway::{
+    events,
+    opcodes as gw,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    Permissions,
+};
+use crate::{
+    models,
+    state,
+};
 
 pub mod attenuation;
 pub mod audio;
@@ -119,7 +144,10 @@ impl Default for State {
     }
 }
 
-pub fn init(outgoing: UnboundedSender<Value>, client: wreq::Client) {
+pub fn init(
+    outgoing: UnboundedSender<Value>,
+    client: wreq::Client,
+) {
     with(|s| {
         s.outgoing = Some(outgoing);
         s.client = Some(client);
@@ -134,7 +162,10 @@ pub fn set_gateway_session(session_id: String) {
     with(|s| s.gateway_session = Some(session_id));
 }
 
-pub fn join(guild_id: u64, channel_id: u64) {
+pub fn join(
+    guild_id: u64,
+    channel_id: u64,
+) {
     join_call(Call {
         guild: Some(guild_id),
         channel: channel_id,
@@ -180,7 +211,10 @@ pub fn join_channel(
     true
 }
 
-pub fn may_join(state: &state::AppState, channel: &models::Channel) -> bool {
+pub fn may_join(
+    state: &state::AppState,
+    channel: &models::Channel,
+) -> bool {
     state.can(channel, Permissions::CONNECT)
 }
 
@@ -209,7 +243,10 @@ pub fn set_camera(on: bool) {
     set_flag(|f| &f.camera, on);
 }
 
-fn set_flag(flag: impl Fn(&VoiceFlags) -> &atomic::AtomicBool, on: bool) {
+fn set_flag(
+    flag: impl Fn(&VoiceFlags) -> &atomic::AtomicBool,
+    on: bool,
+) {
     with(|s| {
         flag(&s.flags).store(on, Ordering::Relaxed);
 
@@ -240,7 +277,11 @@ pub fn current_call() -> Option<Call> {
     with(|s| s.target)
 }
 
-pub fn start_stream(guild_id: u64, channel_id: u64, preferred_region: &str) {
+pub fn start_stream(
+    guild_id: u64,
+    channel_id: u64,
+    preferred_region: &str,
+) {
     with(|s| {
         send_op(
             s,
@@ -283,7 +324,10 @@ pub fn stream_ping(stream_key: &str) {
     });
 }
 
-pub fn set_stream_paused(stream_key: &str, paused: bool) {
+pub fn set_stream_paused(
+    stream_key: &str,
+    paused: bool,
+) {
     with(|s| {
         send_op(
             s,
@@ -664,7 +708,11 @@ fn creds_changed(
     current.as_ref() != Some(&incoming)
 }
 
-fn send_op(s: &mut State, op: u8, d: Value) {
+fn send_op(
+    s: &mut State,
+    op: u8,
+    d: Value,
+) {
     if let Some(outgoing) = &s.outgoing {
         let _ = outgoing.send(json!({ "op": op, "d": d }));
     }
@@ -672,8 +720,8 @@ fn send_op(s: &mut State, op: u8, d: Value) {
 
 #[cfg(test)]
 mod tests {
-    use crate::models::Permissions as P;
     use super::*;
+    use crate::models::Permissions as P;
 
     #[test]
     fn move_is_detected_when_creds_change() {
@@ -710,14 +758,9 @@ mod tests {
     #[test]
     fn the_gateway_filter_forwards_voice_dispatches() {
         for name in HANDLED_EVENTS {
-            assert!(
-                events::is_wanted(name),
-                "{name} should be forwarded"
-            );
+            assert!(events::is_wanted(name), "{name} should be forwarded");
         }
-        assert!(!events::is_wanted(
-            "MESSAGE_CREATE_BUT_FOR_VOICE"
-        ));
+        assert!(!events::is_wanted("MESSAGE_CREATE_BUT_FOR_VOICE"));
     }
 
     #[test]

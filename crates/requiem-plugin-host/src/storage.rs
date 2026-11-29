@@ -1,8 +1,15 @@
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-use requiem_db::{Db, KvError, MAX_KEY_LEN};
+use requiem_db::{
+    Db,
+    KvError,
+    MAX_KEY_LEN,
+};
 
 pub(crate) struct KvStore {
     db: Db,
@@ -11,7 +18,12 @@ pub(crate) struct KvStore {
 }
 
 impl KvStore {
-    pub fn open(db: Db, plugin: &str, legacy: PathBuf, quota_kib: u32) -> KvStore {
+    pub fn open(
+        db: Db,
+        plugin: &str,
+        legacy: PathBuf,
+        quota_kib: u32,
+    ) -> KvStore {
         import_legacy(&db, plugin, &legacy);
         KvStore {
             db,
@@ -20,15 +32,25 @@ impl KvStore {
         }
     }
 
-    pub fn get(&self, key: &str) -> Option<Vec<u8>> {
+    pub fn get(
+        &self,
+        key: &str,
+    ) -> Option<Vec<u8>> {
         self.db.kv_get(&self.plugin, key)
     }
 
-    pub fn keys(&self, prefix: &str) -> Vec<String> {
+    pub fn keys(
+        &self,
+        prefix: &str,
+    ) -> Vec<String> {
         self.db.kv_keys(&self.plugin, prefix)
     }
 
-    pub fn set(&mut self, key: String, value: Vec<u8>) -> Result<(), (&'static str, String)> {
+    pub fn set(
+        &mut self,
+        key: String,
+        value: Vec<u8>,
+    ) -> Result<(), (&'static str, String)> {
         self.db
             .kv_set(&self.plugin, &key, &value, self.quota)
             .map_err(|err| match err {
@@ -41,7 +63,10 @@ impl KvStore {
             })
     }
 
-    pub fn delete(&mut self, key: &str) {
+    pub fn delete(
+        &mut self,
+        key: &str,
+    ) {
         if let Err(err) = self.db.kv_delete(&self.plugin, key) {
             log::warn!("plugin storage of {}: {err}", self.plugin);
         }
@@ -52,7 +77,11 @@ impl KvStore {
     }
 }
 
-fn import_legacy(db: &Db, plugin: &str, path: &Path) {
+fn import_legacy(
+    db: &Db,
+    plugin: &str,
+    path: &Path,
+) {
     db.import_once(&format!("plugin-storage:{plugin}"), |db| {
         let Ok(bytes) = fs::read(path) else {
             return Ok(());
@@ -87,8 +116,11 @@ fn decode(mut bytes: &[u8]) -> Option<BTreeMap<String, Vec<u8>>> {
 
 #[cfg(test)]
 mod tests {
-    use std::env;
-    use std::process;
+    use std::{
+        env,
+        process,
+    };
+
     use super::*;
 
     #[test]

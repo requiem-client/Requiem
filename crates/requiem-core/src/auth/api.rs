@@ -1,15 +1,18 @@
-use crate::rest;
-use requiem_ui::form;
 use std::collections::HashMap;
 use std::fmt as std_fmt;
 
+use requiem_ui::form;
 use serde::Serialize;
 use serde_json::Value;
 use thiserror::Error;
 
-use super::captcha::{CaptchaChallenge, CaptchaSolution};
+use super::captcha::{
+    CaptchaChallenge,
+    CaptchaSolution,
+};
 use crate::config::BackendConfig;
 use crate::properties::SuperProperties;
+use crate::rest;
 
 #[derive(Debug, Clone, Default)]
 pub struct ApiError {
@@ -34,7 +37,10 @@ impl From<ApiError> for form::FormErrors {
 }
 
 impl std_fmt::Display for ApiError {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         match (&self.message, self.fields.iter().next()) {
             (_, Some((field, msg))) => write!(f, "{field}: {msg}"),
             (Some(message), None) => f.write_str(message),
@@ -44,7 +50,10 @@ impl std_fmt::Display for ApiError {
 }
 
 impl ApiError {
-    pub fn parse(status: u16, body: &str) -> Self {
+    pub fn parse(
+        status: u16,
+        body: &str,
+    ) -> Self {
         let mut error = ApiError {
             status,
             ..Default::default()
@@ -79,7 +88,10 @@ impl ApiError {
         error
     }
 
-    pub fn field(&self, field: &str) -> Option<String> {
+    pub fn field(
+        &self,
+        field: &str,
+    ) -> Option<String> {
         self.fields.get(field).cloned()
     }
 }
@@ -146,7 +158,10 @@ pub(crate) async fn post_json(
     Ok(serde_json::from_str(&text).unwrap_or(Value::Null))
 }
 
-fn token_from(value: &Value, status_hint: u16) -> Result<String, AuthRequestError> {
+fn token_from(
+    value: &Value,
+    status_hint: u16,
+) -> Result<String, AuthRequestError> {
     if value.get("token").and_then(Value::as_str).is_some() {
         super::fingerprint::forget();
     }

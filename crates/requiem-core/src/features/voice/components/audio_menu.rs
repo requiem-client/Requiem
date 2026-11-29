@@ -1,12 +1,24 @@
-use crate::ui::classes::voice_users;
-use crate::ui;
-use crate::voice_control;
-use requiem_ui::components::{ContextItem, SliderProps, TextProps, TextVariant, div};
+use requiem_ui::components::{
+    ContextItem,
+    SliderProps,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
 
+use crate::ui::classes::voice_users;
 use crate::ui::context_menu as menu;
 use crate::utils::voice_settings::{
-    self, InputMode, InputProfile, slider_to_volume, volume_to_slider,
+    self,
+    InputMode,
+    InputProfile,
+    slider_to_volume,
+    volume_to_slider,
+};
+use crate::{
+    ui,
+    voice_control,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -15,7 +27,11 @@ pub enum Kind {
     Output,
 }
 
-pub fn open(kind: Kind, x: f32, y: f32) {
+pub fn open(
+    kind: Kind,
+    x: f32,
+    y: f32,
+) {
     menu::open_above(x, y - 4.0, move || items(kind));
 }
 
@@ -105,7 +121,10 @@ fn profile_label(profile: InputProfile) -> String {
     .to_string()
 }
 
-fn device_submenu(input: bool, chosen: Option<String>) -> ContextItem {
+fn device_submenu(
+    input: bool,
+    chosen: Option<String>,
+) -> ContextItem {
     let label = if input {
         requiem_i18n::t!("voice-input-device")
     } else {

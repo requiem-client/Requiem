@@ -1,11 +1,13 @@
-use crate::colors;
 use skia_safe::Color;
 
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::colors;
 use crate::font_system::TextFonts;
 use crate::node::Node;
 use crate::typography::TextVariant;
-
-use super::text::{TextProps, text};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum HeadingLevel {
@@ -68,7 +70,10 @@ crate::builder_fields!(HeadingProps {
 });
 
 impl HeadingProps {
-    pub fn new(level: HeadingLevel, content: impl Into<String>) -> Self {
+    pub fn new(
+        level: HeadingLevel,
+        content: impl Into<String>,
+    ) -> Self {
         Self {
             level,
             content: content.into(),

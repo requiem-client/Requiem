@@ -1,22 +1,49 @@
-use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::time::{
+    Duration,
+    SystemTime,
+    UNIX_EPOCH,
+};
+use std::{
+    env,
+    fs,
+};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use requiem_update::{
-    Artifact, KIND_IDENTITY, KIND_UPDATE, KeyEntry, KeySet, Signed, SigningKey, UpdateManifest,
-    fingerprint, sha256_hex, sign_key_from_seed,
+    Artifact,
+    KIND_IDENTITY,
+    KIND_UPDATE,
+    KeyEntry,
+    KeySet,
+    Signed,
+    SigningKey,
+    UpdateManifest,
+    fingerprint,
+    sha256_hex,
+    sign_key_from_seed,
 };
-use reqwest::Client;
-use reqwest::Url;
+use reqwest::{
+    Client,
+    Url,
+};
 use semver::Version;
-use std::env;
-use std::fs;
-use std::time::Duration;
 use tokio::time;
 
-use crate::util::{ok, step, warn};
+use crate::util::{
+    ok,
+    step,
+    warn,
+};
 
 const KEY_ENV: &str = "REQUIEM_SIGNING_KEY";
 
@@ -48,7 +75,10 @@ fn signing_key() -> Result<SigningKey> {
     Ok(sign_key_from_seed(&bytes))
 }
 
-pub fn keygen(id: Option<&str>, out: &Path) -> Result<i32> {
+pub fn keygen(
+    id: Option<&str>,
+    out: &Path,
+) -> Result<i32> {
     let id = id
         .map(String::from)
         .unwrap_or_else(|| format!("primary-{}", year(now())));
@@ -150,7 +180,12 @@ pub fn sign(args: SignArgs) -> Result<i32> {
     Ok(0)
 }
 
-pub fn resign(input: &Path, key_id: &str, valid_days: u64, out: &Path) -> Result<i32> {
+pub fn resign(
+    input: &Path,
+    key_id: &str,
+    valid_days: u64,
+    out: &Path,
+) -> Result<i32> {
     let key = signing_key()?;
     let keys = KeySet::from_entries([KeyEntry::new(key_id, &key.verifying_key())])?;
     let envelope = Signed::parse(
@@ -173,7 +208,11 @@ pub fn resign(input: &Path, key_id: &str, valid_days: u64, out: &Path) -> Result
     Ok(0)
 }
 
-pub fn identity(input: PathBuf, key_id: &str, out: &Path) -> Result<i32> {
+pub fn identity(
+    input: PathBuf,
+    key_id: &str,
+    out: &Path,
+) -> Result<i32> {
     let key = signing_key()?;
     let text =
         fs::read_to_string(&input).with_context(|| format!("reading {}", input.display()))?;
@@ -195,7 +234,11 @@ fn answer_text(body: &str) -> String {
         .unwrap_or_else(|| body.chars().take(200).collect())
 }
 
-async fn bearer(client: &Client, token_env: Option<&str>, audience: &str) -> Result<String> {
+async fn bearer(
+    client: &Client,
+    token_env: Option<&str>,
+    audience: &str,
+) -> Result<String> {
     if let Some(name) = token_env {
         return env::var(name).with_context(|| format!("{name} is not set"));
     }
@@ -251,7 +294,10 @@ async fn put(
     bail!("{path}: giving up: {last}")
 }
 
-fn expect_ok(path: &str, result: (u16, String)) -> Result<()> {
+fn expect_ok(
+    path: &str,
+    result: (u16, String),
+) -> Result<()> {
     let (status, message) = result;
     if !(200..300).contains(&status) {
         bail!("{path}: the server refused ({status}): {message}");
@@ -260,7 +306,10 @@ fn expect_ok(path: &str, result: (u16, String)) -> Result<()> {
     Ok(())
 }
 
-fn files_under(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+fn files_under(
+    dir: &Path,
+    out: &mut Vec<PathBuf>,
+) -> Result<()> {
     for entry in fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
         let path = entry?.path();
         if path.is_dir() {
@@ -411,7 +460,11 @@ pub fn keys_json(out: &Path) -> Result<i32> {
     Ok(0)
 }
 
-pub fn verify(file: &Path, key_id: &str, public: &str) -> Result<i32> {
+pub fn verify(
+    file: &Path,
+    key_id: &str,
+    public: &str,
+) -> Result<i32> {
     let keys = KeySet::from_entries([KeyEntry {
         id: key_id.to_string(),
         public: public.to_string(),
@@ -427,7 +480,10 @@ pub fn verify(file: &Path, key_id: &str, public: &str) -> Result<i32> {
     Ok(0)
 }
 
-fn write_signed(out: &Path, signed: &Signed) -> Result<()> {
+fn write_signed(
+    out: &Path,
+    signed: &Signed,
+) -> Result<()> {
     if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
         fs::create_dir_all(dir)?;
     }

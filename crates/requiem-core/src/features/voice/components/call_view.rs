@@ -1,39 +1,81 @@
-use crate::models::id::marker;
-use crate::state::RtcState;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::invite_modal;
-use crate::ui::lottie_icon;
-use crate::ui::voice_users;
-use crate::ui;
-use requiem_ui::colors;
-use requiem_ui::icons::Icon;
-use requiem_ui::paint as requiem_ui_paint;
-#[cfg(feature = "voice")]
-use skia_safe::images;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use requiem_ui::colors::{TEXT_SECONDARY, TEXT_STRONG};
+use requiem_ui::colors::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 use requiem_ui::components::{
-    ButtonProps, ButtonVariant, TextProps, TextVariant, TooltipProps, div, icon,
+    ButtonProps,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+    icon,
+};
+use requiem_ui::icons::{
+    APPS,
+    CHEVRON_SMALL_DOWN,
+    FULLSCREEN_ENTER,
+    GROUP_PLUS,
+    Icon,
+    MICROPHONE_SLASH,
+    MORE_HORIZONTAL,
+    WINDOW_LAUNCH,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use requiem_ui::{
+    colors,
+    paint as requiem_ui_paint,
+};
+#[cfg(feature = "voice")]
+use skia_safe::images;
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{GuildMarker, UserMarker};
-use crate::models::{Channel, Id, User};
-use crate::state::{AppState, VoiceState};
+use crate::models::id::marker;
+use crate::models::id::marker::{
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    User,
+};
+use crate::state::{
+    AppState,
+    RtcState,
+    VoiceState,
+};
 use crate::ui::classes::call_view as cls;
-use crate::voice_control;
-use requiem_ui::icons::{
-    APPS, CHEVRON_SMALL_DOWN, FULLSCREEN_ENTER, GROUP_PLUS, MICROPHONE_SLASH, MORE_HORIZONTAL,
-    WINDOW_LAUNCH,
+use crate::ui::{
+    context_menu,
+    context_menus,
+    invite_modal,
+    lottie_icon,
+    voice_users,
+};
+use crate::{
+    ui,
+    voice_control,
 };
 
 #[derive(Clone)]
@@ -66,8 +108,7 @@ pub fn build(
     let (state, channel, env) = (state.clone(), channel.clone(), env.clone());
     Node::reactive(move || {
         let rtc = state.voice.rtc.get();
-        let in_call =
-            rtc.channel_id == Some(channel.id) && rtc.state != RtcState::Disconnected;
+        let in_call = rtc.channel_id == Some(channel.id) && rtc.state != RtcState::Disconnected;
         if in_call {
             call(&state, guild_id, &channel, &env)
         } else {
@@ -97,14 +138,22 @@ fn avatar(
     props.build().class(class)
 }
 
-fn tile_color(user_id: Id<UserMarker>, user: Option<&User>) -> Option<Color> {
+fn tile_color(
+    user_id: Id<UserMarker>,
+    user: Option<&User>,
+) -> Option<Color> {
     let user = user?;
     user.avatar
         .is_none()
         .then(|| ui::default_avatar_color(user_id, &user.discriminator))
 }
 
-fn prejoin(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel, env: &CallEnv) -> Node {
+fn prejoin(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+    channel: &Channel,
+    env: &CallEnv,
+) -> Node {
     let members = state.voice.in_channel(channel.id);
     let names: Vec<String> = members
         .iter()
@@ -166,7 +215,10 @@ fn css_color(color: Color) -> String {
     format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b())
 }
 
-fn tile_size(count: usize, (w, h): (f32, f32)) -> (usize, f32, f32) {
+fn tile_size(
+    count: usize,
+    (w, h): (f32, f32),
+) -> (usize, f32, f32) {
     let count = count.max(1);
     let cols = (count as f32).sqrt().ceil() as usize;
     let rows = count.div_ceil(cols);
@@ -175,7 +227,12 @@ fn tile_size(count: usize, (w, h): (f32, f32)) -> (usize, f32, f32) {
     (cols, width, width * 9.0 / 16.0)
 }
 
-fn call(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel, env: &CallEnv) -> Node {
+fn call(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+    channel: &Channel,
+    env: &CallEnv,
+) -> Node {
     let stage_size = STAGE.with(Clone::clone);
     let tiles = {
         let (state, env, channel_id) = (state.clone(), env.clone(), channel.id);
@@ -352,7 +409,12 @@ fn invite_tile(
         )
 }
 
-fn controls(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel, env: &CallEnv) -> Node {
+fn controls(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+    channel: &Channel,
+    env: &CallEnv,
+) -> Node {
     let channel_id = channel.id;
     let mine = state.voice.mine();
     let camera_on = mine.as_ref().is_some_and(|s| s.self_video);
@@ -479,12 +541,7 @@ fn controls(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel, env:
             Rc::new(|| {}),
         ),
         button(
-            lottie_icon::hover(
-                lottie_icon::SOUNDBOARD,
-                Color::WHITE,
-                Color::WHITE,
-                20.0,
-            ),
+            lottie_icon::hover(lottie_icon::SOUNDBOARD, Color::WHITE, Color::WHITE, 20.0),
             requiem_i18n::t!("voice-open-soundboard").to_string(),
             None,
             Rc::new(|| {}),
@@ -498,13 +555,8 @@ fn controls(state: &AppState, guild_id: Id<GuildMarker>, channel: &Channel, env:
             .on_click(voice_control::disconnect)
             .build()
             .child(
-                lottie_icon::hover(
-                    lottie_icon::END_CALL,
-                    Color::WHITE,
-                    Color::WHITE,
-                    20.0,
-                )
-                .class(cls::CALL_GLYPH),
+                lottie_icon::hover(lottie_icon::END_CALL, Color::WHITE, Color::WHITE, 20.0)
+                    .class(cls::CALL_GLYPH),
             ),
         requiem_i18n::t!("voice-disconnect").to_string(),
     );
@@ -522,7 +574,12 @@ struct VideoTile {
 }
 
 impl Widget for VideoTile {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         #[cfg(not(feature = "voice"))]
         let _ = self.user_id;
         #[cfg(feature = "voice")]
@@ -536,9 +593,8 @@ impl Widget for VideoTile {
                     None,
                 );
                 let data = skia_safe::Data::new_copy(&frame.rgba);
-                *cached =
-                    images::raster_from_data(&info, data, frame.width as usize * 4)
-                        .map(|image| (id, image));
+                *cached = images::raster_from_data(&info, data, frame.width as usize * 4)
+                    .map(|image| (id, image));
             }
         }
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);

@@ -1,26 +1,32 @@
-use crate::classes::form_item as classes_form_item;
-use crate::classes::form_item as cls;
-use crate::colors::{TEXT_CRITICAL, TEXT_STRONG};
-use crate::font_system::TextFonts;
-use crate::font_system;
-use crate::icon_handle;
-use crate::icons;
 use skia_safe::font_style::Weight;
-
-use crate::node::Node;
 
 use super::container::div;
 use super::icon::icon;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::{
+    form_item as classes_form_item,
+    form_item as cls,
+};
+use crate::colors::{
+    TEXT_CRITICAL,
+    TEXT_STRONG,
+};
+use crate::font_system::TextFonts;
+use crate::node::Node;
+use crate::{
+    font_system,
+    icon_handle,
+    icons,
+};
 
 pub fn field_error(message: String) -> Node {
     let fonts = font_system::resolve(None);
     div()
         .class(classes_form_item::ERROR_ROW)
-        .child(
-            icon(icons::CIRCLE_ERROR, TEXT_CRITICAL)
-                .class(classes_form_item::ERROR_ICON),
-        )
+        .child(icon(icons::CIRCLE_ERROR, TEXT_CRITICAL).class(classes_form_item::ERROR_ICON))
         .child(text(TextProps {
             content: message,
             size: 12.0,
@@ -83,7 +89,10 @@ crate::builder_fields!(FormItemProps {
 });
 
 impl FormItemProps {
-    pub fn new(title: impl Into<String>, children: Node) -> Self {
+    pub fn new(
+        title: impl Into<String>,
+        children: Node,
+    ) -> Self {
         Self {
             title: Some(title.into()),
             children,

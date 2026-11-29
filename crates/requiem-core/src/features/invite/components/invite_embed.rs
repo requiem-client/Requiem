@@ -1,21 +1,35 @@
-use crate::models::marker;
-use crate::models;
-use crate::ui::channel_sidebar;
-use crate::ui::classes::invite_embed as cls;
-use crate::ui;
-use crate::utils::time;
-use requiem_ui::colors;
 use std::rc;
 use std::time::Duration;
 
+use requiem_ui::colors;
 use requiem_ui::components::{
-    AvatarProps, ButtonProps, ButtonSize, ButtonVariant, TextProps, TextVariant, div,
+    AvatarProps,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    div,
 };
 use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{AvatarShape, ImageWidget};
+use requiem_ui::widget::primitives::{
+    AvatarShape,
+    ImageWidget,
+};
 
-use crate::rest::endpoints::invites::{self, InvitePreview};
+use crate::models::marker;
+use crate::rest::endpoints::invites::{
+    self,
+    InvitePreview,
+};
+use crate::ui::channel_sidebar;
+use crate::ui::classes::invite_embed as cls;
 use crate::ui::context_menus::MenuEnv;
+use crate::utils::time;
+use crate::{
+    models,
+    ui,
+};
 
 pub fn cards(
     env: &MenuEnv,

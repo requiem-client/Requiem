@@ -1,47 +1,101 @@
-pub use crate::features::account_popout;
-pub use crate::features::channel_sidebar;
-pub use crate::features::channel_start::{channel_start, dm_start};
-pub use crate::features::typing::typing_bar;
-pub use crate::features::link_warning::link_warning;
-pub use crate::features::composer::{command_composer, commands_panel, time_panel};
-pub use crate::features::context_menus::{context_menu, context_menus};
-pub use crate::features::create_channel;
-pub use crate::features::create_guild;
-pub use crate::features::custom_status;
-pub use crate::features::devtools;
+pub use crate::features::channel_start::{
+    channel_start,
+    dm_start,
+};
+pub use crate::features::composer::{
+    command_composer,
+    commands_panel,
+    time_panel,
+};
+pub use crate::features::context_menus::{
+    context_menu,
+    context_menus,
+};
 pub use crate::features::emoji::{
-    emoji_picker, emoji_popout, emoji_skin, emoji_style_menu, emoji_usage,
+    emoji_picker,
+    emoji_popout,
+    emoji_skin,
+    emoji_style_menu,
+    emoji_usage,
 };
-pub use crate::features::gif_picker;
-pub use crate::features::guild_rail;
-pub use crate::features::guild_settings;
-pub use crate::features::home;
-pub use crate::features::inbox;
-pub use crate::features::invite::{invite_embed, invite_modal};
-pub use crate::features::loading_screen;
-pub use crate::features::media_viewer;
-pub use crate::features::member_list;
+pub use crate::features::invite::{
+    invite_embed,
+    invite_modal,
+};
+pub use crate::features::link_warning::link_warning;
 pub use crate::features::messages::{
-    attachments, join_message, message_components, message_confirm, message_edit, message_embed, message_keys,
-    message_list, message_toolbar, pending_uploads, pins, reactions, reply,
+    attachments,
+    join_message,
+    message_components,
+    message_confirm,
+    message_edit,
+    message_embed,
+    message_keys,
+    message_list,
+    message_toolbar,
+    pending_uploads,
+    pins,
+    reactions,
+    reply,
 };
-pub use crate::features::new_message;
-pub use crate::features::playground;
-pub use crate::features::plugins::{plugin_install, plugin_modal, plugin_parts, plugin_view};
+pub use crate::features::plugins::{
+    plugin_install,
+    plugin_modal,
+    plugin_parts,
+    plugin_view,
+};
 pub use crate::features::profile::{
-    dm_profile, full_profile, profile_card, profile_image, profile_popout,
+    dm_profile,
+    full_profile,
+    profile_card,
+    profile_image,
+    profile_popout,
 };
-pub use crate::features::quick_switcher;
-pub use crate::features::search::{search, search_art, search_filters, search_state};
+pub use crate::features::search::{
+    search,
+    search_art,
+    search_filters,
+    search_state,
+};
 pub use crate::features::shortcuts::shortcuts_dialog;
-pub use crate::features::threads::{thread_browser, threads};
-pub use crate::features::user_panel;
+pub use crate::features::threads::{
+    thread_browser,
+    threads,
+};
+pub use crate::features::typing::typing_bar;
 pub use crate::features::user_settings::{
-    language_settings, notification_settings, plugins_settings,
+    language_settings,
+    notification_settings,
+    plugins_settings,
 };
 #[cfg(feature = "video")]
 pub use crate::features::video_player;
-pub use crate::features::voice::{audio_menu, call_view, voice_panel, voice_users};
+pub use crate::features::voice::{
+    audio_menu,
+    call_view,
+    voice_panel,
+    voice_users,
+};
+pub use crate::features::{
+    account_popout,
+    channel_sidebar,
+    create_channel,
+    create_guild,
+    custom_status,
+    devtools,
+    gif_picker,
+    guild_rail,
+    guild_settings,
+    home,
+    inbox,
+    loading_screen,
+    media_viewer,
+    member_list,
+    new_message,
+    playground,
+    quick_switcher,
+    user_panel,
+};
 pub mod author_style;
 pub mod avatar_color;
 pub mod built_in_commands;
@@ -70,53 +124,78 @@ pub mod slash_commands;
 pub mod timestamps;
 pub mod twemoji;
 mod twemoji_atlas_data;
-use crate::models::id::marker;
-use crate::state;
-#[cfg(feature = "video")]
-use crate::video;
-use requiem_ui::font_system;
-use requiem_ui::icons as i;
-use requiem_ui::node;
-use requiem_ui::signal;
-use requiem_ui::text_cache;
-use requiem_ui::widget::primitives::AvatarShape;
-use requiem_ui::widget::primitives::ScrollPosition;
-use requiem_ui::widget::primitives;
-use resvg::tiny_skia::Pixmap;
-use resvg::tiny_skia::Transform;
-use resvg::usvg::Tree;
-use skia_safe::images;
-use std::cell;
-use std::fmt as std_fmt;
-use std::mem;
-use std::sync;
-
-use requiem_ui::components::AvatarProps;
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::icons::Icon;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::{
+    cell,
+    fmt as std_fmt,
+    mem,
+    sync,
+};
 
+pub use requiem_ui::colors::{
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    TEXT_PLACEHOLDER,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::AvatarProps;
+use requiem_ui::components::toast::ToastState;
+use requiem_ui::icons::{
+    CLYDE,
+    Icon,
+};
 use requiem_ui::signal::Signal;
 use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{WidgetId, WidgetTree};
-use skia_safe::Typeface;
+use requiem_ui::widget::primitives::{
+    AvatarShape,
+    BoxWidget,
+    ScrollPosition,
+};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+    primitives,
+};
+use requiem_ui::{
+    font_system,
+    icons as i,
+    node,
+    signal,
+    text_cache,
+};
+use resvg::tiny_skia::{
+    Pixmap,
+    Transform,
+};
+use resvg::usvg::Tree;
+use skia_safe::{
+    Typeface,
+    images,
+};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Id, Permissions};
+use crate::models::id::marker;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
+use crate::state;
 use crate::state::AppState;
-use requiem_ui::icons::CLYDE;
-
-pub use requiem_ui::colors::{
-    TEXT_DEFAULT, TEXT_MUTED, TEXT_PLACEHOLDER, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE,
-};
+#[cfg(feature = "video")]
+use crate::video;
 
 #[derive(Clone, Debug)]
 pub struct MessageListScroll {
@@ -181,7 +260,10 @@ pub struct PendingUpload {
 }
 
 impl std_fmt::Debug for PendingUpload {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         write!(
             f,
             "PendingUpload({} bytes of data URI)",
@@ -224,7 +306,7 @@ pub struct ServerDraft {
 }
 
 impl ProfileDraft {
-    pub const DEFAULT_THEME: (i64, i64) = (0x747c8c, 0xe3e5e8);
+    pub const DEFAULT_THEME: (i64, i64) = (0x747C8C, 0xE3E5E8);
 
     pub fn preview_colors(&self) -> (i64, i64) {
         self.preview_theme.unwrap_or_else(|| {
@@ -296,33 +378,33 @@ pub struct NitroPreset {
 pub const NITRO_PRESETS: [NitroPreset; 5] = [
     NitroPreset {
         name: requiem_i18n::key!("ui-neon-space"),
-        primary: 0x5d0068,
-        accent: 0x0f603e,
-        name_color: Some(0x8cf5be),
+        primary: 0x5D0068,
+        accent: 0x0F603E,
+        name_color: Some(0x8CF5BE),
     },
     NitroPreset {
         name: requiem_i18n::key!("ui-starlit-dream"),
-        primary: 0x4e2ea7,
+        primary: 0x4E2EA7,
         accent: 0x090321,
-        name_color: Some(0xc9b8ff),
+        name_color: Some(0xC9B8FF),
     },
     NitroPreset {
         name: requiem_i18n::key!("ui-shadow-realm"),
         primary: 0x000000,
         accent: 0x440808,
-        name_color: Some(0xff5252),
+        name_color: Some(0xFF5252),
     },
     NitroPreset {
         name: requiem_i18n::key!("ui-above-the-clouds"),
-        primary: 0x0b7a98,
-        accent: 0x8c9e66,
+        primary: 0x0B7A98,
+        accent: 0x8C9E66,
         name_color: None,
     },
     NitroPreset {
         name: requiem_i18n::key!("ui-cyberpunk"),
-        primary: 0x1e0777,
-        accent: 0x0b5484,
-        name_color: Some(0xb7a6ff),
+        primary: 0x1E0777,
+        accent: 0x0B5484,
+        name_color: Some(0xB7A6FF),
     },
 ];
 
@@ -427,9 +509,7 @@ impl Default for SettingsUiState {
             logout_confirm: ToggleState::new(false),
             profile_draft: signal::signal(ProfileDraft::default()),
             profile_dialog: signal::signal(ProfileDialogState::default()),
-            plugin_install: signal::signal(
-                plugin_install::PluginInstallState::default(),
-            ),
+            plugin_install: signal::signal(plugin_install::PluginInstallState::default()),
             profile_tab: ProfileTab::Main,
             bio_emoji_open: signal::signal(false),
             color_popout: signal::signal(None),
@@ -530,7 +610,10 @@ pub fn detach_only_child(
         .unwrap_or_default()
 }
 
-pub fn detach(tree: &mut WidgetTree, id: WidgetId) -> node::Node {
+pub fn detach(
+    tree: &mut WidgetTree,
+    id: WidgetId,
+) -> node::Node {
     let wants_focus = tree.focused == Some(id);
     let wants_focus_scope = tree.focus_scope == Some(id);
     let node = &mut tree.nodes[id];
@@ -598,14 +681,16 @@ pub fn decode_image(bytes: &[u8]) -> Option<skia_safe::Image> {
     skia_safe::Image::from_encoded(skia_safe::Data::new_copy(bytes))
 }
 
-pub fn decode_svg(svg: &[u8], width: u32, height: u32) -> Option<skia_safe::Image> {
+pub fn decode_svg(
+    svg: &[u8],
+    width: u32,
+    height: u32,
+) -> Option<skia_safe::Image> {
     let tree = Tree::from_data(svg, &resvg::usvg::Options::default()).ok()?;
     let mut pixmap = Pixmap::new(width, height)?;
     let size = tree.size();
-    let transform = Transform::from_scale(
-        width as f32 / size.width(),
-        height as f32 / size.height(),
-    );
+    let transform =
+        Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
     resvg::render(&tree, transform, &mut pixmap.as_mut());
 
     let info = skia_safe::ImageInfo::new(
@@ -629,7 +714,11 @@ pub fn asset_image(name: &str) -> Option<skia_safe::Image> {
     decode_image(&asset_file(name)?)
 }
 
-pub fn asset_svg(name: &str, width: u32, height: u32) -> Option<skia_safe::Image> {
+pub fn asset_svg(
+    name: &str,
+    width: u32,
+    height: u32,
+) -> Option<skia_safe::Image> {
     decode_svg(&asset_file(name)?, width, height)
 }
 
@@ -640,7 +729,10 @@ pub enum Destination {
     Guild,
 }
 
-pub fn destination(state: &AppState, selected_channel: Option<Id<ChannelMarker>>) -> Destination {
+pub fn destination(
+    state: &AppState,
+    selected_channel: Option<Id<ChannelMarker>>,
+) -> Destination {
     let home = state.nav.home.get();
     match selected_channel {
         Some(id) => match state.dms.find(id) {
@@ -703,19 +795,28 @@ pub fn displayed_channel(
     }
 }
 
-pub fn can_attach_files(state: &AppState, selected_channel: Option<Id<ChannelMarker>>) -> bool {
+pub fn can_attach_files(
+    state: &AppState,
+    selected_channel: Option<Id<ChannelMarker>>,
+) -> bool {
     displayed_channel(state, selected_channel)
         .is_none_or(|c| state.can(&c, Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES))
 }
 
-pub fn channel_icon(state: &AppState, channel: &Channel) -> Icon {
+pub fn channel_icon(
+    state: &AppState,
+    channel: &Channel,
+) -> Icon {
     let limited = channel
         .guild_id
         .is_some_and(|guild| state.permissions.role_required(guild, channel));
     channel_icon_for(channel, limited)
 }
 
-pub fn channel_icon_for(channel: &Channel, limited: bool) -> Icon {
+pub fn channel_icon_for(
+    channel: &Channel,
+    limited: bool,
+) -> Icon {
     let nsfw = channel.nsfw;
     match channel.kind {
         2 if nsfw => i::VOICE_WARNING,
@@ -743,7 +844,10 @@ pub fn channel_icon_for(channel: &Channel, limited: bool) -> Icon {
     }
 }
 
-pub fn default_channel(state: &AppState, guild_id: Option<Id<GuildMarker>>) -> Option<Channel> {
+pub fn default_channel(
+    state: &AppState,
+    guild_id: Option<Id<GuildMarker>>,
+) -> Option<Channel> {
     let guild_id = guild_id?;
     state.channels.by_guild.watch(&guild_id);
     state.channels.by_guild.with_untracked(|by_guild| {
@@ -757,19 +861,18 @@ pub fn default_channel(state: &AppState, guild_id: Option<Id<GuildMarker>>) -> O
     })
 }
 
-pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon =
-    primitives::FallbackIcon {
-        path: CLYDE,
-        width_fraction: 152.0 / 256.0,
-    };
+pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon = primitives::FallbackIcon {
+    path: CLYDE,
+    width_fraction: 152.0 / 256.0,
+};
 
 pub const DEFAULT_AVATAR_COLORS: [skia_safe::Color; 6] = [
-    skia_safe::Color::from_rgb(0x58, 0x65, 0xf2),
-    skia_safe::Color::from_rgb(0x75, 0x7e, 0x8a),
-    skia_safe::Color::from_rgb(0x3b, 0xa5, 0x5c),
-    skia_safe::Color::from_rgb(0xfa, 0xa6, 0x1a),
-    skia_safe::Color::from_rgb(0xed, 0x42, 0x45),
-    skia_safe::Color::from_rgb(0xeb, 0x45, 0x9f),
+    skia_safe::Color::from_rgb(0x58, 0x65, 0xF2),
+    skia_safe::Color::from_rgb(0x75, 0x7E, 0x8A),
+    skia_safe::Color::from_rgb(0x3B, 0xA5, 0x5C),
+    skia_safe::Color::from_rgb(0xFA, 0xA6, 0x1A),
+    skia_safe::Color::from_rgb(0xED, 0x42, 0x45),
+    skia_safe::Color::from_rgb(0xEB, 0x45, 0x9F),
 ];
 
 pub fn default_avatar_color(
@@ -798,11 +901,15 @@ pub fn user_avatar_props(
 #[cfg(test)]
 mod asset_raster_tests {
 
-    use crate::test_assets;
-    use skia_safe::surfaces;
-    use std::env;
-    use std::fs;
     use std::path::PathBuf;
+    use std::{
+        env,
+        fs,
+    };
+
+    use skia_safe::surfaces;
+
+    use crate::test_assets;
 
     fn composited_on_white(image: &skia_safe::Image) -> (i32, i32, Vec<u8>) {
         let (w, h) = (image.width(), image.height());

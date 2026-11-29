@@ -1,21 +1,47 @@
-use crate::plugins;
-use crate::ui::plugin_view;
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    Align, ButtonProps, ButtonSize, ButtonVariant, HeadingLevel, HeadingProps, Justify, StackProps,
-    SwitchProps, TabBarProps, TabItem, TextProps, TextVariant, div,
+    Align,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    HeadingLevel,
+    HeadingProps,
+    Justify,
+    StackProps,
+    SwitchProps,
+    TabBarProps,
+    TabItem,
+    TextProps,
+    TextVariant,
+    div,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::anim::{ToggleMemo, ToggleState};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
 
-use crate::plugins::{PluginInfo, PluginStatus};
+use crate::plugins;
+use crate::plugins::{
+    PluginInfo,
+    PluginStatus,
+};
 use crate::state::AppState;
 use crate::ui::classes::plugins_settings as cls;
-use crate::ui::plugin_parts;
+use crate::ui::{
+    plugin_parts,
+    plugin_view,
+};
 
 const TAB_PERMISSIONS: &str = "permissions";
 const TAB_SETTINGS: &str = "settings";
@@ -29,7 +55,10 @@ thread_local! {
     static TABS: Signal<HashMap<String, String>> = signal(HashMap::new());
 }
 
-pub fn toggle(key: String, on: bool) -> ToggleState {
+pub fn toggle(
+    key: String,
+    on: bool,
+) -> ToggleState {
     TOGGLES.with(|toggles| {
         toggles
             .borrow_mut()
@@ -39,7 +68,10 @@ pub fn toggle(key: String, on: bool) -> ToggleState {
     })
 }
 
-pub fn build_page(state: &AppState, on_install: Option<Rc<dyn Fn()>>) -> Node {
+pub fn build_page(
+    state: &AppState,
+    on_install: Option<Rc<dyn Fn()>>,
+) -> Node {
     REQUESTED.with(|requested| requested.borrow_mut().clear());
     state.plugins.refresh();
     let state = state.clone();
@@ -278,14 +310,16 @@ fn permissions_tab(plugin: &PluginInfo) -> Node {
     panel
 }
 
-fn settings_tab(id: &str, view: Option<&Result<plugins::ViewTree, String>>) -> Node {
+fn settings_tab(
+    id: &str,
+    view: Option<&Result<plugins::ViewTree, String>>,
+) -> Node {
     match view {
         Some(Ok(tree)) => {
             let plugin_id = id.to_string();
-            let on_action: plugin_view::OnAction =
-                Rc::new(move |action, value, rerender| {
-                    plugins::send_ui_action(&plugin_id, action, value, rerender)
-                });
+            let on_action: plugin_view::OnAction = Rc::new(move |action, value, rerender| {
+                plugins::send_ui_action(&plugin_id, action, value, rerender)
+            });
             plugin_view::render(id, tree, on_action, None)
         }
         Some(Err(error)) => TextProps::styled(

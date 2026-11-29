@@ -4,10 +4,26 @@ use std::rc::Rc;
 use std::sync::OnceLock;
 
 use cosmic_text::{
-    CacheKey, Color as CosmicColor, FontSystem, PhysicalGlyph, Renderer, SwashCache,
+    CacheKey,
+    Color as CosmicColor,
+    FontSystem,
+    PhysicalGlyph,
+    Renderer,
+    SwashCache,
 };
 use moka::sync::Cache;
-use skia_safe::{AlphaType, Canvas, Color, ColorType, Data, ISize, ImageInfo, Paint, Rect, images};
+use skia_safe::{
+    AlphaType,
+    Canvas,
+    Color,
+    ColorType,
+    Data,
+    ISize,
+    ImageInfo,
+    Paint,
+    Rect,
+    images,
+};
 use swash::scale::image::Content;
 
 #[derive(Clone)]
@@ -200,7 +216,14 @@ pub struct SkiaDecorationRenderer<'a> {
 }
 
 impl Renderer for SkiaDecorationRenderer<'_> {
-    fn rectangle(&mut self, x: i32, y: i32, w: u32, h: u32, color: CosmicColor) {
+    fn rectangle(
+        &mut self,
+        x: i32,
+        y: i32,
+        w: u32,
+        h: u32,
+        color: CosmicColor,
+    ) {
         let mut paint = Paint::default();
         paint.set_color(to_skia_color(color));
         let rect = Rect::from_xywh(
@@ -212,7 +235,11 @@ impl Renderer for SkiaDecorationRenderer<'_> {
         self.canvas.draw_rect(rect, &paint);
     }
 
-    fn glyph(&mut self, _physical_glyph: PhysicalGlyph, _color: CosmicColor) {
+    fn glyph(
+        &mut self,
+        _physical_glyph: PhysicalGlyph,
+        _color: CosmicColor,
+    ) {
         unreachable!(
             "render_decoration only calls Renderer::rectangle, never Renderer::glyph — see this struct's own doc comment"
         );

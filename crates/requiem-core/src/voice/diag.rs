@@ -1,13 +1,18 @@
-use crate::utils::prefs;
-use crate::utils::voice_settings;
 use std::collections::VecDeque;
 use std::fs::OpenOptions;
-use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::SystemTime;
-use std::time;
+use std::{
+    fs,
+    time,
+};
+
+use crate::utils::{
+    prefs,
+    voice_settings,
+};
 
 const RECORDING_SAMPLES: usize = 5 * 60 * 48_000;
 
@@ -17,7 +22,11 @@ pub fn log_dir() -> Option<PathBuf> {
 
 static LOG: Mutex<Option<fs::File>> = Mutex::new(None);
 
-pub fn write_log(level: log::Level, target: &str, message: &std::fmt::Arguments) {
+pub fn write_log(
+    level: log::Level,
+    target: &str,
+    message: &std::fmt::Arguments,
+) {
     if !voice_settings::get().debug_logging {
         *LOG.lock().expect("voice log poisoned") = None;
         return;
@@ -59,7 +68,10 @@ impl AudioRecording {
         }
     }
 
-    pub fn push(&mut self, frame: &[f32]) {
+    pub fn push(
+        &mut self,
+        frame: &[f32],
+    ) {
         self.samples
             .extend(frame.iter().map(|s| (s.clamp(-1.0, 1.0) * 32767.0) as i16));
         let excess = self.samples.len().saturating_sub(RECORDING_SAMPLES);

@@ -1,23 +1,37 @@
-use crate::emoji_display;
-use crate::font_system;
-use crate::signal;
-use crate::widget::primitives;
-use crate::widget;
-use skia_safe::font_style::Weight;
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use skia_safe::Color;
+use skia_safe::font_style::Weight;
 
 use super::text::TextProps;
-use crate::colors::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
+use crate::colors::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
 use crate::font_system::TextFonts;
 use crate::node::Node;
 use crate::text_cache::MeasureCache;
-use crate::widget::primitives::markdown_blocks::{self, Block, List};
-use crate::widget::primitives::{BoxWidget, EmojiProvider, MessageTextWidget};
+use crate::widget::primitives;
+use crate::widget::primitives::markdown_blocks::{
+    self,
+    Block,
+    List,
+};
+use crate::widget::primitives::{
+    BoxWidget,
+    EmojiProvider,
+    MessageTextWidget,
+};
+use crate::{
+    emoji_display,
+    font_system,
+    signal,
+    widget,
+};
 
 #[derive(Default)]
 pub struct MessageTextProps {
@@ -38,8 +52,7 @@ pub struct MessageTextProps {
     /// `@everyone`, `@here`, and role-less mentions highlight when set.
     pub special_mentions: bool,
 
-    pub on_mention:
-        Option<Rc<dyn Fn(primitives::MentionTarget, widget::AbsoluteRect)>>,
+    pub on_mention: Option<Rc<dyn Fn(primitives::MentionTarget, widget::AbsoluteRect)>>,
 
     /// Reuses a previous wrap measurement for `cache_key`.
     pub measure_cache: Option<Rc<MeasureCache>>,
@@ -158,7 +171,12 @@ fn boxed() -> Node {
 }
 
 impl Shared {
-    fn leaf(&self, content: String, leaf: Leaf, cache_key: Option<u64>) -> Node {
+    fn leaf(
+        &self,
+        content: String,
+        leaf: Leaf,
+        cache_key: Option<u64>,
+    ) -> Node {
         let props = &self.props;
         let mut widget = MessageTextWidget::new(
             content,
@@ -239,7 +257,11 @@ impl Shared {
         })
     }
 
-    fn column(&self, blocks: &[Block], level: usize) -> Node {
+    fn column(
+        &self,
+        blocks: &[Block],
+        level: usize,
+    ) -> Node {
         let mut column = boxed().style("display: flex; flex-direction: column");
         let mut previous_bottom = 0.0f32;
         for (index, block) in blocks.iter().enumerate() {
@@ -263,7 +285,12 @@ impl Shared {
         column
     }
 
-    fn block(&self, block: &Block, level: usize, last: bool) -> Node {
+    fn block(
+        &self,
+        block: &Block,
+        level: usize,
+        last: bool,
+    ) -> Node {
         let props = &self.props;
         match block {
             Block::Text(text) => {
@@ -311,13 +338,20 @@ impl Shared {
     }
 
     /// A bar flush with the text's left edge, the quoted text 16px in.
-    fn quote(&self, content: &str) -> Node {
+    fn quote(
+        &self,
+        content: &str,
+    ) -> Node {
         let bar = boxed().style(format!(
             "width: {QUOTE_BAR_WIDTH}px; flex: none; border-radius: {QUOTE_BAR_WIDTH}px; background-color: {}",
             hex(QUOTE_BAR_COLOR)
         ));
         let text = self
-            .leaf(content.to_string(), Leaf::plain(&self.props), self.next_key())
+            .leaf(
+                content.to_string(),
+                Leaf::plain(&self.props),
+                self.next_key(),
+            )
             .style("min-width: 0");
         boxed()
             .style("display: flex; flex-direction: row")
@@ -331,7 +365,11 @@ impl Shared {
             )
     }
 
-    fn list(&self, list: &List, level: usize) -> Node {
+    fn list(
+        &self,
+        list: &List,
+        level: usize,
+    ) -> Node {
         let props = &self.props;
         let line_height = props.line_height.unwrap_or(props.size * 1.2);
 
@@ -373,7 +411,10 @@ impl Shared {
     }
 }
 
-fn margins(block: &Block, first: bool) -> (f32, f32) {
+fn margins(
+    block: &Block,
+    first: bool,
+) -> (f32, f32) {
     match block {
         Block::Text(_) | Block::Subtext(_) => (0.0, 0.0),
         Block::Heading { level, .. } => (

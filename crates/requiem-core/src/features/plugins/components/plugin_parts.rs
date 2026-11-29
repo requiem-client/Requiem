@@ -2,14 +2,20 @@ use std::rc::Rc;
 
 use requiem_ui::colors::TEXT_SECONDARY;
 use requiem_ui::components::{
-    CheckboxProps, TextProps, TextVariant, TooltipPosition, TooltipProps, div, icon,
+    CheckboxProps,
+    TextProps,
+    TextVariant,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    icon,
 };
+use requiem_ui::icons::CIRCLE_INFORMATION;
 use requiem_ui::node::Node;
 use requiem_ui::widget::anim::ToggleState;
 
 use crate::plugins::PermissionInfo;
 use crate::ui::classes::plugin_parts as cls;
-use requiem_ui::icons::CIRCLE_INFORMATION;
 
 pub fn label(permission: &str) -> String {
     if let Some(host) = permission.strip_prefix("network:") {
@@ -113,7 +119,10 @@ pub fn tier_chip(tier: &str) -> Option<Node> {
     )
 }
 
-pub fn tile(name: &str, large: bool) -> Node {
+pub fn tile(
+    name: &str,
+    large: bool,
+) -> Node {
     let letter = name
         .chars()
         .next()

@@ -1,7 +1,7 @@
 use requiem_core::assets::AssetsConfig;
 
-pub mod features;
 pub mod console;
+pub mod features;
 pub mod notifications;
 pub mod shell;
 pub mod shift_state;

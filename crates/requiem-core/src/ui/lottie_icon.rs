@@ -1,16 +1,28 @@
-use requiem_ui::paint as requiem_ui_paint;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::time::Instant;
 
 use requiem_ui::node::Node;
+use requiem_ui::paint as requiem_ui_paint;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::primitives::AnimatedIconWidget;
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::{Canvas, Color};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+};
 
 use crate::lottie::{
-    asset_json, fix_leading_subtract_masks, fix_mask_gaps, recolor_fills_and_strokes,
+    asset_json,
+    fix_leading_subtract_masks,
+    fix_mask_gaps,
+    recolor_fills_and_strokes,
 };
 
 #[derive(Clone, Copy)]
@@ -66,7 +78,10 @@ pub const SOUNDBOARD: (&str, f64) = ("lottie/soundboard", 66.0);
 
 const FPS: f64 = 60.0;
 
-fn json(asset: &'static str, color: Color) -> &'static str {
+fn json(
+    asset: &'static str,
+    color: Color,
+) -> &'static str {
     thread_local! {
         static CACHE: RefCell<HashMap<(&'static str, u32), &'static str>> = RefCell::new(HashMap::new());
     }
@@ -104,7 +119,10 @@ thread_local! {
     static TOGGLES: RefCell<HashMap<&'static str, (bool, Option<Instant>)>> = RefCell::new(HashMap::new());
 }
 
-fn changed_at(key: &'static str, on: bool) -> Option<Instant> {
+fn changed_at(
+    key: &'static str,
+    on: bool,
+) -> Option<Instant> {
     TOGGLES.with(|toggles| {
         let mut toggles = toggles.borrow_mut();
         let entry = toggles.entry(key).or_insert((on, None));
@@ -115,7 +133,10 @@ fn changed_at(key: &'static str, on: bool) -> Option<Instant> {
     })
 }
 
-fn hover_clock(cell: &Cell<Option<Instant>>, hovered: bool) -> Option<Instant> {
+fn hover_clock(
+    cell: &Cell<Option<Instant>>,
+    hovered: bool,
+) -> Option<Instant> {
     if hovered && cell.get().is_none() {
         cell.set(Some(Instant::now()));
     } else if !hovered {
@@ -124,7 +145,10 @@ fn hover_clock(cell: &Cell<Option<Instant>>, hovered: bool) -> Option<Instant> {
     cell.get()
 }
 
-fn centered(rect: AbsoluteRect, size: f32) -> AbsoluteRect {
+fn centered(
+    rect: AbsoluteRect,
+    size: f32,
+) -> AbsoluteRect {
     AbsoluteRect {
         x: rect.x + (rect.width - size) / 2.0,
         y: rect.y + (rect.height - size) / 2.0,
@@ -144,7 +168,12 @@ struct ToggleLottie {
 }
 
 impl Widget for ToggleLottie {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let m = self.markers;
         let hovered = hover_clock(&self.hover_started_at, style.is_hovered);
         let in_transition = self
@@ -215,7 +244,12 @@ struct HoverLottie {
 }
 
 impl Widget for HoverLottie {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let hovered = hover_clock(&self.hover_started_at, style.is_hovered);
         let frame = hovered.map_or(0.0, |at| {
             at.elapsed().as_secs_f64().min(self.frames / FPS) * FPS

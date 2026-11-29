@@ -1,46 +1,95 @@
-use crate::models::id::marker;
-use crate::rest::endpoints::guilds;
-use crate::rest::endpoints::invites;
-use crate::ui::classes::create_guild;
-use crate::ui::classes::create_guild as cls;
-use crate::ui;
-use requiem_ui::colors::TEXT_MUTED;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::components::{Justify, Padding, StackProps};
-use requiem_ui::icons::Icon;
-use requiem_ui::style;
-use requiem_ui::timer;
-use skia_safe::Paint;
-use skia_safe::PaintStyle;
-use skia_safe::Path;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::f32::consts;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;
 
+use requiem_ui::colors::TEXT_MUTED;
 use requiem_ui::components::{
-    ButtonProps, FormItemProps, MessageTextProps, ModalProps, TextInputProps, TextProps, div,
-    field_error, icon, message_text, scroll_view,
+    ButtonProps,
+    ButtonVariant,
+    FormItemProps,
+    Justify,
+    MessageTextProps,
+    ModalProps,
+    ModalSize,
+    Padding,
+    StackProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
+    field_error,
+    icon,
+    message_text,
+    scroll_view,
 };
 use requiem_ui::control::section;
+use requiem_ui::icons::{
+    CHEVRON_LARGE_RIGHT,
+    Icon,
+    X_SMALL,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, create_effect, signal};
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetId, WidgetTree};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    create_effect,
+    signal,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    style,
+    timer,
+};
 use skia_safe::font_style::Weight;
-use skia_safe::{Color, Image};
+use skia_safe::{
+    Color,
+    Image,
+    Paint,
+    PaintStyle,
+    Path,
+};
 
 use crate::models::Id;
+use crate::models::id::marker;
 use crate::models::id::marker::GuildMarker;
 use crate::rest::RestError;
-use crate::rest::endpoints::guild_templates::{self, GuildTemplate};
-use crate::state::{AppState, NavEvent};
+use crate::rest::endpoints::guild_templates::{
+    self,
+    GuildTemplate,
+};
+use crate::rest::endpoints::{
+    guilds,
+    invites,
+};
+use crate::state::{
+    AppState,
+    NavEvent,
+};
+use crate::ui;
+use crate::ui::classes::{
+    create_guild,
+    create_guild as cls,
+};
 use crate::ui::dialog::Dialog;
 use crate::ui::home::HomeEnv;
 use crate::ui::profile_image::prepare_upload;
-use crate::ui::{ImageTarget, PendingUpload, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::icons::{CHEVRON_LARGE_RIGHT, X_SMALL};
+use crate::ui::{
+    ImageTarget,
+    PendingUpload,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 
 const STEP_WIDTH: f32 = 438.0;
 
@@ -247,7 +296,11 @@ fn tick() {
     }
 }
 
-pub fn finish(state: &AppState, guild_id: Option<Id<GuildMarker>>, error: Option<String>) {
+pub fn finish(
+    state: &AppState,
+    guild_id: Option<Id<GuildMarker>>,
+    error: Option<String>,
+) {
     BUSY.with(|b| b.set(false));
     match error {
         Some(message) => set_error(Some(message)),
@@ -302,9 +355,8 @@ impl Widget for Art {
         _style: &style::ComputedStyle,
     ) {
         let mut slot = self.image.borrow_mut();
-        let image = slot.get_or_insert_with(|| {
-            ui::asset_svg(self.source.name, self.source.px, self.source.px)
-        });
+        let image = slot
+            .get_or_insert_with(|| ui::asset_svg(self.source.name, self.source.px, self.source.px));
         let Some(image) = image else { return };
         let (iw, ih) = (image.width() as f32, image.height() as f32);
         let scale = (rect.width / iw).min(rect.height / ih);
@@ -319,13 +371,7 @@ impl Widget for Art {
             skia_safe::FilterMode::Linear,
             skia_safe::MipmapMode::Linear,
         );
-        canvas.draw_image_rect_with_sampling_options(
-            image,
-            None,
-            dst,
-            sampling,
-            &Paint::default(),
-        );
+        canvas.draw_image_rect_with_sampling_options(image, None, dst, sampling, &Paint::default());
     }
 }
 
@@ -350,7 +396,7 @@ impl Widget for UploadCircle {
     ) {
         let scale = rect.width / 80.0;
 
-        let ink = Color::from_rgb(0xab, 0xac, 0xb2);
+        let ink = Color::from_rgb(0xAB, 0xAC, 0xB2);
         canvas.save();
         canvas.translate((rect.x, rect.y));
         canvas.scale((scale, scale));
@@ -409,7 +455,7 @@ impl Widget for UploadCircle {
 
         let mut badge = Paint::default();
         badge.set_anti_alias(true);
-        badge.set_color(Color::from_rgb(0x58, 0x65, 0xf2));
+        badge.set_color(Color::from_rgb(0x58, 0x65, 0xF2));
         canvas.draw_circle((68.0, 12.0), 12.0, &badge);
         badge.set_color(Color::WHITE);
         canvas.draw_path(
@@ -439,7 +485,10 @@ fn close_button() -> Node {
         .child(icon(X_SMALL, TEXT_SECONDARY).class(cls::CLOSE_ICON))
 }
 
-fn text_button(label: &str, on_click: impl FnMut() + 'static) -> Node {
+fn text_button(
+    label: &str,
+    on_click: impl FnMut() + 'static,
+) -> Node {
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::TEXT_BUTTON.to_string()])
@@ -453,7 +502,11 @@ fn text_button(label: &str, on_click: impl FnMut() + 'static) -> Node {
         )
 }
 
-fn option_row(art_source: ArtRef, label: &str, on_click: impl FnMut() + 'static) -> Node {
+fn option_row(
+    art_source: ArtRef,
+    label: &str,
+    on_click: impl FnMut() + 'static,
+) -> Node {
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::OPTION.to_string()])
@@ -467,7 +520,7 @@ fn option_row(art_source: ArtRef, label: &str, on_click: impl FnMut() + 'static)
                 .build()
                 .class(cls::OPTION_LABEL),
             div().class(cls::SPACER),
-            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4f, 0x56, 0x60)).class(cls::OPTION_ARROW),
+            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60)).class(cls::OPTION_ARROW),
         ])
 }
 
@@ -647,7 +700,7 @@ fn intent_step() -> Node {
                     requiem_i18n::t!("create-guild-skip-this-question"),
                     TextVariant::TEXT_SM_NORMAL,
                 )
-                .color(Color::from_rgb(0x4d, 0x96, 0xee))
+                .color(Color::from_rgb(0x4D, 0x96, 0xEE))
                 .line_height(line_height(14.0_f32))
                 .build()
                 .class(create_guild::LINK_TEXT),
@@ -880,7 +933,7 @@ fn join_step(env: &HomeEnv) -> Node {
                 .line_height(line_height(12.0_f32))
                 .build(),
             ]),
-            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4f, 0x56, 0x60)).class(cls::OPTION_ARROW),
+            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60)).class(cls::OPTION_ARROW),
         ]);
     let content = div()
         .class(cls::CONTENT)
@@ -907,7 +960,10 @@ fn join_step(env: &HomeEnv) -> Node {
     div().class(cls::STEP).children([header, content, footer])
 }
 
-fn render(step: Step, env: &HomeEnv) -> Node {
+fn render(
+    step: Step,
+    env: &HomeEnv,
+) -> Node {
     match step {
         Step::Templates => templates_step(),
         Step::Intent => intent_step(),
@@ -945,17 +1001,11 @@ fn create(env: &HomeEnv) {
     let template = TEMPLATE.with(Cell::get);
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries.mutate(Vec::new(), move || async move {
-        let (guild_id, error) = match guilds::create_guild(
-            &http,
-            &name,
-            icon.as_deref(),
-            &template,
-        )
-        .await
-        {
-            Ok(id) => (Some(id), None),
-            Err(message) => (None, Some(message)),
-        };
+        let (guild_id, error) =
+            match guilds::create_guild(&http, &name, icon.as_deref(), &template).await {
+                Ok(id) => (Some(id), None),
+                Err(message) => (None, Some(message)),
+            };
         inbox
             .lock()
             .expect("nav inbox poisoned")
@@ -983,13 +1033,10 @@ fn join(env: &HomeEnv) {
     BUSY.with(|b| b.set(true));
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries.mutate(Vec::new(), move || async move {
-        let joined =
-            match invites::resolve_invite(&http, &code, &input).await {
-                Ok(invite) => {
-                    invites::accept_invite(&http, &code, &invite).await
-                }
-                Err(message) => Err(message),
-            };
+        let joined = match invites::resolve_invite(&http, &code, &input).await {
+            Ok(invite) => invites::accept_invite(&http, &code, &invite).await,
+            Err(message) => Err(message),
+        };
         let (guild_id, error) = match joined {
             Ok(id) => (id, None),
             Err(message) => (None, Some(message)),
@@ -1040,7 +1087,11 @@ fn dialog(env: &HomeEnv) -> Node {
         .build()
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, env: Rc<dyn Fn() -> HomeEnv>) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    env: Rc<dyn Fn() -> HomeEnv>,
+) -> Vec<Effect> {
     let dialog = section(tree, parent, move || {
         if DIALOG.with(Dialog::is_mounted) {
             dialog(&env())

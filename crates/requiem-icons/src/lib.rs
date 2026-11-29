@@ -1,10 +1,18 @@
 use std::collections::BTreeMap;
-use std::fs;
-use std::mem;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::{
+    fs,
+    mem,
+};
 
 #[allow(clippy::print_stdout)]
-pub fn process_crate(manifest_dir: &str, out_dir: &str) {
+pub fn process_crate(
+    manifest_dir: &str,
+    out_dir: &str,
+) {
     let icons_dir = Path::new(manifest_dir).join("icons");
     let mut files = Vec::new();
     collect_svgs(&icons_dir, &mut files);
@@ -139,7 +147,11 @@ fn remote_stems(manifest_dir: &Path) -> Vec<String> {
     stems
 }
 
-fn render(module: &Module, depth: usize, out: &mut String) {
+fn render(
+    module: &Module,
+    depth: usize,
+    out: &mut String,
+) {
     let pad = "    ".repeat(depth);
     for (name, (source, icon)) in &module.icons {
         match icon {
@@ -158,7 +170,10 @@ fn render(module: &Module, depth: usize, out: &mut String) {
     }
 }
 
-fn collect_svgs(dir: &Path, out: &mut Vec<PathBuf>) {
+fn collect_svgs(
+    dir: &Path,
+    out: &mut Vec<PathBuf>,
+) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };

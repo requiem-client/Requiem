@@ -1,25 +1,43 @@
-use crate::app;
-use crate::classes::context_menu as cls;
-use crate::components;
-use crate::event::NamedKey as K;
-use crate::event;
-use crate::font_system;
-use crate::icon_handle;
-use crate::icons;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::RadioWidget;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::rc::Rc;
 
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use super::{TextProps, div, icon, icon_with_hover, text};
+use super::{
+    TextProps,
+    div,
+    icon,
+    icon_with_hover,
+    text,
+};
+use crate::classes::context_menu as cls;
+use crate::event::NamedKey as K;
 use crate::font_system::TextFonts;
 use crate::node::Node;
-use crate::signal::{Signal, signal};
+use crate::signal::{
+    Signal,
+    signal,
+};
+use crate::widget::anim::ToggleState;
 use crate::widget::primitives::{
-    ButtonWidget, ContextBackdropWidget, ContextPanelWidget, SubmenuHostWidget, SubmenuPanelWidget,
+    ButtonWidget,
+    ContextBackdropWidget,
+    ContextPanelWidget,
+    RadioWidget,
+    SubmenuHostWidget,
+    SubmenuPanelWidget,
+};
+use crate::{
+    app,
+    components,
+    event,
+    font_system,
+    icon_handle,
+    icons,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -80,7 +98,10 @@ pub enum ContextItem {
 }
 
 impl ContextItem {
-    pub fn action(label: impl Into<String>, on_click: impl Fn() + 'static) -> Self {
+    pub fn action(
+        label: impl Into<String>,
+        on_click: impl Fn() + 'static,
+    ) -> Self {
         ContextItem::Action(ContextAction {
             label: label.into(),
             subtitle: None,
@@ -102,28 +123,43 @@ impl ContextItem {
         Self::action(label, || {}).disabled()
     }
 
-    fn edit(mut self, f: impl FnOnce(&mut ContextAction)) -> Self {
+    fn edit(
+        mut self,
+        f: impl FnOnce(&mut ContextAction),
+    ) -> Self {
         if let ContextItem::Action(action) = &mut self {
             f(action);
         }
         self
     }
 
-    pub fn icon_position(self, position: impl Into<IconPosition>) -> Self {
+    pub fn icon_position(
+        self,
+        position: impl Into<IconPosition>,
+    ) -> Self {
         let position = position.into();
         self.edit(move |a| a.icon_position = position)
     }
 
-    pub fn leading(self, node: Node) -> Self {
+    pub fn leading(
+        self,
+        node: Node,
+    ) -> Self {
         let mut node = Some(node);
         self.edit(move |a| a.leading = node.take())
     }
 
-    pub fn icon(self, path: impl Into<icon_handle::IconSpec>) -> Self {
+    pub fn icon(
+        self,
+        path: impl Into<icon_handle::IconSpec>,
+    ) -> Self {
         self.edit(|a| a.icon = Some(path.into()))
     }
 
-    pub fn subtitle(self, subtitle: impl Into<String>) -> Self {
+    pub fn subtitle(
+        self,
+        subtitle: impl Into<String>,
+    ) -> Self {
         self.edit(|a| a.subtitle = Some(subtitle.into()))
     }
 
@@ -139,7 +175,10 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Caret)
     }
 
-    pub fn submenu(self, items: impl Fn() -> Vec<ContextItem> + 'static) -> Self {
+    pub fn submenu(
+        self,
+        items: impl Fn() -> Vec<ContextItem> + 'static,
+    ) -> Self {
         let items: Rc<dyn Fn() -> Vec<ContextItem>> = Rc::new(items);
         self.edit(move |a| {
             a.trailing = Trailing::Caret;
@@ -151,11 +190,17 @@ impl ContextItem {
         ContextItem::Header(label.into())
     }
 
-    pub fn checkbox(self, checked: bool) -> Self {
+    pub fn checkbox(
+        self,
+        checked: bool,
+    ) -> Self {
         self.edit(|a| a.trailing = Trailing::Check(checked))
     }
 
-    pub fn radio(self, selected: bool) -> Self {
+    pub fn radio(
+        self,
+        selected: bool,
+    ) -> Self {
         self.edit(|a| a.trailing = Trailing::Radio(selected))
     }
 
@@ -185,7 +230,10 @@ thread_local! {
     static CURSOR: Cell<Option<usize>> = const { Cell::new(None) };
 }
 
-fn set_cursor(rows: &[KeyRow], to: Option<usize>) {
+fn set_cursor(
+    rows: &[KeyRow],
+    to: Option<usize>,
+) {
     if let Some(old) = CURSOR.with(Cell::get) {
         if let Some(row) = rows.get(old) {
             row.active.set(false);
@@ -266,7 +314,7 @@ fn item_node(
         content: action.label,
         size: 14.0,
         weight: Weight::MEDIUM.into(),
-        color: Color::from_rgb(0xfb, 0xfb, 0xfb),
+        color: Color::from_rgb(0xFB, 0xFB, 0xFB),
         fonts: Some(fonts.clone()),
         ..Default::default()
     };
@@ -279,7 +327,7 @@ fn item_node(
             let subtitle = text(TextProps {
                 content: subtitle,
                 size: 12.0,
-                color: Color::from_rgb(0xab, 0xac, 0xb2),
+                color: Color::from_rgb(0xAB, 0xAC, 0xB2),
                 fonts: Some(fonts.clone()),
                 ..Default::default()
             })
@@ -313,9 +361,9 @@ fn item_node(
     if let Some(active) = &key_active {
         row = row.bind_class(active.clone(), cls::ITEM_ACTIVE, "");
     }
-    let muted_default = Color::from_rgb(0xab, 0xac, 0xb2);
-    let strong_hover = Color::from_rgb(0xfb, 0xfb, 0xfb);
-    let danger_color = Color::from_rgb(0xf8, 0x7e, 0x7a);
+    let muted_default = Color::from_rgb(0xAB, 0xAC, 0xB2);
+    let strong_hover = Color::from_rgb(0xFB, 0xFB, 0xFB);
+    let danger_color = Color::from_rgb(0xF8, 0x7E, 0x7A);
     let mut leading = action.leading;
     if action.icon_position == IconPosition::Leading && leading.is_none() {
         if let Some(path) = &action.icon {
@@ -339,10 +387,10 @@ fn item_node(
         row = row.class(cls::ITEM_DISABLED);
     }
 
-    let muted = Color::from_rgb(0x96, 0x97, 0x9e);
-    let default = Color::from_rgb(0xab, 0xac, 0xb2);
-    let strong = Color::from_rgb(0xfb, 0xfb, 0xfb);
-    let danger = Color::from_rgb(0xf8, 0x7e, 0x7a);
+    let muted = Color::from_rgb(0x96, 0x97, 0x9E);
+    let default = Color::from_rgb(0xAB, 0xAC, 0xB2);
+    let strong = Color::from_rgb(0xFB, 0xFB, 0xFB);
+    let danger = Color::from_rgb(0xF8, 0x7E, 0x7A);
     match action.trailing {
         Trailing::Caret => {
             row = row.child(
@@ -354,21 +402,16 @@ fn item_node(
         Trailing::Check(checked) => {
             let mut boxed = div().class(cls::CHECKBOX);
             if checked {
-                boxed = boxed.class(cls::CHECKBOX_CHECKED).child(
-                    icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE).class(cls::CHECK_GLYPH),
-                );
+                boxed = boxed
+                    .class(cls::CHECKBOX_CHECKED)
+                    .child(icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE).class(cls::CHECK_GLYPH));
             }
             row = row.child(div().class(cls::ICON).child(boxed));
         }
 
         Trailing::Radio(selected) => {
-            let ring = Node::new(
-                "div",
-                RadioWidget::new(ToggleState::new(
-                    selected,
-                )),
-            )
-            .class(cls::RADIO);
+            let ring =
+                Node::new("div", RadioWidget::new(ToggleState::new(selected))).class(cls::RADIO);
             row = row.child(div().class(cls::ICON).child(ring));
         }
         Trailing::None => {
@@ -468,7 +511,7 @@ fn items_nodes(
                 size: 14.0,
                 line_height: Some(20.0),
                 weight: Weight::MEDIUM.into(),
-                color: Color::from_rgb(0x96, 0x97, 0x9e),
+                color: Color::from_rgb(0x96, 0x97, 0x9E),
                 fonts: Some(fonts.clone()),
                 ..Default::default()
             })),

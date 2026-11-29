@@ -1,7 +1,15 @@
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Id, ReactionEmoji};
-
-use super::super::{HttpClient, RestError};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Id,
+    ReactionEmoji,
+};
 
 pub const LOCATION_HOVER_BAR: &str = "Message%20Hover%20Bar";
 

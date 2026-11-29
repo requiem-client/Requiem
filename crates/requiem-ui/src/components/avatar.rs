@@ -1,12 +1,24 @@
-use crate::classes::avatar as cls;
-use crate::widget::primitives;
 use std::rc::Rc;
 
-use skia_safe::{Color, Image, Typeface};
+use skia_safe::{
+    Color,
+    Image,
+    Typeface,
+};
 
-use crate::node::{ImageBinding, Node};
+use crate::classes::avatar as cls;
+use crate::node::{
+    ImageBinding,
+    Node,
+};
 use crate::signal::Signal;
-use crate::widget::primitives::{AvatarShape, AvatarWidget, FallbackIcon, StatusCutout};
+use crate::widget::primitives;
+use crate::widget::primitives::{
+    AvatarShape,
+    AvatarWidget,
+    FallbackIcon,
+    StatusCutout,
+};
 
 #[derive(Default)]
 pub struct AvatarProps {

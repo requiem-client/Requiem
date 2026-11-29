@@ -1,10 +1,19 @@
-use crate::paint as crate_paint;
 use std::time::Instant;
 
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
+use crate::paint as crate_paint;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 const DOT: f32 = 6.0;
 const GAP: f32 = 2.0;
@@ -18,7 +27,10 @@ pub struct PulsingEllipsisWidget {
 }
 
 impl PulsingEllipsisWidget {
-    pub fn new(color: Color, scale: f32) -> Self {
+    pub fn new(
+        color: Color,
+        scale: f32,
+    ) -> Self {
         Self {
             color,
             scale,
@@ -43,7 +55,12 @@ impl Widget for PulsingEllipsisWidget {
         }
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let elapsed = self.started.elapsed().as_secs_f32();
         let total = (3.0 * DOT + 2.0 * GAP) * self.scale;
         let mut x = rect.x + (rect.width - total) / 2.0;

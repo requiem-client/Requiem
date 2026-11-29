@@ -1,13 +1,24 @@
-use requiem_assets::extract;
-use requiem_assets::extract::extract_svg;
-use requiem_assets::manifest::BuildRef;
-use requiem_assets::manifest::EntryKind;
-use requiem_assets::recipes;
-use requiem_assets::resolve::{Build, Recipe, resolve};
-use std::collections;
 use std::collections::HashMap;
-use std::env;
-use std::fs;
+use std::{
+    collections,
+    env,
+    fs,
+};
+
+use requiem_assets::extract::extract_svg;
+use requiem_assets::manifest::{
+    BuildRef,
+    EntryKind,
+};
+use requiem_assets::resolve::{
+    Build,
+    Recipe,
+    resolve,
+};
+use requiem_assets::{
+    extract,
+    recipes,
+};
 
 fn load() -> Option<(Vec<u8>, Build)> {
     let path = env::var("ASSET_RECIPES_WEB_JS").ok()?;
@@ -71,7 +82,8 @@ fn survey_icon_exports() {
     let mut reasons = collections::BTreeMap::<String, usize>::new();
     for (_, why) in &res.failures {
         let key = why
-            .split('`').rfind(|_| true)
+            .split('`')
+            .rfind(|_| true)
             .unwrap_or(why)
             .trim()
             .chars()

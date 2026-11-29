@@ -37,7 +37,10 @@ fn theme_tokens() -> String {
     format!(".mana-tokens {{\n{}\n}}", &body[open + 1..end])
 }
 
-pub fn html(request: &Request, standalone: bool) -> String {
+pub fn html(
+    request: &Request,
+    standalone: bool,
+) -> String {
     let host = standalone.then(|| {
         request
             .origin
@@ -90,7 +93,10 @@ fn escape(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use requiem_core::auth::{CaptchaChallenge, CaptchaService};
+    use requiem_core::auth::{
+        CaptchaChallenge,
+        CaptchaService,
+    };
 
     use super::*;
 

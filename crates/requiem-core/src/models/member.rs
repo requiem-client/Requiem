@@ -1,9 +1,11 @@
-use serde::{Deserialize, Deserializer};
-
-use super::{
-    User,
-    id::{Id, marker::RoleMarker},
+use serde::{
+    Deserialize,
+    Deserializer,
 };
+
+use super::User;
+use super::id::Id;
+use super::id::marker::RoleMarker;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct GuildMember {
@@ -15,7 +17,7 @@ pub struct GuildMember {
 }
 
 pub fn deserialize_timeout_until<'de, D: Deserializer<'de>>(
-    deserializer: D,
+    deserializer: D
 ) -> Result<Option<i64>, D::Error> {
     Ok(Option::<String>::deserialize(deserializer)?
         .as_deref()
@@ -28,7 +30,10 @@ pub fn parse_timeout_until(time: &str) -> Option<i64> {
         .map(|time| time.timestamp_millis())
 }
 
-pub fn is_timed_out(until_ms: Option<i64>, now_ms: i64) -> bool {
+pub fn is_timed_out(
+    until_ms: Option<i64>,
+    now_ms: i64,
+) -> bool {
     until_ms.is_some_and(|until| until > now_ms)
 }
 

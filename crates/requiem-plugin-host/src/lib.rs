@@ -1,7 +1,7 @@
-pub mod id;
 pub mod css;
 pub mod data;
 pub mod events;
+pub mod id;
 pub mod manifest;
 mod runtime;
 pub mod services;
@@ -10,35 +10,88 @@ mod timers;
 pub mod view;
 mod worker;
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use std::fs;
-use std::io;
-use std::mem;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, RwLock, Weak, mpsc};
-use std::sync;
-use std::time::{Duration, Instant};
-
-use serde::{Deserialize, Serialize};
-use wasmtime::Engine;
-use wasmtime::component::{Linker, Resource};
+use std::collections::{
+    BTreeMap,
+    BTreeSet,
+    VecDeque,
+};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicUsize,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+    RwLock,
+    Weak,
+    mpsc,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    fs,
+    io,
+    mem,
+    sync,
+};
 
 pub use data::*;
 pub use id::{
-    ApplicationId, AttachmentId, ChannelId, EmojiId, GuildId, Id, MessageId, RoleId, UserId,
+    ApplicationId,
+    AttachmentId,
+    ChannelId,
+    EmojiId,
+    GuildId,
+    Id,
+    MessageId,
+    RoleId,
+    UserId,
     WebhookId,
 };
 pub use manifest::Manifest;
-pub use services::{HostError, HostResult, HostServices};
-pub use view::{ViewNode, ViewTree};
-
 use runtime::bindings::requiem::plugin::types::Verdict;
 use runtime::{
-    EventRes, IncomingChanges, IncomingMessageRes, MessageRes, NotificationRes, OutgoingEditRes,
-    OutgoingMessageRes, OutgoingPresenceRes, PluginShared, State,
+    EventRes,
+    IncomingChanges,
+    IncomingMessageRes,
+    MessageRes,
+    NotificationRes,
+    OutgoingEditRes,
+    OutgoingMessageRes,
+    OutgoingPresenceRes,
+    PluginShared,
+    State,
 };
-use worker::{Job, Worker, WorkerConfig};
+use serde::{
+    Deserialize,
+    Serialize,
+};
+pub use services::{
+    HostError,
+    HostResult,
+    HostServices,
+};
+pub use view::{
+    ViewNode,
+    ViewTree,
+};
+use wasmtime::Engine;
+use wasmtime::component::{
+    Linker,
+    Resource,
+};
+use worker::{
+    Job,
+    Worker,
+    WorkerConfig,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -162,14 +215,20 @@ impl Entry {
         self.status.lock().expect("status lock poisoned").clone()
     }
 
-    fn set_status(&self, status: Status) -> bool {
+    fn set_status(
+        &self,
+        status: Status,
+    ) -> bool {
         let mut current = self.status.lock().expect("status lock poisoned");
         let changed = *current != status;
         *current = status;
         changed
     }
 
-    fn granted(&self, permission: &str) -> bool {
+    fn granted(
+        &self,
+        permission: &str,
+    ) -> bool {
         self.granted
             .read()
             .expect("grants lock poisoned")
@@ -181,7 +240,10 @@ impl Entry {
             && !matches!(self.status(), Status::Suspended(_) | Status::Failed(_))
     }
 
-    fn runs(&self, hook: &str) -> bool {
+    fn runs(
+        &self,
+        hook: &str,
+    ) -> bool {
         if !self.active() || !self.manifest.has_hook(hook) {
             return false;
         }
@@ -300,11 +362,17 @@ impl PluginHost {
         Ok(host)
     }
 
-    pub fn install_dir(&self, dir: &Path) -> Result<String, Error> {
+    pub fn install_dir(
+        &self,
+        dir: &Path,
+    ) -> Result<String, Error> {
         self.install_dir_with(dir, &[], false)
     }
 
-    pub fn inspect_dir(&self, dir: &Path) -> Result<PluginPreview, Error> {
+    pub fn inspect_dir(
+        &self,
+        dir: &Path,
+    ) -> Result<PluginPreview, Error> {
         let manifest_text = fs::read_to_string(dir.join("plugin.toml"))
             .map_err(|err| Error::Io(format!("{}: {err}", dir.join("plugin.toml").display())))?;
         let manifest = Manifest::parse(&manifest_text)?;
@@ -392,7 +460,10 @@ impl PluginHost {
         Ok(manifest.id)
     }
 
-    pub fn remove(&self, id: &str) -> Result<(), Error> {
+    pub fn remove(
+        &self,
+        id: &str,
+    ) -> Result<(), Error> {
         if !self.unload(id) {
             return Err(Error::NotFound(id.to_string()));
         }
@@ -429,7 +500,11 @@ impl PluginHost {
             .collect()
     }
 
-    pub fn set_enabled(&self, id: &str, enabled: bool) -> Result<(), Error> {
+    pub fn set_enabled(
+        &self,
+        id: &str,
+        enabled: bool,
+    ) -> Result<(), Error> {
         let entry = self.entry(id)?;
         entry.enabled.store(enabled, Ordering::Release);
         self.state
@@ -455,7 +530,12 @@ impl PluginHost {
         Ok(())
     }
 
-    pub fn set_permission(&self, id: &str, permission: &str, granted: bool) -> Result<(), Error> {
+    pub fn set_permission(
+        &self,
+        id: &str,
+        permission: &str,
+        granted: bool,
+    ) -> Result<(), Error> {
         let entry = self.entry(id)?;
         if !entry.manifest.asks_for(permission) {
             return Err(Error::Plugin(format!(
@@ -499,12 +579,18 @@ impl PluginHost {
         Ok(())
     }
 
-    pub fn set_order(&self, ids: Vec<String>) {
+    pub fn set_order(
+        &self,
+        ids: Vec<String>,
+    ) {
         self.state.lock().expect("state lock poisoned").order = ids;
         self.save_state();
     }
 
-    pub fn runs_any(&self, hook: &str) -> bool {
+    pub fn runs_any(
+        &self,
+        hook: &str,
+    ) -> bool {
         self.entries
             .read()
             .expect("entries lock poisoned")
@@ -529,13 +615,21 @@ impl PluginHost {
             .collect()
     }
 
-    pub fn image(&self, plugin: &str, src: &str) -> Option<Vec<u8>> {
+    pub fn image(
+        &self,
+        plugin: &str,
+        src: &str,
+    ) -> Option<Vec<u8>> {
         let entry = self.entry(plugin).ok()?;
         let images = entry.shared.images.lock().expect("images lock poisoned");
         images.get(src).cloned()
     }
 
-    pub fn asset_path(&self, plugin: &str, path: &str) -> Option<PathBuf> {
+    pub fn asset_path(
+        &self,
+        plugin: &str,
+        path: &str,
+    ) -> Option<PathBuf> {
         let entry = self.entry(plugin).ok()?;
         if path
             .split(['/', '\\'])
@@ -547,7 +641,10 @@ impl PluginHost {
         full.is_file().then_some(full)
     }
 
-    pub fn run_outgoing(&self, draft: OutgoingDraft) -> OutgoingOutcome<OutgoingDraft> {
+    pub fn run_outgoing(
+        &self,
+        draft: OutgoingDraft,
+    ) -> OutgoingOutcome<OutgoingDraft> {
         let sender = draft.sent_by_plugin.clone();
         self.run_draft_pipeline(draft, sender.as_deref(), |worker, draft| {
             worker.call(budget::BEFORE_SEND, move |store, plugin| {
@@ -566,7 +663,10 @@ impl PluginHost {
         })
     }
 
-    pub fn run_edit(&self, draft: EditDraft) -> OutgoingOutcome<EditDraft> {
+    pub fn run_edit(
+        &self,
+        draft: EditDraft,
+    ) -> OutgoingOutcome<EditDraft> {
         self.run_draft_pipeline(draft, None, |worker, draft| {
             worker.call(budget::BEFORE_SEND, move |store, plugin| {
                 let resource = store.data_mut().table.push(OutgoingEditRes(draft))?;
@@ -623,7 +723,10 @@ impl PluginHost {
         }
     }
 
-    pub fn run_presence(&self, mut draft: PresenceDraft) -> OutgoingOutcome<PresenceDraft> {
+    pub fn run_presence(
+        &self,
+        mut draft: PresenceDraft,
+    ) -> OutgoingOutcome<PresenceDraft> {
         let mut modified_by = Vec::new();
         for entry in self.ordered().into_iter().filter(|e| e.runs("presence")) {
             let input = draft.clone();
@@ -668,7 +771,10 @@ impl PluginHost {
         }
     }
 
-    pub fn run_notification(&self, draft: NotificationDraft) -> OutgoingOutcome<NotificationDraft> {
+    pub fn run_notification(
+        &self,
+        draft: NotificationDraft,
+    ) -> OutgoingOutcome<NotificationDraft> {
         let mut draft = draft;
         let mut modified_by = Vec::new();
         for entry in self
@@ -715,7 +821,10 @@ impl PluginHost {
         }
     }
 
-    pub fn run_incoming(&self, items: Vec<IncomingItem>) -> Vec<IncomingOutcome> {
+    pub fn run_incoming(
+        &self,
+        items: Vec<IncomingItem>,
+    ) -> Vec<IncomingOutcome> {
         let mut outcomes = vec![IncomingOutcome::default(); items.len()];
         let plugins: Vec<_> = self
             .ordered()
@@ -768,9 +877,8 @@ impl PluginHost {
                     let index = chunk_index * INCOMING_BATCH_SIZE + i;
                     let outcome = &mut outcomes[index];
                     let source = items[index].2;
-                    let change = mem::take(
-                        &mut *change.lock().expect("incoming changes lock poisoned"),
-                    );
+                    let change =
+                        mem::take(&mut *change.lock().expect("incoming changes lock poisoned"));
                     if let Some(Verdict::Cancel(reason)) = verdicts.get(i) {
                         if source == IncomingSource::GatewayDelete {
                             outcome.kept_deleted.get_or_insert(by(change
@@ -825,7 +933,12 @@ impl PluginHost {
         outcomes
     }
 
-    pub fn message_click(&self, message: MessageData, button: &str, modifiers: &str) -> bool {
+    pub fn message_click(
+        &self,
+        message: MessageData,
+        button: &str,
+        modifiers: &str,
+    ) -> bool {
         let message = Arc::new(message);
         for entry in self
             .ordered()
@@ -889,7 +1002,10 @@ impl PluginHost {
         frame
     }
 
-    pub fn dispatch_event(&self, event: EventData) {
+    pub fn dispatch_event(
+        &self,
+        event: EventData,
+    ) {
         let permission = match events::permission_for(&event.kind) {
             Some(permission) => permission,
             None => {
@@ -917,7 +1033,11 @@ impl PluginHost {
         }
     }
 
-    pub(crate) fn post_timer(&self, plugin: &str, id: &str) {
+    pub(crate) fn post_timer(
+        &self,
+        plugin: &str,
+        id: &str,
+    ) {
         let Ok(entry) = self.entry(plugin) else {
             return;
         };
@@ -934,7 +1054,13 @@ impl PluginHost {
         });
     }
 
-    pub(crate) fn post_websocket_event(&self, plugin: &str, id: u32, kind: &str, data: Vec<u8>) {
+    pub(crate) fn post_websocket_event(
+        &self,
+        plugin: &str,
+        id: u32,
+        kind: &str,
+        data: Vec<u8>,
+    ) {
         let Ok(entry) = self.entry(plugin) else {
             return;
         };
@@ -1045,7 +1171,11 @@ impl PluginHost {
         })
     }
 
-    pub fn context_menu(&self, menu: &str, target: &str) -> Vec<(String, MenuStateData)> {
+    pub fn context_menu(
+        &self,
+        menu: &str,
+        target: &str,
+    ) -> Vec<(String, MenuStateData)> {
         let mut out = Vec::new();
         for entry in self.ordered() {
             if !entry.active()
@@ -1102,7 +1232,11 @@ impl PluginHost {
         })
     }
 
-    pub fn shortcut(&self, plugin: &str, id: &str) -> Result<(), Error> {
+    pub fn shortcut(
+        &self,
+        plugin: &str,
+        id: &str,
+    ) -> Result<(), Error> {
         let entry = self.active_entry(plugin)?;
         let id = id.to_string();
         self.call(&entry, budget::UI_ACTION, move |worker| {
@@ -1228,7 +1362,10 @@ impl PluginHost {
         })
     }
 
-    fn load(&self, dir: &Path) -> Result<(), Error> {
+    fn load(
+        &self,
+        dir: &Path,
+    ) -> Result<(), Error> {
         let manifest = Arc::new(Manifest::parse(
             &fs::read_to_string(dir.join("plugin.toml"))
                 .map_err(|err| Error::Io(err.to_string()))?,
@@ -1317,7 +1454,10 @@ impl PluginHost {
         Ok(())
     }
 
-    fn unload(&self, id: &str) -> bool {
+    fn unload(
+        &self,
+        id: &str,
+    ) -> bool {
         self.timers.clear_plugin(id);
         let mut entries = self.entries.write().expect("entries lock poisoned");
         let before = entries.len();
@@ -1325,7 +1465,10 @@ impl PluginHost {
         before != entries.len()
     }
 
-    fn warm_up(&self, entry: &Arc<Entry>) {
+    fn warm_up(
+        &self,
+        entry: &Arc<Entry>,
+    ) {
         let entry_for_job = entry.clone();
         let services = self.services.clone();
         let _ = entry.sender.send(Box::new(move |worker: &mut Worker| {
@@ -1346,7 +1489,10 @@ impl PluginHost {
         }));
     }
 
-    fn entry(&self, id: &str) -> Result<Arc<Entry>, Error> {
+    fn entry(
+        &self,
+        id: &str,
+    ) -> Result<Arc<Entry>, Error> {
         self.entries
             .read()
             .expect("entries lock poisoned")
@@ -1356,7 +1502,10 @@ impl PluginHost {
             .ok_or_else(|| Error::NotFound(id.to_string()))
     }
 
-    fn active_entry(&self, id: &str) -> Result<Arc<Entry>, Error> {
+    fn active_entry(
+        &self,
+        id: &str,
+    ) -> Result<Arc<Entry>, Error> {
         let entry = self.entry(id)?;
         if !entry.active() {
             return Err(Error::Disabled(id.to_string()));
@@ -1429,7 +1578,11 @@ impl PluginHost {
         }));
     }
 
-    fn record<R>(&self, entry: &Arc<Entry>, result: &Result<R, Error>) {
+    fn record<R>(
+        &self,
+        entry: &Arc<Entry>,
+        result: &Result<R, Error>,
+    ) {
         match result {
             Ok(_) => {
                 if entry.enabled.load(Ordering::Acquire)
@@ -1446,7 +1599,11 @@ impl PluginHost {
         }
     }
 
-    fn strike(&self, entry: &Arc<Entry>, err: &Error) {
+    fn strike(
+        &self,
+        entry: &Arc<Entry>,
+        err: &Error,
+    ) {
         let id = entry.id();
         self.services.log(id, LogLevel::Error, &err.to_string());
         let mut strikes = entry.strikes.lock().expect("strikes lock poisoned");
@@ -1484,11 +1641,10 @@ fn render(
     view_id: &str,
     context: &str,
 ) -> wasmtime::Result<ViewTree> {
-    let builder = plugin.requiem_plugin_views().call_render(
-        &mut *store,
-        view_id,
-        &context.to_string(),
-    )?;
+    let builder =
+        plugin
+            .requiem_plugin_views()
+            .call_render(&mut *store, view_id, &context.to_string())?;
     finish_view(store, builder)
 }
 
@@ -1512,7 +1668,10 @@ fn take_suggestions(
         .collect()
 }
 
-fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
+fn copy_dir(
+    from: &Path,
+    to: &Path,
+) -> io::Result<()> {
     fs::create_dir_all(to)?;
     for entry in fs::read_dir(from)? {
         let entry = entry?;
@@ -1526,7 +1685,10 @@ fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn permission_infos(manifest: &Manifest, granted: impl Fn(&str) -> bool) -> Vec<PermissionInfo> {
+fn permission_infos(
+    manifest: &Manifest,
+    granted: impl Fn(&str) -> bool,
+) -> Vec<PermissionInfo> {
     let info = |name: &String, reason: &String, required: bool| PermissionInfo {
         name: name.clone(),
         reason: reason.clone(),

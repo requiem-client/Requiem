@@ -1,9 +1,18 @@
-use requiem_update::{Artifact, Decision, Policy, UpdateManifest};
-use semver::Version;
-
-use crate::sources::{self, Source};
 use std::time;
 use std::time::SystemTime;
+
+use requiem_update::{
+    Artifact,
+    Decision,
+    Policy,
+    UpdateManifest,
+};
+use semver::Version;
+
+use crate::sources::{
+    self,
+    Source,
+};
 
 #[derive(Debug, Clone)]
 pub struct Config {

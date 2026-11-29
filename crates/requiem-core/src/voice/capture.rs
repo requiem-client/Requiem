@@ -1,26 +1,39 @@
-use std::time::Duration;
-use crate::utils::voice_settings;
-use ffmpeg_next::decoder;
-use ffmpeg_next::ffi::AVMediaType;
-use ffmpeg_next::ffi;
-use ffmpeg_next::format::context::Input;
-use ffmpeg_next::media::Type;
-use std::ffi::CStr;
-use std::slice;
+use std::ffi::{
+    CStr,
+    CString,
+};
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Condvar,
+    Mutex,
+};
 use std::thread::Builder;
-use xcap::Monitor;
+use std::time::Duration;
+use std::{
+    ptr,
+    slice,
+};
 
-use std::ffi::CString;
-use std::ptr;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-
-use ffmpeg_next::Dictionary;
 use ffmpeg_next::codec::context::Context as CodecContext;
+use ffmpeg_next::ffi::AVMediaType;
 use ffmpeg_next::format::Pixel;
+use ffmpeg_next::format::context::Input;
 use ffmpeg_next::frame::Video as VideoFrame;
+use ffmpeg_next::media::Type;
 use ffmpeg_next::software::scaling::Context as ScaleCtx;
 use ffmpeg_next::software::scaling::flag::Flags;
+use ffmpeg_next::{
+    Dictionary,
+    decoder,
+    ffi,
+};
+use xcap::Monitor;
+
+use crate::utils::voice_settings;
 
 pub struct CameraFrame {
     pub width: u32,
@@ -49,12 +62,7 @@ pub fn camera_names() -> Vec<String> {
             return names;
         }
         let mut list: *mut ffi::AVDeviceInfoList = ptr::null_mut();
-        if ffi::avdevice_list_input_sources(
-            fmt,
-            ptr::null(),
-            ptr::null_mut(),
-            &mut list,
-        ) < 0
+        if ffi::avdevice_list_input_sources(fmt, ptr::null(), ptr::null_mut(), &mut list) < 0
             || list.is_null()
         {
             return names;
@@ -65,10 +73,8 @@ pub fn camera_names() -> Vec<String> {
                 continue;
             }
 
-            let types = slice::from_raw_parts(
-                (*device).media_types,
-                (*device).nb_media_types as usize,
-            );
+            let types =
+                slice::from_raw_parts((*device).media_types, (*device).nb_media_types as usize);
             if !types.contains(&AVMediaType::AVMEDIA_TYPE_VIDEO) {
                 continue;
             }
@@ -290,13 +296,26 @@ impl FrameSource for ScreenSource {
 }
 
 pub mod preview {
-    use crate::utils::voice_settings;
-    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-    use std::sync::{Arc, Mutex};
+    use std::sync::atomic::{
+        AtomicBool,
+        AtomicU64,
+        Ordering,
+    };
+    use std::sync::{
+        Arc,
+        Mutex,
+    };
     use std::thread::Builder;
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
-    use super::{CameraSource, FrameSource};
+    use super::{
+        CameraSource,
+        FrameSource,
+    };
+    use crate::utils::voice_settings;
 
     pub struct PreviewFrame {
         pub width: u32,
@@ -314,13 +333,11 @@ pub mod preview {
         if RUNNING.swap(true, Ordering::AcqRel) {
             return;
         }
-        let spawned = Builder::new()
-            .name("camera-preview".into())
-            .spawn(|| {
-                run();
-                *LATEST.lock().expect("preview frame poisoned") = None;
-                RUNNING.store(false, Ordering::Release);
-            });
+        let spawned = Builder::new().name("camera-preview".into()).spawn(|| {
+            run();
+            *LATEST.lock().expect("preview frame poisoned") = None;
+            RUNNING.store(false, Ordering::Release);
+        });
         if spawned.is_err() {
             RUNNING.store(false, Ordering::Release);
         }

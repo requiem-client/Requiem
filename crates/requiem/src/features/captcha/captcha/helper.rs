@@ -1,29 +1,55 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
-use requiem_core::utils::prefs;
-use std::io::{BufRead, Write};
-use std::io;
-use std::process;
-use std::thread;
+use std::io::{
+    BufRead,
+    Write,
+};
 use std::time::Duration;
+use std::{
+    io,
+    process,
+    thread,
+};
+
+use requiem_core::utils::prefs;
+use serde::Deserialize;
+use tao::dpi::{
+    LogicalPosition,
+    LogicalSize,
+};
+use tao::event::{
+    Event,
+    WindowEvent,
+};
+use tao::event_loop::{
+    ControlFlow,
+    EventLoopBuilder,
+};
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use tao::platform::unix::WindowExtUnix;
+use tao::window::{
+    Theme,
+    WindowBuilder,
+};
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use wry::WebViewBuilderExtUnix;
+use wry::{
+    PageLoadEvent,
+    WebContext,
+    WebViewBuilder,
+};
 
-use serde::Deserialize;
-use tao::dpi::{LogicalPosition, LogicalSize};
-use tao::event::{Event, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::{Theme, WindowBuilder};
-use wry::{PageLoadEvent, WebContext, WebViewBuilder};
-
-use super::{EXIT_UNAVAILABLE, Request, Response, page};
+use super::{
+    EXIT_UNAVAILABLE,
+    Request,
+    Response,
+    page,
+};
 
 const WINDOW_SIZE: (f64, f64) = (480.0, 720.0);
 const MIN_SIZE: (f64, f64) = (440.0, 560.0);
 
-const BACKGROUND: (u8, u8, u8, u8) = (0x12, 0x12, 0x14, 0xff);
+const BACKGROUND: (u8, u8, u8, u8) = (0x12, 0x12, 0x14, 0xFF);
 
 const ORIGIN_TIMEOUT: Duration = Duration::from_secs(8);
 
@@ -65,11 +91,7 @@ pub fn run() -> i32 {
         let proxy = proxy.clone();
         thread::spawn(move || {
             let mut sink = String::new();
-            while stdin
-                .lock()
-                .read_line(&mut sink)
-                .is_ok_and(|read| read > 0)
-            {
+            while stdin.lock().read_line(&mut sink).is_ok_and(|read| read > 0) {
                 sink.clear();
             }
             let _ = proxy.send_event(Msg::ParentGone);
@@ -106,9 +128,7 @@ pub fn run() -> i32 {
         Err(err) => return unavailable(format!("no window: {err}")),
     };
 
-    let mut context = WebContext::new(
-        prefs::config_dir().map(|dir| dir.join("captcha-webview")),
-    );
+    let mut context = WebContext::new(prefs::config_dir().map(|dir| dir.join("captcha-webview")));
     let origin_url = format!("{}/robots.txt", request.origin.trim_end_matches('/'));
     let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_background_color(BACKGROUND)
@@ -130,9 +150,7 @@ pub fn run() -> i32 {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     let webview = builder.build(&window);
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let webview = {
-        builder.build_gtk(window.default_vbox().expect("tao windows have a vbox"))
-    };
+    let webview = { builder.build_gtk(window.default_vbox().expect("tao windows have a vbox")) };
     let webview = match webview {
         Ok(webview) => webview,
         Err(err) => return unavailable(format!("no webview: {err}")),

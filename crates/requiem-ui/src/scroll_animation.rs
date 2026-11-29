@@ -1,7 +1,12 @@
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
 use std::time::Instant;
 
 pub const WHEEL_NOTCH_PX: f32 = 100.0;
@@ -35,7 +40,10 @@ fn segment_duration(delta: f64) -> f64 {
     frames / DURATION_DIVISOR
 }
 
-fn velocity_bound(velocity: f64, new_delta: f64) -> f64 {
+fn velocity_bound(
+    velocity: f64,
+    new_delta: f64,
+) -> f64 {
     if new_delta.abs() < EPSILON {
         return 0.0;
     }
@@ -55,21 +63,32 @@ struct Bezier {
 }
 
 impl Bezier {
-    fn sample(a: f64, b: f64, t: f64) -> f64 {
+    fn sample(
+        a: f64,
+        b: f64,
+        t: f64,
+    ) -> f64 {
         let c = 3.0 * a;
         let bb = 3.0 * (b - a) - c;
         let aa = 1.0 - c - bb;
         ((aa * t + bb) * t + c) * t
     }
 
-    fn derivative(a: f64, b: f64, t: f64) -> f64 {
+    fn derivative(
+        a: f64,
+        b: f64,
+        t: f64,
+    ) -> f64 {
         let c = 3.0 * a;
         let bb = 3.0 * (b - a) - c;
         let aa = 1.0 - c - bb;
         (3.0 * aa * t + 2.0 * bb) * t + c
     }
 
-    fn solve_x(&self, x: f64) -> f64 {
+    fn solve_x(
+        &self,
+        x: f64,
+    ) -> f64 {
         let mut t = x;
         for _ in 0..8 {
             let err = Self::sample(self.x1, self.x2, t) - x;
@@ -102,11 +121,17 @@ impl Bezier {
         t
     }
 
-    fn value(&self, x: f64) -> f64 {
+    fn value(
+        &self,
+        x: f64,
+    ) -> f64 {
         Self::sample(self.y1, self.y2, self.solve_x(x.clamp(0.0, 1.0)))
     }
 
-    fn slope(&self, x: f64) -> f64 {
+    fn slope(
+        &self,
+        x: f64,
+    ) -> f64 {
         let t = self.solve_x(x.clamp(0.0, 1.0));
         let dx = Self::derivative(self.x1, self.x2, t);
         let dy = Self::derivative(self.y1, self.y2, t);
@@ -127,7 +152,11 @@ pub struct WheelAnimation {
 }
 
 impl WheelAnimation {
-    pub fn new(current: f32, target: f32, now: Instant) -> Self {
+    pub fn new(
+        current: f32,
+        target: f32,
+        now: Instant,
+    ) -> Self {
         let (initial, target) = (f64::from(current), f64::from(target));
         let (x1, y1, x2, y2) = EASE_IN_OUT;
         Self {
@@ -140,7 +169,10 @@ impl WheelAnimation {
         }
     }
 
-    fn t(&self, now: Instant) -> f64 {
+    fn t(
+        &self,
+        now: Instant,
+    ) -> f64 {
         now.saturating_duration_since(self.start).as_secs_f64()
     }
 
@@ -148,15 +180,24 @@ impl WheelAnimation {
         self.target as f32
     }
 
-    pub fn finished(&self, now: Instant) -> bool {
+    pub fn finished(
+        &self,
+        now: Instant,
+    ) -> bool {
         self.t(now) >= self.total
     }
 
-    pub fn value(&self, now: Instant) -> f32 {
+    pub fn value(
+        &self,
+        now: Instant,
+    ) -> f32 {
         self.value_at(self.t(now)) as f32
     }
 
-    fn value_at(&self, t: f64) -> f64 {
+    fn value_at(
+        &self,
+        t: f64,
+    ) -> f64 {
         let duration = self.total - self.last_retarget;
         let t = t - self.last_retarget;
         if duration <= 0.0 || t >= duration {
@@ -169,13 +210,20 @@ impl WheelAnimation {
         self.initial + (self.target - self.initial) * progress
     }
 
-    fn velocity(&self, t: f64) -> f64 {
+    fn velocity(
+        &self,
+        t: f64,
+    ) -> f64 {
         let duration = self.total - self.last_retarget;
         let slope = self.curve.slope((t - self.last_retarget) / duration);
         slope * ((self.target - self.initial) / duration)
     }
 
-    pub fn retarget(&mut self, now: Instant, new_target: f32) {
+    pub fn retarget(
+        &mut self,
+        now: Instant,
+        new_target: f32,
+    ) {
         let new_target = f64::from(new_target);
         let t = self.t(now).max(self.last_retarget);
 
@@ -239,7 +287,10 @@ pub struct SpringScroll {
 }
 
 impl SpringScroll {
-    pub fn new(from: f32, target: f32) -> Self {
+    pub fn new(
+        from: f32,
+        target: f32,
+    ) -> Self {
         Self {
             from,
             target,
@@ -253,17 +304,27 @@ impl SpringScroll {
         self.target
     }
 
-    pub fn clamp_target(&mut self, max: f32) {
+    pub fn clamp_target(
+        &mut self,
+        max: f32,
+    ) {
         self.target = self.target.clamp(0.0, max.max(0.0));
     }
 
-    fn updates(&self, vel: f32, from: f32) -> (f32, f32, f32) {
+    fn updates(
+        &self,
+        vel: f32,
+        from: f32,
+    ) -> (f32, f32, f32) {
         let accel = (-SPRING_TENSION * (from - self.target) + -SPRING_FRICTION * vel) / SPRING_MASS;
         let vel = vel + accel * SPRING_STEP;
         (from + vel * SPRING_STEP, vel, accel)
     }
 
-    pub fn advance(&mut self, now: Instant) -> (f32, bool) {
+    pub fn advance(
+        &mut self,
+        now: Instant,
+    ) -> (f32, bool) {
         let Some(last) = self.last.replace(now) else {
             return (self.from, false);
         };
@@ -296,7 +357,10 @@ thread_local! {
     static PROGRAMMATIC: Cell<bool> = const { Cell::new(false) };
 }
 
-pub fn scroll_to(identity: &str, offset: f32) {
+pub fn scroll_to(
+    identity: &str,
+    offset: f32,
+) {
     PENDING.with(|pending| pending.borrow_mut().insert(identity.to_string(), offset));
 }
 
@@ -318,7 +382,10 @@ mod tests {
 
     use super::*;
 
-    fn at(start: Instant, ms: u64) -> Instant {
+    fn at(
+        start: Instant,
+        ms: u64,
+    ) -> Instant {
         start + Duration::from_millis(ms)
     }
 

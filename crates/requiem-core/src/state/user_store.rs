@@ -1,13 +1,30 @@
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 
-use requiem_ui::signal::{KeyedSignal, Signal, signal};
+use requiem_ui::signal::{
+    KeyedSignal,
+    Signal,
+    signal,
+};
 
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::id::marker::UserMarker;
-use crate::models::user_profile::{MutualFriend, ProfileUser};
-use crate::models::{Id, Message, User};
+use crate::models::user_profile::{
+    MutualFriend,
+    ProfileUser,
+};
+use crate::models::{
+    Id,
+    Message,
+    User,
+};
 
 #[derive(Clone)]
 pub struct UserStore {
@@ -30,7 +47,10 @@ fn is_placeholder(user: &User) -> bool {
     user.username == "unknown" && user.global_name.is_none() && user.avatar.is_none()
 }
 
-fn same_identity(a: &User, b: &User) -> bool {
+fn same_identity(
+    a: &User,
+    b: &User,
+) -> bool {
     a.primary_guild == b.primary_guild
         && a.username == b.username
         && a.global_name == b.global_name
@@ -57,7 +77,10 @@ impl UserStore {
     }
 
     /// The stored list, or `None` if no profile has brought one.
-    pub fn mutual_friends_of(&self, user_id: Id<UserMarker>) -> Option<Vec<MutualFriend>> {
+    pub fn mutual_friends_of(
+        &self,
+        user_id: Id<UserMarker>,
+    ) -> Option<Vec<MutualFriend>> {
         self.mutual_friends.watch(&user_id);
         self.mutual_friends
             .with_untracked(|all| all.get(&user_id).cloned())
@@ -66,7 +89,11 @@ impl UserStore {
     /// Whether the list for `user_id` should be fetched: the profile reports friends and the
     /// stored list is missing or a different length, and it hasn't been tried this session.
     /// Marks the user as tried.
-    pub fn should_fetch_mutual_friends(&self, user_id: Id<UserMarker>, count: u32) -> bool {
+    pub fn should_fetch_mutual_friends(
+        &self,
+        user_id: Id<UserMarker>,
+        count: u32,
+    ) -> bool {
         if count == 0 {
             return false;
         }
@@ -77,11 +104,14 @@ impl UserStore {
         !complete && self.mutual_friends_tried.borrow_mut().insert(user_id)
     }
 
-    pub fn set_mutual_friends(&self, user_id: Id<UserMarker>, friends: &[MutualFriend]) {
+    pub fn set_mutual_friends(
+        &self,
+        user_id: Id<UserMarker>,
+        friends: &[MutualFriend],
+    ) {
         let unchanged = self.mutual_friends.with_untracked(|all| {
             all.get(&user_id).is_some_and(|known| {
-                known.len() == friends.len()
-                    && known.iter().zip(friends).all(|(a, b)| a.id == b.id)
+                known.len() == friends.len() && known.iter().zip(friends).all(|(a, b)| a.id == b.id)
             })
         });
         if !unchanged {
@@ -91,7 +121,10 @@ impl UserStore {
         }
     }
 
-    pub fn observe(&self, user: &User) {
+    pub fn observe(
+        &self,
+        user: &User,
+    ) {
         let changed = {
             let mut known = self.known.borrow_mut();
             match known.get_mut(&user.id) {
@@ -143,7 +176,10 @@ impl UserStore {
         }
     }
 
-    fn observe_authoritative(&self, user: &User) {
+    fn observe_authoritative(
+        &self,
+        user: &User,
+    ) {
         let changed = {
             let mut known = self.known.borrow_mut();
             let changed = known
@@ -163,7 +199,10 @@ impl UserStore {
         }
     }
 
-    pub fn observe_profile(&self, profile: &ProfileUser) {
+    pub fn observe_profile(
+        &self,
+        profile: &ProfileUser,
+    ) {
         self.observe_authoritative(&User {
             id: profile.id,
             username: profile.username.clone(),
@@ -180,25 +219,37 @@ impl UserStore {
         });
     }
 
-    fn observe_all<'a>(&self, users: impl IntoIterator<Item = &'a User>) {
+    fn observe_all<'a>(
+        &self,
+        users: impl IntoIterator<Item = &'a User>,
+    ) {
         for user in users {
             self.observe(user);
         }
     }
 
-    pub fn get(&self, id: Id<UserMarker>) -> Option<User> {
+    pub fn get(
+        &self,
+        id: Id<UserMarker>,
+    ) -> Option<User> {
         self.version.with(|_| ());
         self.known.borrow().get(&id).map(|entry| entry.user.clone())
     }
 
-    pub fn observe_messages<'a>(&self, messages: impl IntoIterator<Item = &'a Message>) {
+    pub fn observe_messages<'a>(
+        &self,
+        messages: impl IntoIterator<Item = &'a Message>,
+    ) {
         for message in messages {
             self.observe(&message.author);
             message.mentions.iter().for_each(|user| self.observe(user));
         }
     }
 
-    pub fn resolve(&self, user: &User) -> User {
+    pub fn resolve(
+        &self,
+        user: &User,
+    ) -> User {
         self.version.with(|_| ());
         self.known
             .borrow()
@@ -206,13 +257,19 @@ impl UserStore {
             .map_or_else(|| user.clone(), |entry| entry.user.clone())
     }
 
-    pub fn display_name(&self, user: &User) -> String {
+    pub fn display_name(
+        &self,
+        user: &User,
+    ) -> String {
         self.resolve(user).display_name(None)
     }
 }
 
 impl Store for UserStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { user, ready, .. } => {
                 self.observe_authoritative(user);
@@ -280,7 +337,12 @@ impl Store for UserStore {
 mod tests {
     use super::*;
 
-    fn user(id: u64, username: &str, global: Option<&str>, avatar: Option<&str>) -> User {
+    fn user(
+        id: u64,
+        username: &str,
+        global: Option<&str>,
+        avatar: Option<&str>,
+    ) -> User {
         User {
             id: Id::new(id),
             username: username.into(),
@@ -297,7 +359,12 @@ mod tests {
         }
     }
 
-    fn profile(id: u64, username: &str, global: Option<&str>, avatar: Option<&str>) -> ProfileUser {
+    fn profile(
+        id: u64,
+        username: &str,
+        global: Option<&str>,
+        avatar: Option<&str>,
+    ) -> ProfileUser {
         serde_json::from_value(serde_json::json!({ "id": id.to_string(), "username": username, "global_name": global, "avatar": avatar })).unwrap()
     }
 

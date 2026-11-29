@@ -1,44 +1,102 @@
-use crate::app;
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE, BRAND, SURFACE_HIGH, TEXT_ANCHOR, TEXT_MUTED, TEXT_SECONDARY,
-    TEXT_STRONG,
+use std::cell::{
+    Cell,
+    RefCell,
 };
-use crate::colors;
-use crate::icon_handle::IconPath;
-use crate::icons;
-use crate::paint as crate_paint;
-use crate::signal;
-use crate::timestamp;
-use skia_safe::surfaces;
-use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
-use std::hash::Hash;
-use std::hash::Hasher;
+use std::hash::{
+    Hash,
+    Hasher,
+};
 use std::mem;
 use std::ops::Range;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use cosmic_text::fontdb::Weight as FdWeight;
 use cosmic_text::{
-    Attrs, Buffer, Color as CosmicColor, Cursor, Family, FontSystem, Metrics, Shaping,
-    UnderlineStyle, Wrap,
+    Attrs,
+    Buffer,
+    Color as CosmicColor,
+    Cursor,
+    Family,
+    FontSystem,
+    Metrics,
+    Shaping,
+    UnderlineStyle,
+    Wrap,
 };
-use skia_safe::{Canvas, Color, Image, Paint, PaintStyle, RRect, Rect};
-use taffy::{AvailableSpace, Size};
+use skia_safe::{
+    Canvas,
+    Color,
+    Image,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+    surfaces,
+};
+use taffy::{
+    AvailableSpace,
+    Size,
+};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::markdown::{self, MarkdownFeatures, SpanAttrs};
-use super::message_text::{
-    CustomEmojiResolver, EMOJI_PLACEHOLDER, EMOJI_SCALE, EmojiProvider, custom_emoji_tokens,
+use super::markdown::{
+    self,
+    MarkdownFeatures,
+    SpanAttrs,
 };
-use crate::clipboard;
-use crate::event::{CursorIcon, EventResult, MouseButton, NamedKey, UiEvent};
-use crate::font_system::{GG_SANS_MONO_FAMILY, gg_sans_family};
-use crate::glyph_cache::{GlyphCache, SkiaDecorationRenderer, paint_glyph};
+use super::message_text::{
+    CustomEmojiResolver,
+    EMOJI_PLACEHOLDER,
+    EMOJI_SCALE,
+    EmojiProvider,
+    custom_emoji_tokens,
+};
+use crate::colors::{
+    BACKGROUND_MOD_SUBTLE,
+    BRAND,
+    SURFACE_HIGH,
+    TEXT_ANCHOR,
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use crate::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
+use crate::font_system::{
+    GG_SANS_MONO_FAMILY,
+    gg_sans_family,
+};
+use crate::glyph_cache::{
+    GlyphCache,
+    SkiaDecorationRenderer,
+    paint_glyph,
+};
+use crate::icon_handle::IconPath;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    app,
+    clipboard,
+    colors,
+    icons,
+    paint as crate_paint,
+    signal,
+    timestamp,
+};
 
 const MARKDOWN_CODE_FONT_SCALE: f32 = 0.85;
 
@@ -209,7 +267,7 @@ const INSET_Y_MULTILINE: f32 = 8.0;
 
 const WRAP_PAD_Y: f32 = 8.0;
 
-const SELECTION_COLOR: Color = Color::from_argb(90, 0x58, 0x65, 0xf2);
+const SELECTION_COLOR: Color = Color::from_argb(90, 0x58, 0x65, 0xF2);
 
 pub struct TextInputWidget {
     text: String,
@@ -401,7 +459,12 @@ struct LayoutSeg {
 }
 
 impl LayoutMap {
-    fn push(&mut self, src: Range<usize>, shown: &str, atomic: bool) {
+    fn push(
+        &mut self,
+        src: Range<usize>,
+        shown: &str,
+        atomic: bool,
+    ) {
         self.hide_up_to(src.start);
         let start = self.text.len();
         self.text.push_str(shown);
@@ -412,7 +475,10 @@ impl LayoutMap {
         });
     }
 
-    fn hide_up_to(&mut self, src_end: usize) {
+    fn hide_up_to(
+        &mut self,
+        src_end: usize,
+    ) {
         let covered = self.segs.last().map_or(0, |s| s.src.end);
         if covered < src_end {
             let at = self.text.len();
@@ -424,12 +490,19 @@ impl LayoutMap {
         }
     }
 
-    fn finish(&mut self, source_len: usize) {
+    fn finish(
+        &mut self,
+        source_len: usize,
+    ) {
         self.hide_up_to(source_len);
         self.source_len = source_len;
     }
 
-    fn to_layout(&self, byte: usize, snap_end: bool) -> usize {
+    fn to_layout(
+        &self,
+        byte: usize,
+        snap_end: bool,
+    ) -> usize {
         for seg in &self.segs {
             if seg.src.start <= byte && byte < seg.src.end {
                 return if seg.lay.is_empty() || byte == seg.src.start {
@@ -444,7 +517,10 @@ impl LayoutMap {
         self.text.len()
     }
 
-    fn to_source(&self, lay: usize) -> usize {
+    fn to_source(
+        &self,
+        lay: usize,
+    ) -> usize {
         for seg in self.segs.iter().filter(|s| !s.lay.is_empty()) {
             if lay < seg.lay.end {
                 if lay <= seg.lay.start {
@@ -463,7 +539,11 @@ impl LayoutMap {
         self.source_len
     }
 
-    fn cursor(&self, byte: usize, snap_end: bool) -> Cursor {
+    fn cursor(
+        &self,
+        byte: usize,
+        snap_end: bool,
+    ) -> Cursor {
         byte_to_cursor(&self.text, self.to_layout(byte, snap_end))
     }
 }
@@ -546,7 +626,10 @@ impl TextInputWidget {
         }
     }
 
-    pub fn with_custom_emoji(mut self, resolver: CustomEmojiResolver) -> Self {
+    pub fn with_custom_emoji(
+        mut self,
+        resolver: CustomEmojiResolver,
+    ) -> Self {
         self.custom_emoji = Some(resolver);
         self
     }
@@ -567,7 +650,10 @@ impl TextInputWidget {
         false
     }
 
-    fn emoji_picture(&self, source: &str) -> Option<(Image, (f32, f32, f32, f32))> {
+    fn emoji_picture(
+        &self,
+        source: &str,
+    ) -> Option<(Image, (f32, f32, f32, f32))> {
         if source.starts_with('<') {
             let &(_, id, animated) = custom_emoji_tokens(source).first()?;
             let image = self.custom_emoji.as_ref()?(id, animated)?.image;
@@ -577,19 +663,28 @@ impl TextInputWidget {
         self.emoji_provider.and_then(|provider| provider(source))
     }
 
-    pub fn with_emoji_provider(mut self, provider: EmojiProvider) -> Self {
+    pub fn with_emoji_provider(
+        mut self,
+        provider: EmojiProvider,
+    ) -> Self {
         self.emoji_provider = Some(provider);
         self
     }
 
-    pub fn with_autocomplete(mut self, triggers: Vec<AutocompleteTrigger>) -> Self {
+    pub fn with_autocomplete(
+        mut self,
+        triggers: Vec<AutocompleteTrigger>,
+    ) -> Self {
         self.triggers = triggers;
         self.dynamic_sources.clear();
         self.refresh_popup();
         self
     }
 
-    pub fn with_dynamic_autocomplete(mut self, source: DynamicAutocomplete) -> Self {
+    pub fn with_dynamic_autocomplete(
+        mut self,
+        source: DynamicAutocomplete,
+    ) -> Self {
         let index = self.triggers.len();
         self.triggers.push(AutocompleteTrigger {
             trigger_char: source.trigger_char,
@@ -606,32 +701,50 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_markdown(mut self, markdown: MarkdownFeatures) -> Self {
+    pub fn with_markdown(
+        mut self,
+        markdown: MarkdownFeatures,
+    ) -> Self {
         self.markdown = markdown;
         self
     }
 
-    pub fn with_on_change(mut self, on_change: impl FnMut(&str) + 'static) -> Self {
+    pub fn with_on_change(
+        mut self,
+        on_change: impl FnMut(&str) + 'static,
+    ) -> Self {
         self.on_change = Some(Box::new(on_change));
         self
     }
 
-    pub fn with_submit_when_empty(mut self, allowed: Rc<dyn Fn() -> bool>) -> Self {
+    pub fn with_submit_when_empty(
+        mut self,
+        allowed: Rc<dyn Fn() -> bool>,
+    ) -> Self {
         self.submit_when_empty = Some(allowed);
         self
     }
 
-    pub fn with_paste_override(mut self, hook: Rc<dyn Fn() -> bool>) -> Self {
+    pub fn with_paste_override(
+        mut self,
+        hook: Rc<dyn Fn() -> bool>,
+    ) -> Self {
         self.paste_override = Some(hook);
         self
     }
 
-    pub fn with_on_submit(mut self, on_submit: impl FnMut(String) + 'static) -> Self {
+    pub fn with_on_submit(
+        mut self,
+        on_submit: impl FnMut(String) + 'static,
+    ) -> Self {
         self.on_submit = Some(Box::new(on_submit));
         self
     }
 
-    pub fn with_code_highlighter(mut self, highlighter: CodeHighlighter) -> Self {
+    pub fn with_code_highlighter(
+        mut self,
+        highlighter: CodeHighlighter,
+    ) -> Self {
         self.code_highlighter = Some(highlighter);
         self
     }
@@ -644,12 +757,18 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_auto_width(mut self, on: bool) -> Self {
+    pub fn with_auto_width(
+        mut self,
+        on: bool,
+    ) -> Self {
         self.auto_width = on;
         self
     }
 
-    pub fn with_popup_frame(mut self, frame: signal::Signal<AbsoluteRect>) -> Self {
+    pub fn with_popup_frame(
+        mut self,
+        frame: signal::Signal<AbsoluteRect>,
+    ) -> Self {
         self.popup_frame = Some(frame);
         self
     }
@@ -662,13 +781,20 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_decorator(mut self, styles: Vec<DecorationStyle>, decorator: Decorator) -> Self {
+    pub fn with_decorator(
+        mut self,
+        styles: Vec<DecorationStyle>,
+        decorator: Decorator,
+    ) -> Self {
         self.decoration_styles = styles;
         self.decorator = Some(decorator);
         self
     }
 
-    pub fn with_on_focus_change(mut self, on_focus_change: impl FnMut(bool) + 'static) -> Self {
+    pub fn with_on_focus_change(
+        mut self,
+        on_focus_change: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.on_focus_change = Some(Box::new(on_focus_change));
         self
     }
@@ -688,7 +814,10 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_max_length(mut self, max: usize) -> Self {
+    pub fn with_max_length(
+        mut self,
+        max: usize,
+    ) -> Self {
         self.max_length = Some(max);
         self
     }
@@ -699,17 +828,27 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_live_placeholder(mut self, live: signal::Signal<String>) -> Self {
+    pub fn with_live_placeholder(
+        mut self,
+        live: signal::Signal<String>,
+    ) -> Self {
         self.placeholder_live = Some(live);
         self
     }
 
-    pub fn with_placeholder_font_size(mut self, size: f32) -> Self {
+    pub fn with_placeholder_font_size(
+        mut self,
+        size: f32,
+    ) -> Self {
         self.placeholder_font_size = Some(size);
         self
     }
 
-    pub fn with_insets(mut self, left: f32, right: f32) -> Self {
+    pub fn with_insets(
+        mut self,
+        left: f32,
+        right: f32,
+    ) -> Self {
         self.inset_left = left;
         self.inset_right = if self.clearable {
             right.max(CLEAR_ZONE)
@@ -736,7 +875,10 @@ impl TextInputWidget {
         }
     }
 
-    fn set_field_width(&self, width: f32) {
+    fn set_field_width(
+        &self,
+        width: f32,
+    ) {
         if self.wraps() {
             self.wrap_width.set(Some(
                 (width.round() - self.inset_left - self.inset_right).max(1.0),
@@ -744,7 +886,10 @@ impl TextInputWidget {
         }
     }
 
-    fn text_left(&self, rect: AbsoluteRect) -> f32 {
+    fn text_left(
+        &self,
+        rect: AbsoluteRect,
+    ) -> f32 {
         rect.x + self.inset_left - self.scroll_x.get()
     }
 
@@ -756,12 +901,18 @@ impl TextInputWidget {
         }
     }
 
-    pub fn with_line_height(mut self, px: f32) -> Self {
+    pub fn with_line_height(
+        mut self,
+        px: f32,
+    ) -> Self {
         self.line_height = Some(px);
         self
     }
 
-    pub fn with_vertical_padding(mut self, px: f32) -> Self {
+    pub fn with_vertical_padding(
+        mut self,
+        px: f32,
+    ) -> Self {
         self.pad_y_override = Some(px);
         self
     }
@@ -770,11 +921,18 @@ impl TextInputWidget {
         self.line_height.unwrap_or(self.font_size * 1.2)
     }
 
-    fn emoji_line_height(&self, emoji_font_size: f32) -> f32 {
+    fn emoji_line_height(
+        &self,
+        emoji_font_size: f32,
+    ) -> f32 {
         self.line_height.unwrap_or(emoji_font_size * 1.2)
     }
 
-    fn text_top(&self, rect: AbsoluteRect, content_h: f32) -> f32 {
+    fn text_top(
+        &self,
+        rect: AbsoluteRect,
+        content_h: f32,
+    ) -> f32 {
         if !self.wraps() {
             return rect.y + (rect.height - content_h) / 2.0;
         }
@@ -791,12 +949,19 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_focus_border_color(mut self, color: Color) -> Self {
+    pub fn with_focus_border_color(
+        mut self,
+        color: Color,
+    ) -> Self {
         self.focus_border_color = color;
         self
     }
 
-    pub fn with_popup_outset(mut self, left: f32, right: f32) -> Self {
+    pub fn with_popup_outset(
+        mut self,
+        left: f32,
+        right: f32,
+    ) -> Self {
         self.popup_outset = (left, right);
         self
     }
@@ -814,7 +979,11 @@ impl TextInputWidget {
         }
     }
 
-    fn record_history(&mut self, event: &UiEvent, before: HistorySnapshot) {
+    fn record_history(
+        &mut self,
+        event: &UiEvent,
+        before: HistorySnapshot,
+    ) {
         if mem::take(&mut self.skip_history) || self.text == before.text {
             return;
         }
@@ -859,7 +1028,10 @@ impl TextInputWidget {
         (self.cursor, self.selection_anchor)
     }
 
-    pub fn set_caret_state(&mut self, (cursor, anchor): (usize, Option<usize>)) {
+    pub fn set_caret_state(
+        &mut self,
+        (cursor, anchor): (usize, Option<usize>),
+    ) {
         let ok = |i: usize| i <= self.text.len() && self.text.is_char_boundary(i);
         if ok(cursor) {
             self.cursor = cursor;
@@ -867,7 +1039,10 @@ impl TextInputWidget {
         }
     }
 
-    fn restore_snapshot(&mut self, snapshot: HistorySnapshot) {
+    fn restore_snapshot(
+        &mut self,
+        snapshot: HistorySnapshot,
+    ) {
         self.text = snapshot.text;
         let mut cursor = snapshot.cursor.min(self.text.len());
         while !self.text.is_char_boundary(cursor) {
@@ -941,7 +1116,11 @@ impl TextInputWidget {
         self.popup = None;
     }
 
-    fn begin_click(&mut self, pos: usize, shift: bool) {
+    fn begin_click(
+        &mut self,
+        pos: usize,
+        shift: bool,
+    ) {
         if shift {
             self.extend_selection();
         } else {
@@ -952,7 +1131,10 @@ impl TextInputWidget {
         self.refresh_popup();
     }
 
-    fn select_word_at(&mut self, pos: usize) {
+    fn select_word_at(
+        &mut self,
+        pos: usize,
+    ) {
         let range = match self
             .atom_ranges()
             .into_iter()
@@ -971,7 +1153,10 @@ impl TextInputWidget {
         self.refresh_popup();
     }
 
-    fn select_line_at(&mut self, pos: usize) {
+    fn select_line_at(
+        &mut self,
+        pos: usize,
+    ) {
         let range = line_range_at(&self.text, pos);
         if range.is_empty() {
             self.selection_anchor = None;
@@ -1033,7 +1218,10 @@ impl TextInputWidget {
         self.insert(&pasted);
     }
 
-    fn insert(&mut self, s: &str) {
+    fn insert(
+        &mut self,
+        s: &str,
+    ) {
         if self.read_only || self.disabled {
             return;
         }
@@ -1235,7 +1423,10 @@ impl TextInputWidget {
         })
     }
 
-    fn move_popup_selection(&mut self, delta: isize) {
+    fn move_popup_selection(
+        &mut self,
+        delta: isize,
+    ) {
         let Some(popup) = &mut self.popup else { return };
         let len = popup.filtered.len() as isize;
         if len == 0 {
@@ -1311,7 +1502,11 @@ impl TextInputWidget {
         }
     }
 
-    fn build_layout(&self, text: &str, cursor: usize) -> Layout {
+    fn build_layout(
+        &self,
+        text: &str,
+        cursor: usize,
+    ) -> Layout {
         if text.is_empty() && self.ime_preedit.is_empty() {
             let live = self
                 .placeholder_live
@@ -1353,7 +1548,10 @@ impl TextInputWidget {
         }
     }
 
-    fn markdown_run_attrs(&self, attrs: &SpanAttrs) -> Attrs<'static> {
+    fn markdown_run_attrs(
+        &self,
+        attrs: &SpanAttrs,
+    ) -> Attrs<'static> {
         if attrs.delimiter {
             let a = Attrs::new()
                 .weight(FdWeight::SEMIBOLD)
@@ -1425,7 +1623,10 @@ impl TextInputWidget {
         )
     }
 
-    fn chip_attrs(&self, trigger_index: usize) -> Attrs<'static> {
+    fn chip_attrs(
+        &self,
+        trigger_index: usize,
+    ) -> Attrs<'static> {
         let trigger = &self.triggers[trigger_index];
 
         let weight = if trigger.trigger_char == TIMESTAMP_TRIGGER_CHAR
@@ -1448,7 +1649,10 @@ impl TextInputWidget {
         a
     }
 
-    fn background_color_for_metadata(&self, meta: usize) -> Option<Color> {
+    fn background_color_for_metadata(
+        &self,
+        meta: usize,
+    ) -> Option<Color> {
         match meta {
             META_CODE => Some(colors::background_code()),
             META_SPOILER => Some(BACKGROUND_MOD_SUBTLE),
@@ -1477,7 +1681,10 @@ impl TextInputWidget {
         if meta >= META_CHIP_BASE { 2.0 } else { 0.0 }
     }
 
-    fn build_rich_buffer(&self, text: &str) -> (Buffer, LayoutMap, Vec<(Image, Rect)>) {
+    fn build_rich_buffer(
+        &self,
+        text: &str,
+    ) -> (Buffer, LayoutMap, Vec<(Image, Rect)>) {
         self.pending_custom_emoji.borrow_mut().clear();
         let mut font_system = self.font_system.borrow_mut();
         let metrics = Metrics::new(self.font_size, self.line_height());
@@ -1538,8 +1745,7 @@ impl TextInputWidget {
                             .first()
                             .filter(|_| source.starts_with('<'))?;
                         self.pending_custom_emoji.borrow_mut().push((id, animated));
-                        let blank =
-                            surfaces::raster_n32_premul((1, 1))?.image_snapshot();
+                        let blank = surfaces::raster_n32_premul((1, 1))?.image_snapshot();
                         Some((blank, (0.0, 0.0, 1.0, 1.0)))
                     });
                     let Some((image, src)) = picture else {
@@ -1622,7 +1828,11 @@ impl TextInputWidget {
         (buffer, map, emoji_images)
     }
 
-    fn build_preedit_buffer(&self, text: &str, cursor: usize) -> Buffer {
+    fn build_preedit_buffer(
+        &self,
+        text: &str,
+        cursor: usize,
+    ) -> Buffer {
         let cursor = cursor.min(text.len());
         let mut font_system = self.font_system.borrow_mut();
         let metrics = Metrics::new(self.font_size, self.line_height());
@@ -1649,11 +1859,20 @@ impl TextInputWidget {
         buffer
     }
 
-    fn build_flat_buffer(&self, text: &str, color: Color) -> Buffer {
+    fn build_flat_buffer(
+        &self,
+        text: &str,
+        color: Color,
+    ) -> Buffer {
         self.build_flat_buffer_sized(text, color, self.font_size)
     }
 
-    fn build_flat_buffer_sized(&self, text: &str, color: Color, font_size: f32) -> Buffer {
+    fn build_flat_buffer_sized(
+        &self,
+        text: &str,
+        color: Color,
+        font_size: f32,
+    ) -> Buffer {
         let mut font_system = self.font_system.borrow_mut();
         let metrics = Metrics::new(font_size, self.line_height.unwrap_or(font_size * 1.2));
         let mut buffer = Buffer::new(&mut font_system, metrics);
@@ -1672,7 +1891,12 @@ impl TextInputWidget {
         buffer
     }
 
-    fn cursor_index_for_point(&self, rect: AbsoluteRect, x: f32, y: f32) -> usize {
+    fn cursor_index_for_point(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> usize {
         if self.text.is_empty() {
             return 0;
         }
@@ -1681,7 +1905,10 @@ impl TextInputWidget {
         self.cursor_index_for_local_point(x - self.text_left(rect), y - text_y)
     }
 
-    fn code_contents(&self, text: &str) -> Vec<Range<usize>> {
+    fn code_contents(
+        &self,
+        text: &str,
+    ) -> Vec<Range<usize>> {
         if !self.markdown.code {
             return Vec::new();
         }
@@ -1698,7 +1925,11 @@ impl TextInputWidget {
             })
     }
 
-    fn code_runs(&self, text: &str, block: &markdown::ComposerCodeBlock) -> Vec<Run> {
+    fn code_runs(
+        &self,
+        text: &str,
+        block: &markdown::ComposerCodeBlock,
+    ) -> Vec<Run> {
         let content = block.content.clone();
         if content.is_empty() {
             return Vec::new();
@@ -1765,7 +1996,10 @@ impl TextInputWidget {
         colors
     }
 
-    fn indent_code_lines(&mut self, dedent: bool) -> bool {
+    fn indent_code_lines(
+        &mut self,
+        dedent: bool,
+    ) -> bool {
         if !self.markdown.code || self.read_only || self.disabled {
             return false;
         }
@@ -1830,7 +2064,10 @@ impl TextInputWidget {
         true
     }
 
-    fn tokenize_runs(&self, text: &str) -> Vec<Run> {
+    fn tokenize_runs(
+        &self,
+        text: &str,
+    ) -> Vec<Run> {
         if let Some(decorator) = &self.decorator {
             let mut decorations = decorator(text);
             decorations.sort_by_key(|d| d.range.start);
@@ -1924,7 +2161,10 @@ impl TextInputWidget {
         runs
     }
 
-    fn find_chip_ranges(&self, text: &str) -> Vec<ChipMatch> {
+    fn find_chip_ranges(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         if self.password {
             return text
                 .char_indices()
@@ -1966,7 +2206,10 @@ impl TextInputWidget {
         merged
     }
 
-    fn prev_cursor_position(&self, pos: usize) -> usize {
+    fn prev_cursor_position(
+        &self,
+        pos: usize,
+    ) -> usize {
         let chips = self.find_chip_ranges(&self.text);
         if let Some(chip) = chips
             .iter()
@@ -1977,7 +2220,10 @@ impl TextInputWidget {
         prev_grapheme_boundary(&self.text, pos).unwrap_or(pos)
     }
 
-    fn next_cursor_position(&self, pos: usize) -> usize {
+    fn next_cursor_position(
+        &self,
+        pos: usize,
+    ) -> usize {
         let chips = self.find_chip_ranges(&self.text);
         if let Some(chip) = chips
             .iter()
@@ -1995,15 +2241,25 @@ impl TextInputWidget {
             .collect()
     }
 
-    fn prev_word_position(&self, pos: usize) -> usize {
+    fn prev_word_position(
+        &self,
+        pos: usize,
+    ) -> usize {
         prev_word_boundary(&self.text, &self.atom_ranges(), pos)
     }
 
-    fn next_word_position(&self, pos: usize) -> usize {
+    fn next_word_position(
+        &self,
+        pos: usize,
+    ) -> usize {
         next_word_boundary(&self.text, &self.atom_ranges(), pos, cfg!(windows))
     }
 
-    fn move_caret(&mut self, target: usize, shift: bool) {
+    fn move_caret(
+        &mut self,
+        target: usize,
+        shift: bool,
+    ) {
         if shift {
             self.extend_selection();
         } else {
@@ -2013,7 +2269,10 @@ impl TextInputWidget {
         self.refresh_popup();
     }
 
-    fn delete_word(&mut self, forward: bool) {
+    fn delete_word(
+        &mut self,
+        forward: bool,
+    ) {
         if self.read_only || self.disabled {
             return;
         }
@@ -2037,7 +2296,10 @@ impl TextInputWidget {
         self.with_layout(|layout| self.caret_in(layout))
     }
 
-    fn caret_in(&self, layout: &Layout) -> (f32, f32, f32) {
+    fn caret_in(
+        &self,
+        layout: &Layout,
+    ) -> (f32, f32, f32) {
         let cursor = self.cursor.min(self.text.len());
         if let Some(caret) = &layout.preedit_caret {
             let prefix = format!("{}{}", &self.text[..cursor], self.ime_preedit);
@@ -2053,7 +2315,11 @@ impl TextInputWidget {
         }
     }
 
-    fn cursor_index_for_local_point(&self, local_x: f32, local_y: f32) -> usize {
+    fn cursor_index_for_local_point(
+        &self,
+        local_x: f32,
+        local_y: f32,
+    ) -> usize {
         if self.text.is_empty() {
             return 0;
         }
@@ -2069,7 +2335,11 @@ impl TextInputWidget {
         snap_to_grapheme_boundary(&self.text, pos)
     }
 
-    fn move_vertically(&mut self, down: bool, shift: bool) {
+    fn move_vertically(
+        &mut self,
+        down: bool,
+        shift: bool,
+    ) {
         let (caret_x, top, height) = self.caret_geometry();
         let goal = *self.goal_x.get_or_insert(caret_x);
         let text_h = self.with_layout(|layout| buffer_extent(&layout.full).1);
@@ -2091,7 +2361,11 @@ impl TextInputWidget {
         self.move_caret(target, shift);
     }
 
-    fn move_to_line_edge(&mut self, end: bool, shift: bool) {
+    fn move_to_line_edge(
+        &mut self,
+        end: bool,
+        shift: bool,
+    ) {
         let target = if !self.wraps() {
             if end { self.text.len() } else { 0 }
         } else {
@@ -2112,7 +2386,10 @@ impl TextInputWidget {
         self.move_caret(target, shift);
     }
 
-    fn scan_mention_tokens(&self, text: &str) -> Vec<ChipMatch> {
+    fn scan_mention_tokens(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         let mut matches = Vec::new();
         for (trigger_index, trigger) in self.triggers.iter().enumerate() {
             let open = format!("<{}", trigger.trigger_char);
@@ -2162,7 +2439,10 @@ impl TextInputWidget {
         matches
     }
 
-    fn scan_plaintext_matches(&self, text: &str) -> Vec<ChipMatch> {
+    fn scan_plaintext_matches(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         let mut matches = Vec::new();
         for (trigger_index, trigger) in self.triggers.iter().enumerate() {
             let mut search_from = 0;
@@ -2192,7 +2472,10 @@ impl TextInputWidget {
         matches
     }
 
-    fn scan_custom_emoji_tokens(&self, text: &str) -> Vec<ChipMatch> {
+    fn scan_custom_emoji_tokens(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         if self.custom_emoji.is_none() {
             return Vec::new();
         }
@@ -2207,7 +2490,10 @@ impl TextInputWidget {
             .collect()
     }
 
-    fn scan_timestamp_tokens(&self, text: &str) -> Vec<ChipMatch> {
+    fn scan_timestamp_tokens(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         let Some(trigger_index) = self
             .triggers
             .iter()
@@ -2228,7 +2514,10 @@ impl TextInputWidget {
             .collect()
     }
 
-    fn scan_emoji_graphemes(&self, text: &str) -> Vec<ChipMatch> {
+    fn scan_emoji_graphemes(
+        &self,
+        text: &str,
+    ) -> Vec<ChipMatch> {
         let Some(provider) = self.emoji_provider else {
             return Vec::new();
         };
@@ -2243,7 +2532,10 @@ impl TextInputWidget {
             .collect()
     }
 
-    fn with_layout<R>(&self, f: impl FnOnce(&Layout) -> R) -> R {
+    fn with_layout<R>(
+        &self,
+        f: impl FnOnce(&Layout) -> R,
+    ) -> R {
         let mut cache = self.cache.borrow_mut();
         let width_key = self.text_wrap_width().map(f32::to_bits);
         let live = self.placeholder_live.as_ref().map(|s| s.peek());
@@ -2275,7 +2567,10 @@ impl TextInputWidget {
         f(layout)
     }
 
-    fn popup_slots(&self, popup: &PopupState) -> Vec<RowSlot> {
+    fn popup_slots(
+        &self,
+        popup: &PopupState,
+    ) -> Vec<RowSlot> {
         let mut slots = Vec::with_capacity(popup.filtered.len());
         let mut top = 0.0;
         let mut previous_section = None;
@@ -2322,7 +2617,11 @@ impl TextInputWidget {
         slots
     }
 
-    fn popup_geometry(&self, rect: AbsoluteRect, popup: &PopupState) -> PopupGeometry {
+    fn popup_geometry(
+        &self,
+        rect: AbsoluteRect,
+        popup: &PopupState,
+    ) -> PopupGeometry {
         let (outset_left, outset_right) = self.popup_outset;
         let rect = self.popup_frame.as_ref().map_or(rect, |frame| frame.peek());
         let row_height = if popup.dynamic_matches.is_some() {
@@ -2344,7 +2643,12 @@ impl TextInputWidget {
         }
     }
 
-    fn popup_hit(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<PopupHit> {
+    fn popup_hit(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<PopupHit> {
         let popup = self.popup.as_ref()?;
         let geometry = self.popup_geometry(rect, popup);
         let panel = geometry.panel;
@@ -2359,14 +2663,19 @@ impl TextInputWidget {
         Some(row.map_or(PopupHit::Chrome, PopupHit::Row))
     }
 
-    fn paint_popup(&self, canvas: &Canvas, rect: AbsoluteRect, popup: &PopupState) {
+    fn paint_popup(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        popup: &PopupState,
+    ) {
         const ROW_INSET: f32 = 8.0;
 
         const ROW_PAD_X: f32 = 8.0;
         const FILL_RADIUS: f32 = 3.0;
         const AVATAR_SIZE: f32 = 24.0;
-        const RING: Color = Color::from_argb(0x14, 0xff, 0xff, 0xff);
-        const DROP_SHADOW: Color = Color::from_argb(0x3d, 0x00, 0x00, 0x00);
+        const RING: Color = Color::from_argb(0x14, 0xFF, 0xFF, 0xFF);
+        const DROP_SHADOW: Color = Color::from_argb(0x3D, 0x00, 0x00, 0x00);
 
         let trigger = &self.triggers[popup.trigger_index];
         let query = &self.text[popup.query_start..self.cursor.max(popup.query_start)];
@@ -2728,7 +3037,10 @@ fn utf16_len(s: &str) -> usize {
 }
 
 #[allow(dead_code)]
-fn utf16_offset_to_byte(text: &str, utf16_offset: usize) -> usize {
+fn utf16_offset_to_byte(
+    text: &str,
+    utf16_offset: usize,
+) -> usize {
     let mut seen = 0;
     for (byte_idx, ch) in text.char_indices() {
         if seen >= utf16_offset {
@@ -2739,7 +3051,10 @@ fn utf16_offset_to_byte(text: &str, utf16_offset: usize) -> usize {
     text.len()
 }
 
-fn word_range_at(text: &str, pos: usize) -> Range<usize> {
+fn word_range_at(
+    text: &str,
+    pos: usize,
+) -> Range<usize> {
     let pos = pos.min(text.len());
     let is_word = |c: char| c.is_alphanumeric() || c == '_';
     let Some(class_char) = text[pos..]
@@ -2778,7 +3093,10 @@ fn word_range_at(text: &str, pos: usize) -> Range<usize> {
     start..end
 }
 
-fn caret_x_from_buffer(caret_buffer: &Buffer, prefix: &str) -> f32 {
+fn caret_x_from_buffer(
+    caret_buffer: &Buffer,
+    prefix: &str,
+) -> f32 {
     if prefix.is_empty() {
         return 0.0;
     }
@@ -2792,7 +3110,10 @@ fn caret_x_from_buffer(caret_buffer: &Buffer, prefix: &str) -> f32 {
     }
 }
 
-fn caret_line_from_buffer(caret_buffer: &Buffer, fallback_height: f32) -> (f32, f32) {
+fn caret_line_from_buffer(
+    caret_buffer: &Buffer,
+    fallback_height: f32,
+) -> (f32, f32) {
     caret_buffer
         .layout_runs()
         .last()
@@ -2801,7 +3122,11 @@ fn caret_line_from_buffer(caret_buffer: &Buffer, fallback_height: f32) -> (f32, 
         })
 }
 
-fn caret_in_buffer(buffer: &Buffer, cursor: Cursor, fallback_height: f32) -> (f32, f32, f32) {
+fn caret_in_buffer(
+    buffer: &Buffer,
+    cursor: Cursor,
+    fallback_height: f32,
+) -> (f32, f32, f32) {
     let runs: Vec<_> = buffer
         .layout_runs()
         .filter(|run| run.line_i == cursor.line)
@@ -2878,7 +3203,10 @@ fn buffer_extent(buffer: &Buffer) -> (f32, f32) {
     })
 }
 
-fn cursor_to_byte(text: &str, cursor: Cursor) -> usize {
+fn cursor_to_byte(
+    text: &str,
+    cursor: Cursor,
+) -> usize {
     let mut offset = 0;
     for (i, line) in text.split('\n').enumerate() {
         if i == cursor.line {
@@ -2889,7 +3217,10 @@ fn cursor_to_byte(text: &str, cursor: Cursor) -> usize {
     text.len()
 }
 
-fn byte_to_cursor(text: &str, byte: usize) -> Cursor {
+fn byte_to_cursor(
+    text: &str,
+    byte: usize,
+) -> Cursor {
     let mut offset = 0;
     for (i, line) in text.split('\n').enumerate() {
         let line_end = offset + line.len();
@@ -2904,7 +3235,10 @@ fn byte_to_cursor(text: &str, byte: usize) -> Cursor {
     }
 }
 
-fn prev_grapheme_boundary(s: &str, from: usize) -> Option<usize> {
+fn prev_grapheme_boundary(
+    s: &str,
+    from: usize,
+) -> Option<usize> {
     let from = from.min(s.len());
     s[..from]
         .graphemes(true)
@@ -2912,14 +3246,20 @@ fn prev_grapheme_boundary(s: &str, from: usize) -> Option<usize> {
         .map(|g| from - g.len())
 }
 
-fn next_grapheme_boundary(s: &str, from: usize) -> Option<usize> {
+fn next_grapheme_boundary(
+    s: &str,
+    from: usize,
+) -> Option<usize> {
     if from >= s.len() {
         return None;
     }
     s[from..].graphemes(true).next().map(|g| from + g.len())
 }
 
-fn snap_to_grapheme_boundary(s: &str, pos: usize) -> usize {
+fn snap_to_grapheme_boundary(
+    s: &str,
+    pos: usize,
+) -> usize {
     let mut pos = pos.min(s.len());
     while !s.is_char_boundary(pos) {
         pos -= 1;
@@ -2954,7 +3294,10 @@ fn classify_segment(seg: &str) -> WordClass {
     }
 }
 
-fn word_segments(text: &str, atoms: &[Range<usize>]) -> Vec<(Range<usize>, WordClass)> {
+fn word_segments(
+    text: &str,
+    atoms: &[Range<usize>],
+) -> Vec<(Range<usize>, WordClass)> {
     let mut segments: Vec<(Range<usize>, WordClass)> = Vec::new();
     let push_text = |segments: &mut Vec<(Range<usize>, WordClass)>, base: usize, chunk: &str| {
         for (offset, seg) in chunk.split_word_bound_indices() {
@@ -2985,7 +3328,11 @@ fn word_segments(text: &str, atoms: &[Range<usize>]) -> Vec<(Range<usize>, WordC
     segments
 }
 
-fn prev_word_boundary(text: &str, atoms: &[Range<usize>], pos: usize) -> usize {
+fn prev_word_boundary(
+    text: &str,
+    atoms: &[Range<usize>],
+    pos: usize,
+) -> usize {
     let segments = word_segments(text, atoms);
     let Some(mut i) = segments.iter().rposition(|(r, _)| r.start < pos) else {
         return 0;
@@ -3028,7 +3375,10 @@ fn next_word_boundary(
     }
 }
 
-fn line_range_at(text: &str, pos: usize) -> Range<usize> {
+fn line_range_at(
+    text: &str,
+    pos: usize,
+) -> Range<usize> {
     let pos = pos.min(text.len());
     let start = text[..pos].rfind('\n').map_or(0, |i| i + 1);
     let end = text[pos..].find('\n').map_or(text.len(), |i| pos + i);
@@ -3070,7 +3420,12 @@ impl Widget for TextInputWidget {
         })
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         if let Some(bg) = style.background {
             let mut paint = Paint::default();
             paint.set_color(bg);
@@ -3361,11 +3716,18 @@ impl Widget for TextInputWidget {
         }
     }
 
-    fn relayout_after(&self, _event: &UiEvent) -> bool {
+    fn relayout_after(
+        &self,
+        _event: &UiEvent,
+    ) -> bool {
         self.size_changed.get()
     }
 
-    fn handle_event(&mut self, event: &UiEvent, rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        rect: AbsoluteRect,
+    ) -> EventResult {
         let content_before = self.content_key();
 
         self.skip_history = false;
@@ -3752,7 +4114,10 @@ impl Widget for TextInputWidget {
         result
     }
 
-    fn extra_hit_rect(&self, rect: AbsoluteRect) -> Option<AbsoluteRect> {
+    fn extra_hit_rect(
+        &self,
+        rect: AbsoluteRect,
+    ) -> Option<AbsoluteRect> {
         let popup = self.popup.as_ref()?;
         let panel = self.popup_geometry(rect, popup).panel;
         Some(AbsoluteRect {
@@ -3775,7 +4140,10 @@ impl Widget for TextInputWidget {
         self.dragging
     }
 
-    fn on_focus_change(&mut self, focused: bool) {
+    fn on_focus_change(
+        &mut self,
+        focused: bool,
+    ) {
         self.focused = focused;
         self.focused_since = Instant::now();
         if self.triggers.iter().any(|t| t.whole_text) {
@@ -3790,7 +4158,12 @@ impl Widget for TextInputWidget {
         Some(CursorIcon::Text)
     }
 
-    fn cursor_icon_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<CursorIcon> {
+    fn cursor_icon_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<CursorIcon> {
         if matches!(self.popup_hit(rect, x, y), Some(PopupHit::Row(_))) {
             return Some(CursorIcon::Pointer);
         }
@@ -3800,8 +4173,8 @@ impl Widget for TextInputWidget {
 
 #[cfg(test)]
 mod mention_tests {
-    use crate::font_system;
     use super::*;
+    use crate::font_system;
 
     fn test_fonts() -> (Rc<RefCell<FontSystem>>, Rc<GlyphCache>) {
         (
@@ -4111,18 +4484,25 @@ b"
 
 #[cfg(test)]
 mod selection_tests {
-    use crate::control;
-    use crate::font_system;
+    use std::{
+        any,
+        slice,
+    };
+
+    use super::*;
     use crate::node::Node;
-    use crate::paint as crate_paint;
-    use crate::signal::flush;
-    use crate::signal::signal;
+    use crate::signal::{
+        flush,
+        signal,
+    };
     use crate::style::ComputedStyle;
     use crate::widget::WidgetTree;
     use crate::widget::primitives::BoxWidget;
-    use std::any;
-    use std::slice;
-    use super::*;
+    use crate::{
+        control,
+        font_system,
+        paint as crate_paint,
+    };
 
     fn plain_widget() -> TextInputWidget {
         let font_system = Rc::new(RefCell::new(font_system::make_font_system()));
@@ -4737,7 +5117,10 @@ mod selection_tests {
         assert_eq!(widget.cursor, 0);
     }
 
-    fn type_text(widget: &mut TextInputWidget, text: &str) {
+    fn type_text(
+        widget: &mut TextInputWidget,
+        text: &str,
+    ) {
         for c in text.chars() {
             widget.handle_event(
                 &UiEvent::TextInput {
@@ -4748,7 +5131,10 @@ mod selection_tests {
         }
     }
 
-    fn press(widget: &mut TextInputWidget, key: NamedKey) {
+    fn press(
+        widget: &mut TextInputWidget,
+        key: NamedKey,
+    ) {
         widget.handle_event(
             &UiEvent::KeyDown { key, shift: false },
             AbsoluteRect::default(),
@@ -4979,9 +5365,9 @@ mod selection_tests {
 
 #[cfg(test)]
 mod layout_invariant_tests {
+    use super::*;
     use crate::font_system;
     use crate::widget::Widget;
-    use super::*;
 
     const LINE: f32 = 22.0;
     const WIDTHS: [f32; 4] = [180.0, 320.0, 560.0, 1000.0];
@@ -5006,7 +5392,10 @@ mod layout_invariant_tests {
         RTL,
     ];
 
-    fn composer(text: &str, width: f32) -> TextInputWidget {
+    fn composer(
+        text: &str,
+        width: f32,
+    ) -> TextInputWidget {
         let font_system = Rc::new(RefCell::new(font_system::make_font_system()));
         let glyph_cache = Rc::new(GlyphCache::new(1024 * 1024));
         let trigger = AutocompleteTrigger {
@@ -5065,7 +5454,10 @@ mod layout_invariant_tests {
         out
     }
 
-    fn label(text: &str, width: f32) -> String {
+    fn label(
+        text: &str,
+        width: f32,
+    ) -> String {
         format!(
             "width {width}, text {:?}",
             text.chars().take(40).collect::<String>()
@@ -5105,8 +5497,7 @@ mod layout_invariant_tests {
             for width in WIDTHS {
                 let widget = composer(text, width);
                 widget.with_layout(|layout| {
-                    let mut by_kind: HashMap<u32, f32> =
-                        HashMap::new();
+                    let mut by_kind: HashMap<u32, f32> = HashMap::new();
                     for run in layout.full.layout_runs() {
                         let Some(first) = run.glyphs.first() else {
                             continue;
@@ -5276,7 +5667,8 @@ mod layout_invariant_tests {
                         if !run.rtl
                             && run.line_i < last_line
                             && runs
-                                .iter().rfind(|r| r.line_i == run.line_i)
+                                .iter()
+                                .rfind(|r| r.line_i == run.line_i)
                                 .is_some_and(|r| r.line_top == run.line_top)
                         {
                             assert!(

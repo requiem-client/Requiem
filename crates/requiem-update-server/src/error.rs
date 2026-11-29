@@ -1,6 +1,10 @@
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
 use std::fmt;
+
+use axum::http::StatusCode;
+use axum::response::{
+    IntoResponse,
+    Response,
+};
 
 #[derive(Debug)]
 pub enum ApiError {

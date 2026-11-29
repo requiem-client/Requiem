@@ -1,8 +1,16 @@
-use crate::Error;
-use crate::manifest::{Entry, EntryKind, Manifest};
-use crate::resolve::sha256_hex;
-use crate::svg::{self, SvgIcon};
 use std::str;
+
+use crate::Error;
+use crate::manifest::{
+    Entry,
+    EntryKind,
+    Manifest,
+};
+use crate::resolve::sha256_hex;
+use crate::svg::{
+    self,
+    SvgIcon,
+};
 
 pub struct VerifiedChunk<'a> {
     index: u32,
@@ -69,7 +77,10 @@ pub fn chunk_of(entry: &Entry) -> Option<u32> {
     }
 }
 
-pub fn extract_svg_verified(entry: &Entry, chunk: &VerifiedChunk<'_>) -> Result<SvgIcon, Error> {
+pub fn extract_svg_verified(
+    entry: &Entry,
+    chunk: &VerifiedChunk<'_>,
+) -> Result<SvgIcon, Error> {
     let EntryKind::SvgComponent {
         chunk: wanted,
         start,
@@ -85,7 +96,10 @@ pub fn extract_svg_verified(entry: &Entry, chunk: &VerifiedChunk<'_>) -> Result<
     svg::summarize(slice(chunk, *wanted, *start, *end)?)
 }
 
-pub fn extract_text_verified(entry: &Entry, chunk: &VerifiedChunk<'_>) -> Result<String, Error> {
+pub fn extract_text_verified(
+    entry: &Entry,
+    chunk: &VerifiedChunk<'_>,
+) -> Result<String, Error> {
     let EntryKind::Text {
         chunk: wanted,
         start,

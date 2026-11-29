@@ -4,7 +4,10 @@ pub fn is_muted(user_id: u64) -> bool {
     voice_settings::get().local_mutes.contains(&user_id)
 }
 
-pub fn set_muted(user_id: u64, muted: bool) {
+pub fn set_muted(
+    user_id: u64,
+    muted: bool,
+) {
     voice_settings::update(|s| {
         s.local_mutes.retain(|u| *u != user_id);
         if muted {
@@ -25,7 +28,10 @@ pub fn volume(user_id: u64) -> f32 {
     volume_percent(user_id) / 100.0
 }
 
-pub fn set_volume_percent(user_id: u64, percent: f32) {
+pub fn set_volume_percent(
+    user_id: u64,
+    percent: f32,
+) {
     voice_settings::update(|s| {
         s.local_volumes.retain(|(u, _)| *u != user_id);
         if (percent - 100.0).abs() > f32::EPSILON {

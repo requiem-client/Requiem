@@ -1,40 +1,81 @@
-use crate::ui::classes::reactions as cls;
-use crate::ui::context_menu;
-use crate::ui::emoji_anim::EmojiImageWidget;
-use crate::ui::emoji_names;
-use crate::ui::emoji_picker::CustomEmojiSource;
-use crate::ui::emoji_picker;
-use crate::ui::emoji_skin;
-use crate::ui::message_toolbar;
-use crate::utils::time;
-use requiem_ui::app;
-use requiem_ui::colors::{TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Padding, StackProps};
-use requiem_ui::components;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use requiem_ui::components::{ButtonProps, PopoverProps, TextProps, div, icon};
+use requiem_ui::colors::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    Padding,
+    PopoverProps,
+    StackProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+};
+use requiem_ui::icons::EMOJI_SLIGHTLY_SMILING_FACE;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::{Canvas, Color};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use requiem_ui::{
+    app,
+    components,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+};
 
 use crate::config::BackendConfig;
 use crate::frecency::Frecency;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker};
-use crate::models::{Id, Message, Reaction, ReactionEmoji};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+    Reaction,
+    ReactionEmoji,
+};
 use crate::rest::RestError;
-use crate::rest::endpoints::{emoji_frecency, reactions};
-use crate::ui::context_menus::{MenuEnv, run_with_toast};
-use crate::ui::twemoji;
-use requiem_ui::icons::EMOJI_SLIGHTLY_SMILING_FACE;
+use crate::rest::endpoints::{
+    emoji_frecency,
+    reactions,
+};
+use crate::ui::classes::reactions as cls;
+use crate::ui::context_menus::{
+    MenuEnv,
+    run_with_toast,
+};
+use crate::ui::emoji_anim::EmojiImageWidget;
+use crate::ui::emoji_picker::CustomEmojiSource;
+use crate::ui::{
+    context_menu,
+    emoji_names,
+    emoji_picker,
+    emoji_skin,
+    message_toolbar,
+    twemoji,
+};
+use crate::utils::time;
 
 const FRECENCY_KEY: &str = "reaction-frecency";
 
@@ -67,8 +108,7 @@ fn frecency(env: &MenuEnv) -> Frecency {
 }
 
 fn emoji_for_key(key: &str) -> Option<ReactionEmoji> {
-    emoji_names::emoji_for_name(key)
-        .map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
+    emoji_names::emoji_for_name(key).map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
 }
 
 pub fn quick_emoji(
@@ -144,15 +184,16 @@ pub fn emoji_label(emoji: &ReactionEmoji) -> String {
         .map_or_else(|| emoji.name.clone().unwrap_or_default(), str::to_string)
 }
 
-fn track(env: &MenuEnv, emoji: &ReactionEmoji) {
+fn track(
+    env: &MenuEnv,
+    emoji: &ReactionEmoji,
+) {
     let Some(key) = (match emoji.id {
         Some(id) => Some(id.to_string()),
         None => emoji
             .name
             .as_deref()
-            .and_then(|name| {
-                emoji_names::primary_name(&emoji_skin::plain(name))
-            })
+            .and_then(|name| emoji_names::primary_name(&emoji_skin::plain(name)))
             .map(str::to_string),
     }) else {
         return;
@@ -283,7 +324,12 @@ struct PickerTarget {
 struct OriginProbe;
 
 impl Widget for OriginProbe {
-    fn paint(&self, _canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        _canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         LAYER_ORIGIN.with(|o| o.set((rect.x, rect.y)));
     }
 }
@@ -343,7 +389,10 @@ pub fn picker_open() -> bool {
     PICKER.with(|p| p.peek()).is_some()
 }
 
-pub fn picker_overlay(env: &MenuEnv, image_tick: &Signal<u64>) -> Node {
+pub fn picker_overlay(
+    env: &MenuEnv,
+    image_tick: &Signal<u64>,
+) -> Node {
     let (env, image_tick) = (env.clone(), image_tick.clone());
     Node::reactive(move || {
         let probe = Node::new("div", OriginProbe);
@@ -367,23 +416,15 @@ pub fn picker_overlay(env: &MenuEnv, image_tick: &Signal<u64>) -> Node {
             }
         });
 
-        let custom = CustomEmojiSource::new(
-            &env,
-            target.guild_id,
-            false,
-            &image_tick,
-        );
-        let panel = PICKER_SIGNALS.with(|signals| {
-            emoji_picker::build_emoji_only(signals, on_pick, Some(custom))
-        });
+        let custom = CustomEmojiSource::new(&env, target.guild_id, false, &image_tick);
+        let panel = PICKER_SIGNALS
+            .with(|signals| emoji_picker::build_emoji_only(signals, on_pick, Some(custom)));
 
         let (window_x, window_y) = picker_position(target.anchor);
         let (origin_x, origin_y) = LAYER_ORIGIN.with(Cell::get);
 
         probe
-            .child(components::anchored_popover_backdrop(
-                close_picker,
-            ))
+            .child(components::anchored_popover_backdrop(close_picker))
             .child(
                 PopoverProps::default()
                     .position(window_x - origin_x, window_y - origin_y)
@@ -404,7 +445,7 @@ pub struct ReactionActions {
     pub can_add: bool,
 }
 
-const COUNT_COLOR_ME: Color = Color::from_argb(255, 0xb9, 0xc8, 0xff);
+const COUNT_COLOR_ME: Color = Color::from_argb(255, 0xB9, 0xC8, 0xFF);
 
 pub fn row(
     message: &Message,

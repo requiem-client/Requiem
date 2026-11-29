@@ -1,23 +1,23 @@
 [package]
-name = "requiem-asset-store"
-version = "0.1.0"
+name              = "requiem-asset-store"
+version           = "0.1.0"
 edition.workspace = true
+description       = "Client-side runtime for Discord-derived assets: fetch the release manifest, fetch/verify/extract what it points at, cache on disk"
 license.workspace = true
-publish = false
-description = "Client-side runtime for Discord-derived assets: fetch the release manifest, fetch/verify/extract what it points at, cache on disk"
+publish           = false
 
 [dependencies]
-requiem-assets = { workspace = true }
-wreq = { workspace = true, features = ["json", "stream", "gzip", "brotli", "deflate", "zstd"] }
+requiem-assets       = { workspace = true }
 serde_json.workspace = true
-sha2.workspace = true
-thiserror.workspace = true
-tokio = { workspace = true, features = ["fs", "time", "rt", "sync"] }
-wuff.workspace = true
+sha2.workspace       = true
+thiserror.workspace  = true
+tokio                = { workspace = true, features = ["fs", "rt", "sync", "time"] }
+wreq                 = { workspace = true, features = ["brotli", "deflate", "gzip", "json", "stream", "zstd"] }
+wuff.workspace       = true
 
 [dev-dependencies]
 requiem-icons = { workspace = true }
-tokio = { workspace = true, features = ["fs", "time", "rt", "macros", "rt-multi-thread"] }
+tokio         = { workspace = true, features = ["fs", "macros", "rt", "rt-multi-thread", "time"] }
 
 [lints]
 workspace = true

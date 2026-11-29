@@ -1,28 +1,52 @@
-use crate::ui::classes::loading_screen;
-use crate::ui::classes::loading_screen as css;
-use crate::ui::emoji_button_icon;
-use crate::ui::logo::Logo;
-use crate::ui::logo;
-use crate::utils::link as utils_link;
-use requiem_ui::components::ButtonProps;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::components::{MessageTextProps, icon_rotated, message_text};
-use requiem_ui::icons::IconPath;
-use requiem_ui::timer;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use requiem_ui::components::{TextProps, div, icon};
+use requiem_ui::components::{
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    MessageTextProps,
+    StackProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    icon_rotated,
+    message_text,
+};
+use requiem_ui::icons::{
+    IconPath,
+    SCREEN_ARROW,
+    USER_CIRCLE_STATUS,
+    X_NEUTRAL,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, create_effect, signal};
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    create_effect,
+    signal,
+};
+use requiem_ui::timer;
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
 
 use super::loading_tips::Piece;
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG};
-use requiem_ui::icons::{SCREEN_ARROW, USER_CIRCLE_STATUS, X_NEUTRAL};
+use crate::ui::classes::{
+    loading_screen,
+    loading_screen as css,
+};
+use crate::ui::logo::Logo;
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    emoji_button_icon,
+    logo,
+};
+use crate::utils::link as utils_link;
 
 const CONTAINER_FADE: Duration = Duration::from_millis(200);
 
@@ -30,7 +54,7 @@ const PROBLEMS_AFTER: Duration = Duration::from_secs(10);
 const TWITTER_SUPPORT_URL: &str = "https://twitter.com/discord_support";
 const STATUS_URL: &str = "https://discordstatus.com";
 
-const TEXT_LINK: skia_safe::Color = skia_safe::Color::from_argb(255, 0x4d, 0x96, 0xee);
+const TEXT_LINK: skia_safe::Color = skia_safe::Color::from_argb(255, 0x4D, 0x96, 0xEE);
 
 const LOGO_PX: u32 = 256;
 
@@ -165,7 +189,11 @@ fn link(
     button
 }
 
-fn build(fading: Signal<bool>, problems: Signal<bool>, tip: &[Piece]) -> Node {
+fn build(
+    fading: Signal<bool>,
+    problems: Signal<bool>,
+    tip: &[Piece],
+) -> Node {
     let title = TextProps::styled(
         requiem_i18n::t!("loading-screen-did-you-know").to_string(),
         TextVariant::TEXT_XS_SEMIBOLD,
@@ -227,12 +255,15 @@ fn build(fading: Signal<bool>, problems: Signal<bool>, tip: &[Piece]) -> Node {
         .child(problems_box)
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, ready: &Signal<bool>) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    ready: &Signal<bool>,
+) -> Vec<Effect> {
     let fading = signal(ready.peek());
     let gone = signal(ready.peek());
     let problems = signal(false);
-    let problems_timer: Rc<Cell<Option<timer::TimeoutHandle>>> =
-        Rc::new(Cell::new(None));
+    let problems_timer: Rc<Cell<Option<timer::TimeoutHandle>>> = Rc::new(Cell::new(None));
 
     let effects = vec![create_effect(
         {
@@ -265,14 +296,11 @@ pub fn mount(tree: &mut WidgetTree, parent: WidgetId, ready: &Signal<bool>) -> V
                         timer::clear_timeout(handle);
                     }
                     let (ready, problems) = (ready.clone(), problems.clone());
-                    problems_timer.set(Some(timer::set_timeout(
-                        PROBLEMS_AFTER,
-                        move || {
-                            if !ready.peek() {
-                                problems.set(true);
-                            }
-                        },
-                    )));
+                    problems_timer.set(Some(timer::set_timeout(PROBLEMS_AFTER, move || {
+                        if !ready.peek() {
+                            problems.set(true);
+                        }
+                    })));
                 }
             }
         },
@@ -290,12 +318,11 @@ pub fn mount(tree: &mut WidgetTree, parent: WidgetId, ready: &Signal<bool>) -> V
 
     tree.mount(
         parent,
-        node.class(loading_screen::LOADING_HOST)
-            .bind_class(
-                host_gone,
-                loading_screen::LOADING_HOST_GONE,
-                "",
-            ),
+        node.class(loading_screen::LOADING_HOST).bind_class(
+            host_gone,
+            loading_screen::LOADING_HOST_GONE,
+            "",
+        ),
     );
     effects
 }
@@ -303,26 +330,38 @@ pub fn mount(tree: &mut WidgetTree, parent: WidgetId, ready: &Signal<bool>) -> V
 #[cfg(test)]
 mod tests {
 
-    use crate::test_assets;
-    use crate::ui;
+    use std::path::Path;
+    use std::{
+        env,
+        fs,
+        thread,
+    };
+
     use requiem_ui::components::ButtonProps;
     use requiem_ui::event::CursorIcon;
     use requiem_ui::font_system::TextFonts;
-    use requiem_ui::layout;
-    use requiem_ui::paint;
-    use requiem_ui::signal as requiem_ui_signal;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::style::cascade;
-    use requiem_ui::style::parser;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use requiem_ui::widget::primitives::BoxWidget;
+    use requiem_ui::{
+        layout,
+        paint,
+        signal as requiem_ui_signal,
+    };
     use skia_safe::surfaces;
-    use std::env;
-    use std::fs;
-    use std::path::Path;
-    use std::thread;
-    use taffy::{AvailableSpace, Size};
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
 
     use super::*;
+    use crate::{
+        test_assets,
+        ui,
+    };
 
     fn install_fonts() {
         TextFonts::install_new(16 * 1024 * 1024);
@@ -355,9 +394,9 @@ mod tests {
                         .iter()
                         .any(|c| c.contains("loading-problems") && !c.contains("text"))
                     {
-                        tree.nodes[id].classes.push(
-                            loading_screen::LOADING_PROBLEMS_IN.to_string(),
-                        );
+                        tree.nodes[id]
+                            .classes
+                            .push(loading_screen::LOADING_PROBLEMS_IN.to_string());
                     }
                 }
                 cascade::apply_stylesheet(&mut tree, &theme);

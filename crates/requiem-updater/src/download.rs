@@ -1,13 +1,27 @@
-use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
+use std::fs::{
+    File,
+    OpenOptions,
+};
+use std::io::{
+    Read,
+    Write,
+};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::{
+    fmt,
+    fs,
+    io,
+};
 
 use futures_util::StreamExt;
-use requiem_update::{Artifact, ArtifactCheck, Error};
-use std::fmt;
-use std::fs;
-use std::fs::File;
-use std::fs::OpenOptions;
-use std::io;
+use requiem_update::{
+    Artifact,
+    ArtifactCheck,
+    Error,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum DownloadError {
@@ -16,7 +30,10 @@ pub enum DownloadError {
 }
 
 impl fmt::Display for DownloadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         match self {
             Self::AllFailed(reasons) => {
                 write!(f, "could not download the update: {}", reasons.join("; "))
@@ -136,7 +153,11 @@ async fn attempt(
     }
 }
 
-fn feed_existing(check: &mut ArtifactCheck, part: &Path, len: u64) -> io::Result<()> {
+fn feed_existing(
+    check: &mut ArtifactCheck,
+    part: &Path,
+    len: u64,
+) -> io::Result<()> {
     let mut file = File::open(part)?.take(len);
     let mut buf = vec![0u8; 64 * 1024];
     loop {

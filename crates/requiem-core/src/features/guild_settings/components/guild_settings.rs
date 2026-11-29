@@ -1,27 +1,54 @@
-use crate::rest::endpoints::users;
-use crate::rest::endpoints;
-use crate::rest;
-use crate::state::Action;
-use requiem_i18n::key;
-use requiem_ui::timer;
 use std::cell::Cell;
-use std::collections;
-use std::env;
 use std::future::Future;
-use std::mem;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Duration;
+use std::{
+    collections,
+    env,
+    mem,
+};
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_i18n::key;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::timer;
 use requiem_ui::widget::anim::ToggleState;
 
-use crate::models::id::marker::{GuildMarker, RoleMarker, UserMarker};
-use crate::models::{Guild, Id, Permissions, Role};
+use crate::models::id::marker::{
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
+};
+use crate::models::{
+    Guild,
+    Id,
+    Permissions,
+    Role,
+};
 use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::guilds::{self, RoleEdit};
-use crate::state::AppState;
-use crate::ui::{PendingImage, PendingUpload};
+use crate::rest;
+use crate::rest::endpoints::guilds::{
+    self,
+    RoleEdit,
+};
+use crate::rest::endpoints::users;
+use crate::rest::{
+    HttpClient,
+    endpoints,
+};
+use crate::state::{
+    Action,
+    AppState,
+};
+use crate::ui::{
+    PendingImage,
+    PendingUpload,
+};
 
 pub const SERVER_PROFILE_PAGE: &str = requiem_i18n::key!("guild-settings-server-profile");
 pub const INVITES_PAGE: &str = requiem_i18n::key!("guild-settings-invites");
@@ -221,7 +248,11 @@ pub fn is_open() -> bool {
     STATE.with(|s| s.open.peek().on)
 }
 
-pub fn open(app: &AppState, guild_id: Id<GuildMarker>, page: &str) {
+pub fn open(
+    app: &AppState,
+    guild_id: Id<GuildMarker>,
+    page: &str,
+) {
     let Some(guild) = app.guilds.find(guild_id) else {
         return;
     };
@@ -263,7 +294,10 @@ pub fn go_to_page(page: &str) {
     });
 }
 
-pub fn edit_role(role: &Role, guild_id: Id<GuildMarker>) {
+pub fn edit_role(
+    role: &Role,
+    guild_id: Id<GuildMarker>,
+) {
     STATE.with(|s| {
         let everyone = role.id.get() == guild_id.get();
         s.role.set(Some(role.id));
@@ -320,7 +354,11 @@ fn poll<T: Send + 'static>(
     });
 }
 
-pub fn save_role(queries: &QueryClient, http: &HttpClient, guild_id: Id<GuildMarker>) {
+pub fn save_role(
+    queries: &QueryClient,
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+) {
     let s = state();
     let Some(draft) = s.draft.peek() else { return };
     if !draft.dirty() {
@@ -398,7 +436,10 @@ fn counts_key(guild_id: Id<GuildMarker>) -> String {
     format!("guild_role_counts:{guild_id}")
 }
 
-pub fn members_key(guild_id: Id<GuildMarker>, role_id: Id<RoleMarker>) -> String {
+pub fn members_key(
+    guild_id: Id<GuildMarker>,
+    role_id: Id<RoleMarker>,
+) -> String {
     format!("guild_role_members:{guild_id}:{role_id}")
 }
 
@@ -548,7 +589,11 @@ pub fn profile(
         .data
 }
 
-pub fn save_profile(queries: &QueryClient, http: &HttpClient, guild_id: Id<GuildMarker>) {
+pub fn save_profile(
+    queries: &QueryClient,
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+) {
     let s = state();
     let d = s.profile.peek();
     if !d.dirty() {
@@ -616,7 +661,11 @@ pub fn pending_icon(profile: &ProfileDraft) -> Option<&PendingUpload> {
     profile.icon.shown()
 }
 
-pub fn can_grant(app: &AppState, guild: &Guild, flag: Permissions) -> bool {
+pub fn can_grant(
+    app: &AppState,
+    guild: &Guild,
+    flag: Permissions,
+) -> bool {
     app.permissions.guild_permissions(guild).contains(flag)
 }
 
@@ -638,12 +687,19 @@ pub const SETTINGS_ACCESS: &[Permissions] = &[
     Permissions::MANAGE_CHANNELS,
 ];
 
-pub fn can_access(app: &AppState, guild: &Guild) -> bool {
+pub fn can_access(
+    app: &AppState,
+    guild: &Guild,
+) -> bool {
     let bits = app.permissions.guild_permissions(guild);
     SETTINGS_ACCESS.iter().any(|flag| bits.contains(*flag))
 }
 
-pub fn can_see_page(app: &AppState, guild: &Guild, page: &str) -> bool {
+pub fn can_see_page(
+    app: &AppState,
+    guild: &Guild,
+    page: &str,
+) -> bool {
     let Some(flag) = page_permission(page) else {
         return false;
     };
@@ -690,7 +746,7 @@ mod tests {
             id: Id::new(9),
             colors: Default::default(),
             name: "mods".into(),
-            color: 0xff0000,
+            color: 0xFF0000,
             position: 3,
             icon: None,
             unicode_emoji: None,

@@ -1,5 +1,8 @@
 use std::collections::HashMap;
-use std::io::{self, Read};
+use std::io::{
+    self,
+    Read,
+};
 
 pub const MAGIC: &[u8; 4] = b"EMP1";
 
@@ -77,7 +80,10 @@ impl Header {
         self.len() == 0
     }
 
-    pub fn find(&self, emoji: &str) -> Option<u32> {
+    pub fn find(
+        &self,
+        emoji: &str,
+    ) -> Option<u32> {
         if let Some(n) = self.index.get(emoji) {
             return Some(*n);
         }
@@ -88,7 +94,10 @@ impl Header {
         self.index.get(&format!("{emoji}\u{FE0F}")).copied()
     }
 
-    pub fn tile(&self, n: u32) -> Option<(u64, usize)> {
+    pub fn tile(
+        &self,
+        n: u32,
+    ) -> Option<(u64, usize)> {
         let (start, end) = (
             *self.offsets.get(n as usize)?,
             *self.offsets.get(n as usize + 1)?,

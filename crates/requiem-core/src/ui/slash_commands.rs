@@ -1,26 +1,43 @@
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::session;
-use crate::models;
-use crate::utils::time;
 use std::env;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use serde_json::{Value, json};
+use requiem_ui::widget::primitives::AutocompleteCandidate;
+use serde_json::{
+    Value,
+    json,
+};
 
 use super::context_menus::MenuEnv;
-use crate::models::application_command::{CommandEntry, CommandIndex, CommandOption, option_type};
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Id};
+use crate::gateway::events::GatewayEvent;
+use crate::gateway::session;
+use crate::models;
+use crate::models::application_command::{
+    CommandEntry,
+    CommandIndex,
+    CommandOption,
+    option_type,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+};
 use crate::rest::endpoints::commands;
-use requiem_ui::widget::primitives::AutocompleteCandidate;
+use crate::utils::time;
 
 pub(super) fn spoofed() -> bool {
     cfg!(debug_assertions) && env::var_os("REQUIEM_SPOOF_COMMANDS").is_some()
 }
 
-fn query_key(guild_id: Option<Id<GuildMarker>>, channel_id: Id<ChannelMarker>) -> String {
+fn query_key(
+    guild_id: Option<Id<GuildMarker>>,
+    channel_id: Id<ChannelMarker>,
+) -> String {
     match guild_id {
         Some(guild_id) => format!("command-index:guild:{guild_id}"),
         None => format!("command-index:channel:{channel_id}"),
@@ -66,7 +83,10 @@ fn spoof_index() -> CommandIndex {
     serde_json::from_value(value).expect("the spoofed command index is valid")
 }
 
-pub fn index_for(env: &MenuEnv, channel: &Channel) -> Option<Arc<CommandIndex>> {
+pub fn index_for(
+    env: &MenuEnv,
+    channel: &Channel,
+) -> Option<Arc<CommandIndex>> {
     let key = query_key(channel.guild_id, channel.id);
     if spoofed() {
         env.queries.set_data(&key, spoof_index());
@@ -145,7 +165,10 @@ pub struct Invocation {
     pub values: Vec<(u8, String, Value)>,
 }
 
-pub fn parse(text: &str, entries: &[CommandEntry]) -> Result<Invocation, ParseError> {
+pub fn parse(
+    text: &str,
+    entries: &[CommandEntry],
+) -> Result<Invocation, ParseError> {
     let rest = text
         .trim_start()
         .strip_prefix('/')
@@ -219,7 +242,10 @@ fn mention_id(raw: &str) -> Option<String> {
     (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then(|| digits.to_string())
 }
 
-pub fn coerce(option: &CommandOption, raw: &str) -> Result<Value, ParseError> {
+pub fn coerce(
+    option: &CommandOption,
+    raw: &str,
+) -> Result<Value, ParseError> {
     let invalid = |expected| ParseError::Invalid {
         option: option.name.clone(),
         expected,
@@ -300,7 +326,11 @@ pub fn interaction_body(
     body
 }
 
-pub fn try_send(env: &MenuEnv, channel: &Channel, text: &str) -> bool {
+pub fn try_send(
+    env: &MenuEnv,
+    channel: &Channel,
+    text: &str,
+) -> bool {
     if !text.trim_start().starts_with('/') {
         return false;
     }
@@ -332,7 +362,11 @@ pub fn try_send(env: &MenuEnv, channel: &Channel, text: &str) -> bool {
     dispatch(env, channel, &invocation)
 }
 
-pub fn dispatch(env: &MenuEnv, channel: &Channel, invocation: &Invocation) -> bool {
+pub fn dispatch(
+    env: &MenuEnv,
+    channel: &Channel,
+    invocation: &Invocation,
+) -> bool {
     if super::built_in_commands::is_built_in(&invocation.entry) {
         super::built_in_commands::run(env, channel, invocation);
         return true;
@@ -364,10 +398,7 @@ pub fn dispatch(env: &MenuEnv, channel: &Channel, invocation: &Invocation) -> bo
                 "attachments": [], "embeds": [], "mentions": [], "mention_roles": [], "mention_everyone": false, "pinned": false,
             });
             env.state
-                .apply_event(&GatewayEvent::new(
-                    "MESSAGE_CREATE",
-                    event,
-                ));
+                .apply_event(&GatewayEvent::new("MESSAGE_CREATE", event));
             spoof_messages(env, channel, &me);
         }
         return true;
@@ -385,7 +416,11 @@ pub fn dispatch(env: &MenuEnv, channel: &Channel, invocation: &Invocation) -> bo
     true
 }
 
-fn spoof_messages(env: &MenuEnv, channel: &Channel, me: &models::User) {
+fn spoof_messages(
+    env: &MenuEnv,
+    channel: &Channel,
+    me: &models::User,
+) {
     let base = time::snowflake_at(chrono::Utc::now().timestamp_millis());
     let author = serde_json::json!({ "id": me.id.to_string(), "username": me.username, "discriminator": me.discriminator, "global_name": me.global_name, "avatar": me.avatar });
     let message = |offset: u64, kind: u8, content: &str, extra: Value| {
@@ -398,10 +433,7 @@ fn spoof_messages(env: &MenuEnv, channel: &Channel, me: &models::User) {
             target.extend(extra.clone());
         }
         env.state
-            .apply_event(&GatewayEvent::new(
-                "MESSAGE_CREATE",
-                event,
-            ));
+            .apply_event(&GatewayEvent::new("MESSAGE_CREATE", event));
     };
     message(10, 7, "", json!({}));
     let first = (base + 20).to_string();

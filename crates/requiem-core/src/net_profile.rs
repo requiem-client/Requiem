@@ -1,14 +1,24 @@
-use crate::properties::Platform;
-use crate::properties;
-use crate::rest;
-use std::sync::{Mutex, OnceLock};
-use std::time::SystemTime;
+use std::sync::{
+    Mutex,
+    OnceLock,
+};
 use std::time;
+use std::time::SystemTime;
+
 use tokio::net;
+use wreq::header::{
+    HeaderMap,
+    HeaderName,
+    HeaderValue,
+    OrigHeaderMap,
+};
 
-use wreq::header::{HeaderMap, HeaderName, HeaderValue, OrigHeaderMap};
-
+use crate::properties::Platform;
 use crate::rest::chromium_headers;
+use crate::{
+    properties,
+    rest,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Resource {
@@ -118,7 +128,10 @@ pub enum UploadShape {
     Probe,
 }
 
-pub fn headers_for(url: &str, resource: Resource) -> (HeaderMap, OrigHeaderMap) {
+pub fn headers_for(
+    url: &str,
+    resource: Resource,
+) -> (HeaderMap, OrigHeaderMap) {
     headers_for_upload(url, resource, UploadShape::Full)
 }
 
@@ -300,7 +313,11 @@ pub fn websocket_handshake() -> (HeaderMap, OrigHeaderMap) {
     (headers, orig)
 }
 
-pub fn get(client: &wreq::Client, url: &str, resource: Resource) -> wreq::RequestBuilder {
+pub fn get(
+    client: &wreq::Client,
+    url: &str,
+    resource: Resource,
+) -> wreq::RequestBuilder {
     let (headers, order) = headers_for(url, resource);
     client.get(url).headers(headers).orig_headers(order)
 }

@@ -1,9 +1,12 @@
-use crate::classes::popover as classes_popover;
 use std::rc::Rc;
 
+use crate::classes::popover as classes_popover;
 use crate::node::Node;
 pub use crate::widget::anchor::Anchor;
-use crate::widget::primitives::{ClickAreaWidget, DismissBackdropWidget};
+use crate::widget::primitives::{
+    ClickAreaWidget,
+    DismissBackdropWidget,
+};
 
 #[derive(Default)]
 pub struct PopoverProps {
@@ -18,22 +21,35 @@ pub struct PopoverProps {
 }
 
 impl PopoverProps {
-    pub fn position(mut self, x: f32, y: f32) -> Self {
+    pub fn position(
+        mut self,
+        x: f32,
+        y: f32,
+    ) -> Self {
         self.position = Some((x, y));
         self
     }
 
-    pub fn anchor(mut self, anchor: Anchor) -> Self {
+    pub fn anchor(
+        mut self,
+        anchor: Anchor,
+    ) -> Self {
         self.anchor = Some(anchor);
         self
     }
 
-    pub fn on_hover_change(mut self, f: impl FnMut(bool) + 'static) -> Self {
+    pub fn on_hover_change(
+        mut self,
+        f: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.on_hover_change = Some(Box::new(f));
         self
     }
 
-    pub fn dom_id(mut self, id: impl Into<String>) -> Self {
+    pub fn dom_id(
+        mut self,
+        id: impl Into<String>,
+    ) -> Self {
         self.dom_id = Some(id.into());
         self
     }

@@ -1,8 +1,18 @@
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Id, Permissions};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
 use crate::state::AppState;
 
 type ChannelId = Id<ChannelMarker>;
@@ -16,7 +26,10 @@ thread_local! {
     static CURRENT_GUILD: Cell<Option<GuildId>> = const { Cell::new(None) };
 }
 
-pub fn note_selection(state: &AppState, channel_id: ChannelId) {
+pub fn note_selection(
+    state: &AppState,
+    channel_id: ChannelId,
+) {
     let guild = super::find_channel(state, channel_id).map(|(guild_id, _)| guild_id);
     if let Some(guild_id) = guild {
         LAST_CHANNEL.with(|m| m.borrow_mut().insert(guild_id, channel_id));
@@ -44,7 +57,10 @@ pub fn previous_guild() -> Option<GuildId> {
     PREVIOUS_GUILD.with(Cell::get)
 }
 
-pub fn channel_for_guild(state: &AppState, guild_id: GuildId) -> Option<ChannelId> {
+pub fn channel_for_guild(
+    state: &AppState,
+    guild_id: GuildId,
+) -> Option<ChannelId> {
     let remembered = LAST_CHANNEL.with(|m| m.borrow().get(&guild_id).copied());
     remembered
         .filter(|id| {
@@ -61,7 +77,10 @@ pub fn guild_ids(state: &AppState) -> Vec<GuildId> {
         .with_untracked(|guilds| guilds.iter().map(|g| g.id).collect())
 }
 
-pub fn guild_channels(state: &AppState, guild_id: GuildId) -> Vec<ChannelId> {
+pub fn guild_channels(
+    state: &AppState,
+    guild_id: GuildId,
+) -> Vec<ChannelId> {
     state.channels.by_guild.with_untracked(|by_guild| {
         let Some(channels) = by_guild.get(&guild_id) else {
             return Vec::new();
@@ -106,14 +125,20 @@ pub enum Place {
     Guild(GuildId),
 }
 
-pub fn place(state: &AppState, selected: Option<ChannelId>) -> Place {
+pub fn place(
+    state: &AppState,
+    selected: Option<ChannelId>,
+) -> Place {
     match super::resolve_selected_guild(state, selected) {
         Some(guild_id) => Place::Guild(guild_id),
         None => Place::Home,
     }
 }
 
-fn channels_of(state: &AppState, place: Place) -> Vec<ChannelId> {
+fn channels_of(
+    state: &AppState,
+    place: Place,
+) -> Vec<ChannelId> {
     match place {
         Place::Home => dm_channels(state),
         Place::Guild(guild_id) => guild_channels(state, guild_id),
@@ -129,7 +154,11 @@ pub fn step_channel(
     step_in(&list, selected, step)
 }
 
-fn step_in(list: &[ChannelId], current: Option<ChannelId>, step: isize) -> Option<ChannelId> {
+fn step_in(
+    list: &[ChannelId],
+    current: Option<ChannelId>,
+    step: isize,
+) -> Option<ChannelId> {
     if list.is_empty() {
         return None;
     }
@@ -190,7 +219,11 @@ pub fn next_mention(
     })
 }
 
-pub fn step_guild(state: &AppState, selected: Option<ChannelId>, step: isize) -> Option<GuildId> {
+pub fn step_guild(
+    state: &AppState,
+    selected: Option<ChannelId>,
+    step: isize,
+) -> Option<GuildId> {
     let guilds = guild_ids(state);
     let slots = guilds.len() as isize + 1;
     let current = match place(state, selected) {
@@ -204,7 +237,10 @@ pub fn step_guild(state: &AppState, selected: Option<ChannelId>, step: isize) ->
     (target > 0).then(|| guilds[target as usize - 1])
 }
 
-pub fn guild_slot(state: &AppState, n: usize) -> Result<Option<GuildId>, ()> {
+pub fn guild_slot(
+    state: &AppState,
+    n: usize,
+) -> Result<Option<GuildId>, ()> {
     match n {
         0 => Err(()),
         1 => Ok(None),

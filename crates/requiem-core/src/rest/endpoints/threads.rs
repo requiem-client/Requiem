@@ -1,10 +1,16 @@
 use serde::Deserialize;
 
-use crate::models::channel::ThreadMember;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Channel, Id, Message};
-
 use super::super::HttpClient;
+use crate::models::channel::ThreadMember;
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Message,
+};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ThreadSearch {
@@ -101,7 +107,10 @@ pub async fn search(
     response.json().await.map_err(|e| e.to_string())
 }
 
-pub async fn join(http: &HttpClient, thread_id: Id<ChannelMarker>) -> Result<(), String> {
+pub async fn join(
+    http: &HttpClient,
+    thread_id: Id<ChannelMarker>,
+) -> Result<(), String> {
     http.request(
         "PUT /channels/:id/thread-members/@me",
         wreq::Method::PUT,
@@ -112,7 +121,10 @@ pub async fn join(http: &HttpClient, thread_id: Id<ChannelMarker>) -> Result<(),
     Ok(())
 }
 
-pub async fn leave(http: &HttpClient, thread_id: Id<ChannelMarker>) -> Result<(), String> {
+pub async fn leave(
+    http: &HttpClient,
+    thread_id: Id<ChannelMarker>,
+) -> Result<(), String> {
     http.request(
         "DELETE /channels/:id/thread-members/@me",
         wreq::Method::DELETE,

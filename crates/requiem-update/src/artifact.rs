@@ -1,6 +1,13 @@
-use sha2::{Digest, Sha256};
+use sha2::{
+    Digest,
+    Sha256,
+};
 
-use crate::{Artifact, Error, Result};
+use crate::{
+    Artifact,
+    Error,
+    Result,
+};
 
 pub struct ArtifactCheck {
     expected_size: u64,
@@ -19,7 +26,10 @@ impl ArtifactCheck {
         }
     }
 
-    pub fn update(&mut self, chunk: &[u8]) -> Result<()> {
+    pub fn update(
+        &mut self,
+        chunk: &[u8],
+    ) -> Result<()> {
         self.seen += chunk.len() as u64;
         if self.seen > self.expected_size {
             return Err(Error::TooLarge {

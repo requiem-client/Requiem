@@ -1,7 +1,17 @@
-use skia_safe::{Color, Paint, Path, PathOp, RRect, Rect};
+use skia_safe::{
+    Color,
+    Paint,
+    Path,
+    PathOp,
+    RRect,
+    Rect,
+};
 
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum PresenceStatus {
@@ -29,22 +39,30 @@ pub struct StatusIndicatorWidget {
 }
 
 impl StatusIndicatorWidget {
-    pub fn new(status: PresenceStatus, fallback: Color) -> Self {
+    pub fn new(
+        status: PresenceStatus,
+        fallback: Color,
+    ) -> Self {
         Self { status, fallback }
     }
 }
 
 pub fn status_dot_color(status: PresenceStatus) -> Color {
     match status {
-        PresenceStatus::Online => Color::from_rgb(0x45, 0xa3, 0x66),
-        PresenceStatus::Idle => Color::from_rgb(0xff, 0xc0, 0x4e),
-        PresenceStatus::Dnd => Color::from_rgb(0xda, 0x3e, 0x44),
-        PresenceStatus::Offline => Color::from_rgb(0x84, 0x85, 0x8d),
+        PresenceStatus::Online => Color::from_rgb(0x45, 0xA3, 0x66),
+        PresenceStatus::Idle => Color::from_rgb(0xFF, 0xC0, 0x4E),
+        PresenceStatus::Dnd => Color::from_rgb(0xDA, 0x3E, 0x44),
+        PresenceStatus::Offline => Color::from_rgb(0x84, 0x85, 0x8D),
     }
 }
 
 impl Widget for StatusIndicatorWidget {
-    fn paint(&self, canvas: &skia_safe::Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &skia_safe::Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let size = rect.width.min(rect.height);
         let (x, y) = (
             rect.x + (rect.width - size) / 2.0,

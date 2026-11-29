@@ -1,21 +1,33 @@
-use crate::utils::voice_settings;
 use std::io::ErrorKind;
-use std::net::{IpAddr, SocketAddr};
+use std::net::{
+    IpAddr,
+    SocketAddr,
+};
 use std::str;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{
+    AtomicU32,
+    Ordering,
+};
 use std::time::Duration;
-use tokio::time::Instant;
-use tokio::time;
 
 use aes_gcm::Aes256Gcm;
-use aes_gcm::aead::{AeadInPlace, KeyInit};
+use aes_gcm::aead::{
+    AeadInPlace,
+    KeyInit,
+};
 use chacha20poly1305::XChaCha20Poly1305;
 use parking_lot::Mutex;
 use tokio::net::UdpSocket;
-use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
+use tokio::sync::mpsc::{
+    UnboundedReceiver,
+    unbounded_channel,
+};
+use tokio::time;
+use tokio::time::Instant;
 
 use super::opcodes::EncryptionMode;
+use crate::utils::voice_settings;
 
 const TAG_LEN: usize = 16;
 const NONCE_LEN: usize = 4;
@@ -45,7 +57,10 @@ enum Cipher {
 }
 
 impl Cipher {
-    fn new(mode: EncryptionMode, key: &[u8]) -> Result<Self, String> {
+    fn new(
+        mode: EncryptionMode,
+        key: &[u8],
+    ) -> Result<Self, String> {
         match mode {
             EncryptionMode::AeadAes256GcmRtpsize => Aes256Gcm::new_from_slice(key)
                 .map(|c| Self::Aes(Box::new(c)))
@@ -57,7 +72,12 @@ impl Cipher {
         }
     }
 
-    fn seal(&self, packet: &mut Vec<u8>, header_len: usize, counter: u32) -> Option<()> {
+    fn seal(
+        &self,
+        packet: &mut Vec<u8>,
+        header_len: usize,
+        counter: u32,
+    ) -> Option<()> {
         let n4 = counter.to_be_bytes();
         let mut body = packet.split_off(header_len);
         let tag: [u8; TAG_LEN] = match self {
@@ -82,7 +102,11 @@ impl Cipher {
         Some(())
     }
 
-    fn open(&self, packet: &[u8], header_len: usize) -> Option<Vec<u8>> {
+    fn open(
+        &self,
+        packet: &[u8],
+        header_len: usize,
+    ) -> Option<Vec<u8>> {
         let body_end = packet.len().checked_sub(TAG_LEN + NONCE_LEN)?;
         if body_end < header_len {
             return None;
@@ -124,7 +148,7 @@ fn clear_header_len(packet: &[u8]) -> Option<usize> {
     if packet.len() < 12 || packet[0] >> 6 != 2 {
         return None;
     }
-    let csrc = usize::from(packet[0] & 0x0f);
+    let csrc = usize::from(packet[0] & 0x0F);
     let mut len = 12 + 4 * csrc;
     if packet[0] & 0x10 != 0 {
         len += 4;
@@ -136,7 +160,10 @@ fn is_rtcp(packet: &[u8]) -> bool {
     packet.len() >= 2 && (192..=223).contains(&packet[1])
 }
 
-fn parse_rtp(cipher: &Cipher, packet: &[u8]) -> Option<RtpPacket> {
+fn parse_rtp(
+    cipher: &Cipher,
+    packet: &[u8],
+) -> Option<RtpPacket> {
     let header_len = clear_header_len(packet)?;
     let mut body = cipher.open(packet, header_len)?;
     if packet[0] & 0x10 != 0 {
@@ -161,7 +188,7 @@ fn parse_rtp(cipher: &Cipher, packet: &[u8]) -> Option<RtpPacket> {
         ssrc: u32::from_be_bytes(packet[8..12].try_into().ok()?),
         sequence: u16::from_be_bytes([packet[2], packet[3]]),
         timestamp: u32::from_be_bytes(packet[4..8].try_into().ok()?),
-        payload_type: packet[1] & 0x7f,
+        payload_type: packet[1] & 0x7F,
         marker: packet[1] & 0x80 != 0,
         payload: body,
     })
@@ -174,7 +201,10 @@ fn discovery_request(ssrc: u32) -> [u8; DISCOVERY_LEN] {
     packet
 }
 
-fn parse_discovery(packet: &[u8], ssrc: u32) -> Option<(String, u16)> {
+fn parse_discovery(
+    packet: &[u8],
+    ssrc: u32,
+) -> Option<(String, u16)> {
     if packet.len() != DISCOVERY_LEN || packet[..2] != [0, 2] || packet[4..8] != ssrc.to_be_bytes()
     {
         return None;
@@ -195,7 +225,11 @@ pub struct UdpTransport {
 }
 
 impl UdpTransport {
-    pub async fn connect(ip: &str, port: u16, ssrc: u32) -> Result<Self, String> {
+    pub async fn connect(
+        ip: &str,
+        port: u16,
+        ssrc: u32,
+    ) -> Result<Self, String> {
         let ip: IpAddr = ip
             .parse()
             .map_err(|e| format!("bad media ip {ip:?}: {e}"))?;
@@ -253,7 +287,11 @@ impl UdpTransport {
         Err(format!("ip discovery against {server} timed out"))
     }
 
-    pub fn set_key(&self, mode: EncryptionMode, key: &[u8]) -> Result<(), String> {
+    pub fn set_key(
+        &self,
+        mode: EncryptionMode,
+        key: &[u8],
+    ) -> Result<(), String> {
         *self.cipher.lock() = Some(Arc::new(Cipher::new(mode, key)?));
         Ok(())
     }
@@ -353,7 +391,7 @@ mod tests {
         key
     };
     const PLAIN: [u8; 15] = [
-        0x80, 0x78, 0xff, 0xff, 0x01, 0x02, 0x06, 0xc4, 0xde, 0xad, 0xbe, 0xef, 0x26, 0x31, 0x3c,
+        0x80, 0x78, 0xFF, 0xFF, 0x01, 0x02, 0x06, 0xC4, 0xDE, 0xAD, 0xBE, 0xEF, 0x26, 0x31, 0x3C,
     ];
 
     fn hex(s: &str) -> Vec<u8> {
@@ -363,14 +401,17 @@ mod tests {
             .collect()
     }
 
-    fn check(mode: EncryptionMode, expected: &str) {
+    fn check(
+        mode: EncryptionMode,
+        expected: &str,
+    ) {
         let cipher = Cipher::new(mode, &KEY).unwrap();
         let mut packet = PLAIN.to_vec();
         cipher.seal(&mut packet, 12, 0xFEFF_FFFF).unwrap();
         assert_eq!(packet, hex(expected));
         let rtp = parse_rtp(&cipher, &packet).unwrap();
         assert_eq!(rtp.payload, &PLAIN[12..]);
-        assert_eq!(rtp.ssrc, 0xdeadbeef);
+        assert_eq!(rtp.ssrc, 0xDEADBEEF);
         assert_eq!(rtp.payload_type, 0x78);
         let mut tampered = packet.clone();
         tampered[12] ^= 1;
@@ -398,12 +439,12 @@ mod tests {
         let cipher = Cipher::new(EncryptionMode::AeadAes256GcmRtpsize, &KEY).unwrap();
 
         let mut packet = vec![
-            0x90, 0x78, 0, 1, 0, 0, 0, 0, 0, 0, 0, 7, 0xBE, 0xDE, 0, 1, 0x10, 0xff, 0, 0, 0xf8,
-            0xff, 0xfe,
+            0x90, 0x78, 0, 1, 0, 0, 0, 0, 0, 0, 0, 7, 0xBE, 0xDE, 0, 1, 0x10, 0xFF, 0, 0, 0xF8,
+            0xFF, 0xFE,
         ];
         cipher.seal(&mut packet, 16, 1).unwrap();
         let rtp = parse_rtp(&cipher, &packet).unwrap();
-        assert_eq!(rtp.payload, vec![0xf8, 0xff, 0xfe]);
+        assert_eq!(rtp.payload, vec![0xF8, 0xFF, 0xFE]);
         assert_eq!(rtp.ssrc, 7);
     }
 
@@ -411,18 +452,18 @@ mod tests {
     fn padding_does_not_eat_the_aead_tag() {
         let cipher = Cipher::new(EncryptionMode::AeadAes256GcmRtpsize, &KEY).unwrap();
         let mut packet = vec![
-            0xa0, 0x78, 0, 1, 0, 0, 0, 0, 0, 0, 0, 7, 0xf8, 0xff, 0xfe, 1,
+            0xA0, 0x78, 0, 1, 0, 0, 0, 0, 0, 0, 0, 7, 0xF8, 0xFF, 0xFE, 1,
         ];
         cipher.seal(&mut packet, 12, 1).unwrap();
         let rtp = parse_rtp(&cipher, &packet).unwrap();
-        assert_eq!(rtp.payload, vec![0xf8, 0xff, 0xfe]);
+        assert_eq!(rtp.payload, vec![0xF8, 0xFF, 0xFE]);
     }
 
     #[test]
     fn discovery_round_trip() {
         let request = discovery_request(451);
         assert_eq!(request.len(), 74);
-        assert_eq!(&request[..8], &[0, 1, 0, 70, 0, 0, 1, 0xc3]);
+        assert_eq!(&request[..8], &[0, 1, 0, 70, 0, 0, 1, 0xC3]);
         let mut reply = [0u8; 74];
         reply[..4].copy_from_slice(&[0, 2, 0, 70]);
         reply[4..8].copy_from_slice(&451u32.to_be_bytes());

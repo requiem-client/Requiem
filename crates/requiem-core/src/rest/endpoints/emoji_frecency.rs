@@ -2,10 +2,25 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::json;
 
-use super::favorite_gifs::{FRECENCY_SETTINGS_TYPE, SettingsResponse};
-use super::protobuf::{Field, Reader, put_bytes, put_uint, put_varint};
-use crate::frecency::{Frecency, Item};
-use crate::rest::{HttpClient, RestError};
+use super::favorite_gifs::{
+    FRECENCY_SETTINGS_TYPE,
+    SettingsResponse,
+};
+use super::protobuf::{
+    Field,
+    Reader,
+    put_bytes,
+    put_uint,
+    put_varint,
+};
+use crate::frecency::{
+    Frecency,
+    Item,
+};
+use crate::rest::{
+    HttpClient,
+    RestError,
+};
 
 const FIELD_EMOJI_REACTION_FRECENCY: u64 = 13;
 const FIELD_EMOJI_FRECENCY: u64 = 6;
@@ -20,7 +35,10 @@ pub async fn get_used_frecency(http: &HttpClient) -> Result<Frecency, RestError>
     get_frecency(http, FIELD_EMOJI_FRECENCY).await
 }
 
-async fn get_frecency(http: &HttpClient, field: u64) -> Result<Frecency, RestError> {
+async fn get_frecency(
+    http: &HttpClient,
+    field: u64,
+) -> Result<Frecency, RestError> {
     let path = format!("/users/@me/settings-proto/{FRECENCY_SETTINGS_TYPE}");
     let response = http
         .request(
@@ -68,11 +86,18 @@ async fn set_frecency(
     Ok(())
 }
 
-pub fn encode_reaction_frecency(frecency: &Frecency, now_ms: u64) -> Vec<u8> {
+pub fn encode_reaction_frecency(
+    frecency: &Frecency,
+    now_ms: u64,
+) -> Vec<u8> {
     encode_frecency(FIELD_EMOJI_REACTION_FRECENCY, frecency, now_ms)
 }
 
-fn encode_frecency(field: u64, frecency: &Frecency, now_ms: u64) -> Vec<u8> {
+fn encode_frecency(
+    field: u64,
+    frecency: &Frecency,
+    now_ms: u64,
+) -> Vec<u8> {
     let mut inner = Vec::new();
     for (key, item) in frecency.top(now_ms, SYNCED_KEYS) {
         let mut value = Vec::new();
@@ -102,7 +127,10 @@ pub fn decode_reaction_frecency(buf: &[u8]) -> Frecency {
     decode_frecency(FIELD_EMOJI_REACTION_FRECENCY, buf)
 }
 
-fn decode_frecency(field_wanted: u64, buf: &[u8]) -> Frecency {
+fn decode_frecency(
+    field_wanted: u64,
+    buf: &[u8],
+) -> Frecency {
     let mut items = Vec::new();
     let mut top = Reader::new(buf);
     while let Some((field, value)) = top.next() {
@@ -207,6 +235,6 @@ mod tests {
 
     #[test]
     fn malformed_input_does_not_panic() {
-        assert!(decode_reaction_frecency(&[0x6a, 0x7f, 0x01]).is_empty());
+        assert!(decode_reaction_frecency(&[0x6A, 0x7F, 0x01]).is_empty());
     }
 }

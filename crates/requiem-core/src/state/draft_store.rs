@@ -1,8 +1,14 @@
 use std::collections::HashMap;
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
 use crate::models::id::marker::ChannelMarker;
 
@@ -24,12 +30,19 @@ impl DraftStore {
         }
     }
 
-    pub fn text(&self, channel: Id<ChannelMarker>) -> String {
+    pub fn text(
+        &self,
+        channel: Id<ChannelMarker>,
+    ) -> String {
         self.drafts
             .with_untracked(|drafts| drafts.get(&channel).cloned().unwrap_or_default())
     }
 
-    pub fn set(&self, channel: Id<ChannelMarker>, text: &str) {
+    pub fn set(
+        &self,
+        channel: Id<ChannelMarker>,
+        text: &str,
+    ) {
         let unchanged = self
             .drafts
             .with_untracked(|drafts| drafts.get(&channel).map_or(text.is_empty(), |d| d == text));
@@ -45,13 +58,19 @@ impl DraftStore {
         });
     }
 
-    pub fn clear(&self, channel: Id<ChannelMarker>) {
+    pub fn clear(
+        &self,
+        channel: Id<ChannelMarker>,
+    ) {
         self.set(channel, "");
     }
 }
 
 impl Store for DraftStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         if let Action::ChannelDelete(channel) = action {
             self.clear(channel.id);
         }

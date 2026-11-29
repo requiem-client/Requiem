@@ -1,15 +1,27 @@
-use crate::utils::voice_settings;
-use parking_lot::Mutex;
-use std::collections;
-use std::fmt;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
-use tokio::sync::mpsc;
+use std::sync::atomic::{
+    AtomicU32,
+    Ordering,
+};
+use std::{
+    collections,
+    fmt,
+};
 
-use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+use cpal::traits::{
+    DeviceTrait,
+    HostTrait,
+    StreamTrait,
+};
+use parking_lot::Mutex;
+use tokio::sync::mpsc;
 use tokio::sync::mpsc::UnboundedReceiver;
 
-use super::opus::{FRAME_SAMPLES, SAMPLE_RATE};
+use super::opus::{
+    FRAME_SAMPLES,
+    SAMPLE_RATE,
+};
+use crate::utils::voice_settings;
 use crate::utils::voice_settings::AudioSubsystem;
 
 const OUTPUT_BUFFER_SECS: f32 = 0.25;
@@ -51,7 +63,10 @@ pub fn asio_available() -> bool {
 
 #[cfg(all(windows, feature = "asio"))]
 mod asio {
-    use cpal::traits::{DeviceTrait, HostTrait};
+    use cpal::traits::{
+        DeviceTrait,
+        HostTrait,
+    };
     use parking_lot::Mutex;
 
     struct Drivers {
@@ -282,7 +297,10 @@ impl AudioInput {
         Ok(Self { stream, frames })
     }
 
-    pub fn set_paused(&self, paused: bool) {
+    pub fn set_paused(
+        &self,
+        paused: bool,
+    ) {
         if paused {
             let _ = self.stream.pause();
         } else {
@@ -399,15 +417,26 @@ impl AudioOutput {
         })
     }
 
-    pub fn set_gain(&self, gain: f32) {
+    pub fn set_gain(
+        &self,
+        gain: f32,
+    ) {
         self.gain.store(gain.max(0.0).to_bits(), Ordering::Relaxed);
     }
 
-    pub fn push(&self, samples: &[f32]) {
+    pub fn push(
+        &self,
+        samples: &[f32],
+    ) {
         self.mix(0, samples, 1.0);
     }
 
-    pub fn mix(&self, source: u32, samples: &[f32], volume: f32) {
+    pub fn mix(
+        &self,
+        source: u32,
+        samples: &[f32],
+        volume: f32,
+    ) {
         let mut buf = self.buffer.lock();
         let at = buf
             .cursors
@@ -452,7 +481,12 @@ fn push_downmixed_resampled(
     resample_into(out, &mono, from_rate, to_rate);
 }
 
-fn resample_into(out: &mut Vec<f32>, input: &[f32], from_rate: u32, to_rate: u32) {
+fn resample_into(
+    out: &mut Vec<f32>,
+    input: &[f32],
+    from_rate: u32,
+    to_rate: u32,
+) {
     if from_rate == to_rate {
         out.extend_from_slice(input);
         return;

@@ -1,5 +1,9 @@
-use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
+
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ChunkFile {
@@ -64,7 +68,10 @@ pub fn parse_page(html: &str) -> Result<PageInfo, ParseError> {
     })
 }
 
-pub fn build_info(page: PageInfo, entry_script_source: &str) -> BuildInfo {
+pub fn build_info(
+    page: PageInfo,
+    entry_script_source: &str,
+) -> BuildInfo {
     let mut chunks = page.linked;
     chunks.extend(lazy_chunks(entry_script_source));
     let mut seen = HashSet::new();
@@ -87,7 +94,10 @@ pub fn lazy_chunks(entry_script: &str) -> Vec<ChunkFile> {
     out
 }
 
-fn explicit_branches(source: &str, ext: &str) -> Vec<ChunkFile> {
+fn explicit_branches(
+    source: &str,
+    ext: &str,
+) -> Vec<ChunkFile> {
     let mut out = Vec::new();
     let suffix = format!(".{ext}\"");
     let mut from = 0;
@@ -130,7 +140,10 @@ fn explicit_branches(source: &str, ext: &str) -> Vec<ChunkFile> {
     out
 }
 
-fn fallback_map(source: &str, ext: &str) -> Vec<ChunkFile> {
+fn fallback_map(
+    source: &str,
+    ext: &str,
+) -> Vec<ChunkFile> {
     let mut out = Vec::new();
     let close = format!("}})[e]+\".{ext}\"");
     let mut from = 0;
@@ -158,7 +171,10 @@ fn fallback_map(source: &str, ext: &str) -> Vec<ChunkFile> {
     out
 }
 
-fn matching_brace(source: &str, open: usize) -> Option<usize> {
+fn matching_brace(
+    source: &str,
+    open: usize,
+) -> Option<usize> {
     let mut depth = 0usize;
     for (i, b) in source.bytes().enumerate().skip(open) {
         match b {
@@ -175,13 +191,19 @@ fn matching_brace(source: &str, open: usize) -> Option<usize> {
     None
 }
 
-fn string_after(haystack: &str, marker: &str) -> Option<String> {
+fn string_after(
+    haystack: &str,
+    marker: &str,
+) -> Option<String> {
     let start = haystack.find(marker)? + marker.len();
     let end = haystack[start..].find('"')?;
     Some(haystack[start..start + end].to_string())
 }
 
-fn asset_names(text: &str, exts: &[&str]) -> Vec<ChunkFile> {
+fn asset_names(
+    text: &str,
+    exts: &[&str],
+) -> Vec<ChunkFile> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
     for part in text.split("/assets/").skip(1) {
@@ -201,9 +223,12 @@ fn asset_names(text: &str, exts: &[&str]) -> Vec<ChunkFile> {
 
 #[cfg(test)]
 mod tests {
+    use std::{
+        env,
+        fs,
+    };
+
     use super::*;
-    use std::env;
-    use std::fs;
     #[test]
     fn explicit_and_fallback_forms() {
         let src = r#"T.u=e=>"1"===e?""+e+".aaaaaaaaaaaaaaaa.js":"2"===e?"2.bbbbbbbbbbbbbbbb.js":""+({10:"cccccccccccccccc",x:"dddddddddddddddd"})[e]+".js",T.g=1"#;

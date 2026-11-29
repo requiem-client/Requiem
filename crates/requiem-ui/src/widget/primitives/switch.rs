@@ -1,10 +1,27 @@
-use crate::colors::{BACKGROUND_MOD_SUBTLE, BRAND};
-use crate::icon_handle::Icon;
-use skia_safe::{Canvas, Color, Paint, PaintStyle, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+};
 
+use crate::colors::{
+    BACKGROUND_MOD_SUBTLE,
+    BRAND,
+};
+use crate::icon_handle::Icon;
 use crate::style::ComputedStyle;
-use crate::widget::anim::{ToggleState, keyframe, lerp_color};
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::anim::{
+    ToggleState,
+    keyframe,
+    lerp_color,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct SwitchWidget {
     state: ToggleState,
@@ -21,10 +38,10 @@ const THUMB_CHECK: [Icon; 2] = [
     Icon::Named("shape/switch_thumb_check_b"),
 ];
 
-const THUMB_ICON_OFF: Color = Color::from_argb(255, 0x2f, 0x30, 0x35);
+const THUMB_ICON_OFF: Color = Color::from_argb(255, 0x2F, 0x30, 0x35);
 
-const OFF_BG: Color = Color::from_argb(0x1f, 0x00, 0x00, 0x00);
-const OFF_BORDER: Color = Color::from_argb(0x33, 0x97, 0x97, 0x9f);
+const OFF_BG: Color = Color::from_argb(0x1F, 0x00, 0x00, 0x00);
+const OFF_BORDER: Color = Color::from_argb(0x33, 0x97, 0x97, 0x9F);
 const THUMB: Color = Color::WHITE;
 
 const DURATION_SECS: f32 = 0.3;
@@ -55,7 +72,12 @@ impl SwitchWidget {
 }
 
 impl Widget for SwitchWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let t = (self.state.changed_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0);
 
         let (bg_from, bg_to, border_from, border_to) = if self.state.on {

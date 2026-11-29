@@ -1,29 +1,51 @@
-use crate::rest::endpoints::search as endpoints_search;
-use crate::ui::classes::search as classes_search;
-use crate::ui::classes::search_filters as cls;
-use crate::ui::search;
-use crate::ui::search_state;
-use crate::ui;
-use crate::utils::time;
-use requiem_ui::colors;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::icon;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::components::{
-    ButtonProps, FormItemProps, ModalProps, SelectOption, SelectProps, TextLinkProps, TextProps,
-    div,
-};
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::node::Node;
-use requiem_ui::widget::anim::ToggleState;
 use std::rc::Rc;
 
-use crate::models::Channel;
-use crate::state::AppState;
+use requiem_ui::colors;
+use requiem_ui::components::{
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    FormItemProps,
+    ModalProps,
+    ModalSize,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    TextLinkProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+};
+use requiem_ui::icons::{
+    CALENDAR,
+    PLUS_MEDIUM,
+    TRASH,
+};
+use requiem_ui::node::Node;
+use requiem_ui::widget::anim::ToggleState;
 
-use crate::ui::TEXT_DEFAULT;
-use crate::ui::search_state::{AUTHOR_TYPES, Answer, FilterKind, HAS_VALUES, SearchState};
-use requiem_ui::icons::{CALENDAR, PLUS_MEDIUM, TRASH};
+use crate::models::Channel;
+use crate::rest::endpoints::search as endpoints_search;
+use crate::state::AppState;
+use crate::ui;
+use crate::ui::classes::{
+    search as classes_search,
+    search_filters as cls,
+};
+use crate::ui::search_state::{
+    AUTHOR_TYPES,
+    Answer,
+    FilterKind,
+    HAS_VALUES,
+    SearchState,
+};
+use crate::ui::{
+    TEXT_DEFAULT,
+    search,
+    search_state,
+};
+use crate::utils::time;
 
 pub struct FilterChoices {
     pub example_user: Option<String>,
@@ -32,7 +54,10 @@ pub struct FilterChoices {
     pub channels: Vec<(u64, String)>,
 }
 
-pub fn choices(state: &AppState, channel: &Channel) -> FilterChoices {
+pub fn choices(
+    state: &AppState,
+    channel: &Channel,
+) -> FilterChoices {
     let c = search::candidates(state, channel);
     FilterChoices {
         example_user: state
@@ -44,7 +69,10 @@ pub fn choices(state: &AppState, channel: &Channel) -> FilterChoices {
     }
 }
 
-fn toggle<T: PartialEq>(list: &mut Vec<T>, value: T) {
+fn toggle<T: PartialEq>(
+    list: &mut Vec<T>,
+    value: T,
+) {
     match list.iter().position(|v| *v == value) {
         Some(i) => {
             list.remove(i);
@@ -103,7 +131,11 @@ fn multi_select(
     props.build()
 }
 
-fn field(title: &str, description: &str, control: Node) -> Node {
+fn field(
+    title: &str,
+    description: &str,
+    control: Node,
+) -> Node {
     div().class(cls::FIELD).child(
         FormItemProps::default()
             .title(title.to_string())
@@ -119,7 +151,10 @@ fn answer_options(list: &[(u64, String)]) -> Vec<SelectOption> {
         .collect()
 }
 
-fn answer_for(list: &[(u64, String)], value: &str) -> Option<Answer> {
+fn answer_for(
+    list: &[(u64, String)],
+    value: &str,
+) -> Option<Answer> {
     list.iter()
         .find(|(id, _)| id.to_string() == value)
         .map(|(id, name)| Answer {
@@ -497,7 +532,10 @@ pub fn build_filters_modal(
         .build()
 }
 
-pub fn apply(search: &SearchState, scope: endpoints_search::SearchScope) {
+pub fn apply(
+    search: &SearchState,
+    scope: endpoints_search::SearchScope,
+) {
     let draft = search.filters_draft.peek();
     let dates = search.filters_dates.borrow().clone();
 

@@ -1,46 +1,96 @@
-use crate::rest::endpoints::channels;
-use crate::ui::classes::home as cls;
-use crate::ui::classes::message_list;
-use crate::ui::context_menu;
-use crate::ui::context_menu as menu;
-use crate::ui::custom_status;
-use crate::ui::new_message;
-use crate::ui::quick_switcher;
-use crate::ui::sidebar_resize;
-use crate::ui;
-use requiem_ui::app;
-use requiem_ui::components::NumberBadgeProps;
-use requiem_ui::components::line_clamp_class;
-use requiem_ui::components::{Align, StackProps};
-use requiem_ui::components::{ButtonSize, ButtonVariant};
-use requiem_ui::components::{HeadingLevel, TextVariant};
-use requiem_ui::components;
-use requiem_ui::icons::IconPath;
-use requiem_ui::widget;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ContextItem, HeadingProps, TextInputProps, TextProps,
-    ScrollViewProps, avatar_with_status, div, icon, scroll_view,
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ContextItem,
+    HeadingLevel,
+    HeadingProps,
+    NumberBadgeProps,
+    ScrollViewProps,
+    StackProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
+    icon,
+    line_clamp_class,
+    scroll_view,
+};
+use requiem_ui::icons::{
+    CHAT,
+    CHECKMARK_SMALL_BOLD,
+    FRIENDS,
+    IconPath,
+    MAGNIFYING_GLASS,
+    MORE_HORIZONTAL,
+    NITRO_WHEEL,
+    PLUS_SMALL,
+    QUESTS,
+    SHOP,
+    X_SMALL,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::PresenceStatus;
+use requiem_ui::{
+    app,
+    components,
+    widget,
+};
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, UserMarker};
-use crate::models::{Id, User};
+use crate::models::id::marker::{
+    ChannelMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    User,
+};
 use crate::query::QueryClient;
-use crate::rest::endpoints::relationships as rels;
-use crate::rest::{HttpClient, RestError};
-use crate::state::{AppState, DmChannel, FriendsTab, NavEvent, Relationship};
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::icons::{
-    CHAT, CHECKMARK_SMALL_BOLD, FRIENDS, MAGNIFYING_GLASS, MORE_HORIZONTAL, NITRO_WHEEL,
-    PLUS_SMALL, QUESTS, SHOP, X_SMALL,
+use crate::rest::endpoints::{
+    channels,
+    relationships as rels,
+};
+use crate::rest::{
+    HttpClient,
+    RestError,
+};
+use crate::state::{
+    AppState,
+    DmChannel,
+    FriendsTab,
+    NavEvent,
+    Relationship,
+};
+use crate::ui;
+use crate::ui::classes::{
+    home as cls,
+    message_list,
+};
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    context_menu,
+    context_menu as menu,
+    custom_status,
+    new_message,
+    quick_switcher,
+    sidebar_resize,
 };
 
 #[derive(Clone)]
@@ -58,11 +108,17 @@ pub struct HomeEnv {
     pub on_open_friends: Rc<dyn Fn()>,
 }
 
-pub fn user_name(state: &AppState, user: &User) -> String {
+pub fn user_name(
+    state: &AppState,
+    user: &User,
+) -> String {
     state.users.display_name(user)
 }
 
-pub fn dm_title(state: &AppState, dm: &DmChannel) -> String {
+pub fn dm_title(
+    state: &AppState,
+    dm: &DmChannel,
+) -> String {
     if let Some(name) = dm.name.as_deref().filter(|n| !n.is_empty()) {
         return name.to_string();
     }
@@ -107,7 +163,10 @@ pub fn user_avatar(
     }
 }
 
-fn open_dm(env: &HomeEnv, user_id: Id<UserMarker>) {
+fn open_dm(
+    env: &HomeEnv,
+    user_id: Id<UserMarker>,
+) {
     if let Some(dm) = env.state.dms.with_user(user_id) {
         (env.on_select_channel)(dm.id);
         return;
@@ -154,7 +213,12 @@ fn rel_action(
     }
 }
 
-fn person_menu(env: &HomeEnv, user_id: Id<UserMarker>, name: &str, dm: bool) -> Vec<ContextItem> {
+fn person_menu(
+    env: &HomeEnv,
+    user_id: Id<UserMarker>,
+    name: &str,
+    dm: bool,
+) -> Vec<ContextItem> {
     let kind = env.state.relationships.kind_of(user_id);
 
     let menu_location = if dm {
@@ -231,7 +295,10 @@ fn person_menu(env: &HomeEnv, user_id: Id<UserMarker>, name: &str, dm: bool) -> 
     items
 }
 
-fn friend_more_menu(env: &HomeEnv, user_id: Id<UserMarker>) -> Vec<ContextItem> {
+fn friend_more_menu(
+    env: &HomeEnv,
+    user_id: Id<UserMarker>,
+) -> Vec<ContextItem> {
     let (http, queries) = (env.http.clone(), env.queries.clone());
     vec![
         ContextItem::unavailable(requiem_i18n::t!("home-start-video-call")),
@@ -246,7 +313,10 @@ fn friend_more_menu(env: &HomeEnv, user_id: Id<UserMarker>) -> Vec<ContextItem> 
     ]
 }
 
-pub fn sidebar(env: &HomeEnv, selected: Option<Id<ChannelMarker>>) -> Node {
+pub fn sidebar(
+    env: &HomeEnv,
+    selected: Option<Id<ChannelMarker>>,
+) -> Node {
     let search_button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::SEARCH_BUTTON.to_string()])
@@ -333,7 +403,10 @@ fn nav_row(
     ])
 }
 
-fn dm_list(env: &HomeEnv, selected: Option<Id<ChannelMarker>>) -> Node {
+fn dm_list(
+    env: &HomeEnv,
+    selected: Option<Id<ChannelMarker>>,
+) -> Node {
     let dms = env.state.dms.list.get();
     let mut list = StackProps::vertical().gap(2).build();
     for dm in &dms {
@@ -342,7 +415,11 @@ fn dm_list(env: &HomeEnv, selected: Option<Id<ChannelMarker>>) -> Node {
     list
 }
 
-fn dm_row(env: &HomeEnv, dm: &DmChannel, selected: bool) -> Node {
+fn dm_row(
+    env: &HomeEnv,
+    dm: &DmChannel,
+    selected: bool,
+) -> Node {
     let content = {
         let (env, dm) = (env.clone(), dm.clone());
         let badge = env.state.read_states.badge(dm.id);
@@ -395,11 +472,9 @@ fn dm_row(env: &HomeEnv, dm: &DmChannel, selected: bool) -> Node {
             }
             let mut inner = div().class(cls::DM_ROW_INNER).child(avatar).child(text);
             if read.mentions > 0 {
-                inner = inner.child(div().class(cls::DM_BADGE).child(
-                    components::number_badge(
-                        NumberBadgeProps::new(read.mentions),
-                    ),
-                ));
+                inner = inner.child(div().class(cls::DM_BADGE).child(components::number_badge(
+                    NumberBadgeProps::new(read.mentions),
+                )));
             }
             inner
         })
@@ -529,7 +604,10 @@ fn friends_header(env: &HomeEnv) -> Node {
     header
 }
 
-fn people_column(env: &HomeEnv, tab: FriendsTab) -> Node {
+fn people_column(
+    env: &HomeEnv,
+    tab: FriendsTab,
+) -> Node {
     let search_signal = env.state.nav.friends_search.clone();
     let initial = search_signal.peek();
     let field = TextInputProps::new()
@@ -552,7 +630,10 @@ fn people_column(env: &HomeEnv, tab: FriendsTab) -> Node {
     div().class(cls::PEOPLE_COLUMN).child(search).child(list)
 }
 
-fn empty_text(tab: FriendsTab, searching: bool) -> String {
+fn empty_text(
+    tab: FriendsTab,
+    searching: bool,
+) -> String {
     if searching {
         return requiem_i18n::t!("home-no-one-matches-that-search");
     }
@@ -565,7 +646,10 @@ fn empty_text(tab: FriendsTab, searching: bool) -> String {
     }
 }
 
-fn people_list(env: &HomeEnv, tab: FriendsTab) -> Node {
+fn people_list(
+    env: &HomeEnv,
+    tab: FriendsTab,
+) -> Node {
     let query = env.state.nav.friends_search.get().trim().to_lowercase();
     let relationships = env.state.relationships.list.get();
 
@@ -639,20 +723,26 @@ fn people_list(env: &HomeEnv, tab: FriendsTab) -> Node {
             .collect(),
     );
     let first_band = signal(0usize);
-    let (window_env, window_people, window_band) = (env.clone(), people.clone(), first_band.clone());
+    let (window_env, window_people, window_band) =
+        (env.clone(), people.clone(), first_band.clone());
     let window = Node::reactive(move || {
         let (_, window_height) = app::current_window_size();
         let visible = (window_height.max(FRIEND_FALLBACK_VIEWPORT) / FRIEND_PITCH).ceil() as usize;
         let first = window_band.get();
         let start = first.saturating_sub(FRIEND_OVERSCAN);
         let end = (first + visible + FRIEND_OVERSCAN).min(window_people.len());
-        let mut rows = div()
-            .class(cls::FRIENDS_WINDOW)
-            .child(div().style(format!("height: {}px; flex-shrink: 0", start as f32 * FRIEND_PITCH)));
+        let mut rows = div().class(cls::FRIENDS_WINDOW).child(div().style(format!(
+            "height: {}px; flex-shrink: 0",
+            start as f32 * FRIEND_PITCH
+        )));
         for (rel, name, status) in &window_people[start.min(end)..end] {
-            rows = rows
-                .child(div().class(cls::ROW_DIVIDER))
-                .child(friend_row(&window_env, rel, name, *status, tab));
+            rows = rows.child(div().class(cls::ROW_DIVIDER)).child(friend_row(
+                &window_env,
+                rel,
+                name,
+                *status,
+                tab,
+            ));
         }
         rows.child(div().style(format!(
             "height: {}px; flex-shrink: 0",
@@ -944,9 +1034,9 @@ fn add_friend_form(env: &HomeEnv) -> Node {
     let result = Node::reactive(move || match result_env.state.nav.add_friend_result.get() {
         Some((message, ok)) => TextProps::styled(message, TextVariant::TEXT_SM_NORMAL)
             .color(if ok {
-                Color::from_rgb(0x5e, 0xb4, 0x79)
+                Color::from_rgb(0x5E, 0xB4, 0x79)
             } else {
-                Color::from_rgb(0xf8, 0x7e, 0x7a)
+                Color::from_rgb(0xF8, 0x7E, 0x7A)
             })
             .line_clamp(1_u32)
             .build()
@@ -976,7 +1066,10 @@ fn add_friend_form(env: &HomeEnv) -> Node {
     div().class(cls::PEOPLE_COLUMN).child(form)
 }
 
-pub fn friend_request_message(username: &str, error: Option<&str>) -> (String, bool) {
+pub fn friend_request_message(
+    username: &str,
+    error: Option<&str>,
+) -> (String, bool) {
     match error {
         None => (
             requiem_i18n::t!("home-friend-request-sent", username = username),
@@ -986,7 +1079,11 @@ pub fn friend_request_message(username: &str, error: Option<&str>) -> (String, b
     }
 }
 
-pub fn dm_header(env: &HomeEnv, dm: &DmChannel, toolbar: Option<Node>) -> Node {
+pub fn dm_header(
+    env: &HomeEnv,
+    dm: &DmChannel,
+    toolbar: Option<Node>,
+) -> Node {
     let first = dm
         .recipients
         .first()

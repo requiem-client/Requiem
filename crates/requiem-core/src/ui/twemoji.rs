@@ -4,7 +4,10 @@ use std::sync::OnceLock;
 
 use skia_safe::Image;
 
-use super::twemoji_atlas_data::{TWEMOJI_ATLAS_ENTRIES, TWEMOJI_ATLAS_TILE_PX};
+use super::twemoji_atlas_data::{
+    TWEMOJI_ATLAS_ENTRIES,
+    TWEMOJI_ATLAS_TILE_PX,
+};
 
 static PACK: &[u8] = include_bytes!("../../assets/twemoji/tiles.bin");
 const GRID_COLS: usize = 63;

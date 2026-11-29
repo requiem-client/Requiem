@@ -1,16 +1,23 @@
-use crate::classes::disclosure as classes_disclosure;
-use crate::colors;
-use crate::font_system;
 use skia_safe::font_style::Weight;
-
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::{ButtonWidget, ChevronWidget};
 
 use super::container::div;
 use super::select::OnToggle;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::disclosure as classes_disclosure;
+use crate::font_system::TextFonts;
 use crate::icons::CHEVRON_LARGE_DOWN;
+use crate::node::Node;
+use crate::widget::primitives::{
+    ButtonWidget,
+    ChevronWidget,
+};
+use crate::{
+    colors,
+    font_system,
+};
 
 pub struct DisclosureProps {
     pub title: String,

@@ -1,14 +1,14 @@
-use crate::utils::voice_settings;
-use std::future;
-use std::io;
-use std::net;
-use std::pin;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
-use tokio::time;
-use webrtc::runtime;
-
-use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    future,
+    io,
+    net,
+    pin,
+};
 
 use rtc::interceptor::Registry;
 use rtc::media::Sample;
@@ -16,25 +16,50 @@ use rtc::media_stream::MediaStreamTrack;
 use rtc::peer_connection::configuration::RTCConfigurationBuilder;
 use rtc::peer_connection::configuration::interceptor_registry::register_default_interceptors;
 use rtc::peer_connection::configuration::media_engine::{
-    MIME_TYPE_OPUS, MIME_TYPE_VP8, MediaEngine,
+    MIME_TYPE_OPUS,
+    MIME_TYPE_VP8,
+    MediaEngine,
 };
 use rtc::peer_connection::sdp::RTCSessionDescription;
-use rtc::rtp::{Header, Packet};
+use rtc::rtp::{
+    Header,
+    Packet,
+};
 use rtc::rtp_transceiver::rtp_sender::{
-    RTCRtpCodec, RTCRtpCodecParameters, RTCRtpCodingParameters, RTCRtpEncodingParameters,
+    RTCRtpCodec,
+    RTCRtpCodecParameters,
+    RTCRtpCodingParameters,
+    RTCRtpEncodingParameters,
     RtpCodecKind,
 };
+use tokio::sync::mpsc::{
+    UnboundedReceiver,
+    UnboundedSender,
+    unbounded_channel,
+};
+use tokio::time;
 use webrtc::media_stream::track_local::TrackLocal;
 use webrtc::media_stream::track_local::static_rtp::TrackLocalStaticRTP;
 use webrtc::media_stream::track_local::static_sample::TrackLocalStaticSample;
-use webrtc::media_stream::track_remote::{TrackRemote, TrackRemoteEvent};
+use webrtc::media_stream::track_remote::{
+    TrackRemote,
+    TrackRemoteEvent,
+};
 use webrtc::peer_connection::{
-    PeerConnection, PeerConnectionBuilder, PeerConnectionEventHandler, RTCIceGatheringState,
+    PeerConnection,
+    PeerConnectionBuilder,
+    PeerConnectionEventHandler,
+    RTCIceGatheringState,
     RTCPeerConnectionState,
 };
+use webrtc::runtime;
 use webrtc::runtime::default_runtime;
 
-use super::sdp::{build_fragment, repair_answer};
+use super::sdp::{
+    build_fragment,
+    repair_answer,
+};
+use crate::utils::voice_settings;
 
 pub const OPUS_PAYLOAD_TYPE: u8 = 120;
 
@@ -67,7 +92,10 @@ struct Handler {
 
 #[async_trait::async_trait]
 impl PeerConnectionEventHandler for Handler {
-    async fn on_track(&self, track: Arc<dyn TrackRemote>) {
+    async fn on_track(
+        &self,
+        track: Arc<dyn TrackRemote>,
+    ) {
         log::info!(
             "voice: remote track kind={:?} ssrcs={:?}",
             track.kind().await,
@@ -76,12 +104,18 @@ impl PeerConnectionEventHandler for Handler {
         let _ = self.track_tx.send(track);
     }
 
-    async fn on_connection_state_change(&self, state: RTCPeerConnectionState) {
+    async fn on_connection_state_change(
+        &self,
+        state: RTCPeerConnectionState,
+    ) {
         log::info!("voice: webrtc connection state -> {state:?}");
         let _ = self.state_tx.send(state);
     }
 
-    async fn on_ice_gathering_state_change(&self, state: RTCIceGatheringState) {
+    async fn on_ice_gathering_state_change(
+        &self,
+        state: RTCIceGatheringState,
+    ) {
         log::debug!("voice: ice gathering -> {state:?}");
         let _ = self.gather_tx.send(state);
     }
@@ -246,7 +280,10 @@ impl WebRtcTransport {
         Ok(build_fragment(&desc.sdp))
     }
 
-    pub async fn apply_answer(&self, answer_sdp: &str) -> Result<(), String> {
+    pub async fn apply_answer(
+        &self,
+        answer_sdp: &str,
+    ) -> Result<(), String> {
         let answer =
             RTCSessionDescription::answer(repair_answer(answer_sdp)).map_err(|e| e.to_string())?;
         self.pc
@@ -255,7 +292,12 @@ impl WebRtcTransport {
             .map_err(|e| e.to_string())
     }
 
-    pub async fn send(&self, seq: u16, timestamp: u32, payload: &[u8]) -> Result<(), String> {
+    pub async fn send(
+        &self,
+        seq: u16,
+        timestamp: u32,
+        payload: &[u8],
+    ) -> Result<(), String> {
         let packet = Packet {
             header: Header {
                 version: 2,
@@ -377,12 +419,7 @@ impl runtime::Runtime for QosRuntime {
         &'a self,
         remote_addr: net::SocketAddr,
     ) -> pin::Pin<
-        Box<
-            dyn future::Future<
-                    Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>,
-                > + Send
-                + 'a,
-        >,
+        Box<dyn future::Future<Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>> + Send + 'a>,
     > {
         self.0.connect_tcp(remote_addr)
     }
@@ -390,13 +427,8 @@ impl runtime::Runtime for QosRuntime {
     fn resolve_host<'a>(
         &'a self,
         host: &'a str,
-    ) -> pin::Pin<
-        Box<
-            dyn future::Future<Output = io::Result<Vec<net::SocketAddr>>>
-                + Send
-                + 'a,
-        >,
-    > {
+    ) -> pin::Pin<Box<dyn future::Future<Output = io::Result<Vec<net::SocketAddr>>> + Send + 'a>>
+    {
         self.0.resolve_host(host)
     }
 
@@ -411,17 +443,21 @@ impl runtime::Runtime for QosRuntime {
         self.0.sleep(duration)
     }
 
-    fn interval(&self, period: Duration) -> Box<dyn runtime::AsyncInterval> {
+    fn interval(
+        &self,
+        period: Duration,
+    ) -> Box<dyn runtime::AsyncInterval> {
         self.0.interval(period)
     }
 
-    fn block_on(&self, future: pin::Pin<Box<dyn future::Future<Output = ()> + '_>>) {
+    fn block_on(
+        &self,
+        future: pin::Pin<Box<dyn future::Future<Output = ()> + '_>>,
+    ) {
         self.0.block_on(future)
     }
 
-    fn yield_now(
-        &self,
-    ) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
+    fn yield_now(&self) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
         self.0.yield_now()
     }
 

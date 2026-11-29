@@ -1,16 +1,30 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 use std::sync::Arc;
-
-use env_logger::Builder;
-use env_logger::Env;
-use requiem_update_server::auth::{Authenticator, GithubJwks, GithubOidc, OidcPolicy, StaticToken};
-use requiem_update_server::store;
-use requiem_update_server::{AppState, Config, router};
-use reqwest::Client;
-use std::env;
-use std::process;
 use std::time::Duration;
+use std::{
+    env,
+    process,
+};
+
+use env_logger::{
+    Builder,
+    Env,
+};
+use requiem_update_server::auth::{
+    Authenticator,
+    GithubJwks,
+    GithubOidc,
+    OidcPolicy,
+    StaticToken,
+};
+use requiem_update_server::{
+    AppState,
+    Config,
+    router,
+    store,
+};
+use reqwest::Client;
 use tokio::net::TcpListener;
 use tokio::signal;
 

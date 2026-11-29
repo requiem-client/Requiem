@@ -5,44 +5,65 @@ pub mod ratelimit;
 pub use chromium_headers::order_for as wire_order;
 #[cfg(test)]
 mod measured_wire_orders;
+use std::io::SeekFrom;
+use std::sync::{
+    Arc,
+    OnceLock,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    io,
+    net,
+    path,
+};
+
 use base64::Engine as _;
 use base64::engine::general_purpose;
-use crate::net_profile::Resource;
-use crate::net_profile::UploadShape;
-use crate::net_profile;
-use crate::netlog;
-use crate::properties::Platform;
-use crate::properties;
-use crate::utils::backoff::Backoff;
 use futures_util::stream;
+use ratelimit::RateLimiter;
 use requiem_h3::transport::Transport;
-use std::env;
-use std::io::SeekFrom;
-use std::io;
-use std::net;
-use std::path;
-use std::sync::Arc;
-use std::sync::OnceLock;
-use std::time::Duration;
-use std::time::Instant;
-use tokio::fs::File;
-use tokio::io::AsyncReadExt;
-use tokio::io::AsyncSeekExt;
-use tokio::time;
-use wreq::header::HeaderName;
-use wreq::header::HeaderValue;
-use wreq::header;
-use wreq::http2::StreamDependency;
-use wreq::http2::StreamId;
-use wreq::ws;
-
 use thiserror::Error;
-use wreq::IntoEmulation;
+use tokio::fs::File;
+use tokio::io::{
+    AsyncReadExt,
+    AsyncSeekExt,
+};
+use tokio::time;
+use wreq::header::{
+    HeaderName,
+    HeaderValue,
+};
+use wreq::http2::{
+    StreamDependency,
+    StreamId,
+};
+use wreq::{
+    IntoEmulation,
+    header,
+    ws,
+};
 
 use crate::auth::AuthCoordinator;
 use crate::config::BackendConfig;
-use crate::properties::{SuperProperties, api_headers};
-use ratelimit::RateLimiter;
+use crate::net_profile::{
+    Resource,
+    UploadShape,
+};
+use crate::properties::{
+    Platform,
+    SuperProperties,
+    api_headers,
+};
+use crate::utils::backoff::Backoff;
+use crate::{
+    net_profile,
+    netlog,
+    properties,
+};
 
 pub fn build_client() -> Result<wreq::Client, wreq::Error> {
     client_builder().build()
@@ -94,7 +115,10 @@ impl RequestExtras {
         }
     }
 
-    fn apply(&self, headers: &mut header::HeaderMap) {
+    fn apply(
+        &self,
+        headers: &mut header::HeaderMap,
+    ) {
         let mut put = |name: &'static str, value: &str| {
             if let Ok(value) = HeaderValue::from_str(value) {
                 headers.insert(HeaderName::from_static(name), value);
@@ -189,12 +213,8 @@ fn assemble_headers(
                 .expect("an authorization token is a valid header value"),
         );
     }
-    if let Some(fingerprint) = fingerprint.and_then(|f| HeaderValue::from_str(f).ok())
-    {
-        headers.insert(
-            HeaderName::from_static("x-fingerprint"),
-            fingerprint,
-        );
+    if let Some(fingerprint) = fingerprint.and_then(|f| HeaderValue::from_str(f).ok()) {
+        headers.insert(HeaderName::from_static("x-fingerprint"), fingerprint);
     }
     if json_body {
         headers.insert(
@@ -272,7 +292,10 @@ pub fn measuring_http_client(
     }
 }
 
-pub fn websocket(client: &wreq::Client, url: &str) -> ws::WebSocketRequestBuilder {
+pub fn websocket(
+    client: &wreq::Client,
+    url: &str,
+) -> ws::WebSocketRequestBuilder {
     let mut emulation = emulation_with_weight(220);
     if let Some(tls) = emulation.tls_options.as_mut() {
         tls.alps_protocols = None;
@@ -300,18 +323,14 @@ fn plain_client_builder(weight: u16) -> wreq::ClientBuilder {
 }
 
 fn http3_transport() -> Arc<dyn wreq::Http3Transport> {
-    static TRANSPORT: OnceLock<Arc<Transport>> =
-        OnceLock::new();
+    static TRANSPORT: OnceLock<Arc<Transport>> = OnceLock::new();
     TRANSPORT
         .get_or_init(|| {
             let tls = emulation_with_weight(220)
                 .tls_options
                 .expect("the Chromium emulation has TLS options");
-            let transport = Transport::with_store(
-                tls,
-                true,
-                Some(requiem_db::Db::shared().clone()),
-            );
+            let transport =
+                Transport::with_store(tls, true, Some(requiem_db::Db::shared().clone()));
             Arc::new(if env::var_os("REQUIEM_NO_H3").is_some() {
                 transport.disabled()
             } else {
@@ -362,7 +381,10 @@ pub struct HttpClient {
 }
 
 impl HttpClient {
-    pub fn new(config: BackendConfig, auth: AuthCoordinator) -> Result<Self, RestError> {
+    pub fn new(
+        config: BackendConfig,
+        auth: AuthCoordinator,
+    ) -> Result<Self, RestError> {
         net_profile::set_origin(&config.web_base_url());
         let client = build_client()?;
 
@@ -376,7 +398,10 @@ impl HttpClient {
         })
     }
 
-    pub fn retry_denied(&self, needle: &str) {
+    pub fn retry_denied(
+        &self,
+        needle: &str,
+    ) {
         self.denied.forget(needle);
     }
 
@@ -485,11 +510,7 @@ impl HttpClient {
         } else {
             UploadShape::Full
         };
-        let (headers, order) = net_profile::headers_for_upload(
-            url,
-            Resource::Upload,
-            shape,
-        );
+        let (headers, order) = net_profile::headers_for_upload(url, Resource::Upload, shape);
         let response = self
             .client
             .put(url)
@@ -512,12 +533,12 @@ impl HttpClient {
         Ok(())
     }
 
-    pub async fn upload_status(&self, url: &str) -> Result<UploadStatus, RestError> {
-        let (headers, order) = net_profile::headers_for_upload(
-            url,
-            Resource::Upload,
-            UploadShape::Probe,
-        );
+    pub async fn upload_status(
+        &self,
+        url: &str,
+    ) -> Result<UploadStatus, RestError> {
+        let (headers, order) =
+            net_profile::headers_for_upload(url, Resource::Upload, UploadShape::Probe);
         let response = self
             .client
             .put(url)

@@ -1,8 +1,11 @@
-use std::collections::VecDeque;
 use std::collections;
+use std::collections::VecDeque;
 use std::sync::OnceLock;
 
-use crate::qpack_tables::{HUFFMAN, STATIC_TABLE};
+use crate::qpack_tables::{
+    HUFFMAN,
+    STATIC_TABLE,
+};
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum Error {
@@ -16,7 +19,12 @@ pub enum Error {
 
 pub type Field = (Vec<u8>, Vec<u8>);
 
-pub fn put_int(out: &mut Vec<u8>, first: u8, n: u8, mut value: u64) {
+pub fn put_int(
+    out: &mut Vec<u8>,
+    first: u8,
+    n: u8,
+    mut value: u64,
+) {
     let max = (1u64 << n) - 1;
     if value < max {
         out.push(first | value as u8);
@@ -25,13 +33,16 @@ pub fn put_int(out: &mut Vec<u8>, first: u8, n: u8, mut value: u64) {
     out.push(first | max as u8);
     value -= max;
     while value >= 128 {
-        out.push((value & 0x7f) as u8 | 0x80);
+        out.push((value & 0x7F) as u8 | 0x80);
         value >>= 7;
     }
     out.push(value as u8);
 }
 
-pub fn get_int(data: &[u8], n: u8) -> Result<(u64, usize), Error> {
+pub fn get_int(
+    data: &[u8],
+    n: u8,
+) -> Result<(u64, usize), Error> {
     let max = (1u64 << n) - 1;
     let first = *data.first().ok_or(Error::Truncated)? as u64 & max;
     if first < max {
@@ -43,7 +54,7 @@ pub fn get_int(data: &[u8], n: u8) -> Result<(u64, usize), Error> {
         if shift > 56 {
             return Err(Error::Malformed("integer too large"));
         }
-        value += ((byte & 0x7f) as u64) << shift;
+        value += ((byte & 0x7F) as u64) << shift;
         shift += 7;
         if byte & 0x80 == 0 {
             return Ok((value, i + 2));
@@ -129,7 +140,12 @@ pub fn huffman_decode(input: &[u8]) -> Result<Vec<u8>, Error> {
     Ok(out)
 }
 
-fn put_string(out: &mut Vec<u8>, first: u8, n: u8, value: &[u8]) {
+fn put_string(
+    out: &mut Vec<u8>,
+    first: u8,
+    n: u8,
+    value: &[u8],
+) {
     let huffman = huffman_encode(value);
     let (flag, bytes) = if huffman.len() < value.len() {
         (1u8 << (n - 1), &huffman[..])
@@ -140,7 +156,10 @@ fn put_string(out: &mut Vec<u8>, first: u8, n: u8, value: &[u8]) {
     out.extend_from_slice(bytes);
 }
 
-fn get_string(data: &[u8], n: u8) -> Result<(Vec<u8>, usize), Error> {
+fn get_string(
+    data: &[u8],
+    n: u8,
+) -> Result<(Vec<u8>, usize), Error> {
     let first = *data.first().ok_or(Error::Truncated)?;
     let huffman = first & (1 << (n - 1)) != 0;
     let (len, used) = get_int(data, n - 1)?;
@@ -179,7 +198,10 @@ pub fn encode_section(fields: &[(&[u8], &[u8])]) -> Vec<u8> {
     out
 }
 
-fn never_index(name: &[u8], value: &[u8]) -> bool {
+fn never_index(
+    name: &[u8],
+    value: &[u8],
+) -> bool {
     matches!(
         name,
         b"cookie"
@@ -227,7 +249,11 @@ impl Encoder {
         }
     }
 
-    pub fn encode_section(&mut self, stream: u64, fields: &[(&[u8], &[u8])]) -> Vec<u8> {
+    pub fn encode_section(
+        &mut self,
+        stream: u64,
+        fields: &[(&[u8], &[u8])],
+    ) -> Vec<u8> {
         enum Line {
             Raw(Vec<u8>),
 
@@ -323,7 +349,10 @@ impl Encoder {
         out
     }
 
-    pub fn decoder_stream(&mut self, buffer: &mut Vec<u8>) -> Result<(), Error> {
+    pub fn decoder_stream(
+        &mut self,
+        buffer: &mut Vec<u8>,
+    ) -> Result<(), Error> {
         let mut pos = 0;
         while pos < buffer.len() {
             let first = buffer[pos];
@@ -382,7 +411,10 @@ impl Decoder {
         self.inserted
     }
 
-    fn evict_to(&mut self, limit: u64) {
+    fn evict_to(
+        &mut self,
+        limit: u64,
+    ) {
         while self.size > limit {
             match self.table.pop_front() {
                 Some((n, v)) => self.size -= (n.len() + v.len() + 32) as u64,
@@ -391,7 +423,11 @@ impl Decoder {
         }
     }
 
-    fn insert(&mut self, name: Vec<u8>, value: Vec<u8>) -> Result<(), Error> {
+    fn insert(
+        &mut self,
+        name: Vec<u8>,
+        value: Vec<u8>,
+    ) -> Result<(), Error> {
         let entry_size = (name.len() + value.len() + 32) as u64;
         if entry_size > self.capacity {
             return Err(Error::Malformed("entry larger than the table"));
@@ -403,7 +439,10 @@ impl Decoder {
         Ok(())
     }
 
-    fn dynamic(&self, absolute: u64) -> Result<&Field, Error> {
+    fn dynamic(
+        &self,
+        absolute: u64,
+    ) -> Result<&Field, Error> {
         let oldest = self.inserted - self.table.len() as u64;
         if absolute < oldest || absolute >= self.inserted {
             return Err(Error::BadReference);
@@ -411,7 +450,10 @@ impl Decoder {
         Ok(&self.table[(absolute - oldest) as usize])
     }
 
-    pub fn encoder_stream(&mut self, buffer: &mut Vec<u8>) -> Result<u64, Error> {
+    pub fn encoder_stream(
+        &mut self,
+        buffer: &mut Vec<u8>,
+    ) -> Result<u64, Error> {
         let before = self.inserted;
         let mut pos = 0;
         loop {
@@ -470,7 +512,10 @@ impl Decoder {
         Ok(self.inserted - before)
     }
 
-    pub fn decode_section(&self, data: &[u8]) -> Result<Section, Error> {
+    pub fn decode_section(
+        &self,
+        data: &[u8],
+    ) -> Result<Section, Error> {
         let (encoded_ric, mut pos) = get_int(data, 8)?;
         let ric = self.required_insert_count(encoded_ric)?;
         if ric > self.inserted {
@@ -536,12 +581,18 @@ impl Decoder {
         Ok(Section::Fields(fields))
     }
 
-    pub fn required_insert_count_of(&self, data: &[u8]) -> Result<u64, Error> {
+    pub fn required_insert_count_of(
+        &self,
+        data: &[u8],
+    ) -> Result<u64, Error> {
         let (encoded, _) = get_int(data, 8)?;
         self.required_insert_count(encoded)
     }
 
-    fn required_insert_count(&self, encoded: u64) -> Result<u64, Error> {
+    fn required_insert_count(
+        &self,
+        encoded: u64,
+    ) -> Result<u64, Error> {
         if encoded == 0 {
             return Ok(0);
         }
@@ -569,6 +620,7 @@ impl Decoder {
 #[cfg(test)]
 mod tests {
     use std::mem;
+
     use super::*;
 
     #[test]
@@ -578,7 +630,7 @@ mod tests {
         assert_eq!(out, [0b1110_1010]);
         out.clear();
         put_int(&mut out, 0, 5, 1337);
-        assert_eq!(out, [0x1f, 0x9a, 0x0a]);
+        assert_eq!(out, [0x1F, 0x9A, 0x0A]);
         assert_eq!(get_int(&out, 5), Ok((1337, 3)));
     }
 
@@ -588,7 +640,7 @@ mod tests {
         assert_eq!(
             encoded,
             [
-                0xf1, 0xe3, 0xc2, 0xe5, 0xf2, 0x3a, 0x6b, 0xa0, 0xab, 0x90, 0xf4, 0xff
+                0xF1, 0xE3, 0xC2, 0xE5, 0xF2, 0x3A, 0x6B, 0xA0, 0xAB, 0x90, 0xF4, 0xFF
             ]
         );
         assert_eq!(huffman_decode(&encoded).unwrap(), b"www.example.com");

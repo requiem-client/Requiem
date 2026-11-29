@@ -1,33 +1,62 @@
-use crate::app;
-use crate::classes::popout;
-use crate::keymap;
-use crate::scroll_animation;
-use crate::style::cascade;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::mem;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
-use winit::dpi::LogicalSize;
-use winit::event::MouseButton as EventMouseButton;
-use winit::event;
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use skia_safe::Color;
-use taffy::{AvailableSpace, Size as TaffySize};
-use winit::event::{ElementState, Ime, MouseScrollDelta, WindowEvent};
+use taffy::{
+    AvailableSpace,
+    Size as TaffySize,
+};
+use winit::dpi::LogicalSize;
+use winit::event;
+use winit::event::{
+    ElementState,
+    Ime,
+    MouseButton as EventMouseButton,
+    MouseScrollDelta,
+    WindowEvent,
+};
 use winit::event_loop::ActiveEventLoop;
-use winit::keyboard::{Key, ModifiersState};
+use winit::keyboard::{
+    Key,
+    ModifiersState,
+};
 use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
-use winit::window::{Window, WindowId};
+use winit::window::{
+    Window,
+    WindowId,
+};
 
-use crate::event::{MouseButton, NamedKey, UiEvent};
+use crate::classes::popout;
+use crate::event::{
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
 use crate::gpu::SkiaGl;
 use crate::node::Node;
-use crate::signal;
-use crate::style::ComputedStyle;
 use crate::style::cascade::StyleIndex;
+use crate::style::{
+    ComputedStyle,
+    cascade,
+};
 use crate::widget::WidgetTree;
 use crate::widget::primitives::BoxWidget;
-use crate::{layout, paint};
+use crate::{
+    app,
+    keymap,
+    layout,
+    paint,
+    scroll_animation,
+    signal,
+};
 
 pub struct PopoutSpec {
     pub title: String,
@@ -95,10 +124,7 @@ impl PopoutWindow {
     ) -> Self {
         let attrs = Window::default_attributes()
             .with_title(&spec.title)
-            .with_inner_size(LogicalSize::new(
-                spec.width as f64,
-                spec.height as f64,
-            ))
+            .with_inner_size(LogicalSize::new(spec.width as f64, spec.height as f64))
             .with_min_inner_size(LogicalSize::new(240.0, 160.0));
         let skia = SkiaGl::new(event_loop, attrs);
         skia.gl.window.set_ime_allowed(true);
@@ -138,7 +164,10 @@ impl PopoutWindow {
         self.on_close.take()
     }
 
-    pub fn sync_rules(&mut self, main_rules: Option<Rc<StyleIndex>>) {
+    pub fn sync_rules(
+        &mut self,
+        main_rules: Option<Rc<StyleIndex>>,
+    ) {
         let ptr = main_rules.as_ref().map(Rc::as_ptr);
         if ptr != self.rules_from {
             self.rules_from = ptr;
@@ -165,14 +194,20 @@ impl PopoutWindow {
         self.skia.gl.window.scale_factor() as f32
     }
 
-    pub fn handle_event(&mut self, event: WindowEvent) -> Outcome {
+    pub fn handle_event(
+        &mut self,
+        event: WindowEvent,
+    ) -> Outcome {
         let previous_owner = signal::set_owner(self.id);
         let outcome = self.handle_event_inner(event);
         signal::set_owner(previous_owner);
         outcome
     }
 
-    fn handle_event_inner(&mut self, event: WindowEvent) -> Outcome {
+    fn handle_event_inner(
+        &mut self,
+        event: WindowEvent,
+    ) -> Outcome {
         match event {
             WindowEvent::CloseRequested => return Outcome::Close,
             WindowEvent::Resized(size) => {
@@ -292,13 +327,13 @@ impl PopoutWindow {
 
     fn refresh_cursor(&mut self) {
         let icon = paint::cursor_at(&self.tree, self.cursor.0, self.cursor.1);
-        self.skia
-            .gl
-            .window
-            .set_cursor(app::map_cursor_icon(icon));
+        self.skia.gl.window.set_cursor(app::map_cursor_icon(icon));
     }
 
-    fn dispatch_key(&mut self, key_event: &event::KeyEvent) {
+    fn dispatch_key(
+        &mut self,
+        key_event: &event::KeyEvent,
+    ) {
         let shift = self.modifiers.shift_key();
         let unmodified = key_event.key_without_modifiers();
 
@@ -320,8 +355,7 @@ impl PopoutWindow {
             if key == NamedKey::Tab {
                 paint::cycle_focus(&mut self.tree, shift);
             } else {
-                let key =
-                    app::modified_nav_key(key, self.modifiers.control_key(), false, false);
+                let key = app::modified_nav_key(key, self.modifiers.control_key(), false, false);
                 paint::dispatch_key_event(&mut self.tree, &UiEvent::KeyDown { key, shift });
             }
             return;

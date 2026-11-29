@@ -1,10 +1,18 @@
 use std::any::Any;
-use std::any;
 use std::collections::HashMap;
-use std::fmt;
 use std::future::Future;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    any,
+    fmt,
+};
 
 use tokio::runtime::Handle;
 
@@ -43,7 +51,10 @@ pub struct QueryClient {
 }
 
 impl QueryClient {
-    pub fn new(runtime: Handle, on_change: impl Fn() + Send + Sync + 'static) -> Self {
+    pub fn new(
+        runtime: Handle,
+        on_change: impl Fn() + Send + Sync + 'static,
+    ) -> Self {
         Self {
             entries: Arc::new(Mutex::new(HashMap::new())),
             runtime,
@@ -128,7 +139,10 @@ impl QueryClient {
             .clear();
     }
 
-    pub fn invalidate(&self, key: &str) {
+    pub fn invalidate(
+        &self,
+        key: &str,
+    ) {
         let mut entries = self.entries.lock().expect("query cache mutex poisoned");
         if let Some(entry) = entries.get_mut(key) {
             entry.updated_at = None;
@@ -137,7 +151,10 @@ impl QueryClient {
         (self.on_change)();
     }
 
-    pub fn remove(&self, key: &str) {
+    pub fn remove(
+        &self,
+        key: &str,
+    ) {
         self.entries
             .lock()
             .expect("query cache mutex poisoned")
@@ -145,14 +162,21 @@ impl QueryClient {
         (self.on_change)();
     }
 
-    pub fn peek<T: Send + Sync + 'static>(&self, key: &str) -> Option<Arc<T>> {
+    pub fn peek<T: Send + Sync + 'static>(
+        &self,
+        key: &str,
+    ) -> Option<Arc<T>> {
         let entries = self.entries.lock().expect("query cache mutex poisoned");
         let entry = entries.get(key)?;
 
         entry.data.clone()?.downcast::<T>().ok()
     }
 
-    pub fn set_data<T: Send + Sync + 'static>(&self, key: &str, value: T) {
+    pub fn set_data<T: Send + Sync + 'static>(
+        &self,
+        key: &str,
+        value: T,
+    ) {
         let mut entries = self.entries.lock().expect("query cache mutex poisoned");
         let entry = entries.entry(key.to_string()).or_insert_with(|| Entry {
             data: None,
@@ -201,8 +225,11 @@ impl QueryClient {
         });
     }
 
-    fn spawn_fetch<T, Fut, E>(&self, key: String, fetch: impl FnOnce() -> Fut + Send + 'static)
-    where
+    fn spawn_fetch<T, Fut, E>(
+        &self,
+        key: String,
+        fetch: impl FnOnce() -> Fut + Send + 'static,
+    ) where
         T: Send + Sync + 'static,
         E: fmt::Display,
         Fut: Future<Output = Result<T, E>> + Send + 'static,
@@ -245,10 +272,14 @@ impl QueryClient {
 #[cfg(test)]
 mod tests {
     use std::thread;
-    use super::*;
+
     use tokio::runtime::Builder;
-    use tokio::runtime;
-    use tokio::time;
+    use tokio::{
+        runtime,
+        time,
+    };
+
+    use super::*;
 
     fn client() -> (runtime::Runtime, QueryClient) {
         let runtime = Builder::new_multi_thread()
@@ -260,12 +291,18 @@ mod tests {
         (runtime, client)
     }
 
-    fn settled(client: &QueryClient, key: &str) -> bool {
+    fn settled(
+        client: &QueryClient,
+        key: &str,
+    ) -> bool {
         let entries = client.entries.lock().expect("mutex");
         entries.get(key).is_some_and(|e| !e.fetching)
     }
 
-    fn wait_settled(client: &QueryClient, key: &str) {
+    fn wait_settled(
+        client: &QueryClient,
+        key: &str,
+    ) {
         for _ in 0..200 {
             if settled(client, key) {
                 return;

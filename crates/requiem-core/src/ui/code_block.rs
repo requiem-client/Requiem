@@ -1,26 +1,54 @@
-use requiem_ui::event::CursorIcon;
-use requiem_ui::selection;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::ops::Range;
 use std::rc::Rc;
-use unicode_segmentation::UnicodeSegmentation;
 
 use cosmic_text::{
-    Attrs, Buffer, Color as CosmicColor, Family, FontSystem, Metrics, Shaping, Wrap,
+    Attrs,
+    Buffer,
+    Color as CosmicColor,
+    Family,
+    FontSystem,
+    Metrics,
+    Shaping,
+    Wrap,
 };
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
-use taffy::{AvailableSpace, Size};
-use tree_sitter::Parser;
-
 use requiem_ui::app::current_scale_factor;
-use requiem_ui::colors;
-use requiem_ui::font_system::{GG_SANS_MONO_FAMILY, TextFonts};
-use requiem_ui::glyph_cache::{GlyphCache, paint_glyph};
+use requiem_ui::event::CursorIcon;
+use requiem_ui::font_system::{
+    GG_SANS_MONO_FAMILY,
+    TextFonts,
+};
+use requiem_ui::glyph_cache::{
+    GlyphCache,
+    paint_glyph,
+};
 use requiem_ui::node::Node;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::primitives::CodeHighlighter;
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use requiem_ui::{
+    colors,
+    selection,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
+use taffy::{
+    AvailableSpace,
+    Size,
+};
+use tree_sitter::Parser;
+use unicode_segmentation::UnicodeSegmentation;
 
 const CODE_FONT_SIZE: f32 = 14.0;
 
@@ -82,7 +110,10 @@ pub fn segments(text: &str) -> Vec<Segment> {
     out
 }
 
-fn parse_block(text: &str, open: usize) -> Option<(usize, CodeBlock)> {
+fn parse_block(
+    text: &str,
+    open: usize,
+) -> Option<(usize, CodeBlock)> {
     let rest = &text[open + 3..];
 
     let lang_len = rest
@@ -220,7 +251,10 @@ impl Lang {
     }
 }
 
-fn highlight(code: &str, lang: Lang) -> Vec<(Range<usize>, Highlight)> {
+fn highlight(
+    code: &str,
+    lang: Lang,
+) -> Vec<(Range<usize>, Highlight)> {
     if lang == Lang::Diff {
         return highlight_diff(code);
     }
@@ -565,7 +599,11 @@ fn is_type_parent(kind: &str) -> bool {
         || kind.contains("trait")
 }
 
-fn classify_direct(kind: &str, named: bool, leaf: bool) -> Option<Highlight> {
+fn classify_direct(
+    kind: &str,
+    named: bool,
+    leaf: bool,
+) -> Option<Highlight> {
     if kind.contains("comment") {
         return Some(Highlight::Comment);
     }
@@ -652,7 +690,11 @@ impl CodeBlockWidget {
         }
     }
 
-    fn build_buffer(&self, wrap: Wrap, width: Option<f32>) -> Buffer {
+    fn build_buffer(
+        &self,
+        wrap: Wrap,
+        width: Option<f32>,
+    ) -> Buffer {
         let mut font_system = self.font_system.borrow_mut();
         let metrics = Metrics::new(CODE_FONT_SIZE, CODE_LINE_HEIGHT);
         let mut buffer = Buffer::new(&mut font_system, metrics);
@@ -691,7 +733,11 @@ impl CodeBlockWidget {
         buffer
     }
 
-    fn with_wrapped_buffer<R>(&self, inner_width: f32, f: impl FnOnce(&Buffer) -> R) -> R {
+    fn with_wrapped_buffer<R>(
+        &self,
+        inner_width: f32,
+        f: impl FnOnce(&Buffer) -> R,
+    ) -> R {
         let width = inner_width.max(1.0).round();
         let key = width.to_bits();
         let theme = requiem_ui::theme_generation();
@@ -724,7 +770,11 @@ impl CodeBlockWidget {
         Self::extent(&self.build_buffer(Wrap::None, None)).0
     }
 
-    fn paint_text(&self, canvas: &Canvas, rect: AbsoluteRect) {
+    fn paint_text(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+    ) {
         let scale = current_scale_factor();
         let origin = (
             (rect.x + CODE_PADDING) * scale,
@@ -742,7 +792,7 @@ impl CodeBlockWidget {
                     if let Some(range) = selection::range_for(id) {
                         if let Some((x, w)) = selection_span(&run, range) {
                             let mut paint = Paint::default();
-                            paint.set_color(Color::from_argb(0x80, 0x58, 0x65, 0xf2));
+                            paint.set_color(Color::from_argb(0x80, 0x58, 0x65, 0xF2));
                             canvas.draw_rect(
                                 Rect::from_xywh(
                                     origin.0 + x * scale,
@@ -774,7 +824,11 @@ impl CodeBlockWidget {
 }
 
 impl Widget for CodeBlockWidget {
-    fn measure(&self, known: Size<Option<f32>>, available: Size<AvailableSpace>) -> Size<f32> {
+    fn measure(
+        &self,
+        known: Size<Option<f32>>,
+        available: Size<AvailableSpace>,
+    ) -> Size<f32> {
         let width = match known.width {
             Some(w) => w,
             None => match available.width {
@@ -793,7 +847,12 @@ impl Widget for CodeBlockWidget {
         }
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let rrect = RRect::new_rect_xy(bounds, CODE_RADIUS, CODE_RADIUS);
         canvas.save();
@@ -813,22 +872,29 @@ impl Widget for CodeBlockWidget {
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.selection_key()
-            .map(|_| CursorIcon::Text)
+        self.selection_key().map(|_| CursorIcon::Text)
     }
 
     fn selection_key(&self) -> Option<u64> {
         self.selection_key.filter(|_| !self.code.is_empty())
     }
 
-    fn selection_offset_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> u64 {
+    fn selection_offset_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> u64 {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             offset_at(buffer, x - rect.x - CODE_PADDING, y - rect.y - CODE_PADDING)
         })
     }
 
-    fn selection_end(&self, rect: AbsoluteRect) -> u64 {
+    fn selection_end(
+        &self,
+        rect: AbsoluteRect,
+    ) -> u64 {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             buffer.layout_runs().last().map_or(0, |run| {
@@ -837,23 +903,39 @@ impl Widget for CodeBlockWidget {
         })
     }
 
-    fn selection_word(&self, rect: AbsoluteRect, offset: u64) -> (u64, u64) {
+    fn selection_word(
+        &self,
+        rect: AbsoluteRect,
+        offset: u64,
+    ) -> (u64, u64) {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| word_range(buffer, offset))
     }
 
-    fn selection_paragraph(&self, rect: AbsoluteRect, offset: u64) -> (u64, u64) {
+    fn selection_paragraph(
+        &self,
+        rect: AbsoluteRect,
+        offset: u64,
+    ) -> (u64, u64) {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| paragraph_range(buffer, offset))
     }
 
-    fn selection_text(&self, rect: AbsoluteRect, range: (u64, u64)) -> String {
+    fn selection_text(
+        &self,
+        rect: AbsoluteRect,
+        range: (u64, u64),
+    ) -> String {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| selected_text(buffer, range))
     }
 }
 
-pub fn node(block: &CodeBlock, fonts: &TextFonts, selection_key: Option<u64>) -> Node {
+pub fn node(
+    block: &CodeBlock,
+    fonts: &TextFonts,
+    selection_key: Option<u64>,
+) -> Node {
     let lang = Lang::from_alias(&block.lang);
     Node::new(
         "div",
@@ -862,15 +944,21 @@ pub fn node(block: &CodeBlock, fonts: &TextFonts, selection_key: Option<u64>) ->
     .style("margin: 4px 0")
 }
 
-fn encode(line: usize, index: usize) -> u64 {
-    ((line as u64) << 32) | (index as u64 & 0xffff_ffff)
+fn encode(
+    line: usize,
+    index: usize,
+) -> u64 {
+    ((line as u64) << 32) | (index as u64 & 0xFFFF_FFFF)
 }
 
 fn decode(offset: u64) -> (usize, usize) {
-    ((offset >> 32) as usize, (offset & 0xffff_ffff) as usize)
+    ((offset >> 32) as usize, (offset & 0xFFFF_FFFF) as usize)
 }
 
-fn selection_span(run: &cosmic_text::LayoutRun, range: (u64, u64)) -> Option<(f32, f32)> {
+fn selection_span(
+    run: &cosmic_text::LayoutRun,
+    range: (u64, u64),
+) -> Option<(f32, f32)> {
     let ((start_line, start_index), (end_line, end_index)) = (decode(range.0), decode(range.1));
     if range.0 == range.1 || run.line_i < start_line || run.line_i > end_line {
         return None;
@@ -898,7 +986,11 @@ fn selection_span(run: &cosmic_text::LayoutRun, range: (u64, u64)) -> Option<(f3
     span.map(|(l, r)| (l, r - l))
 }
 
-fn offset_at(buffer: &Buffer, local_x: f32, local_y: f32) -> u64 {
+fn offset_at(
+    buffer: &Buffer,
+    local_x: f32,
+    local_y: f32,
+) -> u64 {
     let runs: Vec<_> = buffer.layout_runs().collect();
     let Some(first) = runs.first() else { return 0 };
     let run = runs
@@ -919,7 +1011,10 @@ fn offset_at(buffer: &Buffer, local_x: f32, local_y: f32) -> u64 {
     encode(run.line_i, index)
 }
 
-fn word_range(buffer: &Buffer, offset: u64) -> (u64, u64) {
+fn word_range(
+    buffer: &Buffer,
+    offset: u64,
+) -> (u64, u64) {
     let (line, index) = decode(offset);
     let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
         return (offset, offset);
@@ -932,7 +1027,10 @@ fn word_range(buffer: &Buffer, offset: u64) -> (u64, u64) {
     (offset, offset)
 }
 
-fn paragraph_range(buffer: &Buffer, offset: u64) -> (u64, u64) {
+fn paragraph_range(
+    buffer: &Buffer,
+    offset: u64,
+) -> (u64, u64) {
     let (line, _) = decode(offset);
     match buffer.lines.get(line) {
         Some(l) => (encode(line, 0), encode(line, l.text().len())),
@@ -940,7 +1038,10 @@ fn paragraph_range(buffer: &Buffer, offset: u64) -> (u64, u64) {
     }
 }
 
-fn selected_text(buffer: &Buffer, range: (u64, u64)) -> String {
+fn selected_text(
+    buffer: &Buffer,
+    range: (u64, u64),
+) -> String {
     let ((start_line, start_index), (end_line, end_index)) = (decode(range.0), decode(range.1));
     let mut out = String::new();
     for (line, text) in buffer.lines.iter().map(|l| l.text()).enumerate() {
@@ -967,9 +1068,13 @@ fn selected_text(buffer: &Buffer, range: (u64, u64)) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use requiem_ui::font_system::TextFonts;
-    use taffy::{AvailableSpace, Size};
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
+
+    use super::*;
 
     fn code(s: &str) -> Vec<Segment> {
         segments(s)

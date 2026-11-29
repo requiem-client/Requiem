@@ -57,7 +57,10 @@ fn weight(days: u64) -> u64 {
 }
 
 impl Item {
-    pub fn score(&self, now_ms: u64) -> u64 {
+    pub fn score(
+        &self,
+        now_ms: u64,
+    ) -> u64 {
         self.recent_uses
             .iter()
             .take(MAX_SAMPLES)
@@ -65,7 +68,10 @@ impl Item {
             .sum()
     }
 
-    pub fn frecency(&self, now_ms: u64) -> u64 {
+    pub fn frecency(
+        &self,
+        now_ms: u64,
+    ) -> u64 {
         let score = self.score(now_ms);
         if score == 0 || self.recent_uses.is_empty() {
             return 0;
@@ -105,7 +111,11 @@ impl Frecency {
         frecency
     }
 
-    pub fn track(&mut self, key: &str, now_ms: u64) {
+    pub fn track(
+        &mut self,
+        key: &str,
+        now_ms: u64,
+    ) {
         match self.items.iter_mut().find(|(k, _)| k == key) {
             Some((_, item)) => {
                 item.total_uses += 1;
@@ -125,7 +135,11 @@ impl Frecency {
         }
     }
 
-    pub fn frequently(&self, now_ms: u64, limit: usize) -> Vec<String> {
+    pub fn frequently(
+        &self,
+        now_ms: u64,
+        limit: usize,
+    ) -> Vec<String> {
         let mut ranked: Vec<(&str, u64)> = self
             .items
             .iter()
@@ -139,7 +153,11 @@ impl Frecency {
             .collect()
     }
 
-    pub fn top(&self, now_ms: u64, limit: usize) -> Vec<(String, Item)> {
+    pub fn top(
+        &self,
+        now_ms: u64,
+        limit: usize,
+    ) -> Vec<(String, Item)> {
         let keep = self.frequently(now_ms, limit);
         self.items
             .iter()

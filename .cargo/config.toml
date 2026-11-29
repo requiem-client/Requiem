@@ -1,8 +1,9 @@
-[env]
-CMAKE_GENERATOR = "Ninja"
-CMAKE_POLICY_VERSION_MINIMUM = "3.5"
-CMAKE_TOOLCHAIN_FILE = { value = "cmake/nasm-msvc-runtime.cmake", relative = true }
-CPAL_ASIO_DIR = { value = "vendor/ASIOSDK", relative = true }
-SKIA_BINARIES_URL = "https://github.com/requiem-client/skia-binaries/releases/download/{tag}/skia-binaries-{key}.tar.gz"
 [alias]
 requiem = "run --quiet --package requiem-cli --"
+
+[env]
+CMAKE_GENERATOR              = "Ninja"
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"
+CMAKE_TOOLCHAIN_FILE         = { value = "cmake/nasm-msvc-runtime.cmake", relative = true }
+CPAL_ASIO_DIR                = { value = "vendor/ASIOSDK", relative = true }
+SKIA_BINARIES_URL            = "https://github.com/requiem-client/skia-binaries/releases/download/{tag}/skia-binaries-{key}.tar.gz"

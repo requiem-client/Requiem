@@ -1,14 +1,22 @@
 #![allow(clippy::print_stdout)]
 
-use quinn_proto::crypto::HeaderKey;
-use std::env;
-use std::fs;
 use std::net::SocketAddr;
-use std::panic;
 use std::time::Instant;
+use std::{
+    env,
+    fs,
+    panic,
+};
 
-use quinn_proto::{ConnectionId, Side};
-use requiem_h3::crypto::{initial_keys, keys_for_secret};
+use quinn_proto::crypto::HeaderKey;
+use quinn_proto::{
+    ConnectionId,
+    Side,
+};
+use requiem_h3::crypto::{
+    initial_keys,
+    keys_for_secret,
+};
 use tokio::net::UdpSocket;
 
 fn varint(data: &[u8]) -> Option<(u64, usize)> {
@@ -17,7 +25,7 @@ fn varint(data: &[u8]) -> Option<(u64, usize)> {
     if data.len() < len {
         return None;
     }
-    let mut v = (first & 0x3f) as u64;
+    let mut v = (first & 0x3F) as u64;
     for b in &data[1..len] {
         v = (v << 8) | *b as u64;
     }
@@ -76,7 +84,10 @@ struct State {
 }
 
 impl State {
-    fn secrets(&self, label: &str) -> Vec<Vec<u8>> {
+    fn secrets(
+        &self,
+        label: &str,
+    ) -> Vec<Vec<u8>> {
         let Some(text) = self
             .keylog
             .as_ref()
@@ -121,7 +132,10 @@ impl State {
         None
     }
 
-    fn describe(&mut self, datagram: &[u8]) -> String {
+    fn describe(
+        &mut self,
+        datagram: &[u8],
+    ) -> String {
         let mut rest = datagram;
         let mut packets = Vec::new();
         while !rest.is_empty() {
@@ -217,7 +231,10 @@ impl State {
         packets.join(" + ")
     }
 
-    fn server_datagram(&mut self, datagram: &[u8]) {
+    fn server_datagram(
+        &mut self,
+        datagram: &[u8],
+    ) {
         if datagram.len() > 7 && datagram[0] & 0x80 != 0 && (datagram[0] >> 4) & 3 == 0 {
             let dcid_len = datagram[5] as usize;
             let scid_len = datagram[6 + dcid_len] as usize;

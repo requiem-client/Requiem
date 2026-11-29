@@ -5,22 +5,27 @@ pub mod qpack;
 mod qpack_tables;
 pub mod transport;
 
+use std::sync::Arc;
+use std::time::Duration;
+use std::{
+    collections,
+    env,
+    net,
+    sync,
+};
+
 use btls::ssl;
 use foreign_types::ForeignType;
 use quinn_proto::coding::Codec;
+use quinn_proto::transport_parameters::TransportParameters;
+use quinn_proto::{
+    TransportConfig,
+    VarInt,
+};
 use rand::RngExt;
 use rand::seq::SliceRandom;
-use std::collections;
-use std::env;
-use std::net;
-use std::sync::Arc;
-use std::sync;
-use std::time::Duration;
 use tokio::time;
 use wreq::tls;
-
-use quinn_proto::transport_parameters::TransportParameters;
-use quinn_proto::{TransportConfig, VarInt};
 
 const TRUST_ANCHORS: &[u8] = include_bytes!("trust_anchors.bin");
 
@@ -41,17 +46,17 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
 #[derive(Default)]
 pub struct SessionStore {
     sessions: sync::Mutex<
-        collections::HashMap<
-            String,
-            collections::VecDeque<(ssl::SslSession, Vec<u8>)>,
-        >,
+        collections::HashMap<String, collections::VecDeque<(ssl::SslSession, Vec<u8>)>>,
     >,
 
     rtts: sync::Mutex<collections::HashMap<String, Duration>>,
 }
 
 impl SessionStore {
-    pub fn has_ticket(&self, host: &str) -> bool {
+    pub fn has_ticket(
+        &self,
+        host: &str,
+    ) -> bool {
         self.sessions
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -59,7 +64,10 @@ impl SessionStore {
             .is_some_and(|q| !q.is_empty())
     }
 
-    pub fn rtt(&self, host: &str) -> Option<Duration> {
+    pub fn rtt(
+        &self,
+        host: &str,
+    ) -> Option<Duration> {
         self.rtts
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -67,7 +75,11 @@ impl SessionStore {
             .copied()
     }
 
-    pub(crate) fn set_rtt(&self, host: &str, rtt: Duration) {
+    pub(crate) fn set_rtt(
+        &self,
+        host: &str,
+        rtt: Duration,
+    ) {
         self.rtts
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -78,7 +90,12 @@ impl SessionStore {
 const TICKETS_PER_HOST: usize = 4;
 
 impl tls::QuicSessionStore for SessionStore {
-    fn put(&self, host: &str, session: ssl::SslSession, peer_params: Vec<u8>) {
+    fn put(
+        &self,
+        host: &str,
+        session: ssl::SslSession,
+        peer_params: Vec<u8>,
+    ) {
         let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
         let queue = sessions.entry(host.to_string()).or_default();
         queue.push_back((session, peer_params));
@@ -87,7 +104,10 @@ impl tls::QuicSessionStore for SessionStore {
         }
     }
 
-    fn take(&self, host: &str) -> Option<(ssl::SslSession, Vec<u8>)> {
+    fn take(
+        &self,
+        host: &str,
+    ) -> Option<(ssl::SslSession, Vec<u8>)> {
         self.sessions
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -103,8 +123,8 @@ pub fn quic_ssl(
     sessions: Option<Arc<SessionStore>>,
 ) -> Result<(ssl::Ssl, Option<Vec<u8>>), String> {
     let store = sessions.map(|s| s as Arc<dyn tls::QuicSessionStore>);
-    let (ssl, remembered) = tls::quic_ssl(&quic_tls_options(base), host, verify, store)
-        .map_err(|e| e.to_string())?;
+    let (ssl, remembered) =
+        tls::quic_ssl(&quic_tls_options(base), host, verify, store).map_err(|e| e.to_string())?;
     if env::var_os("H3_NO_TA").is_some() {
         return Ok((ssl, remembered));
     }
@@ -131,7 +151,10 @@ pub fn chrome_transport_parameters_resumed(
     _ours: &TransportParameters,
     rtt: Option<Duration>,
 ) -> Vec<u8> {
-    fn varint(out: &mut Vec<u8>, value: u64) {
+    fn varint(
+        out: &mut Vec<u8>,
+        value: u64,
+    ) {
         let v = VarInt::from_u64(value).expect("varint range");
         let mut buf = bytes::BytesMut::new();
         Codec::encode(&v, &mut buf);
@@ -144,7 +167,7 @@ pub fn chrome_transport_parameters_resumed(
         varint(&mut v, value);
         v
     };
-    let grease_version: u32 = rng.random::<u32>() & 0xf0f0_f0f0 | 0x0a0a_0a0a;
+    let grease_version: u32 = rng.random::<u32>() & 0xF0F0_F0F0 | 0x0A0A_0A0A;
     let mut version_information = 1u32.to_be_bytes().to_vec();
     let (first, second) = if rng.random::<bool>() {
         (grease_version, 1u32)
@@ -164,7 +187,7 @@ pub fn chrome_transport_parameters_resumed(
         (0x07, int(6 * 1024 * 1024)),
         (0x08, int(100)),
         (0x09, int(103)),
-        (0x0f, Vec::new()),
+        (0x0F, Vec::new()),
         (0x20, int(65536)),
         (0x11, version_information),
         (0x3128, b"ORIG".to_vec()),
@@ -172,7 +195,7 @@ pub fn chrome_transport_parameters_resumed(
     if let Some(rtt) = rtt {
         entries.push((
             0x3127,
-            int(rtt.as_micros().min(0x3fff_ffff_ffff_ffff) as u64),
+            int(rtt.as_micros().min(0x3FFF_FFFF_FFFF_FFFF) as u64),
         ));
     }
     entries.extend([(

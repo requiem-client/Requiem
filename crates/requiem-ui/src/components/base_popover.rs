@@ -1,7 +1,11 @@
 use crate::classes::base_popover as cls;
 use crate::node::Node;
 use crate::widget::AbsoluteRect;
-use crate::widget::primitives::{PointerEdge, PopoverCaretWidget, PopoverPanelWidget};
+use crate::widget::primitives::{
+    PointerEdge,
+    PopoverCaretWidget,
+    PopoverPanelWidget,
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PopoverSide {
@@ -110,37 +114,58 @@ impl BasePopoverProps {
         }
     }
 
-    pub fn side(mut self, side: PopoverSide) -> Self {
+    pub fn side(
+        mut self,
+        side: PopoverSide,
+    ) -> Self {
         self.side = side;
         self
     }
 
-    pub fn align(mut self, align: PopoverAlign) -> Self {
+    pub fn align(
+        mut self,
+        align: PopoverAlign,
+    ) -> Self {
         self.align = align;
         self
     }
 
-    pub fn width(mut self, width: f32) -> Self {
+    pub fn width(
+        mut self,
+        width: f32,
+    ) -> Self {
         self.width = width;
         self
     }
 
-    pub fn hide_caret(mut self, hide: bool) -> Self {
+    pub fn hide_caret(
+        mut self,
+        hide: bool,
+    ) -> Self {
         self.hide_caret = hide;
         self
     }
 
-    pub fn caret_offset(mut self, offset: f32) -> Self {
+    pub fn caret_offset(
+        mut self,
+        offset: f32,
+    ) -> Self {
         self.caret_offset = Some(offset);
         self
     }
 
-    pub fn shift(mut self, shift: f32) -> Self {
+    pub fn shift(
+        mut self,
+        shift: f32,
+    ) -> Self {
         self.shift = shift;
         self
     }
 
-    pub fn dom_id(mut self, id: impl Into<String>) -> Self {
+    pub fn dom_id(
+        mut self,
+        id: impl Into<String>,
+    ) -> Self {
         self.dom_id = Some(id.into());
         self
     }
@@ -232,7 +257,10 @@ mod tests {
 
     const WINDOW: (f32, f32) = (1000.0, 800.0);
 
-    fn anchor(x: f32, y: f32) -> AbsoluteRect {
+    fn anchor(
+        x: f32,
+        y: f32,
+    ) -> AbsoluteRect {
         AbsoluteRect {
             x,
             y,

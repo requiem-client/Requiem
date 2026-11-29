@@ -1,19 +1,28 @@
-use crate::plugins;
-use crate::ui::plugins_settings;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    ButtonProps, ButtonVariant, HeadingLevel, HeadingProps, ModalProps, ModalSize, TextProps,
-    TextVariant, div,
+    ButtonProps,
+    ButtonVariant,
+    HeadingLevel,
+    HeadingProps,
+    ModalProps,
+    ModalSize,
+    TextProps,
+    TextVariant,
+    div,
 };
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 use requiem_ui::widget::anim::ToggleState;
 
+use crate::plugins;
 use crate::plugins::PluginPreview;
 use crate::ui::classes::plugin_install as cls;
-use crate::ui::plugin_parts;
+use crate::ui::{
+    plugin_parts,
+    plugins_settings,
+};
 
 #[derive(Clone, Debug)]
 pub struct PluginInstallState {
@@ -33,7 +42,10 @@ impl Default for PluginInstallState {
     }
 }
 
-pub fn open(signal: &Signal<PluginInstallState>, preview: PluginPreview) {
+pub fn open(
+    signal: &Signal<PluginInstallState>,
+    preview: PluginPreview,
+) {
     let chosen = preview
         .permissions
         .iter()
@@ -51,7 +63,10 @@ pub fn close(signal: &Signal<PluginInstallState>) {
     signal.update(|state| state.open = state.open.set(false));
 }
 
-pub fn build(state: &PluginInstallState, signal: &Signal<PluginInstallState>) -> Option<Node> {
+pub fn build(
+    state: &PluginInstallState,
+    signal: &Signal<PluginInstallState>,
+) -> Option<Node> {
     let preview = state.preview.clone()?;
     let update = preview.installed_version.is_some();
     let subtle = |text: String, variant: TextVariant, color: &str| {
@@ -124,8 +139,7 @@ pub fn build(state: &PluginInstallState, signal: &Signal<PluginInstallState>) ->
             let on = state.chosen.contains(&permission.name);
             let name = permission.name.clone();
             let signal = signal.clone();
-            let toggle =
-                plugins_settings::toggle(format!("install/{}/{}", preview.id, name), on);
+            let toggle = plugins_settings::toggle(format!("install/{}/{}", preview.id, name), on);
             let on_change: Rc<dyn Fn(bool)> = Rc::new(move |on| {
                 signal.update(|state| {
                     if on {

@@ -1,16 +1,31 @@
-use crate::colors::{BACKGROUND_MOD_SUBTLE, BRAND};
-use skia_safe::{Canvas, Color, Paint, PaintStyle};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    PaintStyle,
+};
 
+use crate::colors::{
+    BACKGROUND_MOD_SUBTLE,
+    BRAND,
+};
 use crate::style::ComputedStyle;
-use crate::widget::anim::{ToggleState, keyframe_eased, lerp_color};
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::anim::{
+    ToggleState,
+    keyframe_eased,
+    lerp_color,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct RadioWidget {
     state: ToggleState,
 }
 
 const UNSELECTED_BG: Color = Color::from_argb(0x14, 0x00, 0x00, 0x00);
-const UNSELECTED_BORDER: Color = Color::from_argb(0xa3, 0x97, 0x97, 0x9f);
+const UNSELECTED_BORDER: Color = Color::from_argb(0xA3, 0x97, 0x97, 0x9F);
 const DOT_COLOR: Color = Color::WHITE;
 const BORDER_WIDTH: f32 = 2.0;
 
@@ -44,7 +59,12 @@ impl RadioWidget {
 }
 
 impl Widget for RadioWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let elapsed = self.state.changed_at.elapsed().as_secs_f32();
 
         let cx = rect.x + rect.width / 2.0;

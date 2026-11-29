@@ -1,6 +1,21 @@
+[package]
+name              = "requiem-plugin"
+version           = "0.1.0"
+edition.workspace = true
+description       = "SDK for writing requiem plugins in Rust"
+license.workspace = true
+
+[dependencies]
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+wit-bindgen = { version = "0.62", default-features = false, features = ["macros", "realloc", "std"] }
+
+[lints]
+workspace = true
+
 [workspace]
 resolver = "2"
-members = [".", "build-support", "examples/*"]
+members  = [".", "build-support", "examples/*"]
 
 [workspace.package]
 edition = "2021"
@@ -9,23 +24,8 @@ license = "LicenseRef-Requiem-Source-Available"
 [workspace.lints.clippy]
 absolute_paths = "warn"
 
-[package]
-name = "requiem-plugin"
-version = "0.1.0"
-edition.workspace = true
-license.workspace = true
-description = "SDK for writing requiem plugins in Rust"
-
-[dependencies]
-wit-bindgen = { version = "0.62", default-features = false, features = ["macros", "realloc", "std"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-
 [profile.release]
-opt-level = "s"
-lto = true
+opt-level     = "s"
+strip         = true
+lto           = true
 codegen-units = 1
-strip = true
-
-[lints]
-workspace = true

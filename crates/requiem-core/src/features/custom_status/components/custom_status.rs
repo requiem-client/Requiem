@@ -1,42 +1,87 @@
-use crate::models;
-use crate::ui::classes::custom_status as cls;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_button_icon;
-use crate::ui::profile_popout;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::time;
-use requiem_ui::colors::TEXT_MUTED;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Padding, StackProps};
-use requiem_ui::components::{AvatarStatusSize, avatar_with_status};
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::icons::IconPath;
-use requiem_ui::widget::primitives::MessageTextWidget;
-use requiem_ui::widget::primitives::PresenceStatus;
-use requiem_ui::widget::primitives;
-use skia_safe::surfaces;
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use chrono::{DateTime, Duration as ChronoDuration, Local, TimeZone};
+use chrono::{
+    DateTime,
+    Duration as ChronoDuration,
+    Local,
+    TimeZone,
+};
+use requiem_ui::colors::TEXT_MUTED;
 use requiem_ui::components::{
-    ButtonProps, MessageTextProps, ModalProps, SelectOption, SelectProps, TextInputProps,
-    TextProps, TooltipProps, div, icon, message_text,
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    MessageTextProps,
+    ModalProps,
+    ModalSize,
+    Padding,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    avatar_with_status,
+    div,
+    icon,
+    message_text,
+};
+use requiem_ui::icons::{
+    CIRCLE_PLUS,
+    IconPath,
+    PENCIL,
+    TRASH,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{ImageWidget, MarkdownFeatures, TopLayerWidget};
+use requiem_ui::widget::primitives;
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    MarkdownFeatures,
+    MessageTextWidget,
+    PresenceStatus,
+    TopLayerWidget,
+};
 use skia_safe::font_style::Weight;
-use skia_safe::{Color, Image};
+use skia_safe::{
+    Color,
+    Image,
+    surfaces,
+};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::presence::{CustomStatus, StatusEmoji};
-use crate::ui::emoji_picker::{self, EmojiPickerSignals};
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::icons::{CIRCLE_PLUS, PENCIL, TRASH};
+use crate::presence::{
+    CustomStatus,
+    StatusEmoji,
+};
+use crate::ui::classes::custom_status as cls;
+use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
+use crate::ui::emoji_picker::{
+    self,
+    EmojiPickerSignals,
+};
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    emoji_button_icon,
+    profile_popout,
+    twemoji,
+};
+use crate::utils::time;
+use crate::{
+    models,
+    ui,
+};
 
 pub const PROMPTS: [&str; 32] = [
     requiem_i18n::key!("custom-status-can-t-wait-for"),
@@ -121,16 +166,25 @@ impl ClearAfter {
         }
     }
 
-    fn lands_at(self, now: DateTime<Local>) -> Option<DateTime<Local>> {
+    fn lands_at(
+        self,
+        now: DateTime<Local>,
+    ) -> Option<DateTime<Local>> {
         self.duration().map(|d| now + d)
     }
 
-    pub fn expires_at_ms(self, now: DateTime<Local>) -> Option<u64> {
+    pub fn expires_at_ms(
+        self,
+        now: DateTime<Local>,
+    ) -> Option<u64> {
         self.lands_at(now)
             .map(|at| at.timestamp_millis().max(0) as u64)
     }
 
-    fn option_label(self, now: DateTime<Local>) -> String {
+    fn option_label(
+        self,
+        now: DateTime<Local>,
+    ) -> String {
         let span = match self {
             ClearAfter::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
             ClearAfter::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
@@ -154,19 +208,18 @@ impl ClearAfter {
         }
     }
 
-    fn trigger_label(self, now: DateTime<Local>) -> String {
+    fn trigger_label(
+        self,
+        now: DateTime<Local>,
+    ) -> String {
         match self.lands_at(now) {
             None => requiem_i18n::t!("custom-status-don-t-clear").to_string(),
             Some(at) if at.date_naive() == now.date_naive() => {
-                requiem_i18n::t!(
-                    "custom-status-clear-at",
-                    time = time::clock(&at)
-                )
+                requiem_i18n::t!("custom-status-clear-at", time = time::clock(&at))
             }
-            Some(at) => requiem_i18n::t!(
-                "custom-status-clear-tomorrow-at",
-                time = time::clock(&at)
-            ),
+            Some(at) => {
+                requiem_i18n::t!("custom-status-clear-tomorrow-at", time = time::clock(&at))
+            }
         }
     }
 }
@@ -218,7 +271,10 @@ impl CustomStatusModalState {
         }
     }
 
-    pub fn open_with(&self, current: Option<&CustomStatus>) {
+    pub fn open_with(
+        &self,
+        current: Option<&CustomStatus>,
+    ) {
         self.draft_text
             .set(current.map(|c| c.text.clone()).unwrap_or_default());
         self.draft_emoji.set(current.and_then(|c| c.emoji.clone()));
@@ -278,7 +334,10 @@ impl CustomStatusModalState {
 
 const ADD_ICON_GLYPH: &str = "\u{E000}";
 
-fn raster_icon(icon: impl IconPath, color: Color) -> Option<Image> {
+fn raster_icon(
+    icon: impl IconPath,
+    color: Color,
+) -> Option<Image> {
     let art = icon.art()?;
     let mut surface = surfaces::raster_n32_premul((48, 48))?;
     let canvas = surface.canvas();
@@ -316,7 +375,10 @@ fn prompt_provider_default(grapheme: &str) -> Option<(Image, (f32, f32, f32, f32
 
 const INLINE_EMOJI_SCALE: f32 = 16.0 / 14.0;
 
-fn inline_text(text: &str, emoji: Option<&StatusEmoji>) -> String {
+fn inline_text(
+    text: &str,
+    emoji: Option<&StatusEmoji>,
+) -> String {
     let text = text.trim();
     match emoji.filter(|e| e.id.is_none()) {
         Some(e) if !text.is_empty() => format!("{} {text}", e.name),
@@ -374,7 +436,11 @@ pub fn inline_status_widget(
     Some(widget)
 }
 
-fn emoji_image(emoji: &StatusEmoji, images: &ImageCache, backend: &BackendConfig) -> Option<Node> {
+fn emoji_image(
+    emoji: &StatusEmoji,
+    images: &ImageCache,
+    backend: &BackendConfig,
+) -> Option<Node> {
     match emoji.id {
         None => twemoji::tile(&emoji.name).map(|(image, (x, y, w, h))| {
             Node::new(
@@ -628,8 +694,7 @@ pub fn build_modal(
                 images,
                 backend,
             );
-            Node::new("div", profile_popout::ColorBoxWidget { color })
-                .class(cls::PREVIEW_BANNER)
+            Node::new("div", profile_popout::ColorBoxWidget { color }).class(cls::PREVIEW_BANNER)
         }
     };
     let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
@@ -640,12 +705,8 @@ pub fn build_modal(
     {
         avatar = avatar.image(image);
     }
-    let avatar = avatar_with_status(
-        avatar,
-        AvatarStatusSize::Px80,
-        Some(PresenceStatus::Online),
-    )
-    .class(cls::PREVIEW_AVATAR);
+    let avatar = avatar_with_status(avatar, AvatarStatusSize::Px80, Some(PresenceStatus::Online))
+        .class(cls::PREVIEW_AVATAR);
     let header = div()
         .class(cls::PREVIEW_HEADER)
         .child(banner)
@@ -664,9 +725,7 @@ pub fn build_modal(
         .color(TEXT_STRONG)
         .build();
     let mut username_row = div().class(cls::PREVIEW_USERNAME_ROW).child(username);
-    if let Some(badges) =
-        profile.and_then(|p| profile_popout::badges_row(p, images, backend))
-    {
+    if let Some(badges) = profile.and_then(|p| profile_popout::badges_row(p, images, backend)) {
         username_row = username_row.child(badges);
     }
     let names = StackProps::vertical()
@@ -689,11 +748,7 @@ pub fn build_modal(
     let emoji = state.draft_emoji.get();
     let emoji_glyph = match emoji.as_ref().and_then(|e| emoji_image(e, images, backend)) {
         Some(image) => image.class(cls::FIELD_EMOJI),
-        None => Node::new(
-            "span",
-            EmojiButtonIconWidget::new(),
-        )
-        .class(cls::FIELD_EMOJI),
+        None => Node::new("span", EmojiButtonIconWidget::new()).class(cls::FIELD_EMOJI),
     };
     let emoji_button = {
         let (open, hovered) = (state.emoji_open.clone(), state.emoji.clone());
@@ -827,8 +882,9 @@ pub fn local_time(ms: u64) -> Option<DateTime<Local>> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use chrono::TimeZone;
+
+    use super::*;
 
     #[test]
     fn clear_after_labels_match_discord() {

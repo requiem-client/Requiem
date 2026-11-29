@@ -1,23 +1,47 @@
-use requiem_ui::components;
-use requiem_ui::icons::Icon;
-use requiem_ui::scroll_animation;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use requiem_ui::colors::{TEXT_SECONDARY, TEXT_STRONG};
+use requiem_ui::colors::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 use requiem_ui::components::{
-    ControlItemProps, MessageTextProps, TextProps, TextVariant, div, icon,
+    ControlItemProps,
+    MessageTextProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+};
+use requiem_ui::icons::{
+    CHEVRON_LARGE_RIGHT,
+    Icon,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::anim::{ToggleMemo, ToggleState};
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
+use requiem_ui::{
+    components,
+    scroll_animation,
+};
 
 use crate::shell::classes::settings_page as cls;
-use requiem_ui::icons::CHEVRON_LARGE_RIGHT;
 
-pub fn rich(content: String, on_link: Option<Rc<dyn Fn(&str)>>) -> Node {
+pub fn rich(
+    content: String,
+    on_link: Option<Rc<dyn Fn(&str)>>,
+) -> Node {
     let mut props = MessageTextProps {
         content,
         size: 14.0,
@@ -39,7 +63,10 @@ pub fn setting(node: Node) -> Node {
     div().class(cls::SETTING).child(node)
 }
 
-pub fn category(title: Option<String>, rows: Vec<Node>) -> Node {
+pub fn category(
+    title: Option<String>,
+    rows: Vec<Node>,
+) -> Node {
     let mut block = div().class(cls::CATEGORY);
     if let Some(title) = title {
         block = block.child(
@@ -57,7 +84,10 @@ pub fn divider() -> Node {
     div().class(cls::DIVIDER)
 }
 
-pub fn fieldset(legend: Vec<Node>, rows: Vec<Node>) -> Node {
+pub fn fieldset(
+    legend: Vec<Node>,
+    rows: Vec<Node>,
+) -> Node {
     div()
         .class(cls::FIELDSET)
         .child(div().class(cls::LEGEND).children(legend))
@@ -109,7 +139,11 @@ pub fn page_container(content: Node) -> Node {
 pub struct Switches(RefCell<HashMap<&'static str, ToggleMemo>>);
 
 impl Switches {
-    pub fn state(&self, key: &'static str, on: bool) -> ToggleState {
+    pub fn state(
+        &self,
+        key: &'static str,
+        on: bool,
+    ) -> ToggleState {
         self.0
             .borrow_mut()
             .entry(key)
@@ -131,7 +165,11 @@ pub struct Anchors {
     snapshot: RefCell<Option<(Vec<AbsoluteRect>, AbsoluteRect, f32)>>,
 }
 
-fn content_span(rect: AbsoluteRect, container: AbsoluteRect, laid_out_at: f32) -> (f32, f32) {
+fn content_span(
+    rect: AbsoluteRect,
+    container: AbsoluteRect,
+    laid_out_at: f32,
+) -> (f32, f32) {
     (rect.y - container.y + laid_out_at, rect.height)
 }
 
@@ -158,7 +196,11 @@ impl Anchors {
         self.active.get()
     }
 
-    pub fn jump_to(&self, index: usize, rebuild: impl FnOnce()) {
+    pub fn jump_to(
+        &self,
+        index: usize,
+        rebuild: impl FnOnce(),
+    ) {
         self.refresh_snapshot();
         let (top, _) = self
             .spans()
@@ -202,7 +244,11 @@ impl Anchors {
         )
     }
 
-    fn note_scroll(&self, offset: f32, max_offset: f32) {
+    fn note_scroll(
+        &self,
+        offset: f32,
+        max_offset: f32,
+    ) {
         self.refresh_snapshot();
         self.offset.set(offset);
 
@@ -236,7 +282,11 @@ impl Anchors {
         }
     }
 
-    pub fn scroll_view(&'static self, class: &'static str, page: Node) -> Node {
+    pub fn scroll_view(
+        &'static self,
+        class: &'static str,
+        page: Node,
+    ) -> Node {
         components::ScrollViewProps {
             initial_offset_y: self.offset.get(),
             on_scroll: (move |offset: f32, max: f32| self.note_scroll(offset, max)).into(),
@@ -249,7 +299,11 @@ impl Anchors {
         .child(page)
     }
 
-    pub fn anchored(&self, index: usize, node: Node) -> Node {
+    pub fn anchored(
+        &self,
+        index: usize,
+        node: Node,
+    ) -> Node {
         node.observe_rect(self.categories[index].clone())
     }
 }

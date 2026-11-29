@@ -4,7 +4,10 @@ use crate::properties::SuperProperties;
 
 const CAPABILITIES: u64 = 1_734_653;
 
-pub fn build(token: &str, super_properties: &SuperProperties) -> serde_json::Value {
+pub fn build(
+    token: &str,
+    super_properties: &SuperProperties,
+) -> serde_json::Value {
     json!({
         "op": super::opcodes::IDENTIFY,
         "d": {

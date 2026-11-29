@@ -1,15 +1,18 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
-use commands::asio;
-use commands::assets;
-use commands::cargo;
-use commands::desktop;
-use commands::doctor;
-use commands::emoji;
-use commands::fingerprint;
-use commands::plugin;
-use commands::release;
 use std::process;
+
+use commands::{
+    asio,
+    assets,
+    cargo,
+    desktop,
+    doctor,
+    emoji,
+    fingerprint,
+    plugin,
+    release,
+};
 
 mod commands;
 mod env;
@@ -18,7 +21,10 @@ mod util;
 use std::path::PathBuf;
 
 use anyhow::Result;
-use clap::{Parser, Subcommand};
+use clap::{
+    Parser,
+    Subcommand,
+};
 
 #[derive(Parser)]
 #[command(

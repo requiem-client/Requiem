@@ -1,9 +1,19 @@
-use skia_safe::{Canvas, Paint, PaintStyle, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+};
 
 use crate::style::ComputedStyle;
 use crate::widget::AbsoluteRect;
 
-pub(super) fn paint_background(canvas: &Canvas, bounds: Rect, style: &ComputedStyle) {
+pub(super) fn paint_background(
+    canvas: &Canvas,
+    bounds: Rect,
+    style: &ComputedStyle,
+) {
     let Some(color) = style.background else {
         return;
     };
@@ -20,7 +30,11 @@ pub(super) fn paint_background(canvas: &Canvas, bounds: Rect, style: &ComputedSt
     }
 }
 
-pub(super) fn paint_border(canvas: &Canvas, bounds: Rect, style: &ComputedStyle) {
+pub(super) fn paint_border(
+    canvas: &Canvas,
+    bounds: Rect,
+    style: &ComputedStyle,
+) {
     let (Some(color), width) = (style.border_color, style.border_width) else {
         return;
     };
@@ -41,7 +55,11 @@ pub(super) fn paint_border(canvas: &Canvas, bounds: Rect, style: &ComputedStyle)
     }
 }
 
-pub(super) fn paint_box(canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+pub(super) fn paint_box(
+    canvas: &Canvas,
+    rect: AbsoluteRect,
+    style: &ComputedStyle,
+) {
     let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
     paint_background(canvas, bounds, style);
     paint_border(canvas, bounds, style);

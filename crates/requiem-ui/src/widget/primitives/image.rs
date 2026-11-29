@@ -1,20 +1,38 @@
-use crate::app;
-use crate::perf;
-use skia_safe::canvas::SrcRectConstraint;
-use skia_safe::surfaces;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::time::Instant;
 
+use skia_safe::canvas::SrcRectConstraint;
 use skia_safe::{
-    Canvas, CubicResampler, FilterMode, IRect, Image, MipmapMode, Paint, RRect, Rect,
+    Canvas,
+    CubicResampler,
+    FilterMode,
+    IRect,
+    Image,
+    MipmapMode,
+    Paint,
+    RRect,
+    Rect,
     SamplingOptions,
+    surfaces,
 };
 
-use super::container::{corner_radii, has_any_corner_radius};
+use super::container::{
+    corner_radii,
+    has_any_corner_radius,
+};
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    app,
+    perf,
+};
 
 pub struct ImageWidget {
     image: Option<Image>,
@@ -39,7 +57,13 @@ impl ImageWidget {
         }
     }
 
-    pub fn with_src_rect(mut self, x: f32, y: f32, width: f32, height: f32) -> Self {
+    pub fn with_src_rect(
+        mut self,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+    ) -> Self {
         self.src_rect = Some((x, y, width, height));
         self
     }
@@ -55,12 +79,19 @@ impl ImageWidget {
         self
     }
 
-    pub fn with_intrinsic_size(mut self, width: f32, height: f32) -> Self {
+    pub fn with_intrinsic_size(
+        mut self,
+        width: f32,
+        height: f32,
+    ) -> Self {
         self.intrinsic_size = Some((width, height));
         self
     }
 
-    pub fn set_image(&mut self, image: Image) {
+    pub fn set_image(
+        &mut self,
+        image: Image,
+    ) {
         self.image = Some(image);
     }
 }
@@ -87,7 +118,12 @@ impl Widget for ImageWidget {
         }
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let Some(image) = &self.image else {
             return;
         };
@@ -150,7 +186,11 @@ pub fn scaled_cache_stats() -> (usize, usize) {
 
 const SCALED_CACHE_LIMIT: usize = 2048;
 
-pub fn sampling_for(canvas: &Canvas, src_w: f32, dst_w: f32) -> SamplingOptions {
+pub fn sampling_for(
+    canvas: &Canvas,
+    src_w: f32,
+    dst_w: f32,
+) -> SamplingOptions {
     let device_w = dst_w * canvas.local_to_device_as_3x3().scale_x().abs();
     if device_w < src_w * 0.5 {
         SamplingOptions::new(FilterMode::Linear, MipmapMode::Linear)
@@ -260,11 +300,22 @@ pub fn draw_image_filtered(
     }
 }
 
-pub fn draw_atlas_tile(canvas: &Canvas, atlas: &Image, src: Rect, dst: Rect, paint: &Paint) {
+pub fn draw_atlas_tile(
+    canvas: &Canvas,
+    atlas: &Image,
+    src: Rect,
+    dst: Rect,
+    paint: &Paint,
+) {
     draw_image_filtered(canvas, atlas, Some(src), dst, paint);
 }
 
-fn downsample(image: &Image, src: IRect, target_w: i32, target_h: i32) -> Option<Image> {
+fn downsample(
+    image: &Image,
+    src: IRect,
+    target_w: i32,
+    target_h: i32,
+) -> Option<Image> {
     let whole =
         src.left <= 0 && src.top <= 0 && src.right >= image.width() && src.bottom >= image.height();
     let mut scaled = if whole {
@@ -307,9 +358,7 @@ fn resample(
     let mut surface = surfaces::raster_n32_premul((width, height))?;
     let canvas = surface.canvas();
     canvas.clear(skia_safe::Color::TRANSPARENT);
-    let constraint = src
-        .as_ref()
-        .map(|r| (r, SrcRectConstraint::Strict));
+    let constraint = src.as_ref().map(|r| (r, SrcRectConstraint::Strict));
     canvas.draw_image_rect_with_sampling_options(
         image,
         constraint,

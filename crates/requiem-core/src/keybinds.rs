@@ -518,6 +518,7 @@ pub fn display_groups(binds: &[&str]) -> Vec<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
+
     use super::*;
 
     #[test]

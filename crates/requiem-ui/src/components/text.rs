@@ -1,7 +1,3 @@
-use crate::classes::text as classes_text;
-use crate::colors;
-use crate::emoji_display;
-use crate::font_system;
 use std::borrow::Cow;
 use std::ops;
 use std::rc::Rc;
@@ -9,11 +5,17 @@ use std::rc::Rc;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
+use crate::classes::text as classes_text;
 use crate::font_system::TextFonts;
 use crate::node::Node;
 use crate::text_cache::MeasureCache;
 use crate::typography::TextVariant;
 use crate::widget::primitives::TextWidget;
+use crate::{
+    colors,
+    emoji_display,
+    font_system,
+};
 
 #[derive(Clone, Copy)]
 pub struct TextWeight(pub Weight);
@@ -94,7 +96,10 @@ crate::builder_fields!(TextProps {
 });
 
 impl TextProps {
-    pub fn new(content: impl Into<String>, size: f32) -> Self {
+    pub fn new(
+        content: impl Into<String>,
+        size: f32,
+    ) -> Self {
         Self {
             content: content.into(),
             size,
@@ -103,7 +108,10 @@ impl TextProps {
         }
     }
 
-    pub fn styled(content: impl Into<String>, variant: impl Into<TextVariant>) -> Self {
+    pub fn styled(
+        content: impl Into<String>,
+        variant: impl Into<TextVariant>,
+    ) -> Self {
         Self {
             content: content.into(),
             color: colors::TEXT_DEFAULT,
@@ -112,7 +120,10 @@ impl TextProps {
         .variant(variant)
     }
 
-    pub fn variant(mut self, variant: impl Into<TextVariant>) -> Self {
+    pub fn variant(
+        mut self,
+        variant: impl Into<TextVariant>,
+    ) -> Self {
         let v = variant.into();
         self.size = v.size;
         self.weight = TextWeight(v.weight);

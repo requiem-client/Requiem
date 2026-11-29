@@ -1,7 +1,13 @@
 use semver::Version;
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use crate::{Error, Result};
+use crate::{
+    Error,
+    Result,
+};
 
 pub const SCHEMA: u32 = 1;
 
@@ -59,7 +65,10 @@ pub enum Decision<'a> {
 }
 
 impl UpdateManifest {
-    pub fn check<'a>(&'a self, policy: &Policy) -> Result<Decision<'a>> {
+    pub fn check<'a>(
+        &'a self,
+        policy: &Policy,
+    ) -> Result<Decision<'a>> {
         if self.schema != SCHEMA {
             return Err(Error::UnsupportedSchema(self.schema));
         }

@@ -1,4 +1,7 @@
-use wreq::header::{HeaderMap, OrigHeaderMap};
+use wreq::header::{
+    HeaderMap,
+    OrigHeaderMap,
+};
 
 const BLINK_ADDED: [&str; 4] = [
     "sec-ch-ua",
@@ -36,14 +39,17 @@ const SET_AFTER_CALLER: [&str; 13] = [
     "x-client-trace-id",
 ];
 
-const RAPID_SEED: u64 = 0xbdd8_9aa9_8270_4029;
+const RAPID_SEED: u64 = 0xBDD8_9AA9_8270_4029;
 const RAPID_SECRET: [u64; 3] = [
-    0x2d35_8dcc_aa6c_78a5,
-    0x8bb8_4b93_962e_acc9,
-    0x4b33_a62e_d433_d4a3,
+    0x2D35_8DCC_AA6C_78A5,
+    0x8BB8_4B93_962E_ACC9,
+    0x4B33_A62E_D433_D4A3,
 ];
 
-fn rapid_mix(a: u64, b: u64) -> u64 {
+fn rapid_mix(
+    a: u64,
+    b: u64,
+) -> u64 {
     let product = u128::from(a) * u128::from(b);
     (product as u64) ^ ((product >> 64) as u64)
 }
@@ -107,7 +113,7 @@ fn name_hash(name: &str) -> u32 {
     b ^= seed;
     let product = u128::from(a) * u128::from(b);
     let (a, b) = (product as u64, (product >> 64) as u64);
-    let hash = rapid_mix(a ^ RAPID_SECRET[0] ^ len as u64, b ^ RAPID_SECRET[1]) & 0x00ff_ffff;
+    let hash = rapid_mix(a ^ RAPID_SECRET[0] ^ len as u64, b ^ RAPID_SECRET[1]) & 0x00FF_FFFF;
     if hash == 0 { 0x0080_0000 } else { hash as u32 }
 }
 
@@ -118,7 +124,10 @@ struct HeaderMapTable {
 }
 
 impl HeaderMapTable {
-    fn place(slots: &mut [Option<String>], name: String) {
+    fn place(
+        slots: &mut [Option<String>],
+        name: String,
+    ) {
         let mask = slots.len() - 1;
         let mut index = name_hash(&name) as usize & mask;
         let mut probes = 0;
@@ -129,7 +138,10 @@ impl HeaderMapTable {
         slots[index] = Some(name);
     }
 
-    fn insert(&mut self, name: &str) {
+    fn insert(
+        &mut self,
+        name: &str,
+    ) {
         let name = name.to_ascii_lowercase();
         if self
             .slots
@@ -164,7 +176,10 @@ impl HeaderMapTable {
     }
 }
 
-pub fn wire_order(present: &[String], content_length: bool) -> Vec<String> {
+pub fn wire_order(
+    present: &[String],
+    content_length: bool,
+) -> Vec<String> {
     let has = |name: &str| present.iter().any(|n| n == name);
     let known = |name: &str| {
         SET_BEFORE_CALLER.contains(&name)
@@ -216,7 +231,10 @@ pub fn order_parts(
     order
 }
 
-pub fn order_for(headers: &HeaderMap, content_length: bool) -> OrigHeaderMap {
+pub fn order_for(
+    headers: &HeaderMap,
+    content_length: bool,
+) -> OrigHeaderMap {
     let present: Vec<String> = headers
         .keys()
         .map(|name| name.as_str().to_string())
@@ -230,10 +248,12 @@ pub fn order_for(headers: &HeaderMap, content_length: bool) -> OrigHeaderMap {
 
 #[cfg(test)]
 mod tests {
+    use super::super::measured_wire_orders::{
+        NAMES,
+        ORDERS,
+        TAIL,
+    };
     use super::*;
-    use super::super::measured_wire_orders::NAMES;
-    use super::super::measured_wire_orders::ORDERS;
-    use super::super::measured_wire_orders::TAIL;
 
     fn names(list: &str) -> Vec<String> {
         list.split(',').map(str::to_string).collect()

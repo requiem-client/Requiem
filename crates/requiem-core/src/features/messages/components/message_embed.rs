@@ -1,60 +1,106 @@
-use crate::config;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::HashSet;
 #[cfg(not(feature = "video"))]
 use std::iter;
 #[cfg(not(feature = "video"))]
 use std::marker::PhantomData;
-use crate::models;
-use crate::ui::attachments;
-use crate::ui::classes::message_embed;
-use crate::ui::classes::message_embed as cls;
-use crate::ui::classes::message_embed as css;
-use crate::ui::context_menu;
-use crate::ui::emoji_text;
-use crate::ui::twemoji;
-#[cfg(feature = "video")]
-use crate::ui::video_player::Poster;
-#[cfg(feature = "video")]
-use crate::ui::video_player;
-use crate::ui;
-use crate::utils::format;
-use crate::utils::link;
-#[cfg(feature = "video")]
-use crate::video;
-use requiem_ui::colors::{SURFACE_HIGH, TEXT_ANCHOR, TEXT_DEFAULT, TEXT_MUTED, TEXT_STRONG};
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::StackProps;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::TooltipPosition;
-use requiem_ui::components::TooltipProps;
-use requiem_ui::components::icon;
-use requiem_ui::components::tooltip;
-use requiem_ui::components::{ButtonProps, TextProps, div, image};
-use requiem_ui::components;
-use requiem_ui::icons::Icon;
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::timer;
-use requiem_ui::widget::primitives::ClickAreaWidget;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::primitives::MarkdownFeatures;
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::font_style::Weight;
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::collections::HashSet;
 use std::mem;
+use std::rc::Rc;
 use std::time::Duration;
 
-use std::rc::Rc;
+use requiem_ui::colors::{
+    SURFACE_HIGH,
+    TEXT_ANCHOR,
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    TEXT_STRONG,
+};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    StackProps,
+    TextProps,
+    TextVariant,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    icon,
+    image,
+    tooltip,
+};
+use requiem_ui::icons::{
+    DOWNLOAD,
+    Icon,
+    PENCIL,
+    TRASH,
+};
+use requiem_ui::node::Node;
+use requiem_ui::signal::Signal;
+use requiem_ui::style::ComputedStyle;
+use requiem_ui::text_cache::MeasureCache;
+use requiem_ui::widget::primitives::{
+    ClickAreaWidget,
+    ImageWidget,
+    MarkdownFeatures,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use requiem_ui::{
+    components,
+    signal,
+    timer,
+};
+use skia_safe::font_style::Weight;
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
 use crate::images::ImageCache;
-use crate::models::{Attachment, Embed, Message};
-use crate::ui::media_viewer::{MediaItem, MediaViewerState, ViewerAuthor};
-use requiem_ui::icons::{DOWNLOAD, PENCIL, TRASH};
-use requiem_ui::text_cache::MeasureCache;
+use crate::models::{
+    Attachment,
+    Embed,
+    Message,
+};
+use crate::ui::classes::{
+    message_embed,
+    message_embed as cls,
+    message_embed as css,
+};
+use crate::ui::media_viewer::{
+    MediaItem,
+    MediaViewerState,
+    ViewerAuthor,
+};
+#[cfg(feature = "video")]
+use crate::ui::video_player;
+#[cfg(feature = "video")]
+use crate::ui::video_player::Poster;
+use crate::ui::{
+    attachments,
+    context_menu,
+    emoji_text,
+    twemoji,
+};
+use crate::utils::{
+    format,
+    link,
+};
+#[cfg(feature = "video")]
+use crate::video;
+use crate::{
+    config,
+    models,
+    ui,
+};
 
 fn cached_text(
     text: impl Into<String>,
@@ -73,8 +119,14 @@ fn cached_text(
 }
 
 /// Makes `node` open `url` when clicked. Without a url the node is returned as is.
-fn linked(node: Node, url: Option<&str>) -> Node {
-    let Some(url) = url.filter(|url| url.starts_with("http")).map(str::to_string) else {
+fn linked(
+    node: Node,
+    url: Option<&str>,
+) -> Node {
+    let Some(url) = url
+        .filter(|url| url.starts_with("http"))
+        .map(str::to_string)
+    else {
         return node;
     };
     ButtonProps::default()
@@ -126,17 +178,27 @@ pub struct FileActions {
 pub type AttachmentMenu = Rc<dyn Fn(&Attachment, f32, f32)>;
 
 impl ViewerLink {
-    pub fn with_menu(mut self, menu: AttachmentMenu) -> Self {
+    pub fn with_menu(
+        mut self,
+        menu: AttachmentMenu,
+    ) -> Self {
         self.menu = Some(menu);
         self
     }
 
-    pub fn with_file_actions(mut self, actions: FileActions) -> Self {
+    pub fn with_file_actions(
+        mut self,
+        actions: FileActions,
+    ) -> Self {
         self.file_actions = Some(actions);
         self
     }
 
-    fn menu_on(viewer: Option<&ViewerLink>, node: Node, attachment: &Attachment) -> Node {
+    fn menu_on(
+        viewer: Option<&ViewerLink>,
+        node: Node,
+        attachment: &Attachment,
+    ) -> Node {
         let Some(menu) = viewer.and_then(|v| v.menu.clone()) else {
             return node;
         };
@@ -237,14 +299,20 @@ thread_local! {
     static WIDTH_CAP: Cell<Option<f32>> = const { Cell::new(None) };
 }
 
-pub fn with_width_cap<R>(cap: f32, f: impl FnOnce() -> R) -> R {
+pub fn with_width_cap<R>(
+    cap: f32,
+    f: impl FnOnce() -> R,
+) -> R {
     let previous = WIDTH_CAP.with(|c| c.replace(Some(cap)));
     let result = f();
     WIDTH_CAP.with(|c| c.set(previous));
     result
 }
 
-pub(super) fn capped_width(node: Node, exact: bool) -> Node {
+pub(super) fn capped_width(
+    node: Node,
+    exact: bool,
+) -> Node {
     match WIDTH_CAP.with(|c| c.get()) {
         Some(cap) if exact => node.style(format!("width: {cap}px")),
         Some(cap) => node.style(format!("max-width: {cap}px")),
@@ -262,14 +330,19 @@ const MAX_ATTACHMENT_HEIGHT: f32 = 350.0;
 const EMBED_CARD_RADIUS: f32 = 4.0;
 const EMBED_ACCENT_WIDTH: f32 = 4.0;
 
-const EMBED_DEFAULT_ACCENT: Color = Color::from_argb(51, 0x96, 0x97, 0x9e);
+const EMBED_DEFAULT_ACCENT: Color = Color::from_argb(51, 0x96, 0x97, 0x9E);
 
 struct EmbedCardWidget {
     accent: Color,
 }
 
 impl Widget for EmbedCardWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let rrect = RRect::new_rect_xy(bounds, EMBED_CARD_RADIUS, EMBED_CARD_RADIUS);
 
@@ -319,19 +392,22 @@ fn media_row(img: Node) -> Node {
         .child(img)
 }
 
-fn media_row_with_bar(img: Node, bar: Option<Node>) -> Node {
+fn media_row_with_bar(
+    img: Node,
+    bar: Option<Node>,
+) -> Node {
     match bar {
-        Some(bar) => media_row(
-            div()
-                .class(message_embed::MEDIA_WRAP)
-                .child(img)
-                .child(bar),
-        ),
+        Some(bar) => media_row(div().class(message_embed::MEDIA_WRAP).child(img).child(bar)),
         None => media_row(img),
     }
 }
 
-pub(super) fn viewable_row(img: Node, url: &str, viewer: Option<&ViewerLink>, bar: Option<Node>) -> Node {
+pub(super) fn viewable_row(
+    img: Node,
+    url: &str,
+    viewer: Option<&ViewerLink>,
+    bar: Option<Node>,
+) -> Node {
     let Some(link) = viewer else {
         return media_row_with_bar(img, bar);
     };
@@ -356,13 +432,16 @@ thread_local! {
     static REVEALED_SPOILERS: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
 }
 
-fn spoiler_cover(media: Node, id: &str) -> Node {
+fn spoiler_cover(
+    media: Node,
+    id: &str,
+) -> Node {
     let revealed = signal::signal(REVEALED_SPOILERS.with(|r| r.borrow().contains(id)));
     let (click_revealed, key) = (revealed.clone(), id.to_string());
     let pill = TextProps::new(requiem_i18n::t!("common-spoiler"), 15.0_f32)
         .line_height(20.0_f32)
         .weight(Weight::SEMI_BOLD)
-        .color(Color::from_rgb(0xe4, 0xe4, 0xe6))
+        .color(Color::from_rgb(0xE4, 0xE4, 0xE6))
         .build();
     Node::new(
         "div",
@@ -453,7 +532,8 @@ pub fn attachment_images(
         .map(MosaicItem::of)
         .collect();
     let use_mosaic = in_mosaic.len() >= 2;
-    let mosaic_node = use_mosaic.then(|| mosaic(&in_mosaic, cap_width(MOSAIC_WIDTH), images, tick, viewer));
+    let mosaic_node =
+        use_mosaic.then(|| mosaic(&in_mosaic, cap_width(MOSAIC_WIDTH), images, tick, viewer));
     let mosaic_ids: Vec<_> = if use_mosaic {
         in_mosaic
             .iter()
@@ -501,11 +581,7 @@ pub fn attachment_images(
                 .placeholder
                 .as_deref()
                 .and_then(|hash| images.get_or_decode_placeholder(hash));
-            let poster = Poster::new(
-                images,
-                Some(video_still_url(url)),
-                placeholder,
-            );
+            let poster = Poster::new(images, Some(video_still_url(url)), placeholder);
             let node = video_player::attachment_video_node(
                 url,
                 poster,
@@ -834,9 +910,9 @@ pub fn download_attachment(
             attachment.filename.clone(),
             0,
         ),
-        None => context_menu::notify_failure(&requiem_i18n::t!(
-            "message-embed-unable-to-save-file"
-        )),
+        None => {
+            context_menu::notify_failure(&requiem_i18n::t!("message-embed-unable-to-save-file"))
+        }
     }
 }
 
@@ -860,7 +936,10 @@ fn is_bare_media(embed: &Embed) -> bool {
     gif_host && (embed.video.is_some() || embed.image.is_some() || embed.thumbnail.is_some())
 }
 
-pub fn should_hide_content(content: &str, embeds: &[Embed]) -> bool {
+pub fn should_hide_content(
+    content: &str,
+    embeds: &[Embed],
+) -> bool {
     let [only] = embeds else { return false };
     is_bare_media(only) && only.url.as_deref().is_some_and(|url| url == content.trim())
 }
@@ -943,16 +1022,15 @@ fn embed_card(
     let accent = match embed.color {
         Some(rgb) => Color::from_argb(
             255,
-            ((rgb >> 16) & 0xff) as u8,
-            ((rgb >> 8) & 0xff) as u8,
-            (rgb & 0xff) as u8,
+            ((rgb >> 16) & 0xFF) as u8,
+            ((rgb >> 8) & 0xFF) as u8,
+            (rgb & 0xFF) as u8,
         ),
         None => EMBED_DEFAULT_ACCENT,
     };
 
     let mut card = capped_width(
-        Node::new("div", EmbedCardWidget { accent })
-            .class(message_embed::EMBED_CARD),
+        Node::new("div", EmbedCardWidget { accent }).class(message_embed::EMBED_CARD),
         false,
     );
 
@@ -1014,19 +1092,17 @@ fn embed_card(
             TEXT_STRONG
         };
         card = card.child(
-            div()
-                .class(message_embed::EMBED_TITLE)
-                .child(linked(
-                    cached_text(
-                        title.clone(),
-                        TextVariant::TEXT_MD_SEMIBOLD,
-                        measure_cache,
-                        Some(selection_base ^ 3),
-                    )
-                    .color(title_color)
-                    .build(),
-                    embed.url.as_deref(),
-                )),
+            div().class(message_embed::EMBED_TITLE).child(linked(
+                cached_text(
+                    title.clone(),
+                    TextVariant::TEXT_MD_SEMIBOLD,
+                    measure_cache,
+                    Some(selection_base ^ 3),
+                )
+                .color(title_color)
+                .build(),
+                embed.url.as_deref(),
+            )),
         );
     }
 
@@ -1076,15 +1152,13 @@ fn embed_card(
             if row.is_empty() {
                 return card;
             }
-            card.child(
-                div()
-                    .class(cls::EMBED_FIELD_ROW)
-                    .children(mem::take(row)),
-            )
+            card.child(div().class(cls::EMBED_FIELD_ROW).children(mem::take(row)))
         };
         for (index, field) in fields.iter().enumerate() {
             if field.inline {
-                row.push(field_node(field, index.try_into().unwrap()).class(cls::EMBED_FIELD_INLINE));
+                row.push(
+                    field_node(field, index.try_into().unwrap()).class(cls::EMBED_FIELD_INLINE),
+                );
                 if row.len() == 3 {
                     card = flush(card, &mut row);
                 }
@@ -1138,10 +1212,7 @@ fn embed_card(
         }
     }
 
-    let stamp = embed
-        .timestamp
-        .as_deref()
-        .and_then(models::embed_timestamp);
+    let stamp = embed.timestamp.as_deref().and_then(models::embed_timestamp);
     if embed.footer.is_some() || stamp.is_some() {
         let mut footer_row = div().class(message_embed::EMBED_FOOTER);
         let mut text = String::new();
@@ -1193,28 +1264,45 @@ fn embed_card(
 
 #[cfg(test)]
 mod viewer_tests {
-    use requiem_ui::event::CursorIcon;
-    use requiem_ui::font_system;
-    use requiem_ui::layout;
-    use requiem_ui::paint as requiem_ui_paint;
-    use requiem_ui::style::cascade;
-    use requiem_ui::style::parser;
     use std::sync::OnceLock;
-    use super::*;
-    use crate::models::Id;
-    use crate::models::User;
-    use crate::ui::Fonts;
-    use requiem_ui::event::{MouseButton, UiEvent};
+
+    use requiem_ui::event::{
+        CursorIcon,
+        MouseButton,
+        UiEvent,
+    };
     use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::ComputedStyle;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use requiem_ui::theme::make_typeface;
     use requiem_ui::widget::WidgetTree;
     use requiem_ui::widget::primitives::BoxWidget;
+    use requiem_ui::{
+        font_system,
+        layout,
+        paint as requiem_ui_paint,
+    };
     use skia_safe::font_style::Weight;
-    use taffy::{AvailableSpace, Size};
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
     use tokio::runtime::Runtime;
 
-    fn attachment(name: &str, content_type: &str) -> Attachment {
+    use super::*;
+    use crate::models::{
+        Id,
+        User,
+    };
+    use crate::ui::Fonts;
+
+    fn attachment(
+        name: &str,
+        content_type: &str,
+    ) -> Attachment {
         // Ids are snowflakes, so derive a stable numeric one from the name.
         let id = name
             .bytes()

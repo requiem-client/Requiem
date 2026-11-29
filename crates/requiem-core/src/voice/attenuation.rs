@@ -1,13 +1,20 @@
-use crate::utils::voice_settings;
 use std::sync::Once;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
 use std::thread::Builder;
+
+use crate::utils::voice_settings;
 
 static SELF_TALKING: AtomicBool = AtomicBool::new(false);
 static OTHERS_TALKING: AtomicBool = AtomicBool::new(false);
 static START: Once = Once::new();
 
-pub fn set_talking(self_talking: bool, others_talking: bool) {
+pub fn set_talking(
+    self_talking: bool,
+    others_talking: bool,
+) {
     SELF_TALKING.store(self_talking, Ordering::Relaxed);
     OTHERS_TALKING.store(others_talking, Ordering::Relaxed);
     if self_talking || others_talking {
@@ -32,19 +39,29 @@ fn wanted() -> Option<f32> {
 #[cfg(windows)]
 mod platform {
     use std::collections::HashMap;
-    use std::ptr;
-    use std::thread;
     use std::time::Duration;
-    use windows::core;
+    use std::{
+        ptr,
+        thread,
+    };
 
     use windows::Win32::Media::Audio::{
-        IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator, ISimpleAudioVolume,
-        MMDeviceEnumerator, eConsole, eRender,
+        IAudioSessionControl2,
+        IAudioSessionManager2,
+        IMMDeviceEnumerator,
+        ISimpleAudioVolume,
+        MMDeviceEnumerator,
+        eConsole,
+        eRender,
     };
     use windows::Win32::System::Com::{
-        CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+        CLSCTX_ALL,
+        COINIT_MULTITHREADED,
+        CoCreateInstance,
+        CoInitializeEx,
     };
     use windows::Win32::System::Threading::GetCurrentProcessId;
+    use windows::core;
     use windows::core::Interface;
 
     type Ducked = HashMap<u32, f32>;
@@ -99,7 +116,10 @@ mod platform {
         }
     }
 
-    fn duck(ducked: &mut Ducked, factor: f32) -> core::Result<()> {
+    fn duck(
+        ducked: &mut Ducked,
+        factor: f32,
+    ) -> core::Result<()> {
         for (pid, volume) in sessions()? {
             // SAFETY: `volume` is a live ISimpleAudioVolume from the session list; a null event
             // context is allowed.
@@ -140,7 +160,10 @@ mod platform {
 #[cfg(all(unix, not(target_os = "macos")))]
 mod platform {
     use std::collections::HashMap;
-    use std::process::{Command, Stdio};
+    use std::process::{
+        Command,
+        Stdio,
+    };
     use std::time::Duration;
 
     /// Sink-input index to the volume it had before it was ducked.
@@ -176,7 +199,10 @@ mod platform {
     }
 
     /// The streams other apps are playing, each with its loudest channel's volume.
-    fn parse_inputs(json: &[u8], own_pid: u32) -> Vec<Input> {
+    fn parse_inputs(
+        json: &[u8],
+        own_pid: u32,
+    ) -> Vec<Input> {
         let Ok(serde_json::Value::Array(list)) = serde_json::from_slice(json) else {
             return Vec::new();
         };
@@ -199,14 +225,24 @@ mod platform {
             .collect()
     }
 
-    fn set_volume(index: u64, volume: u64) {
+    fn set_volume(
+        index: u64,
+        volume: u64,
+    ) {
         let _ = Command::new("pactl")
-            .args(["set-sink-input-volume", &index.to_string(), &volume.to_string()])
+            .args([
+                "set-sink-input-volume",
+                &index.to_string(),
+                &volume.to_string(),
+            ])
             .stderr(Stdio::null())
             .status();
     }
 
-    fn duck(ducked: &mut Ducked, factor: f32) {
+    fn duck(
+        ducked: &mut Ducked,
+        factor: f32,
+    ) {
         for input in inputs() {
             let original = *ducked.entry(input.index).or_insert(input.volume);
             let target = (original as f32 * factor) as u64;

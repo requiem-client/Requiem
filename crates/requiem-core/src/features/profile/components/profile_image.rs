@@ -1,18 +1,30 @@
-use base64::engine::general_purpose;
-use skia_safe::canvas::SrcRectConstraint;
-use std::fmt as std_fmt;
-use std::fs;
-use std::io;
-use std::path;
 use std::rc::Rc;
+use std::{
+    fmt as std_fmt,
+    fs,
+    io,
+    path,
+};
 
 use base64::Engine;
+use base64::engine::general_purpose;
+use skia_safe::canvas::SrcRectConstraint;
 use skia_safe::{
-    AlphaType, ColorType, EncodedImageFormat, Image, ImageInfo, Paint, Rect, SamplingOptions,
+    AlphaType,
+    ColorType,
+    EncodedImageFormat,
+    Image,
+    ImageInfo,
+    Paint,
+    Rect,
+    SamplingOptions,
     surfaces,
 };
 
-use crate::ui::{ImageTarget, PendingUpload};
+use crate::ui::{
+    ImageTarget,
+    PendingUpload,
+};
 
 const AVATAR_SIZE: i32 = 512;
 const BANNER_SIZE: (i32, i32) = (1200, 480);
@@ -27,7 +39,10 @@ pub enum PrepareError {
 }
 
 impl std_fmt::Display for PrepareError {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         match self {
             PrepareError::Read(err) => write!(f, "couldn't read the file: {err}"),
             PrepareError::NotAnImage => f.write_str("that file isn't an image this app can read"),
@@ -146,7 +161,10 @@ fn crop_to(
 mod tests {
     use super::*;
 
-    fn png(w: i32, h: i32) -> Vec<u8> {
+    fn png(
+        w: i32,
+        h: i32,
+    ) -> Vec<u8> {
         let mut surface = surfaces::raster_n32_premul((w, h)).unwrap();
         surface.canvas().clear(skia_safe::Color::RED);
         surface

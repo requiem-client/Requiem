@@ -1,19 +1,33 @@
 pub mod marker;
 
-use serde::{
-    Deserialize,
-    de::{Deserializer, Error as DeError, Visitor},
-    ser::{Serialize, Serializer},
+use std::cmp::Ordering;
+use std::fmt::{
+    Debug,
+    Display,
+    Formatter,
+    Result as FmtResult,
 };
-use std::any;
-use std::num;
+use std::hash::{
+    Hash,
+    Hasher,
+};
+use std::marker::PhantomData;
+use std::num::ParseIntError;
+use std::str::FromStr;
 use std::{
-    cmp::Ordering,
-    fmt::{Debug, Display, Formatter, Result as FmtResult},
-    hash::{Hash, Hasher},
-    marker::PhantomData,
-    num::ParseIntError,
-    str::FromStr,
+    any,
+    num,
+};
+
+use serde::Deserialize;
+use serde::de::{
+    Deserializer,
+    Error as DeError,
+    Visitor,
+};
+use serde::ser::{
+    Serialize,
+    Serializer,
 };
 
 #[repr(transparent)]
@@ -58,7 +72,10 @@ impl<T> Clone for Id<T> {
 impl<T> Copy for Id<T> {}
 
 impl<T> Debug for Id<T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
+    fn fmt(
+        &self,
+        f: &mut Formatter<'_>,
+    ) -> FmtResult {
         f.write_str("Id<")?;
         let type_name = any::type_name::<T>();
         let name = type_name.rsplit("::").next().unwrap_or(type_name);
@@ -70,7 +87,10 @@ impl<T> Debug for Id<T> {
 }
 
 impl<T> Display for Id<T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
+    fn fmt(
+        &self,
+        f: &mut Formatter<'_>,
+    ) -> FmtResult {
         Display::fmt(&self.value, f)
     }
 }
@@ -78,37 +98,55 @@ impl<T> Display for Id<T> {
 impl<T> Eq for Id<T> {}
 
 impl<T> Hash for Id<T> {
-    fn hash<U: Hasher>(&self, state: &mut U) {
+    fn hash<U: Hasher>(
+        &self,
+        state: &mut U,
+    ) {
         state.write_u64(self.value);
     }
 }
 
 impl<T> Ord for Id<T> {
-    fn cmp(&self, other: &Self) -> Ordering {
+    fn cmp(
+        &self,
+        other: &Self,
+    ) -> Ordering {
         self.value.cmp(&other.value)
     }
 }
 
 impl<T> PartialEq for Id<T> {
-    fn eq(&self, other: &Self) -> bool {
+    fn eq(
+        &self,
+        other: &Self,
+    ) -> bool {
         self.value == other.value
     }
 }
 
 impl<T> PartialEq<u64> for Id<T> {
-    fn eq(&self, other: &u64) -> bool {
+    fn eq(
+        &self,
+        other: &u64,
+    ) -> bool {
         self.value == *other
     }
 }
 
 impl<T> PartialEq<Id<T>> for u64 {
-    fn eq(&self, other: &Id<T>) -> bool {
+    fn eq(
+        &self,
+        other: &Id<T>,
+    ) -> bool {
         *self == other.value
     }
 }
 
 impl<T> PartialOrd for Id<T> {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+    fn partial_cmp(
+        &self,
+        other: &Self,
+    ) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
@@ -142,7 +180,10 @@ impl<T> TryFrom<i64> for Id<T> {
 }
 
 impl<T> Serialize for Id<T> {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    fn serialize<S: Serializer>(
+        &self,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
         serializer.collect_str(&self.value)
     }
 }
@@ -162,21 +203,33 @@ impl<T> IdVisitor<T> {
 impl<'de, T> Visitor<'de> for IdVisitor<T> {
     type Value = Id<T>;
 
-    fn expecting(&self, f: &mut Formatter<'_>) -> FmtResult {
+    fn expecting(
+        &self,
+        f: &mut Formatter<'_>,
+    ) -> FmtResult {
         f.write_str("a snowflake ID as a string or integer")
     }
 
-    fn visit_u64<E: DeError>(self, value: u64) -> Result<Self::Value, E> {
+    fn visit_u64<E: DeError>(
+        self,
+        value: u64,
+    ) -> Result<Self::Value, E> {
         Ok(Id::from_u64(value))
     }
 
-    fn visit_i64<E: DeError>(self, value: i64) -> Result<Self::Value, E> {
+    fn visit_i64<E: DeError>(
+        self,
+        value: i64,
+    ) -> Result<Self::Value, E> {
         u64::try_from(value)
             .map(Id::from_u64)
             .map_err(|_| DeError::custom("ID must not be negative"))
     }
 
-    fn visit_str<E: DeError>(self, value: &str) -> Result<Self::Value, E> {
+    fn visit_str<E: DeError>(
+        self,
+        value: &str,
+    ) -> Result<Self::Value, E> {
         value
             .parse::<u64>()
             .map(Id::from_u64)
@@ -192,7 +245,8 @@ impl<'de, T> Deserialize<'de> for Id<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Id, marker::UserMarker};
+    use super::Id;
+    use super::marker::UserMarker;
 
     #[test]
     fn serialize_is_string() {

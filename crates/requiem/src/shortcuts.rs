@@ -1,30 +1,44 @@
-use requiem_core::ui::context_menu;
-use requiem_core::ui::context_menus;
-use requiem_core::ui::create_guild::Step;
-use requiem_core::ui::create_guild;
-use requiem_core::ui::devtools;
-use requiem_core::ui::inbox;
-use requiem_core::ui::message_keys;
-use requiem_core::ui::message_list;
-use requiem_core::ui::new_message;
-use requiem_core::ui::popouts;
-use requiem_core::ui::quick_switcher;
-use requiem_core::ui::shortcuts_dialog;
-use requiem_core::ui;
-use requiem_core::utils::link;
-use requiem_ui::event::EventResult;
-use requiem_ui::paint;
 use std::rc::Rc;
 
-use requiem_core::keybinds::{self, Action};
+use requiem_core::keybinds::{
+    self,
+    Action,
+};
 use requiem_core::models::Id;
-use requiem_core::models::id::marker::{ChannelMarker, GuildMarker};
-use requiem_core::ui::emoji_picker::PickerTab;
-use requiem_core::ui::navigation::{self, Place};
+use requiem_core::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
 use requiem_core::state::AppState;
-use requiem_core::ui::RootSignals;
-use requiem_ui::event::{MouseButton, UiEvent};
+use requiem_core::ui;
+use requiem_core::ui::create_guild::Step;
+use requiem_core::ui::emoji_picker::PickerTab;
+use requiem_core::ui::navigation::{
+    self,
+    Place,
+};
+use requiem_core::ui::{
+    RootSignals,
+    context_menu,
+    context_menus,
+    create_guild,
+    devtools,
+    inbox,
+    message_keys,
+    message_list,
+    new_message,
+    popouts,
+    quick_switcher,
+    shortcuts_dialog,
+};
+use requiem_core::utils::link;
+use requiem_ui::event::{
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
 use requiem_ui::keymap::Chord;
+use requiem_ui::paint;
 use requiem_ui::widget::WidgetTree;
 
 use crate::features::title_bar;
@@ -59,7 +73,10 @@ fn current_channel(env: &ShortcutEnv) -> Option<Id<ChannelMarker>> {
     ui::displayed_channel(&env.state, selected(env)).map(|c| c.id)
 }
 
-fn go_to_guild(env: &ShortcutEnv, guild: Option<Id<GuildMarker>>) {
+fn go_to_guild(
+    env: &ShortcutEnv,
+    guild: Option<Id<GuildMarker>>,
+) {
     match guild {
         None => {
             navigation::note_home();
@@ -73,13 +90,20 @@ fn go_to_guild(env: &ShortcutEnv, guild: Option<Id<GuildMarker>>) {
     }
 }
 
-fn select(env: &ShortcutEnv, channel: Option<Id<ChannelMarker>>) {
+fn select(
+    env: &ShortcutEnv,
+    channel: Option<Id<ChannelMarker>>,
+) {
     if let Some(channel) = channel {
         (env.signals.on_select_channel)(channel);
     }
 }
 
-pub fn run(env: &ShortcutEnv, tree: &mut WidgetTree, action: Action) -> bool {
+pub fn run(
+    env: &ShortcutEnv,
+    tree: &mut WidgetTree,
+    action: Action,
+) -> bool {
     let anywhere = matches!(
         action,
         Action::ToggleHotkeys
@@ -133,13 +157,11 @@ pub fn run(env: &ShortcutEnv, tree: &mut WidgetTree, action: Action) -> bool {
                 quick_switcher::open();
             }
         }
-        Action::CreateGuild => {
-            create_guild::open(if create_guild::is_open() {
-                Step::Join
-            } else {
-                Step::Templates
-            })
-        }
+        Action::CreateGuild => create_guild::open(if create_guild::is_open() {
+            Step::Join
+        } else {
+            Step::Templates
+        }),
         Action::CreateDmGroup => {
             if !matches!(navigation::place(&env.state, sel), Place::Home) {
                 go_to_guild(env, None);
@@ -160,10 +182,7 @@ pub fn run(env: &ShortcutEnv, tree: &mut WidgetTree, action: Action) -> bool {
             }
         },
         Action::ToggleInbox => {
-            let Some(anchor) = paint::rect_of_dom_id(
-                tree,
-                title_bar::INBOX_BUTTON_DOM_ID,
-            ) else {
+            let Some(anchor) = paint::rect_of_dom_id(tree, title_bar::INBOX_BUTTON_DOM_ID) else {
                 return false;
             };
             inbox::toggle(anchor);
@@ -231,12 +250,9 @@ pub fn run(env: &ShortcutEnv, tree: &mut WidgetTree, action: Action) -> bool {
         Action::ToggleHotkeys => shortcuts_dialog::toggle(),
         Action::ToggleHelp => link::open_url("https://support.discord.com"),
         Action::CopyChannelLink => {
-            let Some((guild, channel)) = current_channel(env).map(|id| {
-                (
-                    ui::find_channel(&env.state, id).map(|(g, _)| g),
-                    id,
-                )
-            }) else {
+            let Some((guild, channel)) = current_channel(env)
+                .map(|id| (ui::find_channel(&env.state, id).map(|(g, _)| g), id))
+            else {
                 return false;
             };
             context_menu::copy_with_toast(
@@ -250,7 +266,10 @@ pub fn run(env: &ShortcutEnv, tree: &mut WidgetTree, action: Action) -> bool {
     true
 }
 
-fn scroll_messages(tree: &mut WidgetTree, up: bool) -> bool {
+fn scroll_messages(
+    tree: &mut WidgetTree,
+    up: bool,
+) -> bool {
     let Some(list) = message_keys::list_id(tree) else {
         return false;
     };
@@ -276,10 +295,7 @@ fn open_context_menu(tree: &mut WidgetTree) -> bool {
     let Some(focused) = tree.focused else {
         return false;
     };
-    let Some(rect) = paint::all_absolute_rects(tree)
-        .get(&focused)
-        .copied()
-    else {
+    let Some(rect) = paint::all_absolute_rects(tree).get(&focused).copied() else {
         return false;
     };
     let (x, y) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
@@ -300,8 +316,5 @@ fn open_context_menu(tree: &mut WidgetTree) -> bool {
             button: MouseButton::Right,
         },
     );
-    matches!(
-        result,
-        EventResult::Handled
-    )
+    matches!(result, EventResult::Handled)
 }

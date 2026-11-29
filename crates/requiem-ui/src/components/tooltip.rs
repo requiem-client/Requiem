@@ -1,8 +1,7 @@
-use crate::classes::tooltip as classes_tooltip;
-use crate::classes::tooltip as cls;
-use crate::clipboard;
-use crate::font_system;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -10,13 +9,34 @@ use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::{
+    tooltip as classes_tooltip,
+    tooltip as cls,
+};
 use crate::font_system::TextFonts;
 use crate::node::Node;
-use crate::signal::{Signal, signal};
-use crate::timer::{TimeoutHandle, clear_timeout, set_timeout};
+use crate::signal::{
+    Signal,
+    signal,
+};
+use crate::timer::{
+    TimeoutHandle,
+    clear_timeout,
+    set_timeout,
+};
 use crate::widget::primitives::{
-    PointerEdge, TooltipAnchorWidget, TooltipPointerWidget, TopLayerWidget,
+    PointerEdge,
+    TooltipAnchorWidget,
+    TooltipPointerWidget,
+    TopLayerWidget,
+};
+use crate::{
+    clipboard,
+    font_system,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -141,7 +161,10 @@ impl TooltipState {
         }
     }
 
-    pub(crate) fn set_hovered(&self, hovered: bool) {
+    pub(crate) fn set_hovered(
+        &self,
+        hovered: bool,
+    ) {
         let s = &self.0;
         s.hovered.set(hovered);
         if let Some(handle) = s.show_timer.take() {
@@ -180,23 +203,36 @@ impl TooltipState {
         }
     }
 
-    pub fn force_open(&self, open: bool) {
+    pub fn force_open(
+        &self,
+        open: bool,
+    ) {
         self.0.forced.set(open);
         self.refresh();
     }
 
-    pub fn set_label(&self, label: impl Into<String>) {
+    pub fn set_label(
+        &self,
+        label: impl Into<String>,
+    ) {
         *self.0.label.borrow_mut() = label.into();
         self.refresh();
     }
 
-    fn schedule(&self, delay: Duration, f: impl FnOnce(&TooltipState) + 'static) {
+    fn schedule(
+        &self,
+        delay: Duration,
+        f: impl FnOnce(&TooltipState) + 'static,
+    ) {
         let this = self.clone();
         let handle = set_timeout(delay, move || f(&this));
         self.0.timers.borrow_mut().push(handle);
     }
 
-    pub fn copy(&self, value: impl Into<String>) {
+    pub fn copy(
+        &self,
+        value: impl Into<String>,
+    ) {
         clipboard::set_text(value.into());
         let s = &self.0;
         for handle in s.timers.borrow_mut().drain(..) {
@@ -280,7 +316,10 @@ crate::builder_fields!(TooltipProps {
 });
 
 impl TooltipProps {
-    pub fn build(self, anchor: Node) -> Node {
+    pub fn build(
+        self,
+        anchor: Node,
+    ) -> Node {
         tooltip(anchor, self)
     }
 }
@@ -309,7 +348,7 @@ pub(crate) fn bubble(
             Weight::MEDIUM
         }
         .into(),
-        color: Color::from_rgb(0xef, 0xef, 0xf1),
+        color: Color::from_rgb(0xEF, 0xEF, 0xF1),
         fonts: Some(fonts),
         center: true,
         line_clamp: max_lines,
@@ -328,7 +367,10 @@ pub(crate) fn bubble(
         .child(div().class(cls::CONTENT).child(label))
 }
 
-pub fn tooltip(anchor: Node, props: TooltipProps) -> Node {
+pub fn tooltip(
+    anchor: Node,
+    props: TooltipProps,
+) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let state = props.state.unwrap_or_default();
     state.0.hide_on_click.set(props.hide_on_click);

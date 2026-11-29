@@ -1,8 +1,14 @@
-use crate::ui::classes::dm_start as cls;
-use crate::ui::profile_popout::ProfileSurface;
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ButtonSize, ButtonVariant, MessageTextProps, TextProps,
-    TextVariant, avatar_with_status, div, message_text,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    MessageTextProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
+    message_text,
 };
 use requiem_ui::node::Node;
 use skia_safe::font_style::Weight;
@@ -12,11 +18,23 @@ use crate::images::ImageCache;
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
 use crate::rest::endpoints::relationships as rels;
-use crate::state::{AppState, DmChannel};
+use crate::state::{
+    AppState,
+    DmChannel,
+};
+use crate::ui::classes::dm_start as cls;
 use crate::ui::home::dm_title;
 use crate::ui::message_list::ChatColors;
-use crate::ui::profile_popout::{ProfilePopoutState, load_profile, separator_dot};
-use crate::ui::{Fonts, user_avatar_props};
+use crate::ui::profile_popout::{
+    ProfilePopoutState,
+    ProfileSurface,
+    load_profile,
+    separator_dot,
+};
+use crate::ui::{
+    Fonts,
+    user_avatar_props,
+};
 
 #[allow(clippy::too_many_arguments)]
 pub fn build(

@@ -2,17 +2,31 @@ use std::future;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::runtime;
+
+use serde::{
+    Deserialize,
+    Serialize,
+};
 use tokio::sync::Mutex;
-use tokio::time;
+use tokio::{
+    runtime,
+    time,
+};
 
-use serde::{Deserialize, Serialize};
-
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker};
-use crate::models::{Id, Message};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+};
 use crate::state::AckRequest;
-
-use super::super::{HttpClient, RestError};
 
 #[derive(Serialize)]
 struct AckBody<'a> {
@@ -110,7 +124,10 @@ async fn retried<T, Fut: future::Future<Output = Result<T, RestError>>>(
     None
 }
 
-pub fn ack_sender(runtime: runtime::Handle, http: HttpClient) -> Rc<dyn Fn(AckRequest)> {
+pub fn ack_sender(
+    runtime: runtime::Handle,
+    http: HttpClient,
+) -> Rc<dyn Fn(AckRequest)> {
     let token: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
     Rc::new(move |request| {
         let (http, token) = (http.clone(), token.clone());

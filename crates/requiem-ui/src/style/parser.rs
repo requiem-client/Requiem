@@ -1,11 +1,28 @@
 use cssparser::{
-    AtRuleParser, BasicParseErrorKind, CowRcStr, DeclarationParser, ParseError,
-    Parser as CssParser, ParserInput, ParserState, QualifiedRuleParser, RuleBodyItemParser,
-    RuleBodyParser, StyleSheetParser, Token,
+    AtRuleParser,
+    BasicParseErrorKind,
+    CowRcStr,
+    DeclarationParser,
+    ParseError,
+    Parser as CssParser,
+    ParserInput,
+    ParserState,
+    QualifiedRuleParser,
+    RuleBodyItemParser,
+    RuleBodyParser,
+    StyleSheetParser,
+    Token,
 };
-use selectors::parser::{ParseRelative, SelectorList, SelectorParseErrorKind};
+use selectors::parser::{
+    ParseRelative,
+    SelectorList,
+    SelectorParseErrorKind,
+};
 
-use super::selector_impl::{WidgetSelectorImpl, WidgetSelectorParser};
+use super::selector_impl::{
+    WidgetSelectorImpl,
+    WidgetSelectorParser,
+};
 
 #[derive(Clone, Debug)]
 pub struct Declaration {

@@ -1,39 +1,96 @@
-use crate::query;
-use crate::ui::classes::inbox as cls;
-use crate::ui::context_menu;
-use crate::ui::home;
-use crate::ui::search;
-use crate::ui;
-use crate::utils::guild;
-use requiem_ui::app;
-use requiem_ui::colors;
-use requiem_ui::icons::Icon;
-use requiem_ui::scroll_animation;
-use requiem_ui::timer;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::cmp;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, ConfirmModalProps, ContextItem, NumberBadgeProps,
-    ScrollViewProps, TabBarProps, TabItem, TextProps, TextVariant, TooltipPosition, TooltipProps,
-    confirm_modal, div, icon, number_badge, popover_backdrop, scroll_view_with, tab_bar, tooltip,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ConfirmModalProps,
+    ContextItem,
+    NumberBadgeProps,
+    ScrollViewProps,
+    TabBarProps,
+    TabItem,
+    TextProps,
+    TextVariant,
+    TooltipPosition,
+    TooltipProps,
+    confirm_modal,
+    div,
+    icon,
+    number_badge,
+    popover_backdrop,
+    scroll_view_with,
+    tab_bar,
+    tooltip,
 };
-use requiem_ui::icons;
+use requiem_ui::icons::Icon;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::anim::{ToggleState, ease_out, lerp};
-use requiem_ui::widget::primitives::{ImageWidget, PulsingEllipsisWidget};
+use requiem_ui::widget::anim::{
+    ToggleState,
+    ease_out,
+    lerp,
+};
+use requiem_ui::widget::primitives::{
+    ImageWidget,
+    PulsingEllipsisWidget,
+};
+use requiem_ui::{
+    app,
+    colors,
+    icons,
+    scroll_animation,
+    timer,
+};
 
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Channel, Guild, Id, Message};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Channel,
+    Guild,
+    Id,
+    Message,
+};
 use crate::rest::endpoints::messages::get_channel_messages_after;
-use crate::rest::endpoints::read_states::{MENTIONS_PAGE, MentionsFilter, recent_mentions};
+use crate::rest::endpoints::read_states::{
+    MENTIONS_PAGE,
+    MentionsFilter,
+    recent_mentions,
+};
+use crate::ui::classes::inbox as cls;
 use crate::ui::search::ResultsEnv;
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    context_menu,
+    home,
+    search,
+};
+use crate::utils::guild;
+use crate::{
+    query,
+    ui,
+};
 
 const EAGER_CARDS: usize = 4;
 const CARD_HEIGHT: f32 = 96.0;
@@ -245,7 +302,11 @@ fn panel_max_height(window_height: f32) -> f32 {
         }
 }
 
-fn mentions_key(filter: Filter, before: Option<Id<MessageMarker>>, guild: Option<u64>) -> String {
+fn mentions_key(
+    filter: Filter,
+    before: Option<Id<MessageMarker>>,
+    guild: Option<u64>,
+) -> String {
     format!(
         "inbox:mentions:{}:{}:{}:{}:{}",
         filter.roles,
@@ -256,7 +317,10 @@ fn mentions_key(filter: Filter, before: Option<Id<MessageMarker>>, guild: Option
     )
 }
 
-pub fn build(env: &ResultsEnv, on_friend_requests: &Rc<dyn Fn()>) -> Node {
+pub fn build(
+    env: &ResultsEnv,
+    on_friend_requests: &Rc<dyn Fn()>,
+) -> Node {
     let mut layer = div().class(cls::LAYER);
     let open = OPEN.with(Signal::get);
     let confirm = CONFIRM.with(Signal::get);
@@ -284,7 +348,10 @@ pub fn build(env: &ResultsEnv, on_friend_requests: &Rc<dyn Fn()>) -> Node {
     layer
 }
 
-fn panel(env: &ResultsEnv, on_friend_requests: &Rc<dyn Fn()>) -> Node {
+fn panel(
+    env: &ResultsEnv,
+    on_friend_requests: &Rc<dyn Fn()>,
+) -> Node {
     let (window_w, window_h) = app::current_window_size();
     let (right_edge, bottom) = ANCHOR.with(Cell::get);
     let tab = TAB.with(Signal::get);
@@ -309,7 +376,11 @@ fn panel(env: &ResultsEnv, on_friend_requests: &Rc<dyn Fn()>) -> Node {
         .child(body)
 }
 
-fn header(env: &ResultsEnv, tab: Tab, on_friend_requests: &Rc<dyn Fn()>) -> Node {
+fn header(
+    env: &ResultsEnv,
+    tab: Tab,
+    on_friend_requests: &Rc<dyn Fn()>,
+) -> Node {
     let title = div()
         .class(cls::TITLE_ROW)
         .child(icon(icons::INBOX, TEXT_DEFAULT).class(cls::TITLE_ICON))
@@ -350,7 +421,10 @@ fn header(env: &ResultsEnv, tab: Tab, on_friend_requests: &Rc<dyn Fn()>) -> Node
         .child(div().class(cls::HEADER_TABS).child(tabs))
 }
 
-fn tab_action(env: &ResultsEnv, tab: Tab) -> Node {
+fn tab_action(
+    env: &ResultsEnv,
+    tab: Tab,
+) -> Node {
     match tab {
         Tab::Unreads => {
             if !env.state.read_states.has_unread_channels() {
@@ -440,7 +514,11 @@ fn friend_requests_button(on_friend_requests: &Rc<dyn Fn()>) -> Node {
     )
 }
 
-fn scroller(keys: &[u64], fallback: f32, on_near_end: Option<Box<dyn Fn()>>) -> Node {
+fn scroller(
+    keys: &[u64],
+    fallback: f32,
+    on_near_end: Option<Box<dyn Fn()>>,
+) -> Node {
     let (mut offset, _) = SCROLL.with(Cell::get);
     if let Some((key, from_top)) = ANCHORED.with(Cell::get) {
         if let Some(top) = top_of(keys, key, fallback) {
@@ -474,7 +552,11 @@ fn scroller(keys: &[u64], fallback: f32, on_near_end: Option<Box<dyn Fn()>>) -> 
     .class(cls::SCROLL)
 }
 
-fn top_of(keys: &[u64], key: u64, fallback: f32) -> Option<f32> {
+fn top_of(
+    keys: &[u64],
+    key: u64,
+    fallback: f32,
+) -> Option<f32> {
     let mut y = 0.0f32;
     for current in keys {
         if *current == key {
@@ -485,7 +567,11 @@ fn top_of(keys: &[u64], key: u64, fallback: f32) -> Option<f32> {
     None
 }
 
-fn card_at(keys: &[u64], offset: f32, fallback: f32) -> Option<(u64, f32)> {
+fn card_at(
+    keys: &[u64],
+    offset: f32,
+    fallback: f32,
+) -> Option<(u64, f32)> {
     let mut y = 0.0f32;
     for key in keys {
         let row = HEIGHTS.with(|heights| heights.borrow().get(key).copied().unwrap_or(fallback));
@@ -497,14 +583,16 @@ fn card_at(keys: &[u64], offset: f32, fallback: f32) -> Option<(u64, f32)> {
     None
 }
 
-fn list_window(keys: &[u64], fallback: f32) -> (usize, usize, f32, f32) {
+fn list_window(
+    keys: &[u64],
+    fallback: f32,
+) -> (usize, usize, f32, f32) {
     let _ = WINDOW.with(Signal::get);
     let (offset, _) = SCROLL.with(Cell::get);
     let heights = HEIGHTS.with(|heights| heights.borrow().clone());
     let height = |key: u64| heights.get(&key).copied().unwrap_or(fallback);
     let start_at = (offset - WINDOW_OVERSCAN).max(0.0);
-    let end_at =
-        offset + panel_max_height(app::current_window_size().1) + WINDOW_OVERSCAN;
+    let end_at = offset + panel_max_height(app::current_window_size().1) + WINDOW_OVERSCAN;
     let (mut y, mut start, mut end, mut lead) = (0.0f32, 0usize, keys.len(), 0.0f32);
     for (index, key) in keys.iter().copied().enumerate() {
         let row = height(key);
@@ -593,7 +681,10 @@ struct Place {
     channel: Channel,
 }
 
-fn find(env: &ResultsEnv, channel_id: Id<ChannelMarker>) -> Option<Place> {
+fn find(
+    env: &ResultsEnv,
+    channel_id: Id<ChannelMarker>,
+) -> Option<Place> {
     if let Some((guild_id, channel)) = ui::find_channel(env.state, channel_id) {
         let category = channel
             .parent_id
@@ -612,14 +703,20 @@ fn find(env: &ResultsEnv, channel_id: Id<ChannelMarker>) -> Option<Place> {
     })
 }
 
-fn channel_label(env: &ResultsEnv, channel: &Channel) -> String {
+fn channel_label(
+    env: &ResultsEnv,
+    channel: &Channel,
+) -> String {
     match env.state.dms.find(channel.id) {
         Some(dm) => home::dm_title(env.state, &dm),
         None => channel.name.clone().unwrap_or_default(),
     }
 }
 
-fn card_icon(env: &ResultsEnv, guild: Option<&Guild>) -> Node {
+fn card_icon(
+    env: &ResultsEnv,
+    guild: Option<&Guild>,
+) -> Node {
     let Some(guild) = guild else {
         return div()
             .class(cls::CARD_ICON)
@@ -631,14 +728,11 @@ fn card_icon(env: &ResultsEnv, guild: Option<&Guild>) -> Node {
     }) {
         Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::CARD_ICON),
         None => div().class(cls::CARD_ICON).child(
-            TextProps::styled(
-                guild::acronym(&guild.name),
-                TextVariant::TEXT_XS_MEDIUM,
-            )
-            .color(TEXT_DEFAULT)
-            .center(true)
-            .line_clamp(1_u32)
-            .build(),
+            TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_XS_MEDIUM)
+                .color(TEXT_DEFAULT)
+                .center(true)
+                .line_clamp(1_u32)
+                .build(),
         ),
     }
 }
@@ -679,11 +773,7 @@ fn card_header(
     let mut title = div().class(cls::CARD_TITLE);
     if place.guild.is_some() {
         title = title.child(
-            icon(
-                ui::channel_icon(env.state, &place.channel),
-                TEXT_SUBTLE,
-            )
-            .class(cls::CARD_HASH),
+            icon(ui::channel_icon(env.state, &place.channel), TEXT_SUBTLE).class(cls::CARD_HASH),
         );
     }
     title = title.child(
@@ -724,7 +814,11 @@ fn card_header(
         .child(div().class(cls::CARD_ACTIONS).children(actions))
 }
 
-fn unread_card(env: &ResultsEnv, channel_id: Id<ChannelMarker>, fetch: bool) -> Option<Node> {
+fn unread_card(
+    env: &ResultsEnv,
+    channel_id: Id<ChannelMarker>,
+    fetch: bool,
+) -> Option<Node> {
     let place = find(env, channel_id)?;
     let id = channel_id.get();
     let collapsed = COLLAPSED.with(Signal::get).contains(&id);
@@ -1006,16 +1100,14 @@ fn mentions(env: &ResultsEnv) -> Node {
             ),
         ];
         let header = card_header(env, &place, 0, false, move || jump_to(), actions);
-        let body = div()
-            .class(cls::MENTION)
-            .child(search::message_body(
-                env,
-                Some(&place.channel),
-                message,
-                &[],
-                width,
-                false,
-            ));
+        let body = div().class(cls::MENTION).child(search::message_body(
+            env,
+            Some(&place.channel),
+            message,
+            &[],
+            width,
+            false,
+        ));
         list = list.child({
             let (size, watcher) = remember_height(message.id.get());
             div()
@@ -1057,7 +1149,11 @@ fn mentions(env: &ResultsEnv) -> Node {
     scroller(&keys, MENTION_HEIGHT, near_end).child(list)
 }
 
-fn empty_state(glyph: Icon, heading: &str, tip: &str) -> Node {
+fn empty_state(
+    glyph: Icon,
+    heading: &str,
+    tip: &str,
+) -> Node {
     div()
         .class(cls::EMPTY)
         .child(

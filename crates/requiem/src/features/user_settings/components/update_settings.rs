@@ -1,25 +1,52 @@
-use crate::updater;
-use requiem_updater::custom;
-use requiem_updater::run;
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::Duration;
-use std::time::SystemTime;
 use std::time;
+use std::time::{
+    Duration,
+    SystemTime,
+};
 
-use requiem_core::ui::context_menu::{ConfirmRequest, confirm};
-use requiem_ui::colors::{TEXT_CRITICAL, TEXT_STRONG};
+use requiem_core::ui::context_menu::{
+    ConfirmRequest,
+    confirm,
+};
+use requiem_ui::colors::{
+    TEXT_CRITICAL,
+    TEXT_STRONG,
+};
 use requiem_ui::components::{
-    AccordionProps, ButtonProps, ButtonVariant, FormItemProps, SwitchProps, TextInputProps,
-    TextProps, TextVariant, div,
+    AccordionProps,
+    ButtonProps,
+    ButtonVariant,
+    FormItemProps,
+    SwitchProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_updater::KeyEntry;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_updater::run::State;
+use requiem_updater::{
+    KeyEntry,
+    custom,
+    run,
+};
 
-use super::settings_page::{self, Switches, category, plain, rich, setting};
+use super::settings_page::{
+    self,
+    Switches,
+    category,
+    plain,
+    rich,
+    setting,
+};
 use crate::shell::classes::update_settings as cls;
+use crate::updater;
 use crate::updater::UpdateEvent;
 
 const ARM_DELAY: Duration = Duration::from_secs(10);
@@ -377,9 +404,7 @@ pub fn build_page() -> Node {
         if let Some(custom) = custom::get(requiem_db::Db::shared()) {
             categories.push(category(
                 None,
-                vec![custom_notice(custom::host_of(
-                    &custom.base,
-                ))],
+                vec![custom_notice(custom::host_of(&custom.base))],
             ));
         }
 

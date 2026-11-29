@@ -1,22 +1,49 @@
-use crate::models;
-use crate::plugins;
-use crate::state::member_list::MemberListRow;
-use crate::ui::context_menu;
-use requiem_ui::widget::primitives::PresenceStatus;
 use std::cell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 
-use requiem_ui::signal::{Signal, signal};
-
-use super::{Action, AppState, GuildData, Store};
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker};
-use crate::models::{Channel, Guild, Id, Role};
-use crate::plugins::{
-    ByPlugin, GuildSnapshot, IncomingOutcome, PluginEvent, PluginInfo, Registrations,
-    SurfaceRequest,
+use requiem_ui::signal::{
+    Signal,
+    signal,
 };
 use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::primitives::PresenceStatus;
+
+use super::{
+    Action,
+    AppState,
+    GuildData,
+    Store,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Channel,
+    Guild,
+    Id,
+    Role,
+};
+use crate::plugins::{
+    ByPlugin,
+    GuildSnapshot,
+    IncomingOutcome,
+    PluginEvent,
+    PluginInfo,
+    Registrations,
+    SurfaceRequest,
+};
+use crate::state::member_list::MemberListRow;
+use crate::ui::context_menu;
+use crate::{
+    models,
+    plugins,
+};
 
 #[derive(Clone, Debug)]
 pub struct PluginSurface {
@@ -63,9 +90,7 @@ impl Default for PluginStore {
 
 impl PluginStore {
     pub fn new() -> Self {
-        let list = plugins::host()
-            .map(|host| host.list())
-            .unwrap_or_default();
+        let list = plugins::host().map(|host| host.list()).unwrap_or_default();
         Self {
             overlays: signal(Rc::new(HashMap::new())),
             show_original: signal(HashSet::new()),
@@ -78,7 +103,10 @@ impl PluginStore {
         }
     }
 
-    pub fn name_of(&self, id: &str) -> String {
+    pub fn name_of(
+        &self,
+        id: &str,
+    ) -> String {
         self.list
             .with_untracked(|list| list.iter().find(|p| p.id == id).map(|p| p.name.clone()))
             .unwrap_or_else(|| id.to_string())
@@ -117,7 +145,11 @@ impl PluginStore {
         }
     }
 
-    pub fn close_surface(&self, plugin: &str, view_id: &str) {
+    pub fn close_surface(
+        &self,
+        plugin: &str,
+        view_id: &str,
+    ) {
         self.surfaces.update(|surfaces| {
             if let Some(surface) = surfaces
                 .iter_mut()
@@ -145,7 +177,10 @@ impl PluginStore {
         }
     }
 
-    pub fn toggle_original(&self, message_id: Id<MessageMarker>) {
+    pub fn toggle_original(
+        &self,
+        message_id: Id<MessageMarker>,
+    ) {
         self.show_original.update(|shown| {
             if !shown.remove(&message_id) {
                 shown.insert(message_id);
@@ -153,7 +188,10 @@ impl PluginStore {
         });
     }
 
-    pub fn apply_events(&self, events: Vec<PluginEvent>) -> Vec<ComposerRestore> {
+    pub fn apply_events(
+        &self,
+        events: Vec<PluginEvent>,
+    ) -> Vec<ComposerRestore> {
         let mut restores = Vec::new();
         for event in events {
             match event {
@@ -297,21 +335,18 @@ impl PluginStore {
                         surface.view = Some(view);
                     }
                 }),
-                PluginEvent::OpenMedia { url } => {
-                    (context_menu::actions().open_media)(url)
-                }
+                PluginEvent::OpenMedia { url } => (context_menu::actions().open_media)(url),
                 PluginEvent::OpenGuild { guild_id } => {
                     self.close_top_surface();
                     (context_menu::actions().open_guild)(Id::new(guild_id));
                 }
 
-                PluginEvent::OpenProfile { user_id, guild_id } => {
-                    (context_menu::actions().open_profile)(
-                        Id::new(user_id),
-                        guild_id.map(Id::new),
-                        false,
-                    )
-                }
+                PluginEvent::OpenProfile { user_id, guild_id } => (context_menu::actions()
+                    .open_profile)(
+                    Id::new(user_id),
+                    guild_id.map(Id::new),
+                    false,
+                ),
                 PluginEvent::RefreshView { plugin, view_id } => {
                     if self.surfaces.with_untracked(|surfaces| {
                         surfaces
@@ -338,7 +373,10 @@ impl PluginStore {
     }
 }
 
-pub fn user_data(user: &models::User, cdn: &str) -> requiem_plugin_host::UserData {
+pub fn user_data(
+    user: &models::User,
+    cdn: &str,
+) -> requiem_plugin_host::UserData {
     requiem_plugin_host::UserData {
         id: requiem_plugin_host::UserId::new(user.id.get()),
         username: user.username.clone(),
@@ -459,7 +497,10 @@ pub fn snapshot(
     }
 }
 
-pub fn refresh_guild(state: &AppState, guild_id: Id<GuildMarker>) {
+pub fn refresh_guild(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) {
     let Some(guild) = state.guilds.find(guild_id) else {
         return;
     };
@@ -529,19 +570,17 @@ pub fn refresh_guild(state: &AppState, guild_id: Id<GuildMarker>) {
         .iter()
         .flat_map(|l| l.loaded_rows())
         .filter_map(|row| match row {
-            MemberListRow::Member(m) => {
-                Some(requiem_plugin_host::PresenceData {
-                    user_id: requiem_plugin_host::UserId::new(m.member.user.id.get()),
-                    status: match m.status {
-                        PresenceStatus::Online => "online",
-                        PresenceStatus::Idle => "idle",
-                        PresenceStatus::Dnd => "dnd",
-                        PresenceStatus::Offline => "offline",
-                    }
-                    .to_string(),
-                    ..Default::default()
-                })
-            }
+            MemberListRow::Member(m) => Some(requiem_plugin_host::PresenceData {
+                user_id: requiem_plugin_host::UserId::new(m.member.user.id.get()),
+                status: match m.status {
+                    PresenceStatus::Online => "online",
+                    PresenceStatus::Idle => "idle",
+                    PresenceStatus::Dnd => "dnd",
+                    PresenceStatus::Offline => "offline",
+                }
+                .to_string(),
+                ..Default::default()
+            }),
             _ => None,
         })
         .collect();
@@ -562,7 +601,10 @@ fn plugins_of(outcome: &IncomingOutcome) -> impl Iterator<Item = &str> {
         .chain(outcome.annotations.iter().map(|a| a.plugin.as_str()))
 }
 
-fn retain_plugins(outcome: &mut IncomingOutcome, keep: impl Fn(&str) -> bool) {
+fn retain_plugins(
+    outcome: &mut IncomingOutcome,
+    keep: impl Fn(&str) -> bool,
+) {
     if outcome.hidden.as_ref().is_some_and(|h| !keep(&h.plugin)) {
         outcome.hidden = None;
     }
@@ -576,7 +618,10 @@ fn retain_plugins(outcome: &mut IncomingOutcome, keep: impl Fn(&str) -> bool) {
     outcome.annotations.retain(|a| keep(&a.plugin));
 }
 
-fn remember_guild(guild: &GuildData, channel_guilds: &mut HashMap<u64, u64>) {
+fn remember_guild(
+    guild: &GuildData,
+    channel_guilds: &mut HashMap<u64, u64>,
+) {
     let guild_id = guild.guild.id.get();
     for channel in &guild.channels {
         channel_guilds.insert(channel.id.get(), guild_id);
@@ -601,7 +646,10 @@ fn remember_snapshot(data: &GuildData) {
 }
 
 impl Store for PluginStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { user, guilds, .. } => {
                 plugins::update_context(|me, channel_guilds| {
@@ -615,9 +663,7 @@ impl Store for PluginStore {
                 guilds.iter().for_each(remember_snapshot);
             }
             Action::GuildCreate(guild) => {
-                plugins::update_context(|_, channel_guilds| {
-                    remember_guild(guild, channel_guilds)
-                });
+                plugins::update_context(|_, channel_guilds| remember_guild(guild, channel_guilds));
                 remember_snapshot(guild);
             }
             Action::GuildDelete(id) => plugins::remove_guild_snapshot(id.get()),

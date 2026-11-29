@@ -1,14 +1,17 @@
-use crate::svg_icon;
-use std::fmt as std_fmt;
-use std::rc;
 use std::sync::OnceLock;
+use std::{
+    fmt as std_fmt,
+    rc,
+};
+
+use crate::svg_icon;
 
 type Resolver = Box<dyn Fn(&str) -> Option<&'static str> + Send + Sync>;
 
 static RESOLVER: OnceLock<Resolver> = OnceLock::new();
 
 pub fn install_resolver(
-    resolver: impl Fn(&str) -> Option<&'static str> + Send + Sync + 'static,
+    resolver: impl Fn(&str) -> Option<&'static str> + Send + Sync + 'static
 ) -> bool {
     RESOLVER.set(Box::new(resolver)).is_ok()
 }
@@ -16,7 +19,7 @@ pub fn install_resolver(
 static SVG_RESOLVER: OnceLock<Resolver> = OnceLock::new();
 
 pub fn install_svg_resolver(
-    resolver: impl Fn(&str) -> Option<&'static str> + Send + Sync + 'static,
+    resolver: impl Fn(&str) -> Option<&'static str> + Send + Sync + 'static
 ) -> bool {
     SVG_RESOLVER.set(Box::new(resolver)).is_ok()
 }
@@ -50,7 +53,10 @@ impl Icon {
 }
 
 impl std_fmt::Display for Icon {
-    fn fmt(&self, f: &mut std_fmt::Formatter<'_>) -> std_fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut std_fmt::Formatter<'_>,
+    ) -> std_fmt::Result {
         f.write_str(self.path())
     }
 }

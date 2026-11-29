@@ -1,35 +1,66 @@
-use crate::ui::classes::account_popout as cls;
-use crate::ui::profile_card::CardContainer;
-use crate::ui::profile_card;
-use crate::ui::profile_popout::ProfileSurface;
-use crate::ui::profile_popout;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Padding, StackProps};
-use requiem_ui::components::{menu, popover_backdrop, status_indicator};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
 use requiem_ui::components::{
-    ButtonProps, MenuItem, PopoverProps, TextProps, TooltipProps, TooltipState, div, icon,
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    MenuItem,
+    Padding,
+    PopoverProps,
+    StackProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    TooltipState,
+    div,
+    icon,
+    menu,
+    popover_backdrop,
+    status_indicator,
+};
+use requiem_ui::icons::{
+    CHEVRON_SMALL_RIGHT,
+    COPY,
+    PENCIL,
+    USER_CIRCLE,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::timer::{TimeoutHandle, clear_timeout, set_timeout};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::timer::{
+    TimeoutHandle,
+    clear_timeout,
+    set_timeout,
+};
 use requiem_ui::widget::primitives::HoverFlag;
-
-use crate::presence::CustomStatus;
-use crate::ui::custom_status::{self, BubbleActions, CustomStatusModalState};
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::presence::OwnStatus;
+use crate::presence::{
+    CustomStatus,
+    OwnStatus,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
 use crate::state::AppState;
-use crate::ui::{Fonts, TEXT_SECONDARY};
-use requiem_ui::icons::{CHEVRON_SMALL_RIGHT, COPY, PENCIL, USER_CIRCLE};
+use crate::ui::classes::account_popout as cls;
+use crate::ui::custom_status::{
+    self,
+    BubbleActions,
+    CustomStatusModalState,
+};
+use crate::ui::profile_card::CardContainer;
+use crate::ui::profile_popout::ProfileSurface;
+use crate::ui::{
+    Fonts,
+    TEXT_SECONDARY,
+    profile_card,
+    profile_popout,
+};
 
 const HOVER_LINGER: Duration = Duration::from_millis(500);
 
@@ -96,7 +127,10 @@ impl AccountPopoutState {
         }
     }
 
-    fn set_hovered(&self, inside: bool) {
+    fn set_hovered(
+        &self,
+        inside: bool,
+    ) {
         if let Some(handle) = self.hover_timer.take() {
             clear_timeout(handle);
         }
@@ -111,7 +145,10 @@ impl AccountPopoutState {
         }
     }
 
-    pub fn open_custom_status(&self, current: Option<&CustomStatus>) {
+    pub fn open_custom_status(
+        &self,
+        current: Option<&CustomStatus>,
+    ) {
         self.close();
         self.custom_status.open_with(current);
     }
@@ -378,17 +415,26 @@ fn menu_row(
 }
 
 impl MenuRow {
-    fn hover(mut self, f: impl FnMut(bool) + 'static) -> Self {
+    fn hover(
+        mut self,
+        f: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.on_hover = Some(Box::new(f));
         self
     }
 
-    fn selected(mut self, selected: bool) -> Self {
+    fn selected(
+        mut self,
+        selected: bool,
+    ) -> Self {
         self.selected = selected;
         self
     }
 
-    fn build(self, divider: bool) -> Node {
+    fn build(
+        self,
+        divider: bool,
+    ) -> Node {
         let label = TextProps::styled(self.label, TextVariant::TEXT_SM_MEDIUM)
             .line_height(16.0_f32)
             .color(TEXT_SECONDARY)

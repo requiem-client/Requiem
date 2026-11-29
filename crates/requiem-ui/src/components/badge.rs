@@ -1,15 +1,22 @@
-use crate::classes::badge as cls;
-use crate::font_system;
-use crate::icon_handle;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
+use super::icon::icon;
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::badge as cls;
 use crate::font_system::TextFonts;
 use crate::node::Node;
-use crate::widget::primitives::{BoxWidget, GradientRingWidget};
-
-use super::icon::icon;
-use super::text::{TextProps, text};
+use crate::widget::primitives::{
+    BoxWidget,
+    GradientRingWidget,
+};
+use crate::{
+    font_system,
+    icon_handle,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum BadgeVariant {
@@ -65,27 +72,31 @@ impl BadgeProps {
     }
 }
 
-const fn rgb(r: u8, g: u8, b: u8) -> Color {
+const fn rgb(
+    r: u8,
+    g: u8,
+    b: u8,
+) -> Color {
     Color::from_argb(255, r, g, b)
 }
 
 pub fn badge(props: BadgeProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let (class, text_color) = match props.variant {
-        BadgeVariant::Default => (cls::DEFAULT, rgb(0xfb, 0xfb, 0xfb)),
-        BadgeVariant::Brand => (cls::BRAND, rgb(0xff, 0xff, 0xff)),
-        BadgeVariant::Expressive => (cls::EXPRESSIVE, rgb(0x2f, 0x30, 0x35)),
-        BadgeVariant::Common => (cls::COMMON, rgb(0xc9, 0xca, 0xce)),
-        BadgeVariant::Rare => (cls::RARE, rgb(0xa0, 0xa9, 0xfa)),
-        BadgeVariant::Epic => (cls::EPIC, rgb(0xca, 0x9e, 0xf9)),
-        BadgeVariant::Mythic => (cls::MYTHIC, rgb(0xfe, 0x92, 0x42)),
-        BadgeVariant::Critical => (cls::CRITICAL, rgb(0xff, 0xff, 0xff)),
+        BadgeVariant::Default => (cls::DEFAULT, rgb(0xFB, 0xFB, 0xFB)),
+        BadgeVariant::Brand => (cls::BRAND, rgb(0xFF, 0xFF, 0xFF)),
+        BadgeVariant::Expressive => (cls::EXPRESSIVE, rgb(0x2F, 0x30, 0x35)),
+        BadgeVariant::Common => (cls::COMMON, rgb(0xC9, 0xCA, 0xCE)),
+        BadgeVariant::Rare => (cls::RARE, rgb(0xA0, 0xA9, 0xFA)),
+        BadgeVariant::Epic => (cls::EPIC, rgb(0xCA, 0x9E, 0xF9)),
+        BadgeVariant::Mythic => (cls::MYTHIC, rgb(0xFE, 0x92, 0x42)),
+        BadgeVariant::Critical => (cls::CRITICAL, rgb(0xFF, 0xFF, 0xFF)),
     };
 
     let ring = match props.variant {
-        BadgeVariant::Rare => Some((rgb(0x58, 0x65, 0xf2), rgb(0x2d, 0x35, 0xad))),
-        BadgeVariant::Epic => Some((rgb(0xff, 0x4c, 0xd2), rgb(0xa0, 0x56, 0xf2))),
-        BadgeVariant::Mythic => Some((rgb(0xff, 0xe0, 0x47), rgb(0xfe, 0x6e, 0x0d))),
+        BadgeVariant::Rare => Some((rgb(0x58, 0x65, 0xF2), rgb(0x2D, 0x35, 0xAD))),
+        BadgeVariant::Epic => Some((rgb(0xFF, 0x4C, 0xD2), rgb(0xA0, 0x56, 0xF2))),
+        BadgeVariant::Mythic => Some((rgb(0xFF, 0xE0, 0x47), rgb(0xFE, 0x6E, 0x0D))),
         _ => None,
     };
     let mut node = match ring {

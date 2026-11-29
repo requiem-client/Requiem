@@ -1,14 +1,28 @@
-use crate::classes::tooltip as cls;
-use crate::font_system;
 use std::cell::Cell;
 use std::time::Duration;
 
 use super::container::div;
-use super::popover::{Anchor, PopoverProps};
-use super::tooltip::{TooltipColor, TooltipPosition, TooltipState, bubble};
-use crate::components::{PopoverAlign, PopoverSide};
+use super::popover::{
+    Anchor,
+    PopoverProps,
+};
+use super::tooltip::{
+    TooltipColor,
+    TooltipPosition,
+    TooltipState,
+    bubble,
+};
+use crate::classes::tooltip as cls;
+use crate::components::{
+    PopoverAlign,
+    PopoverSide,
+};
+use crate::font_system;
 use crate::node::Node;
-use crate::signal::{Signal, signal};
+use crate::signal::{
+    Signal,
+    signal,
+};
 use crate::timer::set_timeout;
 use crate::widget::AbsoluteRect;
 
@@ -20,7 +34,10 @@ thread_local! {
     static GENERATION: Cell<u64> = const { Cell::new(0) };
 }
 
-pub fn show(label: String, anchor: AbsoluteRect) {
+pub fn show(
+    label: String,
+    anchor: AbsoluteRect,
+) {
     let generation = GENERATION.with(|g| {
         g.set(g.get() + 1);
         g.get()

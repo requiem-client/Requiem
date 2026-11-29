@@ -1,18 +1,26 @@
-use std::future;
 use std::io::ErrorKind;
-use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Instant;
-use tokio::time::Instant as TimeInstant;
-use tokio::time;
+use std::{
+    future,
+    io,
+};
 
 use bytes::BytesMut;
 use quinn_proto::{
-    ClientConfig, Connection, ConnectionHandle, DatagramEvent, Endpoint, EndpointConfig, Event,
+    ClientConfig,
+    Connection,
+    ConnectionHandle,
+    DatagramEvent,
+    Endpoint,
+    EndpointConfig,
+    Event,
     TransportConfig,
 };
 use tokio::net::UdpSocket;
+use tokio::time;
+use tokio::time::Instant as TimeInstant;
 
 use crate::crypto;
 

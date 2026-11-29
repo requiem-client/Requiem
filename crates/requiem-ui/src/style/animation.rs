@@ -1,16 +1,31 @@
 use std::collections::HashMap;
 use std::mem;
 use std::rc::Rc;
-use std::sync::{Arc, OnceLock, RwLock};
-use std::time::{Duration, Instant};
+use std::sync::{
+    Arc,
+    OnceLock,
+    RwLock,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use skia_safe::Color;
 
 use super::cascade::apply_declaration;
 use super::parser::Declaration;
 use super::transform::Transform;
-use super::transition::{Easing, parse_time, split_tokens, split_top_level};
-use super::{ComputedStyle, values};
+use super::transition::{
+    Easing,
+    parse_time,
+    split_tokens,
+    split_top_level,
+};
+use super::{
+    ComputedStyle,
+    values,
+};
 use crate::widget::anim::lerp_color;
 
 #[derive(Clone, Debug)]
@@ -29,7 +44,10 @@ fn registry() -> &'static RwLock<HashMap<String, Arc<Keyframes>>> {
     REGISTRY.get_or_init(Default::default)
 }
 
-pub(crate) fn register(name: &str, mut keyframes: Keyframes) {
+pub(crate) fn register(
+    name: &str,
+    mut keyframes: Keyframes,
+) {
     keyframes
         .frames
         .sort_by(|a, b| a.offset.total_cmp(&b.offset));
@@ -40,7 +58,7 @@ pub(crate) fn register(name: &str, mut keyframes: Keyframes) {
 }
 
 pub(crate) fn resolve_all(
-    custom_properties: &HashMap<String, String>,
+    custom_properties: &HashMap<String, String>
 ) -> HashMap<String, Rc<ResolvedKeyframes>> {
     registry()
         .read()
@@ -70,7 +88,10 @@ pub struct ResolvedKeyframes {
 }
 
 impl ResolvedKeyframes {
-    fn resolve(keyframes: &Keyframes, custom_properties: &HashMap<String, String>) -> Self {
+    fn resolve(
+        keyframes: &Keyframes,
+        custom_properties: &HashMap<String, String>,
+    ) -> Self {
         let frames = keyframes
             .frames
             .iter()
@@ -252,7 +273,11 @@ fn parse_fill(token: &str) -> Option<FillMode> {
     })
 }
 
-pub fn apply_longhand(list: &mut Vec<AnimationSpec>, property: &str, value: &str) {
+pub fn apply_longhand(
+    list: &mut Vec<AnimationSpec>,
+    property: &str,
+    value: &str,
+) {
     let values = split_top_level(value.trim());
     if list.len() < values.len() {
         list.resize_with(values.len(), AnimationSpec::default);
@@ -350,7 +375,10 @@ impl NodeAnimations {
         self.running.is_empty()
     }
 
-    pub(crate) fn sample(&mut self, style: &ComputedStyle) -> Option<Sampled> {
+    pub(crate) fn sample(
+        &mut self,
+        style: &ComputedStyle,
+    ) -> Option<Sampled> {
         if self.running.is_empty() {
             return None;
         }
@@ -402,7 +430,11 @@ fn start_progress(spec: &AnimationSpec) -> f32 {
     directed(spec.direction, 0, 0.0)
 }
 
-fn directed(direction: Direction, iteration: u64, fraction: f32) -> f32 {
+fn directed(
+    direction: Direction,
+    iteration: u64,
+    fraction: f32,
+) -> f32 {
     let reversed = match direction {
         Direction::Normal => false,
         Direction::Reverse => true,
@@ -412,7 +444,10 @@ fn directed(direction: Direction, iteration: u64, fraction: f32) -> f32 {
     if reversed { 1.0 - fraction } else { fraction }
 }
 
-fn progress(spec: &AnimationSpec, elapsed: Duration) -> State {
+fn progress(
+    spec: &AnimationSpec,
+    elapsed: Duration,
+) -> State {
     if elapsed < spec.delay {
         return State::Before;
     }
@@ -433,7 +468,12 @@ fn progress(spec: &AnimationSpec, elapsed: Duration) -> State {
     State::Running(directed(spec.direction, iteration, t.fract() as f32))
 }
 
-fn apply(out: &mut ComputedStyle, keyframes: &ResolvedKeyframes, p: f32, easing: Easing) {
+fn apply(
+    out: &mut ComputedStyle,
+    keyframes: &ResolvedKeyframes,
+    p: f32,
+    easing: Easing,
+) {
     let color_base = |own: Option<Color>, other: Option<Color>| {
         own.unwrap_or_else(|| other.map(|c| c.with_a(0)).unwrap_or(Color::TRANSPARENT))
     };
@@ -478,9 +518,13 @@ fn apply(out: &mut ComputedStyle, keyframes: &ResolvedKeyframes, p: f32, easing:
 #[cfg(test)]
 mod tests {
     use std::thread;
+
     use super::*;
 
-    fn keyframes(name: &str, css: &str) -> Rc<ResolvedKeyframes> {
+    fn keyframes(
+        name: &str,
+        css: &str,
+    ) -> Rc<ResolvedKeyframes> {
         let rules = super::super::parser::parse_stylesheet(css);
         assert!(rules.is_empty(), "keyframes are not style rules");
         resolve_all(&HashMap::new())

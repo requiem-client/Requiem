@@ -1,25 +1,55 @@
-use crate::runtime;
 use std::collections::BTreeSet;
 use std::collections::hash_map::DefaultHasher;
 use std::fs;
-use std::hash::{Hash, Hasher};
+use std::hash::{
+    Hash,
+    Hasher,
+};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
-use std::sync::mpsc;
-use std::sync::{Arc, RwLock, Weak};
+use std::sync::{
+    Arc,
+    RwLock,
+    Weak,
+    mpsc,
+};
 use std::thread::Builder;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use sha2::{Digest, Sha256};
-use wasmtime::component::{Component, Linker, ResourceTable};
-use wasmtime::{Engine, Store, StoreLimitsBuilder};
+use sha2::{
+    Digest,
+    Sha256,
+};
+use wasmtime::component::{
+    Component,
+    Linker,
+    ResourceTable,
+};
+use wasmtime::{
+    Engine,
+    Store,
+    StoreLimitsBuilder,
+};
 
 use crate::manifest::Manifest;
-use crate::runtime::bindings::{Plugin, PluginPre};
-use crate::runtime::{EPOCH_TICK, PluginShared, State};
+use crate::runtime::bindings::{
+    Plugin,
+    PluginPre,
+};
+use crate::runtime::{
+    EPOCH_TICK,
+    PluginShared,
+    State,
+};
 use crate::storage::KvStore;
-use crate::{Error, HostServices};
+use crate::{
+    Error,
+    HostServices,
+    runtime,
+};
 
 pub(crate) type Job = Box<dyn FnOnce(&mut Worker) + Send>;
 
@@ -265,7 +295,10 @@ fn ticks(budget: Duration) -> u64 {
     (budget.as_millis() / EPOCH_TICK.as_millis()).max(1) as u64 + 1
 }
 
-fn trap_error(err: wasmtime::Error, budget: Duration) -> Error {
+fn trap_error(
+    err: wasmtime::Error,
+    budget: Duration,
+) -> Error {
     match err.downcast_ref::<wasmtime::Trap>() {
         Some(wasmtime::Trap::Interrupt) => Error::Timeout(budget),
         _ => Error::Trap(format!("{err:#}")),

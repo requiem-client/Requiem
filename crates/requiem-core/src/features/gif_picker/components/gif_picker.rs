@@ -1,24 +1,49 @@
-use crate::ui::classes::emoji_picker as classes_emoji_picker;
-use crate::ui::classes::gif_picker as cls;
-use crate::ui::emoji_picker;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::StackProps;
-use requiem_ui::icons::Icon;
-use requiem_ui::signal::signal;
-use skia_safe::font_style::Weight;
 use std::rc::Rc;
 
-use requiem_ui::components::{ButtonProps, ScrollViewProps, TextProps, div, icon, text};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonVariant,
+    ScrollViewProps,
+    StackProps,
+    TextProps,
+    div,
+    icon,
+    text,
+};
+use requiem_ui::icons::{
+    ANALYTICS,
+    ARROW_SMALL_LEFT,
+    Icon,
+    STAR,
+    STAR_OUTLINE,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::ImageWidget;
+use skia_safe::font_style::Weight;
 
 use crate::images::ImageCache;
-use crate::rest::endpoints::favorite_gifs::{FavoriteGif, FavoriteGifs, GIF_TYPE_IMAGE};
-use crate::rest::endpoints::gifs::{GifCategory, GifResult};
-
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG};
-use requiem_ui::icons::{ANALYTICS, ARROW_SMALL_LEFT, STAR, STAR_OUTLINE};
+use crate::rest::endpoints::favorite_gifs::{
+    FavoriteGif,
+    FavoriteGifs,
+    GIF_TYPE_IMAGE,
+};
+use crate::rest::endpoints::gifs::{
+    GifCategory,
+    GifResult,
+};
+use crate::ui::classes::{
+    emoji_picker as classes_emoji_picker,
+    gif_picker as cls,
+};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    emoji_picker,
+};
 
 const EMPTY_HINTS: [&str; 5] = [
     requiem_i18n::key!("gif-picker-click-the-star-in-the-corner"),
@@ -123,7 +148,11 @@ impl GifTile {
     }
 }
 
-pub fn build(state: &GifPickerState, images: &ImageCache, on_pick: Rc<dyn Fn(String)>) -> Node {
+pub fn build(
+    state: &GifPickerState,
+    images: &ImageCache,
+    on_pick: Rc<dyn Fn(String)>,
+) -> Node {
     let search = state.signals.search.get();
     let view = state.signals.view.get();
     let favorites = state.signals.favorites.get();
@@ -220,7 +249,10 @@ fn build_search_header(
     )
 }
 
-fn subview_header(title: &str, view: &Signal<GifView>) -> Node {
+fn subview_header(
+    title: &str,
+    view: &Signal<GifView>,
+) -> Node {
     let view = view.clone();
     let back = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -246,7 +278,10 @@ fn subview_header(title: &str, view: &Signal<GifView>) -> Node {
 /// Two tiles a row, and only the rows near the viewport are built. The window is its own
 /// reactive node, so scrolling rebuilds the rows and nothing around them (the search field,
 /// the scroll view itself).
-fn rows_of_two(count: usize, make: Rc<dyn Fn(usize) -> Node>) -> Node {
+fn rows_of_two(
+    count: usize,
+    make: Rc<dyn Fn(usize) -> Node>,
+) -> Node {
     const ROW: f32 = 152.0;
     const OVERSCAN: f32 = 304.0;
     let rows_total = count.div_ceil(2);
@@ -278,7 +313,11 @@ fn rows_of_two(count: usize, make: Rc<dyn Fn(usize) -> Node>) -> Node {
     .style("width: 100%; flex-shrink: 0")
 }
 
-fn browse_grid(state: &GifPickerState, favorites: &FavoriteGifs, images: &ImageCache) -> Node {
+fn browse_grid(
+    state: &GifPickerState,
+    favorites: &FavoriteGifs,
+    images: &ImageCache,
+) -> Node {
     enum Tile {
         Favorites(Option<String>),
         Trending(Option<String>),
@@ -358,7 +397,11 @@ fn browse_grid(state: &GifPickerState, favorites: &FavoriteGifs, images: &ImageC
     )
 }
 
-fn thumbnail_image(src: &str, images: &ImageCache, image_tick: &Signal<u64>) -> Node {
+fn thumbnail_image(
+    src: &str,
+    images: &ImageCache,
+    image_tick: &Signal<u64>,
+) -> Node {
     let initial = images.get_or_decode_image(src);
     let node = Node::new("div", ImageWidget::new(initial.clone()));
     if initial.is_some() {

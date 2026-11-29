@@ -1,17 +1,31 @@
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::atomic::{
+    AtomicU64,
+    Ordering,
+};
+use std::{
+    io,
+    process,
+};
 
 use axum::body::Body;
 use futures_util::StreamExt;
-use sha2::{Digest, Sha256};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-use crate::error::ApiError;
 use semver::Version;
-use std::io;
-use std::process;
+use sha2::{
+    Digest,
+    Sha256,
+};
 use tokio::fs;
 use tokio::fs::File;
+use tokio::io::{
+    AsyncReadExt,
+    AsyncWriteExt,
+};
+
+use crate::error::ApiError;
 
 pub fn release_version(text: &str) -> Option<Version> {
     if text.len() > 64
@@ -74,7 +88,11 @@ pub fn tmp_path(root: &Path) -> PathBuf {
     ))
 }
 
-pub async fn receive(root: &Path, body: Body, max: u64) -> Result<Received, ApiError> {
+pub async fn receive(
+    root: &Path,
+    body: Body,
+    max: u64,
+) -> Result<Received, ApiError> {
     let tmp = tmp_path(root);
     fs::create_dir_all(tmp.parent().expect("has a parent"))
         .await
@@ -110,7 +128,10 @@ pub async fn receive(root: &Path, body: Body, max: u64) -> Result<Received, ApiE
     }
 }
 
-pub async fn read_capped(body: Body, max: usize) -> Result<Vec<u8>, ApiError> {
+pub async fn read_capped(
+    body: Body,
+    max: usize,
+) -> Result<Vec<u8>, ApiError> {
     let mut out = Vec::new();
     let mut stream = body.into_data_stream();
     while let Some(chunk) = stream.next().await {
@@ -137,14 +158,21 @@ pub async fn file_hash(path: &Path) -> io::Result<(String, u64)> {
     }
 }
 
-pub async fn commit(tmp: &Path, dest: &Path) -> Result<(), ApiError> {
+pub async fn commit(
+    tmp: &Path,
+    dest: &Path,
+) -> Result<(), ApiError> {
     if let Some(dir) = dest.parent() {
         fs::create_dir_all(dir).await.map_err(ApiError::internal)?;
     }
     fs::rename(tmp, dest).await.map_err(ApiError::internal)
 }
 
-pub async fn write_atomic(root: &Path, dest: &Path, bytes: &[u8]) -> Result<(), ApiError> {
+pub async fn write_atomic(
+    root: &Path,
+    dest: &Path,
+    bytes: &[u8],
+) -> Result<(), ApiError> {
     let tmp = tmp_path(root);
     fs::create_dir_all(tmp.parent().expect("has a parent"))
         .await
@@ -153,11 +181,18 @@ pub async fn write_atomic(root: &Path, dest: &Path, bytes: &[u8]) -> Result<(), 
     commit(&tmp, dest).await
 }
 
-pub fn parts_dir(root: &Path, version: &str, name: &str) -> PathBuf {
+pub fn parts_dir(
+    root: &Path,
+    version: &str,
+    name: &str,
+) -> PathBuf {
     root.join(".tmp").join("parts").join(version).join(name)
 }
 
-pub async fn assemble(root: &Path, parts: &[PathBuf]) -> Result<Received, ApiError> {
+pub async fn assemble(
+    root: &Path,
+    parts: &[PathBuf],
+) -> Result<Received, ApiError> {
     let tmp = tmp_path(root);
     fs::create_dir_all(tmp.parent().expect("has a parent"))
         .await

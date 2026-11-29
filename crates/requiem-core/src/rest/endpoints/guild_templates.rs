@@ -20,7 +20,10 @@ pub struct GuildTemplate {
     pub system_channel_id: Option<&'static str>,
 }
 
-const fn category(id: &'static str, name: &'static str) -> TemplateChannel {
+const fn category(
+    id: &'static str,
+    name: &'static str,
+) -> TemplateChannel {
     TemplateChannel {
         id,
         parent_id: None,
@@ -29,7 +32,11 @@ const fn category(id: &'static str, name: &'static str) -> TemplateChannel {
     }
 }
 
-const fn text(id: &'static str, parent: &'static str, name: &'static str) -> TemplateChannel {
+const fn text(
+    id: &'static str,
+    parent: &'static str,
+    name: &'static str,
+) -> TemplateChannel {
     TemplateChannel {
         id,
         parent_id: Some(parent),
@@ -38,7 +45,11 @@ const fn text(id: &'static str, parent: &'static str, name: &'static str) -> Tem
     }
 }
 
-const fn voice(id: &'static str, parent: &'static str, name: &'static str) -> TemplateChannel {
+const fn voice(
+    id: &'static str,
+    parent: &'static str,
+    name: &'static str,
+) -> TemplateChannel {
     TemplateChannel {
         id,
         parent_id: Some(parent),

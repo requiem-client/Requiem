@@ -1,11 +1,14 @@
-use crate::rest;
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 use thiserror::Error;
 
 use super::api::ApiError;
 use super::captcha::CaptchaSolution;
 use crate::config::BackendConfig;
 use crate::properties::SuperProperties;
+use crate::rest;
 
 #[derive(Debug, Error)]
 pub enum LoginError {

@@ -19,7 +19,10 @@ impl TokenStore {
         Self::in_service(SERVICE, account)
     }
 
-    pub(crate) fn in_service(service: &'static str, account: impl Into<String>) -> Self {
+    pub(crate) fn in_service(
+        service: &'static str,
+        account: impl Into<String>,
+    ) -> Self {
         Self {
             service,
             account: account.into(),
@@ -30,7 +33,10 @@ impl TokenStore {
         Ok(Entry::new(self.service, &self.account)?)
     }
 
-    pub fn save(&self, token: &str) -> Result<(), TokenStoreError> {
+    pub fn save(
+        &self,
+        token: &str,
+    ) -> Result<(), TokenStoreError> {
         self.entry()?.set_password(token)?;
         Ok(())
     }

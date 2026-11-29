@@ -1,50 +1,65 @@
-use crate::models::user_profile::ConnectedAccount;
-use crate::models::user_profile::MutualFriend;
-use crate::models;
-use crate::presence;
-use crate::query;
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::rest::endpoints::relationships::location;
-use crate::rest::endpoints::relationships;
-use crate::rest::endpoints::users;
-use crate::ui::author_style;
-use crate::ui::channel_sidebar;
-use crate::ui::classes::full_profile;
-use crate::ui::classes::full_profile as cls;
-use crate::ui::custom_status::BubbleContent;
-use crate::ui::custom_status;
-use crate::ui::dim;
-use crate::ui::media_viewer;
-use crate::ui::profile_card as ui_profile_card;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::guild;
-use crate::utils::link;
-use crate::utils::time;
-use requiem_ui::classes::modal;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Justify, Padding, StackProps};
-use requiem_ui::components::{ButtonSize, ButtonVariant};
-use requiem_ui::components::{TextLinkProps, TextLinkVariant, menu};
-use requiem_ui::icons::Icon;
-use requiem_ui::widget::primitives::StatusCutout;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::env;
 use std::rc::Rc;
-use std::sync::Arc;
-use std::sync::OnceLock;
+use std::sync::{
+    Arc,
+    OnceLock,
+};
 
+use requiem_ui::classes::modal;
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, MenuItem, TabBarProps, TabItem,
-    TextInputProps, TextProps, TooltipProps, avatar_with_status, div, icon,
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    Justify,
+    MenuItem,
+    Padding,
+    StackProps,
+    TabBarProps,
+    TabItem,
+    TextInputProps,
+    TextLinkProps,
+    TextLinkVariant,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    avatar_with_status,
+    div,
+    icon,
+    menu,
     scroll_view,
 };
+use requiem_ui::icons::{
+    CHAT,
+    CIRCLE_CHECK,
+    CIRCLE_PLUS,
+    CLYDE,
+    DENY,
+    Icon,
+    MORE_HORIZONTAL,
+    PENCIL,
+    SHOP,
+    USER_PLUS,
+    WARNING,
+    WINDOW_LAUNCH,
+    X_SMALL,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
 use requiem_ui::widget::primitives::{
-    ClickAreaWidget, ImageWidget, ModalBackdropWidget, ModalPanelWidget, PresenceStatus,
+    ClickAreaWidget,
+    ImageWidget,
+    ModalBackdropWidget,
+    ModalPanelWidget,
+    PresenceStatus,
+    StatusCutout,
 };
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
@@ -52,17 +67,64 @@ use skia_safe::font_style::Weight;
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
 use crate::models::id::marker::UserMarker;
-use crate::models::{Id, Role, UserProfile};
-use crate::query::QueryClient;
-use crate::rest::{HttpClient, RestError};
-use crate::state::AppState;
-use crate::ui::profile_popout::{
-    self, ColorBoxWidget, FullProfileTab, FullProfileTarget, ProfileOverlays,
+use crate::models::user_profile::{
+    ConnectedAccount,
+    MutualFriend,
 };
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::icons::{
-    CHAT, CIRCLE_CHECK, CIRCLE_PLUS, CLYDE, DENY, MORE_HORIZONTAL, PENCIL, SHOP, USER_PLUS,
-    WARNING, WINDOW_LAUNCH, X_SMALL,
+use crate::models::{
+    Id,
+    Role,
+    UserProfile,
+};
+use crate::query::QueryClient;
+use crate::rest::endpoints::relationships::{
+    BLOCKED,
+    location,
+};
+use crate::rest::endpoints::{
+    relationships,
+    users,
+};
+use crate::rest::{
+    HttpClient,
+    RestError,
+};
+use crate::state::AppState;
+use crate::ui::classes::{
+    full_profile,
+    full_profile as cls,
+};
+use crate::ui::custom_status::BubbleContent;
+use crate::ui::profile_popout::{
+    self,
+    ColorBoxWidget,
+    FullProfileTab,
+    FullProfileTarget,
+    ProfileOverlays,
+};
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    author_style,
+    channel_sidebar,
+    custom_status,
+    dim,
+    media_viewer,
+    profile_card as ui_profile_card,
+    twemoji,
+};
+use crate::utils::{
+    guild,
+    link,
+    time,
+};
+use crate::{
+    models,
+    presence,
+    query,
+    ui,
 };
 
 const BLOCK_GUIDE_URL: &str = "https://support.discord.com/hc/en-us/articles/217916488";
@@ -106,7 +168,10 @@ impl FullProfileState {
         }
     }
 
-    pub fn open_on(&self, target: FullProfileTarget) {
+    pub fn open_on(
+        &self,
+        target: FullProfileTarget,
+    ) {
         self.tab.set(match target.tab {
             FullProfileTab::First => "",
             FullProfileTab::MutualFriends => TAB_FRIENDS,
@@ -132,7 +197,10 @@ impl FullProfileState {
     }
 }
 
-pub fn section(heading: &str, content: Node) -> Node {
+pub fn section(
+    heading: &str,
+    content: Node,
+) -> Node {
     StackProps::vertical()
         .full_width(false)
         .build()
@@ -217,9 +285,8 @@ pub fn build(
         } else {
             guild_id.and_then(|g| state.members.custom_status_of(g, user_id))
         };
-        let all_roles = guild_id.map(|guild_id| {
-            Arc::new(author_style::guild_roles(state, guild_id))
-        });
+        let all_roles =
+            guild_id.map(|guild_id| Arc::new(author_style::guild_roles(state, guild_id)));
         let relationship = profile_popout::relationship_kind(&state.relationships, user_id);
         let ctx = Ctx {
             target,
@@ -270,7 +337,10 @@ fn user_layout(ctx: &Ctx<'_>) -> Node {
     div().class(cls::INNER).child(columns)
 }
 
-fn banner(ctx: &Ctx<'_>, class: &'static str) -> Node {
+fn banner(
+    ctx: &Ctx<'_>,
+    class: &'static str,
+) -> Node {
     let user = &ctx.profile.user;
     match user.banner.as_deref().and_then(|hash| {
         ctx.images
@@ -291,7 +361,10 @@ fn banner(ctx: &Ctx<'_>, class: &'static str) -> Node {
     }
 }
 
-fn avatar_120(ctx: &Ctx<'_>, class: &str) -> Node {
+fn avatar_120(
+    ctx: &Ctx<'_>,
+    class: &str,
+) -> Node {
     let user = &ctx.profile.user;
     let mut props = ui::user_avatar_props(user.id, &user.discriminator, ctx.fonts);
     if let Some(image) = user.avatar.as_deref().and_then(|hash| {
@@ -362,13 +435,8 @@ fn profile_card(ctx: &Ctx<'_>) -> Node {
         );
     } else if let Some(status) = &ctx.custom_status {
         header = header.child(
-            custom_status::bubble(
-                BubbleContent::Status(status),
-                None,
-                ctx.images,
-                ctx.backend,
-            )
-            .class(cls::BUBBLE),
+            custom_status::bubble(BubbleContent::Status(status), None, ctx.images, ctx.backend)
+                .class(cls::BUBBLE),
         );
     }
 
@@ -612,12 +680,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                 u.more_open.set(false);
                 let Some(http) = h.clone() else { return };
                 q.mutate(Vec::new(), move || async move {
-                    relationships::ignore(
-                        &http,
-                        user_id,
-                        location::PROFILE_OVERFLOW_MENU,
-                    )
-                    .await
+                    relationships::ignore(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
                 });
             },
         ));
@@ -629,12 +692,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                     u.more_open.set(false);
                     let Some(http) = h.clone() else { return };
                     q.mutate(Vec::new(), move || async move {
-                        relationships::remove(
-                            &http,
-                            user_id,
-                            location::PROFILE_OVERFLOW_MENU,
-                        )
-                        .await
+                        relationships::remove(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
                     });
                 },
             ));
@@ -651,11 +709,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                 requiem_i18n::t!("full-profile-block"),
                 move || {
                     overlays.full_profile_ui.more_open.set(false);
-                    overlays.confirm_block(
-                        user_id,
-                        name.clone(),
-                        location::PROFILE_OVERFLOW_MENU,
-                    );
+                    overlays.confirm_block(user_id, name.clone(), location::PROFILE_OVERFLOW_MENU);
                 },
             ));
         }
@@ -708,12 +762,9 @@ fn member_since(ctx: &Ctx<'_>) -> Node {
                 .build()
                 .child(TooltipProps::default().text(&guild.name).build(icon))
                 .child(
-                    TextProps::styled(
-                        time::date_label(joined),
-                        TextVariant::TEXT_SM_NORMAL,
-                    )
-                    .color(TEXT_DEFAULT)
-                    .build(),
+                    TextProps::styled(time::date_label(joined), TextVariant::TEXT_SM_NORMAL)
+                        .color(TEXT_DEFAULT)
+                        .build(),
                 );
             row = row
                 .child(
@@ -731,7 +782,11 @@ fn member_since(ctx: &Ctx<'_>) -> Node {
     row
 }
 
-fn guild_icon(guild: &models::Guild, size: f32, ctx: &Ctx<'_>) -> Node {
+fn guild_icon(
+    guild: &models::Guild,
+    size: f32,
+    ctx: &Ctx<'_>,
+) -> Node {
     if let Some(image) = guild.icon.as_deref().and_then(|hash| {
         ctx.images
             .get_or_decode_image(&ctx.backend.guild_icon_url(guild.id, hash))
@@ -826,7 +881,7 @@ fn note_field(ctx: &Ctx<'_>) -> Node {
         .placeholder(requiem_i18n::t!("full-profile-click-to-add-a-note").to_string())
         .font_size(14.0_f32)
         .color(TEXT_DEFAULT)
-        .placeholder_color(Color::from_rgb(0x96, 0x97, 0x9e))
+        .placeholder_color(Color::from_rgb(0x96, 0x97, 0x9E))
         .multiline(true)
         .max_length(256_usize)
         .insets((4.0_f32, 4.0_f32))
@@ -1343,7 +1398,11 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         .child(div().class(cls::TAB_PANEL).child(panel))
 }
 
-pub fn empty_state(title: Node, line: &str, extra: Vec<Node>) -> Node {
+pub fn empty_state(
+    title: Node,
+    line: &str,
+    extra: Vec<Node>,
+) -> Node {
     let text_block = div().class(cls::EMPTY_TEXT).child(title).child(
         TextProps::styled(line.to_string(), TextVariant::TEXT_SM_NORMAL)
             .color(TEXT_DEFAULT)
@@ -1556,21 +1615,21 @@ fn mutual_friend_list(ctx: &Ctx<'_>) -> Vec<MutualFriend> {
     if let Some(http) = ctx.http.cloned() {
         let key = format!("mutual-friends:{user_id}");
         let fetched = if ctx.state.users.should_fetch_mutual_friends(user_id, count) {
-            Some(ctx.queries.query_default::<Vec<MutualFriend>, _, RestError>(
-                &key,
-                move || async move {
-                    users::get_mutual_friends(&http, user_id).await
-                },
-            ))
+            Some(
+                ctx.queries
+                    .query_default::<Vec<MutualFriend>, _, RestError>(&key, move || async move {
+                        users::get_mutual_friends(&http, user_id).await
+                    }),
+            )
         } else {
-            ctx.queries.peek::<Vec<MutualFriend>>(&key).map(|data| {
-                query::QueryResult {
+            ctx.queries
+                .peek::<Vec<MutualFriend>>(&key)
+                .map(|data| query::QueryResult {
                     data: Some(data),
                     error: None,
                     is_loading: false,
                     is_fetching: false,
-                }
-            })
+                })
         };
         if let Some(friends) = fetched.and_then(|result| result.data) {
             ctx.state.users.set_mutual_friends(user_id, &friends);
@@ -1783,7 +1842,13 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
     } else {
         let mut bio = scroll_view().class(cls::BOT_BIO);
         if !user.bio.trim().is_empty() {
-            bio = bio.child(ui_profile_card::bio_text(&user.bio, 14.0, 18.0, ctx.images, ctx.backend));
+            bio = bio.child(ui_profile_card::bio_text(
+                &user.bio,
+                14.0,
+                18.0,
+                ctx.images,
+                ctx.backend,
+            ));
         }
         if let Some(roles) = roles_section(ctx) {
             bio = bio.child(section(&requiem_i18n::t!("full-profile-roles"), roles));
@@ -2176,7 +2241,11 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
         .child(div().class(cls::COLUMNS).child(card).child(column))
 }
 
-pub fn plugin_profile_modal(content: Node, open: ToggleState, on_close: Rc<dyn Fn()>) -> Node {
+pub fn plugin_profile_modal(
+    content: Node,
+    open: ToggleState,
+    on_close: Rc<dyn Fn()>,
+) -> Node {
     let dismiss = on_close.clone();
     let backdrop = ModalBackdropWidget::new(open).with_on_click(move || dismiss());
     let close = ButtonProps::default()

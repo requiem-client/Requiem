@@ -2,13 +2,21 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use requiem_assets::manifest::{EntryKind, Manifest};
+use requiem_assets::manifest::{
+    EntryKind,
+    Manifest,
+};
+use reqwest::{
+    Client,
+    header,
+};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 
-use crate::{Error, Result};
-use reqwest::Client;
-use reqwest::header;
+use crate::{
+    Error,
+    Result,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UrlHealth {
@@ -33,7 +41,11 @@ pub fn manifest_urls(manifest: &Manifest) -> BTreeMap<String, Option<u64>> {
     urls
 }
 
-async fn check_one(client: &Client, url: String, expected_size: Option<u64>) -> UrlHealth {
+async fn check_one(
+    client: &Client,
+    url: String,
+    expected_size: Option<u64>,
+) -> UrlHealth {
     let response = match client.head(&url).send().await {
         Ok(r) => r,
         Err(e) => {
@@ -102,10 +114,19 @@ pub async fn check_urls(urls: BTreeMap<String, Option<u64>>) -> Result<Vec<UrlHe
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use requiem_assets::manifest::{BuildRef, ChunkRef, ClientInfo, Entry};
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use requiem_assets::manifest::{
+        BuildRef,
+        ChunkRef,
+        ClientInfo,
+        Entry,
+    };
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::TcpListener;
+
+    use super::*;
 
     async fn serve() -> String {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

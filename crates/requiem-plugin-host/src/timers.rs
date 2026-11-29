@@ -1,8 +1,15 @@
 use std::collections::HashMap;
-use std::sync::mpsc;
-use std::sync::{Mutex, OnceLock, Weak};
+use std::sync::{
+    Mutex,
+    OnceLock,
+    Weak,
+    mpsc,
+};
 use std::thread::Builder;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 pub fn monotonic_ms() -> u64 {
     static START: OnceLock<Instant> = OnceLock::new();
@@ -90,7 +97,10 @@ impl Timers {
         Timers { tx: Mutex::new(tx) }
     }
 
-    fn send(&self, command: Command) {
+    fn send(
+        &self,
+        command: Command,
+    ) {
         let _ = self
             .tx
             .lock()
@@ -98,7 +108,13 @@ impl Timers {
             .send(command);
     }
 
-    pub fn set(&self, plugin: &str, id: String, delay: Duration, repeat: bool) {
+    pub fn set(
+        &self,
+        plugin: &str,
+        id: String,
+        delay: Duration,
+        repeat: bool,
+    ) {
         self.send(Command::Set {
             plugin: plugin.to_string(),
             id,
@@ -107,14 +123,21 @@ impl Timers {
         });
     }
 
-    pub fn clear(&self, plugin: &str, id: &str) {
+    pub fn clear(
+        &self,
+        plugin: &str,
+        id: &str,
+    ) {
         self.send(Command::Clear {
             plugin: plugin.to_string(),
             id: id.to_string(),
         });
     }
 
-    pub fn clear_plugin(&self, plugin: &str) {
+    pub fn clear_plugin(
+        &self,
+        plugin: &str,
+    ) {
         self.send(Command::ClearPlugin {
             plugin: plugin.to_string(),
         });

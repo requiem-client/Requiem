@@ -1,17 +1,26 @@
-use std::alloc;
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::cmp::Reverse;
-use std::cmp::Ordering as CmpOrdering;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::cmp::{
+    Ordering as CmpOrdering,
+    Reverse,
+};
 use std::collections::HashMap;
-use std::env;
 #[cfg(windows)]
 use std::mem;
-use std::ptr;
 use std::sync::OnceLock;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{
+    AtomicUsize,
+    Ordering,
+};
 use std::time::Instant;
+use std::{
+    alloc,
+    env,
+    ptr,
+};
+
 #[cfg(windows)]
 use windows_sys::Win32::System::LibraryLoader::GetModuleFileNameW;
 #[cfg(windows)]
@@ -21,8 +30,6 @@ use windows_sys::Win32::System::Memory::HEAP_SUMMARY;
 #[cfg(windows)]
 use windows_sys::Win32::System::Memory::HeapSummary;
 #[cfg(windows)]
-use windows_sys::Win32::System::Memory::MEMORY_BASIC_INFORMATION;
-#[cfg(windows)]
 use windows_sys::Win32::System::Memory::MEM_COMMIT;
 #[cfg(windows)]
 use windows_sys::Win32::System::Memory::MEM_IMAGE;
@@ -30,6 +37,8 @@ use windows_sys::Win32::System::Memory::MEM_IMAGE;
 use windows_sys::Win32::System::Memory::MEM_MAPPED;
 #[cfg(windows)]
 use windows_sys::Win32::System::Memory::MEM_PRIVATE;
+#[cfg(windows)]
+use windows_sys::Win32::System::Memory::MEMORY_BASIC_INFORMATION;
 #[cfg(windows)]
 use windows_sys::Win32::System::Memory::VirtualQuery;
 #[cfg(windows)]
@@ -92,7 +101,10 @@ pub enum Phase {
     Present,
 }
 
-pub fn time<R>(phase: Phase, f: impl FnOnce() -> R) -> R {
+pub fn time<R>(
+    phase: Phase,
+    f: impl FnOnce() -> R,
+) -> R {
     let start = Instant::now();
     let result = f();
     let ms = start.elapsed().as_secs_f64() * 1000.0;
@@ -176,7 +188,10 @@ static HEAP_BYTES: AtomicUsize = AtomicUsize::new(0);
 // SAFETY: every method forwards to `System` with the arguments it was given, so `System`'s
 // allocator contract carries over; the counters have no effect on the returned memory.
 unsafe impl alloc::GlobalAlloc for CountingAlloc {
-    unsafe fn alloc(&self, layout: alloc::Layout) -> *mut u8 {
+    unsafe fn alloc(
+        &self,
+        layout: alloc::Layout,
+    ) -> *mut u8 {
         // SAFETY: the caller upholds `GlobalAlloc::alloc`'s contract for `layout`.
         let ptr = unsafe { alloc::System.alloc(layout) };
         if !ptr.is_null() {
@@ -184,13 +199,20 @@ unsafe impl alloc::GlobalAlloc for CountingAlloc {
         }
         ptr
     }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: alloc::Layout) {
+    unsafe fn dealloc(
+        &self,
+        ptr: *mut u8,
+        layout: alloc::Layout,
+    ) {
         // SAFETY: the caller upholds `GlobalAlloc::dealloc`'s contract: `ptr` came from this
         // allocator with `layout`.
         unsafe { alloc::System.dealloc(ptr, layout) };
         HEAP_BYTES.fetch_sub(layout.size(), Ordering::Relaxed);
     }
-    unsafe fn alloc_zeroed(&self, layout: alloc::Layout) -> *mut u8 {
+    unsafe fn alloc_zeroed(
+        &self,
+        layout: alloc::Layout,
+    ) -> *mut u8 {
         // SAFETY: the caller upholds `GlobalAlloc::alloc_zeroed`'s contract for `layout`.
         let ptr = unsafe { alloc::System.alloc_zeroed(layout) };
         if !ptr.is_null() {
@@ -198,7 +220,12 @@ unsafe impl alloc::GlobalAlloc for CountingAlloc {
         }
         ptr
     }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: alloc::Layout, new_size: usize) -> *mut u8 {
+    unsafe fn realloc(
+        &self,
+        ptr: *mut u8,
+        layout: alloc::Layout,
+        new_size: usize,
+    ) -> *mut u8 {
         // SAFETY: the caller upholds `GlobalAlloc::realloc`'s contract: `ptr` came from this
         // allocator with `layout`, and `new_size` is valid.
         let new_ptr = unsafe { alloc::System.realloc(ptr, layout, new_size) };
@@ -380,7 +407,10 @@ pub fn profile_paint() -> bool {
     *ON.get_or_init(|| env::var("UI_PROFILE_PAINT").is_ok())
 }
 
-pub fn record_widget_paint(name: String, ms: f64) {
+pub fn record_widget_paint(
+    name: String,
+    ms: f64,
+) {
     WIDGET_PAINT.with(|m| {
         let mut m = m.borrow_mut();
         let entry = m.entry(name).or_insert((0.0, 0));

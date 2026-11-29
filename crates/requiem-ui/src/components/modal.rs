@@ -1,21 +1,33 @@
-use crate::classes::modal as classes_modal;
-use crate::colors::{TEXT_DEFAULT, TEXT_PLACEHOLDER, TEXT_SECONDARY, TEXT_STRONG};
-use crate::font_system;
-use crate::icons;
-use crate::typography::TextVariant;
-use crate::widget::primitives::ButtonWidget;
 use std::rc::Rc;
-
-use crate::font_system::TextFonts;
-
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{ModalBackdropWidget, ModalPanelWidget, TextInputWidget};
 
 use super::container::div;
 use super::icon::icon;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::modal as classes_modal;
+use crate::colors::{
+    TEXT_DEFAULT,
+    TEXT_PLACEHOLDER,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use crate::font_system::TextFonts;
 use crate::icons::TEXT;
+use crate::node::Node;
+use crate::typography::TextVariant;
+use crate::widget::anim::ToggleState;
+use crate::widget::primitives::{
+    ButtonWidget,
+    ModalBackdropWidget,
+    ModalPanelWidget,
+    TextInputWidget,
+};
+use crate::{
+    font_system,
+    icons,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ModalSize {
@@ -142,7 +154,10 @@ crate::builder_fields!(ModalProps {
 });
 
 impl ModalProps {
-    pub fn heading(self, text: impl Into<String>) -> Self {
+    pub fn heading(
+        self,
+        text: impl Into<String>,
+    ) -> Self {
         self.title(
             super::heading::HeadingProps::new(super::heading::HeadingLevel::H1, text)
                 .variant(TextVariant::HEADING_LG_SEMIBOLD)
@@ -198,11 +213,7 @@ pub fn modal(props: ModalProps) -> Node {
     if let Some(controls) = props.controls {
         panel = panel
             .child(div().class(classes_modal::MODAL_BODY_SPACER_TOP))
-            .child(
-                div()
-                    .class(classes_modal::MODAL_CONTROLS)
-                    .child(controls),
-            );
+            .child(div().class(classes_modal::MODAL_CONTROLS).child(controls));
     }
 
     let list_mode = props.list.is_some();
@@ -301,14 +312,10 @@ fn build_header(
         .child(title.class(classes_modal::MODAL_TITLE));
 
     if dismissable {
-        let close_btn =
-            ButtonWidget::new().with_on_click(move || on_dismiss());
+        let close_btn = ButtonWidget::new().with_on_click(move || on_dismiss());
         let close_node = Node::new("button", close_btn)
             .class(classes_modal::MODAL_CLOSE_BTN)
-            .child(
-                icon(icons::X_LARGE, TEXT_SECONDARY)
-                    .class(classes_modal::MODAL_CLOSE_ICON),
-            );
+            .child(icon(icons::X_LARGE, TEXT_SECONDARY).class(classes_modal::MODAL_CLOSE_ICON));
         row = row.child(close_node);
     }
 
@@ -317,9 +324,8 @@ fn build_header(
     if let Some(subtitle) = subtitle {
         let mut subtitle_row = div().class(classes_modal::MODAL_SUBTITLE_ROW);
         if subtitle_icon {
-            subtitle_row = subtitle_row.child(
-                icon(TEXT, TEXT_SECONDARY).class(classes_modal::MODAL_SUBTITLE_ICON),
-            );
+            subtitle_row = subtitle_row
+                .child(icon(TEXT, TEXT_SECONDARY).class(classes_modal::MODAL_SUBTITLE_ICON));
         }
         subtitle_row = subtitle_row.child(text(TextProps {
             content: subtitle,
@@ -340,7 +346,10 @@ fn build_header(
     header
 }
 
-pub fn modal_search_box(placeholder: &str, placeholder_color: skia_safe::Color) -> Node {
+pub fn modal_search_box(
+    placeholder: &str,
+    placeholder_color: skia_safe::Color,
+) -> Node {
     let fonts = font_system::resolve(None);
     let input = TextInputWidget::new(
         "",
@@ -355,10 +364,7 @@ pub fn modal_search_box(placeholder: &str, placeholder_color: skia_safe::Color) 
     div()
         .class(classes_modal::MODAL_SEARCH_BOX)
         .focus_ring_host()
-        .child(
-            icon(icons::MAGNIFYING_GLASS, TEXT_STRONG)
-                .class(classes_modal::MODAL_SEARCH_ICON),
-        )
+        .child(icon(icons::MAGNIFYING_GLASS, TEXT_STRONG).class(classes_modal::MODAL_SEARCH_ICON))
         .child(Node::new("div", input).class(classes_modal::MODAL_SEARCH_INPUT))
 }
 

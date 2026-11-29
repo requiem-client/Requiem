@@ -1,30 +1,27 @@
+use std::path::Path;
+
 use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::format::Pixel;
 use ffmpeg_next::format;
+use ffmpeg_next::format::Pixel;
 use ffmpeg_next::frame::Video;
 use ffmpeg_next::media::Type;
 use ffmpeg_next::software::scaling::Context as ScalingContext;
 use ffmpeg_next::software::scaling::flag::Flags;
-use skia_safe::images;
-use std::path::Path;
-
-use skia_safe::Image;
+use skia_safe::{
+    Image,
+    images,
+};
 
 /// Longest edge of the decoded frame; the tray shows it at 200px, so this leaves room for HiDPI.
 const MAX_EDGE: u32 = 400;
 
 /// Decodes the first frame of a video file as an upscaled-free RGBA image.
 pub fn first_frame(path: &Path) -> Result<Image, String> {
-
     ffmpeg_next::init().map_err(|e| e.to_string())?;
     let mut input = format::input(path).map_err(|e| format!("open: {e}"))?;
-    let stream = input
-        .streams()
-        .best(Type::Video)
-        .ok_or("no video stream")?;
+    let stream = input.streams().best(Type::Video).ok_or("no video stream")?;
     let index = stream.index();
-    let context = Context::from_parameters(stream.parameters())
-        .map_err(|e| e.to_string())?;
+    let context = Context::from_parameters(stream.parameters()).map_err(|e| e.to_string())?;
     let mut decoder = context
         .decoder()
         .video()

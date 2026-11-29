@@ -7,14 +7,37 @@ mod keys;
 mod manifest;
 mod stage;
 
-pub use artifact::{ArtifactCheck, sha256_hex};
-pub use envelope::{Signed, sign_key_from_seed};
+pub use artifact::{
+    ArtifactCheck,
+    sha256_hex,
+};
+pub use ed25519_dalek::{
+    SigningKey,
+    VerifyingKey,
+};
+pub use envelope::{
+    Signed,
+    sign_key_from_seed,
+};
 pub use error::Error;
-pub use keys::{KeyEntry, KeySet, KeysDocument, RotationStatement, fingerprint, official_keys};
-pub use manifest::{Artifact, Decision, Policy, UpdateManifest};
-pub use stage::{ExtractRules, extract_zip};
-
-pub use ed25519_dalek::{SigningKey, VerifyingKey};
+pub use keys::{
+    KeyEntry,
+    KeySet,
+    KeysDocument,
+    RotationStatement,
+    fingerprint,
+    official_keys,
+};
+pub use manifest::{
+    Artifact,
+    Decision,
+    Policy,
+    UpdateManifest,
+};
+pub use stage::{
+    ExtractRules,
+    extract_zip,
+};
 
 pub const KIND_UPDATE: &str = "update-manifest";
 

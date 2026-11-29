@@ -1,14 +1,29 @@
-use crate::classes::slider as cls;
-use crate::paint as crate_paint;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use skia_safe::{Canvas, Color, MaskFilter, Paint, PaintStyle, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    MaskFilter,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+};
 
-use crate::event::{EventResult, MouseButton, UiEvent};
+use crate::classes::slider as cls;
+use crate::event::{
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
 use crate::node::Node;
+use crate::paint as crate_paint;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 const INSET: f32 = 5.0;
 const BAR: f32 = 4.0;
@@ -30,7 +45,11 @@ impl SliderWidget {
         ((self.value.get() - self.min) / span).clamp(0.0, 1.0)
     }
 
-    fn pick(&self, x: f32, rect: AbsoluteRect) {
+    fn pick(
+        &self,
+        x: f32,
+        rect: AbsoluteRect,
+    ) {
         let fraction = ((x - rect.x - INSET) / (rect.width - 2.0 * INSET).max(1.0)).clamp(0.0, 1.0);
         let next = self.min + fraction * (self.max - self.min);
         self.value.set(next);
@@ -40,7 +59,12 @@ impl SliderWidget {
 }
 
 impl Widget for SliderWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let alpha = if self.disabled { 0.5 } else { 1.0 };
         let with_alpha = |color: Color| color.with_a((color.a() as f32 * alpha) as u8);
         let fraction = self.fraction();
@@ -107,12 +131,16 @@ impl Widget for SliderWidget {
         ring.set_color(with_alpha(
             style
                 .outline_color
-                .unwrap_or(Color::from_argb(51, 0x97, 0x97, 0x9f)),
+                .unwrap_or(Color::from_argb(51, 0x97, 0x97, 0x9F)),
         ));
         canvas.draw_oval(grabber.with_inset((0.5, 0.5)), &ring);
     }
 
-    fn handle_event(&mut self, event: &UiEvent, rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        rect: AbsoluteRect,
+    ) -> EventResult {
         if self.disabled {
             return EventResult::Ignored;
         }
@@ -180,12 +208,18 @@ crate::builder_fields!(SliderProps {
 });
 
 impl SliderProps {
-    pub fn on_change(mut self, on_change: impl Fn(f32) + 'static) -> Self {
+    pub fn on_change(
+        mut self,
+        on_change: impl Fn(f32) + 'static,
+    ) -> Self {
         self.on_change = Rc::new(on_change);
         self
     }
 
-    pub fn overlay(mut self, overlay: impl Fn() -> f32 + 'static) -> Self {
+    pub fn overlay(
+        mut self,
+        overlay: impl Fn() -> f32 + 'static,
+    ) -> Self {
         self.overlay = Some(Rc::new(overlay));
         self
     }

@@ -1,9 +1,21 @@
-use crate::fonts;
-use skia_safe::font_style::{Slant, Weight, Width};
+use skia_safe::font_style::{
+    Slant,
+    Weight,
+    Width,
+};
 use skia_safe::textlayout::TypefaceFontProvider;
-use skia_safe::{Data, FontMgr, FontStyle, Typeface};
+use skia_safe::{
+    Data,
+    FontMgr,
+    FontStyle,
+    Typeface,
+};
 
-use crate::style::parser::{self, StyleRule};
+use crate::fonts;
+use crate::style::parser::{
+    self,
+    StyleRule,
+};
 
 pub const DEFAULT_CSS: &str = include_str!("../themes/default.css");
 

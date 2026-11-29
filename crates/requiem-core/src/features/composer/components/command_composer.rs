@@ -1,45 +1,93 @@
-use crate::models::Permissions;
-use crate::ui::author_style::NameFill;
-use crate::ui::author_style;
-use crate::ui::built_in_commands;
-use crate::ui::classes::command_composer;
-use crate::ui::classes::command_composer as cls;
-use crate::ui::classes::message_list as classes_message_list;
-use crate::ui::commands_panel;
-use crate::ui::context_menu;
-use crate::ui::emoji_picker;
-use crate::ui::message_list;
-use crate::ui;
-use requiem_ui::clipboard;
-use requiem_ui::colors;
-use requiem_ui::components::AvatarProps;
-use requiem_ui::widget::primitives::AvatarShape;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::mem;
 use std::rc::Rc;
-use std::time::Duration;
-use std::time::Instant;
-
-use requiem_ui::colors::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::components::{
-    ButtonProps, ButtonVariant, TextInputProps, TextProps, TextVariant, div, icon,
+use std::time::{
+    Duration,
+    Instant,
 };
-use requiem_ui::event::{CursorIcon, NamedKey};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{AutocompleteCandidate, AutocompleteTrigger, ClickAreaWidget};
-use serde_json::{Value, json};
 
-use crate::models::application_command::{CommandApp, CommandEntry, CommandOption, option_type};
+use requiem_ui::colors::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
+use requiem_ui::components::{
+    AvatarProps,
+    ButtonProps,
+    ButtonVariant,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+};
+use requiem_ui::event::{
+    CursorIcon,
+    NamedKey,
+};
+use requiem_ui::icons::{
+    ANGLE_BRACKETS,
+    CIRCLE_X,
+};
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::AbsoluteRect;
+use requiem_ui::widget::primitives::{
+    AutocompleteCandidate,
+    AutocompleteTrigger,
+    AvatarShape,
+    ClickAreaWidget,
+};
+use requiem_ui::{
+    clipboard,
+    colors,
+};
+use serde_json::{
+    Value,
+    json,
+};
+
+use crate::models::application_command::{
+    CommandApp,
+    CommandEntry,
+    CommandOption,
+    option_type,
+};
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Channel, Id};
-use crate::ui::Fonts;
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
+use crate::ui;
+use crate::ui::author_style::NameFill;
+use crate::ui::classes::{
+    command_composer,
+    command_composer as cls,
+    message_list as classes_message_list,
+};
 use crate::ui::context_menus::MenuEnv;
-use crate::ui::slash_commands::{self, Invocation, ParseError};
-use requiem_ui::icons::{ANGLE_BRACKETS, CIRCLE_X};
+use crate::ui::slash_commands::{
+    self,
+    Invocation,
+    ParseError,
+};
+use crate::ui::{
+    Fonts,
+    author_style,
+    built_in_commands,
+    commands_panel,
+    context_menu,
+    emoji_picker,
+    message_list,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MentionKind {
@@ -149,7 +197,10 @@ fn structure(active: &Active) -> Structure {
     parts
 }
 
-fn remember(channel: Id<ChannelMarker>, before: Option<Active>) {
+fn remember(
+    channel: Id<ChannelMarker>,
+    before: Option<Active>,
+) {
     HISTORY.with(|h| {
         let mut all = h.borrow_mut();
         let history = all.entry(channel).or_default();
@@ -159,7 +210,11 @@ fn remember(channel: Id<ChannelMarker>, before: Option<Active>) {
     });
 }
 
-fn restore(env: &MenuEnv, channel: Id<ChannelMarker>, snapshot: Option<Active>) {
+fn restore(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    snapshot: Option<Active>,
+) {
     ACTIVE.with(|all| {
         all.update(|all| match snapshot {
             Some(mut active) => {
@@ -176,7 +231,10 @@ fn restore(env: &MenuEnv, channel: Id<ChannelMarker>, snapshot: Option<Active>) 
     reseed();
 }
 
-pub fn undo(env: &MenuEnv, channel: Id<ChannelMarker>) -> bool {
+pub fn undo(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+) -> bool {
     let Some(snapshot) = HISTORY.with(|h| {
         h.borrow_mut()
             .get_mut(&channel)
@@ -196,7 +254,10 @@ pub fn undo(env: &MenuEnv, channel: Id<ChannelMarker>) -> bool {
     true
 }
 
-pub fn redo(env: &MenuEnv, channel: Id<ChannelMarker>) -> bool {
+pub fn redo(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+) -> bool {
     let Some(snapshot) = HISTORY.with(|h| {
         h.borrow_mut()
             .get_mut(&channel)
@@ -216,7 +277,11 @@ pub fn redo(env: &MenuEnv, channel: Id<ChannelMarker>) -> bool {
     true
 }
 
-pub fn plain_undo(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str) -> bool {
+pub fn plain_undo(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    text: &str,
+) -> bool {
     let brings_back = peek(channel).is_none()
         && HISTORY.with(|h| {
             h.borrow().get(&channel).is_some_and(|history| {
@@ -227,7 +292,11 @@ pub fn plain_undo(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str) -> bool
     brings_back && undo(env, channel)
 }
 
-pub fn plain_redo(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str) -> bool {
+pub fn plain_redo(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    text: &str,
+) -> bool {
     let applies = peek(channel).is_none()
         && text.is_empty()
         && HISTORY.with(|h| {
@@ -254,7 +323,10 @@ fn peek(channel: Id<ChannelMarker>) -> Option<Active> {
     ACTIVE.with(|all| all.with_untracked(|all| all.get(&channel).cloned()))
 }
 
-fn update(channel: Id<ChannelMarker>, change: impl FnOnce(&mut Active)) {
+fn update(
+    channel: Id<ChannelMarker>,
+    change: impl FnOnce(&mut Active),
+) {
     let before = peek(channel);
     ACTIVE.with(|all| {
         all.update(|all| {
@@ -271,7 +343,11 @@ fn update(channel: Id<ChannelMarker>, change: impl FnOnce(&mut Active)) {
     }
 }
 
-pub fn begin(channel: Id<ChannelMarker>, entry: CommandEntry, app: Option<CommandApp>) {
+pub fn begin(
+    channel: Id<ChannelMarker>,
+    entry: CommandEntry,
+    app: Option<CommandApp>,
+) {
     let slots = entry
         .options
         .iter()
@@ -322,7 +398,10 @@ fn finish(channel: Id<ChannelMarker>) {
     });
 }
 
-fn seed_plain(channel: Id<ChannelMarker>, text: &str) {
+fn seed_plain(
+    channel: Id<ChannelMarker>,
+    text: &str,
+) {
     HISTORY.with(|h| h.borrow_mut().entry(channel).or_default().seed = Some(text.to_string()));
 }
 
@@ -358,7 +437,10 @@ fn keep_live_text(channel: Id<ChannelMarker>) {
     }
 }
 
-fn focus(channel: Id<ChannelMarker>, focus: Focus) {
+fn focus(
+    channel: Id<ChannelMarker>,
+    focus: Focus,
+) {
     keep_live_text(channel);
     update(channel, |a| {
         a.focus = focus;
@@ -388,7 +470,10 @@ fn line_text(active: &Active) -> String {
     text
 }
 
-fn select_all_pressed(channel: Id<ChannelMarker>, field_text: &str) -> bool {
+fn select_all_pressed(
+    channel: Id<ChannelMarker>,
+    field_text: &str,
+) -> bool {
     let again = LAST_SELECT_ALL
         .with(|last| last.get())
         .is_some_and(|at| at.elapsed() < SELECT_ALL_WINDOW);
@@ -409,7 +494,11 @@ fn all_selected(channel: Id<ChannelMarker>) -> bool {
     peek(channel).is_some_and(|a| a.all_selected)
 }
 
-fn replace_line_with(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str) {
+fn replace_line_with(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    text: &str,
+) {
     cancel(channel);
     seed_plain(channel, text);
     env.state.drafts.set(channel, text);
@@ -417,7 +506,11 @@ fn replace_line_with(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str) {
     reseed();
 }
 
-fn key_in_selection(env: &MenuEnv, channel: Id<ChannelMarker>, key: NamedKey) -> bool {
+fn key_in_selection(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    key: NamedKey,
+) -> bool {
     let Some(active) = peek(channel) else {
         return false;
     };
@@ -472,7 +565,11 @@ fn focus_end(channel: Id<ChannelMarker>) {
     focus(channel, target);
 }
 
-fn pick(channel: Id<ChannelMarker>, index: usize, filled: Filled) {
+fn pick(
+    channel: Id<ChannelMarker>,
+    index: usize,
+    filled: Filled,
+) {
     update(channel, |a| {
         a.slots[index].value = Some(filled);
         a.slots[index].draft = None;
@@ -480,7 +577,10 @@ fn pick(channel: Id<ChannelMarker>, index: usize, filled: Filled) {
     });
 }
 
-fn add_option(channel: Id<ChannelMarker>, index: usize) {
+fn add_option(
+    channel: Id<ChannelMarker>,
+    index: usize,
+) {
     keep_live_text(channel);
     update(channel, |a| {
         a.slots[index].added = true;
@@ -488,7 +588,11 @@ fn add_option(channel: Id<ChannelMarker>, index: usize) {
     });
 }
 
-fn commit_text(channel: Id<ChannelMarker>, index: usize, text: &str) -> bool {
+fn commit_text(
+    channel: Id<ChannelMarker>,
+    index: usize,
+    text: &str,
+) -> bool {
     let Some(active) = peek(channel) else {
         return false;
     };
@@ -531,7 +635,10 @@ fn commit_text(channel: Id<ChannelMarker>, index: usize, text: &str) -> bool {
     }
 }
 
-fn send(env: &MenuEnv, channel: &Channel) {
+fn send(
+    env: &MenuEnv,
+    channel: &Channel,
+) {
     let Some(active) = peek(channel.id) else {
         return;
     };
@@ -560,7 +667,10 @@ fn send(env: &MenuEnv, channel: &Channel) {
     slash_commands::dispatch(env, channel, &invocation);
 }
 
-fn backspace_in_slot(channel: Id<ChannelMarker>, index: usize) {
+fn backspace_in_slot(
+    channel: Id<ChannelMarker>,
+    index: usize,
+) {
     let Some(active) = peek(channel) else { return };
     if active.slots[index].is_chip() {
         update(channel, |a| a.slots[index].value = None);
@@ -574,7 +684,10 @@ fn backspace_in_slot(channel: Id<ChannelMarker>, index: usize) {
     }
 }
 
-fn backspace_at_tail(env: &MenuEnv, channel: &Channel) {
+fn backspace_at_tail(
+    env: &MenuEnv,
+    channel: &Channel,
+) {
     let Some(active) = peek(channel.id) else {
         return;
     };
@@ -610,7 +723,11 @@ fn backspace_at_tail(env: &MenuEnv, channel: &Channel) {
     }
 }
 
-fn step_sideways(channel: Id<ChannelMarker>, from: Option<usize>, left: bool) {
+fn step_sideways(
+    channel: Id<ChannelMarker>,
+    from: Option<usize>,
+    left: bool,
+) {
     let Some(active) = peek(channel) else { return };
     let shown: Vec<usize> = active.shown().collect();
     let target = match (from, left) {
@@ -644,7 +761,10 @@ pub struct Ctx<'a> {
     pub frame: Signal<AbsoluteRect>,
 }
 
-pub fn bar(ctx: &Ctx<'_>, active: &Active) -> Node {
+pub fn bar(
+    ctx: &Ctx<'_>,
+    active: &Active,
+) -> Node {
     let (title, description) = match active.focus {
         Focus::Slot(i) => (
             active.slots[i].option.name.clone(),
@@ -679,7 +799,10 @@ pub fn bar(ctx: &Ctx<'_>, active: &Active) -> Node {
     ])
 }
 
-pub fn line(ctx: &Ctx<'_>, active: &Active) -> Node {
+pub fn line(
+    ctx: &Ctx<'_>,
+    active: &Active,
+) -> Node {
     let channel_id = ctx.channel.id;
 
     let app_icon = if built_in_commands::is_built_in(&active.entry) {
@@ -811,7 +934,11 @@ fn value_node(value: &Filled) -> Node {
     }
 }
 
-fn pill_frame(channel_id: Id<ChannelMarker>, index: usize, pill: Node) -> Node {
+fn pill_frame(
+    channel_id: Id<ChannelMarker>,
+    index: usize,
+    pill: Node,
+) -> Node {
     Node::new(
         "div",
         ClickAreaWidget::new()
@@ -821,7 +948,11 @@ fn pill_frame(channel_id: Id<ChannelMarker>, index: usize, pill: Node) -> Node {
     .child(pill)
 }
 
-fn pill(ctx: &Ctx<'_>, active: &Active, index: usize) -> Node {
+fn pill(
+    ctx: &Ctx<'_>,
+    active: &Active,
+    index: usize,
+) -> Node {
     let slot = &active.slots[index];
     let mut inner = div().class(cls::CMD_PILL).child(key_box(&slot.option.name));
     if slot.option.required && slot.value.is_none() {
@@ -847,7 +978,11 @@ fn pill(ctx: &Ctx<'_>, active: &Active, index: usize) -> Node {
     }
 }
 
-fn live_pill(ctx: &Ctx<'_>, active: &Active, index: usize) -> Node {
+fn live_pill(
+    ctx: &Ctx<'_>,
+    active: &Active,
+    index: usize,
+) -> Node {
     let slot = &active.slots[index];
     let (env, channel) = (ctx.env.clone(), ctx.channel.clone());
     let channel_id = channel.id;
@@ -867,12 +1002,7 @@ fn live_pill(ctx: &Ctx<'_>, active: &Active, index: usize) -> Node {
     let (base, triggers) = if free_text {
         (
             message_list::chat_input_with(field(ctx, initial), Some(ctx.custom_emoji)),
-            message_list::autocomplete_triggers(
-                &ctx.env.state,
-                ctx.channel,
-                ctx.colors,
-                ctx.env,
-            ),
+            message_list::autocomplete_triggers(&ctx.env.state, ctx.channel, ctx.colors, ctx.env),
         )
     } else {
         (field(ctx, initial), value_triggers(ctx, active, index))
@@ -932,7 +1062,10 @@ fn live_pill(ctx: &Ctx<'_>, active: &Active, index: usize) -> Node {
     pill_frame(channel_id, index, pill.child(input))
 }
 
-fn tail_input(ctx: &Ctx<'_>, active: &Active) -> Node {
+fn tail_input(
+    ctx: &Ctx<'_>,
+    active: &Active,
+) -> Node {
     let (env, channel) = (ctx.env.clone(), ctx.channel.clone());
     let channel_id = channel.id;
     let missing_required = active.slots.iter().any(|s| !s.added && s.option.required);
@@ -1007,7 +1140,10 @@ fn tail_input(ctx: &Ctx<'_>, active: &Active) -> Node {
         .wants_focus()
 }
 
-fn field(ctx: &Ctx<'_>, text: String) -> TextInputProps {
+fn field(
+    ctx: &Ctx<'_>,
+    text: String,
+) -> TextInputProps {
     TextInputProps::default()
         .text(text)
         .font_size(16.0_f32)
@@ -1038,7 +1174,11 @@ fn whole_text_trigger(
     }
 }
 
-fn value_triggers(ctx: &Ctx<'_>, active: &Active, index: usize) -> Vec<AutocompleteTrigger> {
+fn value_triggers(
+    ctx: &Ctx<'_>,
+    active: &Active,
+    index: usize,
+) -> Vec<AutocompleteTrigger> {
     let option = &active.slots[index].option;
     let channel_id = ctx.channel.id;
     let chosen =
@@ -1097,9 +1237,7 @@ fn value_triggers(ctx: &Ctx<'_>, active: &Active, index: usize) -> Vec<Autocompl
             .map(|r| {
                 let color = match author_style::role_fill(r) {
                     Some(NameFill::Solid(color)) => Some(color),
-                    Some(NameFill::Gradient(colors)) => {
-                        colors.first().copied()
-                    }
+                    Some(NameFill::Gradient(colors)) => colors.first().copied(),
                     None => None,
                 };
                 AutocompleteCandidate {
@@ -1163,11 +1301,7 @@ fn value_triggers(ctx: &Ctx<'_>, active: &Active, index: usize) -> Vec<Autocompl
                 })
                 .into_iter()
                 .flatten()
-                .filter(|c| {
-                    ctx.env
-                        .state
-                        .can(c, Permissions::VIEW_CHANNEL)
-                })
+                .filter(|c| ctx.env.state.can(c, Permissions::VIEW_CHANNEL))
                 .filter_map(|c| Some((c.id, c.name.clone()?)))
                 .map(|(id, name)| AutocompleteCandidate {
                     display: name.clone(),

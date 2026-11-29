@@ -1,17 +1,28 @@
-use crate::colors;
-use crate::icon_handle;
-use crate::svg_icon;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::f32::consts;
 use std::rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use skia_safe::{Canvas, Color};
+use skia_safe::{
+    Canvas,
+    Color,
+};
 
 use crate::style::ComputedStyle;
 use crate::widget::anim::ease_out;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    colors,
+    icon_handle,
+    svg_icon,
+};
 
 pub struct ChevronWidget {
     art: Option<rc::Rc<svg_icon::ParsedSvg>>,
@@ -38,7 +49,11 @@ const REBUILD_GRACE: Duration = Duration::from_millis(150);
 const DURATION_SECS: f32 = 0.2;
 
 impl ChevronWidget {
-    pub fn new(icon: impl icon_handle::IconPath, color: Color, open: bool) -> Self {
+    pub fn new(
+        icon: impl icon_handle::IconPath,
+        color: Color,
+        open: bool,
+    ) -> Self {
         Self {
             art: icon.art(),
             color,
@@ -66,7 +81,10 @@ impl Drop for ChevronWidget {
 }
 
 impl Widget for ChevronWidget {
-    fn identify(&mut self, identity: &str) {
+    fn identify(
+        &mut self,
+        identity: &str,
+    ) {
         if !self.open || self.identity.is_some() {
             return;
         }
@@ -92,7 +110,12 @@ impl Widget for ChevronWidget {
         });
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let scale_y = if self.open {
             let t = ease_out((self.opened_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0));
             (consts::PI * t).cos()

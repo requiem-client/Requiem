@@ -1,20 +1,35 @@
-use crate::ui::classes::message_list;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::message_edit;
-use crate::ui::message_list as ui_message_list;
-use crate::ui::reactions;
-use requiem_ui::app;
-use requiem_ui::paint;
 use std::cell::RefCell;
 
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    app,
+    paint,
+};
 
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
 use crate::models::message::message_type;
-use crate::models::{Channel, Id, Message, Permissions};
+use crate::models::{
+    Channel,
+    Id,
+    Message,
+    Permissions,
+};
 use crate::state::AppState;
+use crate::ui::classes::message_list;
 use crate::ui::context_menus::MenuEnv;
+use crate::ui::{
+    context_menu,
+    context_menus,
+    message_edit,
+    message_list as ui_message_list,
+    reactions,
+};
 
 thread_local! {
 
@@ -37,20 +52,23 @@ pub fn list_id(tree: &WidgetTree) -> Option<WidgetId> {
         .map(|(id, _)| id)
 }
 
-fn message_of(tree: &WidgetTree, id: WidgetId) -> Option<Id<MessageMarker>> {
+fn message_of(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> Option<Id<MessageMarker>> {
     let node = tree.nodes.get(id)?;
-    if !node
-        .classes
-        .iter()
-        .any(|c| c == message_list::MESSAGE_ROW)
-    {
+    if !node.classes.iter().any(|c| c == message_list::MESSAGE_ROW) {
         return None;
     }
     node.dom_id.as_deref()?.parse::<u64>().ok().map(Id::new)
 }
 
 fn rows(tree: &WidgetTree) -> Vec<(WidgetId, Id<MessageMarker>)> {
-    fn walk(tree: &WidgetTree, id: WidgetId, out: &mut Vec<(WidgetId, Id<MessageMarker>)>) {
+    fn walk(
+        tree: &WidgetTree,
+        id: WidgetId,
+        out: &mut Vec<(WidgetId, Id<MessageMarker>)>,
+    ) {
         if let Some(message) = message_of(tree, id) {
             out.push((id, message));
         }
@@ -85,7 +103,10 @@ pub fn armed(tree: &WidgetTree) -> bool {
     tree.focus_visible && focused_message(tree).is_some()
 }
 
-pub fn step(tree: &mut WidgetTree, step: isize) -> bool {
+pub fn step(
+    tree: &mut WidgetTree,
+    step: isize,
+) -> bool {
     let all = rows(tree);
     let Some((row, _)) = focused_row(tree) else {
         return false;
@@ -106,7 +127,10 @@ pub fn focus_last(tree: &mut WidgetTree) -> bool {
     true
 }
 
-pub fn focus_end(tree: &mut WidgetTree, first: bool) -> bool {
+pub fn focus_end(
+    tree: &mut WidgetTree,
+    first: bool,
+) -> bool {
     let all = rows(tree);
     let Some(&(id, _)) = (if first { all.first() } else { all.last() }) else {
         return false;
@@ -115,7 +139,11 @@ pub fn focus_end(tree: &mut WidgetTree, first: bool) -> bool {
     true
 }
 
-fn message(state: &AppState, channel: Id<ChannelMarker>, id: Id<MessageMarker>) -> Option<Message> {
+fn message(
+    state: &AppState,
+    channel: Id<ChannelMarker>,
+    id: Id<MessageMarker>,
+) -> Option<Message> {
     state.messages.by_channel.with_untracked(|by_channel| {
         by_channel
             .get(&channel)?
@@ -129,7 +157,12 @@ fn editable(message: &Message) -> bool {
     matches!(message.kind, message_type::DEFAULT | message_type::REPLY)
 }
 
-pub fn text_key(tree: &WidgetTree, state: &AppState, channel: &Channel, text: &str) -> bool {
+pub fn text_key(
+    tree: &WidgetTree,
+    state: &AppState,
+    channel: &Channel,
+    text: &str,
+) -> bool {
     if !armed(tree) {
         return false;
     }
@@ -162,7 +195,11 @@ pub fn text_key(tree: &WidgetTree, state: &AppState, channel: &Channel, text: &s
     true
 }
 
-pub fn delete_focused(tree: &WidgetTree, state: &AppState, channel: &Channel) -> bool {
+pub fn delete_focused(
+    tree: &WidgetTree,
+    state: &AppState,
+    channel: &Channel,
+) -> bool {
     if !armed(tree) {
         return false;
     }
@@ -185,7 +222,11 @@ pub fn delete_focused(tree: &WidgetTree, state: &AppState, channel: &Channel) ->
     true
 }
 
-pub fn copy_focused(tree: &WidgetTree, state: &AppState, channel: &Channel) -> bool {
+pub fn copy_focused(
+    tree: &WidgetTree,
+    state: &AppState,
+    channel: &Channel,
+) -> bool {
     let Some(id) = focused_message(tree) else {
         return false;
     };
@@ -199,7 +240,10 @@ pub fn copy_focused(tree: &WidgetTree, state: &AppState, channel: &Channel) -> b
     true
 }
 
-pub fn edit_last_own(state: &AppState, channel: Id<ChannelMarker>) -> bool {
+pub fn edit_last_own(
+    state: &AppState,
+    channel: Id<ChannelMarker>,
+) -> bool {
     let Some(me) = state
         .users
         .current

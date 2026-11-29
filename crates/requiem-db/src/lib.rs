@@ -1,14 +1,32 @@
 pub mod paths;
 
-use std::fmt;
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::result;
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+    MutexGuard,
+    OnceLock,
+};
 use std::time::Duration;
+use std::{
+    fmt,
+    fs,
+    result,
+};
 
-pub use rusqlite::{Connection, Error, Result, params};
-use serde_json::{Map, Value};
+pub use rusqlite::{
+    Connection,
+    Error,
+    Result,
+    params,
+};
+use serde_json::{
+    Map,
+    Value,
+};
 
 const MIGRATIONS: &[&str] = &[
     "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
@@ -37,7 +55,10 @@ pub struct Db {
 }
 
 impl fmt::Debug for Db {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         f.write_str("Db")
     }
 }
@@ -96,7 +117,10 @@ impl Db {
         Self::configure(Connection::open_in_memory()?, false)
     }
 
-    fn configure(mut conn: Connection, file: bool) -> Result<Db> {
+    fn configure(
+        mut conn: Connection,
+        file: bool,
+    ) -> Result<Db> {
         conn.busy_timeout(Duration::from_secs(5))?;
         if file {
             conn.pragma_update(None, "journal_mode", "WAL")?;
@@ -108,7 +132,10 @@ impl Db {
         })
     }
 
-    pub fn with<R>(&self, f: impl FnOnce(&mut Connection) -> Result<R>) -> Result<R> {
+    pub fn with<R>(
+        &self,
+        f: impl FnOnce(&mut Connection) -> Result<R>,
+    ) -> Result<R> {
         f(&mut self.lock())
     }
 
@@ -116,7 +143,10 @@ impl Db {
         self.conn.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    pub fn meta(&self, key: &str) -> Option<String> {
+    pub fn meta(
+        &self,
+        key: &str,
+    ) -> Option<String> {
         self.lock()
             .query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
                 row.get(0)
@@ -124,11 +154,19 @@ impl Db {
             .ok()
     }
 
-    pub fn set_meta(&self, key: &str, value: &str) -> Result<()> {
+    pub fn set_meta(
+        &self,
+        key: &str,
+        value: &str,
+    ) -> Result<()> {
         self.lock().execute("INSERT INTO meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [key, value]).map(drop)
     }
 
-    pub fn import_once(&self, name: &str, import: impl FnOnce(&Db) -> result::Result<(), String>) {
+    pub fn import_once(
+        &self,
+        name: &str,
+        import: impl FnOnce(&Db) -> result::Result<(), String>,
+    ) {
         let key = format!("imported:{name}");
         if self.meta(&key).is_some() {
             return;
@@ -158,7 +196,10 @@ impl Db {
         map
     }
 
-    pub fn set_prefs(&self, map: &Map<String, Value>) -> Result<()> {
+    pub fn set_prefs(
+        &self,
+        map: &Map<String, Value>,
+    ) -> Result<()> {
         let mut conn = self.lock();
         let tx = conn.transaction()?;
         tx.execute("DELETE FROM prefs", [])?;
@@ -193,7 +234,11 @@ impl Db {
         (rows, selected)
     }
 
-    pub fn set_instances(&self, rows: &[InstanceRow], selected: &str) -> Result<()> {
+    pub fn set_instances(
+        &self,
+        rows: &[InstanceRow],
+        selected: &str,
+    ) -> Result<()> {
         let mut conn = self.lock();
         let tx = conn.transaction()?;
         tx.execute("DELETE FROM instances", [])?;
@@ -215,7 +260,10 @@ impl Db {
             .unwrap_or_default()
     }
 
-    pub fn set_alt_svc(&self, entries: &[(String, u64)]) -> Result<()> {
+    pub fn set_alt_svc(
+        &self,
+        entries: &[(String, u64)],
+    ) -> Result<()> {
         let mut conn = self.lock();
         let tx = conn.transaction()?;
         tx.execute("DELETE FROM alt_svc", [])?;
@@ -239,7 +287,10 @@ impl Db {
             .unwrap_or_default()
     }
 
-    pub fn add_intermediates(&self, certs: &[Vec<u8>]) -> Result<()> {
+    pub fn add_intermediates(
+        &self,
+        certs: &[Vec<u8>],
+    ) -> Result<()> {
         let mut conn = self.lock();
         let tx = conn.transaction()?;
         for der in certs {
@@ -251,7 +302,10 @@ impl Db {
         tx.commit()
     }
 
-    pub fn document(&self, name: &str) -> Option<String> {
+    pub fn document(
+        &self,
+        name: &str,
+    ) -> Option<String> {
         self.lock()
             .query_row(
                 "SELECT body FROM documents WHERE name = ?1",
@@ -261,11 +315,19 @@ impl Db {
             .ok()
     }
 
-    pub fn set_document(&self, name: &str, body: &str) -> Result<()> {
+    pub fn set_document(
+        &self,
+        name: &str,
+        body: &str,
+    ) -> Result<()> {
         self.lock().execute("INSERT INTO documents (name, body) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET body = excluded.body", [name, body]).map(drop)
     }
 
-    pub fn kv_get(&self, plugin: &str, key: &str) -> Option<Vec<u8>> {
+    pub fn kv_get(
+        &self,
+        plugin: &str,
+        key: &str,
+    ) -> Option<Vec<u8>> {
         self.lock()
             .query_row(
                 "SELECT value FROM plugin_kv WHERE plugin = ?1 AND key = ?2",
@@ -275,7 +337,11 @@ impl Db {
             .ok()
     }
 
-    pub fn kv_keys(&self, plugin: &str, prefix: &str) -> Vec<String> {
+    pub fn kv_keys(
+        &self,
+        plugin: &str,
+        prefix: &str,
+    ) -> Vec<String> {
         let conn = self.lock();
         let Ok(mut statement) = conn.prepare("SELECT key FROM plugin_kv WHERE plugin = ?1 AND substr(key, 1, length(?2)) = ?2 ORDER BY key") else { return Vec::new() };
         statement
@@ -284,7 +350,10 @@ impl Db {
             .unwrap_or_default()
     }
 
-    pub fn kv_used(&self, plugin: &str) -> usize {
+    pub fn kv_used(
+        &self,
+        plugin: &str,
+    ) -> usize {
         self.lock().query_row("SELECT COALESCE(SUM(length(CAST(key AS BLOB)) + length(value)), 0) FROM plugin_kv WHERE plugin = ?1", [plugin], |row| row.get::<_, i64>(0)).unwrap_or(0) as usize
     }
 
@@ -311,7 +380,11 @@ impl Db {
         tx.commit().map_err(db)
     }
 
-    pub fn kv_delete(&self, plugin: &str, key: &str) -> Result<()> {
+    pub fn kv_delete(
+        &self,
+        plugin: &str,
+        key: &str,
+    ) -> Result<()> {
         self.lock()
             .execute(
                 "DELETE FROM plugin_kv WHERE plugin = ?1 AND key = ?2",
@@ -320,13 +393,19 @@ impl Db {
             .map(drop)
     }
 
-    pub fn kv_clear(&self, plugin: &str) -> Result<()> {
+    pub fn kv_clear(
+        &self,
+        plugin: &str,
+    ) -> Result<()> {
         self.lock()
             .execute("DELETE FROM plugin_kv WHERE plugin = ?1", [plugin])
             .map(drop)
     }
 
-    pub fn kv_has_any(&self, plugin: &str) -> bool {
+    pub fn kv_has_any(
+        &self,
+        plugin: &str,
+    ) -> bool {
         self.lock()
             .query_row(
                 "SELECT 1 FROM plugin_kv WHERE plugin = ?1 LIMIT 1",
@@ -350,8 +429,12 @@ fn migrate(conn: &mut Connection) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use std::{
+        env,
+        process,
+    };
+
     use super::*;
-    use std::{env, process};
 
     #[test]
     fn migrations_apply_once_and_a_reopened_file_keeps_its_data() {

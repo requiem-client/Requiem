@@ -1,14 +1,28 @@
-use crate::utils::time;
-use std::cell;
 use std::collections::HashMap;
-use std::rc;
+use std::{
+    cell,
+    rc,
+};
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::wire::{MuteConfigWire, UserGuildSettingsEntry};
-use super::{Action, Store};
+use super::wire::{
+    MuteConfigWire,
+    UserGuildSettingsEntry,
+};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::utils::time;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GuildSettings {
@@ -87,7 +101,10 @@ pub struct Mute {
 }
 
 impl Mute {
-    fn from_wire(muted: bool, config: Option<&MuteConfigWire>) -> Self {
+    fn from_wire(
+        muted: bool,
+        config: Option<&MuteConfigWire>,
+    ) -> Self {
         let until_ms = config
             .and_then(|config| config.end_time.as_deref())
             .and_then(|time| chrono::DateTime::parse_from_rfc3339(time).ok())
@@ -99,7 +116,10 @@ impl Mute {
         }
     }
 
-    pub fn is_active(self, now_ms: i64) -> bool {
+    pub fn is_active(
+        self,
+        now_ms: i64,
+    ) -> bool {
         self.muted && self.until_ms.is_none_or(|until| until > now_ms)
     }
 }
@@ -160,11 +180,17 @@ impl GuildSettingsStore {
         }
     }
 
-    pub fn set_new_notifications(&self, on: bool) {
+    pub fn set_new_notifications(
+        &self,
+        on: bool,
+    ) {
         self.new_notifications.set(on);
     }
 
-    pub fn is_guild_muted(&self, guild_id: Id<GuildMarker>) -> bool {
+    pub fn is_guild_muted(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> bool {
         let now = time::now_ms() as i64;
         self.by_guild.with(|all| {
             all.get(&Some(guild_id))
@@ -207,7 +233,8 @@ impl GuildSettingsStore {
     ) -> bool {
         // Discord's `resolveUnreadSetting`: threads and DMs always count every message, and so
         // does everything until the user turns on "new notifications".
-        if !self.new_notifications.get() || kind.is_some_and(|kind| matches!(kind, 1 | 3 | 10..=12)) {
+        if !self.new_notifications.get() || kind.is_some_and(|kind| matches!(kind, 1 | 3 | 10..=12))
+        {
             return true;
         }
         let flagged = self.by_guild.with(|all| {
@@ -263,33 +290,48 @@ impl GuildSettingsStore {
         })
     }
 
-    pub fn suppresses_everyone(&self, guild_id: Option<Id<GuildMarker>>) -> bool {
+    pub fn suppresses_everyone(
+        &self,
+        guild_id: Option<Id<GuildMarker>>,
+    ) -> bool {
         self.by_guild.with(|all| {
             all.get(&guild_id)
                 .is_some_and(|settings| settings.suppress_everyone)
         })
     }
 
-    pub fn suppresses_roles(&self, guild_id: Option<Id<GuildMarker>>) -> bool {
+    pub fn suppresses_roles(
+        &self,
+        guild_id: Option<Id<GuildMarker>>,
+    ) -> bool {
         self.by_guild.with(|all| {
             all.get(&guild_id)
                 .is_some_and(|settings| settings.suppress_roles)
         })
     }
 
-    pub fn hides_muted_channels(&self, guild_id: Id<GuildMarker>) -> bool {
+    pub fn hides_muted_channels(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> bool {
         self.by_guild.with(|all| {
             all.get(&Some(guild_id))
                 .is_some_and(|settings| settings.hide_muted_channels)
         })
     }
 
-    pub fn of(&self, guild_id: Id<GuildMarker>) -> GuildSettings {
+    pub fn of(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> GuildSettings {
         self.by_guild
             .with(|all| all.get(&Some(guild_id)).cloned().unwrap_or_default())
     }
 
-    pub fn guild_mute(&self, guild_id: Id<GuildMarker>) -> Option<Mute> {
+    pub fn guild_mute(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Option<Mute> {
         let now = time::now_ms() as i64;
         self.by_guild.with(|all| {
             all.get(&Some(guild_id))
@@ -320,17 +362,28 @@ impl GuildSettingsStore {
         Some(self.channel_override(guild_id, channel_id).muted).filter(|m| m.is_active(now))
     }
 
-    pub fn guild_level(&self, guild_id: Id<GuildMarker>, guild_default: u8) -> u8 {
+    pub fn guild_level(
+        &self,
+        guild_id: Id<GuildMarker>,
+        guild_default: u8,
+    ) -> u8 {
         let level = self.of(guild_id).message_notifications;
         if level == 3 { guild_default } else { level }
     }
 
-    pub fn apply_local(&self, guild_id: Id<GuildMarker>, change: impl FnOnce(&mut GuildSettings)) {
+    pub fn apply_local(
+        &self,
+        guild_id: Id<GuildMarker>,
+        change: impl FnOnce(&mut GuildSettings),
+    ) {
         self.by_guild
             .update(|all| change(all.entry(Some(guild_id)).or_default()));
     }
 
-    pub fn replace(&self, entry: &UserGuildSettingsEntry) {
+    pub fn replace(
+        &self,
+        entry: &UserGuildSettingsEntry,
+    ) {
         self.by_guild.update(|all| {
             if all
                 .get(&entry.guild_id)
@@ -344,7 +397,10 @@ impl GuildSettingsStore {
 }
 
 impl Store for GuildSettingsStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { ready, .. } => {
                 let entries = ready
@@ -387,11 +443,11 @@ impl Store for GuildSettingsStore {
 
 #[cfg(test)]
 mod tests {
-    use crate::models;
-    use crate::state::wire;
     use serde_json::json;
 
     use super::*;
+    use crate::models;
+    use crate::state::wire;
 
     fn entry(value: serde_json::Value) -> UserGuildSettingsEntry {
         serde_json::from_str(&value.to_string()).unwrap()

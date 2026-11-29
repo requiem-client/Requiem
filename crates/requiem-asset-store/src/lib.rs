@@ -1,25 +1,40 @@
-use std::collections::hash_map::Entry;
 use std::collections::HashMap;
-use std::fs;
+use std::collections::hash_map::Entry;
 use std::io::Error as IoError;
-use std::io;
-use std::path::{Path, PathBuf};
-use std::result;
-use std::sync::{Arc, OnceLock};
-use std::sync;
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::{
+    Arc,
+    OnceLock,
+};
 use std::time::Duration;
+use std::{
+    fs,
+    io,
+    result,
+    sync,
+};
+
+use requiem_assets::extract::{
+    chunk_of,
+    extract_svg_verified,
+    extract_text_verified,
+    verify_chunk,
+};
+use requiem_assets::manifest::{
+    ChunkRef,
+    ClientInfo,
+};
+pub use requiem_assets::manifest::{
+    EntryKind,
+    Manifest,
+};
+use requiem_assets::sha256_hex;
 use tokio::fs as tokio_fs;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
-
-use requiem_assets::extract::{
-    chunk_of, extract_svg_verified, extract_text_verified, verify_chunk,
-};
-use requiem_assets::sha256_hex;
-
-pub use requiem_assets::manifest::EntryKind;
-pub use requiem_assets::manifest::Manifest;
-use requiem_assets::manifest::{ChunkRef, ClientInfo};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -107,7 +122,10 @@ pub struct AssetStore {
 }
 
 impl AssetStore {
-    pub async fn load(client: &wreq::Client, config: &Config) -> Result<Self> {
+    pub async fn load(
+        client: &wreq::Client,
+        config: &Config,
+    ) -> Result<Self> {
         Self::load_with_progress(client, config, |_| {}).await
     }
 
@@ -250,29 +268,48 @@ impl AssetStore {
         &self.problems
     }
 
-    pub fn svg(&self, name: &str) -> Option<&str> {
+    pub fn svg(
+        &self,
+        name: &str,
+    ) -> Option<&str> {
         self.svgs.get(name).map(|s| &**s)
     }
 
-    pub fn text(&self, name: &str) -> Option<&str> {
+    pub fn text(
+        &self,
+        name: &str,
+    ) -> Option<&str> {
         self.texts.get(name).map(|t| &**t)
     }
 
-    pub fn lottie(&self, name: &str) -> Option<&str> {
+    pub fn lottie(
+        &self,
+        name: &str,
+    ) -> Option<&str> {
         self.text(name)
     }
 
-    pub fn has_file(&self, name: &str) -> bool {
+    pub fn has_file(
+        &self,
+        name: &str,
+    ) -> bool {
         self.files.contains_key(name)
     }
 
-    fn file_ref(&self, name: &str) -> Result<&FileRef> {
+    fn file_ref(
+        &self,
+        name: &str,
+    ) -> Result<&FileRef> {
         self.files
             .get(name)
             .ok_or_else(|| Error::UnknownAsset(name.to_string()))
     }
 
-    pub async fn file(&self, client: &wreq::Client, name: &str) -> Result<Vec<u8>> {
+    pub async fn file(
+        &self,
+        client: &wreq::Client,
+        name: &str,
+    ) -> Result<Vec<u8>> {
         let file = self.file_ref(name)?;
         fetch_verified(
             client,
@@ -324,7 +361,10 @@ impl AssetStore {
         Ok(())
     }
 
-    pub fn file_bytes(&self, name: &str) -> Option<Arc<[u8]>> {
+    pub fn file_bytes(
+        &self,
+        name: &str,
+    ) -> Option<Arc<[u8]>> {
         if let Some(bytes) = self
             .file_memory
             .lock()
@@ -341,18 +381,28 @@ impl AssetStore {
         Some(bytes)
     }
 
-    pub fn cached_path(&self, name: &str) -> Option<PathBuf> {
+    pub fn cached_path(
+        &self,
+        name: &str,
+    ) -> Option<PathBuf> {
         cached_file(&self.dir, &self.manifest, name)
     }
 
-    pub fn file_if_cached(&self, name: &str) -> Option<Vec<u8>> {
+    pub fn file_if_cached(
+        &self,
+        name: &str,
+    ) -> Option<Vec<u8>> {
         let file = self.files.get(name)?;
         let path = self.dir.join("files").join(file.sha256.as_deref()?);
         let bytes = fs::read(path).ok()?;
         (sha256_hex(&bytes) == file.sha256.as_deref()?).then_some(bytes)
     }
 
-    pub async fn font_ttf(&self, client: &wreq::Client, name: &str) -> Result<Vec<u8>> {
+    pub async fn font_ttf(
+        &self,
+        client: &wreq::Client,
+        name: &str,
+    ) -> Result<Vec<u8>> {
         let file = self.file_ref(name)?;
         let woff2 = fetch_verified(
             client,
@@ -385,7 +435,10 @@ pub fn set_request_hook(hook: RequestHook) {
     let _ = REQUEST_HOOK.set(hook);
 }
 
-fn shaped(builder: wreq::RequestBuilder, url: &str) -> wreq::RequestBuilder {
+fn shaped(
+    builder: wreq::RequestBuilder,
+    url: &str,
+) -> wreq::RequestBuilder {
     match REQUEST_HOOK.get() {
         Some(hook) => hook(builder, url),
         None => builder,
@@ -506,21 +559,31 @@ pub async fn fetch_file(
     Ok(cache_dir.join("files").join(sanitize(&sha256_hex(&bytes))))
 }
 
-pub fn cached_file(cache_dir: &Path, manifest: &Manifest, name: &str) -> Option<PathBuf> {
+pub fn cached_file(
+    cache_dir: &Path,
+    manifest: &Manifest,
+    name: &str,
+) -> Option<PathBuf> {
     let (_, sha256) = file_entry(manifest, name).ok()?;
     let path = cache_dir.join("files").join(sanitize(sha256?));
     let bytes = fs::read(&path).ok()?;
     (sha256_hex(&bytes) == sha256?).then_some(path)
 }
 
-fn file_entry<'m>(manifest: &'m Manifest, name: &str) -> Result<(&'m str, Option<&'m str>)> {
+fn file_entry<'m>(
+    manifest: &'m Manifest,
+    name: &str,
+) -> Result<(&'m str, Option<&'m str>)> {
     match manifest.entry(name).map(|e| &e.kind) {
         Some(EntryKind::File { url, sha256 }) => Ok((url, sha256.as_deref())),
         _ => Err(Error::UnknownAsset(name.to_string())),
     }
 }
 
-pub fn cache_ready(manifest: &Manifest, cache_dir: &Path) -> bool {
+pub fn cache_ready(
+    manifest: &Manifest,
+    cache_dir: &Path,
+) -> bool {
     let chunks_present = manifest.chunks.iter().all(|c| {
         fs::metadata(cache_dir.join("chunks").join(sanitize(&c.sha256)))
             .is_ok_and(|m| m.len() == c.size)
@@ -590,7 +653,10 @@ async fn fetch_verified(
     Ok(bytes)
 }
 
-async fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+async fn write_atomic(
+    path: &Path,
+    bytes: &[u8],
+) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         tokio_fs::create_dir_all(parent).await?;
     }
@@ -607,13 +673,24 @@ fn sanitize(name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::env;
-    use std::fs as std_fs;
-    use std::process;
-    use super::*;
-    use requiem_assets::manifest::{BuildRef, Entry, SCHEMA};
+    use std::{
+        env,
+        fs as std_fs,
+        process,
+    };
 
-    fn manifest_with(entries: Vec<Entry>, chunk_sha: &str) -> Manifest {
+    use requiem_assets::manifest::{
+        BuildRef,
+        Entry,
+        SCHEMA,
+    };
+
+    use super::*;
+
+    fn manifest_with(
+        entries: Vec<Entry>,
+        chunk_sha: &str,
+    ) -> Manifest {
         Manifest {
             schema: SCHEMA,
             client: ClientInfo {
@@ -687,8 +764,7 @@ mod tests {
 
     #[tokio::test]
     async fn file_cache_is_checked_before_any_network_use() {
-        let dir =
-            env::temp_dir().join(format!("requiem-asset-store-test-{}", process::id()));
+        let dir = env::temp_dir().join(format!("requiem-asset-store-test-{}", process::id()));
         let _ = std_fs::remove_dir_all(&dir);
         let bytes = b"hello".to_vec();
         let sha = sha256_hex(&bytes);

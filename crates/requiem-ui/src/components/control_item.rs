@@ -1,16 +1,21 @@
-use crate::classes::control_item as cls;
-use crate::font_system;
 use std::rc::Rc;
 
 use skia_safe::font_style::Weight;
 
-use crate::colors::TEXT_STRONG;
-use crate::node::Node;
-use crate::widget::primitives::{ButtonWidget, ChevronWidget};
-
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::control_item as cls;
+use crate::colors::TEXT_STRONG;
+use crate::font_system;
 use crate::icons::CHEVRON_LARGE_DOWN;
+use crate::node::Node;
+use crate::widget::primitives::{
+    ButtonWidget,
+    ChevronWidget,
+};
 
 #[derive(Default)]
 pub struct ControlItemProps {
@@ -43,7 +48,10 @@ impl ControlItemProps {
         }
     }
 
-    pub fn on_click(mut self, on_click: impl Fn() + 'static) -> Self {
+    pub fn on_click(
+        mut self,
+        on_click: impl Fn() + 'static,
+    ) -> Self {
         self.on_click = Some(Rc::new(on_click));
         self
     }

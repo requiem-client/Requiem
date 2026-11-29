@@ -1,40 +1,92 @@
-use crate::rest::endpoints::channels;
-use crate::rest::endpoints::messages::send_location;
-use crate::rest::endpoints::messages;
-use crate::rest::endpoints::relationships;
-use crate::ui::classes::invite_modal as cls;
-use crate::ui::guild_settings;
-use crate::ui::home;
-use crate::ui;
-use crate::utils::link;
-use requiem_ui::colors;
-use requiem_ui::components::AvatarProps;
-use requiem_ui::components::ConfirmModalProps;
-use requiem_ui::widget::primitives::PresenceStatus;
-use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 
+use requiem_ui::colors;
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ButtonSize, ButtonVariant, CopyInputProps, FormItemProps,
-    ModalProps, ModalSize, SelectOption, SelectProps, StackProps, SwitchProps, TextInputProps,
-    TextLinkProps, TextLinkVariant, TextProps, TextVariant, avatar_with_status, div, icon,
+    AvatarProps,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ConfirmModalProps,
+    CopyInputProps,
+    FormItemProps,
+    ModalProps,
+    ModalSize,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    SwitchProps,
+    TextInputProps,
+    TextLinkProps,
+    TextLinkVariant,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
+    icon,
     input_leading_icon,
 };
 use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::{WidgetId, WidgetTree};
-
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use crate::models::{Channel, Id, Permissions, User};
-use crate::rest::endpoints::invites::{self, InviteSettings, Validate};
-use crate::state::DmChannel;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{HomeEnv, dm_title, user_name};
-use crate::ui::{TEXT_DEFAULT, TEXT_MUTED};
 use requiem_ui::icons::MAGNIFYING_GLASS;
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::ToggleMemo;
+use requiem_ui::widget::primitives::PresenceStatus;
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+    User,
+};
+use crate::rest::endpoints::invites::{
+    self,
+    InviteSettings,
+    Validate,
+};
+use crate::rest::endpoints::messages::send_location;
+use crate::rest::endpoints::{
+    channels,
+    messages,
+    relationships,
+};
+use crate::state::DmChannel;
+use crate::ui;
+use crate::ui::classes::invite_modal as cls;
+use crate::ui::dialog::Dialog;
+use crate::ui::home::{
+    HomeEnv,
+    dm_title,
+    user_name,
+};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    guild_settings,
+    home,
+};
+use crate::utils::link;
 
 pub mod location {
 
@@ -122,15 +174,25 @@ pub fn escape() {
     }
 }
 
-pub fn open(guild_id: Id<GuildMarker>, from: &'static str) {
+pub fn open(
+    guild_id: Id<GuildMarker>,
+    from: &'static str,
+) {
     open_with(guild_id, None, from);
 }
 
-pub fn open_channel(guild_id: Id<GuildMarker>, channel_id: Id<ChannelMarker>) {
+pub fn open_channel(
+    guild_id: Id<GuildMarker>,
+    channel_id: Id<ChannelMarker>,
+) {
     open_with(guild_id, Some(channel_id), location::CHANNEL_CONTEXT_MENU);
 }
 
-fn open_with(guild_id: Id<GuildMarker>, explicit: Option<Id<ChannelMarker>>, from: &'static str) {
+fn open_with(
+    guild_id: Id<GuildMarker>,
+    explicit: Option<Id<ChannelMarker>>,
+    from: &'static str,
+) {
     let Some(env) = ENV.with(|e| e.borrow().clone()).map(|factory| factory()) else {
         return;
     };
@@ -179,7 +241,12 @@ fn open_with(guild_id: Id<GuildMarker>, explicit: Option<Id<ChannelMarker>>, fro
         });
         let texts: Vec<Channel> = env.state.channels.by_guild.with_untracked(|all| {
             all.get(&guild_id)
-                .map(|list| list.iter().filter(|c| matches!(c.kind, 0 | 5)).cloned().collect())
+                .map(|list| {
+                    list.iter()
+                        .filter(|c| matches!(c.kind, 0 | 5))
+                        .cloned()
+                        .collect()
+                })
                 .unwrap_or_default()
         });
         let can = texts
@@ -359,7 +426,10 @@ fn main_page(env: &HomeEnv) -> Node {
     props.build()
 }
 
-fn subtitle(env: &HomeEnv, channel: &Channel) -> Node {
+fn subtitle(
+    env: &HomeEnv,
+    channel: &Channel,
+) -> Node {
     let glyph = ui::channel_icon(&env.state, channel);
     let name = channel
         .name
@@ -394,13 +464,15 @@ impl Row {
     }
 }
 
-fn suggestions(env: &HomeEnv, query: &str) -> Vec<Row> {
+fn suggestions(
+    env: &HomeEnv,
+    query: &str,
+) -> Vec<Row> {
     let state = &env.state;
     let guild = GUILD.with(Cell::get);
     let is_member = |id: Id<UserMarker>| guild.is_some_and(|g| state.members.is_member(g, id));
-    let blocked = |id: Id<UserMarker>| {
-        state.relationships.kind_of(id) == Some(relationships::BLOCKED)
-    };
+    let blocked =
+        |id: Id<UserMarker>| state.relationships.kind_of(id) == Some(relationships::BLOCKED);
     let me = state
         .users
         .current
@@ -491,13 +563,17 @@ fn rows(env: &HomeEnv) -> Node {
         )
 }
 
-fn row_node(env: &HomeEnv, row: Row, sends: &HashMap<u64, Send>, has_code: bool) -> Node {
+fn row_node(
+    env: &HomeEnv,
+    row: Row,
+    sends: &HashMap<u64, Send>,
+    has_code: bool,
+) -> Node {
     let key = row.key();
     let (avatar, name, sub, member) = match &row {
         Row::User { user, member } => {
             let status = env.state.user_presence.of(user.id).status;
-            let status = (status != PresenceStatus::Offline)
-                .then_some(status);
+            let status = (status != PresenceStatus::Offline).then_some(status);
             (
                 home::user_avatar(env, user, Some(AvatarStatusSize::Px32), status),
                 user_name(&env.state, user),
@@ -511,12 +587,9 @@ fn row_node(env: &HomeEnv, row: Row, sends: &HashMap<u64, Send>, has_code: bool)
                 .first()
                 .and_then(|id| env.state.users.get(*id));
             let avatar = match first {
-                Some(user) => {
-                    home::user_avatar(env, &user, Some(AvatarStatusSize::Px32), None)
-                }
+                Some(user) => home::user_avatar(env, &user, Some(AvatarStatusSize::Px32), None),
                 None => avatar_with_status(
-                    AvatarProps::default()
-                        .typeface(env.fonts.typeface.clone()),
+                    AvatarProps::default().typeface(env.fonts.typeface.clone()),
                     AvatarStatusSize::Px32,
                     None,
                 ),
@@ -584,7 +657,11 @@ enum Target {
     Channel(Id<ChannelMarker>),
 }
 
-fn send_invite(env: &HomeEnv, key: u64, target: Target) {
+fn send_invite(
+    env: &HomeEnv,
+    key: u64,
+    target: Target,
+) {
     let Some(code) = CODE.with(Signal::peek) else {
         return;
     };
@@ -691,10 +768,12 @@ fn limit_message(env: &HomeEnv) -> Node {
     };
     let guild = GUILD.with(Cell::get);
     let can_manage = guild.is_some_and(|guild| {
-        env.state
-            .guilds
-            .find(guild)
-            .is_some_and(|g| env.state.permissions.guild_permissions(&g).contains(Permissions::MANAGE_GUILD))
+        env.state.guilds.find(guild).is_some_and(|g| {
+            env.state
+                .permissions
+                .guild_permissions(&g)
+                .contains(Permissions::MANAGE_GUILD)
+        })
     });
     if !can_manage {
         return text(requiem_i18n::t!("invite-modal-limit-admins"));
@@ -711,11 +790,7 @@ fn limit_message(env: &HomeEnv) -> Node {
         Rc::new(move || {
             close();
             if let Some(guild) = guild {
-                guild_settings::open(
-                    &state,
-                    guild,
-                    guild_settings::INVITES_PAGE,
-                );
+                guild_settings::open(&state, guild, guild_settings::INVITES_PAGE);
             }
         }),
     );

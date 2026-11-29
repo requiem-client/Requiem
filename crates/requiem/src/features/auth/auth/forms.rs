@@ -1,26 +1,57 @@
 use requiem_core::instances;
-use requiem_ui::colors::{TEXT_MUTED, TEXT_SECONDARY};
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Justify, StackProps};
-use requiem_ui::components::{
-    ButtonProps, CheckboxProps, ConfirmModalProps, FormItemProps, HeadingLevel, HeadingProps,
-    SelectOption, SelectProps, TextLinkProps, TextProps, div, form_item, scroll_view,
+use requiem_core::utils::time::{
+    current_year,
+    months_long,
 };
-use requiem_ui::components::{ButtonVariant, MessageTextProps, message_text};
+use requiem_ui::colors::{
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+};
+use requiem_ui::components::{
+    Align,
+    ButtonProps,
+    ButtonVariant,
+    CheckboxProps,
+    ConfirmModalProps,
+    FormItemProps,
+    HeadingLevel,
+    HeadingProps,
+    Justify,
+    MessageTextProps,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    TextLinkProps,
+    TextProps,
+    TextVariant,
+    div,
+    form_item,
+    message_text,
+    scroll_view,
+};
 use requiem_ui::node::Node;
 use requiem_ui::widget::anim::ToggleState;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use requiem_core::utils::time::{current_year, months_long};
-
 use super::{
-    AuthContext, AuthState, DOB_DOM_ID, Dob, DobPart, Screen, forgot_password, submit_login,
-    submit_mfa, submit_register,
+    AuthContext,
+    AuthState,
+    DOB_DOM_ID,
+    Dob,
+    DobPart,
+    Screen,
+    forgot_password,
+    submit_login,
+    submit_mfa,
+    submit_register,
 };
 use crate::shell::classes::auth_screen as cls;
 
-pub(super) fn build(state: &AuthState, ctx: &AuthContext) -> Node {
+pub(super) fn build(
+    state: &AuthState,
+    ctx: &AuthContext,
+) -> Node {
     let screen = state.screen.get();
 
     let _ = state.submitting.get();
@@ -35,7 +66,10 @@ pub(super) fn build(state: &AuthState, ctx: &AuthContext) -> Node {
         .child(div().class(cls::CENTER).child(content))
 }
 
-fn login(state: &AuthState, ctx: &AuthContext) -> Node {
+fn login(
+    state: &AuthState,
+    ctx: &AuthContext,
+) -> Node {
     let submit = {
         let (state, ctx) = (state.clone(), ctx.clone());
         move || submit_login(&state, &ctx)
@@ -148,7 +182,7 @@ fn login(state: &AuthState, ctx: &AuthContext) -> Node {
                     requiem_i18n::t!("forms-qr-login-isn-t-available-yet"),
                     TextVariant::TEXT_SM_NORMAL,
                 )
-                .color(Color::from_rgb(0x5c, 0x5e, 0x66))
+                .color(Color::from_rgb(0x5C, 0x5E, 0x66))
                 .center(true)
                 .build(),
             ),
@@ -246,7 +280,10 @@ fn dob_select(
         .child(props.build())
 }
 
-fn register(state: &AuthState, ctx: &AuthContext) -> Node {
+fn register(
+    state: &AuthState,
+    ctx: &AuthContext,
+) -> Node {
     let submit = {
         let (state, ctx) = (state.clone(), ctx.clone());
         move || submit_register(&state, &ctx)
@@ -448,7 +485,11 @@ fn mfa(
     div().class(cls::BOX).child(header).child(form)
 }
 
-pub(super) fn reset_notice(state: &AuthState, open: ToggleState, login: String) -> Node {
+pub(super) fn reset_notice(
+    state: &AuthState,
+    open: ToggleState,
+    login: String,
+) -> Node {
     let notice = state.reset_notice.clone();
     ConfirmModalProps::new(
         requiem_i18n::t!("forms-instructions-sent"),

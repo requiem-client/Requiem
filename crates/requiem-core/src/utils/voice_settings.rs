@@ -1,7 +1,13 @@
 use std::sync::RwLock;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{
+    AtomicU64,
+    Ordering,
+};
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 pub const MAX_PTT_RELEASE_DELAY: u32 = 2000;
 
@@ -188,7 +194,10 @@ impl VoiceSettings {
         matches!(self.active_input_profile, None | Some(InputProfile::Custom))
     }
 
-    pub fn is_sound_enabled(&self, sound: &str) -> bool {
+    pub fn is_sound_enabled(
+        &self,
+        sound: &str,
+    ) -> bool {
         !self.disabled_sounds.iter().any(|s| s == sound)
     }
 
@@ -223,7 +232,10 @@ impl VoiceSettings {
     }
 }
 
-pub fn slider_to_volume(value: f32, max: f32) -> f32 {
+pub fn slider_to_volume(
+    value: f32,
+    max: f32,
+) -> f32 {
     if value <= 0.0 {
         return 0.0;
     }

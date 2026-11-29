@@ -1,41 +1,94 @@
-use crate::app;
-use crate::colors::{
-    BACKGROUND_MOD_NORMAL, BACKGROUND_MOD_SUBTLE, BRAND, MENTION_BACKGROUND, TEXT_ANCHOR,
-    TEXT_MENTION,
+use std::cell::{
+    Cell,
+    RefCell,
 };
-use crate::colors;
-use crate::components::hover_tooltip;
-use crate::paint as crate_paint;
-use crate::selection;
-use crate::style;
-use crate::timestamp;
-use skia_safe::surfaces;
-use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::OnceLock;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use cosmic_text::fontdb::Weight as FdWeight;
 use cosmic_text::{
-    Attrs, Buffer, Color as CosmicColor, Family, FontSystem, Metrics, Shaping, Style as FdStyle,
-    UnderlineStyle, Wrap,
+    Attrs,
+    Buffer,
+    Color as CosmicColor,
+    Family,
+    FontSystem,
+    Metrics,
+    Shaping,
+    Style as FdStyle,
+    UnderlineStyle,
+    Wrap,
 };
-use skia_safe::{Canvas, Color, Image, Paint, RRect, Rect};
-use taffy::{AvailableSpace, Size};
+use skia_safe::font_style::Weight;
+use skia_safe::{
+    Canvas,
+    Color,
+    Image,
+    Paint,
+    RRect,
+    Rect,
+    surfaces,
+};
+use taffy::{
+    AvailableSpace,
+    Size,
+};
 use unicode_segmentation::UnicodeSegmentation;
 
-use super::markdown::{self, MarkdownFeatures, SpanAttrs};
-use crate::event::{CursorIcon, EventResult, MouseButton, UiEvent};
-use crate::font_system::{GG_SANS_MONO_FAMILY, gg_sans_family};
-use crate::glyph_cache::{GlyphCache, SkiaDecorationRenderer, paint_glyph};
+use super::markdown::{
+    self,
+    MarkdownFeatures,
+    SpanAttrs,
+};
+use crate::colors::{
+    BACKGROUND_MOD_NORMAL,
+    BACKGROUND_MOD_SUBTLE,
+    BRAND,
+    MENTION_BACKGROUND,
+    TEXT_ANCHOR,
+    TEXT_MENTION,
+};
+use crate::components::hover_tooltip;
+use crate::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
+use crate::font_system::{
+    GG_SANS_MONO_FAMILY,
+    gg_sans_family,
+};
+use crate::glyph_cache::{
+    GlyphCache,
+    SkiaDecorationRenderer,
+    paint_glyph,
+};
 use crate::style::ComputedStyle;
-use crate::text_cache::{MeasureCache, TextCacheKey};
-use crate::widget::{AbsoluteRect, Widget};
-use skia_safe::font_style::Weight;
+use crate::text_cache::{
+    MeasureCache,
+    TextCacheKey,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    app,
+    colors,
+    paint as crate_paint,
+    selection,
+    style,
+    timestamp,
+};
 
 pub type EmojiProvider = fn(&str) -> Option<(Image, (f32, f32, f32, f32))>;
 
@@ -104,14 +157,17 @@ const MARKDOWN_CODE_FONT_SCALE: f32 = 0.85;
 const QUOTE_BAR_COLOR: Color = Color::from_argb(255, 0x47, 0x48, 0x51);
 const QUOTE_BAR_WIDTH: f32 = 4.0;
 
-pub(crate) const SELECTION_BACKGROUND: Color = Color::from_argb(0x80, 0x58, 0x65, 0xf2);
+pub(crate) const SELECTION_BACKGROUND: Color = Color::from_argb(0x80, 0x58, 0x65, 0xF2);
 
-pub(crate) fn encode_cursor(line: usize, index: usize) -> u64 {
-    ((line as u64) << 32) | (index as u64 & 0xffff_ffff)
+pub(crate) fn encode_cursor(
+    line: usize,
+    index: usize,
+) -> u64 {
+    ((line as u64) << 32) | (index as u64 & 0xFFFF_FFFF)
 }
 
 pub(crate) fn decode_cursor(offset: u64) -> (usize, usize) {
-    ((offset >> 32) as usize, (offset & 0xffff_ffff) as usize)
+    ((offset >> 32) as usize, (offset & 0xFFFF_FFFF) as usize)
 }
 
 pub(crate) fn selection_span(
@@ -146,7 +202,7 @@ pub(crate) fn selection_span(
     span.map(|(l, r)| (l, r - l))
 }
 
-const HIGHLIGHT_BACKGROUND: Color = Color::from_argb(0x4d, 0xfc, 0xb9, 0x32);
+const HIGHLIGHT_BACKGROUND: Color = Color::from_argb(0x4D, 0xFC, 0xB9, 0x32);
 
 const META_NONE: usize = 0;
 const META_CODE: usize = 1;
@@ -383,17 +439,27 @@ impl MessageTextWidget {
         }
     }
 
-    pub fn with_link_style(mut self, color: Color, weight: u16) -> Self {
+    pub fn with_link_style(
+        mut self,
+        color: Color,
+        weight: u16,
+    ) -> Self {
         self.link_style = Some((color, FdWeight(weight)));
         self
     }
 
-    pub fn with_link_colors(mut self, colors: Vec<(String, Color)>) -> Self {
+    pub fn with_link_colors(
+        mut self,
+        colors: Vec<(String, Color)>,
+    ) -> Self {
         self.link_colors = colors;
         self
     }
 
-    fn link_color(&self, url: &str) -> Color {
+    fn link_color(
+        &self,
+        url: &str,
+    ) -> Color {
         self.link_colors
             .iter()
             .find(|(target, _)| target == url)
@@ -407,12 +473,19 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_edited(mut self, label: String, tooltip: String) -> Self {
+    pub fn with_edited(
+        mut self,
+        label: String,
+        tooltip: String,
+    ) -> Self {
         self.edited = Some((label, tooltip));
         self
     }
 
-    pub fn with_on_link(mut self, handler: Rc<dyn Fn(&str, AbsoluteRect)>) -> Self {
+    pub fn with_on_link(
+        mut self,
+        handler: Rc<dyn Fn(&str, AbsoluteRect)>,
+    ) -> Self {
         self.on_link = Some(handler);
         self
     }
@@ -422,12 +495,20 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn with_on_emoji_click(mut self, handler: EmojiClickHandler) -> Self {
+    pub fn with_on_emoji_click(
+        mut self,
+        handler: EmojiClickHandler,
+    ) -> Self {
         self.on_emoji_click = Some(handler);
         self
     }
 
-    fn emoji_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<EmojiClick> {
+    fn emoji_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<EmojiClick> {
         self.on_emoji_click.as_ref()?;
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, tiles| {
@@ -464,7 +545,11 @@ impl MessageTextWidget {
         })
     }
 
-    pub fn with_measure_cache(mut self, cache: Rc<MeasureCache>, key: Option<u64>) -> Self {
+    pub fn with_measure_cache(
+        mut self,
+        cache: Rc<MeasureCache>,
+        key: Option<u64>,
+    ) -> Self {
         self.cache_key = Some(
             key.map(TextCacheKey::Stable)
                 .unwrap_or_else(|| TextCacheKey::from_text(&self.text)),
@@ -473,7 +558,10 @@ impl MessageTextWidget {
         self
     }
 
-    pub fn set_text(&mut self, text: impl Into<String>) {
+    pub fn set_text(
+        &mut self,
+        text: impl Into<String>,
+    ) {
         self.text = text.into();
         self.quoted_lines = if self.text.is_empty() {
             Vec::new()
@@ -485,27 +573,42 @@ impl MessageTextWidget {
         self.cache_key = self.cache_key.map(|_| TextCacheKey::from_text(&self.text));
     }
 
-    pub fn with_markdown(mut self, features: MarkdownFeatures) -> Self {
+    pub fn with_markdown(
+        mut self,
+        features: MarkdownFeatures,
+    ) -> Self {
         self.markdown = features;
         self
     }
 
-    pub fn with_weight(mut self, weight: Weight) -> Self {
+    pub fn with_weight(
+        mut self,
+        weight: Weight,
+    ) -> Self {
         self.base_weight = FdWeight(*weight as u16);
         self
     }
 
-    pub fn with_emoji_scale(mut self, scale: f32) -> Self {
+    pub fn with_emoji_scale(
+        mut self,
+        scale: f32,
+    ) -> Self {
         self.emoji_scale = scale;
         self
     }
 
-    pub fn with_line_height(mut self, line_height: f32) -> Self {
+    pub fn with_line_height(
+        mut self,
+        line_height: f32,
+    ) -> Self {
         self.line_height = Some(line_height);
         self
     }
 
-    pub fn with_highlights(mut self, terms: impl IntoIterator<Item = String>) -> Self {
+    pub fn with_highlights(
+        mut self,
+        terms: impl IntoIterator<Item = String>,
+    ) -> Self {
         self.highlights = terms
             .into_iter()
             .filter(|t| !t.is_empty())
@@ -514,7 +617,10 @@ impl MessageTextWidget {
         self
     }
 
-    fn split_highlights(&self, text: &str) -> Vec<(Range<usize>, bool)> {
+    fn split_highlights(
+        &self,
+        text: &str,
+    ) -> Vec<(Range<usize>, bool)> {
         let lower = text.to_ascii_lowercase();
         let mut hits: Vec<Range<usize>> = Vec::new();
         for term in &self.highlights {
@@ -544,7 +650,10 @@ impl MessageTextWidget {
         pieces
     }
 
-    pub fn with_emoji_provider(mut self, provider: EmojiProvider) -> Self {
+    pub fn with_emoji_provider(
+        mut self,
+        provider: EmojiProvider,
+    ) -> Self {
         self.emoji_provider = Some(provider);
         self
     }
@@ -586,27 +695,42 @@ impl MessageTextWidget {
         changed
     }
 
-    pub fn with_role_mentions(mut self, roles: Rc<HashMap<u64, (String, Option<Color>)>>) -> Self {
+    pub fn with_role_mentions(
+        mut self,
+        roles: Rc<HashMap<u64, (String, Option<Color>)>>,
+    ) -> Self {
         self.roles = roles;
         self
     }
 
-    pub fn with_on_mention(mut self, handler: Rc<dyn Fn(MentionTarget, AbsoluteRect)>) -> Self {
+    pub fn with_on_mention(
+        mut self,
+        handler: Rc<dyn Fn(MentionTarget, AbsoluteRect)>,
+    ) -> Self {
         self.on_mention = Some(handler);
         self
     }
 
-    pub fn with_special_mentions(mut self, on: bool) -> Self {
+    pub fn with_special_mentions(
+        mut self,
+        on: bool,
+    ) -> Self {
         self.special_mentions = on;
         self
     }
 
-    pub fn with_custom_emoji(mut self, resolver: CustomEmojiResolver) -> Self {
+    pub fn with_custom_emoji(
+        mut self,
+        resolver: CustomEmojiResolver,
+    ) -> Self {
         self.custom_emoji = Some(resolver);
         self
     }
 
-    fn scan_custom_emoji(text: &str, out: &mut Vec<Run>) {
+    fn scan_custom_emoji(
+        text: &str,
+        out: &mut Vec<Run>,
+    ) {
         out.extend(
             custom_emoji_tokens(text)
                 .into_iter()
@@ -618,7 +742,10 @@ impl MessageTextWidget {
         );
     }
 
-    fn scan_mentions(&self, text: &str) -> Vec<Run> {
+    fn scan_mentions(
+        &self,
+        text: &str,
+    ) -> Vec<Run> {
         let mut matches = Vec::new();
         Self::scan_kind(text, '@', &self.mentions, &mut matches);
         Self::scan_kind(text, '#', &self.channels, &mut matches);
@@ -628,8 +755,7 @@ impl MessageTextWidget {
         self.scan_roles(text, &mut matches);
         for (range, unix, letter) in timestamp::tokens(text) {
             if let Some(shown) = timestamp::format(unix, letter) {
-                let full =
-                    timestamp::format(unix, Some('F')).unwrap_or_else(|| shown.clone());
+                let full = timestamp::format(unix, Some('F')).unwrap_or_else(|| shown.clone());
                 matches.push(Run {
                     range,
                     kind: RunKind::Timestamp(shown, full),
@@ -654,7 +780,11 @@ impl MessageTextWidget {
         merged
     }
 
-    fn scan_roles(&self, text: &str, out: &mut Vec<Run>) {
+    fn scan_roles(
+        &self,
+        text: &str,
+        out: &mut Vec<Run>,
+    ) {
         let mut search_from = 0;
         while let Some(rel) = text[search_from..].find("<@&") {
             let start = search_from + rel;
@@ -685,7 +815,10 @@ impl MessageTextWidget {
         }
     }
 
-    fn scan_everyone(text: &str, out: &mut Vec<Run>) {
+    fn scan_everyone(
+        text: &str,
+        out: &mut Vec<Run>,
+    ) {
         for word in ["@everyone", "@here"] {
             let mut search_from = 0;
             while let Some(rel) = text[search_from..].find(word) {
@@ -711,7 +844,12 @@ impl MessageTextWidget {
         }
     }
 
-    fn scan_kind(text: &str, trigger: char, names: &HashMap<u64, String>, out: &mut Vec<Run>) {
+    fn scan_kind(
+        text: &str,
+        trigger: char,
+        names: &HashMap<u64, String>,
+        out: &mut Vec<Run>,
+    ) {
         let open = format!("<{trigger}");
         let mut search_from = 0;
         while let Some(rel) = text[search_from..].find(open.as_str()) {
@@ -742,7 +880,10 @@ impl MessageTextWidget {
             let display = match names.get(&id) {
                 Some(name) => format!("{trigger}{name}"),
                 None if trigger == '#' => {
-                    format!("#{}", resolve_channel_name(id).unwrap_or_else(|| "unknown".into()))
+                    format!(
+                        "#{}",
+                        resolve_channel_name(id).unwrap_or_else(|| "unknown".into())
+                    )
                 }
                 None => format!("{trigger}{id}"),
             };
@@ -769,7 +910,10 @@ impl MessageTextWidget {
         }
     }
 
-    fn build_runs(&self, text: &str) -> Vec<Run> {
+    fn build_runs(
+        &self,
+        text: &str,
+    ) -> Vec<Run> {
         let mentions = self.scan_mentions(text);
         let mut runs = Vec::new();
         let mut pos = 0;
@@ -805,7 +949,10 @@ impl MessageTextWidget {
         runs
     }
 
-    fn markdown_attrs(&self, attrs: &SpanAttrs) -> Attrs<'static> {
+    fn markdown_attrs(
+        &self,
+        attrs: &SpanAttrs,
+    ) -> Attrs<'static> {
         let weight = match (attrs.bold, attrs.link, self.link_style) {
             (true, _, _) => FdWeight::BOLD,
             (false, true, Some((_, weight))) => weight,
@@ -857,7 +1004,11 @@ impl MessageTextWidget {
             .metadata(META_MENTION)
     }
 
-    fn pad_span(&self, pill: &Attrs<'static>, size: f32) -> (&'static str, Attrs<'static>) {
+    fn pad_span(
+        &self,
+        pill: &Attrs<'static>,
+        size: f32,
+    ) -> (&'static str, Attrs<'static>) {
         (
             "\u{00A0}",
             pill.clone().metrics(Metrics::new(
@@ -921,7 +1072,11 @@ impl MessageTextWidget {
         }
     }
 
-    fn shape_buffer(&self, wrap: Wrap, width: Option<f32>) -> (Buffer, Vec<EmojiTile>) {
+    fn shape_buffer(
+        &self,
+        wrap: Wrap,
+        width: Option<f32>,
+    ) -> (Buffer, Vec<EmojiTile>) {
         let shaped = self.shape_buffer_of(&self.text, wrap, width);
         let Some(lines) = self.line_clamp.filter(|_| wrap != Wrap::None) else {
             return shaped;
@@ -1072,8 +1227,7 @@ impl MessageTextWidget {
                         run_attrs = run_attrs.metadata(META_LINK_BASE + href.start);
                         if !self.link_colors.is_empty() {
                             let color = self.link_color(&text[href.clone()]);
-                            run_attrs =
-                                run_attrs.color(to_cosmic_color(colors::live(color)));
+                            run_attrs = run_attrs.color(to_cosmic_color(colors::live(color)));
                         }
                     }
                     for visible in markdown::visible_subranges(run.range.clone(), &hidden) {
@@ -1140,7 +1294,12 @@ impl MessageTextWidget {
         (buffer, emoji_images)
     }
 
-    fn link_start_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<usize> {
+    fn link_start_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<usize> {
         if self.links.borrow().is_empty() {
             return None;
         }
@@ -1166,7 +1325,12 @@ impl MessageTextWidget {
         })
     }
 
-    fn link_rect_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<AbsoluteRect> {
+    fn link_rect_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<AbsoluteRect> {
         let start = self.link_start_at(rect, x, y)?;
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
@@ -1192,7 +1356,12 @@ impl MessageTextWidget {
         })
     }
 
-    fn mention_meta_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<usize> {
+    fn mention_meta_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<usize> {
         if self.on_mention.is_none() || self.mention_targets.borrow().is_empty() {
             return None;
         }
@@ -1215,7 +1384,12 @@ impl MessageTextWidget {
         })
     }
 
-    fn timestamp_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<(usize, AbsoluteRect)> {
+    fn timestamp_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<(usize, AbsoluteRect)> {
         if self.timestamp_tooltips.borrow().is_empty() {
             return None;
         }
@@ -1330,7 +1504,12 @@ impl MessageTextWidget {
         }
     }
 
-    fn spoiler_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> bool {
+    fn spoiler_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> bool {
         if !self.spoilers_hidden() || !self.text.contains("||") {
             return false;
         }
@@ -1340,15 +1519,18 @@ impl MessageTextWidget {
                 y >= rect.y + run.line_top
                     && y < rect.y + run.line_top + run.line_height
                     && run.glyphs.iter().any(|g| {
-                        g.metadata == META_SPOILER
-                            && x >= rect.x + g.x
-                            && x < rect.x + g.x + g.w
+                        g.metadata == META_SPOILER && x >= rect.x + g.x && x < rect.x + g.x + g.w
                     })
             })
         })
     }
 
-    fn link_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<String> {
+    fn link_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<String> {
         if self.links.borrow().is_empty() {
             return None;
         }
@@ -1383,7 +1565,11 @@ impl MessageTextWidget {
         )
     }
 
-    fn paint_width(&self, box_width: f32, box_height: f32) -> f32 {
+    fn paint_width(
+        &self,
+        box_width: f32,
+        box_height: f32,
+    ) -> f32 {
         let measured = self
             .last_measured_width
             .get()
@@ -1405,7 +1591,11 @@ impl MessageTextWidget {
         box_width
     }
 
-    fn with_buffer<R>(&self, width: f32, f: impl FnOnce(&Buffer, &[EmojiTile]) -> R) -> R {
+    fn with_buffer<R>(
+        &self,
+        width: f32,
+        f: impl FnOnce(&Buffer, &[EmojiTile]) -> R,
+    ) -> R {
         let width = super::text::quantize_width(width);
         let theme = crate::theme_generation();
         let mut cache = self.cache.borrow_mut();
@@ -1569,7 +1759,12 @@ thread_local! {
 const SPOILER_HIDDEN_BACKGROUND: Color = Color::from_argb(255, 102, 103, 112);
 
 /// Paints an opaque fill over each spoiler's glyphs.
-fn cover_spoilers(canvas: &Canvas, buffer: &Buffer, origin: (f32, f32), scale: f32) {
+fn cover_spoilers(
+    canvas: &Canvas,
+    buffer: &Buffer,
+    origin: (f32, f32),
+    scale: f32,
+) {
     let mut paint = Paint::default();
     paint.set_color(SPOILER_HIDDEN_BACKGROUND);
     paint.set_anti_alias(true);
@@ -1653,7 +1848,10 @@ impl Widget for MessageTextWidget {
         }
     }
 
-    fn hover_path_changed(&mut self, inside: bool) {
+    fn hover_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         if !inside && self.hovered_link.take().is_some() {
             crate_paint::request_repaint();
         }
@@ -1665,7 +1863,11 @@ impl Widget for MessageTextWidget {
         }
     }
 
-    fn handle_event(&mut self, event: &UiEvent, rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        rect: AbsoluteRect,
+    ) -> EventResult {
         if self.inert {
             return EventResult::Ignored;
         }
@@ -1793,11 +1995,19 @@ impl Widget for MessageTextWidget {
         }
     }
 
-    fn relayout_after(&self, _event: &UiEvent) -> bool {
+    fn relayout_after(
+        &self,
+        _event: &UiEvent,
+    ) -> bool {
         false
     }
 
-    fn cursor_icon_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> Option<CursorIcon> {
+    fn cursor_icon_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> Option<CursorIcon> {
         if self.inert {
             return None;
         }
@@ -1820,7 +2030,12 @@ impl Widget for MessageTextWidget {
         }
     }
 
-    fn selection_offset_at(&self, rect: AbsoluteRect, x: f32, y: f32) -> u64 {
+    fn selection_offset_at(
+        &self,
+        rect: AbsoluteRect,
+        x: f32,
+        y: f32,
+    ) -> u64 {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
             let (local_x, local_y) = (x - rect.x, y - rect.y);
@@ -1846,7 +2061,10 @@ impl Widget for MessageTextWidget {
         })
     }
 
-    fn selection_end(&self, rect: AbsoluteRect) -> u64 {
+    fn selection_end(
+        &self,
+        rect: AbsoluteRect,
+    ) -> u64 {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
             buffer.layout_runs().last().map_or(0, |run| {
@@ -1855,7 +2073,11 @@ impl Widget for MessageTextWidget {
         })
     }
 
-    fn selection_word(&self, rect: AbsoluteRect, offset: u64) -> (u64, u64) {
+    fn selection_word(
+        &self,
+        rect: AbsoluteRect,
+        offset: u64,
+    ) -> (u64, u64) {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
             let (line, index) = decode_cursor(offset);
@@ -1874,7 +2096,11 @@ impl Widget for MessageTextWidget {
         })
     }
 
-    fn selection_paragraph(&self, rect: AbsoluteRect, offset: u64) -> (u64, u64) {
+    fn selection_paragraph(
+        &self,
+        rect: AbsoluteRect,
+        offset: u64,
+    ) -> (u64, u64) {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
             let (line, _) = decode_cursor(offset);
@@ -1885,7 +2111,11 @@ impl Widget for MessageTextWidget {
         })
     }
 
-    fn selection_text(&self, rect: AbsoluteRect, range: (u64, u64)) -> String {
+    fn selection_text(
+        &self,
+        rect: AbsoluteRect,
+        range: (u64, u64),
+    ) -> String {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, tiles| {
             let ((start_line, start_index), (end_line, end_index)) =
@@ -1923,13 +2153,19 @@ impl Widget for MessageTextWidget {
         })
     }
 
-    fn first_baseline(&self, content_width: f32) -> Option<f32> {
+    fn first_baseline(
+        &self,
+        content_width: f32,
+    ) -> Option<f32> {
         self.with_buffer(content_width, |buffer, _emoji_images| {
             buffer.layout_runs().next().map(|run| run.line_y)
         })
     }
 
-    fn apply_text_style(&mut self, text: &style::TextLayoutStyle) -> bool {
+    fn apply_text_style(
+        &mut self,
+        text: &style::TextLayoutStyle,
+    ) -> bool {
         let clamp = text.line_clamp.or(text.nowrap.then_some(1));
         if self.line_clamp == clamp {
             return false;
@@ -1940,7 +2176,12 @@ impl Widget for MessageTextWidget {
         true
     }
 
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let color = to_cosmic_color(colors::live(self.color));
         let scale_factor = app::current_scale_factor();
         let wrap_width = self.paint_width(rect.width, rect.height);
@@ -2013,8 +2254,7 @@ impl Widget for MessageTextWidget {
                                 crate_paint::animate_region_at(
                                     canvas,
                                     dst,
-                                    Instant::now()
-                                        + Duration::from_millis(u64::from(next)),
+                                    Instant::now() + Duration::from_millis(u64::from(next)),
                                 );
                             }
                         }
@@ -2065,21 +2305,20 @@ impl Widget for MessageTextWidget {
                     && px_h <= super::text::MAX_LAYER_EDGE =>
                 {
                     let pad = super::text::LAYER_PAD as f32;
-                    let image =
-                        surfaces::raster_n32_premul((px_w, px_h)).map(|mut surface| {
-                            surface.canvas().clear(Color::TRANSPARENT);
-                            let mut font_system = self.font_system.borrow_mut();
-                            draw_glyphs(
-                                surface.canvas(),
-                                &self.glyph_cache,
-                                &mut font_system,
-                                buffer,
-                                color,
-                                scale_factor,
-                                (pad, pad),
-                            );
-                            surface.image_snapshot()
-                        });
+                    let image = surfaces::raster_n32_premul((px_w, px_h)).map(|mut surface| {
+                        surface.canvas().clear(Color::TRANSPARENT);
+                        let mut font_system = self.font_system.borrow_mut();
+                        draw_glyphs(
+                            surface.canvas(),
+                            &self.glyph_cache,
+                            &mut font_system,
+                            buffer,
+                            color,
+                            scale_factor,
+                            (pad, pad),
+                        );
+                        surface.image_snapshot()
+                    });
                     if let Some(image) = &image {
                         *self.layer.borrow_mut() = Some((key, image.clone()));
                     }
@@ -2145,7 +2384,7 @@ impl Widget for MessageTextWidget {
                             &self.glyph_cache,
                             &mut font_system,
                             physical_glyph,
-                            CosmicColor::rgb(0xff, 0xff, 0xff),
+                            CosmicColor::rgb(0xFF, 0xFF, 0xFF),
                             origin,
                         );
                     }

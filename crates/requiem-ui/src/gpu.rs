@@ -1,30 +1,58 @@
-use gl::types;
 use std::cmp::Reverse;
-use std::env;
 use std::ffi::CString;
 use std::num::NonZeroU32;
-use std::ptr;
 use std::sync::Arc;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    ptr,
+};
 
-use glutin::config::{ConfigTemplateBuilder, GlConfig};
+use gl::types;
+use glutin::config::{
+    ConfigTemplateBuilder,
+    GlConfig,
+};
 use glutin::context::{
-    ContextApi, ContextAttributesBuilder, NotCurrentGlContext, PossiblyCurrentContext,
+    ContextApi,
+    ContextAttributesBuilder,
+    NotCurrentGlContext,
+    PossiblyCurrentContext,
     PossiblyCurrentGlContext,
 };
-use glutin::display::{GetGlDisplay, GlDisplay};
+use glutin::display::{
+    GetGlDisplay,
+    GlDisplay,
+};
 use glutin::prelude::GlSurface;
 use glutin::surface::{
-    Surface as GlutinSurface, SurfaceAttributesBuilder, SwapInterval, WindowSurface,
+    Surface as GlutinSurface,
+    SurfaceAttributesBuilder,
+    SwapInterval,
+    WindowSurface,
 };
 use glutin_winit::DisplayBuilder;
 use raw_window_handle::HasWindowHandle;
 use skia_safe::gpu::gl::FramebufferInfo;
-use skia_safe::gpu::{self, DirectContext, SurfaceOrigin, backend_render_targets, direct_contexts};
-use skia_safe::{ColorType, Surface as SkSurface};
+use skia_safe::gpu::{
+    self,
+    DirectContext,
+    SurfaceOrigin,
+    backend_render_targets,
+    direct_contexts,
+};
+use skia_safe::{
+    ColorType,
+    Surface as SkSurface,
+};
 use winit::event_loop::ActiveEventLoop;
-use winit::window::{Window, WindowAttributes};
+use winit::window::{
+    Window,
+    WindowAttributes,
+};
 
 pub struct GlWindow {
     pub window: Arc<Window>,
@@ -37,7 +65,10 @@ pub struct GlWindow {
 }
 
 impl GlWindow {
-    pub fn new(event_loop: &ActiveEventLoop, attrs: WindowAttributes) -> Self {
+    pub fn new(
+        event_loop: &ActiveEventLoop,
+        attrs: WindowAttributes,
+    ) -> Self {
         let template = ConfigTemplateBuilder::new()
             .with_alpha_size(8)
             .with_transparency(true);
@@ -131,7 +162,11 @@ impl GlWindow {
         }
     }
 
-    pub fn resize(&self, width: u32, height: u32) {
+    pub fn resize(
+        &self,
+        width: u32,
+        height: u32,
+    ) {
         self.gl_surface.resize(
             &self.gl_context,
             NonZeroU32::new(width.max(1)).unwrap(),
@@ -143,7 +178,10 @@ impl GlWindow {
         self.vsync && !self.vsync_relaxed
     }
 
-    pub fn set_live_resize(&mut self, resizing: bool) {
+    pub fn set_live_resize(
+        &mut self,
+        resizing: bool,
+    ) {
         if !self.vsync || self.vsync_relaxed == resizing {
             return;
         }
@@ -194,7 +232,10 @@ impl Drop for SkiaGl {
 }
 
 impl SkiaGl {
-    pub fn new(event_loop: &ActiveEventLoop, attrs: WindowAttributes) -> Self {
+    pub fn new(
+        event_loop: &ActiveEventLoop,
+        attrs: WindowAttributes,
+    ) -> Self {
         let gl = GlWindow::new(event_loop, attrs);
 
         let interface = gpu::gl::Interface::new_load_with(|name| {
@@ -291,7 +332,11 @@ impl SkiaGl {
         self.gr_context.reset(None);
     }
 
-    pub fn resize(&mut self, width: u32, height: u32) {
+    pub fn resize(
+        &mut self,
+        width: u32,
+        height: u32,
+    ) {
         self.begin();
         self.gl.resize(width, height);
         self.surface = Self::create_surface(

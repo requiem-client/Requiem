@@ -1,6 +1,9 @@
 use serde::Deserialize;
 
-use super::super::{HttpClient, RestError};
+use super::super::{
+    HttpClient,
+    RestError,
+};
 
 #[derive(Clone, Deserialize)]
 pub struct GifCategory {
@@ -41,7 +44,10 @@ pub async fn get_trending(http: &HttpClient) -> Result<Trending, RestError> {
     Ok(response.json().await?)
 }
 
-pub async fn search_gifs(http: &HttpClient, query: &str) -> Result<Vec<GifResult>, RestError> {
+pub async fn search_gifs(
+    http: &HttpClient,
+    query: &str,
+) -> Result<Vec<GifResult>, RestError> {
     let encoded_query =
         percent_encoding::utf8_percent_encode(query, percent_encoding::NON_ALPHANUMERIC);
     let path = format!("/gifs/search?q={encoded_query}&locale=en-US&media_format=gif");

@@ -1,11 +1,15 @@
+use std::env;
 use std::time::Duration;
 
-use crate::custom;
 use requiem_db::Db;
-use requiem_update::{KeySet, Signed};
-use std::env;
+use requiem_update::{
+    KeySet,
+    Signed,
+};
 use tokio::time;
 use wreq::Client;
+
+use crate::custom;
 
 const OFFICIAL_BASES: &[&str] = &["https://requiem.nurmarv.in/api"];
 
@@ -84,7 +88,11 @@ fn trusted_keys() -> KeySet {
     keys
 }
 
-pub fn open(body: &str, keys: &KeySet, kind: &str) -> Option<String> {
+pub fn open(
+    body: &str,
+    keys: &KeySet,
+    kind: &str,
+) -> Option<String> {
     let signed = Signed::parse(body).ok()?;
     match signed.verify(keys, kind) {
         Ok(payload) => Some(payload.to_string()),
@@ -137,8 +145,16 @@ pub async fn fetch(
 
 #[cfg(test)]
 mod tests {
-    use requiem_update::{KIND_IDENTITY, KIND_UPDATE, KeyEntry, sign_key_from_seed};
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use requiem_update::{
+        KIND_IDENTITY,
+        KIND_UPDATE,
+        KeyEntry,
+        sign_key_from_seed,
+    };
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::TcpListener;
 
     use super::*;
@@ -147,7 +163,10 @@ mod tests {
         sign_key_from_seed(&[n; 32])
     }
 
-    fn source_trusting(base: String, k: &requiem_update::SigningKey) -> Source {
+    fn source_trusting(
+        base: String,
+        k: &requiem_update::SigningKey,
+    ) -> Source {
         Source {
             base,
             keys: KeySet::from_entries([KeyEntry::new("t", &k.verifying_key())]).unwrap(),

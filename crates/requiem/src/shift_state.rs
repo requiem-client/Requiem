@@ -4,8 +4,10 @@ pub fn shift_down(fallback: bool) -> bool {
 
 #[cfg(windows)]
 mod imp {
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_SHIFT;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState,
+        VK_SHIFT,
+    };
 
     pub fn shift_down() -> Option<bool> {
         // SAFETY: GetAsyncKeyState has no preconditions.
@@ -33,10 +35,17 @@ mod imp {
 #[cfg(all(unix, not(target_os = "macos")))]
 mod imp {
     use std::cell::RefCell;
-    use std::os::raw::{c_int, c_uint};
+    use std::os::raw::{
+        c_int,
+        c_uint,
+    };
     use std::ptr;
 
-    use x11_dl::xlib::{Display, ShiftMask, Xlib};
+    use x11_dl::xlib::{
+        Display,
+        ShiftMask,
+        Xlib,
+    };
 
     struct X11 {
         xlib: Xlib,

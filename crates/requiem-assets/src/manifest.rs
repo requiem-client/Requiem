@@ -1,7 +1,10 @@
+use std::collections;
 use std::collections::HashMap;
 
-use serde::{Deserialize, Serialize};
-use std::collections;
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 pub const SCHEMA: u32 = 2;
 
@@ -35,7 +38,10 @@ pub struct BuildRef {
 }
 
 impl BuildRef {
-    pub fn new(build_id: &str, build_number: Option<u64>) -> Self {
+    pub fn new(
+        build_id: &str,
+        build_number: Option<u64>,
+    ) -> Self {
         Self {
             build_id: build_id.to_string(),
             build_number,
@@ -83,11 +89,17 @@ pub enum EntryKind {
 }
 
 impl Manifest {
-    pub fn entry(&self, name: &str) -> Option<&Entry> {
+    pub fn entry(
+        &self,
+        name: &str,
+    ) -> Option<&Entry> {
         self.entries.iter().find(|e| e.name == name)
     }
 
-    pub fn compose(base: &Manifest, overlay: &Manifest) -> Manifest {
+    pub fn compose(
+        base: &Manifest,
+        overlay: &Manifest,
+    ) -> Manifest {
         let mut out = Manifest {
             schema: SCHEMA,
             client: overlay.client.clone(),
@@ -140,7 +152,10 @@ impl Manifest {
 mod tests {
     use super::*;
 
-    fn manifest(build: &str, entries: &[(&str, u32)]) -> Manifest {
+    fn manifest(
+        build: &str,
+        entries: &[(&str, u32)],
+    ) -> Manifest {
         Manifest {
             schema: SCHEMA,
             client: ClientInfo {

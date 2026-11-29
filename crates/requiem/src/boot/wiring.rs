@@ -1,38 +1,60 @@
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::env;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::time::Duration;
 
 use requiem::features::title_bar;
 use requiem::features::user_settings::profile_settings;
 use requiem::features::voice::voice_settings;
-use requiem::notifications as requiem_notifications;
-use requiem_core::ui::context_menu;
-use requiem_core::ui::create_guild;
-use requiem_core::ui::custom_status;
-use requiem_core::ui::media_viewer;
-use requiem_core::ui::message_list;
-use requiem_core::ui::navigation;
-use requiem_core::ui::profile_popout;
-use requiem_core::ui;
-use requiem_core::utils::time;
-use requiem_core::voice;
-use requiem_ui::timer;
-use std::env;
-use std::path::PathBuf;
-use tokio::sync::mpsc;
-
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
-use requiem::shell;
-use requiem_core::models::id::marker::ChannelMarker;
+use requiem::{
+    notifications as requiem_notifications,
+    shell,
+};
 use requiem_core::models::Id;
-use requiem_core::presence::{CustomStatus, OwnStatus, PresenceField, PresenceUpdate};
-use requiem_core::sounds::{self, Sound};
+use requiem_core::models::id::marker::ChannelMarker;
+use requiem_core::presence::{
+    CustomStatus,
+    OwnStatus,
+    PresenceField,
+    PresenceUpdate,
+};
+use requiem_core::sounds::{
+    self,
+    Sound,
+};
 use requiem_core::state::AppState;
-use requiem_core::ui::RootSignals;
+use requiem_core::ui::{
+    RootSignals,
+    context_menu,
+    create_guild,
+    custom_status,
+    media_viewer,
+    message_list,
+    navigation,
+    profile_popout,
+};
+use requiem_core::utils::time;
+use requiem_core::{
+    ui,
+    voice,
+};
+use requiem_ui::timer;
+use tokio::sync::mpsc;
 use winit::event_loop::EventLoopProxy;
 
+use super::{
+    Senders,
+    Services,
+};
 use crate::AppEvent;
-use super::{Senders, Services};
 
 /// Fills in the callbacks that need more than the signals themselves: channel selection, the voice
 /// toggles, settings, presence, profile popouts and the context menu. Returns the root signals and
@@ -84,22 +106,15 @@ fn wire_channel_selection(
         let select_tx = select_tx.clone();
         let state = state.clone();
         Rc::new(move |channel_id: Id<ChannelMarker>| {
-            if let Some((guild_id, channel)) =
-                ui::find_channel(&state, channel_id)
-            {
+            if let Some((guild_id, channel)) = ui::find_channel(&state, channel_id) {
                 if channel.kind == 2 {
                     let (g, c) = (u64::from(guild_id), u64::from(channel_id));
                     if voice::current_channel() != Some((g, c)) {
-                        voice_settings::join_voice(
-                            &state, g, &channel,
-                        );
+                        voice_settings::join_voice(&state, g, &channel);
                     }
                 }
             }
-            title_bar::record_navigation(
-                selected_channel.peek(),
-                channel_id,
-            );
+            title_bar::record_navigation(selected_channel.peek(), channel_id);
             navigation::note_selection(&state, channel_id);
 
             state.nav.home.set(state.dms.find(channel_id).is_some());
@@ -181,9 +196,7 @@ fn wire_settings(
         let settings_ui = settings_ui.clone();
         Rc::new(move || {
             settings_ui.update(|ui| {
-                ui.category =
-                    profile_settings::PROFILES_CATEGORY
-                        .to_string();
+                ui.category = profile_settings::PROFILES_CATEGORY.to_string();
                 ui.sub_page = None;
             });
             settings_modal_open.update(|t| *t = t.set(true));
@@ -227,8 +240,7 @@ fn wire_presence(
         })
     };
 
-    let expiry_timer: Rc<Cell<Option<timer::TimeoutHandle>>> =
-        Rc::new(Cell::new(None));
+    let expiry_timer: Rc<Cell<Option<timer::TimeoutHandle>>> = Rc::new(Cell::new(None));
     let set_custom: Rc<RefCell<Option<Rc<dyn Fn(Option<CustomStatus>)>>>> =
         Rc::new(RefCell::new(None));
     let arm_expiry: Rc<dyn Fn()> = {
@@ -244,9 +256,7 @@ fn wire_presence(
             let Some(expires) = own_custom.peek().and_then(|c| c.expires_at_ms) else {
                 return;
             };
-            let remaining = Duration::from_millis(
-                expires.saturating_sub(time::now_ms()),
-            );
+            let remaining = Duration::from_millis(expires.saturating_sub(time::now_ms()));
             let (own_custom, set_custom) = (own_custom.clone(), set_custom.clone());
             timer.set(Some(timer::set_timeout(remaining, move || {
                 if own_custom
@@ -281,7 +291,10 @@ fn wire_presence(
     arm_expiry
 }
 
-fn wire_profile_overlays(signals: &mut RootSignals, state: &AppState) {
+fn wire_profile_overlays(
+    signals: &mut RootSignals,
+    state: &AppState,
+) {
     let selected_channel = signals.selected_channel.clone();
     let overlays = signals.profile_popout.overlays.clone();
     signals.account_popout.on_view_full_profile = {
@@ -295,8 +308,7 @@ fn wire_profile_overlays(signals: &mut RootSignals, state: &AppState) {
             else {
                 return;
             };
-            let guild_id =
-                ui::resolve_selected_guild(&state, selected_channel.peek());
+            let guild_id = ui::resolve_selected_guild(&state, selected_channel.peek());
             overlays.open_full_profile(profile_popout::FullProfileTarget {
                 user_id,
                 guild_id,
@@ -308,9 +320,7 @@ fn wire_profile_overlays(signals: &mut RootSignals, state: &AppState) {
     };
     signals.profile_popout.overlays.on_open_custom_status = {
         let account = signals.account_popout.clone();
-        Rc::new(move |current: Option<CustomStatus>| {
-            account.open_custom_status(current.as_ref())
-        })
+        Rc::new(move |current: Option<CustomStatus>| account.open_custom_status(current.as_ref()))
     };
     signals.profile_popout.overlays.on_clear_custom_status = {
         let set = signals.account_popout.on_set_custom_status.clone();
@@ -330,7 +340,11 @@ fn wire_profile_overlays(signals: &mut RootSignals, state: &AppState) {
     signals.member_list.popout_target = signals.profile_popout.overlays.member_target.clone();
 }
 
-fn install_context_menu(signals: &RootSignals, state: &AppState, services: &Services) {
+fn install_context_menu(
+    signals: &RootSignals,
+    state: &AppState,
+    services: &Services,
+) {
     let Services {
         toasts, proxy_slot, ..
     } = services;
@@ -344,25 +358,20 @@ fn install_context_menu(signals: &RootSignals, state: &AppState, services: &Serv
             let (overlays, state, selected_channel) =
                 (overlays.clone(), state.clone(), selected_channel.clone());
             Rc::new(move |user_id, guild_id, focus_note| {
-                let guild_id = guild_id.or_else(|| {
-                    ui::resolve_selected_guild(&state, selected_channel.peek())
+                let guild_id = guild_id
+                    .or_else(|| ui::resolve_selected_guild(&state, selected_channel.peek()));
+                overlays.open_full_profile(profile_popout::FullProfileTarget {
+                    user_id,
+                    guild_id,
+                    focus_note,
+                    tab: Default::default(),
+                    server_guild_id: None,
                 });
-                overlays.open_full_profile(
-                    profile_popout::FullProfileTarget {
-                        user_id,
-                        guild_id,
-                        focus_note,
-                        tab: Default::default(),
-                        server_guild_id: None,
-                    },
-                );
             })
         },
         confirm_block: {
             let overlays = overlays.clone();
-            Rc::new(move |user_id, name, location| {
-                overlays.confirm_block(user_id, name, location)
-            })
+            Rc::new(move |user_id, name, location| overlays.confirm_block(user_id, name, location))
         },
         dm_channel: {
             let state = state.clone();

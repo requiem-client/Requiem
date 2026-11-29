@@ -1,15 +1,23 @@
-use crate::classes::slides;
-use crate::signal as crate_signal;
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::rc::Rc;
 use std::time::Instant;
 
-use crate::node::Node;
-use crate::signal::{Effect, Signal, signal};
-use crate::timer;
-use crate::widget::WidgetTree;
-
 use super::container::div;
+use crate::classes::slides;
+use crate::node::Node;
+use crate::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use crate::widget::WidgetTree;
+use crate::{
+    signal as crate_signal,
+    timer,
+};
 
 const MASS: f32 = 1.0;
 const TENSION: f32 = 300.0;
@@ -54,7 +62,10 @@ impl SlideShow {
         })
     }
 
-    pub fn reset(&self, index: usize) {
+    pub fn reset(
+        &self,
+        index: usize,
+    ) {
         *self.anim.borrow_mut() = None;
         self.current.set(index);
         self.active.set(0);
@@ -77,11 +88,12 @@ impl SlideShow {
             .map_or(self.current.get(), |anim| anim.to)
     }
 
-    pub fn view(self: &Rc<Self>, step: impl Fn(usize) -> Node) -> Node {
+    pub fn view(
+        self: &Rc<Self>,
+        step: impl Fn(usize) -> Node,
+    ) -> Node {
         let _showing = self.index();
-        let mut host = div()
-            .class(slides::HOST)
-            .bind_style(self.host.clone());
+        let mut host = div().class(slides::HOST).bind_style(self.host.clone());
         for slot in 0..2 {
             let content = self.slots[slot].get().map(&step).unwrap_or_else(div);
             host = host.child(
@@ -95,7 +107,10 @@ impl SlideShow {
         host
     }
 
-    pub fn go(self: &Rc<Self>, index: usize) {
+    pub fn go(
+        self: &Rc<Self>,
+        index: usize,
+    ) {
         if self.anim.borrow().is_some() || self.current.get() == index {
             return;
         }
@@ -124,7 +139,10 @@ impl SlideShow {
         timer::request_animation_frame(move || show.tick());
     }
 
-    pub fn effect(self: &Rc<Self>, tree: &mut WidgetTree) -> Effect {
+    pub fn effect(
+        self: &Rc<Self>,
+        tree: &mut WidgetTree,
+    ) -> Effect {
         let show = self.clone();
         crate_signal::create_effect(move |_tree| show.follow(), tree)
     }
@@ -149,7 +167,10 @@ impl SlideShow {
         }
     }
 
-    fn set_height(&self, height: f32) {
+    fn set_height(
+        &self,
+        height: f32,
+    ) {
         self.host_height.set(height);
         self.host.set(format!(
             "height: {height}px; overflow-x: hidden; overflow-y: hidden"

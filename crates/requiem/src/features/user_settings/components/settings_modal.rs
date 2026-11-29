@@ -1,63 +1,129 @@
-use requiem_core::ui::language_settings as ls;
-use requiem_ui::components::FormItemProps;
-use requiem_ui::components::RadioGroupProps;
-use requiem_ui::components::RadioOption;
-use requiem_ui::components::SelectOption;
-use requiem_ui::components::SelectProps;
-use requiem_ui::widget::anim::ToggleState;
-use crate::features::voice::voice_settings;
-use crate::shell::classes::profile_settings;
-use crate::shell::classes::settings_modal;
-use requiem_core::plugins;
-use requiem_core::rest::endpoints::auth;
-use requiem_core::ui::account_popout;
-use requiem_core::ui::context_menu;
-use requiem_core::ui::emoji_picker;
-use requiem_core::ui::plugin_install;
-use requiem_core::ui::plugins_settings;
-use requiem_core::ui;
-use requiem_core::utils::link;
-use requiem_core::utils::prefs;
-use requiem_core::utils::time::TimeFormat;
-use requiem_ui::classes::modal;
-use requiem_ui::colors::{TEXT_ANCHOR, TEXT_LINK, TEXT_MUTED};
-use requiem_ui::components::ModalSize;
-use requiem_ui::components::SwitchProps;
-use requiem_ui::components::{Align, Justify, Padding, StackProps};
-use requiem_ui::components::{BadgeProps, BadgeVariant, badge};
-use requiem_ui::components::{HeadingLevel, TextVariant};
-use requiem_ui::icons::Icon;
-use requiem_ui::reveal;
-use requiem_ui::scroll_animation;
-use requiem_ui::signal as requiem_ui_signal;
-use requiem_ui::widget::anim::ToggleMemo;
 use std::cell::Cell;
 use std::rc::Rc;
-
-use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, ConfirmModalProps, HeadingProps, HelpMessageProps,
-    ModalProps, ScrollViewProps, TextProps, div, help_message_warning, icon, modal_search_box,
-    scroll_view, scroll_view_with,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use skia_safe::Color;
 
 use requiem_core::config::BackendConfig;
 use requiem_core::images::ImageCache;
 use requiem_core::models::User;
 use requiem_core::query::QueryClient;
-use requiem_core::rest::endpoints::auth::{AuthSession, SessionsResponse};
-use requiem_core::rest::{HttpClient, RestError};
+use requiem_core::rest::endpoints::auth;
+use requiem_core::rest::endpoints::auth::{
+    AuthSession,
+    SessionsResponse,
+};
+use requiem_core::rest::{
+    HttpClient,
+    RestError,
+};
 use requiem_core::state::AppState;
 use requiem_core::ui::{
-    Fonts, SettingsSubPage, SettingsUiState, TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG,
+    Fonts,
+    SettingsSubPage,
+    SettingsUiState,
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    account_popout,
+    context_menu,
+    emoji_picker,
+    language_settings as ls,
+    plugin_install,
+    plugins_settings,
+};
+use requiem_core::utils::time::TimeFormat;
+use requiem_core::utils::{
+    link,
+    prefs,
+};
+use requiem_core::{
+    plugins,
+    ui,
+};
+use requiem_ui::classes::modal;
+use requiem_ui::colors::{
+    TEXT_ANCHOR,
+    TEXT_LINK,
+    TEXT_MUTED,
+};
+use requiem_ui::components::{
+    Align,
+    BadgeProps,
+    BadgeVariant,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    ConfirmModalProps,
+    FormItemProps,
+    HeadingLevel,
+    HeadingProps,
+    HelpMessageProps,
+    Justify,
+    ModalProps,
+    ModalSize,
+    Padding,
+    RadioGroupProps,
+    RadioOption,
+    ScrollViewProps,
+    SelectOption,
+    SelectProps,
+    StackProps,
+    SwitchProps,
+    TextProps,
+    TextVariant,
+    badge,
+    div,
+    help_message_warning,
+    icon,
+    modal_search_box,
+    scroll_view,
+    scroll_view_with,
 };
 use requiem_ui::icons::{
-    ACCESSIBILITY, ANGLE_BRACKETS, APPS, ARROW_SMALL_LEFT, BELL, BOOST_GEM, CHEVRON_LARGE_RIGHT,
-    CIRCLE_QUESTION, CREDIT_CARD, DOOR_EXIT, DOWNLOAD, GIFT, KEYBOARD, LANGUAGE, LINK, MICROPHONE,
-    NITRO_WHEEL, PAINT_PALETTE, PUZZLE_PIECE, SCREEN, SHIELD_LOCK, SHIELD_USER, SUBSCRIPTION, USER,
-    USER_PLATFORM, X_LARGE, X_SMALL,
+    ACCESSIBILITY,
+    ANGLE_BRACKETS,
+    APPS,
+    ARROW_SMALL_LEFT,
+    BELL,
+    BOOST_GEM,
+    CHEVRON_LARGE_RIGHT,
+    CIRCLE_QUESTION,
+    CREDIT_CARD,
+    DOOR_EXIT,
+    DOWNLOAD,
+    GIFT,
+    Icon,
+    KEYBOARD,
+    LANGUAGE,
+    LINK,
+    MICROPHONE,
+    NITRO_WHEEL,
+    PAINT_PALETTE,
+    PUZZLE_PIECE,
+    SCREEN,
+    SHIELD_LOCK,
+    SHIELD_USER,
+    SUBSCRIPTION,
+    USER,
+    USER_PLATFORM,
+    X_LARGE,
+    X_SMALL,
+};
+use requiem_ui::node::Node;
+use requiem_ui::signal::Signal;
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
+use requiem_ui::{
+    reveal,
+    scroll_animation,
+    signal as requiem_ui_signal,
+};
+use skia_safe::Color;
+
+use crate::features::voice::voice_settings;
+use crate::shell::classes::{
+    profile_settings,
+    settings_modal,
 };
 
 const SESSIONS_QUERY_KEY: &str = "auth/sessions";
@@ -71,7 +137,10 @@ struct NavItem {
     badge: bool,
 }
 
-const fn item(key: &'static str, icon_path: Icon) -> NavItem {
+const fn item(
+    key: &'static str,
+    icon_path: Icon,
+) -> NavItem {
     NavItem {
         key,
         icon_path,
@@ -256,16 +325,10 @@ pub fn build(
     };
 
     let content_page = if sub_page.is_none() && category == VOICE_CATEGORY {
-        voice_settings::scroll_view(
-            settings_modal::SETTINGS_CONTENT_SCROLL,
-            page,
-        )
+        voice_settings::scroll_view(settings_modal::SETTINGS_CONTENT_SCROLL, page)
     } else if sub_page.is_none() && category == NOTIFICATIONS_CATEGORY {
         voice_settings::on_leave();
-        super::notification_settings::scroll_view(
-            settings_modal::SETTINGS_CONTENT_SCROLL,
-            page,
-        )
+        super::notification_settings::scroll_view(settings_modal::SETTINGS_CONTENT_SCROLL, page)
     } else {
         voice_settings::on_leave();
 
@@ -285,21 +348,17 @@ pub fn build(
         }) as Rc<dyn Fn()>
     });
 
-    let mut content = div()
-        .class(settings_modal::SETTINGS_CONTENT)
-        .children([
-            build_content_header(&category, sub_page, on_back, on_dismiss.clone()),
-            content_page,
-        ]);
+    let mut content = div().class(settings_modal::SETTINGS_CONTENT).children([
+        build_content_header(&category, sub_page, on_back, on_dismiss.clone()),
+        content_page,
+    ]);
 
     if sub_page.is_none() && category == super::profile_settings::PROFILES_CATEGORY {
         content = content.child(
-            div()
-                .class(profile_settings::BAR_WRAP)
-                .child(
-                    super::profile_settings::build_bottom_bar(state, settings_ui, queries, http)
-                        .class(profile_settings::BAR_HOST),
-                ),
+            div().class(profile_settings::BAR_WRAP).child(
+                super::profile_settings::build_bottom_bar(state, settings_ui, queries, http)
+                    .class(profile_settings::BAR_HOST),
+            ),
         );
     }
     let body = div()
@@ -325,8 +384,8 @@ pub(super) fn build_content_header(
 ) -> Node {
     let mut title_children: Vec<Node> = Vec::new();
     if let Some(back) = on_back {
-        let arrow = icon(ARROW_SMALL_LEFT, TEXT_SECONDARY)
-            .class(settings_modal::SETTINGS_CLOSE_ICON);
+        let arrow =
+            icon(ARROW_SMALL_LEFT, TEXT_SECONDARY).class(settings_modal::SETTINGS_CLOSE_ICON);
         title_children.push(
             ButtonProps::default()
                 .variant(ButtonVariant::Bare)
@@ -369,10 +428,8 @@ pub(super) fn build_content_header(
         .class(settings_modal::SETTINGS_CONTENT_TITLE)
         .children(title_children);
 
-    let close_icon = icon(X_LARGE, TEXT_SECONDARY).classes([
-        modal::MODAL_CLOSE_ICON,
-        settings_modal::SETTINGS_CLOSE_ICON,
-    ]);
+    let close_icon = icon(X_LARGE, TEXT_SECONDARY)
+        .classes([modal::MODAL_CLOSE_ICON, settings_modal::SETTINGS_CLOSE_ICON]);
     let close_btn = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![
@@ -502,9 +559,11 @@ fn build_account_standing_section() -> Node {
     )
 }
 
-fn build_leading_icon(path: Icon, color: Color) -> Node {
-    let glyph = icon(path, color)
-        .class(settings_modal::SETTINGS_INFO_ROW_LEADING_ICON);
+fn build_leading_icon(
+    path: Icon,
+    color: Color,
+) -> Node {
+    let glyph = icon(path, color).class(settings_modal::SETTINGS_INFO_ROW_LEADING_ICON);
     div()
         .class(settings_modal::SETTINGS_INFO_ROW_LEADING)
         .child(glyph)
@@ -514,13 +573,15 @@ fn divider() -> Node {
     div().class(settings_modal::SETTINGS_SECTION_DIVIDER)
 }
 
-fn build_section_group(title: &str, rows: Vec<Node>) -> Node {
+fn build_section_group(
+    title: &str,
+    rows: Vec<Node>,
+) -> Node {
     let heading_node = TextProps::new(title.to_string(), 24.0_f32)
         .color(TEXT_STRONG)
         .build()
         .class(settings_modal::SETTINGS_SECTION_HEADING);
-    let heading_divider =
-        div().class(settings_modal::SETTINGS_SECTION_HEADING_DIVIDER);
+    let heading_divider = div().class(settings_modal::SETTINGS_SECTION_HEADING_DIVIDER);
     let rows_container = div()
         .class(settings_modal::SETTINGS_SECTION_ROWS)
         .children(rows);
@@ -675,13 +736,10 @@ fn build_devices_row(
     let trailing = match http {
         Some(http) => {
             let http = http.clone();
-            let result =
-                queries.query_default::<SessionsResponse, _, RestError>(
-                    SESSIONS_QUERY_KEY,
-                    move || async move {
-                        auth::get_sessions(&http).await
-                    },
-                );
+            let result = queries.query_default::<SessionsResponse, _, RestError>(
+                SESSIONS_QUERY_KEY,
+                move || async move { auth::get_sessions(&http).await },
+            );
             match (result.data.as_deref(), result.is_loading) {
                 (Some(sessions), _) => device_count_label(sessions.user_sessions.len()),
                 (None, true) => String::new(),
@@ -711,7 +769,11 @@ fn build_devices_row(
     )
 }
 
-fn build_devices_page(state: &AppState, queries: &QueryClient, http: Option<&HttpClient>) -> Node {
+fn build_devices_page(
+    state: &AppState,
+    queries: &QueryClient,
+    http: Option<&HttpClient>,
+) -> Node {
     let heading = TextProps::new(
         SettingsSubPage::LoggedInDevices.title().to_string(),
         24.0_f32,
@@ -737,9 +799,7 @@ fn build_devices_page(state: &AppState, queries: &QueryClient, http: Option<&Htt
             queries
                 .query_default::<SessionsResponse, _, RestError>(
                     SESSIONS_QUERY_KEY,
-                    move || async move {
-                        auth::get_sessions(&http_for_query).await
-                    },
+                    move || async move { auth::get_sessions(&http_for_query).await },
                 )
                 .data
         }
@@ -818,7 +878,10 @@ fn revoke_handler(
     })
 }
 
-fn build_device_group(label: &str, rows: Vec<Node>) -> Node {
+fn build_device_group(
+    label: &str,
+    rows: Vec<Node>,
+) -> Node {
     let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_SEMIBOLD)
         .color(TEXT_MUTED)
         .build();
@@ -834,9 +897,11 @@ fn build_device_group(label: &str, rows: Vec<Node>) -> Node {
         .children([label_node, list])
 }
 
-fn build_device_row(session: &AuthSession, on_revoke: Option<Rc<dyn Fn()>>) -> Node {
-    let icon_node = icon(SCREEN, TEXT_DEFAULT)
-        .class(settings_modal::SETTINGS_DEVICE_ICON);
+fn build_device_row(
+    session: &AuthSession,
+    on_revoke: Option<Rc<dyn Fn()>>,
+) -> Node {
+    let icon_node = icon(SCREEN, TEXT_DEFAULT).class(settings_modal::SETTINGS_DEVICE_ICON);
 
     let os = session
         .client_info
@@ -880,14 +945,12 @@ fn build_device_row(session: &AuthSession, on_revoke: Option<Rc<dyn Fn()>>) -> N
 
     let mut row_children = vec![icon_node, stack];
     if let Some(on_revoke) = on_revoke {
-        let glyph = icon(X_SMALL, TEXT_SECONDARY)
-            .class(settings_modal::SETTINGS_DEVICE_REVOKE_ICON);
+        let glyph =
+            icon(X_SMALL, TEXT_SECONDARY).class(settings_modal::SETTINGS_DEVICE_REVOKE_ICON);
         row_children.push(
             ButtonProps::default()
                 .variant(ButtonVariant::Bare)
-                .extra_classes(vec![
-                    settings_modal::SETTINGS_DEVICE_REVOKE.to_string(),
-                ])
+                .extra_classes(vec![settings_modal::SETTINGS_DEVICE_REVOKE.to_string()])
                 .on_click(move || on_revoke())
                 .build()
                 .child(glyph),
@@ -900,8 +963,7 @@ fn build_device_row(session: &AuthSession, on_revoke: Option<Rc<dyn Fn()>>) -> N
 }
 
 fn build_older_devices_note() -> Node {
-    let icon_node = icon(SCREEN, TEXT_SECONDARY)
-        .class(settings_modal::SETTINGS_DEVICE_ICON);
+    let icon_node = icon(SCREEN, TEXT_SECONDARY).class(settings_modal::SETTINGS_DEVICE_ICON);
     let title = TextProps::styled(
         requiem_i18n::t!("settings-modal-some-older-devices-may-not-be").to_string(),
         TextVariant::TEXT_MD_SEMIBOLD,
@@ -1019,11 +1081,7 @@ fn build_appearance_page(settings_ui: &Signal<SettingsUiState>) -> Node {
     ]
     .into_iter()
     .map(|(value, label)| {
-        RadioOption::new(
-            value,
-            label.to_string(),
-            ToggleState::new(current == value),
-        )
+        RadioOption::new(value, label.to_string(), ToggleState::new(current == value))
     })
     .collect();
     let settings_ui = settings_ui.clone();
@@ -1196,10 +1254,9 @@ fn pick_plugin_folder(install: &Signal<plugin_install::PluginInstallState>) {
     };
     match plugins::preview_dir(&dir) {
         Ok(preview) => plugin_install::open(install, preview),
-        Err(error) => context_menu::notify_failure(&requiem_i18n::t!(
-            "plugins-install-failed",
-            error = error
-        )),
+        Err(error) => {
+            context_menu::notify_failure(&requiem_i18n::t!("plugins-install-failed", error = error))
+        }
     }
 }
 
@@ -1216,7 +1273,10 @@ fn build_unimplemented_page(category: &str) -> Node {
         .child(section)
 }
 
-fn build_link(label: &str, on_click: Rc<dyn Fn()>) -> Node {
+fn build_link(
+    label: &str,
+    on_click: Rc<dyn Fn()>,
+) -> Node {
     let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_NORMAL)
         .color(TEXT_LINK)
         .build();
@@ -1227,7 +1287,11 @@ fn build_link(label: &str, on_click: Rc<dyn Fn()>) -> Node {
         .child(label_node)
 }
 
-fn build_chevron_row(label: &str, subtitle: Option<&str>, trailing: &str) -> Node {
+fn build_chevron_row(
+    label: &str,
+    subtitle: Option<&str>,
+    trailing: &str,
+) -> Node {
     build_chevron_row_with_leading(None, label, subtitle, trailing)
 }
 
@@ -1271,8 +1335,7 @@ fn build_chevron_row_with(
         );
     }
     right_children.push(
-        icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY)
-            .class(settings_modal::SETTINGS_CHEVRON_ICON),
+        icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(settings_modal::SETTINGS_CHEVRON_ICON),
     );
     let right = div()
         .class(settings_modal::SETTINGS_INFO_ROW_RIGHT)
@@ -1286,9 +1349,7 @@ fn build_chevron_row_with(
     let on_click = on_click.unwrap_or_else(|| Rc::new(|| {}));
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            settings_modal::SETTINGS_INFO_ROW.to_string(),
-        ])
+        .extra_classes(vec![settings_modal::SETTINGS_INFO_ROW.to_string()])
         .on_click(move || on_click())
         .build()
         .children(row_children)
@@ -1325,13 +1386,11 @@ fn build_sidebar(
         .class(settings_modal::SETTINGS_NAV_LIST_WRAPPER)
         .child(nav_list);
 
-    div()
-        .class(settings_modal::SETTINGS_SIDEBAR)
-        .children([
-            build_header(state, fonts, images, backend, category, settings_ui),
-            build_search(),
-            nav_list_wrapper,
-        ])
+    div().class(settings_modal::SETTINGS_SIDEBAR).children([
+        build_header(state, fonts, images, backend, category, settings_ui),
+        build_search(),
+        nav_list_wrapper,
+    ])
 }
 
 fn build_header(
@@ -1360,9 +1419,7 @@ fn build_header(
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
-    let avatar_node = avatar_props
-        .build()
-        .class(settings_modal::SETTINGS_AVATAR);
+    let avatar_node = avatar_props.build().class(settings_modal::SETTINGS_AVATAR);
 
     let identity = StackProps::vertical()
         .gap(0)
@@ -1385,8 +1442,7 @@ fn build_header(
         settings_modal::SETTINGS_HEADER_CARD.to_string(),
     ];
     if category == super::profile_settings::PROFILES_CATEGORY {
-        card_classes
-            .push(settings_modal::SETTINGS_NAV_ITEM_ACTIVE.to_string());
+        card_classes.push(settings_modal::SETTINGS_NAV_ITEM_ACTIVE.to_string());
     }
     let on_click = {
         let settings_ui = settings_ui.clone();
@@ -1454,11 +1510,9 @@ fn build_section(
         children.push(build_nav_item(nav_item, category, settings_ui));
     }
 
-    let mut section_classes =
-        vec![settings_modal::SETTINGS_NAV_SECTION.to_string()];
+    let mut section_classes = vec![settings_modal::SETTINGS_NAV_SECTION.to_string()];
     if has_divider {
-        section_classes
-            .push(settings_modal::SETTINGS_NAV_SECTION_DIVIDER.to_string());
+        section_classes.push(settings_modal::SETTINGS_NAV_SECTION_DIVIDER.to_string());
     }
     div().classes(section_classes).children(children)
 }
@@ -1471,8 +1525,8 @@ fn build_nav_item(
     let is_active = nav_item.key == category;
     let text_color = if is_active { TEXT_STRONG } else { TEXT_MUTED };
 
-    let icon_node = icon(nav_item.icon_path, text_color)
-        .class(settings_modal::SETTINGS_NAV_ITEM_ICON);
+    let icon_node =
+        icon(nav_item.icon_path, text_color).class(settings_modal::SETTINGS_NAV_ITEM_ICON);
     let label_node = TextProps::styled(
         requiem_i18n::text(nav_item.key),
         TextVariant::TEXT_MD_MEDIUM,
@@ -1487,15 +1541,12 @@ fn build_nav_item(
         .build()
         .children([icon_node, label_node]);
 
-    let mut row_classes =
-        vec![settings_modal::SETTINGS_NAV_ITEM.to_string()];
+    let mut row_classes = vec![settings_modal::SETTINGS_NAV_ITEM.to_string()];
     if is_active {
-        row_classes
-            .push(settings_modal::SETTINGS_NAV_ITEM_ACTIVE.to_string());
+        row_classes.push(settings_modal::SETTINGS_NAV_ITEM_ACTIVE.to_string());
     }
     if nav_item.key == LOG_OUT_LABEL {
-        row_classes
-            .push(settings_modal::SETTINGS_NAV_ITEM_DESTRUCTIVE.to_string());
+        row_classes.push(settings_modal::SETTINGS_NAV_ITEM_DESTRUCTIVE.to_string());
     }
 
     let mut row_children = vec![content];
@@ -1548,9 +1599,8 @@ fn build_nav_item(
         let settings_ui = settings_ui.clone();
         let subnav = Node::reactive(move || {
             let settings_ui = settings_ui.clone();
-            let on_pick: Rc<dyn Fn(usize)> = Rc::new(move |index| {
-                voice_settings::jump_to(index, || settings_ui.update(|_| {}))
-            });
+            let on_pick: Rc<dyn Fn(usize)> =
+                Rc::new(move |index| voice_settings::jump_to(index, || settings_ui.update(|_| {})));
             build_subnav(
                 &voice_settings::SUBNAV,
                 voice_settings::active_subnav(),
@@ -1612,7 +1662,11 @@ fn subnav_thumb_offset_class(index: usize) -> &'static str {
     }
 }
 
-fn build_subnav(keys: &[&'static str], active: usize, on_pick: Option<Rc<dyn Fn(usize)>>) -> Node {
+fn build_subnav(
+    keys: &[&'static str],
+    active: usize,
+    on_pick: Option<Rc<dyn Fn(usize)>>,
+) -> Node {
     let mut children = vec![
         div().class(settings_modal::SETTINGS_SUBNAV_TRACK),
         div().classes([
@@ -1635,9 +1689,7 @@ fn build_subnav(keys: &[&'static str], active: usize, on_pick: Option<Rc<dyn Fn(
                 let on_pick = on_pick.clone();
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![
-                        settings_modal::SETTINGS_SUBNAV_ROW.to_string(),
-                    ])
+                    .extra_classes(vec![settings_modal::SETTINGS_SUBNAV_ROW.to_string()])
                     .on_click(move || on_pick(index))
                     .build()
                     .child(row_text)
@@ -1655,32 +1707,43 @@ fn build_subnav(keys: &[&'static str], active: usize, on_pick: Option<Rc<dyn Fn(
 
 #[cfg(test)]
 mod wrap_tests {
-    use crate::shell;
-    use requiem_core::ui::emoji_picker::EmojiPickerSignals;
-    use requiem_core::ui::emoji_picker::EmojiPickerState;
-    use requiem_core::ui::emoji_picker::PickerTab;
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::font_system;
-    use requiem_ui::layout;
-    use requiem_ui::paint;
-    use requiem_ui::style::cascade;
-    use requiem_ui::theme;
-    use requiem_ui::widget::primitives;
-    use skia_safe::font_style::Weight;
-    use skia_safe::surfaces;
     use std::collections::BTreeSet;
     use std::rc::Rc;
-    use tokio::runtime::Runtime;
 
     use requiem_core::models::Id;
+    use requiem_core::ui::emoji_picker::{
+        EmojiPickerSignals,
+        EmojiPickerState,
+        PickerTab,
+    };
+    use requiem_ui::font_system::TextFonts;
     use requiem_ui::signal::signal;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::WidgetTree;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+    };
     use requiem_ui::widget::anim::ToggleState;
     use requiem_ui::widget::primitives::BoxWidget;
-    use taffy::{AvailableSpace, Size};
+    use requiem_ui::widget::{
+        WidgetTree,
+        primitives,
+    };
+    use requiem_ui::{
+        font_system,
+        layout,
+        paint,
+        theme,
+    };
+    use skia_safe::font_style::Weight;
+    use skia_safe::surfaces;
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
+    use tokio::runtime::Runtime;
 
     use super::*;
+    use crate::shell;
 
     fn fake_user() -> User {
         User {
@@ -1754,8 +1817,7 @@ mod wrap_tests {
         tree.mount(root, modal);
         cascade::apply_stylesheet(&mut tree, &shell::load_theme());
 
-        let mut surface =
-            surfaces::raster_n32_premul((2000, 1600)).expect("raster surface");
+        let mut surface = surfaces::raster_n32_premul((2000, 1600)).expect("raster surface");
 
         let mut seen = BTreeSet::new();
         let mut problems = Vec::new();
@@ -1768,8 +1830,8 @@ mod wrap_tests {
                 },
             );
             paint::paint(tree, surface.canvas());
-            let (lines, box_height) = primitives::painted_lines_of(BODY)
-                .expect("the notice body was painted");
+            let (lines, box_height) =
+                primitives::painted_lines_of(BODY).expect("the notice body was painted");
             let reserved_lines = (box_height / (14.0 * 1.2)).round() as usize;
             seen.insert((reserved_lines, lines));
             if lines != reserved_lines {
@@ -1798,22 +1860,40 @@ mod wrap_tests {
 #[cfg(test)]
 mod composer_fuzz_tests {
 
-    use requiem_core::ui::emoji_picker as ui_emoji_picker;
-    use requiem_core::ui::twemoji;
-    use requiem_ui::event::MouseButton;
-    use requiem_ui::event::{NamedKey, UiEvent};
-    use requiem_ui::font_system;
-    use requiem_ui::glyph_cache::GlyphCache;
-    use requiem_ui::layout;
-    use requiem_ui::paint;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::primitives::{BoxWidget, MarkdownFeatures, TextInputWidget};
-    use requiem_ui::widget::{AbsoluteRect, WidgetTree};
-    use skia_safe::surfaces;
     use std::cell::RefCell;
     use std::panic;
     use std::rc::Rc;
-    use taffy::{AvailableSpace, Size};
+
+    use requiem_core::ui::{
+        emoji_picker as ui_emoji_picker,
+        twemoji,
+    };
+    use requiem_ui::event::{
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    };
+    use requiem_ui::glyph_cache::GlyphCache;
+    use requiem_ui::style::ComputedStyle;
+    use requiem_ui::widget::primitives::{
+        BoxWidget,
+        MarkdownFeatures,
+        TextInputWidget,
+    };
+    use requiem_ui::widget::{
+        AbsoluteRect,
+        WidgetTree,
+    };
+    use requiem_ui::{
+        font_system,
+        layout,
+        paint,
+    };
+    use skia_safe::surfaces;
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
 
     struct Rng(u64);
     impl Rng {

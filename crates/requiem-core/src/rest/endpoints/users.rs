@@ -1,8 +1,17 @@
-use crate::models::id::marker::{GuildMarker, RoleMarker, UserMarker};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use crate::models::id::marker::{
+    GuildMarker,
+    RoleMarker,
+    UserMarker,
+};
 use crate::models::user_profile::MutualFriend;
-use crate::models::{Id, UserProfile};
-
-use super::super::{HttpClient, RestError};
+use crate::models::{
+    Id,
+    UserProfile,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProfileView {
@@ -16,7 +25,10 @@ pub enum ProfileView {
 }
 
 impl ProfileView {
-    pub fn query(self, guild_id: Option<Id<GuildMarker>>) -> String {
+    pub fn query(
+        self,
+        guild_id: Option<Id<GuildMarker>>,
+    ) -> String {
         let (kind, guilds, friends, friends_count) = match self {
             ProfileView::Popout { is_self, is_bot } => {
                 (Some("popout"), !is_self, !is_bot && !is_self, false)
@@ -160,7 +172,10 @@ impl ProfileUpdate {
     }
 }
 
-pub async fn update_profile(http: &HttpClient, update: &ProfileUpdate) -> Result<(), RestError> {
+pub async fn update_profile(
+    http: &HttpClient,
+    update: &ProfileUpdate,
+) -> Result<(), RestError> {
     let mut body = serde_json::Map::new();
     if let Some(pronouns) = &update.pronouns {
         body.insert("pronouns".into(), serde_json::json!(pronouns));
@@ -200,7 +215,10 @@ impl AccountUpdate {
     }
 }
 
-pub async fn update_account(http: &HttpClient, update: &AccountUpdate) -> Result<(), RestError> {
+pub async fn update_account(
+    http: &HttpClient,
+    update: &AccountUpdate,
+) -> Result<(), RestError> {
     let mut body = serde_json::Map::new();
     if let Some(name) = &update.display_name {
         body.insert(

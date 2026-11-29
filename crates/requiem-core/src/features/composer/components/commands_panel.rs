@@ -1,30 +1,57 @@
-use crate::ui::built_in_commands;
-use crate::ui::classes::commands_panel as cls;
-use crate::ui::command_composer;
-use crate::ui::slash_commands;
-use requiem_ui::colors;
-use requiem_ui::components::AvatarProps;
-use requiem_ui::components;
-use requiem_ui::widget::primitives::AvatarShape;
-use requiem_ui::widget;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 
-use requiem_ui::colors::{TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
+use requiem_ui::colors::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
 use requiem_ui::components::{
-    Anchor, ButtonProps, ButtonVariant, PopoverAlign, PopoverProps, PopoverSide, ScrollViewProps,
-    TextProps, TextVariant, div,
+    Anchor,
+    AvatarProps,
+    ButtonProps,
+    ButtonVariant,
+    PopoverAlign,
+    PopoverProps,
+    PopoverSide,
+    ScrollViewProps,
+    TextProps,
+    TextVariant,
+    div,
 };
 use requiem_ui::event::NamedKey;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-
-use crate::models::application_command::{CommandApp, CommandEntry};
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{Channel, Id};
-use crate::ui::Fonts;
-use crate::ui::context_menus::MenuEnv;
 use requiem_ui::icons::ANGLE_BRACKETS;
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::primitives::AvatarShape;
+use requiem_ui::{
+    colors,
+    components,
+    widget,
+};
+
+use crate::models::application_command::{
+    CommandApp,
+    CommandEntry,
+};
+use crate::models::id::marker::ChannelMarker;
+use crate::models::{
+    Channel,
+    Id,
+};
+use crate::ui::classes::commands_panel as cls;
+use crate::ui::context_menus::MenuEnv;
+use crate::ui::{
+    Fonts,
+    built_in_commands,
+    command_composer,
+    slash_commands,
+};
 
 const ROW_HEIGHT: f32 = 56.0;
 const HEADER_HEIGHT: f32 = 32.0;
@@ -64,7 +91,10 @@ thread_local! {
     static SHOWN: RefCell<Vec<Row>> = const { RefCell::new(Vec::new()) };
 }
 
-pub fn set_text(channel: Id<ChannelMarker>, text: &str) {
+pub fn set_text(
+    channel: Id<ChannelMarker>,
+    text: &str,
+) {
     let next = text
         .strip_prefix('/')
         .map(|rest| (channel, rest.to_string()));
@@ -83,7 +113,11 @@ pub fn dismiss() {
     }
 }
 
-fn sections(env: &MenuEnv, channel: &Channel, query: &str) -> Vec<Section> {
+fn sections(
+    env: &MenuEnv,
+    channel: &Channel,
+    query: &str,
+) -> Vec<Section> {
     let query = query.to_lowercase();
 
     let matches = |name: &str| {
@@ -161,7 +195,11 @@ fn sections(env: &MenuEnv, channel: &Channel, query: &str) -> Vec<Section> {
     sections
 }
 
-fn choose(env: &MenuEnv, channel: &Channel, row: &Row) {
+fn choose(
+    env: &MenuEnv,
+    channel: &Channel,
+    row: &Row,
+) {
     QUERY.with(|q| q.set(None));
     match &row.action {
         Action::Begin(entry, app) => {
@@ -171,7 +209,12 @@ fn choose(env: &MenuEnv, channel: &Channel, row: &Row) {
     }
 }
 
-pub fn handle_key(env: &MenuEnv, channel: &Channel, key: NamedKey, shift: bool) -> bool {
+pub fn handle_key(
+    env: &MenuEnv,
+    channel: &Channel,
+    key: NamedKey,
+    shift: bool,
+) -> bool {
     if QUERY
         .with(|q| q.peek())
         .is_none_or(|(id, _)| id != channel.id)
@@ -233,7 +276,10 @@ fn rows_by_section(rows: &[Row]) -> Vec<usize> {
     sizes
 }
 
-fn row_top(sizes: &[usize], index: usize) -> f32 {
+fn row_top(
+    sizes: &[usize],
+    index: usize,
+) -> f32 {
     let mut remaining = index;
     let mut top = 0.0;
     for size in sizes {

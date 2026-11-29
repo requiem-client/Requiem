@@ -167,13 +167,23 @@ fn collapse_one_mask_gap(mask: &mut Value) {
     }
 }
 
-pub fn recolor_fills_and_strokes(json: &str, r: f64, g: f64, b: f64) -> serde_json::Result<String> {
+pub fn recolor_fills_and_strokes(
+    json: &str,
+    r: f64,
+    g: f64,
+    b: f64,
+) -> serde_json::Result<String> {
     let mut value: Value = serde_json::from_str(json)?;
     recolor_in_place(&mut value, r, g, b);
     serde_json::to_string(&value)
 }
 
-fn recolor_in_place(value: &mut Value, r: f64, g: f64, b: f64) {
+fn recolor_in_place(
+    value: &mut Value,
+    r: f64,
+    g: f64,
+    b: f64,
+) {
     match value {
         Value::Object(map) => {
             let is_fill_or_stroke =
@@ -196,7 +206,12 @@ fn recolor_in_place(value: &mut Value, r: f64, g: f64, b: f64) {
     }
 }
 
-fn recolor_color_property(color_prop: &mut Value, r: f64, g: f64, b: f64) {
+fn recolor_color_property(
+    color_prop: &mut Value,
+    r: f64,
+    g: f64,
+    b: f64,
+) {
     let Some(Value::Array(k)) = color_prop.get_mut("k") else {
         return;
     };
@@ -217,7 +232,12 @@ fn recolor_color_property(color_prop: &mut Value, r: f64, g: f64, b: f64) {
     }
 }
 
-fn set_rgb(rgba: &mut [Value], r: f64, g: f64, b: f64) {
+fn set_rgb(
+    rgba: &mut [Value],
+    r: f64,
+    g: f64,
+    b: f64,
+) {
     if rgba.len() >= 3 {
         rgba[0] = serde_json::json!(r);
         rgba[1] = serde_json::json!(g);
@@ -227,15 +247,21 @@ fn set_rgb(rgba: &mut [Value], r: f64, g: f64, b: f64) {
 
 #[cfg(test)]
 mod tests {
-    use skia_safe::AlphaType;
-    use skia_safe::Color;
-    use skia_safe::ColorType;
-    use skia_safe::ImageInfo;
-    use skia_safe::Rect;
-    use skia_safe::skottie;
-    use skia_safe::surfaces;
-    use std::env;
-    use std::fs;
+    use std::{
+        env,
+        fs,
+    };
+
+    use skia_safe::{
+        AlphaType,
+        Color,
+        ColorType,
+        ImageInfo,
+        Rect,
+        skottie,
+        surfaces,
+    };
+
     use super::*;
 
     #[test]
@@ -404,7 +430,11 @@ mod tests {
         assert_eq!(after["o"]["k"], serde_json::json!(100));
     }
 
-    fn render(json: &str, frame: f64, size: i32) -> Vec<u8> {
+    fn render(
+        json: &str,
+        frame: f64,
+        size: i32,
+    ) -> Vec<u8> {
         let animation = skottie::Animation::from_str(json).expect("valid lottie");
         let mut surface = surfaces::raster_n32_premul((size, size)).unwrap();
         surface.canvas().clear(Color::TRANSPARENT);

@@ -1,25 +1,49 @@
 use std::collections::HashMap;
-use std::error;
 use std::pin::Pin;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex as StdMutex};
-use std::sync;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tokio::net;
-use tokio::time::Instant as TimeInstant;
-use tokio::time;
-use wreq::tls;
+use std::sync::atomic::{
+    AtomicUsize,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Mutex as StdMutex,
+};
+use std::time::{
+    Duration,
+    Instant,
+    SystemTime,
+    UNIX_EPOCH,
+};
+use std::{
+    error,
+    sync,
+};
 
 use futures_core::Stream;
 use futures_util::StreamExt;
 use futures_util::future::BoxFuture;
 use http::HeaderMap;
 use tokio::sync::watch;
+use tokio::time::Instant as TimeInstant;
+use tokio::{
+    net,
+    time,
+};
 use wreq::tls::TlsOptions;
-use wreq::{Http3Body, Http3Head, Http3Response, Http3Session, Http3Transport};
+use wreq::{
+    Http3Body,
+    Http3Head,
+    Http3Response,
+    Http3Session,
+    Http3Transport,
+    tls,
+};
 
-use crate::connection::{Connection, RequestBody, RequestHead};
+use crate::connection::{
+    Connection,
+    RequestBody,
+    RequestHead,
+};
 
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -75,11 +99,18 @@ fn lock(origin: &StdMutex<Origin>) -> sync::MutexGuard<'_, Origin> {
 }
 
 impl Transport {
-    pub fn new(tls: TlsOptions, verify: bool) -> Self {
+    pub fn new(
+        tls: TlsOptions,
+        verify: bool,
+    ) -> Self {
         Self::with_store(tls, verify, None)
     }
 
-    pub fn with_store(tls: TlsOptions, verify: bool, store: Option<requiem_db::Db>) -> Self {
+    pub fn with_store(
+        tls: TlsOptions,
+        verify: bool,
+        store: Option<requiem_db::Db>,
+    ) -> Self {
         let transport = Self {
             inner: Arc::new(Inner {
                 tls,
@@ -100,7 +131,10 @@ impl Transport {
         self
     }
 
-    fn origin(&self, key: &str) -> Arc<StdMutex<Origin>> {
+    fn origin(
+        &self,
+        key: &str,
+    ) -> Arc<StdMutex<Origin>> {
         self.inner
             .origins
             .lock()
@@ -155,13 +189,20 @@ impl Transport {
         }
     }
 
-    pub fn set_alt_svc(&self, authority: &str, max_age: Option<Duration>) {
+    pub fn set_alt_svc(
+        &self,
+        authority: &str,
+        max_age: Option<Duration>,
+    ) {
         let (key, _, _) = split_authority(authority);
         lock(&self.origin(&key)).alt_svc_until = max_age.map(|age| SystemTime::now() + age);
         self.save();
     }
 
-    fn mark_broken(&self, key: &str) {
+    fn mark_broken(
+        &self,
+        key: &str,
+    ) {
         let origin = self.origin(key);
         let mut origin = lock(&origin);
         origin.connection = None;
@@ -172,7 +213,12 @@ impl Transport {
         origin.broken_until = Some(Instant::now() + delay);
     }
 
-    fn spawn_connect(&self, key: String, host: String, port: u16) {
+    fn spawn_connect(
+        &self,
+        key: String,
+        host: String,
+        port: u16,
+    ) {
         let this = self.clone();
         tokio::spawn(async move {
             let attempt = async {
@@ -232,7 +278,10 @@ fn split_authority(authority: &str) -> (String, String, u16) {
     (format!("{host}:{port}"), host, port)
 }
 
-pub fn parse_alt_svc(value: &str, port: u16) -> Option<Option<Duration>> {
+pub fn parse_alt_svc(
+    value: &str,
+    port: u16,
+) -> Option<Option<Duration>> {
     if value.trim().eq_ignore_ascii_case("clear") {
         return Some(None);
     }
@@ -266,7 +315,10 @@ pub fn parse_alt_svc(value: &str, port: u16) -> Option<Option<Duration>> {
 }
 
 impl Http3Transport for Transport {
-    fn route(&self, authority: &str) -> BoxFuture<'static, Option<Arc<dyn Http3Session>>> {
+    fn route(
+        &self,
+        authority: &str,
+    ) -> BoxFuture<'static, Option<Arc<dyn Http3Session>>> {
         let this = self.clone();
         let (key, host, port) = split_authority(authority);
         Box::pin(async move {
@@ -302,17 +354,18 @@ impl Http3Transport for Transport {
                     state.changed.subscribe()
                 };
 
-                if time::timeout_at(deadline, changed.changed())
-                    .await
-                    .is_err()
-                {
+                if time::timeout_at(deadline, changed.changed()).await.is_err() {
                     return None;
                 }
             }
         })
     }
 
-    fn observe(&self, authority: &str, headers: &HeaderMap) {
+    fn observe(
+        &self,
+        authority: &str,
+        headers: &HeaderMap,
+    ) {
         if self.disabled {
             return;
         }
@@ -327,10 +380,7 @@ impl Http3Transport for Transport {
         }
 
         let new_intermediates = tls::seen_intermediates().len()
-            != self
-                .inner
-                .saved_intermediates
-                .load(Ordering::Relaxed);
+            != self.inner.saved_intermediates.load(Ordering::Relaxed);
         let Some(verdict) = verdict else {
             if new_intermediates {
                 self.save();

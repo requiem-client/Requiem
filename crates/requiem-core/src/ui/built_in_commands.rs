@@ -1,15 +1,26 @@
-use crate::rest::endpoints::users;
-use crate::rest;
-use crate::utils::time;
-use serde_json::{Value, json};
+use serde_json::{
+    Value,
+    json,
+};
 
 use super::context_menus::MenuEnv;
 use super::slash_commands::Invocation;
 use crate::models::application_command::{
-    ApplicationCommand, CommandChoice, CommandEntry, CommandOption, option_type,
+    ApplicationCommand,
+    CommandChoice,
+    CommandEntry,
+    CommandOption,
+    option_type,
 };
 use crate::models::id::marker::ApplicationMarker;
-use crate::models::{Channel, Id, Permissions};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
+use crate::rest;
+use crate::rest::endpoints::users;
+use crate::utils::time;
 
 pub const APPLICATION_ID: Id<ApplicationMarker> = Id::new(u64::MAX);
 
@@ -21,7 +32,12 @@ fn text(key: &str) -> String {
     requiem_i18n::text(key)
 }
 
-fn option(command: &str, name: &str, kind: u8, required: bool) -> CommandOption {
+fn option(
+    command: &str,
+    name: &str,
+    kind: u8,
+    required: bool,
+) -> CommandOption {
     CommandOption {
         kind,
         name: name.to_string(),
@@ -40,7 +56,11 @@ fn choices(list: &[(&str, i64)]) -> Vec<CommandChoice> {
         .collect()
 }
 
-fn entry(id: u64, name: &str, options: Vec<CommandOption>) -> CommandEntry {
+fn entry(
+    id: u64,
+    name: &str,
+    options: Vec<CommandOption>,
+) -> CommandEntry {
     let description = text(&format!("built-in-{name}"));
     CommandEntry {
         command: ApplicationCommand {
@@ -58,7 +78,10 @@ fn entry(id: u64, name: &str, options: Vec<CommandOption>) -> CommandEntry {
     }
 }
 
-pub fn entries(env: &MenuEnv, channel: &Channel) -> Vec<CommandEntry> {
+pub fn entries(
+    env: &MenuEnv,
+    channel: &Channel,
+) -> Vec<CommandEntry> {
     let in_guild = channel.guild_id.is_some();
     let can = |permission: Permissions| in_guild && env.state.can(channel, permission);
     let text_command = |id: u64, name: &str, required: bool| {
@@ -139,7 +162,10 @@ pub fn entries(env: &MenuEnv, channel: &Channel) -> Vec<CommandEntry> {
     all
 }
 
-fn string(invocation: &Invocation, name: &str) -> String {
+fn string(
+    invocation: &Invocation,
+    name: &str,
+) -> String {
     invocation
         .values
         .iter()
@@ -148,7 +174,10 @@ fn string(invocation: &Invocation, name: &str) -> String {
         .unwrap_or_default()
 }
 
-fn number(invocation: &Invocation, name: &str) -> i64 {
+fn number(
+    invocation: &Invocation,
+    name: &str,
+) -> i64 {
     invocation
         .values
         .iter()
@@ -171,7 +200,11 @@ fn message_for(invocation: &Invocation) -> Option<String> {
     Some(content.trim().to_string())
 }
 
-pub fn run(env: &MenuEnv, channel: &Channel, invocation: &Invocation) {
+pub fn run(
+    env: &MenuEnv,
+    channel: &Channel,
+    invocation: &Invocation,
+) {
     let Some(http) = env.http.clone() else { return };
     let channel_id = channel.id;
     let failure = |key: &str| text(key);
@@ -213,9 +246,7 @@ pub fn run(env: &MenuEnv, channel: &Channel, invocation: &Invocation) {
                 Vec::new(),
                 text("built-in-nick-changed"),
                 failure("built-in-nick-failed"),
-                move || async move {
-                    users::update_member_nick(&http, guild_id, &nick).await
-                },
+                move || async move { users::update_member_nick(&http, guild_id, &nick).await },
             );
         }
         "kick" => super::context_menus::run_with_toast(
@@ -287,7 +318,10 @@ pub fn run(env: &MenuEnv, channel: &Channel, invocation: &Invocation) {
 mod tests {
     use super::*;
 
-    fn invocation(name: &str, message: &str) -> Invocation {
+    fn invocation(
+        name: &str,
+        message: &str,
+    ) -> Invocation {
         Invocation {
             entry: entry(u64::MAX, name, Vec::new()),
             values: vec![(option_type::STRING, "message".to_string(), json!(message))],

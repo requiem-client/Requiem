@@ -1,9 +1,12 @@
-pub(super) fn read_varint(buf: &[u8], pos: &mut usize) -> Option<u64> {
+pub(super) fn read_varint(
+    buf: &[u8],
+    pos: &mut usize,
+) -> Option<u64> {
     let mut value = 0u64;
     for shift in (0..64).step_by(7) {
         let byte = *buf.get(*pos)?;
         *pos += 1;
-        value |= u64::from(byte & 0x7f) << shift;
+        value |= u64::from(byte & 0x7F) << shift;
         if byte & 0x80 == 0 {
             return Some(value);
         }
@@ -11,7 +14,10 @@ pub(super) fn read_varint(buf: &[u8], pos: &mut usize) -> Option<u64> {
     None
 }
 
-pub(super) fn put_varint(out: &mut Vec<u8>, mut v: u64) {
+pub(super) fn put_varint(
+    out: &mut Vec<u8>,
+    mut v: u64,
+) {
     while v >= 0x80 {
         out.push((v as u8) | 0x80);
         v >>= 7;
@@ -19,24 +25,40 @@ pub(super) fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     out.push(v as u8);
 }
 
-pub(super) fn put_key(out: &mut Vec<u8>, field: u64, wire: u64) {
+pub(super) fn put_key(
+    out: &mut Vec<u8>,
+    field: u64,
+    wire: u64,
+) {
     put_varint(out, (field << 3) | wire);
 }
 
-pub(super) fn put_bytes(out: &mut Vec<u8>, field: u64, bytes: &[u8]) {
+pub(super) fn put_bytes(
+    out: &mut Vec<u8>,
+    field: u64,
+    bytes: &[u8],
+) {
     put_key(out, field, 2);
     put_varint(out, bytes.len() as u64);
     out.extend_from_slice(bytes);
 }
 
-pub(super) fn put_uint(out: &mut Vec<u8>, field: u64, v: u64) {
+pub(super) fn put_uint(
+    out: &mut Vec<u8>,
+    field: u64,
+    v: u64,
+) {
     if v != 0 {
         put_key(out, field, 0);
         put_varint(out, v);
     }
 }
 
-pub(super) fn put_fixed64(out: &mut Vec<u8>, field: u64, value: u64) {
+pub(super) fn put_fixed64(
+    out: &mut Vec<u8>,
+    field: u64,
+    value: u64,
+) {
     put_key(out, field, 1);
     out.extend_from_slice(&value.to_le_bytes());
 }

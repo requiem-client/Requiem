@@ -1,42 +1,77 @@
-use crate::models::Permissions;
-use crate::query;
-use crate::rest::endpoints::pins;
-use crate::rest::endpoints;
-use crate::rest;
-use crate::state;
-use crate::ui::author_style;
-use crate::ui::classes::pins as cls;
-use crate::ui::guild_settings;
-use crate::ui::message_confirm;
-use crate::ui::message_list;
-use crate::ui::profile_popout;
-use crate::ui::search;
-use crate::ui;
-use requiem_ui::app;
-use requiem_ui::colors;
-use requiem_ui::components::PopoverProps;
-use requiem_ui::components::TooltipPosition;
-use requiem_ui::components::TooltipProps;
-use requiem_ui::components;
-use requiem_ui::widget::primitives::HoverBoxWidget;
 use std::cell::Cell;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    ButtonProps, ButtonSize, ButtonVariant, MessageTextProps, ScrollViewProps, TextProps,
-    TextVariant, div, icon, popover_backdrop, scroll_view_with,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    MessageTextProps,
+    PopoverProps,
+    ScrollViewProps,
+    TextProps,
+    TextVariant,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    icon,
+    popover_backdrop,
+    scroll_view_with,
+};
+use requiem_ui::icons::{
+    PIN,
+    X_SMALL,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{ImageWidget, PulsingEllipsisWidget};
+use requiem_ui::widget::primitives::{
+    HoverBoxWidget,
+    ImageWidget,
+    PulsingEllipsisWidget,
+};
+use requiem_ui::{
+    app,
+    colors,
+    components,
+};
 
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Channel, Id, Message};
-use crate::ui::context_menu::{self as menu, ConfirmRequest};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Message,
+    Permissions,
+};
+use crate::rest::endpoints;
+use crate::rest::endpoints::pins;
+use crate::ui::classes::pins as cls;
+use crate::ui::context_menu::{
+    self as menu,
+    ConfirmRequest,
+};
 use crate::ui::search::ResultsEnv;
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG};
-use requiem_ui::icons::{PIN, X_SMALL};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    author_style,
+    guild_settings,
+    message_confirm,
+    message_list,
+    profile_popout,
+    search,
+};
+use crate::{
+    query,
+    rest,
+    state,
+    ui,
+};
 
 const WIDTH: f32 = 420.0;
 
@@ -89,7 +124,10 @@ fn open(channel_id: Id<ChannelMarker>) {
     }
 }
 
-fn fetch(env: &ResultsEnv, channel_id: Id<ChannelMarker>) {
+fn fetch(
+    env: &ResultsEnv,
+    channel_id: Id<ChannelMarker>,
+) {
     let Some(http) = env.http.cloned() else {
         return;
     };
@@ -179,7 +217,11 @@ pub fn build(env: &ResultsEnv) -> Node {
         .child(panel)
 }
 
-fn list(env: &ResultsEnv, channel: &Channel, pins: &state::ChannelPins) -> Node {
+fn list(
+    env: &ResultsEnv,
+    channel: &Channel,
+    pins: &state::ChannelPins,
+) -> Node {
     let channel_id = channel.id;
     let hovered = HOVERED.with(Signal::get);
     let mut column = div().class(cls::LIST);
@@ -257,18 +299,21 @@ fn load_more(
     );
 }
 
-fn card(env: &ResultsEnv, channel: &Channel, message: &Message, hovered: bool) -> Node {
+fn card(
+    env: &ResultsEnv,
+    channel: &Channel,
+    message: &Message,
+    hovered: bool,
+) -> Node {
     let (channel_id, message_id) = (channel.id, message.id);
-    let body = div()
-        .class(cls::CARD_MESSAGE)
-        .child(search::message_body(
-            env,
-            Some(channel),
-            message,
-            &[],
-            content_width(),
-            false,
-        ));
+    let body = div().class(cls::CARD_MESSAGE).child(search::message_body(
+        env,
+        Some(channel),
+        message,
+        &[],
+        content_width(),
+        false,
+    ));
     let mut card = Node::new(
         "div",
         HoverBoxWidget::new(move |inside| {
@@ -295,12 +340,8 @@ fn card(env: &ResultsEnv, channel: &Channel, message: &Message, hovered: bool) -
         )
         .size(ButtonSize::Small)
         .build();
-        let can_unpin = env
-            .state
-            .can(channel, Permissions::MANAGE_MESSAGES)
-            || env
-                .state
-                .can(channel, Permissions::PIN_MESSAGES);
+        let can_unpin = env.state.can(channel, Permissions::MANAGE_MESSAGES)
+            || env.state.can(channel, Permissions::PIN_MESSAGES);
         let mut actions = div()
             .class(cls::ACTIONS)
             .child(div().class(cls::ACTION).child(jump));
@@ -399,7 +440,10 @@ pub fn pin_action(
     }
 }
 
-pub fn confirm_pin(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
+pub fn confirm_pin(
+    channel_id: Id<ChannelMarker>,
+    message_id: Id<MessageMarker>,
+) {
     let Some(env) = message_confirm::env() else {
         return;
     };
@@ -420,7 +464,10 @@ pub fn confirm_pin(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>)
     });
 }
 
-pub fn confirm_unpin(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
+pub fn confirm_unpin(
+    channel_id: Id<ChannelMarker>,
+    message_id: Id<MessageMarker>,
+) {
     menu::confirm(ConfirmRequest {
         title: requiem_i18n::t!("pins-unpin-message"),
         body: requiem_i18n::t!("pins-confirm-unpin-body"),
@@ -437,7 +484,10 @@ pub fn confirm_unpin(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker
     });
 }
 
-pub fn pin_now(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
+pub fn pin_now(
+    channel_id: Id<ChannelMarker>,
+    message_id: Id<MessageMarker>,
+) {
     let Some(env) = message_confirm::env() else {
         return;
     };
@@ -461,7 +511,10 @@ pub fn pin_now(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
     );
 }
 
-pub fn unpin_now(channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) {
+pub fn unpin_now(
+    channel_id: Id<ChannelMarker>,
+    message_id: Id<MessageMarker>,
+) {
     let Some(env) = message_confirm::env() else {
         return;
     };

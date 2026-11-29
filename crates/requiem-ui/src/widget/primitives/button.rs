@@ -1,12 +1,30 @@
-use crate::paint as crate_paint;
-use crate::style::transition::NodeTransitions;
-use skia_safe::{Canvas, Color, Paint, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    RRect,
+    Rect,
+};
 
-use crate::event::{CursorIcon, EventResult, MouseButton, NamedKey, UiEvent};
+use crate::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
+use crate::paint as crate_paint;
 use crate::style::ComputedStyle;
+use crate::style::transition::NodeTransitions;
 use crate::widget::anim::ColorTransition;
-use crate::widget::primitives::container::{corner_radii, has_any_corner_radius};
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::primitives::container::{
+    corner_radii,
+    has_any_corner_radius,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct ButtonWidget {
     pressed: bool,
@@ -39,27 +57,42 @@ impl ButtonWidget {
         }
     }
 
-    pub fn with_on_click(mut self, on_click: impl FnMut() + 'static) -> Self {
+    pub fn with_on_click(
+        mut self,
+        on_click: impl FnMut() + 'static,
+    ) -> Self {
         self.on_click = Some(Box::new(on_click));
         self
     }
 
-    pub fn with_on_click_shift(mut self, on_click_shift: impl FnMut(bool) + 'static) -> Self {
+    pub fn with_on_click_shift(
+        mut self,
+        on_click_shift: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.on_click_shift = Some(Box::new(on_click_shift));
         self
     }
 
-    pub fn with_on_click_at(mut self, on_click_at: impl FnMut(AbsoluteRect) + 'static) -> Self {
+    pub fn with_on_click_at(
+        mut self,
+        on_click_at: impl FnMut(AbsoluteRect) + 'static,
+    ) -> Self {
         self.on_click_at = Some(Box::new(on_click_at));
         self
     }
 
-    pub fn with_focusable(mut self, focusable: bool) -> Self {
+    pub fn with_focusable(
+        mut self,
+        focusable: bool,
+    ) -> Self {
         self.focusable = focusable;
         self
     }
 
-    pub fn with_on_hover_change(mut self, on_hover_change: impl FnMut(bool) + 'static) -> Self {
+    pub fn with_on_hover_change(
+        mut self,
+        on_hover_change: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.on_hover_change = Some(Box::new(on_hover_change));
         self
     }
@@ -72,7 +105,12 @@ impl Default for ButtonWidget {
 }
 
 impl Widget for ButtonWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let wanted = style.background.unwrap_or(Color::TRANSPARENT);
 
         let color = if NodeTransitions::animates_background(style) {
@@ -97,7 +135,11 @@ impl Widget for ButtonWidget {
         super::container::paint_borders(canvas, bounds, style);
     }
 
-    fn handle_event(&mut self, event: &UiEvent, rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        rect: AbsoluteRect,
+    ) -> EventResult {
         match *event {
             UiEvent::MouseMoved { .. } => {
                 if !self.hovered {
@@ -182,7 +224,10 @@ impl Widget for ButtonWidget {
                 || self.on_click_at.is_some())
     }
 
-    fn on_focus_change(&mut self, focused: bool) {
+    fn on_focus_change(
+        &mut self,
+        focused: bool,
+    ) {
         if focused && !self.hovered {
             if let Some(on_hover_change) = &mut self.on_hover_change {
                 on_hover_change(true);

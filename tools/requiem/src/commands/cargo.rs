@@ -1,11 +1,19 @@
 use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::{
+    Context,
+    Result,
+};
+use tokio::process::Command;
 
 use crate::commands::asio;
 use crate::env::BuildEnv;
-use crate::util::{DIM, RESET, step, warn};
-use tokio::process::Command;
+use crate::util::{
+    DIM,
+    RESET,
+    step,
+    warn,
+};
 
 const DESKTOP: &str = "requiem";
 
@@ -21,7 +29,10 @@ const TEST_PACKAGES: &[&str] = &[
     "requiem-cli",
 ];
 
-pub async fn cargo(root: &Path, args: Vec<String>) -> Result<i32> {
+pub async fn cargo(
+    root: &Path,
+    args: Vec<String>,
+) -> Result<i32> {
     asio::ensure(root).await?;
     let env = BuildEnv::discover();
     if cfg!(windows) {
@@ -48,7 +59,12 @@ pub async fn cargo(root: &Path, args: Vec<String>) -> Result<i32> {
     Ok(status.code().unwrap_or(1))
 }
 
-pub async fn build(root: &Path, package: String, release: bool, extra: Vec<String>) -> Result<i32> {
+pub async fn build(
+    root: &Path,
+    package: String,
+    release: bool,
+    extra: Vec<String>,
+) -> Result<i32> {
     step(&format!(
         "Building {package}{}",
         if release { " (release)" } else { "" }
@@ -65,17 +81,16 @@ pub async fn build(root: &Path, package: String, release: bool, extra: Vec<Strin
     step(&format!("Linting {package}"));
     cargo(
         root,
-        vec![
-            "clippy".into(),
-            "-p".into(),
-            package,
-            "--".into(),
-        ],
+        vec!["clippy".into(), "-p".into(), package, "--".into()],
     )
     .await
 }
 
-pub async fn run(root: &Path, release: bool, app_args: Vec<String>) -> Result<i32> {
+pub async fn run(
+    root: &Path,
+    release: bool,
+    app_args: Vec<String>,
+) -> Result<i32> {
     let mut args = vec!["run".to_string(), "-p".into(), DESKTOP.into()];
     if release {
         args.push("--release".into());
@@ -87,7 +102,11 @@ pub async fn run(root: &Path, release: bool, app_args: Vec<String>) -> Result<i3
     cargo(root, args).await
 }
 
-pub async fn test(root: &Path, package: Option<String>, extra: Vec<String>) -> Result<i32> {
+pub async fn test(
+    root: &Path,
+    package: Option<String>,
+    extra: Vec<String>,
+) -> Result<i32> {
     let mut args = vec!["test".to_string()];
     match package {
         Some(package) => args.extend(["-p".to_string(), package]),

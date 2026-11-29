@@ -1,21 +1,41 @@
-use requiem_ui::clipboard;
-use requiem_ui::components::ModalSize;
-use requiem_ui::components;
-use requiem_ui::timer;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use requiem_ui::components::{ConfirmModalProps, ContextItem, div};
+use requiem_ui::components::toast::{
+    ToastKind,
+    ToastState,
+};
+use requiem_ui::components::{
+    ConfirmModalProps,
+    ContextItem,
+    ModalSize,
+    div,
+};
 use requiem_ui::control::section;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    clipboard,
+    components,
+    timer,
+};
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use requiem_ui::components::toast::{ToastKind, ToastState};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditorCommand {
@@ -93,7 +113,11 @@ thread_local! {
     static CONFIRM_OPEN: Signal<ToggleState> = signal(ToggleState::new(false));
 }
 
-pub fn open(x: f32, y: f32, items: impl Fn() -> Vec<ContextItem> + 'static) {
+pub fn open(
+    x: f32,
+    y: f32,
+    items: impl Fn() -> Vec<ContextItem> + 'static,
+) {
     OPEN.with(|open| {
         open.set(Some(Rc::new(Open {
             x,
@@ -104,7 +128,11 @@ pub fn open(x: f32, y: f32, items: impl Fn() -> Vec<ContextItem> + 'static) {
     });
 }
 
-pub fn open_above(x: f32, y: f32, items: impl Fn() -> Vec<ContextItem> + 'static) {
+pub fn open_above(
+    x: f32,
+    y: f32,
+    items: impl Fn() -> Vec<ContextItem> + 'static,
+) {
     OPEN.with(|open| {
         open.set(Some(Rc::new(Open {
             x,
@@ -155,7 +183,10 @@ pub fn notify_failure(message: &str) {
     actions().toasts.show(message, ToastKind::Failure);
 }
 
-pub fn copy_with_toast(text: impl Into<String>, success: &str) {
+pub fn copy_with_toast(
+    text: impl Into<String>,
+    success: &str,
+) {
     if clipboard::set_text(text) {
         notify(success);
     } else {
@@ -169,7 +200,10 @@ thread_local! {
 }
 
 /// Like [`confirm`], with its own text on the cancel button.
-pub fn confirm_labeled(request: ConfirmRequest, cancel_label: String) {
+pub fn confirm_labeled(
+    request: ConfirmRequest,
+    cancel_label: String,
+) {
     CONFIRM_CANCEL.with(|c| *c.borrow_mut() = Some(cancel_label));
     confirm(request);
 }
@@ -191,7 +225,10 @@ fn close_confirm() {
     });
 }
 
-fn build_confirm(request: &ConfirmRequest, open: ToggleState) -> Node {
+fn build_confirm(
+    request: &ConfirmRequest,
+    open: ToggleState,
+) -> Node {
     let on_confirm = request.on_confirm.clone();
     let mut props = ConfirmModalProps::new(
         request.title.clone(),
@@ -219,7 +256,10 @@ pub fn install(actions: Actions) {
     ACTIONS.with(|a| *a.borrow_mut() = actions);
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId) -> Vec<Effect> {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+) -> Vec<Effect> {
     let menu = section(tree, parent, move || match OPEN.with(Signal::get) {
         Some(menu) => {
             let on_dismiss: Rc<dyn Fn()> = Rc::new(close);

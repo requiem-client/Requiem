@@ -4,7 +4,10 @@ use super::markdown::MarkdownFeatures;
 pub enum Block {
     Text(String),
 
-    Heading { level: u8, content: String },
+    Heading {
+        level: u8,
+        content: String,
+    },
 
     Subtext(String),
     List(List),
@@ -24,7 +27,10 @@ pub struct List {
 
 const MAX_LIST_LEVEL: usize = 11;
 
-pub fn blocks(text: &str, features: &MarkdownFeatures) -> Option<Vec<Block>> {
+pub fn blocks(
+    text: &str,
+    features: &MarkdownFeatures,
+) -> Option<Vec<Block>> {
     if !features.blocks {
         return None;
     }
@@ -35,7 +41,12 @@ pub fn blocks(text: &str, features: &MarkdownFeatures) -> Option<Vec<Block>> {
     }
 }
 
-fn parse_blocks(text: &str, allow_heading: bool, level: usize, quotes: bool) -> Vec<Block> {
+fn parse_blocks(
+    text: &str,
+    allow_heading: bool,
+    level: usize,
+    quotes: bool,
+) -> Vec<Block> {
     let mut out = Vec::new();
     let mut para_start = 0usize;
     let mut pos = 0usize;
@@ -65,7 +76,10 @@ fn parse_blocks(text: &str, allow_heading: bool, level: usize, quotes: bool) -> 
     out
 }
 
-fn flush_text(out: &mut Vec<Block>, piece: &str) {
+fn flush_text(
+    out: &mut Vec<Block>,
+    piece: &str,
+) {
     if piece.is_empty() {
         return;
     }
@@ -77,7 +91,10 @@ fn flush_text(out: &mut Vec<Block>, piece: &str) {
 }
 
 /// A run of `> ` lines, or `>>> ` and everything after it.
-fn match_quote(text: &str, pos: usize) -> Option<(Block, usize)> {
+fn match_quote(
+    text: &str,
+    pos: usize,
+) -> Option<(Block, usize)> {
     let first = text[pos..].trim_start_matches(' ');
     if let Some(rest) = first.strip_prefix(">>> ") {
         return Some((Block::Quote(rest.to_string()), text.len()));
@@ -96,7 +113,10 @@ fn match_quote(text: &str, pos: usize) -> Option<(Block, usize)> {
     (!lines.is_empty()).then(|| (Block::Quote(lines.join("\n")), end))
 }
 
-fn match_heading(text: &str, pos: usize) -> Option<(Block, usize)> {
+fn match_heading(
+    text: &str,
+    pos: usize,
+) -> Option<(Block, usize)> {
     let bytes = text.as_bytes();
     let mut i = pos;
     while bytes.get(i) == Some(&b' ') {
@@ -158,7 +178,10 @@ fn match_heading(text: &str, pos: usize) -> Option<(Block, usize)> {
     ))
 }
 
-fn match_subtext(text: &str, pos: usize) -> Option<(Block, usize)> {
+fn match_subtext(
+    text: &str,
+    pos: usize,
+) -> Option<(Block, usize)> {
     let bytes = text.as_bytes();
     let mut i = pos;
     while bytes.get(i) == Some(&b' ') {
@@ -209,14 +232,22 @@ fn marker_len(s: &str) -> Option<usize> {
     }
 }
 
-fn starts_item(line: &str, indent: usize) -> bool {
+fn starts_item(
+    line: &str,
+    indent: usize,
+) -> bool {
     let spaces = line.bytes().take_while(|b| *b == b' ').count();
     (indent..=indent + 1).contains(&spaces)
         && marker_len(&line[spaces..])
             .is_some_and(|m| line.as_bytes().get(spaces + m) == Some(&b' '))
 }
 
-fn match_list(text: &str, pos: usize, level: usize, quotes: bool) -> Option<(Block, usize)> {
+fn match_list(
+    text: &str,
+    pos: usize,
+    level: usize,
+    quotes: bool,
+) -> Option<(Block, usize)> {
     if level >= MAX_LIST_LEVEL {
         return None;
     }
@@ -348,14 +379,21 @@ mod tests {
         Block::Text(s.to_string())
     }
 
-    fn heading(level: u8, s: &str) -> Block {
+    fn heading(
+        level: u8,
+        s: &str,
+    ) -> Block {
         Block::Heading {
             level,
             content: s.to_string(),
         }
     }
 
-    fn list(ordered: bool, start: u64, items: Vec<Vec<Block>>) -> Block {
+    fn list(
+        ordered: bool,
+        start: u64,
+        items: Vec<Vec<Block>>,
+    ) -> Block {
         Block::List(List {
             ordered,
             start,

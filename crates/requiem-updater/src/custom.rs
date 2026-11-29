@@ -1,12 +1,17 @@
-use std::time::Duration;
-
-use requiem_update::{KeyEntry, KeysDocument};
-use serde::{Deserialize, Serialize};
-use tokio::time;
-
-use requiem_db::Db;
 #[cfg(test)]
 use std::slice;
+use std::time::Duration;
+
+use requiem_db::Db;
+use requiem_update::{
+    KeyEntry,
+    KeysDocument,
+};
+use serde::{
+    Deserialize,
+    Serialize,
+};
+use tokio::time;
 use wreq::Client;
 
 const KEY: &str = "update.custom";
@@ -27,7 +32,10 @@ pub fn get(db: &Db) -> Option<CustomSource> {
     serde_json::from_str(&db.meta(KEY)?).ok()
 }
 
-pub fn set(db: &Db, source: &CustomSource) {
+pub fn set(
+    db: &Db,
+    source: &CustomSource,
+) {
     let _ = db.set_meta(
         KEY,
         &serde_json::to_string(source).expect("custom source serializes"),
@@ -74,7 +82,10 @@ pub fn host_of(base: &str) -> String {
         .to_string()
 }
 
-pub async fn fetch_keys(client: &Client, base: &str) -> Result<Vec<KeyEntry>, String> {
+pub async fn fetch_keys(
+    client: &Client,
+    base: &str,
+) -> Result<Vec<KeyEntry>, String> {
     let url = format!("{base}/v1/keys.json");
     let body = async {
         let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
@@ -117,7 +128,10 @@ fn parse_keys(bytes: &[u8]) -> Result<Vec<KeyEntry>, String> {
 #[cfg(test)]
 mod tests {
     use requiem_update::sign_key_from_seed;
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::TcpListener;
 
     use super::*;
@@ -224,7 +238,10 @@ mod tests {
         assert!(parse_keys(b"nope").is_err());
     }
 
-    async fn serve_once(status: &str, body: Vec<u8>) -> String {
+    async fn serve_once(
+        status: &str,
+        body: Vec<u8>,
+    ) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let status = status.to_string();

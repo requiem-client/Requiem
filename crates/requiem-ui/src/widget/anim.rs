@@ -1,8 +1,14 @@
 use std::cell::Cell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use skia_safe::{Color, Color4f};
+use skia_safe::{
+    Color,
+    Color4f,
+};
 
 pub const DEFAULT_TRANSITION: Duration = Duration::from_millis(150);
 
@@ -14,13 +20,19 @@ impl ToggleMemo {
         Self(Rc::new(Cell::new(ToggleState::new(on))))
     }
 
-    pub fn track(&self, on: bool) -> ToggleState {
+    pub fn track(
+        &self,
+        on: bool,
+    ) -> ToggleState {
         let state = self.0.get().set(on);
         self.0.set(state);
         state
     }
 
-    pub fn reset(&self, on: bool) {
+    pub fn reset(
+        &self,
+        on: bool,
+    ) {
         self.0.set(ToggleState::new(on));
     }
 }
@@ -32,7 +44,11 @@ pub fn ease_out(t: f32) -> f32 {
     1.0 - inv * inv * inv
 }
 
-pub fn lerp_color(from: Color, to: Color, t: f32) -> Color {
+pub fn lerp_color(
+    from: Color,
+    to: Color,
+    t: f32,
+) -> Color {
     let a = Color4f::from(from);
     let b = Color4f::from(to);
     Color4f::new(
@@ -44,11 +60,19 @@ pub fn lerp_color(from: Color, to: Color, t: f32) -> Color {
     .to_color()
 }
 
-pub fn lerp(from: f32, to: f32, t: f32) -> f32 {
+pub fn lerp(
+    from: f32,
+    to: f32,
+    t: f32,
+) -> f32 {
     from + (to - from) * t
 }
 
-pub fn keyframe(t: f32, breakpoints: &[f32], values: &[f32]) -> f32 {
+pub fn keyframe(
+    t: f32,
+    breakpoints: &[f32],
+    values: &[f32],
+) -> f32 {
     debug_assert_eq!(breakpoints.len(), values.len());
     debug_assert!(breakpoints.len() >= 2);
     let t = t.clamp(breakpoints[0], breakpoints[breakpoints.len() - 1]);
@@ -66,7 +90,13 @@ pub fn keyframe(t: f32, breakpoints: &[f32], values: &[f32]) -> f32 {
     values[values.len() - 1]
 }
 
-pub fn cubic_bezier(x1: f32, y1: f32, x2: f32, y2: f32, t: f32) -> f32 {
+pub fn cubic_bezier(
+    x1: f32,
+    y1: f32,
+    x2: f32,
+    y2: f32,
+    t: f32,
+) -> f32 {
     let t = t.clamp(0.0, 1.0);
     if t <= 0.0 {
         return 0.0;
@@ -163,7 +193,10 @@ impl ColorTransition {
         }
     }
 
-    pub fn animate(&self, wanted: Color) -> Color {
+    pub fn animate(
+        &self,
+        wanted: Color,
+    ) -> Color {
         let now = Instant::now();
         if self.target.get() != Some(wanted) {
             let from = match self.target.get() {
@@ -177,7 +210,10 @@ impl ColorTransition {
         lerp_color(self.from.get(), wanted, self.progress(now))
     }
 
-    fn progress(&self, now: Instant) -> f32 {
+    fn progress(
+        &self,
+        now: Instant,
+    ) -> f32 {
         let elapsed = now.duration_since(self.start.get());
         ease_out((elapsed.as_secs_f32() / self.duration.as_secs_f32()).min(1.0))
     }
@@ -206,7 +242,10 @@ impl FloatTransition {
         }
     }
 
-    pub fn animate(&self, wanted: f32) -> f32 {
+    pub fn animate(
+        &self,
+        wanted: f32,
+    ) -> f32 {
         let now = Instant::now();
         if self.target.get() != Some(wanted) {
             let from = match self.target.get() {
@@ -220,7 +259,10 @@ impl FloatTransition {
         lerp(self.from.get(), wanted, self.progress(now))
     }
 
-    fn progress(&self, now: Instant) -> f32 {
+    fn progress(
+        &self,
+        now: Instant,
+    ) -> f32 {
         let elapsed = now.duration_since(self.start.get());
         ease_out((elapsed.as_secs_f32() / self.duration.as_secs_f32()).min(1.0))
     }
@@ -241,7 +283,10 @@ impl ToggleState {
         }
     }
 
-    pub fn set(self, new_on: bool) -> Self {
+    pub fn set(
+        self,
+        new_on: bool,
+    ) -> Self {
         if self.on == new_on {
             self
         } else {
@@ -252,7 +297,10 @@ impl ToggleState {
         }
     }
 
-    pub fn progress(&self, duration: Duration) -> f32 {
+    pub fn progress(
+        &self,
+        duration: Duration,
+    ) -> f32 {
         let elapsed = self.changed_at.elapsed();
         ease_out((elapsed.as_secs_f32() / duration.as_secs_f32()).min(1.0))
     }

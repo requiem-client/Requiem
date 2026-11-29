@@ -1,17 +1,35 @@
 use std::path::PathBuf;
+use std::{
+    env,
+    fs,
+    process,
+};
 
 use axum::body;
 use axum::body::Body;
-use axum::http::{Method, Request, StatusCode};
+use axum::http::{
+    Method,
+    Request,
+    StatusCode,
+};
 use requiem_update::{
-    Artifact, KIND_IDENTITY, KIND_UPDATE, KeyEntry, KeySet, Signed, SigningKey, UpdateManifest,
-    sha256_hex, sign_key_from_seed,
+    Artifact,
+    KIND_IDENTITY,
+    KIND_UPDATE,
+    KeyEntry,
+    KeySet,
+    Signed,
+    SigningKey,
+    UpdateManifest,
+    sha256_hex,
+    sign_key_from_seed,
 };
 use requiem_update_server::auth::StaticToken;
-use requiem_update_server::{AppState, Config, router};
-use std::env;
-use std::fs;
-use std::process;
+use requiem_update_server::{
+    AppState,
+    Config,
+    router,
+};
 use tower::ServiceExt;
 
 const BASE: &str = "https://updates.example.test/api";
@@ -28,7 +46,10 @@ fn root(name: &str) -> PathBuf {
     d
 }
 
-fn app(name: &str, max_release: u64) -> (axum::Router, PathBuf) {
+fn app(
+    name: &str,
+    max_release: u64,
+) -> (axum::Router, PathBuf) {
     let root = root(name);
     let keys = KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())]).unwrap();
     let state = AppState::new(
@@ -70,7 +91,11 @@ async fn send(
     )
 }
 
-async fn put(app: &axum::Router, path: &str, body: Vec<u8>) -> (StatusCode, String) {
+async fn put(
+    app: &axum::Router,
+    path: &str,
+    body: Vec<u8>,
+) -> (StatusCode, String) {
     let (status, bytes) = send(app, Method::PUT, path, Some(TOKEN), body).await;
     (status, String::from_utf8_lossy(&bytes).to_string())
 }
@@ -79,7 +104,11 @@ fn zip_bytes() -> Vec<u8> {
     (0..5000u32).map(|i| (i % 251) as u8).collect()
 }
 
-fn manifest(zip: &[u8], serial: u64, expires_at: u64) -> UpdateManifest {
+fn manifest(
+    zip: &[u8],
+    serial: u64,
+    expires_at: u64,
+) -> UpdateManifest {
     UpdateManifest {
         schema: 1,
         channel: "stable".into(),
@@ -443,7 +472,10 @@ fn chunked_app(name: &str) -> (axum::Router, PathBuf) {
 const PARTS: &str = "/api/v1/releases/1.2.0/big.zip/parts";
 const COMPLETE: &str = "/api/v1/releases/1.2.0/big.zip/complete";
 
-fn complete_body(data: &[u8], parts: u32) -> Vec<u8> {
+fn complete_body(
+    data: &[u8],
+    parts: u32,
+) -> Vec<u8> {
     serde_json::to_vec(
         &serde_json::json!({ "parts": parts, "size": data.len(), "sha256": sha256_hex(data) }),
     )

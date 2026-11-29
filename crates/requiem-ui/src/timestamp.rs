@@ -1,6 +1,7 @@
-use crate::widget::primitives::markdown;
 use std::ops::Range;
 use std::sync::OnceLock;
+
+use crate::widget::primitives::markdown;
 
 pub type Formatter = fn(i64, Option<char>) -> String;
 
@@ -10,7 +11,10 @@ pub fn install(formatter: Formatter) {
     let _ = FORMATTER.set(formatter);
 }
 
-pub fn format(unix: i64, format: Option<char>) -> Option<String> {
+pub fn format(
+    unix: i64,
+    format: Option<char>,
+) -> Option<String> {
     FORMATTER.get().map(|f| f(unix, format))
 }
 
@@ -57,7 +61,10 @@ pub fn tokens(text: &str) -> Vec<(Range<usize>, i64, Option<char>)> {
     found
 }
 
-pub fn token(unix: i64, format: Option<char>) -> String {
+pub fn token(
+    unix: i64,
+    format: Option<char>,
+) -> String {
     match format {
         Some(f) => format!("<t:{unix}:{f}>"),
         None => format!("<t:{unix}>"),

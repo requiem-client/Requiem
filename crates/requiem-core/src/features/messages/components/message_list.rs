@@ -1,133 +1,221 @@
-use crate::ui::classes::reply as reply_cls;
-use crate::ui::classes::message_list as cls;
-use crate::channel_lookup;
-use crate::gateway::events::GatewayEvent;
-use crate::models::id::marker;
-use crate::models::message::message_flags;
-use crate::models::message::message_type;
-use crate::models;
-use crate::plugins;
-use crate::query;
-use crate::rest::endpoints::messages;
-use crate::rest::endpoints::reactions as endpoints_reactions;
-use crate::state::NavEvent;
-use crate::typing_local;
-use crate::ui::MessageListScroll;
-use crate::ui::author_style::NameFill;
-use crate::ui::author_style::TagPlace;
-use crate::ui::author_style;
-use crate::ui::channel_start;
-use crate::ui::classes::author_style as classes_author_style;
-use crate::ui::classes::commands_panel as classes_commands_panel;
-use crate::ui::classes::message_embed as classes_message_embed;
-use crate::ui::classes::message_list;
-use crate::ui::classes::pins;
-use crate::ui::classes::profile_popout as classes_profile_popout;
-use crate::ui::classes::threads as classes_threads;
-use crate::ui::code_block::Segment;
-use crate::ui::code_block;
-use crate::ui::command_composer;
-use crate::ui::commands_panel;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::dm_start;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_popout;
-use crate::ui::emoji_skin;
-use crate::ui::emoji_text;
-use crate::ui::home;
-use crate::ui::invite_embed;
-use crate::ui::join_message;
-use crate::ui::media_viewer;
-use crate::ui::message_components;
-use crate::ui::message_edit;
-use crate::ui::message_embed::ViewerLink;
-use crate::ui::message_embed;
-use crate::ui::message_keys;
-use crate::ui::message_toolbar;
-use crate::ui::pending_uploads;
-use crate::ui::pins as ui_pins;
-use crate::ui::reactions;
-use crate::ui::reply::AuthorPart;
-use crate::ui::reply::Snippet;
-use crate::ui::reply;
-use crate::ui::role_popout;
-use crate::ui::slash_commands;
-use crate::ui::threads;
-use crate::ui::time_panel;
-use crate::ui::twemoji;
-use crate::ui::typing_bar;
-use crate::ui;
-use crate::utils::prefs;
-use crate::utils::time as utils_time;
-use requiem_ui::app;
-use requiem_ui::colors::{MENTION_BACKGROUND, TEXT_MENTION};
-use requiem_ui::colors;
-use requiem_ui::components::Anchor;
-use requiem_ui::components::TextLinkProps;
-use requiem_ui::components::TooltipPosition;
-use requiem_ui::components::TooltipProps;
-use requiem_ui::components::hover_tooltip;
-use requiem_ui::components::{ButtonSize, ButtonVariant};
-use requiem_ui::components::{HeadingLevel, TextVariant};
-use requiem_ui::components::{line_clamp_class, popover_backdrop};
-use requiem_ui::components;
-use requiem_ui::control;
-use requiem_ui::event::NamedKey;
-use requiem_ui::icon_handle::IconSpec;
-use requiem_ui::icons::{Icon, IconPath};
-use requiem_ui::signal;
-use requiem_ui::timer;
-use requiem_ui::timestamp;
-use requiem_ui::widget::primitives::HoverBoxWidget;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::primitives::MentionTarget;
-use requiem_ui::widget::primitives;
 use std::cell::Cell;
-use std::cmp;
 use std::collections::hash_map::DefaultHasher;
-use std::collections::{HashMap, HashSet};
-use std::env;
-use std::hash::Hash;
+use std::collections::{
+    HashMap,
+    HashSet,
+};
+use std::hash::{
+    Hash,
+    Hasher,
+};
 use std::ops::Range;
-use std::hash::Hasher;
 use std::rc::Rc;
 use std::sync::OnceLock;
-use std::time::Duration;
-use std::time::Instant;
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    cmp,
+    env,
+};
 
+use requiem_ui::colors::{
+    MENTION_BACKGROUND,
+    TEXT_MENTION,
+};
 use requiem_ui::components::{
-    ButtonProps, HeadingProps, MessageTextProps, TextInputProps, TextProps, div, icon,
-    message_text, scroll_view,
+    Anchor,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    HeadingLevel,
+    HeadingProps,
+    MessageTextProps,
+    TextInputProps,
+    TextLinkProps,
+    TextProps,
+    TextVariant,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    hover_tooltip,
+    icon,
+    line_clamp_class,
+    message_text,
+    popover_backdrop,
+    scroll_view,
+};
+use requiem_ui::event::NamedKey;
+use requiem_ui::icon_handle::IconSpec;
+use requiem_ui::icons::{
+    APPS,
+    CHAT_CHECK,
+    FILE_UP,
+    Icon,
+    IconPath,
+    PLUS_LARGE,
+    POLLS,
+    TEXT,
+    THREAD_PLUS,
 };
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::text_cache::MeasureCache;
 use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::PresenceStatus;
 use requiem_ui::widget::primitives::{
-    AnimatedIconWidget, AutocompleteCandidate, AutocompleteTrigger, MarkdownFeatures,
-    ScrollPosition, ScrollViewWidget,
+    AnimatedIconWidget,
+    AutocompleteCandidate,
+    AutocompleteTrigger,
+    HoverBoxWidget,
+    ImageWidget,
+    MarkdownFeatures,
+    MentionTarget,
+    PresenceStatus,
+    ScrollPosition,
+    ScrollViewWidget,
 };
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetId,
+    WidgetTree,
+    primitives,
+};
+use requiem_ui::{
+    app,
+    colors,
+    components,
+    control,
+    signal,
+    timer,
+    timestamp,
+};
 use skia_safe::font_style::Weight;
-use skia_safe::{Canvas, Color};
+use skia_safe::{
+    Canvas,
+    Color,
+};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::config::BackendConfig;
+use crate::gateway::events::GatewayEvent;
 use crate::images::ImageCache;
-use crate::lottie::{asset_json, fix_mask_gaps, recolor_fills_and_strokes};
-use crate::models::id::marker::{ChannelMarker, UserMarker};
-use crate::models::{Channel, Id, Permissions};
+use crate::lottie::{
+    asset_json,
+    fix_mask_gaps,
+    recolor_fills_and_strokes,
+};
+use crate::models::id::marker;
+use crate::models::id::marker::{
+    ChannelMarker,
+    UserMarker,
+};
+use crate::models::message::{
+    message_flags,
+    message_type,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
-use crate::state::{AppState, NewMarker};
-use crate::ui::attachments::{self, AttachmentsState};
-use crate::ui::emoji_picker::{self, EmojiPickerState};
-use crate::ui::profile_popout::{self, ProfilePopoutState};
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_PLACEHOLDER, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::icons::{APPS, CHAT_CHECK, FILE_UP, PLUS_LARGE, POLLS, TEXT, THREAD_PLUS};
+use crate::rest::endpoints::{
+    messages,
+    reactions as endpoints_reactions,
+};
+use crate::state::{
+    AppState,
+    NavEvent,
+    NewMarker,
+};
+use crate::ui::attachments::{
+    self,
+    AttachmentsState,
+};
+use crate::ui::author_style::{
+    NameFill,
+    TagPlace,
+};
+use crate::ui::classes::{
+    author_style as classes_author_style,
+    commands_panel as classes_commands_panel,
+    message_embed as classes_message_embed,
+    message_list as cls,
+    message_list,
+    pins,
+    profile_popout as classes_profile_popout,
+    reply as reply_cls,
+    threads as classes_threads,
+};
+use crate::ui::code_block::Segment;
+use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
+use crate::ui::emoji_picker::{
+    self,
+    EmojiPickerState,
+};
+use crate::ui::message_embed::ViewerLink;
+use crate::ui::profile_popout::{
+    self,
+    ProfilePopoutState,
+};
+use crate::ui::reply::{
+    AuthorPart,
+    Snippet,
+};
+use crate::ui::{
+    Fonts,
+    MessageListScroll,
+    TEXT_DEFAULT,
+    TEXT_PLACEHOLDER,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    author_style,
+    channel_start,
+    code_block,
+    command_composer,
+    commands_panel,
+    context_menu,
+    context_menus,
+    dm_start,
+    emoji_popout,
+    emoji_skin,
+    emoji_text,
+    home,
+    invite_embed,
+    join_message,
+    media_viewer,
+    message_components,
+    message_edit,
+    message_embed,
+    message_keys,
+    message_toolbar,
+    pending_uploads,
+    pins as ui_pins,
+    reactions,
+    reply,
+    role_popout,
+    slash_commands,
+    threads,
+    time_panel,
+    twemoji,
+    typing_bar,
+};
+use crate::utils::{
+    prefs,
+    time as utils_time,
+};
+use crate::{
+    channel_lookup,
+    models,
+    plugins,
+    query,
+    typing_local,
+    ui,
+};
 
 const GIF_BUTTON_LOTTIE: &str = "lottie/gif_button";
 
@@ -145,7 +233,10 @@ fn sanitized_gif_button_json(color: Color) -> &'static str {
             .expect("Discord's gif button animation should be valid JSON")
     }
 
-    fn recolored(cache: &'static OnceLock<String>, color: Color) -> &'static str {
+    fn recolored(
+        cache: &'static OnceLock<String>,
+        color: Color,
+    ) -> &'static str {
         cache.get_or_init(|| {
             let json = base_pipeline();
             let (r, g, b) = (
@@ -191,7 +282,12 @@ impl GifButtonIconWidget {
 }
 
 impl Widget for GifButtonIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
             self.hover_started_at.set(Some(Instant::now()));
         } else if !style.is_hovered {
@@ -242,18 +338,23 @@ impl ChatColors {
 const MESSAGE_LINE_HEIGHT: f32 = 22.0;
 
 mod virtualization {
-    use std::cell;
-    use std::collections;
-    use std::cell::RefCell as CellRefCell;
+    use std::cell::{
+        Cell,
+        RefCell as CellRefCell,
+    };
     use std::collections::HashMap as CollectionsHashMap;
-    use requiem_ui::widget::primitives;
     use std::rc::Rc as RcRc;
-    use std::cell::Cell;
+    use std::{
+        cell,
+        collections,
+        time,
+    };
+
     use requiem_ui::signal;
+    use requiem_ui::widget::primitives;
+
     use crate::models;
     use crate::models::id::marker;
-    use std::time;
-
 
     pub const ROW_HEIGHT_START: f32 = 48.0;
 
@@ -340,8 +441,17 @@ mod skeleton {
     use std::rc::Rc;
 
     use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::{AbsoluteRect, Widget};
-    use skia_safe::{Canvas, Color, Paint, RRect, Rect};
+    use requiem_ui::widget::{
+        AbsoluteRect,
+        Widget,
+    };
+    use skia_safe::{
+        Canvas,
+        Color,
+        Paint,
+        RRect,
+        Rect,
+    };
 
     const GROUPS: usize = 26;
     const GROUP_RANGE: u64 = 4;
@@ -383,7 +493,11 @@ mod skeleton {
             self.0
         }
 
-        fn range(&mut self, lo: u64, hi: u64) -> u64 {
+        fn range(
+            &mut self,
+            lo: u64,
+            hi: u64,
+        ) -> u64 {
             lo + self.next() % (hi - lo + 1)
         }
 
@@ -450,7 +564,13 @@ mod skeleton {
     }
 
     impl HistorySkeleton {
-        fn blob(&self, canvas: &Canvas, rect: Rect, radius: f32, opacity: f32) {
+        fn blob(
+            &self,
+            canvas: &Canvas,
+            rect: Rect,
+            radius: f32,
+            opacity: f32,
+        ) {
             let mut paint = Paint::default();
             paint.set_anti_alias(true);
             paint.set_color(self.color);
@@ -458,7 +578,15 @@ mod skeleton {
             canvas.draw_rrect(RRect::new_rect_xy(rect, radius, radius), &paint);
         }
 
-        fn line(&self, canvas: &Canvas, x: f32, y: f32, right: f32, widths: &[f32], opacity: f32) {
+        fn line(
+            &self,
+            canvas: &Canvas,
+            x: f32,
+            y: f32,
+            right: f32,
+            widths: &[f32],
+            opacity: f32,
+        ) {
             let mut bx = x;
             for &w in widths {
                 if bx + w > right {
@@ -487,7 +615,12 @@ mod skeleton {
             }
         }
 
-        fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+        fn paint(
+            &self,
+            canvas: &Canvas,
+            rect: AbsoluteRect,
+            _style: &ComputedStyle,
+        ) {
             canvas.save();
             canvas.clip_rect(
                 Rect::from_xywh(rect.x, rect.y, rect.width, rect.height),
@@ -536,7 +669,10 @@ fn rows_are_reused() -> bool {
     *ON.get_or_init(|| env::var("REQUIEM_ROW_REUSE").map_or(true, |v| v != "0"))
 }
 
-fn row_version(message: &models::Message, extra: &[u64]) -> u64 {
+fn row_version(
+    message: &models::Message,
+    extra: &[u64],
+) -> u64 {
     let mut h = DefaultHasher::new();
     message.id.get().hash(&mut h);
     message.content.hash(&mut h);
@@ -606,23 +742,21 @@ pub fn build_channel_header(
         Some(name) => name.to_string(),
         None => requiem_i18n::t!("message-list-select-a-channel").to_string(),
     };
-    let mut header = div()
-        .class(message_list::CHANNEL_HEADER)
-        .children([
-            icon(
-                channel.map_or(TEXT, |c| ui::channel_icon(state, c)),
-                colors.text_muted,
-            )
-            .class(message_list::CHANNEL_HEADER_ICON),
-            HeadingProps::default()
-                .level(HeadingLevel::H3)
-                .variant(TextVariant::HEADING_MD_MEDIUM)
-                .content(header_label)
-                .color(colors.text_strong)
-                .build()
-                .class(line_clamp_class(1))
-                .class(message_list::CHANNEL_HEADER_TITLE),
-        ]);
+    let mut header = div().class(message_list::CHANNEL_HEADER).children([
+        icon(
+            channel.map_or(TEXT, |c| ui::channel_icon(state, c)),
+            colors.text_muted,
+        )
+        .class(message_list::CHANNEL_HEADER_ICON),
+        HeadingProps::default()
+            .level(HeadingLevel::H3)
+            .variant(TextVariant::HEADING_MD_MEDIUM)
+            .content(header_label)
+            .color(colors.text_strong)
+            .build()
+            .class(line_clamp_class(1))
+            .class(message_list::CHANNEL_HEADER_TITLE),
+    ]);
     if let Some(toolbar) = toolbar {
         header = header
             .child(div().class(message_list::CHANNEL_HEADER_SPACER))
@@ -658,7 +792,11 @@ pub fn header_popout_button(
     }
 }
 
-fn header_icon(icon_path: impl IconPath, selected: bool, on_click: impl FnMut() + 'static) -> Node {
+fn header_icon(
+    icon_path: impl IconPath,
+    selected: bool,
+    on_click: impl FnMut() + 'static,
+) -> Node {
     let button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::HEADER_ICON_BTN.to_string()])
@@ -720,7 +858,10 @@ struct RowInput<'a> {
 }
 
 /// The system row announcing a pinned message.
-fn pinned_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
+fn pinned_row(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+) -> Node {
     let channel = env.channel;
     let colors = env.colors;
     let profile_popout = env.profile_popout;
@@ -738,10 +879,7 @@ fn pinned_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
     let newest = messages.last().is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(
-            message_toolbar::on_row_hover(message.id.get()),
-        )
-        .focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -766,7 +904,10 @@ fn pinned_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
 }
 
 /// The system row announcing that someone joined.
-fn join_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
+fn join_row(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+) -> Node {
     let channel = env.channel;
     let colors = env.colors;
     let profile_popout = env.profile_popout;
@@ -784,10 +925,7 @@ fn join_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
     let newest = messages.last().is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(
-            message_toolbar::on_row_hover(message.id.get()),
-        )
-        .focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -812,7 +950,10 @@ fn join_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
 }
 
 /// The system row announcing a new thread.
-fn thread_created_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
+fn thread_created_row(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+) -> Node {
     let channel = env.channel;
     let colors = env.colors;
     let profile_popout = env.profile_popout;
@@ -830,10 +971,7 @@ fn thread_created_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
     let newest = messages.last().is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(
-            message_toolbar::on_row_hover(message.id.get()),
-        )
-        .focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -865,7 +1003,10 @@ fn thread_created_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
 }
 
 /// The avatar column, plus the start of the message body: the command or reply line above it.
-fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
+fn leading_and_prefix(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+) -> (Node, Node) {
     let state = env.state;
     let channel = env.channel;
     let fonts = env.fonts;
@@ -893,9 +1034,7 @@ fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
         if let Some(image) = image {
             avatar_props = avatar_props.image(image);
         }
-        let avatar_node = avatar_props
-            .build()
-            .class(message_list::MESSAGE_AVATAR);
+        let avatar_node = avatar_props.build().class(message_list::MESSAGE_AVATAR);
         profile_popout::clickable(
             avatar_node,
             message.id,
@@ -920,10 +1059,7 @@ fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
         .filter(|_| starts_group && !replied)
         .and_then(|interaction| {
             Some((
-                serde_json::from_value::<models::User>(
-                    interaction.get("user")?.clone(),
-                )
-                .ok()?,
+                serde_json::from_value::<models::User>(interaction.get("user")?.clone()).ok()?,
                 interaction.get("name")?.as_str()?.to_string(),
             ))
         });
@@ -936,13 +1072,13 @@ fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
     let mut body = div().class(message_list::MESSAGE_BODY);
     if let Some((user, command)) = &command_user {
         let runner = state.users.resolve(user);
-        let style =
-            author_style::resolve(state, guild_roles, channel.guild_id, &runner);
-        let mut avatar =
-            ui::user_avatar_props(runner.id, &runner.discriminator, fonts);
-        if let Some(image) = runner.avatar.as_deref().and_then(|hash| {
-            images.get_or_decode_image(&backend.avatar_url(runner.id, hash))
-        }) {
+        let style = author_style::resolve(state, guild_roles, channel.guild_id, &runner);
+        let mut avatar = ui::user_avatar_props(runner.id, &runner.discriminator, fonts);
+        if let Some(image) = runner
+            .avatar
+            .as_deref()
+            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(runner.id, hash)))
+        {
             avatar = avatar.image(image);
         }
         let name = author_style::name_node(
@@ -950,16 +1086,12 @@ fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
             TextVariant::TEXT_SM_MEDIUM,
             16.0,
             style.fill.as_ref(),
-            Color::from_argb(163, 0xfb, 0xfb, 0xfb),
+            Color::from_argb(163, 0xFB, 0xFB, 0xFB),
         );
-        let tag = style.tag.as_ref().map(|tag| {
-            author_style::tag_chip(
-                tag,
-                TagPlace::Reply,
-                images,
-                backend,
-            )
-        });
+        let tag = style
+            .tag
+            .as_ref()
+            .map(|tag| author_style::tag_chip(tag, TagPlace::Reply, images, backend));
         body = body.child(reply::used_line(
             Some(avatar.build()),
             name,
@@ -984,7 +1116,11 @@ fn leading_and_prefix(env: &RowEnv<'_>, input: &RowInput<'_>) -> (Node, Node) {
 }
 
 /// The name, tags, badges and timestamp that open a group of messages.
-fn append_header(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node {
+fn append_header(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+    mut body: Node,
+) -> Node {
     let channel = env.channel;
     let images = env.images;
     let backend = env.backend;
@@ -1049,12 +1185,8 @@ fn append_header(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node
             header = header.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![
-                        classes_author_style::ROLE_ICON_BUTTON.to_string(),
-                    ])
-                    .on_click_at(move |rect| {
-                        role_popout::open(name.clone(), icon.clone(), rect)
-                    })
+                    .extra_classes(vec![classes_author_style::ROLE_ICON_BUTTON.to_string()])
+                    .on_click_at(move |rect| role_popout::open(name.clone(), icon.clone(), rect))
                     .build()
                     .child(node),
             );
@@ -1091,7 +1223,11 @@ fn append_header(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node
 }
 
 /// The message text (or its editor), split around code blocks, and any plugin note.
-fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node {
+fn append_content(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+    mut body: Node,
+) -> Node {
     let state = env.state;
     let channel = env.channel;
     let fonts = env.fonts;
@@ -1130,17 +1266,11 @@ fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Nod
             colors,
             Some(custom),
             Rc::new(move |content| {
-                context_menus::save_edit(
-                    &save_env, channel_id, message_id, &original, content,
-                )
+                context_menus::save_edit(&save_env, channel_id, message_id, &original, content)
             }),
         ));
-    } else if !content.is_empty()
-        && !message_embed::should_hide_content(content, &message.embeds)
-    {
-        let mention_click: Rc<
-            dyn Fn(MentionTarget, AbsoluteRect),
-        > = {
+    } else if !content.is_empty() && !message_embed::should_hide_content(content, &message.embeds) {
+        let mention_click: Rc<dyn Fn(MentionTarget, AbsoluteRect)> = {
             let (popout, message_id, queries, inbox) = (
                 profile_popout.clone(),
                 message.id,
@@ -1172,7 +1302,6 @@ fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Nod
             )
         });
         let text_node = |piece: &str, index: u64, edited: bool| {
-            
             message_text(MessageTextProps {
                 edited: edited_label.clone().filter(|_| edited),
                 content: piece.to_string(),
@@ -1194,8 +1323,7 @@ fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Nod
                 emoji_provider: Some(twemoji::tile),
                 custom_emoji: Some(emoji_text::resolver(images, backend)),
 
-                emoji_scale: emoji_text::is_jumbo(piece)
-                    .then_some(emoji_text::JUMBO_SCALE),
+                emoji_scale: emoji_text::is_jumbo(piece).then_some(emoji_text::JUMBO_SCALE),
                 line_height: Some(MESSAGE_LINE_HEIGHT),
                 on_emoji_click: Some(emoji_click.clone()),
                 markdown: Some(MarkdownFeatures::CHAT),
@@ -1206,10 +1334,7 @@ fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Nod
             })
         };
         let segments = code_block::segments(content);
-        if segments
-            .iter()
-            .all(|s| matches!(s, Segment::Text(_)))
-        {
+        if segments.iter().all(|s| matches!(s, Segment::Text(_))) {
             body = body.child(text_node(content, 0, true));
         } else {
             let last = segments.len().saturating_sub(1);
@@ -1248,7 +1373,11 @@ fn append_content(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Nod
 }
 
 /// Attachments, embeds, components, invites and the ephemeral footer.
-fn append_accessories(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node {
+fn append_accessories(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+    mut body: Node,
+) -> Node {
     let state = env.state;
     let channel = env.channel;
     let fonts = env.fonts;
@@ -1356,7 +1485,11 @@ fn append_accessories(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) ->
 }
 
 /// The reaction pills under the message.
-fn append_reactions(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> Node {
+fn append_reactions(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+    mut body: Node,
+) -> Node {
     let channel = env.channel;
     let images = env.images;
     let backend = env.backend;
@@ -1364,8 +1497,7 @@ fn append_reactions(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> N
     let can_add_reactions = env.can_add_reactions;
     let message = input.message;
     let reaction_actions = {
-        let (react_env, channel_id, message_id) =
-            (menu_env.clone(), channel.id, message.id);
+        let (react_env, channel_id, message_id) = (menu_env.clone(), channel.id, message.id);
         reactions::ReactionActions {
             react: Rc::new(move |emoji, remove| {
                 reactions::react(
@@ -1378,27 +1510,25 @@ fn append_reactions(env: &RowEnv<'_>, input: &RowInput<'_>, mut body: Node) -> N
                 )
             }),
             add: {
-                let (channel_id, guild_id, message_id) =
-                    (channel.id, channel.guild_id, message.id);
+                let (channel_id, guild_id, message_id) = (channel.id, channel.guild_id, message.id);
                 Rc::new(move |anchor| {
-                    reactions::open_picker(
-                        channel_id, guild_id, message_id, anchor,
-                    )
+                    reactions::open_picker(channel_id, guild_id, message_id, anchor)
                 })
             },
             can_add: can_add_reactions,
         }
     };
-    if let Some(reactions) =
-        reactions::row(message, images, backend, &reaction_actions)
-    {
+    if let Some(reactions) = reactions::row(message, images, backend, &reaction_actions) {
         body = body.child(reactions);
     }
     body
 }
 
 /// A regular message row: avatar, body, hover toolbar and the thread spine.
-fn regular_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
+fn regular_row(
+    env: &RowEnv<'_>,
+    input: &RowInput<'_>,
+) -> Node {
     let channel = env.channel;
     let menu_env = env.menu_env;
     let messages = env.messages;
@@ -1423,10 +1553,7 @@ fn regular_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
     let newest = messages.last().is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(
-            message_toolbar::on_row_hover(message.id.get()),
-        )
-        .focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .dom_id(message.id.get().to_string());
@@ -1439,9 +1566,7 @@ fn regular_row(env: &RowEnv<'_>, input: &RowInput<'_>) -> Node {
     if is_editing {
         row = row.class(message_list::MESSAGE_ROW_EDITING);
     }
-    if replying == Some(message.id)
-        || message.has_flag(message_flags::EPHEMERAL)
-    {
+    if replying == Some(message.id) || message.has_flag(message_flags::EPHEMERAL) {
         row = row.class(reply_cls::MESSAGE_ROW_REPLYING);
     }
     if virtualization::JUMPED
@@ -1508,12 +1633,12 @@ fn compute_row_version(
         style: author_style,
         ..
     } = author;
-let avatar_loaded = starts_group
-    && author.avatar.as_deref().is_some_and(|hash| {
-        images
-            .get_or_decode_image(&backend.avatar_url(message.author.id, hash))
-            .is_some()
-    });
+    let avatar_loaded = starts_group
+        && author.avatar.as_deref().is_some_and(|hash| {
+            images
+                .get_or_decode_image(&backend.avatar_url(message.author.id, hash))
+                .is_some()
+        });
     let overlay = plugin_overlays.get(&message.id);
     let reference_name = message
         .referenced_message
@@ -1579,7 +1704,6 @@ let avatar_loaded = starts_group
     row_version(message, &extra)
 }
 
-
 struct RowMeta {
     starts_group: bool,
     height: f32,
@@ -1631,12 +1755,11 @@ fn resolve_pending_jump(
                 let (_, window_height) = app::current_window_size();
                 let view =
                     (window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX).max(0.0);
-                scroll_state.position =
-                    ScrollPosition::Anchored(primitives::ScrollAnchor {
-                        key: jump_message.get().to_string(),
-                        offset_from_top: (view / 2.0 - 22.0).max(16.0),
-                        height: 44.0,
-                    });
+                scroll_state.position = ScrollPosition::Anchored(primitives::ScrollAnchor {
+                    key: jump_message.get().to_string(),
+                    offset_from_top: (view / 2.0 - 22.0).max(16.0),
+                    height: 44.0,
+                });
                 message_scroll.update(|m| {
                     m.insert(channel.id, scroll_state.clone());
                 });
@@ -1658,10 +1781,8 @@ fn resolve_pending_jump(
             } else if let Some(http) = http {
                 let key = format!("jump_around:{}:{jump_message}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
-                let window: query::QueryResult<Vec<models::Message>> = queries.query(
-                    &key,
-                    Duration::from_secs(30),
-                    move || async move {
+                let window: query::QueryResult<Vec<models::Message>> =
+                    queries.query(&key, Duration::from_secs(30), move || async move {
                         messages::get_channel_messages_around(
                             &fetch_http,
                             channel_id,
@@ -1669,8 +1790,7 @@ fn resolve_pending_jump(
                             messages::AROUND_PAGE_SIZE,
                         )
                         .await
-                    },
-                );
+                    });
                 match window.data {
                     Some(page) => {
                         state.replace_window(channel_id, (*page).clone());
@@ -1702,18 +1822,15 @@ fn resolve_pending_present(
             if let Some(http) = http {
                 let key = format!("present:{}:{request}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
-                let latest: query::QueryResult<Vec<models::Message>> = queries.query(
-                    &key,
-                    Duration::from_secs(30),
-                    move || async move {
+                let latest: query::QueryResult<Vec<models::Message>> =
+                    queries.query(&key, Duration::from_secs(30), move || async move {
                         messages::get_channel_messages(
                             &fetch_http,
                             channel_id,
                             messages::INITIAL_PAGE_SIZE,
                         )
                         .await
-                    },
-                );
+                    });
                 match latest.data {
                     Some(page) => {
                         state.set_history(channel_id, (*page).clone());
@@ -1818,10 +1935,8 @@ fn fetch_older_history(
     if let (Some(oldest), Some(http)) = (messages.first().map(|m| m.id), http) {
         let key = format!("history_before:{}:{oldest}", channel.id);
         let (http, channel_id) = (http.clone(), channel.id);
-        let page: query::QueryResult<Vec<models::Message>> = queries.query(
-            &key,
-            Duration::from_secs(30),
-            move || async move {
+        let page: query::QueryResult<Vec<models::Message>> =
+            queries.query(&key, Duration::from_secs(30), move || async move {
                 messages::get_channel_messages_before(
                     &http,
                     channel_id,
@@ -1829,8 +1944,7 @@ fn fetch_older_history(
                     messages::OLDER_PAGE_SIZE,
                 )
                 .await
-            },
-        );
+            });
         match page.data {
             Some(older) => {
                 state.prepend_history(channel_id, (*older).clone());
@@ -1869,10 +1983,7 @@ fn mount_history_header(
             Node::new("div", skeleton).class(message_list::HISTORY_SKELETON),
         );
     } else {
-        tree.mount(
-            list_id,
-            div().class(message_list::MESSAGE_LIST_TOP_FILL),
-        );
+        tree.mount(list_id, div().class(message_list::MESSAGE_LIST_TOP_FILL));
 
         let start = channel_start::build(state, channel, colors).or_else(|| {
             let dm = state.dms.find(channel.id)?;
@@ -1954,9 +2065,8 @@ fn mount_new_messages_bar(
     channel_id: Id<ChannelMarker>,
     marker: &NewMarker,
 ) {
-    let first = Id::<marker::MessageMarker>::new(
-        marker.first_unread.unwrap_or(marker.acked_at_open),
-    );
+    let first =
+        Id::<marker::MessageMarker>::new(marker.first_unread.unwrap_or(marker.acked_at_open));
     let text = new_messages_text(
         marker.count,
         marker.estimated,
@@ -2011,8 +2121,7 @@ fn mount_profile_popout(
     queries: &QueryClient,
     http: Option<&HttpClient>,
 ) {
-    let anchor =
-        Anchor::new(profile_popout.overlays.popout_anchor.peek());
+    let anchor = Anchor::new(profile_popout.overlays.popout_anchor.peek());
 
     let popout_state = profile_popout.clone();
     tree.mount(
@@ -2267,33 +2376,36 @@ fn message_menu_env(
 }
 
 /// The day divider and unread line above a row.
-fn day_divider(meta: &RowMeta, colors: &ChatColors) -> Node {
-        let mut line = match &meta.day {
-            Some(_) => div().class(cls::DAY_DIVIDER),
-            None if meta.starts_group => div()
-                .class(cls::UNREAD_LINE)
-                .class(cls::UNREAD_LINE_BEFORE_GROUP),
-            None => div().class(cls::UNREAD_LINE).class(cls::UNREAD_LINE_INLINE),
+fn day_divider(
+    meta: &RowMeta,
+    colors: &ChatColors,
+) -> Node {
+    let mut line = match &meta.day {
+        Some(_) => div().class(cls::DAY_DIVIDER),
+        None if meta.starts_group => div()
+            .class(cls::UNREAD_LINE)
+            .class(cls::UNREAD_LINE_BEFORE_GROUP),
+        None => div().class(cls::UNREAD_LINE).class(cls::UNREAD_LINE_INLINE),
+    };
+    if meta.unread_marker {
+        line = line.class(cls::DAY_DIVIDER_UNREAD);
+    }
+    if let Some(day) = &meta.day {
+        let color = if meta.unread_marker {
+            colors::BADGE_NOTIFICATION
+        } else {
+            colors.text_muted
         };
-        if meta.unread_marker {
-            line = line.class(cls::DAY_DIVIDER_UNREAD);
-        }
-        if let Some(day) = &meta.day {
-            let color = if meta.unread_marker {
-                colors::BADGE_NOTIFICATION
-            } else {
-                colors.text_muted
-            };
-            let label = TextProps::styled(day.clone(), TextVariant::TEXT_XS_SEMIBOLD)
-                .line_height(13.0_f32)
-                .color(color)
-                .build();
-            line = line.child(div().class(cls::DAY_DIVIDER_LABEL_BOX).child(label));
-        }
-        if meta.unread_marker {
-            line = line.child(new_pill());
-        }
-        line
+        let label = TextProps::styled(day.clone(), TextVariant::TEXT_XS_SEMIBOLD)
+            .line_height(13.0_f32)
+            .color(color)
+            .build();
+        line = line.child(div().class(cls::DAY_DIVIDER_LABEL_BOX).child(label));
+    }
+    if meta.unread_marker {
+        line = line.child(new_pill());
+    }
+    line
 }
 
 /// What the row loop reports back.
@@ -2366,8 +2478,7 @@ fn mount_rows(
             row_version,
             author,
         };
-        let reusable =
-            rows_are_reused() && control::retained_available(row_key, row_version);
+        let reusable = rows_are_reused() && control::retained_available(row_key, row_version);
 
         if rows_are_reused()
             && !reusable
@@ -2405,8 +2516,7 @@ fn mount_rows(
             tree.mount(list_id, day_divider(meta, colors));
         }
         tree.mount(list_id, row);
-        for notice in pending_uploads::notices_after(attachments, channel.id, message.id)
-        {
+        for notice in pending_uploads::notices_after(attachments, channel.id, message.id) {
             tree.mount(list_id, notice);
         }
     }
@@ -2444,10 +2554,7 @@ pub fn build(
     let main_id = tree.mount(parent, main);
 
     let Some(channel) = channel else {
-        tree.mount(
-            main_id,
-            scroll_view().class(message_list::MESSAGE_LIST),
-        );
+        tree.mount(main_id, scroll_view().class(message_list::MESSAGE_LIST));
         return;
     };
 
@@ -2485,7 +2592,13 @@ pub fn build(
         .with_untracked(|m| m.get(&channel.id).cloned())
         .unwrap_or_default();
 
-    follow_own_message(channel, &messages, current_user_id, message_scroll, &mut scroll_state);
+    follow_own_message(
+        channel,
+        &messages,
+        current_user_id,
+        message_scroll,
+        &mut scroll_state,
+    );
 
     resolve_pending_jump(
         state,
@@ -2695,15 +2808,9 @@ pub fn build(
         mount_new_messages_bar(tree, main_id, state, channel.id, &marker);
     }
 
-    tree.mount(
-        main_id,
-        reactions::picker_overlay(&menu_env, images_ready),
-    );
+    tree.mount(main_id, reactions::picker_overlay(&menu_env, images_ready));
 
-    tree.mount(
-        main_id,
-        hover_tooltip::hover_tooltip_layer(),
-    );
+    tree.mount(main_id, hover_tooltip::hover_tooltip_layer());
 
     let composer_started = Instant::now();
     build_composer(
@@ -2786,18 +2893,12 @@ fn plugin_note(
         };
         let plugins = state.plugins.clone();
         parts.push(
-            TextLinkProps::new(label, move || {
-                plugins.toggle_original(message_id)
-            })
-            .small(true)
-            .build(),
+            TextLinkProps::new(label, move || plugins.toggle_original(message_id))
+                .small(true)
+                .build(),
         );
     }
-    (!parts.is_empty()).then(|| {
-        div()
-            .class(message_list::PLUGIN_NOTE)
-            .children(parts)
-    })
+    (!parts.is_empty()).then(|| div().class(message_list::PLUGIN_NOTE).children(parts))
 }
 
 fn new_messages_text(
@@ -2955,14 +3056,10 @@ fn reply_preview(
             .entry(user.id.get())
             .or_insert_with(|| state.users.display_name(user));
     }
-    let tag = style.tag.as_ref().map(|tag| {
-        author_style::tag_chip(
-            tag,
-            TagPlace::Reply,
-            images,
-            backend,
-        )
-    });
+    let tag = style
+        .tag
+        .as_ref()
+        .map(|tag| author_style::tag_chip(tag, TagPlace::Reply, images, backend));
     reply::preview(
         avatar,
         name.as_deref().map(|name| (name, style.fill.as_ref())),
@@ -2977,7 +3074,10 @@ fn reply_preview(
     )
 }
 
-fn ephemeral_footer(state: &AppState, message: &models::Message) -> Node {
+fn ephemeral_footer(
+    state: &AppState,
+    message: &models::Message,
+) -> Node {
     let (state, id, channel_id) = (state.clone(), message.id, message.channel_id);
     let dismiss = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -3015,9 +3115,7 @@ fn message_menu_handler(
     let (env, target) = (env.clone(), Rc::new(message_target(message, channel)));
     move |x, y| {
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || {
-            context_menus::message_items(&env, &target)
-        });
+        context_menu::open(x, y, move || context_menus::message_items(&env, &target));
     }
 }
 
@@ -3031,7 +3129,10 @@ pub struct PreviewMessage<'a> {
     pub text_color: Color,
 }
 
-pub fn preview_message(fonts: &Fonts, message: PreviewMessage<'_>) -> Node {
+pub fn preview_message(
+    fonts: &Fonts,
+    message: PreviewMessage<'_>,
+) -> Node {
     let mut avatar = ui::user_avatar_props(Id::new(1), "0", fonts);
     if let Some(image) = message.avatar {
         avatar = avatar.image(image);
@@ -3044,13 +3145,8 @@ pub fn preview_message(fonts: &Fonts, message: PreviewMessage<'_>) -> Node {
         .class(cls::MESSAGE_HEADER_PREVIEW)
         .child(message.name.class(cls::MESSAGE_NOWRAP));
     if let Some(image) = message.role_icon {
-        header = header.child(
-            Node::new(
-                "div",
-                ImageWidget::new(Some(image)),
-            )
-            .class(cls::MESSAGE_ROLE_ICON),
-        );
+        header = header
+            .child(Node::new("div", ImageWidget::new(Some(image))).class(cls::MESSAGE_ROLE_ICON));
     }
     header = header.child(
         TextProps::styled(message.time, TextVariant::TEXT_XS_MEDIUM)
@@ -3102,9 +3198,7 @@ fn user_menu_handler(
             return;
         }
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || {
-            context_menus::user_items(&env, &target)
-        });
+        context_menu::open(x, y, move || context_menus::user_items(&env, &target));
     }
 }
 
@@ -3114,17 +3208,18 @@ fn attachment_menu_handler(
     channel: &Channel,
 ) -> message_embed::AttachmentMenu {
     let (env, target) = (env.clone(), Rc::new(message_target(message, channel)));
-    Rc::new(
-        move |attachment: &models::Attachment, x: f32, y: f32| {
-            let (env, target, attachment) = (env.clone(), target.clone(), attachment.clone());
-            context_menu::open(x, y, move || {
-                context_menus::attachment_items(&env, &attachment, &target)
-            });
-        },
-    )
+    Rc::new(move |attachment: &models::Attachment, x: f32, y: f32| {
+        let (env, target, attachment) = (env.clone(), target.clone(), attachment.clone());
+        context_menu::open(x, y, move || {
+            context_menus::attachment_items(&env, &attachment, &target)
+        });
+    })
 }
 
-fn mention_names(state: &AppState, channel: &Channel) -> HashMap<u64, String> {
+fn mention_names(
+    state: &AppState,
+    channel: &Channel,
+) -> HashMap<u64, String> {
     let mut names = HashMap::new();
     if let Some(guild_id) = channel.guild_id {
         state.members.by_guild.with_untracked(|by_guild| {
@@ -3152,7 +3247,10 @@ fn mention_names(state: &AppState, channel: &Channel) -> HashMap<u64, String> {
     names
 }
 
-fn channel_names(state: &AppState, channel: &Channel) -> HashMap<u64, String> {
+fn channel_names(
+    state: &AppState,
+    channel: &Channel,
+) -> HashMap<u64, String> {
     let Some(guild_id) = channel.guild_id else {
         return HashMap::new();
     };
@@ -3168,7 +3266,10 @@ fn channel_names(state: &AppState, channel: &Channel) -> HashMap<u64, String> {
     })
 }
 
-fn mentions_current_user(message: &models::Message, current_user_id: Option<u64>) -> bool {
+fn mentions_current_user(
+    message: &models::Message,
+    current_user_id: Option<u64>,
+) -> bool {
     let Some(current_user_id) = current_user_id else {
         return false;
     };
@@ -3195,10 +3296,7 @@ pub fn chat_input_with(
             custom.map(|c| c.lookup_sections()),
         )]);
     match custom {
-        Some(source) => props.custom_emoji(emoji_text::resolver(
-            &source.images,
-            &source.backend,
-        )),
+        Some(source) => props.custom_emoji(emoji_text::resolver(&source.images, &source.backend)),
         None => props,
     }
 }
@@ -3340,9 +3438,7 @@ pub fn autocomplete_triggers(
             display: "time".to_string(),
             subtitle: Some(requiem_i18n::t!("time-panel-mention-description").to_string()),
             section: 1,
-            on_select: Some(Rc::new(move || {
-                time_panel::begin(&time_env, channel_id)
-            })),
+            on_select: Some(Rc::new(move || time_panel::begin(&time_env, channel_id))),
             ..Default::default()
         });
     }
@@ -3376,9 +3472,7 @@ pub fn autocomplete_triggers(
             let fill = author_style::role_fill(role);
             let color = match fill {
                 Some(NameFill::Solid(color)) => Some(color),
-                Some(NameFill::Gradient(colors)) => {
-                    colors.first().copied()
-                }
+                Some(NameFill::Gradient(colors)) => colors.first().copied(),
                 None => None,
             };
             mentions.push(AutocompleteCandidate {
@@ -3476,10 +3570,7 @@ fn build_composer(
             .child(reason);
         tree.mount(
             parent,
-            div()
-                .class(row_class)
-                .child(typing_bar::fade())
-                .child(pill),
+            div().class(row_class).child(typing_bar::fade()).child(pill),
         );
         return;
     }
@@ -3551,20 +3642,12 @@ fn build_composer(
             let (hook_env, hook_channel) = (menu_env.clone(), channel.clone());
             move |key: NamedKey, shift: bool, text: &str| match key {
                 NamedKey::Undo
-                    if command_composer::plain_undo(
-                        &hook_env,
-                        hook_channel.id,
-                        text,
-                    ) =>
+                    if command_composer::plain_undo(&hook_env, hook_channel.id, text) =>
                 {
                     true
                 }
                 NamedKey::Redo
-                    if command_composer::plain_redo(
-                        &hook_env,
-                        hook_channel.id,
-                        text,
-                    ) =>
+                    if command_composer::plain_redo(&hook_env, hook_channel.id, text) =>
                 {
                     true
                 }
@@ -3634,9 +3717,7 @@ fn build_composer(
         .build()
         .dom_id("composer-input")
         .bind_image(images_ready.clone(), || None)
-        .on_context_menu(|x, y| {
-            context_menu::open(x, y, context_menus::composer_items)
-        })
+        .on_context_menu(|x, y| context_menu::open(x, y, context_menus::composer_items))
         .class(composer_class);
 
     let input = if initial_focused {
@@ -3673,8 +3754,7 @@ fn build_composer(
     };
     composer_box = composer_box.class(message_list::COMPOSER_LINE);
     if !can_attach {
-        composer_box =
-            composer_box.class(message_list::COMPOSER_LINE_SANS_ATTACH);
+        composer_box = composer_box.class(message_list::COMPOSER_LINE_SANS_ATTACH);
     }
 
     let command_frame: Signal<AbsoluteRect> = signal::signal(AbsoluteRect::default());
@@ -3704,9 +3784,7 @@ fn build_composer(
         let on_open_gif_tab = emoji_picker.gif.on_open.clone();
         let gif_picker_btn = ButtonProps::default()
             .variant(ButtonVariant::Bare)
-            .extra_classes(vec![
-                message_list::COMPOSER_GIF_BTN.to_string(),
-            ])
+            .extra_classes(vec![message_list::COMPOSER_GIF_BTN.to_string()])
             .on_click(move || {
                 tab_for_gif_click.set(emoji_picker::PickerTab::Gif);
                 if !open_for_gif_click.peek() {
@@ -3729,9 +3807,7 @@ fn build_composer(
         let signals_for_click = emoji_picker.signals.clone();
         let emoji_picker_btn = ButtonProps::default()
             .variant(ButtonVariant::Bare)
-            .extra_classes(vec![
-                message_list::COMPOSER_EMOJI_BTN.to_string(),
-            ])
+            .extra_classes(vec![message_list::COMPOSER_EMOJI_BTN.to_string()])
             .on_click(move || {
                 tab_for_click.set(emoji_picker::PickerTab::Emoji);
                 if !open_for_click.peek() {
@@ -3741,11 +3817,8 @@ fn build_composer(
             })
             .build()
             .child(
-                Node::new(
-                    "span",
-                    EmojiButtonIconWidget::new(),
-                )
-                .class(message_list::COMPOSER_EMOJI_BTN_ICON),
+                Node::new("span", EmojiButtonIconWidget::new())
+                    .class(message_list::COMPOSER_EMOJI_BTN_ICON),
             );
         composer_box = composer_box.child(emoji_picker_btn);
         has_picker = true;
@@ -3778,10 +3851,7 @@ fn build_composer(
         ))
         .child(composer_box);
     // The fade is first so the composer box paints over it, as on Discord.
-    let mut row = div()
-        .class(row_class)
-        .child(typing_bar::fade())
-        .child(pill);
+    let mut row = div().class(row_class).child(typing_bar::fade()).child(pill);
     if !in_command {
         // Top-layer like the emoji picker and attach menu, so the message list can't paint over it.
         row = row.child(
@@ -3797,10 +3867,7 @@ fn build_composer(
         row = row.child(
             Node::new("div", primitives::TopLayerWidget)
                 .class(classes_commands_panel::CMD_PANEL_HOLDER)
-                .child(time_panel::panel(
-                    time_ctx.clone(),
-                    command_frame.clone(),
-                )),
+                .child(time_panel::panel(time_ctx.clone(), command_frame.clone())),
         );
     }
 
@@ -3954,9 +4021,9 @@ pub fn attach_menu(
 
         let close_state = state.clone();
         div()
-            .child(components::anchored_popover_backdrop(
-                move || close_state.menu_open.set(false),
-            ))
+            .child(components::anchored_popover_backdrop(move || {
+                close_state.menu_open.set(false)
+            }))
             .child(menu)
     });
 
@@ -3967,10 +4034,15 @@ pub fn attach_menu(
 
 #[cfg(test)]
 mod new_messages_bar_tests {
-    use super::*;
     use chrono::TimeZone;
 
-    fn local(day: u32, hour: u32, minute: u32) -> chrono::DateTime<chrono::Local> {
+    use super::*;
+
+    fn local(
+        day: u32,
+        hour: u32,
+        minute: u32,
+    ) -> chrono::DateTime<chrono::Local> {
         chrono::Local
             .with_ymd_and_hms(2026, 10, day, hour, minute, 0)
             .unwrap()

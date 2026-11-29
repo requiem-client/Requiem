@@ -1,10 +1,24 @@
-use super::wire::RelationshipWire;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::{Action, Store};
+use super::wire::RelationshipWire;
+use super::{
+    Action,
+    Store,
+};
 use crate::models::id::marker::UserMarker;
-use crate::models::{Id, User};
-use crate::rest::endpoints::relationships::{BLOCKED, FRIEND, PENDING_INCOMING, PENDING_OUTGOING};
+use crate::models::{
+    Id,
+    User,
+};
+use crate::rest::endpoints::relationships::{
+    BLOCKED,
+    FRIEND,
+    PENDING_INCOMING,
+    PENDING_OUTGOING,
+};
 
 #[derive(Clone, Debug)]
 pub struct Relationship {
@@ -30,7 +44,10 @@ impl Relationship {
 
     /// READY dedupes user objects: a relationship then carries only the user's `id`, and the
     /// user is in the payload's `users`. `known` is that list.
-    fn from_wire(wire: &RelationshipWire, known: &[User]) -> Option<Self> {
+    fn from_wire(
+        wire: &RelationshipWire,
+        known: &[User],
+    ) -> Option<Self> {
         let user = wire.user.clone().or_else(|| {
             let id = wire.id?;
             known.iter().find(|user| user.id == id).cloned()
@@ -62,12 +79,18 @@ impl RelationshipStore {
         }
     }
 
-    pub fn kind_of(&self, user_id: Id<UserMarker>) -> Option<u8> {
+    pub fn kind_of(
+        &self,
+        user_id: Id<UserMarker>,
+    ) -> Option<u8> {
         self.list
             .with_untracked(|list| list.iter().find(|r| r.id == user_id).map(|r| r.kind))
     }
 
-    fn upsert(&self, rel: Relationship) {
+    fn upsert(
+        &self,
+        rel: Relationship,
+    ) {
         self.list
             .update(|list| match list.iter_mut().find(|r| r.id == rel.id) {
                 Some(slot) => *slot = rel,
@@ -77,7 +100,10 @@ impl RelationshipStore {
 }
 
 impl Store for RelationshipStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { ready, .. } => {
                 let list = ready

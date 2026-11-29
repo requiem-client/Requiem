@@ -1,3 +1,6 @@
 mod components;
 
-pub use components::{channel_start, dm_start};
+pub use components::{
+    channel_start,
+    dm_start,
+};

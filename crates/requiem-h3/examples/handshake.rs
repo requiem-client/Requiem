@@ -2,14 +2,21 @@
 
 use std::env;
 use std::sync::Arc;
-use std::time::Duration;
-use std::time::Instant;
-use tokio::net;
-use tokio::time;
+use std::time::{
+    Duration,
+    Instant,
+};
 
+use requiem_h3::driver::Driver;
+use requiem_h3::{
+    chrome_transport_config,
+    crypto,
+};
+use tokio::{
+    net,
+    time,
+};
 use wreq::IntoEmulation;
-
-use requiem_h3::{chrome_transport_config, crypto, driver::Driver};
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {

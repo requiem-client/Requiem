@@ -1,13 +1,27 @@
-use requiem_ui::components::{
-    ButtonProps, DisclosureProps, ModalProps, SelectOption, SelectProps, div,
+use requiem_core::instances::{
+    InstanceOverrides,
+    derived_urls,
+    is_valid_base_url,
 };
-use requiem_ui::components::{ButtonSize, ButtonVariant, ModalSize};
+use requiem_ui::components::{
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    DisclosureProps,
+    ModalProps,
+    ModalSize,
+    SelectOption,
+    SelectProps,
+    div,
+};
 use requiem_ui::node::Node;
 use requiem_ui::widget::anim::ToggleState;
 
-use requiem_core::instances::{InstanceOverrides, derived_urls, is_valid_base_url};
-
-use super::{AuthState, PICKER_DOM_ID, Screen};
+use super::{
+    AuthState,
+    PICKER_DOM_ID,
+    Screen,
+};
 use crate::shell::classes::auth_screen as cls;
 
 pub(super) fn picker(state: &AuthState) -> Node {
@@ -75,7 +89,10 @@ fn close_add_modal(state: &AuthState) {
     state.add_open.update(|t| *t = t.set(false));
 }
 
-fn value(state: &AuthState, key: &str) -> String {
+fn value(
+    state: &AuthState,
+    key: &str,
+) -> String {
     state.add_form.trimmed(key)
 }
 
@@ -102,7 +119,10 @@ fn save(state: &AuthState) {
     close_add_modal(state);
 }
 
-pub(super) fn add_modal(state: &AuthState, open: ToggleState) -> Node {
+pub(super) fn add_modal(
+    state: &AuthState,
+    open: ToggleState,
+) -> Node {
     let derived = derived_urls(&value(state, "base_url")).unwrap_or_default();
     let field = |key: &'static str, title: &str, placeholder: String| {
         let submit = {

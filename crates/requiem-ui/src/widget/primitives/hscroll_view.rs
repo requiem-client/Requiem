@@ -1,12 +1,25 @@
-use crate::app;
 use std::cell::Cell;
 use std::rc::Rc;
 
-use skia_safe::{Canvas, Color4f, Paint, RRect, Rect};
+use skia_safe::{
+    Canvas,
+    Color4f,
+    Paint,
+    RRect,
+    Rect,
+};
 
-use crate::event::{EventResult, UiEvent};
+use crate::app;
+use crate::event::{
+    EventResult,
+    UiEvent,
+};
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, ScrollChild, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    ScrollChild,
+    Widget,
+};
 
 const TRACK_HEIGHT: f32 = 8.0;
 const THUMB_INSET: f32 = 2.0;
@@ -28,7 +41,10 @@ impl HScrollWidget {
         Self::default()
     }
 
-    pub fn with_shared_offset(mut self, offset: Rc<Cell<f32>>) -> Self {
+    pub fn with_shared_offset(
+        mut self,
+        offset: Rc<Cell<f32>>,
+    ) -> Self {
         self.offset_x = offset.get();
         self.shared_offset = Some(offset);
         self
@@ -36,9 +52,19 @@ impl HScrollWidget {
 }
 
 impl Widget for HScrollWidget {
-    fn paint(&self, _canvas: &Canvas, _rect: AbsoluteRect, _style: &ComputedStyle) {}
+    fn paint(
+        &self,
+        _canvas: &Canvas,
+        _rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
+    }
 
-    fn paint_overlay(&self, canvas: &Canvas, rect: AbsoluteRect) {
+    fn paint_overlay(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+    ) {
         if self.max_offset_x <= 0.0 || self.content_width <= 0.0 {
             return;
         }
@@ -51,9 +77,9 @@ impl Widget for HScrollWidget {
 
         let mut paint = Paint::new(
             Color4f::new(
-                0x5f as f32 / 255.0,
+                0x5F as f32 / 255.0,
                 0x60 as f32 / 255.0,
-                0x6a as f32 / 255.0,
+                0x6A as f32 / 255.0,
                 1.0,
             ),
             None,
@@ -71,7 +97,11 @@ impl Widget for HScrollWidget {
         );
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         let UiEvent::Scroll {
             delta_x, delta_y, ..
         } = event

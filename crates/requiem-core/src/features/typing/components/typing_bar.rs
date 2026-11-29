@@ -1,24 +1,52 @@
-use crate::ui::classes::typing_bar as cls;
-use crate::ui;
-use requiem_ui::colors;
-use requiem_ui::components::{TextProps, TextVariant, div};
+use std::f32::consts;
+use std::time;
+use std::time::SystemTime;
+
+use requiem_ui::components::{
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
-use requiem_ui::paint as requiem_ui_paint;
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{AbsoluteRect, Widget};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use requiem_ui::{
+    colors,
+    paint as requiem_ui_paint,
+};
 use skia_safe::font_style::Weight;
 use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{Colors, Gradient, Interpolation};
-use skia_safe::{Canvas, Color, Color4f, Paint, Point, TileMode};
-use std::f32::consts;
-use std::time::SystemTime;
-use std::time;
+use skia_safe::gradient::{
+    Colors,
+    Gradient,
+    Interpolation,
+};
+use skia_safe::{
+    Canvas,
+    Color,
+    Color4f,
+    Paint,
+    Point,
+    TileMode,
+};
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
 use crate::rest::endpoints::relationships::BLOCKED;
 use crate::state::AppState;
-use crate::ui::{TEXT_SECONDARY, TEXT_STRONG};
+use crate::ui;
+use crate::ui::classes::typing_bar as cls;
+use crate::ui::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 
 /// Discord names up to three people, then says "Several people".
 const NAMED: usize = 3;
@@ -27,7 +55,12 @@ const NAMED: usize = 3;
 struct TypingDotsWidget;
 
 impl Widget for TypingDotsWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         const PERIOD: f32 = 1.2;
         const STAGGER: f32 = 0.2;
         let seconds = SystemTime::now()
@@ -57,7 +90,12 @@ struct FadeWidget {
 }
 
 impl Widget for FadeWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let base = colors::token(self.token, self.fallback);
         // The same color at zero alpha, not transparent black: blending from black
         // would pass through a grey band.
@@ -112,7 +150,7 @@ const BACKDROP_RISE: f32 = 16.0;
 fn backdrop() -> Node {
     let widget = FadeWidget {
         token: "background-base-lower",
-        fallback: Color::from_rgb(0x1a, 0x1a, 0x1e),
+        fallback: Color::from_rgb(0x1A, 0x1A, 0x1E),
     };
     Node::new("div", widget).style(format!(
         "position: absolute; left: 0px; right: {LIST_SCROLLBAR_PX}px; top: -{BACKDROP_RISE}px; bottom: 0px; pointer-events: none"
@@ -120,7 +158,11 @@ fn backdrop() -> Node {
 }
 
 /// The people to name: not blocked, with a name we can show.
-fn typers(state: &AppState, channel_id: Id<ChannelMarker>, guild: Option<Id<GuildMarker>>) -> Vec<String> {
+fn typers(
+    state: &AppState,
+    channel_id: Id<ChannelMarker>,
+    guild: Option<Id<GuildMarker>>,
+) -> Vec<String> {
     state
         .typing
         .typing_in(channel_id)
@@ -130,7 +172,11 @@ fn typers(state: &AppState, channel_id: Id<ChannelMarker>, guild: Option<Id<Guil
         .collect()
 }
 
-fn display_name(state: &AppState, guild: Option<Id<GuildMarker>>, user_id: Id<UserMarker>) -> Option<String> {
+fn display_name(
+    state: &AppState,
+    guild: Option<Id<GuildMarker>>,
+    user_id: Id<UserMarker>,
+) -> Option<String> {
     if let Some(guild) = guild {
         let named = state.members.by_guild.with_untracked(|all| {
             all.get(&guild)?
@@ -174,7 +220,10 @@ fn sentence(names: &[String]) -> Vec<(String, bool)> {
 
 /// The strip above the composer. It keeps its height when nobody is typing so the composer
 /// doesn't move.
-pub fn build(state: &AppState, channel_id: Id<ChannelMarker>) -> Node {
+pub fn build(
+    state: &AppState,
+    channel_id: Id<ChannelMarker>,
+) -> Node {
     let guild = ui::find_channel(state, channel_id).map(|(guild, _)| guild);
     let state = state.clone();
     Node::reactive(move || {

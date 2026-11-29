@@ -1,15 +1,25 @@
-use crate::models::id;
-use crate::plugins::IncomingSource;
-use crate::plugins;
-use crate::rest::RequestExtras;
-use serde::Serialize;
-use std::time::SystemTime;
 use std::time;
+use std::time::SystemTime;
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker, MessageMarker};
-use crate::models::{Id, Message};
+use serde::Serialize;
 
-use super::super::{HttpClient, RestError};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+    id,
+};
+use crate::plugins;
+use crate::plugins::IncomingSource;
+use crate::rest::RequestExtras;
 
 async fn history(messages: Vec<Message>) -> Result<Vec<Message>, RestError> {
     plugins::transform(&messages, IncomingSource::History).await;

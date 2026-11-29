@@ -51,7 +51,10 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn take(&mut self, n: usize) -> Result<&'a [u8], EtfError> {
+    fn take(
+        &mut self,
+        n: usize,
+    ) -> Result<&'a [u8], EtfError> {
         let end = self
             .at
             .checked_add(n)
@@ -76,7 +79,11 @@ impl<'a> Reader<'a> {
         Ok(u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize)
     }
 
-    fn term(&mut self, out: &mut String, depth: usize) -> Result<(), EtfError> {
+    fn term(
+        &mut self,
+        out: &mut String,
+        depth: usize,
+    ) -> Result<(), EtfError> {
         if depth > MAX_DEPTH {
             return Err(EtfError::TooDeep);
         }
@@ -198,7 +205,10 @@ impl<'a> Reader<'a> {
     }
 }
 
-fn atom(out: &mut String, bytes: &[u8]) {
+fn atom(
+    out: &mut String,
+    bytes: &[u8],
+) {
     match bytes {
         b"nil" | b"null" | b"undefined" => out.push_str("null"),
         b"true" => out.push_str("true"),
@@ -207,7 +217,10 @@ fn atom(out: &mut String, bytes: &[u8]) {
     }
 }
 
-fn string(out: &mut String, text: &str) {
+fn string(
+    out: &mut String,
+    text: &str,
+) {
     out.push('"');
     for c in text.chars() {
         match c {
@@ -225,7 +238,10 @@ fn string(out: &mut String, text: &str) {
     out.push('"');
 }
 
-fn float(out: &mut String, value: f64) {
+fn float(
+    out: &mut String,
+    value: f64,
+) {
     if value.is_finite() {
         let _ = write!(out, "{value}");
     } else {
@@ -233,7 +249,11 @@ fn float(out: &mut String, value: f64) {
     }
 }
 
-fn big(out: &mut String, negative: bool, digits: &[u8]) {
+fn big(
+    out: &mut String,
+    negative: bool,
+    digits: &[u8],
+) {
     if digits.len() <= 16 {
         let mut value: u128 = 0;
         for (i, byte) in digits.iter().enumerate() {
@@ -259,7 +279,10 @@ pub fn encode(value: &Value) -> Vec<u8> {
     out
 }
 
-fn write_atom(out: &mut Vec<u8>, name: &str) {
+fn write_atom(
+    out: &mut Vec<u8>,
+    name: &str,
+) {
     if name.len() < 256 {
         out.push(SMALL_ATOM_EXT);
         out.push(name.len() as u8);
@@ -270,13 +293,19 @@ fn write_atom(out: &mut Vec<u8>, name: &str) {
     out.extend_from_slice(name.as_bytes());
 }
 
-fn write_binary(out: &mut Vec<u8>, text: &str) {
+fn write_binary(
+    out: &mut Vec<u8>,
+    text: &str,
+) {
     out.push(BINARY_EXT);
     out.extend_from_slice(&(text.len() as u32).to_be_bytes());
     out.extend_from_slice(text.as_bytes());
 }
 
-fn write_term(out: &mut Vec<u8>, value: &Value) {
+fn write_term(
+    out: &mut Vec<u8>,
+    value: &Value,
+) {
     match value {
         Value::Null => write_atom(out, "nil"),
         Value::Bool(true) => write_atom(out, "true"),
@@ -315,7 +344,10 @@ fn write_term(out: &mut Vec<u8>, value: &Value) {
     }
 }
 
-fn write_integer(out: &mut Vec<u8>, value: i64) {
+fn write_integer(
+    out: &mut Vec<u8>,
+    value: i64,
+) {
     if (0..256).contains(&value) {
         out.push(SMALL_INTEGER_EXT);
         out.push(value as u8);
@@ -327,7 +359,11 @@ fn write_integer(out: &mut Vec<u8>, value: i64) {
     }
 }
 
-fn write_big(out: &mut Vec<u8>, negative: bool, magnitude: u64) {
+fn write_big(
+    out: &mut Vec<u8>,
+    negative: bool,
+    magnitude: u64,
+) {
     let bytes = magnitude.to_le_bytes();
     let used = 8 - bytes.iter().rev().take_while(|b| **b == 0).count();
     out.push(SMALL_BIG_EXT);
@@ -339,8 +375,10 @@ fn write_big(out: &mut Vec<u8>, negative: bool, magnitude: u64) {
 #[cfg(test)]
 mod tests {
     use std::iter;
-    use super::*;
+
     use serde_json::json;
+
+    use super::*;
 
     fn round_trip(value: Value) {
         let json = to_json(&encode(&value)).unwrap();

@@ -1,113 +1,175 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
-
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use requiem::console;
-use requiem::features::auth as features_auth;
-use requiem::features::auth::AuthOutcome;
-use requiem::features::auth::AuthState;
-use requiem::features::captcha;
-use requiem::features::splash;
-use requiem::notifications as requiem_notifications;
-use requiem::notifications as toasts;
-use requiem::shift_state;
-use requiem::shortcuts;
-use requiem::system_idle;
-use requiem::updater;
-use requiem_core::notifications::Context;
-use requiem_core::notifications::Outcome;
-use requiem_core::notifications::self as decide;
-use requiem_core::ui::context_menu::EditorCommand;
-use requiem_core::assets;
-use requiem_core::net_profile;
-use requiem_core::plugins;
-use requiem_core::presence_local;
-use requiem_core::properties;
-use requiem_core::typing_local;
-use requiem_core::ui::avatar_color;
-use requiem_core::ui::devtools;
-use requiem_core::ui::emoji_skin;
-use requiem_core::ui::language_settings;
-use requiem_core::ui::link_warning;
-use requiem_core::ui::reply;
-use requiem_core::ui::requiem_emoji;
-use requiem_core::ui::timestamps;
-use requiem_core::ui;
-use requiem_core::utils::backoff::Backoff;
-use requiem_core::utils::notification_settings;
-use requiem_core::utils::prefs;
-use requiem_core::utils::time;
-use requiem_core::voice::diag;
-use requiem_core::voice::status;
-use requiem_core::voice;
-use requiem_ui::app::WindowAction;
-use requiem_ui::app;
-use requiem_ui::emoji_display;
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::font_system;
-use requiem_ui::paint;
-use requiem_ui::perf;
-use requiem_ui::signal as requiem_ui_signal;
-use requiem_ui::theme;
-use requiem_ui::timer;
-use requiem_ui::timestamp;
-use requiem_ui::widget::primitives;
-use serde_json::value::RawValue;
-use skia_safe::font_style::Weight;
 use std::backtrace::Backtrace;
-use std::env;
-use std::fmt as std_fmt;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
+use std::fmt::Write as _;
 use std::fs::OpenOptions;
-use std::fs;
-use std::future;
-use std::io;
-use std::panic;
 use std::path::PathBuf;
 use std::process::Command;
-use std::process;
-use std::thread;
-use tokio::runtime::Runtime;
-use tokio::runtime;
-use tokio::sync::mpsc;
-use tokio::sync;
-use tokio::task;
-use tokio::time as tokio_time;
-use tracing::field;
-use tracing_subscriber::Layer;
-use tracing_subscriber::fmt;
-use tracing_subscriber::layer::SubscriberExt;
-use tracing_subscriber::layer;
-use tracing_subscriber::util::SubscriberInitExt;
-use winit::error;
-
-use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
-use std::fmt::Write as _;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Duration;
+use std::{
+    env,
+    fmt as std_fmt,
+    fs,
+    future,
+    io,
+    panic,
+    process,
+    thread,
+};
+
+use requiem::features::auth::{
+    AuthOutcome,
+    AuthState,
+};
+use requiem::features::{
+    auth as features_auth,
+    captcha,
+    splash,
+};
+use requiem::{
+    console,
+    notifications as requiem_notifications,
+    notifications as toasts,
+    shift_state,
+    shortcuts,
+    system_idle,
+    updater,
+};
+use requiem_core::notifications::{
+    Context,
+    Outcome,
+};
+use requiem_core::ui::context_menu::EditorCommand;
+use requiem_core::ui::{
+    avatar_color,
+    devtools,
+    emoji_skin,
+    language_settings,
+    link_warning,
+    reply,
+    requiem_emoji,
+    timestamps,
+};
+use requiem_core::utils::backoff::Backoff;
+use requiem_core::utils::{
+    notification_settings,
+    prefs,
+    time,
+};
+use requiem_core::voice::{
+    diag,
+    status,
+};
+use requiem_core::{
+    assets,
+    net_profile,
+    notifications as decide,
+    plugins,
+    presence_local,
+    properties,
+    typing_local,
+    ui,
+    voice,
+};
+use requiem_ui::app::WindowAction;
+use requiem_ui::font_system::TextFonts;
+use requiem_ui::widget::primitives;
+use requiem_ui::{
+    app,
+    emoji_display,
+    font_system,
+    paint,
+    perf,
+    signal as requiem_ui_signal,
+    theme,
+    timer,
+    timestamp,
+};
+use serde_json::value::RawValue;
+use skia_safe::font_style::Weight;
+use tokio::runtime::Runtime;
+use tokio::sync::mpsc;
+use tokio::{
+    runtime,
+    sync,
+    task,
+    time as tokio_time,
+};
+use tracing::field;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
+use tracing_subscriber::{
+    Layer,
+    fmt,
+    layer,
+};
+use winit::error;
 #[global_allocator]
 static ALLOCATOR: perf::CountingAlloc = perf::CountingAlloc;
 
+use boot::{
+    AppEnv,
+    EventHandler,
+    LogoutEnv,
+    Services,
+    SessionEnv,
+};
 use requiem::shell;
-use boot::{AppEnv, EventHandler, LogoutEnv, Services, SessionEnv};
 use requiem_core::config::BackendConfig;
 use requiem_core::gateway::events::GatewayEvent;
 use requiem_core::images::ImageCache;
-use requiem_core::instances::{Instance, InstanceStore};
-use requiem_core::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use requiem_core::models::{Channel, Id, Message};
-use requiem_core::presence::{PresenceField, PresenceUpdate};
+use requiem_core::instances::{
+    Instance,
+    InstanceStore,
+};
+use requiem_core::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use requiem_core::models::{
+    Channel,
+    Id,
+    Message,
+};
+use requiem_core::presence::{
+    PresenceField,
+    PresenceUpdate,
+};
 use requiem_core::properties::SuperProperties;
 use requiem_core::rest::HttpClient;
 use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
 use requiem_core::rest::endpoints::gifs::GifResult;
-use requiem_core::sounds::{self};
+use requiem_core::sounds::{
+    self,
+};
 use requiem_core::state::AppState;
-use requiem_core::ui::attachments::AttachmentsState;
 use requiem_core::ui::Fonts;
-use requiem_core::uploads::{self, UploadFile, UploadProgress};
-use requiem_core::{auth, gateway, rest};
+use requiem_core::ui::attachments::AttachmentsState;
+use requiem_core::uploads::{
+    self,
+    UploadFile,
+    UploadProgress,
+};
+use requiem_core::{
+    auth,
+    gateway,
+    rest,
+};
 use requiem_ui::app::App;
 use requiem_ui::event::UiEvent;
 use requiem_ui::signal::Signal;
@@ -329,10 +391,7 @@ fn run_splash_helper() -> SplashOutcome {
         Ok(exe) => exe,
         Err(e) => return SplashOutcome::Unavailable(e.to_string()),
     };
-    match Command::new(exe)
-        .arg(splash::FLAG)
-        .status()
-    {
+    match Command::new(exe).arg(splash::FLAG).status() {
         Ok(status) => match status.code() {
             Some(splash::EXIT_READY) => SplashOutcome::Ready,
             Some(splash::EXIT_QUIT) => SplashOutcome::Quit,
@@ -425,8 +484,7 @@ fn run() -> Result<(), RunError> {
     let (signals, arm_custom_status_expiry) =
         boot::wire_callbacks(signals, &state, &services, &senders);
 
-    let ui_effects: Rc<RefCell<Vec<requiem_ui_signal::Effect>>> =
-        Rc::new(RefCell::new(Vec::new()));
+    let ui_effects: Rc<RefCell<Vec<requiem_ui_signal::Effect>>> = Rc::new(RefCell::new(Vec::new()));
     let current_session: Rc<RefCell<Option<ActiveSession>>> = Rc::new(RefCell::new(None));
     let runtime = Arc::new(runtime);
 
@@ -554,7 +612,10 @@ fn connect_proxy(
 
 /// Debug: replays `{"t": "MESSAGE_CREATE", "d": {..}}` from `path` as a gateway
 /// event each time the file changes, standing in for the web client's dispatcher.
-fn spawn_gateway_spoof(path: PathBuf, proxy: EventLoopProxy<AppEvent>) {
+fn spawn_gateway_spoof(
+    path: PathBuf,
+    proxy: EventLoopProxy<AppEvent>,
+) {
     tokio::spawn(async move {
         let mut seen = None;
         loop {
@@ -648,8 +709,7 @@ async fn background_main(
     spawn_tracked(&tasks, async move {
         let mut session = gateway::Session::default();
 
-        let mut reconnect_backoff =
-            Backoff::with_range(1_000, Some(60_000));
+        let mut reconnect_backoff = Backoff::with_range(1_000, Some(60_000));
         loop {
             let token_used = gw_auth.current_token();
             let result = gateway::run(
@@ -825,10 +885,8 @@ fn notify_incoming_message(
                                 .users
                                 .get(notification.author_id)
                                 .map_or_else(|| "0".to_string(), |user| user.discriminator);
-                            let color = ui::default_avatar_color(
-                                notification.author_id,
-                                &discriminator,
-                            );
+                            let color =
+                                ui::default_avatar_color(notification.author_id, &discriminator);
                             avatar_color::default_avatar_image(color)
                         })?
                     });
@@ -926,7 +984,10 @@ fn ready_user_id(event: &GatewayEvent) -> Option<u64> {
     struct ReadyPeek {
         user: UserPeek,
     }
-    event.parse::<ReadyPeek>().ok().map(|ready| ready.user.id.get())
+    event
+        .parse::<ReadyPeek>()
+        .ok()
+        .map(|ready| ready.user.id.get())
 }
 
 async fn handle_status_changes(
@@ -966,8 +1027,7 @@ fn restore_composer_text(
     if text.is_empty() {
         return;
     }
-    if ui::displayed_channel(state, selected.peek()).map(|c| c.id) != Some(channel_id)
-    {
+    if ui::displayed_channel(state, selected.peek()).map(|c| c.id) != Some(channel_id) {
         if state.drafts.text(channel_id).is_empty() {
             state.drafts.set(channel_id, &text);
         }
@@ -1257,7 +1317,10 @@ struct LogTee {
 }
 
 impl io::Write for LogTee {
-    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+    fn write(
+        &mut self,
+        buf: &[u8],
+    ) -> io::Result<usize> {
         let _ = io::stderr().write_all(buf);
         if let Some(file) = &mut self.file {
             let _ = file.write_all(buf);
@@ -1278,9 +1341,7 @@ impl io::Write for LogTee {
 fn app_log_file() -> (Option<PathBuf>, Option<fs::File>) {
     let path = env::var_os("REQUIEM_LOG_FILE")
         .map(PathBuf::from)
-        .or_else(|| {
-            prefs::config_dir().map(|dir| dir.join("logs").join("requiem.log"))
-        });
+        .or_else(|| prefs::config_dir().map(|dir| dir.join("logs").join("requiem.log")));
     let Some(path) = path else {
         return (None, None);
     };
@@ -1323,7 +1384,11 @@ where
 struct VoiceMessage<'a>(&'a mut String);
 
 impl field::Visit for VoiceMessage<'_> {
-    fn record_debug(&mut self, field: &field::Field, value: &dyn std_fmt::Debug) {
+    fn record_debug(
+        &mut self,
+        field: &field::Field,
+        value: &dyn std_fmt::Debug,
+    ) {
         if !self.0.is_empty() {
             self.0.push(' ');
         }

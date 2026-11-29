@@ -1,6 +1,10 @@
-use std::sync::{Condvar, Mutex, OnceLock};
-use std::thread::Builder;
+use std::sync::{
+    Condvar,
+    Mutex,
+    OnceLock,
+};
 use std::thread;
+use std::thread::Builder;
 
 type Job = Box<dyn FnOnce() + Send>;
 

@@ -1,8 +1,12 @@
+use requiem_ui::widget::primitives::PresenceStatus;
+use serde_json::{
+    Value,
+    json,
+};
+
 use crate::gateway::opcodes;
 use crate::state::wire;
 use crate::utils::time;
-use requiem_ui::widget::primitives::PresenceStatus;
-use serde_json::{Value, json};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OwnStatus {
@@ -82,7 +86,10 @@ impl CustomStatus {
         self.text.trim().is_empty() && self.emoji.is_none()
     }
 
-    pub fn is_expired(&self, now_ms: u64) -> bool {
+    pub fn is_expired(
+        &self,
+        now_ms: u64,
+    ) -> bool {
         self.expires_at_ms.is_some_and(|at| at <= now_ms)
     }
 
@@ -128,7 +135,10 @@ pub struct PresenceUpdate {
     pub changed: PresenceField,
 }
 
-pub fn update_payload(status: OwnStatus, custom: Option<&CustomStatus>) -> Value {
+pub fn update_payload(
+    status: OwnStatus,
+    custom: Option<&CustomStatus>,
+) -> Value {
     let activities: Vec<Value> = custom
         .filter(|c| !c.is_empty() && !c.is_expired(time::now_ms()))
         .map(CustomStatus::to_activity)
@@ -155,9 +165,8 @@ mod tests {
             }),
             expires_at_ms: None,
         };
-        let activities = |value: Value| {
-            serde_json::from_str::<Vec<wire::Activity>>(&value.to_string()).unwrap()
-        };
+        let activities =
+            |value: Value| serde_json::from_str::<Vec<wire::Activity>>(&value.to_string()).unwrap();
         let parsed = CustomStatus::from_activities(&activities(
             json!([{ "type": 0, "name": "Game" }, status.to_activity()]),
         ))

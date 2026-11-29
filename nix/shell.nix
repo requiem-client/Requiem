@@ -7,6 +7,7 @@
   clippy,
   rust-analyzer,
   cargo-nextest,
+  tombi,
   ...
 }: let
   inherit (llvmPackages_22) stdenv libclang;
@@ -36,6 +37,7 @@ in
       clippy
       rust-analyzer
       cargo-nextest
+      tombi
     ];
 
     env = {

@@ -1,25 +1,46 @@
-use requiem_core::sounds;
 use std::rc::Rc;
 
-use requiem_ui::colors::TEXT_STRONG;
-use requiem_ui::components::{
-    AccordionProps, FormItemProps, RadioGroupProps, RadioOption, SelectOption, SelectProps,
-    SwitchProps, TextProps, TextVariant, div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::anim::ToggleState;
-
+use requiem_core::sounds;
 use requiem_core::sounds::Sound;
 use requiem_core::ui::SettingsUiState;
 use requiem_core::utils::notification_settings::{
-    self, NotificationSettings, Reactions, TtsMessages,
+    self,
+    NotificationSettings,
+    Reactions,
+    TtsMessages,
 };
 use requiem_core::utils::voice_settings;
-
-use super::settings_page::{self, Anchors, Switches, category, plain, rich, setting};
-use crate::shell::classes::settings_page as settings_page_cls;
+use requiem_ui::colors::TEXT_STRONG;
+use requiem_ui::components::{
+    AccordionProps,
+    FormItemProps,
+    RadioGroupProps,
+    RadioOption,
+    SelectOption,
+    SelectProps,
+    SwitchProps,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::icons::MICROPHONE;
+use requiem_ui::node::Node;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::ToggleState;
+
+use super::settings_page::{
+    self,
+    Anchors,
+    Switches,
+    category,
+    plain,
+    rich,
+    setting,
+};
+use crate::shell::classes::settings_page as settings_page_cls;
 
 pub const SUBNAV: [&str; 4] = [
     requiem_i18n::key!("notifications-settings-overview"),
@@ -54,7 +75,10 @@ fn change(f: impl FnOnce(&mut NotificationSettings)) {
     bump();
 }
 
-fn switch_state(key: &'static str, on: bool) -> ToggleState {
+fn switch_state(
+    key: &'static str,
+    on: bool,
+) -> ToggleState {
     page().switches.state(key, on)
 }
 
@@ -207,7 +231,11 @@ fn overview_category(settings: &NotificationSettings) -> Node {
     )
 }
 
-fn sound_row(sound: Sound, title: String, disable_all: bool) -> Node {
+fn sound_row(
+    sound: Sound,
+    title: String,
+    disable_all: bool,
+) -> Node {
     let enabled = voice_settings::get().is_sound_enabled(sound.id()) && !disable_all;
     let preview: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| sounds::preview(sound));
     let description = rich(
@@ -229,12 +257,14 @@ fn sound_row(sound: Sound, title: String, disable_all: bool) -> Node {
     setting(props.build())
 }
 
-fn sounds_category(settings: &NotificationSettings, settings_ui: &Signal<SettingsUiState>) -> Node {
+fn sounds_category(
+    settings: &NotificationSettings,
+    settings_ui: &Signal<SettingsUiState>,
+) -> Node {
     let disable_all = settings.disable_all_sounds;
     let divider = settings_page::divider;
 
-    let preview: Rc<dyn Fn(&str)> =
-        Rc::new(|_url: &str| sounds::preview(Sound::Message3));
+    let preview: Rc<dyn Fn(&str)> = Rc::new(|_url: &str| sounds::preview(Sound::Message3));
     let selected_description = Some(rich(
         requiem_i18n::t!("voice-settings-preview-sound", onClick = PREVIEW_LINK),
         Some(preview),
@@ -450,14 +480,23 @@ pub fn active_subnav() -> usize {
     anchors().active()
 }
 
-pub fn jump_to(index: usize, rebuild: impl FnOnce()) {
+pub fn jump_to(
+    index: usize,
+    rebuild: impl FnOnce(),
+) {
     anchors().jump_to(index, rebuild);
 }
 
-pub fn scroll_view(class: &'static str, page: Node) -> Node {
+pub fn scroll_view(
+    class: &'static str,
+    page: Node,
+) -> Node {
     anchors().scroll_view(class, page)
 }
 
-fn anchored(index: usize, node: Node) -> Node {
+fn anchored(
+    index: usize,
+    node: Node,
+) -> Node {
     anchors().anchored(index, node)
 }

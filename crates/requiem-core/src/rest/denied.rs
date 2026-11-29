@@ -1,6 +1,12 @@
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 const REMEMBER_FOR: Duration = Duration::from_secs(10 * 60);
 
@@ -22,11 +28,20 @@ fn permanent(status: wreq::StatusCode) -> bool {
 }
 
 impl Denied {
-    fn key(method: &wreq::Method, path: &str) -> Option<String> {
+    fn key(
+        method: &wreq::Method,
+        path: &str,
+    ) -> Option<String> {
         (method == wreq::Method::GET).then(|| path.to_string())
     }
 
-    pub fn note(&self, method: &wreq::Method, path: &str, status: wreq::StatusCode, body: &str) {
+    pub fn note(
+        &self,
+        method: &wreq::Method,
+        path: &str,
+        status: wreq::StatusCode,
+        body: &str,
+    ) {
         let (Some(key), true) = (Self::key(method, path), permanent(status)) else {
             return;
         };
@@ -52,7 +67,11 @@ impl Denied {
         );
     }
 
-    pub fn check(&self, method: &wreq::Method, path: &str) -> Option<Refusal> {
+    pub fn check(
+        &self,
+        method: &wreq::Method,
+        path: &str,
+    ) -> Option<Refusal> {
         let key = Self::key(method, path)?;
         let mut entries = self.entries.lock().expect("denied set poisoned");
         match entries.get(&key) {
@@ -65,7 +84,10 @@ impl Denied {
         }
     }
 
-    pub fn forget(&self, needle: &str) {
+    pub fn forget(
+        &self,
+        needle: &str,
+    ) {
         self.entries
             .lock()
             .expect("denied set poisoned")

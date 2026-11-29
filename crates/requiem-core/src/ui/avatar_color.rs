@@ -1,9 +1,15 @@
-use requiem_ui::widget::primitives;
-use skia_safe::image::CachingHint;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use skia_safe::{AlphaType, Color, ColorType, Image, ImageInfo};
+use requiem_ui::widget::primitives;
+use skia_safe::image::CachingHint;
+use skia_safe::{
+    AlphaType,
+    Color,
+    ColorType,
+    Image,
+    ImageInfo,
+};
 
 const PALETTE_SIZE: usize = 5;
 const QUALITY: usize = 10;
@@ -12,7 +18,10 @@ thread_local! {
     static CACHE: RefCell<HashMap<String, Color>> = RefCell::new(HashMap::new());
 }
 
-pub fn primary_color(url: &str, image: &Image) -> Color {
+pub fn primary_color(
+    url: &str,
+    image: &Image,
+) -> Color {
     if let Some(color) = CACHE.with(|c| c.borrow().get(url).copied()) {
         return color;
     }
@@ -73,17 +82,14 @@ fn read_rgba(image: &Image) -> Option<Vec<u8>> {
     let row_bytes = width as usize * 4;
     let mut pixels = vec![0u8; row_bytes * height as usize];
     image
-        .read_pixels(
-            &info,
-            &mut pixels,
-            row_bytes,
-            (0, 0),
-            CachingHint::Allow,
-        )
+        .read_pixels(&info, &mut pixels, row_bytes, (0, 0), CachingHint::Allow)
         .then_some(pixels)
 }
 
-fn sample_pixels(rgba: &[u8], quality: usize) -> Vec<[u8; 3]> {
+fn sample_pixels(
+    rgba: &[u8],
+    quality: usize,
+) -> Vec<[u8; 3]> {
     let count = rgba.len() / 4;
     (0..count)
         .step_by(quality)
@@ -100,7 +106,11 @@ const FRACT_BY_POPULATIONS: f64 = 0.75;
 
 const SIDE: usize = 1 << SIGBITS;
 
-fn color_index(r: i64, g: i64, b: i64) -> usize {
+fn color_index(
+    r: i64,
+    g: i64,
+    b: i64,
+) -> usize {
     ((r << (2 * SIGBITS)) + (g << SIGBITS) + b) as usize
 }
 
@@ -126,7 +136,10 @@ impl VBox {
         (self.r2 - self.r1 + 1) * (self.g2 - self.g1 + 1) * (self.b2 - self.b1 + 1)
     }
 
-    fn count(&self, histo: &[u32]) -> i64 {
+    fn count(
+        &self,
+        histo: &[u32],
+    ) -> i64 {
         let mut npix = 0i64;
         for i in self.r1..=self.r2 {
             for j in self.g1..=self.g2 {
@@ -138,7 +151,10 @@ impl VBox {
         npix
     }
 
-    fn avg(&self, histo: &[u32]) -> [u8; 3] {
+    fn avg(
+        &self,
+        histo: &[u32],
+    ) -> [u8; 3] {
         let mult = f64::from(1u32 << (8 - SIGBITS));
         let (mut ntot, mut rsum, mut gsum, mut bsum) = (0f64, 0f64, 0f64, 0f64);
         for i in self.r1..=self.r2 {
@@ -169,7 +185,10 @@ impl VBox {
         }
     }
 
-    fn range(&self, axis: Axis) -> (i64, i64) {
+    fn range(
+        &self,
+        axis: Axis,
+    ) -> (i64, i64) {
         match axis {
             Axis::R => (self.r1, self.r2),
             Axis::G => (self.g1, self.g2),
@@ -177,7 +196,12 @@ impl VBox {
         }
     }
 
-    fn set_range(&mut self, axis: Axis, lo: i64, hi: i64) {
+    fn set_range(
+        &mut self,
+        axis: Axis,
+        lo: i64,
+        hi: i64,
+    ) {
         match axis {
             Axis::R => (self.r1, self.r2) = (lo, hi),
             Axis::G => (self.g1, self.g2) = (lo, hi),
@@ -226,7 +250,10 @@ fn vbox_from_pixels(pixels: &[[u8; 3]]) -> VBox {
     }
 }
 
-fn median_cut(histo: &[u32], vbox: &VBox) -> Option<(VBox, Option<VBox>)> {
+fn median_cut(
+    histo: &[u32],
+    vbox: &VBox,
+) -> Option<(VBox, Option<VBox>)> {
     let count = vbox.count(histo);
     if count == 0 {
         return None;
@@ -331,7 +358,10 @@ impl<F: Fn(&VBox) -> i64> PQueue<F> {
         }
     }
 
-    fn push(&mut self, vbox: VBox) {
+    fn push(
+        &mut self,
+        vbox: VBox,
+    ) {
         self.contents.push(vbox);
         self.sorted = false;
     }
@@ -350,7 +380,11 @@ impl<F: Fn(&VBox) -> i64> PQueue<F> {
     }
 }
 
-fn iterate<F: Fn(&VBox) -> i64>(queue: &mut PQueue<F>, histo: &[u32], target: f64) {
+fn iterate<F: Fn(&VBox) -> i64>(
+    queue: &mut PQueue<F>,
+    histo: &[u32],
+    target: f64,
+) {
     let mut ncolors = 1usize;
     let mut niters = 0usize;
     while niters < MAX_ITERATIONS {
@@ -379,7 +413,10 @@ fn iterate<F: Fn(&VBox) -> i64>(queue: &mut PQueue<F>, histo: &[u32], target: f6
     }
 }
 
-fn quantize(pixels: &[[u8; 3]], max_colors: usize) -> Option<Vec<[u8; 3]>> {
+fn quantize(
+    pixels: &[[u8; 3]],
+    max_colors: usize,
+) -> Option<Vec<[u8; 3]>> {
     if pixels.is_empty() || !(2..=256).contains(&max_colors) {
         return None;
     }
@@ -410,9 +447,11 @@ fn quantize(pixels: &[[u8; 3]], max_colors: usize) -> Option<Vec<[u8; 3]>> {
 
 #[cfg(test)]
 mod tests {
-    use crate::test_assets;
-    use crate::ui;
     use super::*;
+    use crate::{
+        test_assets,
+        ui,
+    };
 
     #[test]
     fn the_default_avatar_has_the_logo_on_its_background() {
@@ -427,8 +466,14 @@ mod tests {
             .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
             .count();
         // The corner is background; the logo covers a real share of the middle.
-        assert_eq!(&rgba[..3], &[background.r(), background.g(), background.b()]);
-        assert!(white > rgba.len() / 4 / 20, "no logo drawn: {white} white pixels");
+        assert_eq!(
+            &rgba[..3],
+            &[background.r(), background.g(), background.b()]
+        );
+        assert!(
+            white > rgba.len() / 4 / 20,
+            "no logo drawn: {white} white pixels"
+        );
     }
 
     #[test]

@@ -1,70 +1,98 @@
-
-use requiem::features::auth as features_auth;
-use requiem::features::auth::AuthState;
-use requiem::features::guild_settings as features_guild_settings;
-use requiem::notifications as requiem_notifications;
-use requiem_core::ui::inbox;
-use requiem_core::ui::message_keys as message_keys;
-use requiem_core::ui::pins;
-use requiem_core::ui::reactions;
-use requiem_core::ui::popouts;
-use requiem_core::ui::context_menu;
-use requiem_ui::event::NamedKey;
-use requiem_core::presence_local;
-use requiem_core::properties;
-use requiem_core::ui::attachments;
-use requiem_core::ui::commands_panel;
-use requiem_core::ui::create_channel;
-use requiem_core::ui::create_guild;
-use requiem_core::ui::custom_status;
-use requiem_core::ui::emoji_style_menu;
-use requiem_core::ui::guild_settings;
-use requiem_core::ui::invite_modal;
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::message_edit;
-use requiem_core::ui::message_keys as ui_message_keys;
-use requiem_core::ui::message_list;
-use requiem_core::ui::new_message;
-use requiem_core::ui::plugin_install;
-use requiem_core::ui::profile_popout::ProfileOverlays;
-use requiem_core::ui::profile_popout;
-use requiem_core::ui::quick_switcher;
-use requiem_core::ui::reply;
-use requiem_core::ui::search;
-use requiem_core::ui::search_state::SearchState;
-use requiem_core::ui::shortcuts_dialog;
-use requiem_core::ui::video_player;
-use requiem_core::ui;
-use requiem_ui::app::FileDrop;
-use requiem_ui::components;
-use requiem_ui::event::NamedKey as Key;
-use requiem_ui::paint;
-use requiem_ui::timer;
-use std::path::PathBuf;
-use std::time::Instant;
-
-use std::cell::{Cell, RefCell};
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
-use requiem::shell;
-use requiem_core::models::id::marker::{ChannelMarker, MessageMarker};
+use std::time::{
+    Duration,
+    Instant,
+};
+
+use requiem::features::auth::AuthState;
+use requiem::features::{
+    auth as features_auth,
+    guild_settings as features_guild_settings,
+};
+use requiem::{
+    notifications as requiem_notifications,
+    shell,
+    shortcuts,
+};
 use requiem_core::models::Id;
+use requiem_core::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
 use requiem_core::state::AppState;
 use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::ui::{MessageListScroll, RootSignals, SettingsUiState};
-use requiem_ui::event::UiEvent;
+use requiem_core::ui::media_viewer::MediaViewerState;
+use requiem_core::ui::profile_popout::ProfileOverlays;
+use requiem_core::ui::search_state::SearchState;
+use requiem_core::ui::{
+    MessageListScroll,
+    RootSignals,
+    SettingsUiState,
+    attachments,
+    commands_panel,
+    context_menu,
+    create_channel,
+    create_guild,
+    custom_status,
+    emoji_style_menu,
+    guild_settings,
+    inbox,
+    invite_modal,
+    message_edit,
+    message_keys,
+    message_keys as ui_message_keys,
+    message_list,
+    new_message,
+    pins,
+    plugin_install,
+    popouts,
+    profile_popout,
+    quick_switcher,
+    reactions,
+    reply,
+    search,
+    shortcuts_dialog,
+    video_player,
+};
+use requiem_core::{
+    presence_local,
+    properties,
+    ui,
+};
+use requiem_ui::app::{
+    App,
+    FileDrop,
+};
+use requiem_ui::event::{
+    NamedKey,
+    NamedKey as Key,
+    UiEvent,
+};
 use requiem_ui::signal::Signal;
-use requiem_ui::widget::WidgetTree;
-use requiem_ui::widget::anim::ToggleState;
-
-use crate::{os_shift_down, poll_shift_while_dragging};
-use requiem_ui::widget::WidgetId;
-use requiem::shortcuts;
-use requiem_ui::app::App;
 use requiem_ui::waker::FrameWaker;
-use crate::AppEvent;
+use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    components,
+    paint,
+    timer,
+};
+
 use super::EventHandler;
+use crate::{
+    AppEvent,
+    os_shift_down,
+    poll_shift_while_dragging,
+};
 
 /// Closes the popouts a click outside of them should dismiss, and handles the attach button's
 /// double click.
@@ -103,16 +131,22 @@ pub(crate) fn mouse_down_hook(
     }
 }
 
-fn dismiss_search_popouts(tree: &WidgetTree, handled_id: Option<WidgetId>, search: &SearchState) {
+fn dismiss_search_popouts(
+    tree: &WidgetTree,
+    handled_id: Option<WidgetId>,
+    search: &SearchState,
+) {
     {
-        let inside = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, search::BAR_DOM_ID));
+        let inside =
+            handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, search::BAR_DOM_ID));
         if inside != search.popout_open.peek() {
             search.popout_open.set(inside);
         }
     }
     if search.sort_menu_open.peek() {
         let inside = handled_id.is_some_and(|id| {
-            paint::is_descendant_or_self(tree, id, search::SORT_MENU_DOM_ID) || paint::is_descendant_or_self(tree, id, search::SORT_BUTTON_DOM_ID)
+            paint::is_descendant_or_self(tree, id, search::SORT_MENU_DOM_ID)
+                || paint::is_descendant_or_self(tree, id, search::SORT_BUTTON_DOM_ID)
         });
         if !inside {
             search.sort_menu_open.set(false);
@@ -127,15 +161,16 @@ fn dismiss_color_popouts(
 ) {
     let color_popout = click_settings_ui.peek().color_popout;
     if color_popout.peek().is_some() {
-
-        let inside = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, "color-popout"));
+        let inside =
+            handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, "color-popout"));
         if !inside {
             color_popout.set(None);
         }
     }
 
     {
-        let inside = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, "role-color-popout"));
+        let inside = handled_id
+            .is_some_and(|id| paint::is_descendant_or_self(tree, id, "role-color-popout"));
         if !inside {
             features_guild_settings::close_color_popout();
         }
@@ -156,7 +191,9 @@ fn handle_attach_press(
         .is_some_and(|rect| rect.contains(press_x, press_y));
     if on_attach_button {
         let now = Instant::now();
-        let doubled = last_attach_press.get().is_some_and(|t| now.duration_since(t) < Duration::from_millis(400));
+        let doubled = last_attach_press
+            .get()
+            .is_some_and(|t| now.duration_since(t) < Duration::from_millis(400));
         last_attach_press.set((!doubled).then_some(now));
         if doubled {
             attachments.menu_open.set(false);
@@ -169,7 +206,8 @@ fn handle_attach_press(
     }
     if attachments.menu_open.peek() {
         let inside_menu = handled_id.is_some_and(|id| {
-            paint::is_descendant_or_self(tree, id, attachments::MENU_DOM_ID) || paint::is_descendant_or_self(tree, id, attachments::MENU_BUTTON_DOM_ID)
+            paint::is_descendant_or_self(tree, id, attachments::MENU_DOM_ID)
+                || paint::is_descendant_or_self(tree, id, attachments::MENU_BUTTON_DOM_ID)
         });
         if !inside_menu {
             attachments.menu_open.set(false);
@@ -185,7 +223,8 @@ fn dismiss_floating_panels(
     profile_popout_emoji_open: &Signal<bool>,
 ) {
     if reactions::picker_open() {
-        let inside_picker = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, reactions::PICKER_DOM_ID));
+        let inside_picker = handled_id
+            .is_some_and(|id| paint::is_descendant_or_self(tree, id, reactions::PICKER_DOM_ID));
         if !inside_picker {
             reactions::close_picker();
         }
@@ -193,14 +232,16 @@ fn dismiss_floating_panels(
 
     if emoji_style_menu::is_open() {
         let inside_menu = handled_id.is_some_and(|id| {
-            paint::is_descendant_or_self(tree, id, emoji_style_menu::PANEL_DOM_ID) || paint::is_descendant_or_self(tree, id, emoji_style_menu::BUTTON_DOM_ID)
+            paint::is_descendant_or_self(tree, id, emoji_style_menu::PANEL_DOM_ID)
+                || paint::is_descendant_or_self(tree, id, emoji_style_menu::BUTTON_DOM_ID)
         });
         if !inside_menu {
             emoji_style_menu::close();
         }
     }
     if emoji_picker_open.peek() {
-        let inside_picker = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, "emoji-picker-panel"));
+        let inside_picker = handled_id
+            .is_some_and(|id| paint::is_descendant_or_self(tree, id, "emoji-picker-panel"));
         if !inside_picker {
             emoji_picker_open.set(false);
         }
@@ -211,14 +252,17 @@ fn dismiss_floating_panels(
     }
 
     if profile_popout_open.peek().is_some() {
-        let inside_popout = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, profile_popout::PANEL_DOM_ID));
+        let inside_popout = handled_id
+            .is_some_and(|id| paint::is_descendant_or_self(tree, id, profile_popout::PANEL_DOM_ID));
         if !inside_popout {
             profile_popout_open.set(None);
         }
     }
 
     if profile_popout_emoji_open.peek() {
-        let inside_emoji_picker = handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, profile_popout::EMOJI_PANEL_DOM_ID));
+        let inside_emoji_picker = handled_id.is_some_and(|id| {
+            paint::is_descendant_or_self(tree, id, profile_popout::EMOJI_PANEL_DOM_ID)
+        });
         if !inside_emoji_picker {
             profile_popout_emoji_open.set(false);
         }
@@ -234,17 +278,19 @@ pub(crate) fn text_fallback_hook(
     let modal_open = modal_open.clone();
     let (text_state, text_selected) = (state.clone(), selected_channel.clone());
     move |tree, event| {
-
-    if let (UiEvent::TextInput { text }, Some(channel)) = (event, ui::displayed_channel(&text_state, text_selected.peek())) {
-        if !modal_open() && ui_message_keys::text_key(tree, &text_state, &channel, text) {
-            return true;
+        if let (UiEvent::TextInput { text }, Some(channel)) = (
+            event,
+            ui::displayed_channel(&text_state, text_selected.peek()),
+        ) {
+            if !modal_open() && ui_message_keys::text_key(tree, &text_state, &channel, text) {
+                return true;
+            }
         }
-    }
-    if modal_open() || !paint::focus_dom_id(tree, "composer-input") {
-        return false;
-    }
-    paint::dispatch_key_event(tree, event);
-    true
+        if modal_open() || !paint::focus_dom_id(tree, "composer-input") {
+            return false;
+        }
+        paint::dispatch_key_event(tree, event);
+        true
     }
 }
 
@@ -255,7 +301,6 @@ pub(crate) fn focus_hook(
     let state = state.clone();
     let selected_channel = selected_channel.clone();
     move |focused| {
-
         if let (true, Some(channel_id)) = (focused, selected_channel.peek()) {
             requiem_notifications::clear_channel(channel_id);
         }
@@ -415,7 +460,11 @@ pub(crate) fn named_key_hook(
 
 impl KeyEnv {
     /// Returns whether the key was handled, which stops the normal key dispatch.
-    fn on_key(&self, tree: &mut WidgetTree, key: NamedKey) -> bool {
+    fn on_key(
+        &self,
+        tree: &mut WidgetTree,
+        key: NamedKey,
+    ) -> bool {
         if self.message_keys(tree, key) {
             return true;
         }
@@ -431,7 +480,11 @@ impl KeyEnv {
     }
 
     /// The context menu's own keys, and the message list's keyboard navigation.
-    fn message_keys(&self, tree: &mut WidgetTree, key: NamedKey) -> bool {
+    fn message_keys(
+        &self,
+        tree: &mut WidgetTree,
+        key: NamedKey,
+    ) -> bool {
         let viewer = &self.viewer;
         let (key_state, key_selected) = (&self.state, &self.selected_channel);
         let modal_open_for_keys = &self.modal_open;
@@ -442,13 +495,25 @@ impl KeyEnv {
             if let Some(channel) = ui::displayed_channel(key_state, key_selected.peek()) {
                 let on_message = message_keys::focused_message(tree).is_some();
                 let handled = match key {
-                    Key::ArrowUp | Key::ArrowDown if on_message => message_keys::step(tree, if key == Key::ArrowUp { -1 } else { 1 }),
-                    Key::Home | Key::End if on_message => message_keys::focus_end(tree, key == Key::Home),
+                    Key::ArrowUp | Key::ArrowDown if on_message => {
+                        message_keys::step(tree, if key == Key::ArrowUp { -1 } else { 1 })
+                    }
+                    Key::Home | Key::End if on_message => {
+                        message_keys::focus_end(tree, key == Key::Home)
+                    }
                     Key::Backspace => message_keys::delete_focused(tree, key_state, &channel),
-                    Key::Copy => message_keys::armed(tree) && message_keys::copy_focused(tree, key_state, &channel),
+                    Key::Copy => {
+                        message_keys::armed(tree)
+                            && message_keys::copy_focused(tree, key_state, &channel)
+                    }
                     Key::ArrowUp => {
-                        let composer_focused = paint::find_by_dom_id(tree, "composer-input").is_some_and(|id| tree.focused == Some(id));
-                        composer_focused && key_state.drafts.text(channel.id).is_empty() && !message_edit::is_active() && !(modal_open_for_keys)() && message_keys::edit_last_own(key_state, channel.id)
+                        let composer_focused = paint::find_by_dom_id(tree, "composer-input")
+                            .is_some_and(|id| tree.focused == Some(id));
+                        composer_focused
+                            && key_state.drafts.text(channel.id).is_empty()
+                            && !message_edit::is_active()
+                            && !(modal_open_for_keys)()
+                            && message_keys::edit_last_own(key_state, channel.id)
                     }
                     _ => false,
                 };
@@ -461,7 +526,10 @@ impl KeyEnv {
     }
 
     /// While the media viewer is open it owns the arrow keys and escape.
-    fn viewer_key(&self, key: NamedKey) -> Option<bool> {
+    fn viewer_key(
+        &self,
+        key: NamedKey,
+    ) -> Option<bool> {
         let viewer = &self.viewer;
         if !viewer.is_open() {
             return None;
@@ -500,7 +568,10 @@ impl KeyEnv {
             message_edit::cancel();
             return true;
         }
-        if let Some(channel) = ui::displayed_channel(key_state, key_selected.peek()).map(|c| c.id).filter(|&c| reply::is_active(c)) {
+        if let Some(channel) = ui::displayed_channel(key_state, key_selected.peek())
+            .map(|c| c.id)
+            .filter(|&c| reply::is_active(c))
+        {
             reply::cancel(channel);
             return true;
         }
@@ -631,7 +702,10 @@ impl KeyEnv {
 
     /// With nothing left to close, escape jumps the message list to the present and focuses the
     /// composer.
-    fn escape_to_composer(&self, tree: &mut WidgetTree) -> bool {
+    fn escape_to_composer(
+        &self,
+        tree: &mut WidgetTree,
+    ) -> bool {
         let escape_modal_open = &self.modal_open;
         let escape_state = &self.state;
         let escape_selected_channel = &self.selected_channel;
@@ -642,11 +716,18 @@ impl KeyEnv {
         let Some(composer) = paint::find_by_dom_id(tree, "composer-input") else {
             return false;
         };
-        let other_text_focused = tree.focused.is_some_and(|id| id != composer && tree.nodes.get(id).is_some_and(|n| n.widget.wants_text_input()));
+        let other_text_focused = tree.focused.is_some_and(|id| {
+            id != composer
+                && tree
+                    .nodes
+                    .get(id)
+                    .is_some_and(|n| n.widget.wants_text_input())
+        });
         if other_text_focused {
             return false;
         }
-        let channel_id = ui::displayed_channel(escape_state, escape_selected_channel.peek()).map(|c| c.id);
+        let channel_id =
+            ui::displayed_channel(escape_state, escape_selected_channel.peek()).map(|c| c.id);
         if let Some(channel_id) = channel_id {
             message_list::jump_to_present(escape_message_scroll, channel_id);
             escape_state.read_states.mark_channel_read(channel_id);
@@ -673,7 +754,10 @@ pub(crate) fn file_drop_hook(
     let batch: Rc<RefCell<Option<(Id<ChannelMarker>, Vec<PathBuf>, bool)>>> = Rc::default();
     move |_tree, drop| match drop {
         FileDrop::Hovered => {
-            if !modal_open() && !attachments.drag_hover.peek() && ui::can_attach_files(&drop_state, selected_channel.peek()) {
+            if !modal_open()
+                && !attachments.drag_hover.peek()
+                && ui::can_attach_files(&drop_state, selected_channel.peek())
+            {
                 attachments.drag_hover.set(true);
                 poll_shift_while_dragging(attachments.clone());
             }
@@ -690,7 +774,11 @@ pub(crate) fn file_drop_hook(
                 return;
             }
 
-            let Some(channel_id) = ui::displayed_channel(&drop_state, selected_channel.peek()).map(|c| c.id) else { return };
+            let Some(channel_id) =
+                ui::displayed_channel(&drop_state, selected_channel.peek()).map(|c| c.id)
+            else {
+                return;
+            };
             let first = {
                 let mut batch = batch.borrow_mut();
                 let entry = batch.get_or_insert_with(|| (channel_id, Vec::new(), false));
@@ -699,15 +787,24 @@ pub(crate) fn file_drop_hook(
                 entry.1.len() == 1
             };
             if first {
-                let (attachments, batch, scroll) = (attachments.clone(), batch.clone(), drop_scroll.clone());
+                let (attachments, batch, scroll) =
+                    (attachments.clone(), batch.clone(), drop_scroll.clone());
                 timer::set_timeout(Duration::from_millis(100), move || {
-                    let Some((channel_id, paths, shift)) = batch.borrow_mut().take() else { return };
+                    let Some((channel_id, paths, shift)) = batch.borrow_mut().take() else {
+                        return;
+                    };
                     let result = attachments.add_paths(channel_id, paths);
                     if !result.unreadable.is_empty() || !result.empty.is_empty() {
-                        log::warn!("attachments: dropped files skipped (unreadable: {:?}, empty: {:?})", result.unreadable, result.empty);
+                        log::warn!(
+                            "attachments: dropped files skipped (unreadable: {:?}, empty: {:?})",
+                            result.unreadable,
+                            result.empty
+                        );
                     }
                     if shift && result.added > 0 {
-                        if let Some((nonce, files)) = attachments.begin_send(channel_id, String::new()) {
+                        if let Some((nonce, files)) =
+                            attachments.begin_send(channel_id, String::new())
+                        {
                             (attachments.backend.send)(channel_id, nonce, String::new(), files);
                             message_list::jump_to_present(&scroll, channel_id);
                         }
@@ -748,7 +845,11 @@ pub(crate) fn build_app(
     .with_frame_waker((*frame_waker).clone())
     .with_mouse_down_hook(mouse_down_hook(signals, auth_state))
     .with_shortcut_hook(shortcuts::hook(shortcut_env))
-    .with_text_fallback_hook(text_fallback_hook(modal_open, state, &signals.selected_channel))
+    .with_text_fallback_hook(text_fallback_hook(
+        modal_open,
+        state,
+        &signals.selected_channel,
+    ))
     .with_custom_chrome()
     .with_focus_hook(focus_hook(state, &signals.selected_channel))
     .with_resize_hook(resize_hook(signals))

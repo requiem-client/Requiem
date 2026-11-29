@@ -1,17 +1,28 @@
-use requiem_core::config;
-use requiem_core::models;
-use skia_safe::surfaces;
-use std::collections::{HashMap, VecDeque};
-use std::env;
-use std::fs;
-use std::path;
-use std::sync::{Arc, Mutex, OnceLock};
-#[cfg(windows)]
-use windows::UI::Notifications;
+use std::collections::{
+    HashMap,
+    VecDeque,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+    OnceLock,
+};
+use std::{
+    env,
+    fs,
+    path,
+};
 
 use requiem_core::models::Id;
 use requiem_core::models::id::marker::ChannelMarker;
 use requiem_core::notifications::Notification;
+use requiem_core::{
+    config,
+    models,
+};
+use skia_safe::surfaces;
+#[cfg(windows)]
+use windows::UI::Notifications;
 
 const MAX_PER_CHANNEL: usize = 20;
 
@@ -67,11 +78,13 @@ pub fn os_accepts() -> bool {
     }
 }
 
-pub fn show(notification: &Notification, avatar: Option<&skia_safe::Image>) {
+pub fn show(
+    notification: &Notification,
+    avatar: Option<&skia_safe::Image>,
+) {
     #[cfg(windows)]
     {
-        let logo =
-            avatar.and_then(|image| avatar_file(image, notification.author_id.get()));
+        let logo = avatar.and_then(|image| avatar_file(image, notification.author_id.get()));
         match platform::show(notification, logo.as_deref()) {
             Ok(toast) => {
                 let mut shown = SHOWN.lock().expect("notifications poisoned");
@@ -98,7 +111,10 @@ pub fn show(notification: &Notification, avatar: Option<&skia_safe::Image>) {
     }
 }
 
-pub fn avatar_file(image: &skia_safe::Image, user_id: u64) -> Option<path::PathBuf> {
+pub fn avatar_file(
+    image: &skia_safe::Image,
+    user_id: u64,
+) -> Option<path::PathBuf> {
     let size = 128;
     let mut surface = surfaces::raster_n32_premul((size, size))?;
     let canvas = surface.canvas();
@@ -114,16 +130,12 @@ pub fn avatar_file(image: &skia_safe::Image, user_id: u64) -> Option<path::PathB
         image,
         None,
         rect,
-        skia_safe::SamplingOptions::new(
-            skia_safe::FilterMode::Linear,
-            skia_safe::MipmapMode::None,
-        ),
+        skia_safe::SamplingOptions::new(skia_safe::FilterMode::Linear, skia_safe::MipmapMode::None),
         &paint,
     );
-    let png =
-        surface
-            .image_snapshot()
-            .encode(None, skia_safe::EncodedImageFormat::PNG, None)?;
+    let png = surface
+        .image_snapshot()
+        .encode(None, skia_safe::EncodedImageFormat::PNG, None)?;
     let dir = env::temp_dir().join("requiem-notifications");
     fs::create_dir_all(&dir).ok()?;
     let path = dir.join(format!("{user_id}.png"));
@@ -151,9 +163,13 @@ pub fn clear_channel(channel_id: Id<ChannelMarker>) {
 #[cfg(not(windows))]
 mod desktop {
     use std::path::Path;
-    use std::process::{Command, Stdio};
+    use std::process::{
+        Command,
+        Stdio,
+    };
 
     use requiem_core::notifications::Notification;
+
     use super::APP_NAME;
 
     #[cfg(target_os = "macos")]
@@ -162,7 +178,10 @@ mod desktop {
     }
 
     #[cfg(target_os = "macos")]
-    pub fn show(notification: &Notification, _logo: Option<&Path>) -> std::io::Result<()> {
+    pub fn show(
+        notification: &Notification,
+        _logo: Option<&Path>,
+    ) -> std::io::Result<()> {
         let script = format!(
             "display notification {} with title {}",
             applescript_string(&notification.body),
@@ -178,7 +197,10 @@ mod desktop {
     }
 
     #[cfg(not(target_os = "macos"))]
-    pub fn show(notification: &Notification, logo: Option<&Path>) -> std::io::Result<()> {
+    pub fn show(
+        notification: &Notification,
+        logo: Option<&Path>,
+    ) -> std::io::Result<()> {
         let mut command = Command::new("notify-send");
         command
             .arg(format!("--app-name={APP_NAME}"))
@@ -204,30 +226,44 @@ mod desktop {
 
 #[cfg(windows)]
 mod platform {
+    use std::{
+        path,
+        ptr,
+    };
+
     use requiem_core::models::Id;
     use requiem_core::models::id::marker::ChannelMarker;
     use requiem_core::notifications::Notification;
-    use std::path;
-    use std::ptr;
     use windows::Data::Xml::Dom::XmlDocument;
     use windows::Foundation::TypedEventHandler;
-    use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
-    use windows::core::HSTRING;
+    use windows::UI::Notifications::{
+        ToastNotification,
+        ToastNotificationManager,
+    };
     use windows::core;
-    use windows_sys::Win32::System::Registry::HKEY;
-    use windows_sys::Win32::System::Registry::HKEY_CURRENT_USER;
-    use windows_sys::Win32::System::Registry::REG_SZ;
-    use windows_sys::Win32::System::Registry::RegCloseKey;
-    use windows_sys::Win32::System::Registry::RegCreateKeyW;
-    use windows_sys::Win32::System::Registry::RegSetValueExW;
-    use windows_sys::Win32::UI::Shell::QUNS_BUSY;
-    use windows_sys::Win32::UI::Shell::QUNS_PRESENTATION_MODE;
-    use windows_sys::Win32::UI::Shell::QUNS_QUIET_TIME;
-    use windows_sys::Win32::UI::Shell::QUNS_RUNNING_D3D_FULL_SCREEN;
-    use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
-    use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
+    use windows::core::HSTRING;
+    use windows_sys::Win32::System::Registry::{
+        HKEY,
+        HKEY_CURRENT_USER,
+        REG_SZ,
+        RegCloseKey,
+        RegCreateKeyW,
+        RegSetValueExW,
+    };
+    use windows_sys::Win32::UI::Shell::{
+        QUNS_BUSY,
+        QUNS_PRESENTATION_MODE,
+        QUNS_QUIET_TIME,
+        QUNS_RUNNING_D3D_FULL_SCREEN,
+        SHQueryUserNotificationState,
+        SetCurrentProcessExplicitAppUserModelID,
+    };
 
-    use super::{APP_NAME, AUMID, ON_CLICK};
+    use super::{
+        APP_NAME,
+        AUMID,
+        ON_CLICK,
+    };
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16().chain(Some(0)).collect()
@@ -311,7 +347,10 @@ mod platform {
         Ok(toast)
     }
 
-    pub fn remove(tag: &str, channel_id: Id<ChannelMarker>) {
+    pub fn remove(
+        tag: &str,
+        channel_id: Id<ChannelMarker>,
+    ) {
         if let Ok(history) = ToastNotificationManager::History() {
             let _ = history.RemoveGroupedTagWithId(
                 &HSTRING::from(tag),

@@ -1,5 +1,11 @@
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 
 use winit::window::Window;
 
@@ -28,7 +34,10 @@ impl FrameWaker {
         }
     }
 
-    pub(crate) fn attach(&self, window: Option<Arc<Window>>) {
+    pub(crate) fn attach(
+        &self,
+        window: Option<Arc<Window>>,
+    ) {
         *self
             .inner
             .window

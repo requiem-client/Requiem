@@ -1,17 +1,28 @@
-use chrono::Local;
-use chrono::NaiveDate;
-use chrono::TimeZone;
 use std::cell::RefCell;
 use std::ops::Range;
 use std::rc::Rc;
 
-use requiem_ui::signal::{Signal, signal};
+use chrono::{
+    Local,
+    NaiveDate,
+    TimeZone,
+};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::rest::endpoints::search::{SearchParams, SearchScope, SortMode};
-
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::rest::endpoints::search::{
+    SearchParams,
+    SearchScope,
+    SortMode,
+};
 use crate::utils::time::snowflake_at;
 
 pub const HISTORY_LIMIT: usize = 10;
@@ -297,7 +308,10 @@ pub struct Candidates {
     pub channels: Vec<(u64, String)>,
 }
 
-fn matches(haystack: &str, needle: &str) -> bool {
+fn matches(
+    haystack: &str,
+    needle: &str,
+) -> bool {
     needle.is_empty() || haystack.to_lowercase().contains(&needle.to_lowercase())
 }
 
@@ -531,7 +545,10 @@ pub fn popout_rows(
     rows
 }
 
-fn with_prefix(mut item: PopoutItem, kind: FilterKind) -> PopoutItem {
+fn with_prefix(
+    mut item: PopoutItem,
+    kind: FilterKind,
+) -> PopoutItem {
     if let ItemAction::Answer(answer) = item.action.clone() {
         item.subtitle = Some((format!("{}:", kind.keyword()), answer.label.clone()));
         item.title_suffix = None;
@@ -568,7 +585,10 @@ fn at_boundary(rest: &str) -> bool {
     rest.is_empty() || rest.starts_with(char::is_whitespace)
 }
 
-fn starts_with_name(rest: &str, name: &str) -> bool {
+fn starts_with_name(
+    rest: &str,
+    name: &str,
+) -> bool {
     !name.is_empty()
         && rest
             .get(..name.len())
@@ -576,7 +596,11 @@ fn starts_with_name(rest: &str, name: &str) -> bool {
         && at_boundary(&rest[name.len()..])
 }
 
-fn resolve(kind: FilterKind, rest: &str, candidates: &Candidates) -> Option<(Answer, usize)> {
+fn resolve(
+    kind: FilterKind,
+    rest: &str,
+    candidates: &Candidates,
+) -> Option<(Answer, usize)> {
     match kind {
         FilterKind::From | FilterKind::Mentions => {
             let mut best: Option<(Answer, usize)> = None;
@@ -668,7 +692,10 @@ fn resolve(kind: FilterKind, rest: &str, candidates: &Candidates) -> Option<(Ans
     }
 }
 
-pub fn parse(text: &str, candidates: &Candidates) -> Parsed {
+pub fn parse(
+    text: &str,
+    candidates: &Candidates,
+) -> Parsed {
     let mut tokens = Vec::new();
     let mut pos = 0;
     while pos < text.len() {
@@ -711,7 +738,10 @@ pub fn parse(text: &str, candidates: &Candidates) -> Parsed {
 }
 
 impl Parsed {
-    pub fn pending(&self, text: &str) -> Option<(FilterKind, usize, String)> {
+    pub fn pending(
+        &self,
+        text: &str,
+    ) -> Option<(FilterKind, usize, String)> {
         let token = self.tokens.last()?;
         match &token.answer {
             None => Some((
@@ -728,7 +758,10 @@ impl Parsed {
         }
     }
 
-    pub fn free_text(&self, text: &str) -> String {
+    pub fn free_text(
+        &self,
+        text: &str,
+    ) -> String {
         let mut out = String::new();
         let mut pos = 0;
         for token in &self.tokens {
@@ -743,7 +776,10 @@ impl Parsed {
         out.split_whitespace().collect::<Vec<_>>().join(" ")
     }
 
-    pub fn query(&self, text: &str) -> Query {
+    pub fn query(
+        &self,
+        text: &str,
+    ) -> Query {
         Query {
             segments: self
                 .tokens
@@ -886,7 +922,11 @@ impl FiltersDraft {
         (draft, dates)
     }
 
-    pub fn apply(&self, dates: &[(FilterKind, String)], free_text: &str) -> Query {
+    pub fn apply(
+        &self,
+        dates: &[(FilterKind, String)],
+        free_text: &str,
+    ) -> Query {
         let mut out: Vec<Segment> = Vec::new();
         let mut push = |kind: FilterKind, answer: Answer| {
             out.push(Segment::Filter(Token {
@@ -948,7 +988,10 @@ impl FiltersDraft {
         }
     }
 
-    pub fn count(&self, dates: &[(FilterKind, String)]) -> usize {
+    pub fn count(
+        &self,
+        dates: &[(FilterKind, String)],
+    ) -> usize {
         self.from.len()
             + self.in_channels.len()
             + self.mentions.len()
@@ -991,7 +1034,11 @@ impl SearchState {
         }
     }
 
-    pub fn submit(&self, scope: SearchScope, query: Query) {
+    pub fn submit(
+        &self,
+        scope: SearchScope,
+        query: Query,
+    ) {
         if query.is_empty() {
             return;
         }
@@ -1006,7 +1053,10 @@ impl SearchState {
         self.submitted.set(Some(Submitted { scope, query }));
     }
 
-    pub fn parsed(&self, text: &str) -> Parsed {
+    pub fn parsed(
+        &self,
+        text: &str,
+    ) -> Parsed {
         parse(text, &self.candidates.borrow())
     }
 
@@ -1015,7 +1065,10 @@ impl SearchState {
         self.parsed(&text).query(&text)
     }
 
-    pub fn typed(&self, text: &str) {
+    pub fn typed(
+        &self,
+        text: &str,
+    ) {
         if self.text.peek() != text {
             self.text.set(text.to_string());
         }
@@ -1025,7 +1078,10 @@ impl SearchState {
         }
     }
 
-    pub fn set_text(&self, text: String) {
+    pub fn set_text(
+        &self,
+        text: String,
+    ) {
         self.typed(&text);
         self.text_version.update(|n| *n += 1);
     }
@@ -1053,7 +1109,10 @@ impl SearchState {
         self.selected.set(NO_ROW);
     }
 
-    pub fn load(&self, query: &Query) {
+    pub fn load(
+        &self,
+        query: &Query,
+    ) {
         self.set_text(query_to_text(query));
     }
 }
@@ -1070,7 +1129,11 @@ pub enum PageItem {
     Gap,
 }
 
-pub fn page_list(total: u32, selected: u32, max_visible: u32) -> Vec<PageItem> {
+pub fn page_list(
+    total: u32,
+    selected: u32,
+    max_visible: u32,
+) -> Vec<PageItem> {
     let (a, e) = (max_visible, total);
     let s = max_visible.div_ceil(2);
     let n = max_visible / 2;

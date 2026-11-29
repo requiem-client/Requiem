@@ -1,45 +1,59 @@
-use crate::ui::classes::member_list as cls;
 use std::cell::Cell;
-use crate::gateway::guild_subscriptions;
-use crate::ui::author_style::TagPlace;
-use crate::ui::author_style;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::custom_status;
-use crate::ui::profile_popout;
-use crate::ui;
-use requiem_ui::app;
-use requiem_ui::signal;
-use requiem_ui::timer;
-use requiem_ui::widget;
 use std::rc::Rc;
 use std::time::Duration;
 
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::line_clamp_class;
-
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ScrollViewProps, TextProps, avatar_with_status, div, icon,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    ScrollViewProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    div,
+    icon,
+    line_clamp_class,
 };
+use requiem_ui::icons::CROWN;
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 use requiem_ui::widget::primitives::PresenceStatus;
+use requiem_ui::{
+    app,
+    signal,
+    timer,
+    widget,
+};
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
+use crate::gateway::guild_subscriptions;
 use crate::images::ImageCache;
 use crate::models::id::marker::GuildMarker;
-use crate::models::{Id, Role};
+use crate::models::{
+    Id,
+    Role,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
 use crate::state::AppState;
-use crate::state::member_list::{ListedMember, MemberListRow};
+use crate::state::member_list::{
+    ListedMember,
+    MemberListRow,
+};
 use crate::state::wire::GroupId;
-
-use crate::ui::Fonts;
-use requiem_ui::icons::CROWN;
+use crate::ui;
+use crate::ui::author_style::TagPlace;
+use crate::ui::classes::member_list as cls;
+use crate::ui::{
+    Fonts,
+    author_style,
+    context_menu,
+    context_menus,
+    custom_status,
+    profile_popout,
+};
 
 #[derive(Clone)]
 pub struct MemberListState {
@@ -210,7 +224,10 @@ fn member_placeholder() -> Node {
     ])
 }
 
-fn ranges_changed(offset_y: f32, height: f32) {
+fn ranges_changed(
+    offset_y: f32,
+    height: f32,
+) {
     thread_local! {
         static LATEST: Cell<(f32, f32)> = const { Cell::new((0.0, 0.0)) };
         static GENERATION: Cell<u64> = const { Cell::new(0) };
@@ -243,7 +260,11 @@ fn row_height(row: &MemberListRow) -> f32 {
     }
 }
 
-fn group_header(id: GroupId, count: usize, roles: &[Role]) -> Node {
+fn group_header(
+    id: GroupId,
+    count: usize,
+    roles: &[Role],
+) -> Node {
     let name = match id {
         GroupId::Online => requiem_i18n::t!("member-list-online"),
         GroupId::Offline => requiem_i18n::t!("member-list-offline"),
@@ -263,7 +284,10 @@ fn group_header(id: GroupId, count: usize, roles: &[Role]) -> Node {
     div().class(cls::GROUP).child(label)
 }
 
-fn role_fill(member: &ListedMember, roles: &[Role]) -> Option<author_style::NameFill> {
+fn role_fill(
+    member: &ListedMember,
+    roles: &[Role],
+) -> Option<author_style::NameFill> {
     let role = roles
         .iter()
         .filter(|r| {
@@ -402,9 +426,7 @@ fn member_row(
     );
     row = row.on_context_menu(move |x, y| {
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || {
-            context_menus::user_items(&env, &target)
-        });
+        context_menu::open(x, y, move || context_menus::user_items(&env, &target));
     });
     if selected {
         row = row.class(cls::ROW_SELECTED);

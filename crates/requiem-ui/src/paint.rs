@@ -1,25 +1,48 @@
-use crate::app;
-use crate::perf;
-use crate::selection;
-use crate::style as crate_style;
-use crate::widget::primitives;
-use crate::widget;
-use skia_safe::color_filters;
-use skia_safe::image_filters;
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::mem;
 use std::time::Instant;
+
+use skia_safe::{
+    Canvas,
+    Color,
+    Paint,
+    PaintStyle,
+    RRect,
+    Rect,
+    color_filters,
+    image_filters,
+};
 use taffy::Overflow;
 
-use skia_safe::{Canvas, Color, Paint, PaintStyle, RRect, Rect};
+use crate::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
+use crate::widget::{
+    AbsoluteRect,
+    WidgetId,
+    WidgetTree,
+    primitives,
+};
+use crate::{
+    app,
+    perf,
+    selection,
+    style as crate_style,
+    widget,
+};
 
-use crate::event::{CursorIcon, EventResult, MouseButton, NamedKey, UiEvent};
-use crate::widget::{AbsoluteRect, WidgetId, WidgetTree};
-
-const DEFAULT_FOCUS_RING_COLOR: Color = Color::from_argb(255, 0x00, 0xb0, 0xf4);
+const DEFAULT_FOCUS_RING_COLOR: Color = Color::from_argb(255, 0x00, 0xB0, 0xF4);
 const DEFAULT_FOCUS_RING_WIDTH: f32 = 4.0;
 
 thread_local! {
@@ -34,7 +57,10 @@ thread_local! {
     static FOCUS_RING: Cell<Option<FocusRing>> = const { Cell::new(None) };
 }
 
-fn push_layout_clip(canvas: &Canvas, bounds: Rect) -> Option<skia_safe::IRect> {
+fn push_layout_clip(
+    canvas: &Canvas,
+    bounds: Rect,
+) -> Option<skia_safe::IRect> {
     let device = to_device(canvas, bounds);
     LAYOUT_CLIP.with(|clip| {
         let previous = clip.get();
@@ -51,7 +77,10 @@ fn pop_layout_clip(previous: Option<skia_safe::IRect>) {
     LAYOUT_CLIP.with(|clip| clip.set(previous));
 }
 
-fn to_device(canvas: &Canvas, rect: Rect) -> skia_safe::IRect {
+fn to_device(
+    canvas: &Canvas,
+    rect: Rect,
+) -> skia_safe::IRect {
     let (mapped, _) = canvas.local_to_device_as_3x3().map_rect(rect);
     skia_safe::IRect::from_ltrb(
         mapped.left.floor() as i32,
@@ -90,23 +119,36 @@ pub fn keep_animating() {
     ANIMATION.with(|a| a.borrow_mut().full = true);
 }
 
-pub fn animate_region(canvas: &Canvas, rect: Rect) {
+pub fn animate_region(
+    canvas: &Canvas,
+    rect: Rect,
+) {
     animate_region_at(canvas, rect, Instant::now());
 }
 
-pub fn animate_region_at(canvas: &Canvas, rect: Rect, at: Instant) {
+pub fn animate_region_at(
+    canvas: &Canvas,
+    rect: Rect,
+    at: Instant,
+) {
     if let Some(device) = visible_device_rect(canvas, rect) {
         ANIMATION.with(|a| a.borrow_mut().regions.push((device, at)));
     }
 }
 
-pub fn animate_region_on_wake(canvas: &Canvas, rect: Rect) {
+pub fn animate_region_on_wake(
+    canvas: &Canvas,
+    rect: Rect,
+) {
     if let Some(device) = visible_device_rect(canvas, rect) {
         ANIMATION.with(|a| a.borrow_mut().wake_regions.push(device));
     }
 }
 
-fn visible_device_rect(canvas: &Canvas, rect: Rect) -> Option<skia_safe::IRect> {
+fn visible_device_rect(
+    canvas: &Canvas,
+    rect: Rect,
+) -> Option<skia_safe::IRect> {
     let mut device = to_device(canvas, rect);
 
     device.outset((2, 2));
@@ -120,7 +162,10 @@ pub fn take_animation() -> Animation {
     ANIMATION.with(|a| mem::take(&mut *a.borrow_mut()))
 }
 
-pub fn paint(tree: &mut WidgetTree, canvas: &Canvas) {
+pub fn paint(
+    tree: &mut WidgetTree,
+    canvas: &Canvas,
+) {
     let mut deferred = Vec::new();
     FOCUS_RING.with(|ring| ring.set(None));
     paint_node(
@@ -144,7 +189,11 @@ pub fn paint(tree: &mut WidgetTree, canvas: &Canvas) {
     }
 }
 
-fn paint_box_shadows(canvas: &Canvas, rect: AbsoluteRect, style: &crate_style::ComputedStyle) {
+fn paint_box_shadows(
+    canvas: &Canvas,
+    rect: AbsoluteRect,
+    style: &crate_style::ComputedStyle,
+) {
     let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
     let radii = primitives::corner_radii(style);
     let rounded = primitives::has_any_corner_radius(style);
@@ -190,7 +239,11 @@ fn paint_box_shadows(canvas: &Canvas, rect: AbsoluteRect, style: &crate_style::C
     canvas.restore();
 }
 
-fn paint_inset_shadows(canvas: &Canvas, rect: AbsoluteRect, style: &crate_style::ComputedStyle) {
+fn paint_inset_shadows(
+    canvas: &Canvas,
+    rect: AbsoluteRect,
+    style: &crate_style::ComputedStyle,
+) {
     let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
     let radii = primitives::corner_radii(style);
     let rounded = primitives::has_any_corner_radius(style);
@@ -260,13 +313,7 @@ fn top_layer_nodes(tree: &WidgetTree) -> Vec<(WidgetId, f32, f32)> {
         }
     }
     let mut out = Vec::new();
-    walk(
-        tree,
-        tree.root,
-        0.0,
-        app::current_top_inset(),
-        &mut out,
-    );
+    walk(tree, tree.root, 0.0, app::current_top_inset(), &mut out);
 
     // Callers test this list back to front. A window-covering dismiss backdrop is
     // mounted after the panel it dismisses, so left in place it would trap every
@@ -279,7 +326,12 @@ fn top_layer_nodes(tree: &WidgetTree) -> Vec<(WidgetId, f32, f32)> {
     scrims
 }
 
-fn abs_rect_of(tree: &WidgetTree, id: WidgetId, parent_x: f32, parent_y: f32) -> AbsoluteRect {
+fn abs_rect_of(
+    tree: &WidgetTree,
+    id: WidgetId,
+    parent_x: f32,
+    parent_y: f32,
+) -> AbsoluteRect {
     let node = &tree.nodes[id];
     let layout = &node.layout;
 
@@ -307,14 +359,19 @@ fn abs_rect_of(tree: &WidgetTree, id: WidgetId, parent_x: f32, parent_y: f32) ->
     }
 }
 
-pub fn content_extent(tree: &WidgetTree, id: WidgetId) -> (f32, f32) {
-    fn subtree(tree: &WidgetTree, id: WidgetId) -> (f32, f32) {
+pub fn content_extent(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> (f32, f32) {
+    fn subtree(
+        tree: &WidgetTree,
+        id: WidgetId,
+    ) -> (f32, f32) {
         let own = tree.layout(id);
         let mut width = own.size.width;
         let mut height = own.size.height;
         // A clipped box contributes only itself: what it hides doesn't add scrollable room.
-        if tree.nodes[id].widget.scroll_offset().is_none()
-            && !overflow_clips(&tree.nodes[id].style)
+        if tree.nodes[id].widget.scroll_offset().is_none() && !overflow_clips(&tree.nodes[id].style)
         {
             for &child in &tree.nodes[id].children {
                 // Tooltips and popouts are painted on the top layer, not in the scroll flow.
@@ -368,13 +425,7 @@ pub fn all_absolute_rects(tree: &WidgetTree) -> HashMap<WidgetId, AbsoluteRect> 
     }
 
     let mut out = HashMap::new();
-    walk(
-        tree,
-        tree.root,
-        0.0,
-        app::current_top_inset(),
-        &mut out,
-    );
+    walk(tree, tree.root, 0.0, app::current_top_inset(), &mut out);
     out
 }
 
@@ -389,7 +440,10 @@ struct FocusRing {
     from_host: bool,
 }
 
-fn paint_focus_ring(canvas: &Canvas, ring: FocusRing) {
+fn paint_focus_ring(
+    canvas: &Canvas,
+    ring: FocusRing,
+) {
     let FocusRing {
         matrix,
         rect,
@@ -549,10 +603,7 @@ fn paint_node(
         let bounds = Rect::from_xywh(abs_rect.x, abs_rect.y, abs_rect.width, abs_rect.height);
         if primitives::has_any_corner_radius(&node.style) {
             canvas.clip_rrect(
-                RRect::new_rect_radii(
-                    bounds,
-                    &primitives::corner_radii(&node.style),
-                ),
+                RRect::new_rect_radii(bounds, &primitives::corner_radii(&node.style)),
                 None,
                 true,
             );
@@ -767,7 +818,10 @@ pub fn last_press() -> (f32, f32) {
     LAST_PRESS.with(Cell::get)
 }
 
-pub fn dispatch_event(tree: &mut WidgetTree, event: &UiEvent) -> EventResult {
+pub fn dispatch_event(
+    tree: &mut WidgetTree,
+    event: &UiEvent,
+) -> EventResult {
     dispatch_event_with_handler(tree, event).0
 }
 
@@ -805,9 +859,7 @@ pub fn dispatch_event_with_handler(
             .into_iter()
             .rev()
             .find_map(|(id, x, y)| dispatch_node(tree, id, x, y, event))
-            .or_else(|| {
-                dispatch_node(tree, tree.root, 0.0, app::current_top_inset(), event)
-            }),
+            .or_else(|| dispatch_node(tree, tree.root, 0.0, app::current_top_inset(), event)),
     };
     if matches!(event, UiEvent::MouseDown { .. }) {
         tree.swallow_release =
@@ -870,7 +922,10 @@ pub fn dispatch_event_with_handler(
     )
 }
 
-pub(crate) fn absolute_rect(tree: &WidgetTree, id: WidgetId) -> AbsoluteRect {
+pub(crate) fn absolute_rect(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> AbsoluteRect {
     let mut path = Vec::new();
     let mut current = Some(id);
     while let Some(node_id) = current {
@@ -891,7 +946,10 @@ pub(crate) fn absolute_rect(tree: &WidgetTree, id: WidgetId) -> AbsoluteRect {
     rect
 }
 
-fn focus_hidden(tree: &WidgetTree, id: WidgetId) -> bool {
+fn focus_hidden(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> bool {
     let mut current = tree.nodes.get(id).and_then(|node| node.parent);
     while let Some(parent) = current {
         let Some(node) = tree.nodes.get(parent) else {
@@ -906,7 +964,11 @@ fn focus_hidden(tree: &WidgetTree, id: WidgetId) -> bool {
 }
 
 fn focus_order(tree: &WidgetTree) -> Vec<WidgetId> {
-    fn walk(tree: &WidgetTree, id: WidgetId, order: &mut Vec<WidgetId>) {
+    fn walk(
+        tree: &WidgetTree,
+        id: WidgetId,
+        order: &mut Vec<WidgetId>,
+    ) {
         if tree.nodes[id].widget.wants_focus() {
             order.push(id);
         }
@@ -933,7 +995,10 @@ fn tab_order(tree: &WidgetTree) -> Vec<WidgetId> {
     order
 }
 
-pub fn focus_widget(tree: &mut WidgetTree, id: WidgetId) {
+pub fn focus_widget(
+    tree: &mut WidgetTree,
+    id: WidgetId,
+) {
     set_focus(tree, Some(id), true);
     reveal(tree, id);
 }
@@ -944,7 +1009,11 @@ pub fn focus_index(tree: &WidgetTree) -> Option<usize> {
         .and_then(|id| order.iter().position(|&o| o == id))
 }
 
-pub fn restore_focus(tree: &mut WidgetTree, index: Option<usize>, visible: bool) {
+pub fn restore_focus(
+    tree: &mut WidgetTree,
+    index: Option<usize>,
+    visible: bool,
+) {
     if let Some(index) = index {
         let order = focus_order(tree);
         if let Some(&id) = order.get(index) {
@@ -972,7 +1041,10 @@ pub fn release_focus_claim() {
 /// Moves focus to the claimed widget once it is mounted. A flush applies it
 /// without releasing, since the restore that follows may still hand focus back
 /// to the old widget; the restore applies it again and releases.
-pub(crate) fn apply_focus_claim(tree: &mut WidgetTree, release: bool) {
+pub(crate) fn apply_focus_claim(
+    tree: &mut WidgetTree,
+    release: bool,
+) {
     let Some(dom_id) = FOCUS_CLAIM.with(|claim| claim.borrow().clone()) else {
         return;
     };
@@ -987,7 +1059,10 @@ pub fn clear_hidden_focus(tree: &mut WidgetTree) {
     }
 }
 
-pub fn cycle_focus(tree: &mut WidgetTree, backward: bool) {
+pub fn cycle_focus(
+    tree: &mut WidgetTree,
+    backward: bool,
+) {
     let order = tab_order(tree);
     if order.is_empty() {
         set_focus(tree, None, false);
@@ -1015,7 +1090,10 @@ pub enum Direction {
     Right,
 }
 
-pub fn move_focus_direction(tree: &mut WidgetTree, direction: Direction) -> bool {
+pub fn move_focus_direction(
+    tree: &mut WidgetTree,
+    direction: Direction,
+) -> bool {
     let Some(current) = tree.focused.filter(|&id| tree.nodes.contains_key(id)) else {
         return false;
     };
@@ -1075,7 +1153,10 @@ pub fn move_focus_direction(tree: &mut WidgetTree, direction: Direction) -> bool
     true
 }
 
-pub fn reveal(tree: &mut WidgetTree, id: WidgetId) {
+pub fn reveal(
+    tree: &mut WidgetTree,
+    id: WidgetId,
+) {
     const MARGIN: f32 = 8.0;
     let mut ancestor = tree.nodes.get(id).and_then(|n| n.parent);
     while let Some(scroller) = ancestor {
@@ -1110,7 +1191,10 @@ pub fn reveal(tree: &mut WidgetTree, id: WidgetId) {
     }
 }
 
-fn update_interactive_paths(tree: &mut WidgetTree, event: &UiEvent) {
+fn update_interactive_paths(
+    tree: &mut WidgetTree,
+    event: &UiEvent,
+) {
     let new_hovered = match *event {
         UiEvent::MouseMoved { x, y } => Some(hit_path(tree, x, y)),
         _ => None,
@@ -1172,7 +1256,11 @@ fn update_interactive_paths(tree: &mut WidgetTree, event: &UiEvent) {
 }
 
 #[doc(hidden)]
-pub fn hit_test_all(tree: &WidgetTree, x: f32, y: f32) -> Option<WidgetId> {
+pub fn hit_test_all(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> Option<WidgetId> {
     top_layer_nodes(tree)
         .into_iter()
         .rev()
@@ -1182,17 +1270,29 @@ pub fn hit_test_all(tree: &WidgetTree, x: f32, y: f32) -> Option<WidgetId> {
 
 /// True when what's under the point no longer matches the hovered set, as after a rebuild,
 /// a scroll or a relayout moved content beneath a motionless pointer.
-pub fn hover_out_of_date(tree: &WidgetTree, x: f32, y: f32) -> bool {
+pub fn hover_out_of_date(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> bool {
     hit_path(tree, x, y) != tree.hovered_path
 }
 
-fn hit_path(tree: &WidgetTree, x: f32, y: f32) -> HashSet<WidgetId> {
+fn hit_path(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> HashSet<WidgetId> {
     hit_test_all(tree, x, y)
         .map(|id| ancestor_chain(tree, id))
         .unwrap_or_default()
 }
 
-pub fn cursor_at(tree: &WidgetTree, x: f32, y: f32) -> CursorIcon {
+pub fn cursor_at(
+    tree: &WidgetTree,
+    x: f32,
+    y: f32,
+) -> CursorIcon {
     let Some(mut id) = hit_test_all(tree, x, y) else {
         return CursorIcon::Default;
     };
@@ -1212,11 +1312,17 @@ pub fn cursor_at(tree: &WidgetTree, x: f32, y: f32) -> CursorIcon {
     }
 }
 
-fn is_display_none(tree: &WidgetTree, id: WidgetId) -> bool {
+fn is_display_none(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> bool {
     tree.nodes[id].style.layout.display == taffy::Display::None
 }
 
-fn clips_children(tree: &WidgetTree, id: WidgetId) -> bool {
+fn clips_children(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> bool {
     let node = &tree.nodes[id];
     node.widget.scroll_offset().is_some() || overflow_clips(&node.style)
 }
@@ -1273,7 +1379,11 @@ fn hit_test(
     .then_some(id)
 }
 
-fn is_ancestor(tree: &WidgetTree, ancestor: WidgetId, id: WidgetId) -> bool {
+fn is_ancestor(
+    tree: &WidgetTree,
+    ancestor: WidgetId,
+    id: WidgetId,
+) -> bool {
     let mut current = Some(id);
     while let Some(node_id) = current {
         if node_id == ancestor {
@@ -1284,7 +1394,10 @@ fn is_ancestor(tree: &WidgetTree, ancestor: WidgetId, id: WidgetId) -> bool {
     false
 }
 
-fn ancestor_chain(tree: &WidgetTree, id: WidgetId) -> HashSet<WidgetId> {
+fn ancestor_chain(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> HashSet<WidgetId> {
     let mut path = HashSet::new();
     let mut current = Some(id);
     while let Some(node_id) = current {
@@ -1294,7 +1407,10 @@ fn ancestor_chain(tree: &WidgetTree, id: WidgetId) -> HashSet<WidgetId> {
     path
 }
 
-pub fn focus_by_dom_id(tree: &mut WidgetTree, dom_id: &str) -> bool {
+pub fn focus_by_dom_id(
+    tree: &mut WidgetTree,
+    dom_id: &str,
+) -> bool {
     let Some(id) = find_by_dom_id(tree, dom_id) else {
         return false;
     };
@@ -1303,7 +1419,10 @@ pub fn focus_by_dom_id(tree: &mut WidgetTree, dom_id: &str) -> bool {
     true
 }
 
-pub fn focus_dom_id(tree: &mut WidgetTree, dom_id: &str) -> bool {
+pub fn focus_dom_id(
+    tree: &mut WidgetTree,
+    dom_id: &str,
+) -> bool {
     let Some(id) = find_by_dom_id(tree, dom_id) else {
         return false;
     };
@@ -1311,29 +1430,45 @@ pub fn focus_dom_id(tree: &mut WidgetTree, dom_id: &str) -> bool {
     true
 }
 
-pub fn find_by_dom_id(tree: &WidgetTree, dom_id: &str) -> Option<WidgetId> {
+pub fn find_by_dom_id(
+    tree: &WidgetTree,
+    dom_id: &str,
+) -> Option<WidgetId> {
     tree.nodes
         .iter()
         .find(|(_, node)| node.dom_id.as_deref() == Some(dom_id))
         .map(|(id, _)| id)
 }
 
-pub fn rect_of_dom_id(tree: &WidgetTree, dom_id: &str) -> Option<AbsoluteRect> {
+pub fn rect_of_dom_id(
+    tree: &WidgetTree,
+    dom_id: &str,
+) -> Option<AbsoluteRect> {
     find_by_dom_id(tree, dom_id).map(|id| absolute_rect(tree, id))
 }
 
-pub fn rect_of(tree: &WidgetTree, id: WidgetId) -> AbsoluteRect {
+pub fn rect_of(
+    tree: &WidgetTree,
+    id: WidgetId,
+) -> AbsoluteRect {
     absolute_rect(tree, id)
 }
 
-pub fn is_descendant_or_self(tree: &WidgetTree, id: WidgetId, ancestor_dom_id: &str) -> bool {
+pub fn is_descendant_or_self(
+    tree: &WidgetTree,
+    id: WidgetId,
+    ancestor_dom_id: &str,
+) -> bool {
     let Some(ancestor_id) = find_by_dom_id(tree, ancestor_dom_id) else {
         return false;
     };
     ancestor_chain(tree, id).contains(&ancestor_id)
 }
 
-pub fn dispatch_tab(tree: &mut WidgetTree, backward: bool) {
+pub fn dispatch_tab(
+    tree: &mut WidgetTree,
+    backward: bool,
+) {
     if !matches!(
         dispatch_key_to_focus(
             tree,
@@ -1348,7 +1483,10 @@ pub fn dispatch_tab(tree: &mut WidgetTree, backward: bool) {
     }
 }
 
-pub fn dispatch_key_event(tree: &mut WidgetTree, event: &UiEvent) -> EventResult {
+pub fn dispatch_key_event(
+    tree: &mut WidgetTree,
+    event: &UiEvent,
+) -> EventResult {
     let result = dispatch_key_to_focus(tree, event);
 
     if matches!(result, EventResult::Ignored) {
@@ -1427,7 +1565,10 @@ pub fn dismiss_top_popover(tree: &mut WidgetTree) -> bool {
     top.is_some_and(|id| tree.nodes[id].widget.dismiss())
 }
 
-fn dispatch_key_to_focus(tree: &mut WidgetTree, event: &UiEvent) -> EventResult {
+fn dispatch_key_to_focus(
+    tree: &mut WidgetTree,
+    event: &UiEvent,
+) -> EventResult {
     let Some(id) = tree.focused else {
         return EventResult::Ignored;
     };
@@ -1444,7 +1585,11 @@ fn dispatch_key_to_focus(tree: &mut WidgetTree, event: &UiEvent) -> EventResult 
     result
 }
 
-fn set_focus(tree: &mut WidgetTree, next: Option<WidgetId>, visible: bool) {
+fn set_focus(
+    tree: &mut WidgetTree,
+    next: Option<WidgetId>,
+    visible: bool,
+) {
     if tree.focused == next {
         tree.focus_visible = next.is_some() && visible;
         return;
@@ -1618,21 +1763,35 @@ mod focus_scope_tests {
 
 #[cfg(test)]
 mod scroll_clip_hit_test_tests {
+    use taffy::prelude::{
+        FlexDirection,
+        length,
+    };
+    use taffy::style::{
+        Display,
+        Style as TaffyStyle,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size as TaffySize,
+    };
+
     use super::*;
     use crate::event::MouseButton;
     use crate::layout;
     use crate::style::ComputedStyle;
     use crate::widget::Widget;
-    use taffy::prelude::{FlexDirection, length};
-    use taffy::style::{Display, Style as TaffyStyle};
-    use taffy::{AvailableSpace, Size as TaffySize};
 
     struct Plain;
     impl Widget for Plain {}
 
     struct Clickable;
     impl Widget for Clickable {
-        fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+        fn handle_event(
+            &mut self,
+            event: &UiEvent,
+            _rect: AbsoluteRect,
+        ) -> EventResult {
             match event {
                 UiEvent::MouseDown { .. } => EventResult::Handled,
                 _ => EventResult::Ignored,
@@ -1647,7 +1806,10 @@ mod scroll_clip_hit_test_tests {
         }
     }
 
-    fn column_style(width: f32, height: f32) -> ComputedStyle {
+    fn column_style(
+        width: f32,
+        height: f32,
+    ) -> ComputedStyle {
         ComputedStyle {
             layout: TaffyStyle {
                 display: Display::Flex,
@@ -1662,7 +1824,10 @@ mod scroll_clip_hit_test_tests {
         }
     }
 
-    fn unshrinkable_style(width: f32, height: f32) -> ComputedStyle {
+    fn unshrinkable_style(
+        width: f32,
+        height: f32,
+    ) -> ComputedStyle {
         ComputedStyle {
             layout: TaffyStyle {
                 flex_shrink: 0.0,
@@ -1741,20 +1906,33 @@ mod scroll_clip_hit_test_tests {
 
 #[cfg(test)]
 mod dismiss_backdrop_tests {
-    use crate::widget::primitives::ButtonWidget;
-    use crate::widget::primitives::ClickAreaWidget;
-    use crate::widget::primitives::TopLayerWidget;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    use taffy::prelude::{
+        FlexDirection,
+        length,
+    };
+    use taffy::style::{
+        Display,
+        Style as TaffyStyle,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size as TaffySize,
+    };
+
     use super::*;
     use crate::event::MouseButton;
     use crate::layout;
     use crate::style::ComputedStyle;
     use crate::widget::Widget;
-    use crate::widget::primitives::DismissBackdropWidget;
-    use std::cell::Cell;
-    use std::rc::Rc;
-    use taffy::prelude::{FlexDirection, length};
-    use taffy::style::{Display, Style as TaffyStyle};
-    use taffy::{AvailableSpace, Size as TaffySize};
+    use crate::widget::primitives::{
+        ButtonWidget,
+        ClickAreaWidget,
+        DismissBackdropWidget,
+        TopLayerWidget,
+    };
 
     struct Plain;
     impl Widget for Plain {}
@@ -1766,7 +1944,10 @@ mod dismiss_backdrop_tests {
         }
     }
 
-    fn style(width: f32, height: f32) -> ComputedStyle {
+    fn style(
+        width: f32,
+        height: f32,
+    ) -> ComputedStyle {
         ComputedStyle {
             layout: TaffyStyle {
                 display: Display::Flex,
@@ -1782,7 +1963,11 @@ mod dismiss_backdrop_tests {
         }
     }
 
-    fn click(tree: &mut WidgetTree, x: f32, y: f32) {
+    fn click(
+        tree: &mut WidgetTree,
+        x: f32,
+        y: f32,
+    ) {
         for event in [
             UiEvent::MouseDown {
                 x,
@@ -1901,13 +2086,23 @@ mod dismiss_backdrop_tests {
 
 #[cfg(test)]
 mod directional_focus_tests {
+    use taffy::prelude::{
+        FlexDirection,
+        length,
+    };
+    use taffy::style::{
+        Display,
+        Style as TaffyStyle,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size as TaffySize,
+    };
+
     use super::*;
     use crate::layout;
     use crate::style::ComputedStyle;
     use crate::widget::Widget;
-    use taffy::prelude::{FlexDirection, length};
-    use taffy::style::{Display, Style as TaffyStyle};
-    use taffy::{AvailableSpace, Size as TaffySize};
 
     struct Plain;
     impl Widget for Plain {}
@@ -1919,7 +2114,11 @@ mod directional_focus_tests {
         }
     }
 
-    fn style(direction: FlexDirection, width: f32, height: f32) -> ComputedStyle {
+    fn style(
+        direction: FlexDirection,
+        width: f32,
+        height: f32,
+    ) -> ComputedStyle {
         ComputedStyle {
             layout: TaffyStyle {
                 display: Display::Flex,
@@ -2006,18 +2205,34 @@ mod directional_focus_tests {
 
 #[cfg(test)]
 mod ellipse_paint_tests {
-    use crate::style::cascade;
-    use crate::style::parser;
     use skia_safe::surfaces;
+    use taffy::prelude::{
+        FlexDirection,
+        length,
+    };
+    use taffy::style::{
+        Display,
+        Style as TaffyStyle,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size as TaffySize,
+    };
+
     use super::*;
     use crate::layout;
-    use crate::style::{ComputedStyle, Filter};
+    use crate::style::{
+        ComputedStyle,
+        Filter,
+        cascade,
+        parser,
+    };
     use crate::widget::primitives::BoxWidget;
-    use taffy::prelude::{FlexDirection, length};
-    use taffy::style::{Display, Style as TaffyStyle};
-    use taffy::{AvailableSpace, Size as TaffySize};
 
-    fn sized(width: f32, height: f32) -> ComputedStyle {
+    fn sized(
+        width: f32,
+        height: f32,
+    ) -> ComputedStyle {
         ComputedStyle {
             layout: TaffyStyle {
                 display: Display::Flex,
@@ -2034,7 +2249,10 @@ mod ellipse_paint_tests {
     }
 
     /// White 300x120 with a 200x80 black-at-52% node painted at its top-left.
-    fn painted(ellipse: bool, blur: f32) -> skia_safe::Surface {
+    fn painted(
+        ellipse: bool,
+        blur: f32,
+    ) -> skia_safe::Surface {
         let mut root_style = sized(300.0, 120.0);
         root_style.background = Some(Color::WHITE);
         let mut tree = WidgetTree::new(Box::new(BoxWidget), root_style);
@@ -2062,7 +2280,11 @@ mod ellipse_paint_tests {
         surface
     }
 
-    fn red(surface: &mut skia_safe::Surface, x: i32, y: i32) -> i32 {
+    fn red(
+        surface: &mut skia_safe::Surface,
+        x: i32,
+        y: i32,
+    ) -> i32 {
         let info = skia_safe::ImageInfo::new_n32_premul((1, 1), None);
         let mut pixel = [0u8; 4];
         surface.read_pixels(&info, &mut pixel, 4, (x, y));
@@ -2072,11 +2294,21 @@ mod ellipse_paint_tests {
     #[test]
     fn an_ellipse_leaves_its_corners_empty() {
         let mut surface = painted(true, 0.0);
-        eprintln!("ellipse: corner {} center {}", red(&mut surface, 3, 3), red(&mut surface, 100, 40));
-        assert!(red(&mut surface, 3, 3) > 250, "the corner is outside the oval");
+        eprintln!(
+            "ellipse: corner {} center {}",
+            red(&mut surface, 3, 3),
+            red(&mut surface, 100, 40)
+        );
+        assert!(
+            red(&mut surface, 3, 3) > 250,
+            "the corner is outside the oval"
+        );
         assert!(red(&mut surface, 100, 40) < 140, "the middle is covered");
         let mut rect = painted(false, 0.0);
-        assert!(red(&mut rect, 3, 3) < 140, "without the flag it is a plain rectangle");
+        assert!(
+            red(&mut rect, 3, 3) < 140,
+            "without the flag it is a plain rectangle"
+        );
     }
 
     #[test]
@@ -2141,7 +2373,11 @@ mod ellipse_paint_tests {
         let clip_rect = abs_rect_of(&tree, clip, 0.0, 0.0);
         eprintln!("clip {clip_rect:?} ellipse {rect:?}");
         assert_eq!((clip_rect.width, clip_rect.height), (240.0, 50.0));
-        assert_eq!((rect.x, rect.y), (-60.0, -45.0), "inset by a quarter and 45px up");
+        assert_eq!(
+            (rect.x, rect.y),
+            (-60.0, -45.0),
+            "inset by a quarter and 45px up"
+        );
         assert_eq!((rect.width, rect.height), (360.0, 98.0));
     }
 
@@ -2167,11 +2403,17 @@ mod ellipse_paint_tests {
         let mut surface = surfaces::raster_n32_premul((400, 200)).expect("surface");
         paint(&mut tree, surface.canvas());
         // The oval's centre column x = 180, its bottom edge at y = 128.
-        let column: Vec<i32> = [100, 120, 128, 134, 140, 150, 158].iter().map(|&y| red(&mut surface, 180, y)).collect();
+        let column: Vec<i32> = [100, 120, 128, 134, 140, 150, 158]
+            .iter()
+            .map(|&y| red(&mut surface, 180, y))
+            .collect();
         eprintln!("down the middle (y 100,120,128,134,140,150,158): {column:?}");
         assert!(column[0] < 140, "inside the oval it is dark");
         assert!(column[3] < 250, "6px past the edge the blur still darkens");
-        assert!(column[2] > column[0] && column[3] > column[2], "and it fades out going down");
+        assert!(
+            column[2] > column[0] && column[3] > column[2],
+            "and it fades out going down"
+        );
         assert!(column[6] > 245, "30px past the edge it is clear");
     }
 
@@ -2198,7 +2440,11 @@ mod ellipse_paint_tests {
             let root = tree.root;
             content_extent(&tree, root)
         };
-        assert_eq!(build("clip").1, 10.0, "a closed folder takes its own height only");
+        assert_eq!(
+            build("clip").1,
+            10.0,
+            "a closed folder takes its own height only"
+        );
         assert_eq!(build("open").1, 300.0, "an unclipped overflow still counts");
     }
 }

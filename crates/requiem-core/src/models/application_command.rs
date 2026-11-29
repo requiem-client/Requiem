@@ -1,8 +1,9 @@
 use serde::Deserialize;
 
-use super::id::{
-    Id,
-    marker::{ApplicationMarker, CommandMarker},
+use super::id::Id;
+use super::id::marker::{
+    ApplicationMarker,
+    CommandMarker,
 };
 
 pub mod option_type {
@@ -101,7 +102,10 @@ impl CommandEntry {
 }
 
 impl CommandIndex {
-    pub fn app(&self, application_id: Id<ApplicationMarker>) -> Option<&CommandApp> {
+    pub fn app(
+        &self,
+        application_id: Id<ApplicationMarker>,
+    ) -> Option<&CommandApp> {
         self.applications
             .iter()
             .find(|app| app.id == application_id)

@@ -1,8 +1,17 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{
+    BTreeMap,
+    HashMap,
+};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-pub fn process_crate(manifest_dir: &str, out_dir: &str) {
+pub fn process_crate(
+    manifest_dir: &str,
+    out_dir: &str,
+) {
     let src_dir = Path::new(manifest_dir).join("src");
     let mut module_files = Vec::new();
     let mut global_files = Vec::new();
@@ -55,14 +64,21 @@ pub fn process_crate(manifest_dir: &str, out_dir: &str) {
         .expect("requiem-css: failed to write css_classes.rs");
 }
 
-fn rel_path_str(path: &Path, manifest_dir: &str) -> String {
+fn rel_path_str(
+    path: &Path,
+    manifest_dir: &str,
+) -> String {
     path.strip_prefix(manifest_dir)
         .unwrap_or(path)
         .to_string_lossy()
         .replace('\\', "/")
 }
 
-fn collect_css(dir: &Path, modules: &mut Vec<PathBuf>, globals: &mut Vec<PathBuf>) {
+fn collect_css(
+    dir: &Path,
+    modules: &mut Vec<PathBuf>,
+    globals: &mut Vec<PathBuf>,
+) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -130,7 +146,10 @@ fn rewrite_stylesheet(
     out
 }
 
-fn skip_comment_or_string(chars: &[char], i: usize) -> Option<usize> {
+fn skip_comment_or_string(
+    chars: &[char],
+    i: usize,
+) -> Option<usize> {
     if chars[i] == '/' && chars.get(i + 1) == Some(&'*') {
         let mut j = i + 2;
         while j + 1 < chars.len() && !(chars[j] == '*' && chars[j + 1] == '/') {
@@ -224,10 +243,10 @@ fn hashed_name_for(
 }
 
 fn fnv1a64(s: &str) -> u64 {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut hash: u64 = 0xCBF2_9CE4_8422_2325;
     for b in s.bytes() {
         hash ^= b as u64;
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01B3);
     }
     hash
 }

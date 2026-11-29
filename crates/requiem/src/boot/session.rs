@@ -1,35 +1,51 @@
-
-use requiem::features::auth as features_auth;
-use requiem::features::auth::AuthState;
-use requiem::notifications as requiem_notifications;
-use requiem_core::ui::context_menu;
-use requiem_core::plugins;
-use requiem_core::ui::navigation;
-use requiem_core::video::VideoCache;
-use requiem_ui::signal as requiem_ui_signal;
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
-use requiem::shell;
+use std::sync::{
+    Arc,
+    Mutex,
+};
+
+use requiem::features::auth as features_auth;
+use requiem::features::auth::AuthState;
+use requiem::{
+    notifications as requiem_notifications,
+    shell,
+};
 use requiem_core::instances::Instance;
-use requiem_core::models::id::marker::ChannelMarker;
 use requiem_core::models::Id;
+use requiem_core::models::id::marker::ChannelMarker;
 use requiem_core::query::QueryClient;
 use requiem_core::rest::HttpClient;
 use requiem_core::state::AppState;
-use requiem_core::ui::{Fonts, RootContext, RootSignals};
-use requiem_core::{auth, rest};
+use requiem_core::ui::{
+    Fonts,
+    RootContext,
+    RootSignals,
+    context_menu,
+    navigation,
+};
+use requiem_core::video::VideoCache;
+use requiem_core::{
+    auth,
+    plugins,
+    rest,
+};
+use requiem_ui::signal as requiem_ui_signal;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::WidgetTree;
 use requiem_ui::widget::anim::ToggleState;
 use requiem_ui::widget::primitives::BoxWidget;
+use tokio::runtime::Runtime;
+use tokio::sync::mpsc;
 
-use crate::{background_main, ActiveSession, BackgroundReceivers, SessionTasks};
 use super::Services;
+use crate::{
+    ActiveSession,
+    BackgroundReceivers,
+    SessionTasks,
+    background_main,
+};
 
 /// Everything `make_start_session` needs to bring a session up.
 pub(crate) struct SessionEnv {
@@ -46,9 +62,7 @@ pub(crate) struct SessionEnv {
 
 /// Returns the function that starts a session on an instance: it builds the REST client, mounts
 /// the app UI and spawns the background tasks.
-pub(crate) fn make_start_session(
-    env: SessionEnv,
-) -> Rc<dyn Fn(&mut WidgetTree, Instance, String)> {
+pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, Instance, String)> {
     let SessionEnv {
         state,
         signals,
@@ -189,7 +203,10 @@ pub(crate) fn make_end_session(env: LogoutEnv) -> Rc<dyn Fn(&mut WidgetTree)> {
 }
 
 /// Stops the session's tasks, tells the server, and forgets the stored token.
-fn stop_session(runtime: &Runtime, session: &ActiveSession) {
+fn stop_session(
+    runtime: &Runtime,
+    session: &ActiveSession,
+) {
     log::info!("logging out of instance \"{}\"", session.instance.name);
 
     session.auth.mark_logged_out();
@@ -244,5 +261,4 @@ fn reset_ui_state(
     signals.profile_popout.overlays.full_profile.set(None);
     signals.profile_popout.overlays.block_confirm.set(None);
     signals.account_popout.close();
-
 }

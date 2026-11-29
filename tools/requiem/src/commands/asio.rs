@@ -1,13 +1,36 @@
-use std::fs::{self, File};
-use std::io::{self, Read, Write};
-use std::path::{Component, Path, PathBuf};
+use std::fs::{
+    self,
+    File,
+};
+use std::io::{
+    self,
+    Read,
+    Write,
+};
+use std::path::{
+    Component,
+    Path,
+    PathBuf,
+};
 use std::time::Duration;
 
-use anyhow::{Context, Result, bail};
-use sha2::{Digest, Sha256};
-
-use crate::util::{hint, ok, step, warn};
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
 use reqwest::Client;
+use sha2::{
+    Digest,
+    Sha256,
+};
+
+use crate::util::{
+    hint,
+    ok,
+    step,
+    warn,
+};
 
 const SDK_URL: &str = "https://download.steinberg.net/sdk_downloads/ASIO-SDK_2.3.4_2025-10-15.zip";
 const SDK_SHA256: &str = "d5ebf0c20dd2c5f43771fd0c1418f4b361bf52434ee670097cfa6b3a335e2eca";
@@ -37,7 +60,10 @@ pub async fn ensure(root: &Path) -> Result<()> {
     Ok(())
 }
 
-pub async fn run(root: &Path, force: bool) -> Result<i32> {
+pub async fn run(
+    root: &Path,
+    force: bool,
+) -> Result<i32> {
     if !cfg!(windows) {
         warn("ASIO is Windows-only; nothing to fetch");
         return Ok(0);
@@ -133,7 +159,7 @@ fn hex_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         out.push(HEX[(byte >> 4) as usize] as char);
-        out.push(HEX[(byte & 0xf) as usize] as char);
+        out.push(HEX[(byte & 0xF) as usize] as char);
     }
     out
 }
@@ -144,7 +170,10 @@ struct Entry {
     is_dir: bool,
 }
 
-fn extract(zip_path: &Path, dest: &Path) -> Result<()> {
+fn extract(
+    zip_path: &Path,
+    dest: &Path,
+) -> Result<()> {
     let mut archive = zip::ZipArchive::new(File::open(zip_path).context("opening ASIO SDK zip")?)
         .context("ASIO SDK zip is not a zip")?;
     if archive.len() > 2_000 {
@@ -242,7 +271,10 @@ fn find_sdk_root(extracted: &Path) -> Result<PathBuf> {
     bail!("the ASIO SDK zip has no directory containing host/ and common/")
 }
 
-fn install(sdk: &Path, dest: &Path) -> Result<()> {
+fn install(
+    sdk: &Path,
+    dest: &Path,
+) -> Result<()> {
     let partial = dest.with_extension("partial");
     let _ = fs::remove_dir_all(&partial);
     copy_dir(sdk, &partial)?;
@@ -262,7 +294,10 @@ fn install(sdk: &Path, dest: &Path) -> Result<()> {
     Ok(())
 }
 
-fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+fn copy_dir(
+    from: &Path,
+    to: &Path,
+) -> Result<()> {
     fs::create_dir_all(to)?;
     for entry in fs::read_dir(from)? {
         let entry = entry?;

@@ -1,7 +1,14 @@
 use std::collections::BTreeMap;
 
 use crate::id::{
-    ApplicationId, AttachmentId, ChannelId, GuildId, MessageId, RoleId, UserId, WebhookId,
+    ApplicationId,
+    AttachmentId,
+    ChannelId,
+    GuildId,
+    MessageId,
+    RoleId,
+    UserId,
+    WebhookId,
 };
 
 pub type Timestamp = i64;
@@ -343,7 +350,10 @@ impl IncomingOutcome {
         *self == IncomingOutcome::default()
     }
 
-    pub fn retain_plugins(&mut self, keep: impl Fn(&str) -> bool) {
+    pub fn retain_plugins(
+        &mut self,
+        keep: impl Fn(&str) -> bool,
+    ) {
         if self.hidden.as_ref().is_some_and(|h| !keep(&h.plugin)) {
             self.hidden = None;
         }

@@ -1,17 +1,36 @@
-#[cfg(feature = "video")]
-use crate::logo_video;
+use std::rc::Rc;
+use std::time::{
+    Duration,
+    Instant,
+};
+
 use requiem_ui::paint as requiem_ui_paint;
+use requiem_ui::style::ComputedStyle;
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
 use skia_safe::canvas::SrcRectConstraint;
 #[cfg(feature = "video")]
 use skia_safe::images;
-use std::rc::Rc;
-use std::time::{Duration, Instant};
-
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{AbsoluteRect, Widget};
 #[cfg(feature = "video")]
-use skia_safe::{AlphaType, ColorType, Data, ImageInfo};
-use skia_safe::{Canvas, FilterMode, MipmapMode, Paint, Rect, SamplingOptions};
+use skia_safe::{
+    AlphaType,
+    ColorType,
+    Data,
+    ImageInfo,
+};
+use skia_safe::{
+    Canvas,
+    FilterMode,
+    MipmapMode,
+    Paint,
+    Rect,
+    SamplingOptions,
+};
+
+#[cfg(feature = "video")]
+use crate::logo_video;
 
 pub const ASSET: &str = "video/app_spinner";
 
@@ -56,8 +75,7 @@ impl Logo {
             AlphaType::Unpremul,
             None,
         );
-        let atlas =
-            images::raster_from_data(&info, Data::new_copy(&pixels), atlas_width * 4)?;
+        let atlas = images::raster_from_data(&info, Data::new_copy(&pixels), atlas_width * 4)?;
         Some(Logo {
             atlas,
             frame_width: frame_width as i32,
@@ -88,7 +106,12 @@ pub struct LogoWidget {
 }
 
 impl Widget for LogoWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let Some(logo) = &self.logo else { return };
         let dst = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let elapsed_frames = logo.started.elapsed().as_secs_f64() * f64::from(logo.fps);

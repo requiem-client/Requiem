@@ -1,13 +1,26 @@
 use std::cell::Cell;
 use std::mem;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
 
 #[derive(Clone, Debug)]
 pub enum NavEvent {
@@ -86,7 +99,11 @@ impl NavStore {
 }
 
 impl Store for NavStore {
-    fn handle(&self, _action: &Action) {}
+    fn handle(
+        &self,
+        _action: &Action,
+    ) {
+    }
 
     fn reset(&self) {
         self.home.set(true);

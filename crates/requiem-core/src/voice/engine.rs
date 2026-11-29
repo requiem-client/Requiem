@@ -1,18 +1,36 @@
-use sonora::config::AdaptiveDigital;
-use sonora::config::EchoCanceller;
-use sonora::config::GainController2;
-use sonora::config::HighPassFilter;
-use sonora::config::NoiseSuppression;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
-use std::thread::Builder;
+use std::sync::atomic::{
+    AtomicBool,
+    AtomicU32,
+    AtomicU64,
+    Ordering,
+};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::thread::Builder;
+use std::time::{
+    Duration,
+    Instant,
+};
+
+use sonora::config::{
+    AdaptiveDigital,
+    EchoCanceller,
+    GainController2,
+    HighPassFilter,
+    NoiseSuppression,
+};
 use tokio::sync::mpsc::error::TryRecvError;
 
-use super::audio::{AudioInput, AudioOutput};
+use super::audio::{
+    AudioInput,
+    AudioOutput,
+};
 use super::opus::FRAME_SAMPLES;
-use crate::utils::voice_settings::{self, InputMode, VoiceSettings};
+use crate::utils::voice_settings::{
+    self,
+    InputMode,
+    VoiceSettings,
+};
 
 const HALF: usize = FRAME_SAMPLES / 2;
 
@@ -27,7 +45,10 @@ pub mod meter {
     static SPEAKING: AtomicBool = AtomicBool::new(false);
     static AT: AtomicU64 = AtomicU64::new(0);
 
-    pub(super) fn publish(level_db: f32, speaking: bool) {
+    pub(super) fn publish(
+        level_db: f32,
+        speaking: bool,
+    ) {
         LEVEL.store(level_db.to_bits(), Ordering::Relaxed);
         SPEAKING.store(speaking, Ordering::Relaxed);
         AT.store(now_ms(), Ordering::Relaxed);
@@ -161,7 +182,10 @@ impl CapturePipeline {
         &self.settings
     }
 
-    pub fn render(&mut self, stereo: &[f32]) {
+    pub fn render(
+        &mut self,
+        stereo: &[f32],
+    ) {
         let Some(apm) = self
             .apm
             .as_mut()
@@ -182,7 +206,10 @@ impl CapturePipeline {
         }
     }
 
-    pub fn process(&mut self, frame: &mut [f32]) -> Processed {
+    pub fn process(
+        &mut self,
+        frame: &mut [f32],
+    ) -> Processed {
         self.refresh();
         let gain = self.settings.input_volume / 100.0;
         if (gain - 1.0).abs() > f32::EPSILON {
@@ -208,7 +235,11 @@ impl CapturePipeline {
         }
     }
 
-    fn detect(&mut self, frame: &[f32], level: f32) -> bool {
+    fn detect(
+        &mut self,
+        frame: &[f32],
+        level: f32,
+    ) -> bool {
         let options = &self.settings.mode_options;
         let voiced = if options.auto_threshold {
             if level < self.floor_db {
@@ -261,13 +292,11 @@ pub fn keepalive() {
     if MONITOR_RUNNING.swap(true, Ordering::AcqRel) {
         return;
     }
-    let spawned = Builder::new()
-        .name("voice-monitor".into())
-        .spawn(|| {
-            run_monitor();
-            MONITOR_RUNNING.store(false, Ordering::Release);
-            LOOPBACK.store(false, Ordering::Release);
-        });
+    let spawned = Builder::new().name("voice-monitor".into()).spawn(|| {
+        run_monitor();
+        MONITOR_RUNNING.store(false, Ordering::Release);
+        LOOPBACK.store(false, Ordering::Release);
+    });
     if spawned.is_err() {
         MONITOR_RUNNING.store(false, Ordering::Release);
     }
@@ -293,7 +322,7 @@ pub(super) fn set_connection_capturing(on: bool) {
 }
 
 fn device_key(
-    settings: &VoiceSettings,
+    settings: &VoiceSettings
 ) -> (
     Option<String>,
     Option<String>,
@@ -311,7 +340,7 @@ fn wants_standing_output(
         Option<String>,
         Option<String>,
         voice_settings::AudioSubsystem,
-    ),
+    )
 ) -> bool {
     key.2 == voice_settings::AudioSubsystem::Asio
 }
@@ -321,7 +350,7 @@ fn open_output(
         Option<String>,
         Option<String>,
         voice_settings::AudioSubsystem,
-    ),
+    )
 ) -> Option<AudioOutput> {
     AudioOutput::start(key.1.as_deref())
         .map_err(|err| log::warn!("voice monitor: no output: {err}"))

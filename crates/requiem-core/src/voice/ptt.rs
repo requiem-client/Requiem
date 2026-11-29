@@ -1,13 +1,27 @@
-use crate::sounds::Sound;
-use crate::sounds;
-use std::mem;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, Once};
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::sync::{
+    Mutex,
+    Once,
+};
 use std::thread::Builder;
-use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    mem,
+    thread,
+};
 
-use crate::utils::voice_settings::{self, InputMode};
+use crate::sounds;
+use crate::sounds::Sound;
+use crate::utils::voice_settings::{
+    self,
+    InputMode,
+};
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static IN_CALL: AtomicBool = AtomicBool::new(false);
@@ -65,9 +79,7 @@ pub fn take_recorded() -> Option<Vec<u32>> {
 
 fn ensure_thread() {
     START.call_once(|| {
-        let _ = Builder::new()
-            .name("voice-ptt".into())
-            .spawn(run);
+        let _ = Builder::new().name("voice-ptt".into()).spawn(run);
     });
 }
 
@@ -152,7 +164,10 @@ pub fn shortcut_label(shortcut: &[u32]) -> String {
 #[cfg(windows)]
 mod keys {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, GetKeyNameTextW, MAPVK_VK_TO_VSC, MapVirtualKeyW,
+        GetAsyncKeyState,
+        GetKeyNameTextW,
+        MAPVK_VK_TO_VSC,
+        MapVirtualKeyW,
     };
 
     pub fn is_down(vk: u32) -> bool {

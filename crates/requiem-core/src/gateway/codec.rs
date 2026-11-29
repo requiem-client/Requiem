@@ -1,11 +1,16 @@
+use std::{
+    io,
+    mem,
+};
+
 use serde_json::Value;
-use std::io;
-use std::mem;
 use wreq::ws::message::Message as WsMessage;
-use zstd::stream::raw::InBuffer;
-use zstd::stream::raw::Operation;
-use zstd::stream::raw::OutBuffer;
 use zstd::stream::raw;
+use zstd::stream::raw::{
+    InBuffer,
+    Operation,
+    OutBuffer,
+};
 
 use super::etf;
 
@@ -33,7 +38,7 @@ enum Compression {
     Zlib(Box<flate2::Decompress>, Vec<u8>),
 }
 
-const ZLIB_SUFFIX: [u8; 4] = [0x00, 0x00, 0xff, 0xff];
+const ZLIB_SUFFIX: [u8; 4] = [0x00, 0x00, 0xFF, 0xFF];
 
 impl Codec {
     pub fn for_url(url: &str) -> Self {
@@ -44,9 +49,7 @@ impl Codec {
                 .find_map(|pair| pair.strip_prefix(name)?.strip_prefix('='))
         };
         let compression = match param("compress") {
-            Some("zstd-stream") => {
-                Compression::Zstd(raw::Decoder::new().expect("zstd decoder"))
-            }
+            Some("zstd-stream") => Compression::Zstd(raw::Decoder::new().expect("zstd decoder")),
             Some("zlib-stream") => {
                 Compression::Zlib(Box::new(flate2::Decompress::new(true)), Vec::new())
             }
@@ -58,7 +61,10 @@ impl Codec {
         }
     }
 
-    pub fn encode(&self, payload: &Value) -> WsMessage {
+    pub fn encode(
+        &self,
+        payload: &Value,
+    ) -> WsMessage {
         if self.etf {
             WsMessage::binary(etf::encode(payload))
         } else {
@@ -66,7 +72,10 @@ impl Codec {
         }
     }
 
-    pub fn decode(&mut self, message: WsMessage) -> Result<Option<String>, CodecError> {
+    pub fn decode(
+        &mut self,
+        message: WsMessage,
+    ) -> Result<Option<String>, CodecError> {
         match message {
             WsMessage::Text(text) => Ok(Some(text.as_str().to_string())),
             WsMessage::Binary(bytes) => {
@@ -139,8 +148,10 @@ fn decompress(
 #[cfg(test)]
 mod tests {
     use std::io::Write;
-    use super::*;
+
     use serde_json::json;
+
+    use super::*;
 
     #[test]
     fn the_url_chooses_the_wire_format() {

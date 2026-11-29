@@ -1,13 +1,30 @@
-use requiem_plugin_host::css;
-use std::env;
-use std::fs;
 use std::path::PathBuf;
-use std::process;
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc,
+    Mutex,
+};
+use std::{
+    env,
+    fs,
+    process,
+};
 
 use requiem_plugin_host::{
-    ChannelId, EditDraft, HostServices, IncomingItem, IncomingSource, LogLevel, MessageData,
-    MessageId, OutgoingDraft, OverlayUpdate, PluginHost, Status, UserData, UserId,
+    ChannelId,
+    EditDraft,
+    HostServices,
+    IncomingItem,
+    IncomingSource,
+    LogLevel,
+    MessageData,
+    MessageId,
+    OutgoingDraft,
+    OverlayUpdate,
+    PluginHost,
+    Status,
+    UserData,
+    UserId,
+    css,
 };
 
 #[derive(Default)]
@@ -17,13 +34,23 @@ struct Services {
 }
 
 impl HostServices for Services {
-    fn log(&self, plugin_id: &str, level: LogLevel, message: &str) {
+    fn log(
+        &self,
+        plugin_id: &str,
+        level: LogLevel,
+        message: &str,
+    ) {
         self.logs
             .lock()
             .unwrap()
             .push(format!("{level:?} [{plugin_id}] {message}"));
     }
-    fn overlay(&self, _plugin_id: &str, _update: OverlayUpdate) {}
+    fn overlay(
+        &self,
+        _plugin_id: &str,
+        _update: OverlayUpdate,
+    ) {
+    }
     fn secret_get(
         &self,
         _plugin_id: &str,
@@ -49,7 +76,11 @@ impl HostServices for Services {
             .push((key.to_string(), value.to_string()));
         Ok(())
     }
-    fn secret_delete(&self, _plugin_id: &str, key: &str) -> requiem_plugin_host::HostResult<()> {
+    fn secret_delete(
+        &self,
+        _plugin_id: &str,
+        key: &str,
+    ) -> requiem_plugin_host::HostResult<()> {
         self.secrets.lock().unwrap().retain(|(k, _)| k != key);
         Ok(())
     }
@@ -70,15 +101,15 @@ fn fixture() -> PathBuf {
 }
 
 fn temp_root(name: &str) -> PathBuf {
-    let root = env::temp_dir().join(format!(
-        "requiem-plugin-host-test-{name}-{}",
-        process::id()
-    ));
+    let root = env::temp_dir().join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     root
 }
 
-fn message(id: u64, content: &str) -> MessageData {
+fn message(
+    id: u64,
+    content: &str,
+) -> MessageData {
     MessageData {
         id: MessageId::new(id),
         channel_id: ChannelId::new(1),
@@ -113,7 +144,10 @@ fn installed(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
     (host, services, root)
 }
 
-fn set_words(host: &PluginHost, words: &str) {
+fn set_words(
+    host: &PluginHost,
+    words: &str,
+) {
     let page = host.render_view(ID, "settings", "{}").unwrap();
     let field = page
         .nodes

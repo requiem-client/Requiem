@@ -1,9 +1,18 @@
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+
+use super::{
+    Action,
+    Store,
+};
+use crate::presence::{
+    CustomStatus,
+    OwnStatus,
+};
 use crate::rest::endpoints::user_settings;
 use crate::utils::time;
-use requiem_ui::signal::{Signal, signal};
-
-use super::{Action, Store};
-use crate::presence::{CustomStatus, OwnStatus};
 
 #[derive(Clone)]
 pub struct SelfPresenceStore {
@@ -28,7 +37,10 @@ impl SelfPresenceStore {
 }
 
 impl Store for SelfPresenceStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         if let Action::ConnectionOpen {
             user_settings_proto,
             ..

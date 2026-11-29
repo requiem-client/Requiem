@@ -1,14 +1,34 @@
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{StatusCutout, corner_radii, has_any_corner_radius};
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::{Canvas, ClipOp, Color, Paint, Path, RRect, Rect};
+use requiem_ui::widget::primitives::{
+    StatusCutout,
+    corner_radii,
+    has_any_corner_radius,
+};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use skia_safe::{
+    Canvas,
+    ClipOp,
+    Color,
+    Paint,
+    Path,
+    RRect,
+    Rect,
+};
 
 pub struct DimWidget {
     pub cutout: Option<StatusCutout>,
 }
 
 impl Widget for DimWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let mut paint = Paint::default();
         paint.set_anti_alias(true);

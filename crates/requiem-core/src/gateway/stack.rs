@@ -36,7 +36,10 @@ pub fn is_fixed(url: &str) -> bool {
         .is_some_and(|(_, query)| query.split('&').any(|pair| pair.starts_with("encoding=")))
 }
 
-pub fn url_for(base: &str, stack: Stack) -> String {
+pub fn url_for(
+    base: &str,
+    stack: Stack,
+) -> String {
     format!("{}/?{}", base.trim_end_matches('/'), stack.query())
 }
 
@@ -60,7 +63,10 @@ fn ordered(remembered: Option<Stack>) -> Vec<Stack> {
     list
 }
 
-pub fn remember(base: &str, stack: Stack) {
+pub fn remember(
+    base: &str,
+    stack: Stack,
+) {
     let db = requiem_db::Db::shared();
     if db.meta(&meta_key(base)).as_deref() != Some(stack.key()) {
         let _ = db.set_meta(&meta_key(base), stack.key());

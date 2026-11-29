@@ -1,18 +1,37 @@
 use std::time::Duration;
 
-use skia_safe::{Canvas, Paint, Rect};
+use skia_safe::{
+    Canvas,
+    Paint,
+    Rect,
+};
 
 use super::box_paint::paint_box;
-use crate::event::{CursorIcon, EventResult, MouseButton, UiEvent};
+use crate::event::{
+    CursorIcon,
+    EventResult,
+    MouseButton,
+    UiEvent,
+};
 use crate::style::ComputedStyle;
-use crate::widget::anim::{ToggleState, cubic_bezier, ease_out};
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::anim::{
+    ToggleState,
+    cubic_bezier,
+    ease_out,
+};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 const DURATION: Duration = Duration::from_millis(300);
 const INITIAL_SCALE: f32 = 0.7;
 const EASE_OUT_BACK: (f32, f32, f32, f32) = (0.34, 1.56, 0.64, 1.0);
 
-fn raw_progress(toggle: ToggleState, duration: Duration) -> f32 {
+fn raw_progress(
+    toggle: ToggleState,
+    duration: Duration,
+) -> f32 {
     (toggle.changed_at.elapsed().as_secs_f32() / duration.as_secs_f32()).min(1.0)
 }
 
@@ -44,11 +63,20 @@ impl ModalPanelWidget {
 }
 
 impl Widget for ModalPanelWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         paint_box(canvas, rect, style);
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         if !self.toggle.on {
             return EventResult::Ignored;
         }
@@ -107,14 +135,22 @@ impl ModalBackdropWidget {
         }
     }
 
-    pub fn with_on_click(mut self, on_click: impl FnMut() + 'static) -> Self {
+    pub fn with_on_click(
+        mut self,
+        on_click: impl FnMut() + 'static,
+    ) -> Self {
         self.on_click = Some(Box::new(on_click));
         self
     }
 }
 
 impl Widget for ModalBackdropWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let Some(color) = style.background else {
             return;
         };
@@ -127,7 +163,11 @@ impl Widget for ModalBackdropWidget {
         );
     }
 
-    fn handle_event(&mut self, event: &UiEvent, _rect: AbsoluteRect) -> EventResult {
+    fn handle_event(
+        &mut self,
+        event: &UiEvent,
+        _rect: AbsoluteRect,
+    ) -> EventResult {
         if !self.toggle.on {
             return EventResult::Ignored;
         }

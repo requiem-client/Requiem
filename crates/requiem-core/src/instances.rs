@@ -1,13 +1,18 @@
-use crate::utils::time;
-use requiem_db::paths;
-use std::fs;
-use std::iter;
 use std::path::PathBuf;
-use std::path;
+use std::{
+    fs,
+    iter,
+    path,
+};
 
-use serde::{Deserialize, Serialize};
+use requiem_db::paths;
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 use crate::config::BackendConfig;
+use crate::utils::time;
 
 const API_PATH: &str = "/api/v9";
 
@@ -178,7 +183,10 @@ impl InstanceStore {
             .collect()
     }
 
-    pub fn get(&self, id: &str) -> Option<Instance> {
+    pub fn get(
+        &self,
+        id: &str,
+    ) -> Option<Instance> {
         if id == OFFICIAL_ID {
             return Some(Instance::official());
         }
@@ -208,7 +216,10 @@ impl InstanceStore {
         instance
     }
 
-    pub fn select(&mut self, id: &str) {
+    pub fn select(
+        &mut self,
+        id: &str,
+    ) {
         if self.get(id).is_some() {
             self.selected = id.to_string();
             self.save();
@@ -242,7 +253,10 @@ fn database_beside(legacy: &path::Path) -> Option<requiem_db::Db> {
         .ok()
 }
 
-fn import_legacy(db: &requiem_db::Db, path: &path::Path) -> Result<(), String> {
+fn import_legacy(
+    db: &requiem_db::Db,
+    path: &path::Path,
+) -> Result<(), String> {
     let Ok(raw) = fs::read_to_string(path) else {
         return Ok(());
     };

@@ -1,0 +1,8 @@
+toml-version = "v1.0.0"
+
+[files]
+exclude = ["vendor/**/*.toml"]
+
+[format.rules]
+key-value-equals-sign-alignment = true
+line-width                      = 140

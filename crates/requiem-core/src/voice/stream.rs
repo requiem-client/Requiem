@@ -1,7 +1,13 @@
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StreamKey {

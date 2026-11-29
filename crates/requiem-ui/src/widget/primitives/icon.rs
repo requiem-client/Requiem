@@ -1,12 +1,18 @@
-use crate::colors;
 use std::rc::Rc;
 
-use skia_safe::{Canvas, Color};
+use skia_safe::{
+    Canvas,
+    Color,
+};
 
+use crate::colors;
 use crate::icon_handle::IconPath;
 use crate::style::ComputedStyle;
 use crate::svg_icon::ParsedSvg;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct IconWidget {
     art: Rc<ParsedSvg>,
@@ -18,7 +24,10 @@ pub struct IconWidget {
 }
 
 impl IconWidget {
-    pub fn new(icon: impl IconPath, color: Color) -> Option<Self> {
+    pub fn new(
+        icon: impl IconPath,
+        color: Color,
+    ) -> Option<Self> {
         Some(Self {
             art: icon.art()?,
             color,
@@ -27,19 +36,30 @@ impl IconWidget {
         })
     }
 
-    pub fn with_rotation(mut self, degrees: f32) -> Self {
+    pub fn with_rotation(
+        mut self,
+        degrees: f32,
+    ) -> Self {
         self.rotation_deg = degrees;
         self
     }
 
-    pub fn with_hover_color(mut self, hover_color: Color) -> Self {
+    pub fn with_hover_color(
+        mut self,
+        hover_color: Color,
+    ) -> Self {
         self.hover_color = Some(hover_color);
         self
     }
 }
 
 impl Widget for IconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let active_color = colors::live(if let Some(color) = style.text_color {
             color
         } else if style.is_hovered {

@@ -1,12 +1,24 @@
 use std::collections::BTreeMap;
+use std::fs;
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
-use requiem_asset_build::desktop::{self, DesktopInfo};
-
-use crate::util::{bad, ok, step, warn};
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
+use requiem_asset_build::desktop::{
+    self,
+    DesktopInfo,
+};
 use reqwest::Client;
-use std::fs;
+
+use crate::util::{
+    bad,
+    ok,
+    step,
+    warn,
+};
 
 const PLATFORMS: [(&str, &str, &str); 3] = [
     ("windows", "win", "x64"),
@@ -135,7 +147,10 @@ pub async fn run(
     Ok(0)
 }
 
-async fn cordapi(client: &Client, slug: &str) -> Option<DesktopInfo> {
+async fn cordapi(
+    client: &Client,
+    slug: &str,
+) -> Option<DesktopInfo> {
     let body: serde_json::Value = client
         .post(format!("https://cordapi.dolfi.es/api/v2/properties/{slug}"))
         .json(&serde_json::json!({}))

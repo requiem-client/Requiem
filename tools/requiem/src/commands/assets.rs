@@ -1,20 +1,46 @@
-use requiem_asset_build::discord::BuildInfo;
-use requiem_assets::resolve::Build;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::fs;
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::sync::Arc;
 
-use anyhow::{Context, Result, bail};
-use requiem_asset_build::cache::Cache;
-use requiem_asset_build::compose::{BuildSelector, ClientSelector, Composition, compose_manifest};
-use requiem_asset_build::health::{check_urls, manifest_urls};
-use requiem_assets::manifest::Manifest;
-
-use crate::util::{DIM, RESET, bad, hint, ok, step, warn};
+use anyhow::{
+    Context,
+    Result,
+    bail,
+};
 use requiem_asset_build::Error;
-use std::fs;
+use requiem_asset_build::cache::Cache;
+use requiem_asset_build::compose::{
+    BuildSelector,
+    ClientSelector,
+    Composition,
+    compose_manifest,
+};
+use requiem_asset_build::discord::BuildInfo;
+use requiem_asset_build::health::{
+    check_urls,
+    manifest_urls,
+};
+use requiem_assets::manifest::Manifest;
+use requiem_assets::resolve::Build;
 
-fn manifest_path(root: &Path, given: Option<PathBuf>) -> PathBuf {
+use crate::util::{
+    DIM,
+    RESET,
+    bad,
+    hint,
+    ok,
+    step,
+    warn,
+};
+
+fn manifest_path(
+    root: &Path,
+    given: Option<PathBuf>,
+) -> PathBuf {
     given.unwrap_or_else(|| root.join("assets").join("manifest.json"))
 }
 
@@ -130,7 +156,10 @@ pub async fn resolve(
     Ok(0)
 }
 
-pub fn show(root: &Path, path: Option<PathBuf>) -> Result<i32> {
+pub fn show(
+    root: &Path,
+    path: Option<PathBuf>,
+) -> Result<i32> {
     let path = manifest_path(root, path);
     let manifest = load(&path)?;
     step(&format!("{}", path.display()));
@@ -188,7 +217,10 @@ pub fn show(root: &Path, path: Option<PathBuf>) -> Result<i32> {
     Ok(0)
 }
 
-pub async fn check(root: &Path, path: Option<PathBuf>) -> Result<i32> {
+pub async fn check(
+    root: &Path,
+    path: Option<PathBuf>,
+) -> Result<i32> {
     let path = manifest_path(root, path);
     let manifest = load(&path)?;
     let urls = manifest_urls(&manifest);
@@ -217,7 +249,10 @@ pub async fn check(root: &Path, path: Option<PathBuf>) -> Result<i32> {
     Ok(1)
 }
 
-fn load_cached_build(root: &Path, cache_dir: Option<PathBuf>) -> Result<Build> {
+fn load_cached_build(
+    root: &Path,
+    cache_dir: Option<PathBuf>,
+) -> Result<Build> {
     let cache_dir = cache_dir.unwrap_or_else(|| root.join(".cache").join("discord-builds"));
     let newest = fs::read_dir(cache_dir.join("builds"))
         .with_context(|| {
@@ -250,7 +285,11 @@ fn load_cached_build(root: &Path, cache_dir: Option<PathBuf>) -> Result<Build> {
     Ok(build)
 }
 
-pub fn svg(root: &Path, export: String, cache_dir: Option<PathBuf>) -> Result<i32> {
+pub fn svg(
+    root: &Path,
+    export: String,
+    cache_dir: Option<PathBuf>,
+) -> Result<i32> {
     let build = load_cached_build(root, cache_dir)?;
     match build.icon_svg(&export) {
         Ok(svg) => {
@@ -264,7 +303,11 @@ pub fn svg(root: &Path, export: String, cache_dir: Option<PathBuf>) -> Result<i3
     }
 }
 
-pub fn inventory(root: &Path, cache_dir: Option<PathBuf>, section: Option<String>) -> Result<i32> {
+pub fn inventory(
+    root: &Path,
+    cache_dir: Option<PathBuf>,
+    section: Option<String>,
+) -> Result<i32> {
     let build = load_cached_build(root, cache_dir)?;
     let inv = build.inventory();
     let want = |s: &str| section.as_deref().is_none_or(|w| w == s);
@@ -332,7 +375,11 @@ List one section: cargo requiem assets inventory <icons|lottie|fonts|svg|png|mp3
     Ok(0)
 }
 
-pub fn find(root: &Path, d_prefix: String, cache_dir: Option<PathBuf>) -> Result<i32> {
+pub fn find(
+    root: &Path,
+    d_prefix: String,
+    cache_dir: Option<PathBuf>,
+) -> Result<i32> {
     let build = load_cached_build(root, cache_dir)?;
     let found = build.find_svg(&d_prefix);
     if found.is_empty() {

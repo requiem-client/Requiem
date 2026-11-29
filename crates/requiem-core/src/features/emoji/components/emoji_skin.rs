@@ -1,10 +1,16 @@
-use requiem_ui::control;
 use std::borrow::Cow;
-use std::sync::atomic::{AtomicU8, Ordering};
-use unicode_segmentation::UnicodeSegmentation;
+use std::sync::atomic::{
+    AtomicU8,
+    Ordering,
+};
 
 use emojis::SkinTone;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::control;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use unicode_segmentation::UnicodeSegmentation;
 
 use crate::utils::prefs;
 
@@ -58,7 +64,10 @@ pub fn choose(tone: SkinTone) {
     control::locale_changed();
 }
 
-fn shown_in(emoji: &str, tone: SkinTone) -> Cow<'_, str> {
+fn shown_in(
+    emoji: &str,
+    tone: SkinTone,
+) -> Cow<'_, str> {
     match emojis::get(emoji)
         .filter(|e| e.skin_tone().is_some())
         .and_then(|e| e.with_skin_tone(tone))
@@ -88,7 +97,10 @@ fn is_modifier(c: char) -> bool {
     ('\u{1F3FB}'..='\u{1F3FF}').contains(&c)
 }
 
-fn restyle_in(text: &str, tone: SkinTone) -> Cow<'_, str> {
+fn restyle_in(
+    text: &str,
+    tone: SkinTone,
+) -> Cow<'_, str> {
     if text.is_ascii() || (tone == SkinTone::Default && !text.chars().any(is_modifier)) {
         return Cow::Borrowed(text);
     }

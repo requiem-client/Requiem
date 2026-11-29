@@ -1,9 +1,17 @@
-use skia_safe::{Canvas, Paint, PaintStyle, PathBuilder, Point};
-
-use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use skia_safe::{
+    Canvas,
+    Paint,
+    PaintStyle,
+    PathBuilder,
+    Point,
+};
 
 use super::tooltip::PointerEdge;
+use crate::style::ComputedStyle;
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct PopoverCaretWidget {
     edge: PointerEdge,
@@ -15,7 +23,10 @@ impl PopoverCaretWidget {
     }
 }
 
-fn p(x: f32, y: f32) -> Point {
+fn p(
+    x: f32,
+    y: f32,
+) -> Point {
     Point::new(x, y)
 }
 
@@ -50,7 +61,12 @@ fn stroke_path() -> skia_safe::Path {
 }
 
 impl Widget for PopoverCaretWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let degrees = match self.edge {
             PointerEdge::Bottom => 0.0,
             PointerEdge::Top => 180.0,

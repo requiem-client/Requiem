@@ -1,13 +1,24 @@
-use requiem_ui::widget::primitives;
-use skia_safe::color_filters;
-use skia_safe::surfaces;
 use std::cell::Cell;
 use std::sync::OnceLock;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{
+    Instant,
+    SystemTime,
+    UNIX_EPOCH,
+};
 
 use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{AbsoluteRect, Widget};
-use skia_safe::{Canvas, Paint, Rect};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    primitives,
+};
+use skia_safe::{
+    Canvas,
+    Paint,
+    Rect,
+    color_filters,
+    surfaces,
+};
 
 thread_local! {
 
@@ -43,13 +54,13 @@ fn colored_sprite() -> Option<&'static skia_safe::Image> {
         .as_ref()
 }
 
-fn tinted(mask: &skia_safe::Image, color: skia_safe::Color) -> Option<skia_safe::Image> {
+fn tinted(
+    mask: &skia_safe::Image,
+    color: skia_safe::Color,
+) -> Option<skia_safe::Image> {
     let mut surface = surfaces::raster_n32_premul((mask.width(), mask.height()))?;
     let mut paint = Paint::default();
-    paint.set_color_filter(color_filters::blend(
-        color,
-        skia_safe::BlendMode::SrcIn,
-    ));
+    paint.set_color_filter(color_filters::blend(color, skia_safe::BlendMode::SrcIn));
     surface.canvas().draw_image(mask, (0, 0), Some(&paint));
     Some(surface.image_snapshot())
 }
@@ -69,7 +80,10 @@ fn random_tile() -> (u32, u32) {
     (index % COLS, index / COLS)
 }
 
-fn tile_rect(col: u32, row: u32) -> Rect {
+fn tile_rect(
+    col: u32,
+    row: u32,
+) -> Rect {
     Rect::from_xywh(col as f32 * TILE_PX, row as f32 * TILE_PX, TILE_PX, TILE_PX)
 }
 
@@ -100,14 +114,18 @@ impl Default for EmojiButtonIconWidget {
 }
 
 impl Widget for EmojiButtonIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
             self.hover_started_at.set(Some(Instant::now()));
             self.hover_tile.set(random_tile());
-        } else if !style.is_hovered
-            && self.hover_started_at.take().is_some() {
-                IDLE_TILE.with(|tile| tile.set(random_tile()));
-            }
+        } else if !style.is_hovered && self.hover_started_at.take().is_some() {
+            IDLE_TILE.with(|tile| tile.set(random_tile()));
+        }
 
         let t = match self.hover_started_at.get() {
             Some(started) => (started.elapsed().as_secs_f32() / CROSSFADE_SECS).min(1.0),
@@ -140,13 +158,7 @@ impl Widget for EmojiButtonIconWidget {
                 paint.set_anti_alias(true);
                 paint.set_alpha_f(t);
                 let (col, row) = self.hover_tile.get();
-                primitives::draw_atlas_tile(
-                    canvas,
-                    image,
-                    tile_rect(col, row),
-                    dst,
-                    &paint,
-                );
+                primitives::draw_atlas_tile(canvas, image, tile_rect(col, row), dst, &paint);
             }
         }
     }

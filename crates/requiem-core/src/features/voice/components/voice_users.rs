@@ -1,28 +1,60 @@
-use crate::gateway::member_requests;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui;
-use crate::utils::time;
-use crate::voice_control;
-use requiem_ui::timer;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use requiem_ui::colors::{TEXT_CRITICAL, TEXT_POSITIVE, TEXT_STRONG, TEXT_SUBTLE};
+use requiem_ui::colors::{
+    TEXT_CRITICAL,
+    TEXT_POSITIVE,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
 use requiem_ui::components::{
-    ButtonProps, ButtonVariant, TextProps, TextVariant, TooltipProps, div, icon,
+    ButtonProps,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+    icon,
+};
+use requiem_ui::icons::{
+    HEADPHONES_SLASH,
+    MICROPHONE_SLASH,
+    VIDEO,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::timer;
 use skia_safe::Color;
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
-use crate::models::{Id, User};
-use crate::state::{AppState, VoiceState};
+use crate::gateway::member_requests;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    User,
+};
+use crate::state::{
+    AppState,
+    VoiceState,
+};
 use crate::ui::channel_sidebar::SidebarEnv;
 use crate::ui::classes::voice_users as cls;
-use requiem_ui::icons::{HEADPHONES_SLASH, MICROPHONE_SLASH, VIDEO};
+use crate::ui::{
+    context_menu,
+    context_menus,
+};
+use crate::utils::time;
+use crate::{
+    ui,
+    voice_control,
+};
 
 const CHANNELS_DEFAULT: Color = TEXT_SUBTLE;
 
@@ -57,7 +89,10 @@ pub fn format_elapsed(seconds: u64) -> String {
     }
 }
 
-pub fn channel_timer(state: &AppState, channel_id: Id<ChannelMarker>) -> Option<Node> {
+pub fn channel_timer(
+    state: &AppState,
+    channel_id: Id<ChannelMarker>,
+) -> Option<Node> {
     let started = state.voice.info(channel_id).voice_start_time?;
     if state.voice.in_channel(channel_id).is_empty() {
         return None;
@@ -224,9 +259,7 @@ fn row(
         .child(content)
         .on_context_menu(move |x, y| {
             let (env, target) = (menu_env.clone(), target.clone());
-            context_menu::open(x, y, move || {
-                context_menus::voice_user_items(&env, &target)
-            });
+            context_menu::open(x, y, move || context_menus::voice_user_items(&env, &target));
         })
 }
 
@@ -298,7 +331,10 @@ fn state_icons(voice: &VoiceState) -> Node {
     icons
 }
 
-pub fn in_my_call(state: &AppState, user_id: Id<UserMarker>) -> bool {
+pub fn in_my_call(
+    state: &AppState,
+    user_id: Id<UserMarker>,
+) -> bool {
     let Some(channel) = state.voice.rtc.with_untracked(|r| r.channel_id) else {
         return false;
     };

@@ -1,13 +1,20 @@
-use crate::classes::menu as cls;
-use crate::font_system;
 use std::rc::Rc;
 
 use skia_safe::font_style::Weight;
 
-use super::{TextProps, text};
+use super::{
+    TextProps,
+    text,
+};
+use crate::classes::menu as cls;
+use crate::font_system;
 use crate::node::Node;
 use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{ButtonWidget, PopoverPanelWidget, RadioWidget};
+use crate::widget::primitives::{
+    ButtonWidget,
+    PopoverPanelWidget,
+    RadioWidget,
+};
 
 pub enum MenuItem {
     Action {
@@ -29,7 +36,11 @@ pub enum MenuItem {
 }
 
 impl MenuItem {
-    pub fn radio(label: impl Into<String>, selected: bool, on_click: impl Fn() + 'static) -> Self {
+    pub fn radio(
+        label: impl Into<String>,
+        selected: bool,
+        on_click: impl Fn() + 'static,
+    ) -> Self {
         MenuItem::Radio {
             label: label.into(),
             selected,
@@ -37,7 +48,10 @@ impl MenuItem {
         }
     }
 
-    pub fn action(label: impl Into<String>, on_click: impl Fn() + 'static) -> Self {
+    pub fn action(
+        label: impl Into<String>,
+        on_click: impl Fn() + 'static,
+    ) -> Self {
         MenuItem::Action {
             label: label.into(),
             danger: false,
@@ -47,7 +61,10 @@ impl MenuItem {
         }
     }
 
-    pub fn danger(label: impl Into<String>, on_click: impl Fn() + 'static) -> Self {
+    pub fn danger(
+        label: impl Into<String>,
+        on_click: impl Fn() + 'static,
+    ) -> Self {
         MenuItem::Action {
             label: label.into(),
             danger: true,
@@ -57,14 +74,20 @@ impl MenuItem {
         }
     }
 
-    pub fn with_leading(mut self, node: Node) -> Self {
+    pub fn with_leading(
+        mut self,
+        node: Node,
+    ) -> Self {
         if let MenuItem::Action { leading, .. } = &mut self {
             *leading = Some(node);
         }
         self
     }
 
-    pub fn with_subtitle(mut self, text: impl Into<String>) -> Self {
+    pub fn with_subtitle(
+        mut self,
+        text: impl Into<String>,
+    ) -> Self {
         if let MenuItem::Action { subtitle, .. } = &mut self {
             *subtitle = Some(text.into());
         }
@@ -87,7 +110,7 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                     content: label,
                     size: 14.0,
                     weight: Weight::MEDIUM.into(),
-                    color: skia_safe::Color::from_rgb(0xab, 0xac, 0xb2),
+                    color: skia_safe::Color::from_rgb(0xAB, 0xAC, 0xB2),
                     fonts: Some(fonts.clone()),
                     ..Default::default()
                 })
@@ -114,7 +137,7 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                     content: label,
                     size: 14.0,
                     weight: Weight::MEDIUM.into(),
-                    color: skia_safe::Color::from_rgb(0xab, 0xac, 0xb2),
+                    color: skia_safe::Color::from_rgb(0xAB, 0xAC, 0xB2),
                     fonts: Some(fonts.clone()),
                     ..Default::default()
                 })
@@ -124,7 +147,7 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                         let subtitle = text(TextProps {
                             content: subtitle,
                             size: 12.0,
-                            color: skia_safe::Color::from_rgb(0x96, 0x97, 0x9e),
+                            color: skia_safe::Color::from_rgb(0x96, 0x97, 0x9E),
                             fonts: Some(fonts.clone()),
                             ..Default::default()
                         })

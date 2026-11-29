@@ -1,31 +1,46 @@
-use crate::classes::text_input as classes_text_input;
-use crate::colors::{TEXT_SECONDARY, TEXT_STRONG};
-use crate::colors;
-use crate::event;
-use crate::font_system;
-use crate::icon_handle;
-use crate::paint as crate_paint;
-use crate::style;
-use crate::widget::primitives;
-use crate::widget;
-use skia_safe::Color;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::rc::Rc;
 
+use skia_safe::Color;
+
+use super::container::div;
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::text_input as classes_text_input;
+use crate::colors::{
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
 use crate::font_system::TextFonts;
 use crate::node::Node;
 use crate::signal::Signal;
-use std::cell::Cell;
-use std::rc::Rc;
-
-use crate::widget::Widget;
 use crate::widget::primitives::{
-    AutocompleteTrigger, ButtonWidget, DynamicAutocomplete, EmojiProvider, MarkdownFeatures,
-    TextInputWidget, TextWidget,
+    AutocompleteTrigger,
+    ButtonWidget,
+    DynamicAutocomplete,
+    EmojiProvider,
+    MarkdownFeatures,
+    TextInputWidget,
+    TextWidget,
 };
-
-use super::text::{TextProps, text};
-
-use super::container::div;
+use crate::widget::{
+    Widget,
+    primitives,
+};
+use crate::{
+    colors,
+    event,
+    font_system,
+    icon_handle,
+    paint as crate_paint,
+    style,
+    widget,
+};
 
 #[derive(Default)]
 /// Current text after each edit.
@@ -430,15 +445,11 @@ pub fn text_input(props: TextInputProps) -> Node {
             .class(classes_text_input::INPUT_ROW)
             .focus_ring_host();
         if let Some(leading) = leading {
-            row = row
-                .class(classes_text_input::HAS_LEADING)
-                .child(leading);
+            row = row.class(classes_text_input::HAS_LEADING).child(leading);
         }
         row = row.child(inner);
         if let Some(trailing) = trailing {
-            row = row
-                .class(classes_text_input::HAS_TRAILING)
-                .child(trailing);
+            row = row.class(classes_text_input::HAS_TRAILING).child(trailing);
         }
         state_classes(row)
     } else {
@@ -471,9 +482,7 @@ pub fn text_input(props: TextInputProps) -> Node {
         return input_box;
     }
 
-    let mut field = div()
-        .class(classes_text_input::FIELD)
-        .child(input_box);
+    let mut field = div().class(classes_text_input::FIELD).child(input_box);
     if error.is_some() || helper_text.is_some() || counter.is_some() {
         let mut helper_row = div().class(classes_text_input::HELPER_ROW);
         let mut left = div().class(classes_text_input::HELPER_TEXT);
@@ -506,16 +515,12 @@ pub fn input_accessory(
 ) -> Node {
     Node::new("button", ButtonWidget::new().with_on_click(on_click))
         .class(classes_text_input::ACCESSORY)
-        .child(
-            super::icon::icon(icon_path, TEXT_STRONG)
-                .class(classes_text_input::ACCESSORY_ICON),
-        )
+        .child(super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::ACCESSORY_ICON))
 }
 
 pub fn input_leading_icon(icon_path: impl icon_handle::IconPath) -> Node {
     div().class(classes_text_input::LEADING_ICON).child(
-        super::icon::icon(icon_path, TEXT_STRONG)
-            .class(classes_text_input::LEADING_ICON_GLYPH),
+        super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::LEADING_ICON_GLYPH),
     )
 }
 
@@ -529,7 +534,11 @@ struct CharCountWidget {
 }
 
 impl CharCountWidget {
-    fn new(count: Rc<Cell<usize>>, max: usize, fonts: &TextFonts) -> Self {
+    fn new(
+        count: Rc<Cell<usize>>,
+        max: usize,
+        fonts: &TextFonts,
+    ) -> Self {
         let make = |t: String| {
             TextWidget::new(
                 t,

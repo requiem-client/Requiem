@@ -1,23 +1,37 @@
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
+use std::sync::{
+    OnceLock,
+    RwLock,
+};
+use std::time::{
+    Duration,
+    SystemTime,
+};
+use std::{
+    collections,
+    time as std_time,
+};
+
+use base64::Engine;
 use base64::engine::general_purpose;
+use requiem_updater::sources;
+use serde::Serialize;
+use serde_json::{
+    Value,
+    json,
+};
+use tokio::time;
+use wreq::header::{
+    HeaderMap,
+    HeaderValue,
+};
+
 use crate::gateway::qos;
 use crate::net_profile;
 use crate::utils::prefs;
-use requiem_updater::sources;
-use serde_json::Value;
-use serde_json::json;
-use std::collections;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
-use std::sync::{OnceLock, RwLock};
-use std::time as std_time;
-use std::time::Duration;
-use std::time::SystemTime;
-use tokio::time;
-use wreq::header::HeaderMap;
-use wreq::header::HeaderValue;
-
-use base64::Engine;
-use serde::Serialize;
 
 pub const RELEASE_CHANNEL: &str = "stable";
 
@@ -513,7 +527,10 @@ impl SuperProperties {
         )
     }
 
-    fn with_gateway_extras(&self, extra: Map) -> Value {
+    fn with_gateway_extras(
+        &self,
+        extra: Map,
+    ) -> Value {
         let mut map = self.with_live_state();
         map.extend(extra);
         map.insert("installation_id".into(), installation_id().into());
@@ -577,15 +594,15 @@ fn fallback_desktop_properties() -> Map {
     );
     put("client_event_source", Value::Null);
     put("launch_signature", signature.clone().into());
-    put(
-        "client_heartbeat_session_id",
-        qos::session_id().into(),
-    );
+    put("client_heartbeat_session_id", qos::session_id().into());
     put("client_app_state", "focused".into());
     map
 }
 
-pub fn api_headers(origin: &str, super_properties: &SuperProperties) -> HeaderMap {
+pub fn api_headers(
+    origin: &str,
+    super_properties: &SuperProperties,
+) -> HeaderMap {
     let mut headers = HeaderMap::new();
     let mut put = |name: &'static str, value: &str| {
         if let Ok(value) = HeaderValue::from_str(value) {
@@ -630,7 +647,10 @@ mod tests {
     #[test]
     fn linux_presents_as_windows_and_the_others_as_themselves() {
         assert_eq!(Platform::presented_for(Platform::Linux), Platform::Windows);
-        assert_eq!(Platform::presented_for(Platform::Windows), Platform::Windows);
+        assert_eq!(
+            Platform::presented_for(Platform::Windows),
+            Platform::Windows
+        );
         assert_eq!(Platform::presented_for(Platform::MacOs), Platform::MacOs);
         let windows = Platform::Windows;
         assert_eq!(windows.user_agent_os(), "Windows NT 10.0; Win64; x64");

@@ -1,9 +1,15 @@
-use crate::models::id::marker::GuildMarker;
-use crate::models::id::marker;
-use crate::models::{Guild, Id, Role};
+use super::super::{
+    HttpClient,
+    RestError,
+};
 use crate::models;
-
-use super::super::{HttpClient, RestError};
+use crate::models::id::marker;
+use crate::models::id::marker::GuildMarker;
+use crate::models::{
+    Guild,
+    Id,
+    Role,
+};
 
 pub async fn get_my_guilds(http: &HttpClient) -> Result<Vec<Guild>, RestError> {
     let response = http
@@ -75,7 +81,10 @@ impl RoleEdit {
     }
 }
 
-pub async fn create_role(http: &HttpClient, guild_id: Id<GuildMarker>) -> Result<Role, String> {
+pub async fn create_role(
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+) -> Result<Role, String> {
     let body = serde_json::json!({ "name": "new role", "color": 0, "colors": { "primary_color": 0, "secondary_color": null, "tertiary_color": null }, "permissions": "0" });
     let response = http
         .request_with_json(
@@ -278,7 +287,10 @@ pub async fn update_guild_profile(
     Ok(())
 }
 
-pub async fn leave_guild(http: &HttpClient, guild_id: Id<GuildMarker>) -> Result<(), String> {
+pub async fn leave_guild(
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+) -> Result<(), String> {
     http.request_with_json(
         "DELETE /users/@me/guilds/:id",
         wreq::Method::DELETE,
@@ -290,7 +302,10 @@ pub async fn leave_guild(http: &HttpClient, guild_id: Id<GuildMarker>) -> Result
     Ok(())
 }
 
-pub async fn delete_guild(http: &HttpClient, guild_id: Id<GuildMarker>) -> Result<(), String> {
+pub async fn delete_guild(
+    http: &HttpClient,
+    guild_id: Id<GuildMarker>,
+) -> Result<(), String> {
     http.request(
         "POST /guilds/:id/delete",
         wreq::Method::POST,

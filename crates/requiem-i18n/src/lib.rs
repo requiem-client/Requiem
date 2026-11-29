@@ -1,8 +1,15 @@
 use std::borrow::Cow;
-use std::sync::{Arc, RwLock};
+use std::sync::{
+    Arc,
+    RwLock,
+};
 
 use fluent_bundle::concurrent::FluentBundle;
-use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
+use fluent_bundle::{
+    FluentArgs,
+    FluentResource,
+    FluentValue,
+};
 use unic_langid::LanguageIdentifier;
 
 pub const FALLBACK: &str = "en-US";
@@ -167,7 +174,10 @@ impl Url {
     }
 }
 
-pub fn masked_link(label: &str, url: &str) -> Markdown {
+pub fn masked_link(
+    label: &str,
+    url: &str,
+) -> Markdown {
     Markdown(format!("[{}]({})", escape(label), Url::new(url).0))
 }
 
@@ -183,7 +193,11 @@ impl Mention {
 
 pub struct Emoji;
 impl Emoji {
-    pub fn custom(name: &str, id: u64, animated: bool) -> Markdown {
+    pub fn custom(
+        name: &str,
+        id: u64,
+        animated: bool,
+    ) -> Markdown {
         Markdown(format!("<{}:{name}:{id}>", if animated { "a" } else { "" }))
     }
 }
@@ -204,13 +218,20 @@ impl Args {
         self.markdown = true;
         self
     }
-    pub fn with(mut self, name: &'static str, value: impl Into<Value>) -> Self {
+    pub fn with(
+        mut self,
+        name: &'static str,
+        value: impl Into<Value>,
+    ) -> Self {
         self.values.push((name, value.into()));
         self
     }
 }
 
-pub fn tr(key: &str, args: &Args) -> String {
+pub fn tr(
+    key: &str,
+    args: &Args,
+) -> String {
     ensure_init();
     let mut fluent_args = FluentArgs::new();
     for (name, value) in &args.values {
@@ -294,11 +315,14 @@ macro_rules! md {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
-    use std::fs;
     use std::path::Path;
-    use std::path;
-    use super::*;
     use std::sync::Mutex;
+    use std::{
+        fs,
+        path,
+    };
+
+    use super::*;
 
     static LOCK: Mutex<()> = Mutex::new(());
 
@@ -385,7 +409,10 @@ mod tests {
 
     #[test]
     fn every_key_used_in_the_source_exists() {
-        fn rust_files(dir: &Path, out: &mut Vec<path::PathBuf>) {
+        fn rust_files(
+            dir: &Path,
+            out: &mut Vec<path::PathBuf>,
+        ) {
             let Ok(entries) = fs::read_dir(dir) else {
                 return;
             };

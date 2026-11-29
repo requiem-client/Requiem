@@ -1,16 +1,23 @@
-use crate::classes::text_link as classes_text_link;
-use crate::colors::{TEXT_ANCHOR, TEXT_LINK};
-use crate::font_system;
-use crate::typography;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
+use super::button::OnClick;
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::text_link as classes_text_link;
+use crate::colors::{
+    TEXT_ANCHOR,
+    TEXT_LINK,
+};
 use crate::font_system::TextFonts;
 use crate::node::Node;
 use crate::widget::primitives::ButtonWidget;
-
-use super::button::OnClick;
-use super::text::{TextProps, text};
+use crate::{
+    font_system,
+    typography,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum TextLinkVariant {
@@ -69,7 +76,10 @@ crate::builder_fields!(TextLinkProps {
 });
 
 impl TextLinkProps {
-    pub fn new(label: impl Into<String>, on_click: impl Into<OnClick>) -> Self {
+    pub fn new(
+        label: impl Into<String>,
+        on_click: impl Into<OnClick>,
+    ) -> Self {
         Self {
             label: label.into(),
             on_click: on_click.into(),
@@ -86,9 +96,9 @@ pub fn text_link(props: TextLinkProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let color = match props.variant {
         TextLinkVariant::Primary => TEXT_LINK,
-        TextLinkVariant::Secondary => Color::from_argb(255, 0xfb, 0xfb, 0xfb),
+        TextLinkVariant::Secondary => Color::from_argb(255, 0xFB, 0xFB, 0xFB),
         TextLinkVariant::AlwaysWhite => Color::WHITE,
-        TextLinkVariant::Critical => Color::from_argb(255, 0xf8, 0x7e, 0x7a),
+        TextLinkVariant::Critical => Color::from_argb(255, 0xF8, 0x7E, 0x7A),
         TextLinkVariant::Anchor => TEXT_ANCHOR,
     };
     let (size, weight) = if let Some(variant) = props.inline_variant {

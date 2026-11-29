@@ -1,8 +1,17 @@
-use skia_safe::{Canvas, Paint, PaintStyle, PathBuilder, Point};
+use skia_safe::{
+    Canvas,
+    Paint,
+    PaintStyle,
+    PathBuilder,
+    Point,
+};
 
 use crate::components::tooltip::TooltipState;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
 
 pub struct TooltipAnchorWidget {
     state: TooltipState,
@@ -15,11 +24,17 @@ impl TooltipAnchorWidget {
 }
 
 impl Widget for TooltipAnchorWidget {
-    fn hover_path_changed(&mut self, inside: bool) {
+    fn hover_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         self.state.set_hovered(inside);
     }
 
-    fn press_path_changed(&mut self, inside: bool) {
+    fn press_path_changed(
+        &mut self,
+        inside: bool,
+    ) {
         if inside {
             self.state.pressed();
         }
@@ -56,7 +71,12 @@ pub const CARET_WIDTH: f32 = 16.0;
 pub const CARET_HEIGHT: f32 = 10.0;
 
 impl Widget for TooltipPointerWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let degrees = match self.edge {
             PointerEdge::Bottom => 0.0,
             PointerEdge::Top => 180.0,

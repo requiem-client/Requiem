@@ -1,37 +1,85 @@
-use chrono::TimeZone;
-use crate::models::Permissions;
-use crate::models;
-use crate::rest::endpoints::user_guild_settings;
-use crate::ui::classes::notification_settings;
-use crate::ui::classes::notification_settings as cls;
-use crate::ui::guild_settings;
-use crate::ui;
-use crate::utils::link;
-use requiem_ui::colors;
-use requiem_ui::signal as requiem_ui_signal;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use chrono::TimeZone;
 use requiem_ui::components::{
-    ButtonProps, ButtonVariant, ContextItem, FormItemProps, ModalProps, ModalSize, RadioGroupProps,
-    RadioOption, SelectOption, SelectProps, SelectSearch, StackProps, SwitchProps, TextLinkProps,
-    TextProps, TextVariant, checkbox_indicator, div, icon,
+    ButtonProps,
+    ButtonVariant,
+    ContextItem,
+    FormItemProps,
+    ModalProps,
+    ModalSize,
+    RadioGroupProps,
+    RadioOption,
+    SelectOption,
+    SelectProps,
+    SelectSearch,
+    StackProps,
+    SwitchProps,
+    TextLinkProps,
+    TextProps,
+    TextVariant,
+    checkbox_indicator,
+    div,
+    icon,
 };
 use requiem_ui::control::section;
+use requiem_ui::icons::CIRCLE_X;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
-use requiem_ui::widget::anim::{ToggleMemo, ToggleState};
-use requiem_ui::widget::{WidgetId, WidgetTree};
-use serde_json::{Value, json};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
+use requiem_ui::{
+    colors,
+    signal as requiem_ui_signal,
+};
+use serde_json::{
+    Value,
+    json,
+};
 
-use crate::models::id::marker::{ChannelMarker, GuildMarker};
-use crate::models::{Channel, Id};
-use crate::state::{AppState, ChannelOverride, GuildSettings, Mute};
-use crate::ui::context_menu as menu;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Permissions,
+};
+use crate::rest::endpoints::user_guild_settings;
+use crate::state::{
+    AppState,
+    ChannelOverride,
+    GuildSettings,
+    Mute,
+};
+use crate::ui::classes::{
+    notification_settings,
+    notification_settings as cls,
+};
 use crate::ui::dialog::Dialog;
 use crate::ui::home::HomeEnv;
-use requiem_ui::icons::CIRCLE_X;
+use crate::ui::{
+    context_menu as menu,
+    guild_settings,
+};
+use crate::utils::link;
+use crate::{
+    models,
+    ui,
+};
 
 const DURATIONS: [(i64, &str); 6] = [
     (900, "notification-settings-for-15-minutes"),
@@ -70,15 +118,17 @@ fn env() -> Option<HomeEnv> {
     ENV.with(|e| e.borrow().clone()).map(|factory| factory())
 }
 
-fn save(guild_id: Id<GuildMarker>, changes: Value, local: impl FnOnce(&mut GuildSettings)) {
+fn save(
+    guild_id: Id<GuildMarker>,
+    changes: Value,
+    local: impl FnOnce(&mut GuildSettings),
+) {
     let Some(env) = env() else { return };
     env.state.guild_settings.apply_local(guild_id, local);
     let (http, state) = (env.http.clone(), env.state.clone());
     guild_settings::run(
         &env.queries,
-        move || async move {
-            user_guild_settings::update(&http, guild_id, &changes).await
-        },
+        move || async move { user_guild_settings::update(&http, guild_id, &changes).await },
         move |result| match result {
             Ok(entry) => state.guild_settings.replace(&entry),
             Err(_) => menu::notify_failure(&requiem_i18n::t!("notification-settings-save-failed")),
@@ -112,7 +162,10 @@ fn timed_mute(seconds: i64) -> (Value, Mute) {
     )
 }
 
-pub fn mute_guild(guild_id: Id<GuildMarker>, seconds: Option<i64>) {
+pub fn mute_guild(
+    guild_id: Id<GuildMarker>,
+    seconds: Option<i64>,
+) {
     match seconds {
         Some(seconds) => {
             let (changes, mute) = timed_mute(seconds);
@@ -133,7 +186,10 @@ pub fn unmute_guild(guild_id: Id<GuildMarker>) {
     });
 }
 
-pub fn set_guild_level(guild_id: Id<GuildMarker>, level: u8) {
+pub fn set_guild_level(
+    guild_id: Id<GuildMarker>,
+    level: u8,
+) {
     save(
         guild_id,
         json!({ "message_notifications": level }),
@@ -141,19 +197,28 @@ pub fn set_guild_level(guild_id: Id<GuildMarker>, level: u8) {
     );
 }
 
-fn set_suppress_everyone(guild_id: Id<GuildMarker>, on: bool) {
+fn set_suppress_everyone(
+    guild_id: Id<GuildMarker>,
+    on: bool,
+) {
     save(guild_id, json!({ "suppress_everyone": on }), move |s| {
         s.suppress_everyone = on
     });
 }
 
-fn set_suppress_roles(guild_id: Id<GuildMarker>, on: bool) {
+fn set_suppress_roles(
+    guild_id: Id<GuildMarker>,
+    on: bool,
+) {
     save(guild_id, json!({ "suppress_roles": on }), move |s| {
         s.suppress_roles = on
     });
 }
 
-fn set_suppress_highlights(guild_id: Id<GuildMarker>, on: bool) {
+fn set_suppress_highlights(
+    guild_id: Id<GuildMarker>,
+    on: bool,
+) {
     let value = if on {
         HIGHLIGHTS_DISABLED
     } else {
@@ -164,13 +229,19 @@ fn set_suppress_highlights(guild_id: Id<GuildMarker>, on: bool) {
     });
 }
 
-fn set_mute_events(guild_id: Id<GuildMarker>, on: bool) {
+fn set_mute_events(
+    guild_id: Id<GuildMarker>,
+    on: bool,
+) {
     save(guild_id, json!({ "mute_scheduled_events": on }), move |s| {
         s.mute_scheduled_events = on
     });
 }
 
-fn set_mobile_push(guild_id: Id<GuildMarker>, on: bool) {
+fn set_mobile_push(
+    guild_id: Id<GuildMarker>,
+    on: bool,
+) {
     save(guild_id, json!({ "mobile_push": on }), move |s| {
         s.mobile_push = on
     });
@@ -195,13 +266,20 @@ pub fn mute_channel(
     }
 }
 
-pub fn unmute_channel(guild_id: Id<GuildMarker>, channel_id: Id<ChannelMarker>) {
+pub fn unmute_channel(
+    guild_id: Id<GuildMarker>,
+    channel_id: Id<ChannelMarker>,
+) {
     save_override(guild_id, channel_id, json!({ "muted": false }), |o| {
         o.muted = Mute::default()
     });
 }
 
-pub fn set_channel_level(guild_id: Id<GuildMarker>, channel_id: Id<ChannelMarker>, level: u8) {
+pub fn set_channel_level(
+    guild_id: Id<GuildMarker>,
+    channel_id: Id<ChannelMarker>,
+    level: u8,
+) {
     save_override(
         guild_id,
         channel_id,
@@ -230,11 +308,17 @@ fn set_override_mute(
     );
 }
 
-fn remove_override(guild_id: Id<GuildMarker>, channel_id: Id<ChannelMarker>) {
+fn remove_override(
+    guild_id: Id<GuildMarker>,
+    channel_id: Id<ChannelMarker>,
+) {
     set_override_mute(guild_id, channel_id, DEFAULT, false);
 }
 
-fn guild_default(state: &AppState, guild_id: Id<GuildMarker>) -> u8 {
+fn guild_default(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> u8 {
     state
         .guilds
         .find(guild_id)
@@ -262,14 +346,15 @@ fn muted_until(until_ms: i64) -> Option<String> {
     ))
 }
 
-fn sidebar_order(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<Channel> {
+fn sidebar_order(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<Channel> {
     let mut channels: Vec<Channel> = state
         .channels
         .by_guild
         .with(|all| all.get(&guild_id).cloned().unwrap_or_default());
-    channels.retain(|c| {
-        state.can(c, Permissions::VIEW_CHANNEL) && !matches!(c.kind, 10..=12)
-    });
+    channels.retain(|c| state.can(c, Permissions::VIEW_CHANNEL) && !matches!(c.kind, 10..=12));
     channels.sort_by_key(|c| c.position.unwrap_or(0));
     let mut out: Vec<Channel> = channels
         .iter()
@@ -302,11 +387,17 @@ fn duration_items(on_pick: impl Fn(i64) + Clone + 'static) -> Vec<ContextItem> {
         .collect()
 }
 
-pub fn guild_items(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<ContextItem> {
+pub fn guild_items(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<ContextItem> {
     requiem_ui_signal::untrack(|| guild_items_now(state, guild_id))
 }
 
-fn guild_items_now(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<ContextItem> {
+fn guild_items_now(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<ContextItem> {
     let mute = match state.guild_settings.guild_mute(guild_id) {
         Some(mute) => {
             let item = ContextItem::action(
@@ -339,7 +430,10 @@ fn guild_items_now(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<ContextIt
     vec![mute, notifications]
 }
 
-fn guild_notification_items(state: &AppState, guild_id: Id<GuildMarker>) -> Vec<ContextItem> {
+fn guild_notification_items(
+    state: &AppState,
+    guild_id: Id<GuildMarker>,
+) -> Vec<ContextItem> {
     let settings = state.guild_settings.of(guild_id);
     let level = state
         .guild_settings
@@ -526,7 +620,10 @@ fn close_pickers() {
     DURATION_OPEN.with(|o| o.set(false));
 }
 
-fn switch_state(key: &'static str, on: bool) -> ToggleState {
+fn switch_state(
+    key: &'static str,
+    on: bool,
+) -> ToggleState {
     SWITCHES.with(|s| {
         s.borrow_mut()
             .entry(key)
@@ -787,11 +884,8 @@ fn override_picker(
         .iter()
         .filter(|c| !overridden.iter().any(|(o, _)| o.id == c.id))
         .map(|c| {
-            let glyph = icon(
-                ui::channel_icon(state, c),
-                colors::TEXT_MUTED,
-            )
-            .class(cls::OPTION_ICON);
+            let glyph =
+                icon(ui::channel_icon(state, c), colors::TEXT_MUTED).class(cls::OPTION_ICON);
             let mut option =
                 SelectOption::new(c.id.to_string(), c.name.clone().unwrap_or_default())
                     .with_leading(glyph);
@@ -957,12 +1051,9 @@ fn override_row(
     let name_cell = div()
         .class(cls::NAME_CELL)
         .child(
-            icon(
-                ui::channel_icon(state, channel),
-                colors::TEXT_MUTED,
-            )
-            .class(cls::ROW_ICON)
-            .class(cls::LIGHTEN),
+            icon(ui::channel_icon(state, channel), colors::TEXT_MUTED)
+                .class(cls::ROW_ICON)
+                .class(cls::LIGHTEN),
         )
         .child(names);
 
@@ -1012,7 +1103,11 @@ fn override_row(
         .child(remove)
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, env: Rc<dyn Fn() -> HomeEnv>) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    env: Rc<dyn Fn() -> HomeEnv>,
+) -> Effect {
     ENV.with(|e| *e.borrow_mut() = Some(env.clone()));
     section(tree, parent, move || {
         if DIALOG.with(Dialog::is_mounted) {

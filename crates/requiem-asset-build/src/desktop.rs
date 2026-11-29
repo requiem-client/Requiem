@@ -1,15 +1,17 @@
-use std::hash::BuildHasher;
-use std::hash::Hasher;
+use std::collections::hash_map::RandomState;
+use std::hash::{
+    BuildHasher,
+    Hasher,
+};
 use std::io::Read;
 
-use serde_json::Value;
-
-use crate::Error;
 use brotli::Decompressor;
 use reqwest::Client;
-use std::collections::hash_map::RandomState;
+use serde_json::Value;
 use tar::Archive;
 use tokio::task;
+
+use crate::Error;
 
 const MANIFEST: &str = "https://updates.discord.com/distributions/app/manifests/latest";
 
@@ -80,7 +82,10 @@ pub async fn manifest(
     })
 }
 
-pub async fn scan(client: &Client, manifest: &Manifest) -> Result<DesktopInfo, Error> {
+pub async fn scan(
+    client: &Client,
+    manifest: &Manifest,
+) -> Result<DesktopInfo, Error> {
     let package = client
         .get(&manifest.package_url)
         .send()
@@ -100,7 +105,10 @@ pub async fn scan(client: &Client, manifest: &Manifest) -> Result<DesktopInfo, E
     })
 }
 
-pub async fn probe(client: &Client, channel: &str) -> Result<DesktopInfo, Error> {
+pub async fn probe(
+    client: &Client,
+    channel: &str,
+) -> Result<DesktopInfo, Error> {
     scan(client, &manifest(client, channel, "win", "x64").await?).await
 }
 
@@ -122,7 +130,10 @@ pub fn versions_in_package(distro: &[u8]) -> Result<(String, String), Error> {
     Err(Error::Other("package has no files/Discord.exe".into()))
 }
 
-fn version_after(haystack: &[u8], marker: &[u8]) -> Option<String> {
+fn version_after(
+    haystack: &[u8],
+    marker: &[u8],
+) -> Option<String> {
     let mut from = 0;
     while let Some(pos) = haystack[from..]
         .windows(marker.len())

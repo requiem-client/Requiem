@@ -1,43 +1,70 @@
-use crate::images;
-use crate::models;
-use crate::ui::classes::attachments;
-use crate::ui::classes::attachments as css;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{
+    Duration,
+    SystemTime,
+};
+use std::{
+    env,
+    fs,
+    path,
+    process,
+    time as std_time,
+};
+
+use requiem_ui::clipboard;
+use requiem_ui::colors::TEXT_CRITICAL;
+use requiem_ui::components::{
+    ButtonVariant,
+    ModalSize,
+    StackProps,
+    TextVariant,
+    forget_progress,
+};
+use requiem_ui::icons::IconPath;
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::{
+    ToggleMemo,
+    ToggleState,
+};
+use requiem_ui::widget::primitives::ClickAreaWidget;
+use skia_safe::{
+    Image,
+    images as skia_safe_images,
+};
+
+use crate::models::Id;
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::rest::endpoints::attachments::MAX_ATTACHMENTS_PER_MESSAGE;
+use crate::ui::classes::{
+    attachments,
+    attachments as css,
+};
 use crate::ui::media_viewer;
-use crate::ui;
+use crate::uploads::{
+    UploadFile,
+    UploadProgress,
+};
 use crate::utils::time;
 #[cfg(feature = "video")]
 use crate::video_thumb;
-use requiem_ui::clipboard;
-use requiem_ui::colors::TEXT_CRITICAL;
-use requiem_ui::components::StackProps;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::forget_progress;
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::icons::IconPath;
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::primitives::ClickAreaWidget;
-use skia_safe::images as skia_safe_images;
-use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
-use std::env;
-use std::fs;
-use std::path::PathBuf;
-use std::path;
-use std::process;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time as std_time;
-use std::time::Duration;
-use std::time::SystemTime;
-
-use requiem_ui::signal::{Signal, signal};
-use requiem_ui::widget::anim::ToggleState;
-use skia_safe::Image;
-
-use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::rest::endpoints::attachments::MAX_ATTACHMENTS_PER_MESSAGE;
-use crate::uploads::{UploadFile, UploadProgress};
+use crate::{
+    images,
+    models,
+    ui,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FileKind {
@@ -374,12 +401,19 @@ impl AttachmentsState {
         id
     }
 
-    pub fn count(&self, channel: Id<ChannelMarker>) -> usize {
+    pub fn count(
+        &self,
+        channel: Id<ChannelMarker>,
+    ) -> usize {
         self.pending
             .with_untracked(|all| all.get(&channel).map_or(0, Vec::len))
     }
 
-    pub fn add_paths(&self, channel: Id<ChannelMarker>, paths: Vec<PathBuf>) -> AddResult {
+    pub fn add_paths(
+        &self,
+        channel: Id<ChannelMarker>,
+        paths: Vec<PathBuf>,
+    ) -> AddResult {
         let mut result = AddResult::default();
         let mut added = Vec::new();
         for path in paths {
@@ -436,7 +470,11 @@ impl AttachmentsState {
         result
     }
 
-    pub fn remove(&self, channel: Id<ChannelMarker>, id: u64) {
+    pub fn remove(
+        &self,
+        channel: Id<ChannelMarker>,
+        id: u64,
+    ) {
         let mut removed = None;
         self.pending.update(|all| {
             if let Some(list) = all.get_mut(&channel) {
@@ -469,11 +507,19 @@ impl AttachmentsState {
         });
     }
 
-    pub fn toggle_spoiler(&self, channel: Id<ChannelMarker>, id: u64) {
+    pub fn toggle_spoiler(
+        &self,
+        channel: Id<ChannelMarker>,
+        id: u64,
+    ) {
         self.update_file(channel, id, |a| a.spoiler = !a.spoiler);
     }
 
-    pub fn open_modify(&self, channel: Id<ChannelMarker>, id: u64) {
+    pub fn open_modify(
+        &self,
+        channel: Id<ChannelMarker>,
+        id: u64,
+    ) {
         let Some(file) = self.pending.with_untracked(|all| {
             all.get(&channel)
                 .and_then(|list| list.iter().find(|a| a.id == id).cloned())
@@ -558,7 +604,7 @@ impl AttachmentsState {
         }
         let created_ms = time::now_ms() as i64;
 
-        let nonce = time::snowflake_at(created_ms) | (self.next_id() & 0x3f_ffff);
+        let nonce = time::snowflake_at(created_ms) | (self.next_id() & 0x3F_FFFF);
         let uploads: Vec<UploadFile> = files.iter().map(PendingAttachment::to_upload).collect();
         let total = files
             .iter()
@@ -579,7 +625,11 @@ impl AttachmentsState {
         Some((nonce, uploads))
     }
 
-    pub fn progress(&self, nonce: u64, progress: UploadProgress) {
+    pub fn progress(
+        &self,
+        nonce: u64,
+        progress: UploadProgress,
+    ) {
         self.uploads.update(|list| {
             if let Some(upload) = list.iter_mut().find(|u| u.nonce == nonce) {
                 upload.sent = progress.sent;
@@ -588,7 +638,10 @@ impl AttachmentsState {
         });
     }
 
-    fn take_upload(&self, nonce: u64) -> Option<PendingUpload> {
+    fn take_upload(
+        &self,
+        nonce: u64,
+    ) -> Option<PendingUpload> {
         let index = self
             .uploads
             .with_untracked(|list| list.iter().position(|u| u.nonce == nonce))?;
@@ -598,17 +651,26 @@ impl AttachmentsState {
         taken
     }
 
-    pub fn sent(&self, nonce: u64) {
+    pub fn sent(
+        &self,
+        nonce: u64,
+    ) {
         self.take_upload(nonce);
     }
 
-    pub fn message_created(&self, nonce: &str) {
+    pub fn message_created(
+        &self,
+        nonce: &str,
+    ) {
         if let Ok(nonce) = nonce.parse::<u64>() {
             self.sent(nonce);
         }
     }
 
-    pub fn cancelled(&self, nonce: u64) -> Option<(Id<ChannelMarker>, String)> {
+    pub fn cancelled(
+        &self,
+        nonce: u64,
+    ) -> Option<(Id<ChannelMarker>, String)> {
         self.take_upload(nonce).map(|u| (u.channel, u.content))
     }
 
@@ -646,31 +708,63 @@ impl AttachmentsState {
         Some((upload.channel, upload.content))
     }
 
-    pub fn dismiss_notice(&self, id: u64) {
+    pub fn dismiss_notice(
+        &self,
+        id: u64,
+    ) {
         self.notices.update(|list| list.retain(|n| n.id != id));
     }
 }
 
 use requiem_ui::components::{
-    ButtonProps, CheckboxProps, ConfirmModalProps, FormItemProps, ModalProps, TextInputProps,
-    TextProps, TooltipPosition, TooltipProps, div, icon, tooltip,
+    ButtonProps,
+    CheckboxProps,
+    ConfirmModalProps,
+    FormItemProps,
+    ModalProps,
+    TextInputProps,
+    TextProps,
+    TooltipPosition,
+    TooltipProps,
+    div,
+    icon,
+    tooltip,
+};
+use requiem_ui::icons::{
+    EYE,
+    EYE_SLASH,
+    PENCIL,
+    TRASH,
 };
 use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{HScrollWidget, ImageWidget};
+use requiem_ui::widget::primitives::{
+    HScrollWidget,
+    ImageWidget,
+};
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
-use crate::ui::{TEXT_DEFAULT, TEXT_SECONDARY};
-use requiem_ui::icons::{EYE, EYE_SLASH, PENCIL, TRASH};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+};
 
 const MEDIA_WIDTH: f32 = 200.0;
 const MEDIA_HEIGHT: f32 = 174.0;
 
-pub fn thumbnail_size(image_width: f32, image_height: f32) -> (f32, f32) {
+pub fn thumbnail_size(
+    image_width: f32,
+    image_height: f32,
+) -> (f32, f32) {
     fit_within(image_width, image_height, MEDIA_WIDTH, MEDIA_HEIGHT)
 }
 
-fn fit_within(image_width: f32, image_height: f32, max_width: f32, max_height: f32) -> (f32, f32) {
+fn fit_within(
+    image_width: f32,
+    image_height: f32,
+    max_width: f32,
+    max_height: f32,
+) -> (f32, f32) {
     if image_width <= 0.0 || image_height <= 0.0 {
         return (max_width, max_height);
     }
@@ -690,7 +784,10 @@ pub struct TrayViewer {
 }
 
 impl TrayViewer {
-    fn open(&self, file: &PendingAttachment) {
+    fn open(
+        &self,
+        file: &PendingAttachment,
+    ) {
         let bytes = match fs::read(&file.path) {
             Ok(bytes) => bytes,
             Err(err) => {
@@ -750,7 +847,10 @@ pub fn build_tray(
     })
 }
 
-pub fn paste_from_clipboard(state: &AttachmentsState, channel: Id<ChannelMarker>) -> bool {
+pub fn paste_from_clipboard(
+    state: &AttachmentsState,
+    channel: Id<ChannelMarker>,
+) -> bool {
     let files = clipboard::get_files();
     if !files.is_empty() {
         state.add_paths(channel, files);
@@ -768,7 +868,11 @@ pub fn paste_from_clipboard(state: &AttachmentsState, channel: Id<ChannelMarker>
     state.add_paths(channel, vec![path]).added > 0
 }
 
-fn write_pasted_png(width: usize, height: usize, rgba: &[u8]) -> Option<PathBuf> {
+fn write_pasted_png(
+    width: usize,
+    height: usize,
+    rgba: &[u8],
+) -> Option<PathBuf> {
     let info = skia_safe::ImageInfo::new(
         (width as i32, height as i32),
         skia_safe::ColorType::RGBA8888,
@@ -788,7 +892,10 @@ fn write_pasted_png(width: usize, height: usize, rgba: &[u8]) -> Option<PathBuf>
     Some(path)
 }
 
-pub fn build_drop_overlay(state: &AttachmentsState, channel_name: Option<String>) -> Node {
+pub fn build_drop_overlay(
+    state: &AttachmentsState,
+    channel_name: Option<String>,
+) -> Node {
     let state = state.clone();
     let idle = state.drag_hover.clone();
     Node::reactive(move || {
@@ -849,7 +956,7 @@ pub fn spoiler_pill() -> Node {
     let label = TextProps::new(requiem_i18n::t!("common-spoiler"), 15.0_f32)
         .line_height(15.0_f32)
         .weight(Weight::SEMI_BOLD)
-        .color(Color::from_rgb(0xe4, 0xe4, 0xe6))
+        .color(Color::from_rgb(0xE4, 0xE4, 0xE6))
         .build();
     div()
         .class(css::SPOILER_PILL_HOLDER)
@@ -911,8 +1018,7 @@ fn build_card(
                 let (viewer, file) = (viewer.clone(), file.clone());
                 holder = Node::new(
                     "div",
-                    ClickAreaWidget::new()
-                        .with_on_click(move || viewer.open(&file)),
+                    ClickAreaWidget::new().with_on_click(move || viewer.open(&file)),
                 )
                 .child(holder);
             }
@@ -997,7 +1103,10 @@ fn build_card(
         .child(inner)
 }
 
-pub fn build_modify_modal(state: &AttachmentsState, open: ToggleState) -> Option<Node> {
+pub fn build_modify_modal(
+    state: &AttachmentsState,
+    open: ToggleState,
+) -> Option<Node> {
     let (thumbnail, kind) = match (state.modify.sent.get(), state.modify.target.peek()) {
         (Some(name), _) => (None, file_kind(&name)),
         (None, Some((channel, id))) => {
@@ -1040,8 +1149,7 @@ pub fn build_modify_modal(state: &AttachmentsState, open: ToggleState) -> Option
         } else {
             let save = state.clone();
 
-            let just_opened =
-                open.on && open.changed_at.elapsed() < Duration::from_millis(500);
+            let just_opened = open.on && open.changed_at.elapsed() < Duration::from_millis(500);
             props
                 .autofocus(just_opened)
                 .on_submit(move |_text: String| save.save_modify())
@@ -1124,7 +1232,10 @@ pub fn build_modify_modal(state: &AttachmentsState, open: ToggleState) -> Option
     Some(node)
 }
 
-pub fn build_too_many_modal(state: &AttachmentsState, open: ToggleState) -> Node {
+pub fn build_too_many_modal(
+    state: &AttachmentsState,
+    open: ToggleState,
+) -> Node {
     let state = state.clone();
     ConfirmModalProps::new(
         requiem_i18n::t!("attachments-too-many-uploads"),
@@ -1142,24 +1253,33 @@ pub fn build_too_many_modal(state: &AttachmentsState, open: ToggleState) -> Node
 
 #[cfg(test)]
 mod tests {
-    use crate::test_assets;
+    use std::cell::RefCell;
+
     use requiem_ui::font_system::TextFonts;
-    use requiem_ui::layout;
-    use requiem_ui::paint;
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::style::cascade;
-    use requiem_ui::style::parser;
+    use requiem_ui::style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    };
     use requiem_ui::widget::WidgetTree;
     use requiem_ui::widget::primitives::BoxWidget;
-    use std::cell::RefCell;
-    use taffy::AvailableSpace;
-    use taffy::Size;
+    use requiem_ui::{
+        layout,
+        paint,
+    };
+    use taffy::{
+        AvailableSpace,
+        Size,
+    };
 
     use super::*;
+    use crate::test_assets;
 
-    fn temp_files(tag: &str, names: &[&str]) -> (PathBuf, Vec<PathBuf>) {
-        let dir =
-            env::temp_dir().join(format!("attachments-test-{}-{tag}", process::id()));
+    fn temp_files(
+        tag: &str,
+        names: &[&str],
+    ) -> (PathBuf, Vec<PathBuf>) {
+        let dir = env::temp_dir().join(format!("attachments-test-{}-{tag}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let paths = names
             .iter()
@@ -1431,11 +1551,8 @@ mod tests {
         let root = tree.root;
         tree.nodes[root].classes.push("root".to_string());
         tree.mount(root, build_tray(&s, channel, None));
-        let theme = parser::parse_stylesheet(&format!(
-            "{}\n{}",
-            requiem_ui::BUNDLED_CSS,
-            ui::THEME_CSS
-        ));
+        let theme =
+            parser::parse_stylesheet(&format!("{}\n{}", requiem_ui::BUNDLED_CSS, ui::THEME_CSS));
         cascade::apply_stylesheet(&mut tree, &theme);
         layout::compute_layout(
             &mut tree,
@@ -1449,8 +1566,7 @@ mod tests {
             .pending
             .with_untracked(|all| all[&channel].iter().map(|a| a.id).collect());
         for id in ids {
-            let card_id =
-                paint::find_by_dom_id(&tree, &format!("attachment-card-{id}")).unwrap();
+            let card_id = paint::find_by_dom_id(&tree, &format!("attachment-card-{id}")).unwrap();
             let card = rects[&card_id];
             assert_eq!((card.width, card.height), (218.0, 218.0));
             let inner_id = tree.nodes[card_id].children[0];

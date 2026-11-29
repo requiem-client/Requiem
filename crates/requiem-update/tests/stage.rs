@@ -1,18 +1,21 @@
-use std::env;
 use std::fs::File;
-use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
-use std::process;
+use std::{
+    env,
+    fs,
+    process,
+};
 
-use requiem_update::{Error, ExtractRules, extract_zip};
+use requiem_update::{
+    Error,
+    ExtractRules,
+    extract_zip,
+};
 use zip::write::SimpleFileOptions;
 
 fn dir(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!(
-        "requiem-update-stage-{name}-{}",
-        process::id()
-    ));
+    let d = env::temp_dir().join(format!("requiem-update-stage-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -27,7 +30,10 @@ fn rules() -> ExtractRules {
     }
 }
 
-fn zip_of(path: &PathBuf, entries: &[(&str, &[u8])]) {
+fn zip_of(
+    path: &PathBuf,
+    entries: &[(&str, &[u8])],
+) {
     let mut w = zip::ZipWriter::new(File::create(path).unwrap());
     for (name, bytes) in entries {
         w.start_file(*name, SimpleFileOptions::default()).unwrap();
@@ -64,7 +70,11 @@ fn a_flat_zip_is_extracted_as_is() {
     assert!(d.join("out/app.exe").is_file());
 }
 
-fn rejected(name: &str, entries: &[(&str, &[u8])], rules: ExtractRules) {
+fn rejected(
+    name: &str,
+    entries: &[(&str, &[u8])],
+    rules: ExtractRules,
+) {
     let d = dir(name);
     let z = d.join("r.zip");
     zip_of(&z, entries);

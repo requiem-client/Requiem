@@ -1,25 +1,48 @@
-use crate::ui;
-use requiem_ui::signal;
 use std::rc::Rc;
 
-use requiem_ui::colors::{TEXT_CRITICAL, TEXT_POSITIVE, TEXT_STRONG, TEXT_SUBTLE, WARNING};
+use requiem_ui::colors::{
+    TEXT_CRITICAL,
+    TEXT_POSITIVE,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    WARNING,
+};
 use requiem_ui::components::{
-    ButtonProps, ButtonVariant, TextProps, TextVariant, TooltipProps, div, icon,
+    ButtonProps,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    div,
+    icon,
+};
+use requiem_ui::icons::{
+    APPS,
+    WAVEFORM,
 };
 use requiem_ui::node::Node;
+use requiem_ui::signal;
 use skia_safe::Color;
 
 use crate::models::Id;
 use crate::models::id::marker::ChannelMarker;
-use crate::state::{AppState, RtcState};
+use crate::state::{
+    AppState,
+    RtcState,
+};
 use crate::ui::classes::voice_panel as cls;
 use crate::ui::lottie_icon;
-use crate::voice_control;
-use requiem_ui::icons::{APPS, WAVEFORM};
+use crate::{
+    ui,
+    voice_control,
+};
 
-const ICON_ON_WHITE: Color = Color::from_argb(255, 0x1a, 0x1a, 0x1e);
+const ICON_ON_WHITE: Color = Color::from_argb(255, 0x1A, 0x1A, 0x1E);
 
-pub fn build(state: &AppState, on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>) -> Node {
+pub fn build(
+    state: &AppState,
+    on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>,
+) -> Node {
     let (state, on_select_channel) = (state.clone(), on_select_channel.clone());
     Node::reactive(move || panel(&state, &on_select_channel))
 }
@@ -33,7 +56,10 @@ fn refresh() {
     REFRESH.with(|r| r.update(|n| *n += 1));
 }
 
-fn panel(state: &AppState, on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>) -> Node {
+fn panel(
+    state: &AppState,
+    on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>,
+) -> Node {
     let _ = REFRESH.with(|r| r.get());
     let rtc = state.voice.rtc.get();
     let Some(channel_id) = rtc
@@ -153,12 +179,7 @@ fn panel(state: &AppState, on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>) ->
         },
     );
     let disconnect_btn = icon_button(
-        lottie_icon::hover(
-            lottie_icon::END_CALL,
-            ui::TEXT_SECONDARY,
-            TEXT_STRONG,
-            20.0,
-        ),
+        lottie_icon::hover(lottie_icon::END_CALL, ui::TEXT_SECONDARY, TEXT_STRONG, 20.0),
         requiem_i18n::t!("voice-disconnect").to_string(),
         voice_control::disconnect,
     );
@@ -230,7 +251,11 @@ fn panel(state: &AppState, on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>) ->
         .child(actions)
 }
 
-fn icon_button(glyph: Node, label: String, on_click: impl Fn() + 'static) -> Node {
+fn icon_button(
+    glyph: Node,
+    label: String,
+    on_click: impl Fn() + 'static,
+) -> Node {
     let button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::VOICE_PANEL_ICON_BTN.to_string()])
@@ -240,7 +265,12 @@ fn icon_button(glyph: Node, label: String, on_click: impl Fn() + 'static) -> Nod
     TooltipProps::default().text(label).build(button)
 }
 
-fn action(glyph: Node, label: String, active: bool, on_click: Option<Rc<dyn Fn()>>) -> Node {
+fn action(
+    glyph: Node,
+    label: String,
+    active: bool,
+    on_click: Option<Rc<dyn Fn()>>,
+) -> Node {
     let mut classes = vec![cls::VOICE_PANEL_ACTION.to_string()];
     if active {
         classes.push(cls::VOICE_PANEL_ACTION_ACTIVE.to_string());

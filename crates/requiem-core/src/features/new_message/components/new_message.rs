@@ -1,30 +1,51 @@
-use crate::models;
-use crate::rest::endpoints::channels;
-use crate::ui::classes::new_message as cls;
-use crate::ui;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::scroll_view;
-use requiem_ui::components::{ButtonVariant, ModalSize};
-use requiem_ui::widget::anim::ToggleState;
 use std::rc::Rc;
 
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, ModalProps, TextInputProps, TextProps, avatar_with_status,
-    checkbox_indicator, div,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    ModalProps,
+    ModalSize,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    avatar_with_status,
+    checkbox_indicator,
+    div,
+    scroll_view,
 };
 use requiem_ui::control::section;
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Effect, Signal, signal};
-
-use requiem_ui::widget::{WidgetId, WidgetTree};
+use requiem_ui::signal::{
+    Effect,
+    Signal,
+    signal,
+};
+use requiem_ui::widget::anim::ToggleState;
+use requiem_ui::widget::{
+    WidgetId,
+    WidgetTree,
+};
 
 use crate::models::Id;
 use crate::models::id::marker::UserMarker;
 use crate::rest::RestError;
+use crate::rest::endpoints::channels;
 use crate::state::NavEvent;
+use crate::ui::classes::new_message as cls;
 use crate::ui::dialog::Dialog;
-use crate::ui::home::{HomeEnv, user_name};
-use crate::ui::{TEXT_STRONG, TEXT_SUBTLE};
+use crate::ui::home::{
+    HomeEnv,
+    user_name,
+};
+use crate::ui::{
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+};
+use crate::{
+    models,
+    ui,
+};
 
 const MAX_OTHERS: usize = 24;
 
@@ -76,18 +97,8 @@ fn create(env: &HomeEnv) {
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries.mutate(Vec::new(), move || async move {
         let channel = match picked[..] {
-            [only] => {
-                channels::create_dm(&http, only, Some("New Group DM"))
-                    .await?
-            }
-            _ => {
-                channels::create_group_dm(
-                    &http,
-                    &picked,
-                    Some("New Group DM"),
-                )
-                .await?
-            }
+            [only] => channels::create_dm(&http, only, Some("New Group DM")).await?,
+            _ => channels::create_group_dm(&http, &picked, Some("New Group DM")).await?,
         };
         inbox
             .lock()
@@ -210,7 +221,11 @@ fn friend_list(env: &HomeEnv) -> Node {
     list
 }
 
-pub fn mount(tree: &mut WidgetTree, parent: WidgetId, env: Rc<dyn Fn() -> HomeEnv>) -> Effect {
+pub fn mount(
+    tree: &mut WidgetTree,
+    parent: WidgetId,
+    env: Rc<dyn Fn() -> HomeEnv>,
+) -> Effect {
     section(tree, parent, move || {
         if DIALOG.with(Dialog::is_mounted) {
             dialog(&env())

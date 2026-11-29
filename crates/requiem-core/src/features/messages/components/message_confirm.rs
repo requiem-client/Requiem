@@ -1,21 +1,34 @@
-use crate::ui::classes::message_confirm as cls;
-use crate::ui::emoji_text;
-use crate::ui::message_list;
-use crate::ui::twemoji;
-use crate::ui;
-use requiem_ui::colors;
-use requiem_ui::components;
-use requiem_ui::widget::primitives::MarkdownFeatures;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use requiem_ui::components::{MessageTextProps, TextProps, TextVariant, div};
+use requiem_ui::components::{
+    MessageTextProps,
+    TextProps,
+    TextVariant,
+    div,
+};
 use requiem_ui::node::Node;
+use requiem_ui::widget::primitives::MarkdownFeatures;
+use requiem_ui::{
+    colors,
+    components,
+};
 
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::ui;
+use crate::ui::classes::message_confirm as cls;
 use crate::ui::home::HomeEnv;
-use crate::ui::{TEXT_DEFAULT, TEXT_STRONG};
+use crate::ui::{
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    emoji_text,
+    message_list,
+    twemoji,
+};
 
 thread_local! {
     static ENV: RefCell<Option<Rc<dyn Fn() -> HomeEnv>>> = const { RefCell::new(None) };
@@ -55,9 +68,7 @@ pub fn preview(
     let Some(message) = message else { return div() };
     let author = env.state.users.resolve(&message.author);
     let name = match ui::find_channel(&env.state, channel_id) {
-        Some((_, channel)) => {
-            message_list::author_display_name(&env.state, &channel, &author)
-        }
+        Some((_, channel)) => message_list::author_display_name(&env.state, &channel, &author),
         None => env.state.users.display_name(&author),
     };
     let image = author.avatar.as_deref().and_then(|hash| {

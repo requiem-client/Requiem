@@ -1,23 +1,45 @@
-use crate::ui::classes::emoji_style_menu;
-use crate::ui::classes::emoji_style_menu as cls;
-use crate::ui::emoji_picker;
-use requiem_ui::app;
 use std::cell::Cell;
 use std::rc::Rc;
 
 use emojis::SkinTone;
+use requiem_ui::app;
+use requiem_ui::components::base_popover::fit;
 use requiem_ui::components::{
-    BasePopoverProps, ButtonProps, ButtonVariant, FormItemProps, PopoverAlign, PopoverSide,
-    SelectOption, SelectProps, SelectSearch, TextProps, base_popover::fit, div, text,
+    BasePopoverProps,
+    ButtonProps,
+    ButtonVariant,
+    FormItemProps,
+    PopoverAlign,
+    PopoverSide,
+    SelectOption,
+    SelectProps,
+    SelectSearch,
+    TextProps,
+    div,
+    text,
 };
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
 
-use crate::ui::TEXT_SECONDARY;
-use crate::ui::emoji_skin;
-use crate::ui::requiem_emoji::{self, EmojiPack, PackStatus};
+use crate::ui::classes::{
+    emoji_style_menu,
+    emoji_style_menu as cls,
+};
+use crate::ui::requiem_emoji::{
+    self,
+    EmojiPack,
+    PackStatus,
+};
+use crate::ui::{
+    TEXT_SECONDARY,
+    emoji_picker,
+    emoji_skin,
+};
 
 pub const PANEL_DOM_ID: &str = "emoji-style-menu";
 pub const BUTTON_DOM_ID: &str = "emoji-style-menu-button";
@@ -80,7 +102,10 @@ fn pack_preview(pack: EmojiPack) -> Node {
     }
 }
 
-fn status(pack: EmojiPack, status: PackStatus) -> Node {
+fn status(
+    pack: EmojiPack,
+    status: PackStatus,
+) -> Node {
     let content = match status {
         PackStatus::NotDownloaded => requiem_i18n::t!("requiem-emoji-status-not-downloaded"),
         PackStatus::Downloading { percent } => {
@@ -99,7 +124,10 @@ fn status(pack: EmojiPack, status: PackStatus) -> Node {
     })
 }
 
-fn tone_item(tone: SkinTone, selected: bool) -> Node {
+fn tone_item(
+    tone: SkinTone,
+    selected: bool,
+) -> Node {
     let item = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::TONE.to_string()])

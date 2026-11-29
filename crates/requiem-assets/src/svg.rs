@@ -1,10 +1,17 @@
+use std::collections::HashMap;
+
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast_visit::{
+    Visit,
+    walk,
+};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 use crate::Error;
 
@@ -57,7 +64,11 @@ impl SvgIcon {
     }
 }
 
-fn write_element(element: &SvgElement, out: &mut String, root: bool) {
+fn write_element(
+    element: &SvgElement,
+    out: &mut String,
+    root: bool,
+) {
     out.push('<');
     out.push_str(&element.tag);
     if root {
@@ -91,8 +102,14 @@ fn write_element(element: &SvgElement, out: &mut String, root: bool) {
     out.push('>');
 }
 
-fn read_defaults(function: &Function<'_>, out: &mut HashMap<String, Option<String>>) {
-    fn from_pattern(pattern: &BindingPattern<'_>, out: &mut HashMap<String, Option<String>>) {
+fn read_defaults(
+    function: &Function<'_>,
+    out: &mut HashMap<String, Option<String>>,
+) {
+    fn from_pattern(
+        pattern: &BindingPattern<'_>,
+        out: &mut HashMap<String, Option<String>>,
+    ) {
         let BindingPattern::ObjectPattern(object) = pattern else {
             return;
         };
@@ -210,7 +227,10 @@ fn prop_name<'a>(key: &'a PropertyKey<'_>) -> Option<&'a str> {
 }
 
 impl<'a> Visit<'a> for Collector {
-    fn visit_switch_statement(&mut self, switch: &SwitchStatement<'a>) {
+    fn visit_switch_statement(
+        &mut self,
+        switch: &SwitchStatement<'a>,
+    ) {
         let Some(default) = switch.cases.iter().find(|case| case.test.is_none()) else {
             walk::walk_switch_statement(self, switch);
             return;
@@ -220,7 +240,10 @@ impl<'a> Visit<'a> for Collector {
         }
     }
 
-    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+    fn visit_call_expression(
+        &mut self,
+        call: &CallExpression<'a>,
+    ) {
         if is_jsx_callee(&call.callee) {
             if let (Some(Argument::StringLiteral(tag)), Some(Argument::ObjectExpression(props))) =
                 (call.arguments.first(), call.arguments.get(1))
@@ -236,7 +259,11 @@ impl<'a> Visit<'a> for Collector {
 }
 
 impl Collector {
-    fn element(&mut self, tag: &str, props: &ObjectExpression<'_>) {
+    fn element(
+        &mut self,
+        tag: &str,
+        props: &ObjectExpression<'_>,
+    ) {
         let literal = |wanted: &str| -> Option<Option<String>> {
             props.properties.iter().find_map(|p| match p {
                 ObjectPropertyKind::ObjectProperty(p) if prop_name(&p.key) == Some(wanted) => {

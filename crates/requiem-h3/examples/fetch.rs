@@ -2,10 +2,13 @@
 
 use std::env;
 use std::time::Duration;
-use tokio::net;
 
 use futures_util::StreamExt;
-use requiem_h3::connection::{RequestBody, RequestHead};
+use requiem_h3::connection::{
+    RequestBody,
+    RequestHead,
+};
+use tokio::net;
 use wreq::IntoEmulation;
 
 #[tokio::main(flavor = "current_thread")]

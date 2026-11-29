@@ -13,7 +13,10 @@ impl Backoff {
         Self::with_range(500, None)
     }
 
-    pub fn with_range(min_ms: u64, max_ms: Option<u64>) -> Self {
+    pub fn with_range(
+        min_ms: u64,
+        max_ms: Option<u64>,
+    ) -> Self {
         Self {
             min: min_ms,
             max: max_ms.unwrap_or(min_ms * 10),
@@ -31,11 +34,18 @@ impl Backoff {
         self.current = self.min;
     }
 
-    pub fn fail(&mut self, minimum: Option<Duration>) -> Duration {
+    pub fn fail(
+        &mut self,
+        minimum: Option<Duration>,
+    ) -> Duration {
         self.fail_with(minimum, random_unit())
     }
 
-    fn fail_with(&mut self, minimum: Option<Duration>, random: f64) -> Duration {
+    fn fail_with(
+        &mut self,
+        minimum: Option<Duration>,
+        random: f64,
+    ) -> Duration {
         self.fails += 1;
         let growth = 2.0 * self.current as f64 * random;
         self.current = ((self.current as f64 + growth) as u64).min(self.max);

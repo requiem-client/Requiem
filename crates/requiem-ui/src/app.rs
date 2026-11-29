@@ -1,67 +1,119 @@
-#[cfg(debug_assertions)]
-use crate::automation::AutomationServer;
-#[cfg(debug_assertions)]
-use crate::automation;
-use crate::inspect;
-use crate::keymap;
-use crate::perf::Phase;
-use crate::perf;
-use crate::popout::Outcome;
-use crate::popout::PopoutWindow;
-use crate::popout;
-use crate::scroll_animation;
-use crate::style::cascade;
-use crate::style::values;
-use crate::theme;
-use crate::timer;
-use crate::waker::FrameWaker;
-use crate::widget::primitives;
+use std::cell::{
+    Cell,
+    RefCell,
+};
+use std::sync::OnceLock;
+use std::sync::atomic::{
+    AtomicIsize,
+    Ordering,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
+use std::{
+    env,
+    mem,
+    path,
+    process,
+};
+
 #[cfg(windows)]
 use raw_window_handle::HasWindowHandle;
 #[cfg(windows)]
 use raw_window_handle::RawWindowHandle;
 use skia_safe::font_style::Weight;
-use skia_safe::graphics;
 use skia_safe::region::RegionOp;
-use std::cell::Cell;
-use std::cell::RefCell;
-use std::env;
-use std::mem;
-use std::path;
-use std::process;
-use std::sync::OnceLock;
-use std::sync::atomic::AtomicIsize;
-use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
-use winit::error;
-use winit::event::MouseButton as EventMouseButton;
-use winit::event::TouchPhase;
-use winit::event as winit_event;
+use skia_safe::{
+    Color,
+    Font,
+    graphics,
+};
+use taffy::{
+    AvailableSpace,
+    Size as TaffySize,
+};
+use winit::application::ApplicationHandler;
+use winit::dpi::{
+    PhysicalPosition,
+    PhysicalSize,
+};
+use winit::event::{
+    ElementState,
+    Ime,
+    MouseButton as EventMouseButton,
+    MouseScrollDelta,
+    StartCause,
+    TouchPhase,
+    WindowEvent,
+};
+use winit::event_loop::{
+    ActiveEventLoop,
+    ControlFlow,
+    EventLoop,
+    EventLoopProxy,
+};
+use winit::keyboard::{
+    Key,
+    ModifiersState,
+};
+use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
 #[cfg(windows)]
 use winit::platform::windows::WindowAttributesExtWindows;
-use winit::window::CursorIcon;
-use winit::window::CursorIcon as C;
-use winit::window::Fullscreen;
-use winit::window::ResizeDirection as D;
-use winit::window::UserAttentionType;
-use winit::window;
+use winit::window::{
+    CursorIcon,
+    CursorIcon as C,
+    Fullscreen,
+    ResizeDirection as D,
+    UserAttentionType,
+    Window,
+    WindowId,
+};
+use winit::{
+    error,
+    event as winit_event,
+    window,
+};
 
-use skia_safe::{Color, Font};
-use taffy::{AvailableSpace, Size as TaffySize};
-use winit::application::ApplicationHandler;
-use winit::dpi::{PhysicalPosition, PhysicalSize};
-use winit::event::{ElementState, Ime, MouseScrollDelta, StartCause, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
-use winit::keyboard::{Key, ModifiersState};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
-use winit::window::{Window, WindowId};
-
-use crate::event::{self, MouseButton, NamedKey, UiEvent};
+#[cfg(debug_assertions)]
+use crate::automation;
+#[cfg(debug_assertions)]
+use crate::automation::AutomationServer;
+use crate::event::{
+    self,
+    MouseButton,
+    NamedKey,
+    UiEvent,
+};
 use crate::gpu::SkiaGl;
 use crate::keymap::Chord;
-use crate::signal;
-use crate::widget::{WidgetId, WidgetTree};
-use crate::{layout, paint};
+use crate::perf::Phase;
+use crate::popout::{
+    Outcome,
+    PopoutWindow,
+};
+use crate::style::{
+    cascade,
+    values,
+};
+use crate::waker::FrameWaker;
+use crate::widget::{
+    WidgetId,
+    WidgetTree,
+    primitives,
+};
+use crate::{
+    inspect,
+    keymap,
+    layout,
+    paint,
+    perf,
+    popout,
+    scroll_animation,
+    signal,
+    theme,
+    timer,
+};
 
 const TARGET_FRAME_SECONDS: f32 = 1.0 / 60.0;
 
@@ -114,10 +166,7 @@ pub enum FileDrop {
 
     Cancelled,
 
-    Dropped {
-        path: path::PathBuf,
-        shift: bool,
-    },
+    Dropped { path: path::PathBuf, shift: bool },
 }
 
 type FileDropHook = Box<dyn FnMut(&mut WidgetTree, FileDrop)>;
@@ -157,7 +206,10 @@ thread_local! {
     static SHORTCUT_HOOK: RefCell<Option<ShortcutHook>> = const { RefCell::new(None) };
 }
 
-pub(crate) fn run_shortcut_hook(tree: &mut WidgetTree, chord: &Chord) -> bool {
+pub(crate) fn run_shortcut_hook(
+    tree: &mut WidgetTree,
+    chord: &Chord,
+) -> bool {
     SHORTCUT_HOOK.with(|h| {
         h.borrow_mut()
             .as_mut()
@@ -169,7 +221,10 @@ thread_local! {
     static NAMED_KEY_HOOK: RefCell<Option<NamedKeyHook>> = const { RefCell::new(None) };
 }
 
-pub(crate) fn run_named_key_hook(tree: &mut WidgetTree, key: NamedKey) -> bool {
+pub(crate) fn run_named_key_hook(
+    tree: &mut WidgetTree,
+    key: NamedKey,
+) -> bool {
     if key == NamedKey::Escape && paint::dismiss_top_popover(tree) {
         return true;
     }
@@ -177,7 +232,10 @@ pub(crate) fn run_named_key_hook(tree: &mut WidgetTree, key: NamedKey) -> bool {
 }
 
 #[cfg(debug_assertions)]
-pub(crate) fn run_text_fallback_hook(tree: &mut WidgetTree, event: &UiEvent) -> bool {
+pub(crate) fn run_text_fallback_hook(
+    tree: &mut WidgetTree,
+    event: &UiEvent,
+) -> bool {
     let focused_takes_text = tree.focused.is_some_and(|id| {
         tree.nodes
             .get(id)
@@ -191,7 +249,10 @@ pub(crate) fn run_text_fallback_hook(tree: &mut WidgetTree, event: &UiEvent) -> 
         })
 }
 
-pub(crate) fn run_file_drop_hook(tree: &mut WidgetTree, drop: FileDrop) {
+pub(crate) fn run_file_drop_hook(
+    tree: &mut WidgetTree,
+    drop: FileDrop,
+) {
     FILE_DROP_HOOK.with(|h| {
         if let Some(hook) = h.borrow_mut().as_mut() {
             hook(tree, drop);
@@ -212,7 +273,10 @@ pub fn current_top_inset() -> f32 {
 }
 
 #[doc(hidden)]
-pub fn set_window_size(width: f32, height: f32) {
+pub fn set_window_size(
+    width: f32,
+    height: f32,
+) {
     CURRENT_WINDOW_SIZE.with(|c| c.set((width, height)));
 }
 
@@ -329,14 +393,9 @@ impl<T: 'static> App<T> {
             last_fps: 0.0,
             last_frame_ms: 0.0,
 
-            debug_font: Font::from_typeface(
-                theme::make_typeface(Weight::NORMAL),
-                18.0,
-            ),
+            debug_font: Font::from_typeface(theme::make_typeface(Weight::NORMAL), 18.0),
             #[cfg(debug_assertions)]
-            automation: AutomationServer::start(
-                automation::configured_port(),
-            ),
+            automation: AutomationServer::start(automation::configured_port()),
             popouts: Vec::new(),
         };
 
@@ -350,7 +409,10 @@ impl<T: 'static> App<T> {
         self.event_loop.create_proxy()
     }
 
-    pub fn with_frame_waker(mut self, waker: FrameWaker) -> Self {
+    pub fn with_frame_waker(
+        mut self,
+        waker: FrameWaker,
+    ) -> Self {
         self.handler.frame_waker = waker;
         self
     }
@@ -359,7 +421,10 @@ impl<T: 'static> App<T> {
         self.handler.frame_waker.clone()
     }
 
-    pub fn with_animation_settle(mut self, duration: Duration) -> Self {
+    pub fn with_animation_settle(
+        mut self,
+        duration: Duration,
+    ) -> Self {
         self.handler.animation_settle = duration;
         self.handler.redraw_until = Instant::now() + duration;
         self
@@ -386,7 +451,11 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_fixed_window_size(mut self, width: f32, height: f32) -> Self {
+    pub fn with_fixed_window_size(
+        mut self,
+        width: f32,
+        height: f32,
+    ) -> Self {
         self.handler.fixed_window_size = Some((width, height));
         self
     }
@@ -396,12 +465,18 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_focus_hook(mut self, hook: impl FnMut(bool) + 'static) -> Self {
+    pub fn with_focus_hook(
+        mut self,
+        hook: impl FnMut(bool) + 'static,
+    ) -> Self {
         self.handler.on_focus = Some(Box::new(hook));
         self
     }
 
-    pub fn with_resize_hook(mut self, hook: impl FnMut(f32, f32) + 'static) -> Self {
+    pub fn with_resize_hook(
+        mut self,
+        hook: impl FnMut(f32, f32) + 'static,
+    ) -> Self {
         self.handler.on_resize = Some(Box::new(hook));
         self
     }
@@ -522,7 +597,10 @@ struct AppHandler<T: 'static> {
 }
 
 impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
-    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+    fn resumed(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         if self.skia.is_some() {
             return;
         }
@@ -564,22 +642,35 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         self.schedule_next_wakeup(event_loop);
     }
 
-    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+    fn about_to_wait(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         if !self.closing {
             self.finish_user_events(event_loop);
         }
     }
 
-    fn suspended(&mut self, _event_loop: &ActiveEventLoop) {
+    fn suspended(
+        &mut self,
+        _event_loop: &ActiveEventLoop,
+    ) {
         self.frame_waker.attach(None);
         self.skia = None;
     }
 
-    fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
+    fn exiting(
+        &mut self,
+        _event_loop: &ActiveEventLoop,
+    ) {
         process::exit(0);
     }
 
-    fn new_events(&mut self, event_loop: &ActiveEventLoop, cause: StartCause) {
+    fn new_events(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        cause: StartCause,
+    ) {
         self.pump_popouts(event_loop);
 
         if self.closing {
@@ -592,7 +683,11 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         }
     }
 
-    fn user_event(&mut self, _event_loop: &ActiveEventLoop, event: T) {
+    fn user_event(
+        &mut self,
+        _event_loop: &ActiveEventLoop,
+        event: T,
+    ) {
         if self.closing {
             return;
         }
@@ -609,7 +704,12 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         (self.on_user_event)(event, &mut self.tree);
     }
 
-    fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+    fn window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        id: WindowId,
+        event: WindowEvent,
+    ) {
         self.finish_user_events(event_loop);
 
         if self.popouts.iter().any(|p| p.window_id() == id) {
@@ -958,7 +1058,10 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
     }
 }
 
-pub(crate) fn enter_render_context(scale: f32, size: (f32, f32)) -> (f32, (f32, f32), (f32, f32)) {
+pub(crate) fn enter_render_context(
+    scale: f32,
+    size: (f32, f32),
+) -> (f32, (f32, f32), (f32, f32)) {
     let saved = (
         CURRENT_SCALE_FACTOR.with(|c| c.replace(scale)),
         CURRENT_WINDOW_SIZE.with(|c| c.replace(size)),
@@ -999,7 +1102,11 @@ fn size_and_center_on_primary_monitor(window: &Window) {
     window.set_outer_position(PhysicalPosition::new(x, y));
 }
 
-fn size_and_center_logical(window: &Window, width: f32, height: f32) {
+fn size_and_center_logical(
+    window: &Window,
+    width: f32,
+    height: f32,
+) {
     let scale = window.scale_factor() as f32;
     let (w, h) = (
         (width * scale).round() as u32,
@@ -1051,7 +1158,10 @@ impl<T: 'static> AppHandler<T> {
         self.full_repaint_until = now + DEFAULT_ANIMATION_SETTLE.min(self.animation_settle);
     }
 
-    fn schedule_next_wakeup(&mut self, event_loop: &ActiveEventLoop) {
+    fn schedule_next_wakeup(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         static IDLE_MEM_LOG: OnceLock<bool> = OnceLock::new();
 
         if paint::take_repaint_request() {
@@ -1136,7 +1246,10 @@ impl<T: 'static> AppHandler<T> {
         dpi * self.zoom
     }
 
-    fn step_zoom(&mut self, step: i32) {
+    fn step_zoom(
+        &mut self,
+        step: i32,
+    ) {
         let current = ZOOM_LEVELS
             .iter()
             .position(|level| (level - self.zoom).abs() < 0.001)
@@ -1154,7 +1267,10 @@ impl<T: 'static> AppHandler<T> {
         self.set_zoom(ZOOM_LEVELS[next]);
     }
 
-    fn set_zoom(&mut self, zoom: f32) {
+    fn set_zoom(
+        &mut self,
+        zoom: f32,
+    ) {
         let previous_scale = self.scale_factor();
         self.zoom = zoom;
         let ratio = previous_scale / self.scale_factor();
@@ -1162,7 +1278,10 @@ impl<T: 'static> AppHandler<T> {
         self.refresh_cursor();
     }
 
-    fn apply_window_action(&mut self, event_loop: &ActiveEventLoop) {
+    fn apply_window_action(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         let Some(action) = WINDOW_ACTION.with(|c| c.take()) else {
             return;
         };
@@ -1192,7 +1311,11 @@ impl<T: 'static> AppHandler<T> {
         }
     }
 
-    fn resize_edge_at(&self, x: f32, y: f32) -> Option<window::ResizeDirection> {
+    fn resize_edge_at(
+        &self,
+        x: f32,
+        y: f32,
+    ) -> Option<window::ResizeDirection> {
         if !self.custom_chrome {
             return None;
         }
@@ -1250,7 +1373,10 @@ impl<T: 'static> AppHandler<T> {
         any
     }
 
-    fn pump_popouts(&mut self, event_loop: &ActiveEventLoop) {
+    fn pump_popouts(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         for id in popout::take_close_requests() {
             if let Some(index) = self.popouts.iter().position(|p| p.id == id) {
                 let mut popout = self.popouts.remove(index);
@@ -1268,9 +1394,8 @@ impl<T: 'static> AppHandler<T> {
         }
         for (id, spec) in popout::take_open_requests() {
             let rules = self.tree.rules.clone();
-            self.popouts.push(PopoutWindow::new(
-                event_loop, id, spec, rules,
-            ));
+            self.popouts
+                .push(PopoutWindow::new(event_loop, id, spec, rules));
             if let Some(skia) = self.skia.as_mut() {
                 skia.begin();
             }
@@ -1278,7 +1403,12 @@ impl<T: 'static> AppHandler<T> {
         }
     }
 
-    fn popout_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+    fn popout_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        id: WindowId,
+        event: WindowEvent,
+    ) {
         let rules = self.tree.rules.clone();
         let Some(index) = self.popouts.iter().position(|p| p.window_id() == id) else {
             return;
@@ -1301,7 +1431,10 @@ impl<T: 'static> AppHandler<T> {
         self.schedule_next_wakeup(event_loop);
     }
 
-    fn finish_user_events(&mut self, event_loop: &ActiveEventLoop) {
+    fn finish_user_events(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+    ) {
         let Some((focus_index, focus_visible)) = self.unflushed_user_events.take() else {
             return;
         };
@@ -1317,7 +1450,10 @@ impl<T: 'static> AppHandler<T> {
         self.schedule_next_wakeup(event_loop);
     }
 
-    fn apply_user_event(&mut self, event: T) {
+    fn apply_user_event(
+        &mut self,
+        event: T,
+    ) {
         let focus_index = paint::focus_index(&self.tree);
         let focus_visible = self.tree.focus_visible;
         (self.on_user_event)(event, &mut self.tree);
@@ -1340,7 +1476,10 @@ impl<T: 'static> AppHandler<T> {
         }
     }
 
-    fn dispatch_key(&mut self, key_event: &winit_event::KeyEvent) {
+    fn dispatch_key(
+        &mut self,
+        key_event: &winit_event::KeyEvent,
+    ) {
         let shift = self.modifiers.shift_key();
 
         let unmodified_key = key_event.key_without_modifiers();
@@ -1436,7 +1575,10 @@ impl<T: 'static> AppHandler<T> {
         }
     }
 
-    fn route_text_fallback(&mut self, event: &UiEvent) -> bool {
+    fn route_text_fallback(
+        &mut self,
+        event: &UiEvent,
+    ) -> bool {
         let focused_takes_text = self.tree.focused.is_some_and(|id| {
             self.tree
                 .nodes
@@ -1674,12 +1816,7 @@ impl<T: 'static> AppHandler<T> {
 
         skia.blit_frame_cache();
         if inspect::has_highlight() {
-            inspect::paint_highlight(
-                &self.tree,
-                skia.canvas(),
-                &self.debug_font,
-                scale_factor,
-            );
+            inspect::paint_highlight(&self.tree, skia.canvas(), &self.debug_font, scale_factor);
         }
         #[cfg(any(debug_assertions, feature = "fps-overlay"))]
         let canvas = skia.canvas();
@@ -1772,10 +1909,7 @@ impl<T: 'static> AppHandler<T> {
             perf::mb(graphics::resource_cache_total_bytes_used()),
             perf::mb(graphics::resource_cache_total_bytes_limit())
         ));
-        parts.push(format!(
-            "rust heap: {}",
-            perf::mb(perf::heap_bytes())
-        ));
+        parts.push(format!("rust heap: {}", perf::mb(perf::heap_bytes())));
         parts.push(format!("widget nodes: {}", self.tree.nodes.len()));
         if let Some(win) = perf::win_heap_bytes() {
             parts.push(format!(

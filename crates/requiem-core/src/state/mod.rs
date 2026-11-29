@@ -17,50 +17,102 @@ mod plugin_store;
 mod presence_store;
 mod read_state_store;
 mod relationship_store;
-mod typing_store;
 mod self_presence_store;
+mod typing_store;
 mod user_store;
 pub mod voice_state_store;
 pub mod wire;
 
-pub use action::{Action, GuildData, MemberRoles};
+use std::iter;
+
+pub use action::{
+    Action,
+    GuildData,
+    MemberRoles,
+};
 pub use channel_store::ChannelStore;
 pub use connection_store::ConnectionStore;
-pub use dm_store::{DmChannel, DmStore};
+pub use dm_store::{
+    DmChannel,
+    DmStore,
+};
 pub use draft_store::DraftStore;
 pub use emoji_store::EmojiStore;
-pub use guild_folder_store::{GuildFolder, GuildFolderStore, RailEntry};
-pub use guild_settings_store::{ChannelOverride, GuildSettings, GuildSettingsStore, Mute};
+pub use guild_folder_store::{
+    GuildFolder,
+    GuildFolderStore,
+    RailEntry,
+};
+pub use guild_settings_store::{
+    ChannelOverride,
+    GuildSettings,
+    GuildSettingsStore,
+    Mute,
+};
 pub use guild_store::GuildStore;
 pub use member_store::MemberStore;
 pub use message_store::MessageStore;
-pub use nav_store::{FriendsTab, NavEvent, NavStore};
+pub use nav_store::{
+    FriendsTab,
+    NavEvent,
+    NavStore,
+};
 pub use permission_store::PermissionStore;
-pub use pin_store::{ChannelPins, Pin, PinStore};
+pub use pin_store::{
+    ChannelPins,
+    Pin,
+    PinStore,
+};
 pub use plugin_store::{
-    ComposerRestore, MODAL_CONTEXT as PLUGIN_MODAL_CONTEXT, PluginStore, PluginSurface,
+    ComposerRestore,
+    MODAL_CONTEXT as PLUGIN_MODAL_CONTEXT,
+    PluginStore,
+    PluginSurface,
     refresh_guild as refresh_plugin_guild,
 };
-pub use presence_store::{PresenceStore, UserPresence};
-pub use typing_store::TypingStore;
-pub use read_state_store::{AckRequest, ChannelBadge, GuildBadge, NewMarker, ReadStateStore};
-pub use relationship_store::{Relationship, RelationshipStore};
+pub use presence_store::{
+    PresenceStore,
+    UserPresence,
+};
+pub use read_state_store::{
+    AckRequest,
+    ChannelBadge,
+    GuildBadge,
+    NewMarker,
+    ReadStateStore,
+};
+pub use relationship_store::{
+    Relationship,
+    RelationshipStore,
+};
 pub use self_presence_store::SelfPresenceStore;
+pub use typing_store::TypingStore;
 pub use user_store::UserStore;
-pub use voice_state_store::{ChannelVoiceInfo, Rtc, RtcState, VoiceState, VoiceStateStore};
-use crate::gateway::member_requests;
-use crate::models::Permissions;
-use crate::models::permissions;
-use crate::models;
-use crate::ui::devtools;
-use std::iter;
+pub use voice_state_store::{
+    ChannelVoiceInfo,
+    Rtc,
+    RtcState,
+    VoiceState,
+    VoiceStateStore,
+};
 
 use crate::gateway::events::GatewayEvent;
+use crate::gateway::member_requests;
+use crate::models;
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Id, Message};
+use crate::models::{
+    Id,
+    Message,
+    Permissions,
+    permissions,
+};
+use crate::ui::devtools;
 
 pub trait Store {
-    fn handle(&self, action: &Action);
+    fn handle(
+        &self,
+        action: &Action,
+    );
 
     fn reset(&self);
 }
@@ -171,7 +223,11 @@ impl AppState {
         self.stores().iter().for_each(|store| store.reset());
     }
 
-    fn request_unknown_members(&self, channel_id: Id<ChannelMarker>, messages: &[Message]) {
+    fn request_unknown_members(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        messages: &[Message],
+    ) {
         let Some(guild_id) = self.channels.by_guild.with_untracked(|by_guild| {
             by_guild
                 .iter()
@@ -188,7 +244,11 @@ impl AppState {
         });
     }
 
-    pub fn set_history(&self, channel_id: Id<ChannelMarker>, messages: Vec<Message>) {
+    pub fn set_history(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        messages: Vec<Message>,
+    ) {
         self.users.observe_messages(&messages);
         self.request_unknown_members(channel_id, &messages);
         self.messages.set_history(channel_id, messages);
@@ -198,28 +258,43 @@ impl AppState {
     /// The history fetched when a channel is first opened. A jump can land its own window
     /// first; overwriting that with the latest page would pull the jump target out from
     /// under the highlight, so the late page is dropped.
-    pub fn set_initial_history(&self, channel_id: Id<ChannelMarker>, messages: Vec<Message>) {
+    pub fn set_initial_history(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        messages: Vec<Message>,
+    ) {
         if self.messages.is_detached(channel_id) {
             return;
         }
         self.set_history(channel_id, messages);
     }
 
-    pub fn replace_window(&self, channel_id: Id<ChannelMarker>, page: Vec<Message>) {
+    pub fn replace_window(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        page: Vec<Message>,
+    ) {
         self.users.observe_messages(&page);
         self.request_unknown_members(channel_id, &page);
         self.messages.replace_window(channel_id, page);
         self.read_states.on_history(channel_id);
     }
 
-    pub fn prepend_history(&self, channel_id: Id<ChannelMarker>, page: Vec<Message>) {
+    pub fn prepend_history(
+        &self,
+        channel_id: Id<ChannelMarker>,
+        page: Vec<Message>,
+    ) {
         self.users.observe_messages(&page);
         self.request_unknown_members(channel_id, &page);
         self.messages.prepend_history(channel_id, page);
         self.read_states.on_history(channel_id);
     }
 
-    pub fn insert_message(&self, message: Message) {
+    pub fn insert_message(
+        &self,
+        message: Message,
+    ) {
         self.users.observe_messages([&message]);
         self.messages.insert(message);
     }
@@ -255,11 +330,17 @@ impl AppState {
         self.channel_permissions(channel).contains(permission)
     }
 
-    pub fn dispatch(&self, action: &Action) {
+    pub fn dispatch(
+        &self,
+        action: &Action,
+    ) {
         self.stores().iter().for_each(|store| store.handle(action));
     }
 
-    pub fn apply_event(&self, event: &GatewayEvent) {
+    pub fn apply_event(
+        &self,
+        event: &GatewayEvent,
+    ) {
         let action = Action::from_gateway(event);
         devtools::record_dispatch(event, action.is_some());
         if let Some(action) = action {
@@ -270,31 +351,49 @@ impl AppState {
 
 #[cfg(test)]
 mod tests {
-    use crate::models::Permissions as P;
     use requiem_ui::widget::primitives::PresenceStatus;
     use serde_json::json;
 
     use super::*;
-    use crate::models::Id;
-    use crate::models::Message;
-    use crate::models::id::marker::{ChannelMarker, GuildMarker};
+    use crate::models::id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    };
+    use crate::models::{
+        Id,
+        Message,
+        Permissions as P,
+    };
     use crate::state::message_store::TRUNCATED_VIEW_SIZE;
 
-    fn edited(event: GatewayEvent, edit: impl FnOnce(&mut serde_json::Value)) -> GatewayEvent {
+    fn edited(
+        event: GatewayEvent,
+        edit: impl FnOnce(&mut serde_json::Value),
+    ) -> GatewayEvent {
         let mut value = event.value().clone();
         edit(&mut value);
         GatewayEvent::new(event.name.clone(), value)
     }
 
-    fn event(name: &str, data: serde_json::Value) -> GatewayEvent {
+    fn event(
+        name: &str,
+        data: serde_json::Value,
+    ) -> GatewayEvent {
         GatewayEvent::new(name, data)
     }
 
-    fn user(id: u64, name: &str) -> serde_json::Value {
+    fn user(
+        id: u64,
+        name: &str,
+    ) -> serde_json::Value {
         json!({ "id": id.to_string(), "username": name, "discriminator": "0", "global_name": null, "avatar": null })
     }
 
-    fn message(id: u64, channel: u64, content: &str) -> serde_json::Value {
+    fn message(
+        id: u64,
+        channel: u64,
+        content: &str,
+    ) -> serde_json::Value {
         json!({ "id": id.to_string(), "channel_id": channel.to_string(), "author": user(1, "me"), "content": content, "timestamp": "2026-01-01T00:00:00.000Z" })
     }
 
@@ -312,7 +411,11 @@ mod tests {
         )
     }
 
-    fn reactions_of(state: &AppState, channel: u64, message: u64) -> Vec<(String, u32, bool)> {
+    fn reactions_of(
+        state: &AppState,
+        channel: u64,
+        message: u64,
+    ) -> Vec<(String, u32, bool)> {
         state.messages.by_channel.with_untracked(|by_channel| {
             by_channel[&Id::<ChannelMarker>::new(channel)]
                 .iter()
@@ -325,7 +428,11 @@ mod tests {
         })
     }
 
-    fn reaction_event(name: &str, user_id: u64, glyph: &str) -> GatewayEvent {
+    fn reaction_event(
+        name: &str,
+        user_id: u64,
+        glyph: &str,
+    ) -> GatewayEvent {
         event(
             name,
             json!({ "channel_id": "11", "message_id": "100", "user_id": user_id.to_string(), "emoji": { "id": null, "name": glyph } }),
@@ -371,7 +478,11 @@ mod tests {
         );
     }
 
-    fn stored_channel(state: &AppState, guild: u64, id: u64) -> models::Channel {
+    fn stored_channel(
+        state: &AppState,
+        guild: u64,
+        id: u64,
+    ) -> models::Channel {
         state.channels.by_guild.with_untracked(|all| {
             all[&Id::<GuildMarker>::new(guild)]
                 .iter()
@@ -381,7 +492,10 @@ mod tests {
         })
     }
 
-    fn permission_guild(everyone: u64, channels: serde_json::Value) -> GatewayEvent {
+    fn permission_guild(
+        everyone: u64,
+        channels: serde_json::Value,
+    ) -> GatewayEvent {
         event(
             "GUILD_CREATE",
             json!({ "id": "30", "properties": { "name": "Perms", "icon": null, "owner_id": "99" }, "roles": [{ "id": "30", "name": "@everyone", "permissions": everyone.to_string() }], "channels": channels }),

@@ -1,7 +1,10 @@
+use std::env;
 use std::path::PathBuf;
 
-use anyhow::{Context, Result};
-use std::env;
+use anyhow::{
+    Context,
+    Result,
+};
 use tokio::process::Command;
 
 pub const RESET: &str = "\x1b[0m";
@@ -49,7 +52,10 @@ pub fn workspace_root() -> Result<PathBuf> {
     }
 }
 
-pub async fn command_output(program: &str, args: &[&str]) -> Option<String> {
+pub async fn command_output(
+    program: &str,
+    args: &[&str],
+) -> Option<String> {
     let output = Command::new(program).args(args).output().await.ok()?;
     if !output.status.success() {
         return None;
@@ -69,7 +75,10 @@ pub async fn command_output(program: &str, args: &[&str]) -> Option<String> {
     )
 }
 
-pub async fn command_output_all(program: &str, args: &[&str]) -> Option<String> {
+pub async fn command_output_all(
+    program: &str,
+    args: &[&str],
+) -> Option<String> {
     let output = Command::new(program).args(args).output().await.ok()?;
     Some(format!(
         "{}{}",

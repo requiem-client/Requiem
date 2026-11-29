@@ -1,5 +1,6 @@
 #[cfg(all(windows, not(debug_assertions)))]
 use std::env;
+
 #[cfg(all(windows, not(debug_assertions)))]
 use windows_sys::Win32::System::Console;
 

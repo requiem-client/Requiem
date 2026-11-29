@@ -1,14 +1,33 @@
 use std::sync::Arc;
 
-use requiem_assets::manifest::{BuildRef, ClientInfo, EntryKind, Manifest};
+use requiem_assets::manifest::{
+    BuildRef,
+    ClientInfo,
+    EntryKind,
+    Manifest,
+};
 use requiem_assets::recipes;
-use requiem_assets::resolve::{Build, Recipe, resolve, sha256_hex};
+use requiem_assets::resolve::{
+    Build,
+    Recipe,
+    resolve,
+    sha256_hex,
+};
+use tokio::{
+    fs,
+    task,
+};
 
-use crate::cache::{Cache, DISCORD_ORIGIN, DownloadReport};
+use crate::cache::{
+    Cache,
+    DISCORD_ORIGIN,
+    DownloadReport,
+};
 use crate::discord::BuildInfo;
-use crate::{Error, Result};
-use tokio::fs;
-use tokio::task;
+use crate::{
+    Error,
+    Result,
+};
 
 #[derive(Debug, Clone)]
 pub enum BuildSelector {
@@ -55,11 +74,17 @@ pub struct Composition {
 }
 
 pub trait Progress: Send + Sync {
-    fn step(&self, message: &str);
+    fn step(
+        &self,
+        message: &str,
+    );
 }
 
 impl<F: Fn(&str) + Send + Sync> Progress for F {
-    fn step(&self, message: &str) {
+    fn step(
+        &self,
+        message: &str,
+    ) {
         self(message)
     }
 }
@@ -72,7 +97,10 @@ pub struct Summary {
     pub downloads: Option<DownloadReport>,
 }
 
-pub fn recipes_to_resolve(base: Option<&Manifest>, refresh: &[String]) -> Vec<Recipe> {
+pub fn recipes_to_resolve(
+    base: Option<&Manifest>,
+    refresh: &[String],
+) -> Vec<Recipe> {
     recipes::all()
         .into_iter()
         .filter(|r| match base {
@@ -175,7 +203,10 @@ async fn resolve_manifest(
     Ok(manifest)
 }
 
-async fn client_for_selector(cache: &Cache, selector: &BuildSelector) -> Result<ClientInfo> {
+async fn client_for_selector(
+    cache: &Cache,
+    selector: &BuildSelector,
+) -> Result<ClientInfo> {
     let (build_id, build_number, release_channel) = match selector {
         BuildSelector::Latest => {
             let page = cache.latest_page().await?;
@@ -266,8 +297,12 @@ pub async fn compose_manifest(
 
 #[cfg(test)]
 mod tests {
+    use requiem_assets::manifest::{
+        Entry,
+        SCHEMA,
+    };
+
     use super::*;
-    use requiem_assets::manifest::{Entry, SCHEMA};
 
     fn base_with(names: &[&str]) -> Manifest {
         Manifest {

@@ -1,4 +1,7 @@
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use skia_safe::Color;
 
@@ -29,7 +32,10 @@ impl TransitionProperty {
         })
     }
 
-    fn covers(self, other: TransitionProperty) -> bool {
+    fn covers(
+        self,
+        other: TransitionProperty,
+    ) -> bool {
         self == TransitionProperty::All || self == other
     }
 }
@@ -64,7 +70,10 @@ impl Easing {
         })
     }
 
-    pub fn apply(self, t: f32) -> f32 {
+    pub fn apply(
+        self,
+        t: f32,
+    ) -> f32 {
         let t = t.clamp(0.0, 1.0);
         match self {
             Easing::Linear => t,
@@ -199,7 +208,10 @@ pub(super) fn split_tokens(item: &str) -> Vec<&str> {
 }
 
 impl ComputedStyle {
-    pub fn transition_for(&self, property: TransitionProperty) -> Option<&TransitionSpec> {
+    pub fn transition_for(
+        &self,
+        property: TransitionProperty,
+    ) -> Option<&TransitionSpec> {
         self.transitions
             .iter()
             .rev()
@@ -216,7 +228,10 @@ struct Anim<T> {
 }
 
 impl<T: Copy> Anim<T> {
-    fn progress(&self, now: Instant) -> Option<f32> {
+    fn progress(
+        &self,
+        now: Instant,
+    ) -> Option<f32> {
         let elapsed = now.saturating_duration_since(self.start);
         if elapsed < self.spec.delay {
             return Some(0.0);
@@ -241,12 +256,19 @@ fn opacity_of(style: &ComputedStyle) -> f32 {
     style.opacity.unwrap_or(1.0)
 }
 
-fn color_or_clear(color: Option<Color>, other: Option<Color>) -> Color {
+fn color_or_clear(
+    color: Option<Color>,
+    other: Option<Color>,
+) -> Color {
     color.unwrap_or_else(|| other.map(|c| c.with_a(0)).unwrap_or(Color::TRANSPARENT))
 }
 
 impl NodeTransitions {
-    pub(crate) fn update(&mut self, old: &ComputedStyle, new: &ComputedStyle) {
+    pub(crate) fn update(
+        &mut self,
+        old: &ComputedStyle,
+        new: &ComputedStyle,
+    ) {
         if !self.styled {
             self.styled = true;
             return;
@@ -329,7 +351,10 @@ impl NodeTransitions {
         }
     }
 
-    pub(crate) fn sample(&mut self, style: &ComputedStyle) -> Option<ComputedStyle> {
+    pub(crate) fn sample(
+        &mut self,
+        style: &ComputedStyle,
+    ) -> Option<ComputedStyle> {
         if self.opacity.is_none()
             && self.background.is_none()
             && self.border.is_none()

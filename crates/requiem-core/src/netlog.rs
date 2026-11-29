@@ -1,7 +1,11 @@
-use crate::utils::time;
 use std::collections::VecDeque;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{
+    AtomicU64,
+    Ordering,
+};
+
+use crate::utils::time;
 
 const LIMIT: usize = 300;
 

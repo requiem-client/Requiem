@@ -1,6 +1,10 @@
-use requiem_ui::timer;
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
+
+use requiem_ui::timer;
 use tokio::sync::mpsc;
 
 const TYPING_TIMEOUT: Duration = Duration::from_millis(10_000);
@@ -21,7 +25,11 @@ pub struct LocalTyping {
 }
 
 impl LocalTyping {
-    pub fn start(&mut self, channel: u64, now: Instant) -> Option<Duration> {
+    pub fn start(
+        &mut self,
+        channel: u64,
+        now: Instant,
+    ) -> Option<Duration> {
         if self.state.as_ref().is_some_and(|s| s.channel != channel) {
             self.state = None;
         }
@@ -44,7 +52,10 @@ impl LocalTyping {
         Some(if recent { DELAY_LOCAL } else { Duration::ZERO })
     }
 
-    pub fn fire(&mut self, channel: u64) -> bool {
+    pub fn fire(
+        &mut self,
+        channel: u64,
+    ) -> bool {
         match &mut self.state {
             Some(s) if s.channel == channel && s.pending => {
                 s.pending = false;
@@ -54,7 +65,10 @@ impl LocalTyping {
         }
     }
 
-    pub fn stop(&mut self, channel: u64) {
+    pub fn stop(
+        &mut self,
+        channel: u64,
+    ) {
         if self
             .state
             .as_ref()
@@ -82,7 +96,11 @@ pub fn is_reaction_text(text: &str) -> bool {
     rest.is_empty()
 }
 
-pub fn is_meaningful_change(previous: &str, text: &str, first_change: bool) -> bool {
+pub fn is_meaningful_change(
+    previous: &str,
+    text: &str,
+    first_change: bool,
+) -> bool {
     text != previous
         && !text.is_empty()
         && !is_reaction_text(text)
@@ -104,7 +122,12 @@ fn with<R>(f: impl FnOnce(&mut LocalTyping) -> R) -> R {
         .get_or_insert_with(LocalTyping::default))
 }
 
-pub fn composer_changed(channel: u64, previous: &str, text: &str, first_change: bool) {
+pub fn composer_changed(
+    channel: u64,
+    previous: &str,
+    text: &str,
+    first_change: bool,
+) {
     if is_meaningful_change(previous, text, first_change) {
         if let Some(delay) = with(|t| t.start(channel, Instant::now())) {
             timer::set_timeout(delay, move || {

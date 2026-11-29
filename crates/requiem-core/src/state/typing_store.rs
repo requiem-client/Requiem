@@ -1,13 +1,22 @@
 use std::cell::Cell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use requiem_ui::signal::KeyedSignal;
 use requiem_ui::timer::set_timeout;
 
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, UserMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    UserMarker,
+};
 
 /// How long a `TYPING_START` counts: Discord shows someone as typing for ten seconds unless
 /// they send the message or start again.
@@ -41,7 +50,10 @@ impl TypingStore {
     }
 
     /// Everyone but you who is typing in `channel`, longest first. Follows that channel only.
-    pub fn typing_in(&self, channel: Id<ChannelMarker>) -> Vec<Id<UserMarker>> {
+    pub fn typing_in(
+        &self,
+        channel: Id<ChannelMarker>,
+    ) -> Vec<Id<UserMarker>> {
         self.channels.watch(&channel);
         let now = Instant::now();
         self.channels.with_untracked(|all| {
@@ -54,7 +66,11 @@ impl TypingStore {
         })
     }
 
-    fn start(&self, channel: Id<ChannelMarker>, user_id: Id<UserMarker>) {
+    fn start(
+        &self,
+        channel: Id<ChannelMarker>,
+        user_id: Id<UserMarker>,
+    ) {
         let until = Instant::now() + TYPING_TIMEOUT;
         self.channels.update_key(&channel, |all| {
             let typers = all.entry(channel).or_default();
@@ -69,7 +85,11 @@ impl TypingStore {
         });
     }
 
-    fn stop(&self, channel: Id<ChannelMarker>, user_id: Id<UserMarker>) {
+    fn stop(
+        &self,
+        channel: Id<ChannelMarker>,
+        user_id: Id<UserMarker>,
+    ) {
         let typing = self.channels.with_untracked(|all| {
             all.get(&channel)
                 .is_some_and(|typers| typers.iter().any(|typer| typer.user_id == user_id))
@@ -83,7 +103,10 @@ impl TypingStore {
         }
     }
 
-    fn expire(&self, channel: Id<ChannelMarker>) {
+    fn expire(
+        &self,
+        channel: Id<ChannelMarker>,
+    ) {
         let now = Instant::now();
         let stale = self.channels.with_untracked(|all| {
             all.get(&channel)
@@ -100,7 +123,10 @@ impl TypingStore {
 }
 
 impl Store for TypingStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { user, .. } => {
                 self.me.set(Some(user.id));
@@ -155,8 +181,15 @@ mod tests {
                 typer.until = Instant::now() - Duration::from_secs(1);
             }
         });
-        assert!(store.typing_in(channel).is_empty(), "expired entries are hidden");
+        assert!(
+            store.typing_in(channel).is_empty(),
+            "expired entries are hidden"
+        );
         store.expire(channel);
-        assert!(store.channels.with_untracked(|all| all[&channel].is_empty()));
+        assert!(
+            store
+                .channels
+                .with_untracked(|all| all[&channel].is_empty())
+        );
     }
 }

@@ -1,39 +1,83 @@
-use crate::auth::TokenStore;
-use crate::instances::InstanceStore;
-use crate::models::id::marker::GuildMarker;
-use crate::models::id::marker::UserMarker;
-use crate::models;
-use crate::rest::endpoints::users::ProfileView;
-use crate::rest::endpoints::users;
-use crate::rest;
-use requiem_ui::clipboard;
 use std::collections::HashMap;
-use std::future;
-use std::mem;
-use std::panic;
 use std::path::PathBuf;
-use std::path;
-use std::slice;
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::sync::{
+    Arc,
+    Mutex,
+    OnceLock,
+    RwLock,
+};
 use std::thread::Builder;
-use tokio::runtime::Handle;
+use std::{
+    future,
+    mem,
+    panic,
+    path,
+    slice,
+};
 
 use requiem_plugin_host::{
-    AttachmentId, ChannelData, ChannelId, EditDraft, GuildData as PluginGuild, GuildId, HostError,
-    HostResult, HostServices, IncomingItem, MemberData, MessageData, MessageId, OutgoingDraft,
-    OverlayUpdate, PresenceData, ProfileData, RelationshipData, RoleData, RoleId, UserData, UserId,
+    AttachmentId,
+    ChannelData,
+    ChannelId,
+    EditDraft,
+    GuildData as PluginGuild,
+    GuildId,
+    HostError,
+    HostResult,
+    HostServices,
+    IncomingItem,
+    MemberData,
+    MessageData,
+    MessageId,
+    OutgoingDraft,
+    OverlayUpdate,
+    PresenceData,
+    ProfileData,
+    RelationshipData,
+    RoleData,
+    RoleId,
+    UserData,
+    UserId,
 };
 pub use requiem_plugin_host::{
-    ByPlugin, IncomingOutcome, IncomingSource, MenuItemData, PermissionInfo, PluginHost,
-    PluginInfo, PluginPreview, Registrations, SlotItemData, Status as PluginStatus, ViewNode,
+    ByPlugin,
+    IncomingOutcome,
+    IncomingSource,
+    MenuItemData,
+    PermissionInfo,
+    PluginHost,
+    PluginInfo,
+    PluginPreview,
+    Registrations,
+    SlotItemData,
+    Status as PluginStatus,
+    ViewNode,
     ViewTree,
 };
+use requiem_ui::clipboard;
+use tokio::runtime::Handle;
 
+use crate::auth::TokenStore;
 use crate::gateway::events::GatewayEvent;
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Id, Message};
+use crate::instances::InstanceStore;
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+};
 use crate::rest::RestError;
 use crate::rest::endpoints::messages::ReplyTo;
+use crate::rest::endpoints::users;
+use crate::rest::endpoints::users::ProfileView;
+use crate::{
+    models,
+    rest,
+};
 
 #[derive(Clone, Debug)]
 pub enum PluginEvent {
@@ -142,7 +186,10 @@ pub struct GuildSnapshot {
 }
 
 impl Shared {
-    fn push(&self, event: PluginEvent) {
+    fn push(
+        &self,
+        event: PluginEvent,
+    ) {
         self.inbox
             .lock()
             .expect("plugin inbox poisoned")
@@ -163,38 +210,61 @@ const SECRET_SERVICE: &str = "requiem.plugins";
 struct Services(Arc<Shared>);
 
 impl Services {
-    fn secret(plugin_id: &str, key: &str) -> TokenStore {
+    fn secret(
+        plugin_id: &str,
+        key: &str,
+    ) -> TokenStore {
         TokenStore::in_service(SECRET_SERVICE, format!("{plugin_id}/{key}"))
     }
 }
 
 impl HostServices for Services {
-    fn overlay(&self, plugin_id: &str, update: OverlayUpdate) {
+    fn overlay(
+        &self,
+        plugin_id: &str,
+        update: OverlayUpdate,
+    ) {
         self.0.push(PluginEvent::OverlayUpdate {
             plugin: plugin_id.to_string(),
             update,
         });
     }
 
-    fn secret_get(&self, plugin_id: &str, key: &str) -> HostResult<Option<String>> {
+    fn secret_get(
+        &self,
+        plugin_id: &str,
+        key: &str,
+    ) -> HostResult<Option<String>> {
         Self::secret(plugin_id, key)
             .load()
             .map_err(|err| HostError::new("unavailable", err.to_string()))
     }
 
-    fn secret_set(&self, plugin_id: &str, key: &str, value: &str) -> HostResult<()> {
+    fn secret_set(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        value: &str,
+    ) -> HostResult<()> {
         Self::secret(plugin_id, key)
             .save(value)
             .map_err(|err| HostError::new("unavailable", err.to_string()))
     }
 
-    fn secret_delete(&self, plugin_id: &str, key: &str) -> HostResult<()> {
+    fn secret_delete(
+        &self,
+        plugin_id: &str,
+        key: &str,
+    ) -> HostResult<()> {
         Self::secret(plugin_id, key)
             .clear()
             .map_err(|err| HostError::new("unavailable", err.to_string()))
     }
 
-    fn status_changed(&self, _plugin_id: &str) {
+    fn status_changed(
+        &self,
+        _plugin_id: &str,
+    ) {
         self.0.push(PluginEvent::StatusChanged);
     }
 
@@ -217,7 +287,10 @@ impl HostServices for Services {
             .map(GuildId::new)
     }
 
-    fn user(&self, id: UserId) -> Option<UserData> {
+    fn user(
+        &self,
+        id: UserId,
+    ) -> Option<UserData> {
         self.0
             .context
             .read()
@@ -227,7 +300,10 @@ impl HostServices for Services {
             .cloned()
     }
 
-    fn guild(&self, id: GuildId) -> Option<PluginGuild> {
+    fn guild(
+        &self,
+        id: GuildId,
+    ) -> Option<PluginGuild> {
         self.0
             .context
             .read()
@@ -244,7 +320,10 @@ impl HostServices for Services {
         guilds
     }
 
-    fn channels(&self, guild_id: GuildId) -> Vec<ChannelData> {
+    fn channels(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<ChannelData> {
         self.0
             .context
             .read()
@@ -255,7 +334,10 @@ impl HostServices for Services {
             .unwrap_or_default()
     }
 
-    fn roles(&self, guild_id: GuildId) -> Vec<RoleData> {
+    fn roles(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<RoleData> {
         self.0
             .context
             .read()
@@ -266,7 +348,10 @@ impl HostServices for Services {
             .unwrap_or_default()
     }
 
-    fn members(&self, guild_id: GuildId) -> Vec<MemberData> {
+    fn members(
+        &self,
+        guild_id: GuildId,
+    ) -> Vec<MemberData> {
         self.0
             .context
             .read()
@@ -277,7 +362,11 @@ impl HostServices for Services {
             .unwrap_or_default()
     }
 
-    fn member(&self, guild_id: GuildId, user_id: UserId) -> Option<MemberData> {
+    fn member(
+        &self,
+        guild_id: GuildId,
+        user_id: UserId,
+    ) -> Option<MemberData> {
         let context = self.0.context.read().expect("plugin context poisoned");
         let found = context
             .guilds
@@ -305,21 +394,31 @@ impl HostServices for Services {
         }
     }
 
-    fn open_media(&self, url: &str) -> HostResult<()> {
+    fn open_media(
+        &self,
+        url: &str,
+    ) -> HostResult<()> {
         self.0.push(PluginEvent::OpenMedia {
             url: url.to_string(),
         });
         Ok(())
     }
 
-    fn open_guild(&self, guild_id: GuildId) -> HostResult<()> {
+    fn open_guild(
+        &self,
+        guild_id: GuildId,
+    ) -> HostResult<()> {
         self.0.push(PluginEvent::OpenGuild {
             guild_id: guild_id.get(),
         });
         Ok(())
     }
 
-    fn open_profile(&self, user_id: UserId, guild_id: Option<GuildId>) -> HostResult<()> {
+    fn open_profile(
+        &self,
+        user_id: UserId,
+        guild_id: Option<GuildId>,
+    ) -> HostResult<()> {
         self.0.push(PluginEvent::OpenProfile {
             user_id: user_id.get(),
             guild_id: guild_id.map(|id| id.get()),
@@ -336,7 +435,10 @@ impl HostServices for Services {
             .clone()
     }
 
-    fn presence(&self, user_id: UserId) -> Option<PresenceData> {
+    fn presence(
+        &self,
+        user_id: UserId,
+    ) -> Option<PresenceData> {
         self.0
             .context
             .read()
@@ -346,7 +448,11 @@ impl HostServices for Services {
             .cloned()
     }
 
-    fn fetch_profile(&self, user_id: UserId, guild_id: Option<GuildId>) -> HostResult<ProfileData> {
+    fn fetch_profile(
+        &self,
+        user_id: UserId,
+        guild_id: Option<GuildId>,
+    ) -> HostResult<ProfileData> {
         let (handle, http) = self
             .0
             .http
@@ -374,7 +480,11 @@ impl HostServices for Services {
         Ok(profile_data(&profile, guild_id.map(|id| id.get()), &cdn))
     }
 
-    fn copy_to_clipboard(&self, _plugin_id: &str, text: &str) -> HostResult<()> {
+    fn copy_to_clipboard(
+        &self,
+        _plugin_id: &str,
+        text: &str,
+    ) -> HostResult<()> {
         if clipboard::set_text(text) {
             Ok(())
         } else {
@@ -385,14 +495,23 @@ impl HostServices for Services {
         }
     }
 
-    fn refresh_view(&self, plugin_id: &str, view_id: &str) {
+    fn refresh_view(
+        &self,
+        plugin_id: &str,
+        view_id: &str,
+    ) {
         self.0.push(PluginEvent::RefreshView {
             plugin: plugin_id.to_string(),
             view_id: view_id.to_string(),
         });
     }
 
-    fn toast(&self, _plugin_id: &str, text: &str, kind: &str) {
+    fn toast(
+        &self,
+        _plugin_id: &str,
+        text: &str,
+        kind: &str,
+    ) {
         self.0.push(PluginEvent::Toast {
             text: text.to_string(),
             kind: kind.to_string(),
@@ -421,7 +540,12 @@ impl HostServices for Services {
         }
     }
 
-    fn close_surface(&self, plugin_id: &str, surface: &str, view_id: &str) {
+    fn close_surface(
+        &self,
+        plugin_id: &str,
+        surface: &str,
+        view_id: &str,
+    ) {
         if surface == "modal" {
             self.0
                 .push(PluginEvent::Surface(SurfaceRequest::CloseModal {
@@ -433,11 +557,13 @@ impl HostServices for Services {
 }
 
 pub fn default_dir() -> Option<PathBuf> {
-    InstanceStore::default_path()
-        .and_then(|path| path.parent().map(|dir| dir.join("plugins")))
+    InstanceStore::default_path().and_then(|path| path.parent().map(|dir| dir.join("plugins")))
 }
 
-pub fn init(dir: PathBuf, wake: impl Fn() + Send + Sync + 'static) {
+pub fn init(
+    dir: PathBuf,
+    wake: impl Fn() + Send + Sync + 'static,
+) {
     let shared = Arc::new(Shared {
         inbox: Mutex::new(Vec::new()),
         wake: Box::new(wake),
@@ -479,9 +605,7 @@ pub fn host() -> Option<Arc<PluginHost>> {
 pub fn take_events() -> Vec<PluginEvent> {
     RUNTIME
         .get()
-        .map(|runtime| {
-            mem::take(&mut *runtime.shared.inbox.lock().expect("plugin inbox poisoned"))
-        })
+        .map(|runtime| mem::take(&mut *runtime.shared.inbox.lock().expect("plugin inbox poisoned")))
         .unwrap_or_default()
 }
 
@@ -499,7 +623,10 @@ pub(crate) fn update_context(update: impl FnOnce(&mut Option<u64>, &mut HashMap<
     }
 }
 
-pub(crate) fn remember_joined(guild_id: u64, joined_ms: i64) {
+pub(crate) fn remember_joined(
+    guild_id: u64,
+    joined_ms: i64,
+) {
     if let Some(runtime) = RUNTIME.get() {
         runtime
             .shared
@@ -511,13 +638,19 @@ pub(crate) fn remember_joined(guild_id: u64, joined_ms: i64) {
     }
 }
 
-pub fn set_http(handle: Handle, http: rest::HttpClient) {
+pub fn set_http(
+    handle: Handle,
+    http: rest::HttpClient,
+) {
     if let Some(runtime) = RUNTIME.get() {
         *runtime.shared.http.write().expect("plugin http poisoned") = Some((handle, http));
     }
 }
 
-pub(crate) fn set_social(relationships: Vec<RelationshipData>, presences: Vec<PresenceData>) {
+pub(crate) fn set_social(
+    relationships: Vec<RelationshipData>,
+    presences: Vec<PresenceData>,
+) {
     if let Some(runtime) = RUNTIME.get() {
         let mut context = runtime
             .shared
@@ -587,7 +720,10 @@ fn profile_data(
     }
 }
 
-pub(crate) fn set_guild_snapshot(guild_id: u64, build: impl FnOnce(&str) -> GuildSnapshot) {
+pub(crate) fn set_guild_snapshot(
+    guild_id: u64,
+    build: impl FnOnce(&str) -> GuildSnapshot,
+) {
     if let Some(runtime) = RUNTIME.get() {
         let mut context = runtime
             .shared
@@ -660,7 +796,10 @@ async fn blocking<R: Send + 'static>(job: impl FnOnce() -> R + Send + 'static) -
     }
 }
 
-fn message_data(message: &Message, context: &Context) -> MessageData {
+fn message_data(
+    message: &Message,
+    context: &Context,
+) -> MessageData {
     let author = &message.author;
     let me = context.me;
     MessageData {
@@ -712,7 +851,10 @@ fn message_data(message: &Message, context: &Context) -> MessageData {
     }
 }
 
-pub async fn transform(messages: &[Message], source: IncomingSource) {
+pub async fn transform(
+    messages: &[Message],
+    source: IncomingSource,
+) {
     let Some(runtime) = RUNTIME.get() else { return };
     if messages.is_empty() || !runtime.host.runs_any("incoming") {
         return;
@@ -745,7 +887,7 @@ pub async fn transform(messages: &[Message], source: IncomingSource) {
 }
 
 pub fn transform_gateway_event(
-    event: &GatewayEvent,
+    event: &GatewayEvent
 ) -> impl future::Future<Output = ()> + Send + 'static {
     let source = match event.name.as_str() {
         "MESSAGE_CREATE" => Some(IncomingSource::GatewayCreate),
@@ -901,7 +1043,10 @@ pub fn send_ui_action(
     });
 }
 
-pub fn set_enabled(plugin_id: &str, enabled: bool) {
+pub fn set_enabled(
+    plugin_id: &str,
+    enabled: bool,
+) {
     let id = plugin_id.to_string();
     in_background(move |host, shared| {
         if let Err(err) = host.set_enabled(&id, enabled) {
@@ -911,7 +1056,11 @@ pub fn set_enabled(plugin_id: &str, enabled: bool) {
     });
 }
 
-pub fn set_permission(plugin_id: &str, permission: &str, granted: bool) {
+pub fn set_permission(
+    plugin_id: &str,
+    permission: &str,
+    granted: bool,
+) {
     let (id, permission) = (plugin_id.to_string(), permission.to_string());
     in_background(move |host, shared| {
         if let Err(err) = host.set_permission(&id, &permission, granted) {
@@ -936,7 +1085,10 @@ pub fn preview_dir(dir: &path::Path) -> Result<PluginPreview, String> {
     host.inspect_dir(dir).map_err(|err| err.to_string())
 }
 
-pub fn install_dir(dir: PathBuf, optional: Vec<String>) {
+pub fn install_dir(
+    dir: PathBuf,
+    optional: Vec<String>,
+) {
     in_background(move |host, shared| {
         match host.install_dir_with(&dir, &optional, true) {
             Ok(id) => log::info!("plugins: installed {id} from {}", dir.display()),
@@ -946,7 +1098,12 @@ pub fn install_dir(dir: PathBuf, optional: Vec<String>) {
     });
 }
 
-pub fn menu_item_click(plugin_id: &str, menu: &str, item_id: &str, target: String) {
+pub fn menu_item_click(
+    plugin_id: &str,
+    menu: &str,
+    item_id: &str,
+    target: String,
+) {
     let (id, menu, item) = (plugin_id.to_string(), menu.to_string(), item_id.to_string());
     in_background(move |host, _| {
         if let Err(err) = host.menu_item(&id, &menu, &item, &target, None) {
@@ -955,7 +1112,12 @@ pub fn menu_item_click(plugin_id: &str, menu: &str, item_id: &str, target: Strin
     });
 }
 
-pub fn slot_click(plugin_id: &str, slot: &str, item_id: &str, context: String) {
+pub fn slot_click(
+    plugin_id: &str,
+    slot: &str,
+    item_id: &str,
+    context: String,
+) {
     let (id, slot, item) = (plugin_id.to_string(), slot.to_string(), item_id.to_string());
     in_background(move |host, _| {
         if let Err(err) = host.slot_action(&id, &slot, &item, &context) {
@@ -964,7 +1126,11 @@ pub fn slot_click(plugin_id: &str, slot: &str, item_id: &str, context: String) {
     });
 }
 
-pub fn render_view(plugin_id: &str, view_id: &str, context: &str) {
+pub fn render_view(
+    plugin_id: &str,
+    view_id: &str,
+    context: &str,
+) {
     let (id, view_id, context) = (
         plugin_id.to_string(),
         view_id.to_string(),
@@ -1011,6 +1177,9 @@ pub fn view_action(
     });
 }
 
-pub fn plugin_image(plugin_id: &str, src: &str) -> Option<Vec<u8>> {
+pub fn plugin_image(
+    plugin_id: &str,
+    src: &str,
+) -> Option<Vec<u8>> {
     host()?.image(plugin_id, src)
 }

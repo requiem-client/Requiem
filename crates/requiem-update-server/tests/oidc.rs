@@ -1,14 +1,27 @@
-use base64::Engine as _;
 use std::sync::Arc;
-
-use async_trait::async_trait;
-use base64::engine::general_purpose;
-use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header};
-use requiem_update_server::auth::{Authenticator, GithubOidc, KeyProvider, OidcPolicy};
-use requiem_update_server::error::ApiError;
-use serde_json::{Value, json};
 use std::time;
 use std::time::SystemTime;
+
+use async_trait::async_trait;
+use base64::Engine as _;
+use base64::engine::general_purpose;
+use jsonwebtoken::{
+    Algorithm,
+    DecodingKey,
+    EncodingKey,
+    Header,
+};
+use requiem_update_server::auth::{
+    Authenticator,
+    GithubOidc,
+    KeyProvider,
+    OidcPolicy,
+};
+use requiem_update_server::error::ApiError;
+use serde_json::{
+    Value,
+    json,
+};
 
 const PRIVATE: &str = include_str!("data/test-only-rsa-private.pem");
 const PUBLIC: &str = include_str!("data/test-only-rsa-public.pem");
@@ -18,7 +31,10 @@ struct Keys;
 
 #[async_trait]
 impl KeyProvider for Keys {
-    async fn key(&self, kid: &str) -> Option<DecodingKey> {
+    async fn key(
+        &self,
+        kid: &str,
+    ) -> Option<DecodingKey> {
         (kid == "test-kid").then(|| DecodingKey::from_rsa_pem(PUBLIC.as_bytes()).unwrap())
     }
 }
@@ -62,7 +78,10 @@ fn good_claims() -> Value {
     })
 }
 
-fn token(claims: &Value, kid: &str) -> String {
+fn token(
+    claims: &Value,
+    kid: &str,
+) -> String {
     let mut header = Header::new(Algorithm::RS256);
     header.kid = Some(kid.into());
     jsonwebtoken::encode(
@@ -73,12 +92,19 @@ fn token(claims: &Value, kid: &str) -> String {
     .unwrap()
 }
 
-fn with(mut claims: Value, key: &str, value: Value) -> Value {
+fn with(
+    mut claims: Value,
+    key: &str,
+    value: Value,
+) -> Value {
     claims[key] = value;
     claims
 }
 
-fn without(mut claims: Value, key: &str) -> Value {
+fn without(
+    mut claims: Value,
+    key: &str,
+) -> Value {
     claims.as_object_mut().unwrap().remove(key);
     claims
 }

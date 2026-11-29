@@ -1,17 +1,30 @@
-use crate::sounds::Sound;
-use crate::sounds;
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 use std::time::Instant;
 
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use serde::Deserialize;
 
 use super::wire::MemberItem;
-use super::{Action, Store};
+use super::{
+    Action,
+    Store,
+};
 use crate::models::Id;
-use crate::models::id::marker::{ChannelMarker, GuildMarker, UserMarker};
+use crate::models::id::marker::{
+    ChannelMarker,
+    GuildMarker,
+    UserMarker,
+};
+use crate::sounds;
+use crate::sounds::Sound;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum RtcState {
@@ -159,7 +172,10 @@ impl VoiceStateStore {
         }
     }
 
-    pub fn in_channel(&self, channel_id: Id<ChannelMarker>) -> Vec<VoiceState> {
+    pub fn in_channel(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) -> Vec<VoiceState> {
         self.by_channel
             .with(|all| all.get(&channel_id).cloned())
             .unwrap_or_default()
@@ -184,26 +200,32 @@ impl VoiceStateStore {
             .with(|all| all.values().flatten().find(|s| s.user_id == me).cloned())
     }
 
-    pub fn guild_has_voice(&self, guild_id: Id<GuildMarker>) -> bool {
+    pub fn guild_has_voice(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> bool {
         self.voice_flag(guild_id).get()
     }
 
-    fn voice_flag(&self, guild_id: Id<GuildMarker>) -> Signal<bool> {
+    fn voice_flag(
+        &self,
+        guild_id: Id<GuildMarker>,
+    ) -> Signal<bool> {
         if let Some(existing) = self.voice_flags.borrow().get(&guild_id) {
             return existing.clone();
         }
-        let present = self.by_channel.with_untracked(|all| {
-            all.values().flatten().any(|s| s.guild_id == Some(guild_id))
-        });
+        let present = self
+            .by_channel
+            .with_untracked(|all| all.values().flatten().any(|s| s.guild_id == Some(guild_id)));
         let flag = signal(present);
         self.voice_flags.borrow_mut().insert(guild_id, flag.clone());
         flag
     }
 
     fn refresh_guilds_with_voice(&self) {
-        let now: HashSet<_> = self.by_channel.with_untracked(|all| {
-            all.values().flatten().filter_map(|s| s.guild_id).collect()
-        });
+        let now: HashSet<_> = self
+            .by_channel
+            .with_untracked(|all| all.values().flatten().filter_map(|s| s.guild_id).collect());
         for (guild_id, flag) in self.voice_flags.borrow().iter() {
             let present = now.contains(guild_id);
             if flag.with_untracked(|before| *before != present) {
@@ -212,17 +234,26 @@ impl VoiceStateStore {
         }
     }
 
-    pub fn is_speaking(&self, user_id: Id<UserMarker>) -> bool {
+    pub fn is_speaking(
+        &self,
+        user_id: Id<UserMarker>,
+    ) -> bool {
         self.speaking.with(|s| s.contains(&user_id))
     }
 
-    pub fn info(&self, channel_id: Id<ChannelMarker>) -> ChannelVoiceInfo {
+    pub fn info(
+        &self,
+        channel_id: Id<ChannelMarker>,
+    ) -> ChannelVoiceInfo {
         self.channel_info
             .with(|all| all.get(&channel_id).cloned())
             .unwrap_or_default()
     }
 
-    fn upsert(&self, state: VoiceState) {
+    fn upsert(
+        &self,
+        state: VoiceState,
+    ) {
         let me = self.me.with_untracked(|me| *me);
         let ours = Some(state.user_id) == me;
 
@@ -315,7 +346,10 @@ impl VoiceStateStore {
 }
 
 impl Store for VoiceStateStore {
-    fn handle(&self, action: &Action) {
+    fn handle(
+        &self,
+        action: &Action,
+    ) {
         self.apply(action);
         self.refresh_guilds_with_voice();
     }
@@ -331,7 +365,10 @@ impl Store for VoiceStateStore {
 }
 
 impl VoiceStateStore {
-    fn apply(&self, action: &Action) {
+    fn apply(
+        &self,
+        action: &Action,
+    ) {
         match action {
             Action::ConnectionOpen { user, guilds, .. } => {
                 self.me.set(Some(user.id));
@@ -428,10 +465,10 @@ pub struct ChannelInfoPatch {
 
 #[cfg(test)]
 mod tests {
-    use crate::models::Id as ModelsId;
     use serde_json::json;
 
     use crate::gateway::events::GatewayEvent;
+    use crate::models::Id as ModelsId;
     use crate::state::AppState;
 
     fn user(id: u64) -> serde_json::Value {
@@ -519,19 +556,12 @@ mod tests {
             json!({ "id": "41", "guild_id": "40", "voice_start_time": 1700000000 }),
         ));
         assert_eq!(
-            state
-                .voice
-                .info(ModelsId::new(41))
-                .voice_start_time,
+            state.voice.info(ModelsId::new(41)).voice_start_time,
             Some(1700000000)
         );
         state.apply_event(&GatewayEvent::new("CHANNEL_INFO", json!({ "guild_id": "40", "channels": [{ "id": "42", "status": "gaming", "voice_start_time": null }] })));
         assert_eq!(
-            state
-                .voice
-                .info(ModelsId::new(42))
-                .status
-                .as_deref(),
+            state.voice.info(ModelsId::new(42)).status.as_deref(),
             Some("gaming")
         );
     }

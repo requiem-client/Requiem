@@ -17,7 +17,11 @@ impl Transform {
         rotate_deg: 0.0,
     };
 
-    pub fn lerp(a: Transform, b: Transform, t: f32) -> Transform {
+    pub fn lerp(
+        a: Transform,
+        b: Transform,
+        t: f32,
+    ) -> Transform {
         let l = |x: f32, y: f32| x + (y - x) * t;
         Transform {
             scale_x: l(a.scale_x, b.scale_x),

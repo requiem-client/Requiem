@@ -1,25 +1,55 @@
-use crate::ui::classes::time_panel as time_panel_cls;
-use crate::ui::classes::command_composer as cls;
-use crate::ui::command_composer;
-use requiem_ui::timestamp;
-use requiem_ui::widget;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use requiem_ui::colors::{TEXT_CRITICAL, TEXT_DEFAULT, TEXT_MUTED, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::components::{
-    Anchor, ButtonProps, ButtonVariant, PopoverAlign, PopoverProps, PopoverSide, TextInputProps,
-    TextProps, TextVariant, div,
+use requiem_ui::colors::{
+    TEXT_CRITICAL,
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
 };
-use requiem_ui::event::{CursorIcon, NamedKey};
+use requiem_ui::components::{
+    Anchor,
+    ButtonProps,
+    ButtonVariant,
+    PopoverAlign,
+    PopoverProps,
+    PopoverSide,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    div,
+};
+use requiem_ui::event::{
+    CursorIcon,
+    NamedKey,
+};
 use requiem_ui::node::Node;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::primitives::ClickAreaWidget;
+use requiem_ui::{
+    timestamp,
+    widget,
+};
 
 use crate::models::id::marker::ChannelMarker;
-use crate::models::{Channel, Id};
+use crate::models::{
+    Channel,
+    Id,
+};
+use crate::ui::classes::{
+    command_composer as cls,
+    time_panel as time_panel_cls,
+};
+use crate::ui::command_composer;
 use crate::ui::context_menus::MenuEnv;
-use crate::ui::timestamps::{self, Row};
+use crate::ui::timestamps::{
+    self,
+    Row,
+};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Input {
@@ -47,7 +77,10 @@ fn peek(channel: Id<ChannelMarker>) -> Option<Input> {
     MODE.with(|m| m.with_untracked(|m| m.get(&channel).cloned()))
 }
 
-pub fn begin(env: &MenuEnv, channel: Id<ChannelMarker>) {
+pub fn begin(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+) {
     let text = env.state.drafts.text(channel);
     let prefix = text
         .rfind('@')
@@ -70,7 +103,12 @@ pub fn begin(env: &MenuEnv, channel: Id<ChannelMarker>) {
     command_composer::reseed();
 }
 
-fn finish(env: &MenuEnv, channel: Id<ChannelMarker>, text: &str, focus_composer: &Signal<bool>) {
+fn finish(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    text: &str,
+    focus_composer: &Signal<bool>,
+) {
     MODE.with(|m| {
         m.update(|m| {
             m.remove(&channel);
@@ -100,7 +138,12 @@ fn selectable(rows: &[Row]) -> Vec<usize> {
         .collect()
 }
 
-fn choose(env: &MenuEnv, channel: Id<ChannelMarker>, row: &Row, focus_composer: &Signal<bool>) {
+fn choose(
+    env: &MenuEnv,
+    channel: Id<ChannelMarker>,
+    row: &Row,
+    focus_composer: &Signal<bool>,
+) {
     let (Row::Format { unix, letter, .. }, Some(input)) = (row, peek(channel)) else {
         return;
     };
@@ -121,7 +164,12 @@ pub struct Ctx {
     pub composer_focused: Signal<bool>,
 }
 
-fn key(ctx: &Ctx, key: NamedKey, shift: bool, text: &str) -> bool {
+fn key(
+    ctx: &Ctx,
+    key: NamedKey,
+    shift: bool,
+    text: &str,
+) -> bool {
     let channel = ctx.channel.id;
     let Some(input) = peek(channel) else {
         return false;
@@ -186,7 +234,10 @@ fn around(text: &str) -> Node {
         .build()
 }
 
-pub fn content(ctx: &Ctx, input: &Input) -> Node {
+pub fn content(
+    ctx: &Ctx,
+    input: &Input,
+) -> Node {
     let failed = FAILED.with(Signal::get);
     let hook_ctx = ctx.clone();
     let field = TextInputProps::default()
@@ -265,7 +316,10 @@ pub fn bar() -> Node {
     ])
 }
 
-pub fn panel(ctx: Ctx, frame: Signal<widget::AbsoluteRect>) -> Node {
+pub fn panel(
+    ctx: Ctx,
+    frame: Signal<widget::AbsoluteRect>,
+) -> Node {
     Node::reactive(move || {
         if active(ctx.channel.id).is_none() {
             return div();

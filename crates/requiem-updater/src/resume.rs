@@ -1,7 +1,13 @@
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{
+    SystemTime,
+    UNIX_EPOCH,
+};
 
 use requiem_db::Db;
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 const KEY: &str = "update.resume";
 
@@ -48,7 +54,10 @@ pub fn take(db: &Db) -> Option<Resume> {
     take_at(db, now())
 }
 
-pub fn take_at(db: &Db, now: u64) -> Option<Resume> {
+pub fn take_at(
+    db: &Db,
+    now: u64,
+) -> Option<Resume> {
     let raw = db.meta(KEY)?;
     let _ = db.set_meta(KEY, "");
     let resume: Resume = serde_json::from_str(&raw).ok()?;

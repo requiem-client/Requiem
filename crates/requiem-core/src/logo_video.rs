@@ -1,13 +1,16 @@
+use std::path::Path;
+
 use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::decoder;
 use ffmpeg_next::format::Pixel;
-use ffmpeg_next::format;
 use ffmpeg_next::frame::Video;
 use ffmpeg_next::media::Type;
+use ffmpeg_next::software::scaling;
 use ffmpeg_next::software::scaling::Context as ScalingContext;
 use ffmpeg_next::software::scaling::flag::Flags;
-use ffmpeg_next::software::scaling;
-use std::path::Path;
+use ffmpeg_next::{
+    decoder,
+    format,
+};
 
 pub struct LogoFrames {
     pub width: u32,
@@ -17,14 +20,13 @@ pub struct LogoFrames {
     pub frames: Vec<Vec<u8>>,
 }
 
-pub fn decode_logo_video(path: &Path, size: u32) -> Result<LogoFrames, String> {
-
+pub fn decode_logo_video(
+    path: &Path,
+    size: u32,
+) -> Result<LogoFrames, String> {
     ffmpeg_next::init().map_err(|e| e.to_string())?;
     let mut input = format::input(path).map_err(|e| format!("open: {e}"))?;
-    let stream = input
-        .streams()
-        .best(Type::Video)
-        .ok_or("no video stream")?;
+    let stream = input.streams().best(Type::Video).ok_or("no video stream")?;
     let index = stream.index();
     let fps = {
         let rate = stream.avg_frame_rate();
@@ -107,6 +109,7 @@ pub fn decode_logo_video(path: &Path, size: u32) -> Result<LogoFrames, String> {
 #[cfg(test)]
 mod tests {
     use std::env;
+
     use super::*;
 
     #[test]

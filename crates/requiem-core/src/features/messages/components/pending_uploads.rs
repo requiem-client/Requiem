@@ -1,20 +1,27 @@
-use crate::ui::attachments::FileKind;
-use crate::ui::classes::message_embed as card;
-use crate::ui::classes::message_list as rows;
-use crate::ui::classes::pending_uploads;
-use crate::ui::classes::pending_uploads as css;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::format;
-use crate::utils::time;
 use requiem_ui::colors::{
-    TEXT_ANCHOR, TEXT_DEFAULT, TEXT_MUTED, TEXT_SECONDARY, TEXT_STRONG, TEXT_SUBTLE,
+    TEXT_ANCHOR,
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
 };
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-
 use requiem_ui::components::{
-    ButtonProps, MessageTextProps, ProgressBarProps, TextProps, div, icon, image, message_text,
+    ButtonProps,
+    ButtonVariant,
+    MessageTextProps,
+    ProgressBarProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    image,
+    message_text,
+};
+use requiem_ui::icons::{
+    CHECKMARK_SMALL_BOLD,
+    EYE,
+    X_SMALL,
 };
 use requiem_ui::node::Node;
 use skia_safe::Color;
@@ -22,11 +29,37 @@ use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, MessageMarker, UserMarker};
-use crate::models::{Id, User};
-use crate::ui::Fonts;
-use crate::ui::attachments::{AttachmentsState, FailureNotice, PendingUpload, card_icon};
-use requiem_ui::icons::{CHECKMARK_SMALL_BOLD, EYE, X_SMALL};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+    UserMarker,
+};
+use crate::models::{
+    Id,
+    User,
+};
+use crate::ui;
+use crate::ui::attachments::{
+    AttachmentsState,
+    FailureNotice,
+    FileKind,
+    PendingUpload,
+    card_icon,
+};
+use crate::ui::classes::{
+    message_embed as card,
+    message_list as rows,
+    pending_uploads,
+    pending_uploads as css,
+};
+use crate::ui::{
+    Fonts,
+    twemoji,
+};
+use crate::utils::{
+    format,
+    time,
+};
 
 const GROUP_INTERVAL_MS: i64 = 7 * 60 * 1000;
 
@@ -158,7 +191,10 @@ fn pending_row(
     row.child(body)
 }
 
-fn upload_card(state: &AttachmentsState, upload: &PendingUpload) -> Node {
+fn upload_card(
+    state: &AttachmentsState,
+    upload: &PendingUpload,
+) -> Node {
     let (title, kind) = match upload.files.as_slice() {
         [only] => (only.filename.clone(), only.kind),
         files => (
@@ -217,7 +253,10 @@ thread_local! {
     static CLYDE_AVATAR: Option<skia_safe::Image> = ui::asset_image("image/clyde_avatar");
 }
 
-fn notice_row(state: &AttachmentsState, notice: &FailureNotice) -> Node {
+fn notice_row(
+    state: &AttachmentsState,
+    notice: &FailureNotice,
+) -> Node {
     let avatar = CLYDE_AVATAR.with(Clone::clone);
     let avatar = div().class(rows::MESSAGE_AVATAR_BTN).child(
         image(avatar, 40.0, 40.0)

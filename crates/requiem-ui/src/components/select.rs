@@ -1,25 +1,41 @@
-use crate::classes::select as classes_select;
-use crate::classes::select as cls;
-use crate::colors::{INPUT_PLACEHOLDER, TEXT_DEFAULT, TEXT_MUTED, TEXT_SECONDARY, TEXT_STRONG};
-use crate::components::TextInputProps;
-use crate::components;
-use crate::event::NamedKey;
-use crate::font_system;
-use crate::icon_handle;
-use crate::icons;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::CheckboxWidget;
-use skia_safe::font_style::Weight;
 use std::mem;
 use std::rc::Rc;
 
-use crate::font_system::TextFonts;
-
-use crate::node::Node;
-use crate::widget::primitives::{ButtonWidget, ChevronWidget, PopoverPanelWidget};
+use skia_safe::font_style::Weight;
 
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::{
+    select as classes_select,
+    select as cls,
+};
+use crate::colors::{
+    INPUT_PLACEHOLDER,
+    TEXT_DEFAULT,
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use crate::components::TextInputProps;
+use crate::event::NamedKey;
+use crate::font_system::TextFonts;
+use crate::node::Node;
+use crate::widget::anim::ToggleState;
+use crate::widget::primitives::{
+    ButtonWidget,
+    CheckboxWidget,
+    ChevronWidget,
+    PopoverPanelWidget,
+};
+use crate::{
+    components,
+    font_system,
+    icon_handle,
+    icons,
+};
 
 pub struct SelectOption {
     pub value: String,
@@ -41,7 +57,10 @@ pub struct SelectOption {
 }
 
 impl SelectOption {
-    pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
+    pub fn new(
+        value: impl Into<String>,
+        label: impl Into<String>,
+    ) -> Self {
         Self {
             value: value.into(),
             label: label.into(),
@@ -54,32 +73,50 @@ impl SelectOption {
         }
     }
 
-    pub fn with_selected_label(mut self, label: impl Into<String>) -> Self {
+    pub fn with_selected_label(
+        mut self,
+        label: impl Into<String>,
+    ) -> Self {
         self.selected_label = Some(label.into());
         self
     }
 
-    pub fn with_description(mut self, description: impl Into<String>) -> Self {
+    pub fn with_description(
+        mut self,
+        description: impl Into<String>,
+    ) -> Self {
         self.description = Some(description.into());
         self
     }
 
-    pub fn with_group(mut self, group: impl Into<String>) -> Self {
+    pub fn with_group(
+        mut self,
+        group: impl Into<String>,
+    ) -> Self {
         self.group = Some(group.into());
         self
     }
 
-    pub fn with_leading(mut self, node: Node) -> Self {
+    pub fn with_leading(
+        mut self,
+        node: Node,
+    ) -> Self {
         self.leading = Some(node);
         self
     }
 
-    pub fn with_trailing(mut self, node: Node) -> Self {
+    pub fn with_trailing(
+        mut self,
+        node: Node,
+    ) -> Self {
         self.trailing = Some(node);
         self
     }
 
-    pub fn disabled(mut self, disabled: bool) -> Self {
+    pub fn disabled(
+        mut self,
+        disabled: bool,
+    ) -> Self {
         self.disabled = disabled;
         self
     }
@@ -188,7 +225,10 @@ crate::builder_fields!(SelectProps {
 });
 
 impl SelectProps {
-    pub fn new(on_toggle: impl Into<OnToggle>, on_select: impl Into<OnSelect>) -> Self {
+    pub fn new(
+        on_toggle: impl Into<OnToggle>,
+        on_select: impl Into<OnSelect>,
+    ) -> Self {
         Self {
             options: Vec::new(),
             trigger_leading: None,
@@ -218,7 +258,10 @@ impl SelectProps {
     }
 }
 
-fn filter_options(options: Vec<SelectOption>, query: &str) -> Vec<SelectOption> {
+fn filter_options(
+    options: Vec<SelectOption>,
+    query: &str,
+) -> Vec<SelectOption> {
     if query.is_empty() {
         return options;
     }
@@ -236,7 +279,11 @@ fn filter_options(options: Vec<SelectOption>, query: &str) -> Vec<SelectOption> 
     prefix
 }
 
-fn step_active(rows: &[(String, bool)], from: usize, step: isize) -> usize {
+fn step_active(
+    rows: &[(String, bool)],
+    from: usize,
+    step: isize,
+) -> usize {
     let len = rows.len() as isize;
     let mut at = from as isize;
     for _ in 0..rows.len() {
@@ -248,7 +295,11 @@ fn step_active(rows: &[(String, bool)], from: usize, step: isize) -> usize {
     from
 }
 
-fn tag(label: String, on_remove: impl FnMut() + 'static, fonts: &TextFonts) -> Node {
+fn tag(
+    label: String,
+    on_remove: impl FnMut() + 'static,
+    fonts: &TextFonts,
+) -> Node {
     div()
         .class(classes_select::TAG)
         .child(text(TextProps {
@@ -355,35 +406,31 @@ pub fn select(mut props: SelectProps) -> Node {
                     toggle_focus();
                 }
             })
-            .key_hook(
-                move |key: NamedKey, _shift: bool, _text: &str| {
-                    match key {
-                        NamedKey::ArrowDown | NamedKey::ArrowUp => {
-                            if !open {
-                                toggle_key();
-                            } else if !rows.is_empty() {
-                                on_active(step_active(
-                                    &rows,
-                                    active,
-                                    if key == NamedKey::ArrowDown { 1 } else { -1 },
-                                ));
-                            }
-                            true
-                        }
-                        NamedKey::Enter if open => {
-                            if let Some((value, false)) = rows.get(active) {
-                                on_select_key(value.clone());
-                            }
-                            true
-                        }
-                        NamedKey::Escape if open => {
-                            toggle_key();
-                            true
-                        }
-                        _ => false,
+            .key_hook(move |key: NamedKey, _shift: bool, _text: &str| match key {
+                NamedKey::ArrowDown | NamedKey::ArrowUp => {
+                    if !open {
+                        toggle_key();
+                    } else if !rows.is_empty() {
+                        on_active(step_active(
+                            &rows,
+                            active,
+                            if key == NamedKey::ArrowDown { 1 } else { -1 },
+                        ));
                     }
-                },
-            )
+                    true
+                }
+                NamedKey::Enter if open => {
+                    if let Some((value, false)) = rows.get(active) {
+                        on_select_key(value.clone());
+                    }
+                    true
+                }
+                NamedKey::Escape if open => {
+                    toggle_key();
+                    true
+                }
+                _ => false,
+            })
             .build()
             .class(cls::SEARCH_INPUT);
         trigger_box = trigger_box.child(input);
@@ -446,9 +493,7 @@ pub fn select(mut props: SelectProps) -> Node {
         trigger_box = trigger_box.child(
             Node::new("button", ButtonWidget::new().with_on_click(move || clear()))
                 .class(cls::CLEAR)
-                .child(
-                    super::icon::icon(icons::X_SMALL, TEXT_SECONDARY).class(cls::CLEAR_ICON),
-                ),
+                .child(super::icon::icon(icons::X_SMALL, TEXT_SECONDARY).class(cls::CLEAR_ICON)),
         );
     }
     let trigger_box = trigger_box.child(Node::new("span", chevron).class(cls::CHEVRON));
@@ -535,18 +580,12 @@ pub fn select(mut props: SelectProps) -> Node {
             }
             if props.multiple {
                 row = row.child(
-                    Node::new(
-                        "div",
-                        CheckboxWidget::new(
-                            ToggleState::new(is_selected),
-                        ),
-                    )
-                    .class(cls::CHECK),
+                    Node::new("div", CheckboxWidget::new(ToggleState::new(is_selected)))
+                        .class(cls::CHECK),
                 );
             } else if is_selected {
                 row = row.child(
-                    super::icon::icon(icons::CHECKMARK_SMALL_BOLD, TEXT_STRONG)
-                        .class(cls::CHECK),
+                    super::icon::icon(icons::CHECKMARK_SMALL_BOLD, TEXT_STRONG).class(cls::CHECK),
                 );
             }
             rows.push(row);

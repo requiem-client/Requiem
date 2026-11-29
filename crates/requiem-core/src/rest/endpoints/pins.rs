@@ -1,10 +1,19 @@
 use serde::Deserialize;
 
-use crate::models::id::marker::{ChannelMarker, MessageMarker};
-use crate::models::{Id, Message};
+use super::super::{
+    HttpClient,
+    RequestExtras,
+    RestError,
+};
+use crate::models::id::marker::{
+    ChannelMarker,
+    MessageMarker,
+};
+use crate::models::{
+    Id,
+    Message,
+};
 use crate::state::Pin;
-
-use super::super::{HttpClient, RequestExtras, RestError};
 
 pub const PAGE_SIZE: u32 = 25;
 
@@ -91,7 +100,10 @@ pub async fn unpin(
     Ok(())
 }
 
-pub async fn ack(http: &HttpClient, channel_id: Id<ChannelMarker>) -> Result<(), RestError> {
+pub async fn ack(
+    http: &HttpClient,
+    channel_id: Id<ChannelMarker>,
+) -> Result<(), RestError> {
     http.request_with::<()>(
         "POST /channels/:id/pins/ack",
         wreq::Method::POST,

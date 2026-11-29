@@ -1,4 +1,7 @@
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 pub mod component_type {
     pub const ACTION_ROW: u32 = 1;
@@ -133,11 +136,13 @@ pub struct ComponentEmoji {
 
 /// A snowflake that arrives as a string or as a bare number.
 fn id_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
-    Ok(match Option::<serde_json::Value>::deserialize(deserializer)? {
-        Some(serde_json::Value::String(text)) => Some(text),
-        Some(serde_json::Value::Number(number)) => Some(number.to_string()),
-        _ => None,
-    })
+    Ok(
+        match Option::<serde_json::Value>::deserialize(deserializer)? {
+            Some(serde_json::Value::String(text)) => Some(text),
+            Some(serde_json::Value::Number(number)) => Some(number.to_string()),
+            _ => None,
+        },
+    )
 }
 
 impl Component {
@@ -146,7 +151,10 @@ impl Component {
     }
 
     /// Text a component contributes to the message for search and copy.
-    pub fn collect_text(&self, out: &mut Vec<String>) {
+    pub fn collect_text(
+        &self,
+        out: &mut Vec<String>,
+    ) {
         if let Some(content) = self.content.as_deref().filter(|c| !c.is_empty()) {
             out.push(content.to_string());
         }
@@ -174,7 +182,12 @@ mod tests {
         assert_eq!(component.kind, component_type::CONTAINER);
         assert_eq!(component.components.len(), 4);
         assert_eq!(
-            component.components[1].accessory.as_ref().unwrap().label.as_deref(),
+            component.components[1]
+                .accessory
+                .as_ref()
+                .unwrap()
+                .label
+                .as_deref(),
             Some("Go")
         );
         let mut text = Vec::new();

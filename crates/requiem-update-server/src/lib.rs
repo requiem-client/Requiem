@@ -8,10 +8,25 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::{Request, State};
-use axum::http::{HeaderValue, Method, StatusCode, header};
-use axum::response::{IntoResponse, Response};
-use requiem_update::{KeyEntry, KeySet, KeysDocument};
+use axum::extract::{
+    Request,
+    State,
+};
+use axum::http::{
+    HeaderValue,
+    Method,
+    StatusCode,
+    header,
+};
+use axum::response::{
+    IntoResponse,
+    Response,
+};
+use requiem_update::{
+    KeyEntry,
+    KeySet,
+    KeysDocument,
+};
 use tokio::sync::Mutex;
 use tower::ServiceExt;
 use tower_http::services::ServeDir;
@@ -41,7 +56,11 @@ struct Inner {
 pub struct AppState(Arc<Inner>);
 
 impl AppState {
-    pub fn new(mut config: Config, keys: KeySet, auth: Box<dyn Authenticator>) -> Self {
+    pub fn new(
+        mut config: Config,
+        keys: KeySet,
+        auth: Box<dyn Authenticator>,
+    ) -> Self {
         config.public_base = config.public_base.trim_end_matches('/').to_string();
         let prefix = prefix_of(&config.public_base).to_string();
         Self(Arc::new(Inner {
@@ -76,18 +95,27 @@ pub fn router(state: AppState) -> Router {
     Router::new().fallback(handle).with_state(state)
 }
 
-fn json(status: StatusCode, body: serde_json::Value) -> Response {
+fn json(
+    status: StatusCode,
+    body: serde_json::Value,
+) -> Response {
     (status, axum::Json(body)).into_response()
 }
 
-async fn handle(State(state): State<AppState>, req: Request) -> Response {
+async fn handle(
+    State(state): State<AppState>,
+    req: Request,
+) -> Response {
     match dispatch(&state, req).await {
         Ok(response) => response,
         Err(error) => error.into_response(),
     }
 }
 
-async fn dispatch(state: &AppState, req: Request) -> Result<Response, ApiError> {
+async fn dispatch(
+    state: &AppState,
+    req: Request,
+) -> Result<Response, ApiError> {
     let path = req.uri().path().to_string();
     let rest = path
         .strip_prefix(state.0.prefix.as_str())
@@ -106,7 +134,11 @@ async fn dispatch(state: &AppState, req: Request) -> Result<Response, ApiError> 
     }
 }
 
-async fn read(state: &AppState, req: Request, rest: &str) -> Result<Response, ApiError> {
+async fn read(
+    state: &AppState,
+    req: Request,
+    rest: &str,
+) -> Result<Response, ApiError> {
     if rest == "/health" {
         return Ok(json(StatusCode::OK, serde_json::json!({ "ok": true })));
     }
@@ -156,7 +188,11 @@ async fn read(state: &AppState, req: Request, rest: &str) -> Result<Response, Ap
     Ok(response)
 }
 
-async fn write(state: &AppState, req: Request, rest: &str) -> Result<Response, ApiError> {
+async fn write(
+    state: &AppState,
+    req: Request,
+    rest: &str,
+) -> Result<Response, ApiError> {
     let token = req
         .headers()
         .get(header::AUTHORIZATION)

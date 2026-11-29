@@ -1,7 +1,3 @@
-use crate::ui::emoji_names;
-use crate::ui::emoji_skin;
-use crate::ui::reactions;
-use crate::utils::time;
 use std::cell::RefCell;
 use std::time::Duration;
 
@@ -9,8 +5,17 @@ use crate::frecency::Frecency;
 use crate::models::Id;
 use crate::models::id::marker::GuildMarker;
 use crate::rest::RestError;
-use crate::rest::endpoints::{emoji_frecency, top_emojis};
+use crate::rest::endpoints::{
+    emoji_frecency,
+    top_emojis,
+};
 use crate::ui::context_menus::MenuEnv;
+use crate::ui::{
+    emoji_names,
+    emoji_skin,
+    reactions,
+};
+use crate::utils::time;
 
 const USED_KEY: &str = "emoji-frecency";
 const TOP_TTL: Duration = Duration::from_secs(300);
@@ -45,7 +50,10 @@ fn used(env: &MenuEnv) -> Frecency {
     Frecency::default_used(time::now_ms())
 }
 
-pub fn frequent_keys(env: &MenuEnv, limit: usize) -> Vec<String> {
+pub fn frequent_keys(
+    env: &MenuEnv,
+    limit: usize,
+) -> Vec<String> {
     used(env).frequently(time::now_ms(), limit)
 }
 
@@ -53,12 +61,14 @@ fn key_of(picked: &str) -> Option<String> {
     match reactions::parse_custom_markup(picked) {
         Some(custom) => custom.id.map(|id| id.to_string()),
 
-        None => emoji_names::primary_name(&emoji_skin::plain(picked))
-            .map(str::to_string),
+        None => emoji_names::primary_name(&emoji_skin::plain(picked)).map(str::to_string),
     }
 }
 
-pub fn track(env: &MenuEnv, picked: &str) {
+pub fn track(
+    env: &MenuEnv,
+    picked: &str,
+) {
     let Some(key) = key_of(picked) else { return };
     let mut list = used(env);
     list.track(&key, time::now_ms());
@@ -71,7 +81,10 @@ pub fn track(env: &MenuEnv, picked: &str) {
     }
 }
 
-pub fn top_emoji_ids(env: &MenuEnv, guild_id: Id<GuildMarker>) -> Vec<u64> {
+pub fn top_emoji_ids(
+    env: &MenuEnv,
+    guild_id: Id<GuildMarker>,
+) -> Vec<u64> {
     let Some(http) = env.http.clone() else {
         return Vec::new();
     };
@@ -97,9 +110,7 @@ mod tests {
 
     #[test]
     fn a_new_snowflake_cutoff_is_in_the_past() {
-        assert!(
-            time::snowflake_days_ago(60) < time::snowflake_days_ago(1)
-        );
+        assert!(time::snowflake_days_ago(60) < time::snowflake_days_ago(1));
         assert!(time::snowflake_days_ago(60) > 0);
     }
 }

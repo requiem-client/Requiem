@@ -1,18 +1,29 @@
-use crate::classes::radio;
-use crate::colors::{TEXT_DEFAULT, TEXT_SECONDARY, TEXT_STRONG};
-use crate::font_system;
-use crate::icon_handle;
-use skia_safe::font_style::Weight;
 use std::rc::Rc;
 
-use crate::font_system::TextFonts;
-
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{ButtonWidget, RadioWidget};
+use skia_safe::font_style::Weight;
 
 use super::container::div;
-use super::text::{TextProps, text};
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::radio;
+use crate::colors::{
+    TEXT_DEFAULT,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+};
+use crate::font_system::TextFonts;
+use crate::node::Node;
+use crate::widget::anim::ToggleState;
+use crate::widget::primitives::{
+    ButtonWidget,
+    RadioWidget,
+};
+use crate::{
+    font_system,
+    icon_handle,
+};
 
 pub struct RadioOption {
     pub value: String,
@@ -32,7 +43,11 @@ pub struct RadioOption {
 }
 
 impl RadioOption {
-    pub fn new(value: impl Into<String>, label: impl Into<String>, state: ToggleState) -> Self {
+    pub fn new(
+        value: impl Into<String>,
+        label: impl Into<String>,
+        state: ToggleState,
+    ) -> Self {
         Self {
             value: value.into(),
             label: label.into(),
@@ -44,17 +59,26 @@ impl RadioOption {
         }
     }
 
-    pub fn with_description(mut self, description: impl Into<String>) -> Self {
+    pub fn with_description(
+        mut self,
+        description: impl Into<String>,
+    ) -> Self {
         self.description = Some(description.into());
         self
     }
 
-    pub fn with_icon(mut self, path: impl Into<icon_handle::IconSpec>) -> Self {
+    pub fn with_icon(
+        mut self,
+        path: impl Into<icon_handle::IconSpec>,
+    ) -> Self {
         self.icon = Some(path.into());
         self
     }
 
-    pub fn disabled(mut self, disabled: bool) -> Self {
+    pub fn disabled(
+        mut self,
+        disabled: bool,
+    ) -> Self {
         self.disabled = disabled;
         self
     }
@@ -120,20 +144,15 @@ pub fn radio_group(props: RadioGroupProps) -> Node {
         let on_change = props.on_change.0.clone();
         let btn = ButtonWidget::new().with_on_click(move || on_change(value.clone()));
 
-        let ring =
-            Node::new("div", RadioWidget::new(option.state)).class(radio::RING);
+        let ring = Node::new("div", RadioWidget::new(option.state)).class(radio::RING);
         let has_icon = option.icon.is_some();
 
-        let mut row = Node::new("label", btn)
-            .class(radio::ROW)
-            .child(ring);
+        let mut row = Node::new("label", btn).class(radio::ROW).child(ring);
         if has_icon {
             row = row.class(radio::ROW_ICON);
         }
         if let Some(path) = option.icon {
-            row = row.child(
-                super::icon::icon(&path, TEXT_STRONG).class(radio::ITEM_ICON),
-            );
+            row = row.child(super::icon::icon(&path, TEXT_STRONG).class(radio::ITEM_ICON));
         }
         let mut label = TextProps {
             content: option.label,

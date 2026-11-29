@@ -1,66 +1,141 @@
-use chrono::Datelike;
-use chrono::NaiveDate;
-use crate::query;
-use crate::ui::classes::message_embed as classes_message_embed;
-use crate::ui::classes::search as classes_search;
-use crate::ui::classes::search as cls;
-use crate::ui::context_menus;
-use crate::ui::emoji_text;
-use crate::ui::media_viewer;
-use crate::ui::message_components;
-use crate::ui::message_embed::ViewerLink;
-use crate::ui::message_embed;
-use crate::ui::message_list;
-use crate::ui::search_art;
-use crate::ui::search_state;
-use crate::ui::twemoji;
-use crate::ui;
-use crate::utils::time;
-use requiem_ui::colors::{INPUT_PLACEHOLDER, TEXT_MUTED, TEXT_SECONDARY};
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::{Align, Padding, StackProps};
-use requiem_ui::components::{ButtonSize, ButtonVariant};
-use requiem_ui::event::NamedKey;
-use requiem_ui::icons::Icon;
-use requiem_ui::widget::primitives::MarkdownFeatures;
-use requiem_ui::widget::primitives::PopoverPanelWidget;
-use std::collections::HashSet;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{
+    BTreeMap,
+    HashMap,
+    HashSet,
+};
 use std::rc::Rc;
 use std::time::Duration;
 
+use chrono::{
+    Datelike,
+    NaiveDate,
+};
+use requiem_ui::colors::{
+    INPUT_PLACEHOLDER,
+    TEXT_MUTED,
+    TEXT_SECONDARY,
+};
 use requiem_ui::components::{
-    ButtonProps, MenuItem, MessageTextProps, ScrollViewProps, TextProps, div, icon, menu,
+    Align,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    MenuItem,
+    MessageTextProps,
+    Padding,
+    ScrollViewProps,
+    StackProps,
+    TextProps,
+    TextVariant,
+    div,
+    icon,
+    menu,
     message_text,
+};
+use requiem_ui::event::NamedKey;
+use requiem_ui::icons::{
+    ARROW_ANGLE_RIGHT_UP,
+    ARROWS_UP_DOWN,
+    AT,
+    ATTACHMENT,
+    CHEVRON_SMALL_LEFT,
+    CHEVRON_SMALL_RIGHT,
+    EMBED,
+    FILE,
+    FILTERS_HORIZONTAL,
+    FOLDER,
+    IMAGE,
+    Icon,
+    LINK,
+    MAGNIFYING_GLASS,
+    POLLS,
+    SOUNDBOARD,
+    STICKER,
+    TEXT,
+    TRASH,
+    USER,
+    VIDEO,
+    X_SMALL,
 };
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
 use requiem_ui::widget::primitives::{
-    DecorationStyle, Decorator, PulsingEllipsisWidget, TextDecoration, TextInputWidget,
+    DecorationStyle,
+    Decorator,
+    MarkdownFeatures,
+    PopoverPanelWidget,
+    PulsingEllipsisWidget,
+    TextDecoration,
+    TextInputWidget,
 };
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::models::id::marker::{ChannelMarker, UserMarker};
-use crate::models::{Channel, Id, Message, Permissions};
+use crate::models::id::marker::{
+    ChannelMarker,
+    UserMarker,
+};
+use crate::models::{
+    Channel,
+    Id,
+    Message,
+    Permissions,
+};
 use crate::query::QueryClient;
 use crate::rest::HttpClient;
 use crate::rest::endpoints::search::{
-    self as search_api, PAGE_SIZE, SearchPage, SearchScope, SortMode,
+    self as search_api,
+    PAGE_SIZE,
+    SearchPage,
+    SearchScope,
+    SortMode,
 };
 use crate::state::AppState;
-
-use crate::ui::search_state::{
-    Answer, Candidates, FilterKind, ItemAction, NO_ROW, PageItem, PopoutItem, PopoutRow, RowIcon,
-    SearchState, Segment, Submitted, answer_kind, parse, popout_rows, with_answer,
+use crate::ui::classes::{
+    message_embed as classes_message_embed,
+    search as classes_search,
+    search as cls,
 };
-use crate::ui::{Fonts, TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE};
-use requiem_ui::icons::{
-    ARROW_ANGLE_RIGHT_UP, ARROWS_UP_DOWN, AT, ATTACHMENT, CHEVRON_SMALL_LEFT, CHEVRON_SMALL_RIGHT,
-    EMBED, FILE, FILTERS_HORIZONTAL, FOLDER, IMAGE, LINK, MAGNIFYING_GLASS, POLLS, SOUNDBOARD,
-    STICKER, TEXT, TRASH, USER, VIDEO, X_SMALL,
+use crate::ui::message_embed::ViewerLink;
+use crate::ui::search_state::{
+    Answer,
+    Candidates,
+    FilterKind,
+    ItemAction,
+    NO_ROW,
+    PageItem,
+    PopoutItem,
+    PopoutRow,
+    RowIcon,
+    SearchState,
+    Segment,
+    Submitted,
+    answer_kind,
+    parse,
+    popout_rows,
+    with_answer,
+};
+use crate::ui::{
+    Fonts,
+    TEXT_DEFAULT,
+    TEXT_STRONG,
+    TEXT_SUBTLE,
+    context_menus,
+    emoji_text,
+    media_viewer,
+    message_components,
+    message_embed,
+    message_list,
+    search_art,
+    search_state,
+    twemoji,
+};
+use crate::utils::time;
+use crate::{
+    query,
+    ui,
 };
 
 pub const BAR_DOM_ID: &str = "search-bar";
@@ -76,7 +151,10 @@ pub fn scope_for(channel: &Channel) -> SearchScope {
     }
 }
 
-pub fn placeholder_for(state: &AppState, channel: &Channel) -> String {
+pub fn placeholder_for(
+    state: &AppState,
+    channel: &Channel,
+) -> String {
     if let Some(dm) = state.dms.find(channel.id).filter(|dm| !dm.is_group()) {
         if let Some(user) = dm.recipients.first().and_then(|id| state.users.get(*id)) {
             return requiem_i18n::t!("search-search-server", name = user.username);
@@ -93,7 +171,10 @@ pub fn placeholder_for(state: &AppState, channel: &Channel) -> String {
     }
 }
 
-pub fn candidates(state: &AppState, channel: &Channel) -> Candidates {
+pub fn candidates(
+    state: &AppState,
+    channel: &Channel,
+) -> Candidates {
     let mut users: Vec<(u64, String, String, String, Option<String>)> = Vec::new();
     let roster = channel
         .guild_id
@@ -171,7 +252,10 @@ struct ChipCtx {
 }
 
 impl ChipCtx {
-    fn user(&self, id: u64) -> Option<(String, Option<String>)> {
+    fn user(
+        &self,
+        id: u64,
+    ) -> Option<(String, Option<String>)> {
         let user_id = Id::<UserMarker>::new(id);
         self.state.members.by_guild.with_untracked(|by_guild| {
             by_guild.values().find_map(|members| {
@@ -182,7 +266,11 @@ impl ChipCtx {
         })
     }
 
-    fn avatar(&self, id: u64, fonts: &Fonts) -> Option<Node> {
+    fn avatar(
+        &self,
+        id: u64,
+        fonts: &Fonts,
+    ) -> Option<Node> {
         let (discriminator, hash) = self.user(id)?;
         let user_id = Id::<UserMarker>::new(id);
         let mut props = ui::user_avatar_props(user_id, &discriminator, fonts);
@@ -203,7 +291,11 @@ struct ActionEnv {
 }
 
 impl ActionEnv {
-    fn run(&self, action: ItemAction, kind: Option<FilterKind>) {
+    fn run(
+        &self,
+        action: ItemAction,
+        kind: Option<FilterKind>,
+    ) {
         let search = &self.search;
         let text = search.text.peek();
         let parsed = search.parsed(&text);
@@ -258,7 +350,11 @@ fn is_active(search: &SearchState) -> bool {
     parsed.pending(&text).is_some() || !parsed.free_text(&text).is_empty()
 }
 
-fn effective_selected(selected: usize, active: bool, rows: usize) -> usize {
+fn effective_selected(
+    selected: usize,
+    active: bool,
+    rows: usize,
+) -> usize {
     match selected {
         NO_ROW if active && rows > 0 => 0,
         s if s < rows => s,
@@ -324,7 +420,7 @@ fn build_bar_contents(
     let _ = search.text_version.get();
     let has_content = search.has_text.get() || search.submitted.get().is_some();
 
-    let chip = Color::from_rgb(0x2c, 0x2d, 0x32);
+    let chip = Color::from_rgb(0x2C, 0x2D, 0x32);
     let styles = vec![
         DecorationStyle {
             weight: 600,
@@ -408,7 +504,11 @@ fn build_bar_contents(
     div().class(cls::BAR).child(editor).child(glyph)
 }
 
-fn segment_nodes(segment: &Segment, fonts: &Fonts, chips: &ChipCtx) -> Vec<Node> {
+fn segment_nodes(
+    segment: &Segment,
+    fonts: &Fonts,
+    chips: &ChipCtx,
+) -> Vec<Node> {
     match segment {
         Segment::Text(text) => vec![
             TextProps::styled(text.clone(), TextVariant::TEXT_SM_MEDIUM)
@@ -495,11 +595,10 @@ fn handle_key(
             }
             true
         }
-        NamedKey::Escape
-            if search.popout_open.peek() => {
-                search.popout_open.set(false);
-                true
-            }
+        NamedKey::Escape if search.popout_open.peek() => {
+            search.popout_open.set(false);
+            true
+        }
 
         _ => false,
     }
@@ -596,12 +695,9 @@ fn build_popout(
         images: images.clone(),
         backend: backend.clone(),
     };
-    let mut panel = Node::new(
-        "div",
-        PopoverPanelWidget::new(),
-    )
-    .class(cls::POPOUT)
-    .dom_id(POPOUT_DOM_ID);
+    let mut panel = Node::new("div", PopoverPanelWidget::new())
+        .class(cls::POPOUT)
+        .dom_id(POPOUT_DOM_ID);
     let mut index = 0;
     for row in &rows {
         panel = panel.child(match row {
@@ -620,7 +716,11 @@ fn build_popout(
     panel
 }
 
-fn header_node(label: &str, clear_history: bool, search: &SearchState) -> Node {
+fn header_node(
+    label: &str,
+    clear_history: bool,
+    search: &SearchState,
+) -> Node {
     let mut header = div().class(cls::GROUP_HEADER).child(
         TextProps::styled(label.to_string(), TextVariant::TEXT_XS_SEMIBOLD)
             .color(TEXT_SECONDARY)
@@ -740,7 +840,10 @@ fn item_node(
     row
 }
 
-fn sub_row(prefix: &str, rest: &str) -> Node {
+fn sub_row(
+    prefix: &str,
+    rest: &str,
+) -> Node {
     let mut row = StackProps::horizontal()
         .align(Align::Center)
         .gap(4)
@@ -772,7 +875,11 @@ fn calendar_month(search: &SearchState) -> (i32, u32) {
     }
 }
 
-pub fn calendar_panel(search: &SearchState, on_pick: Rc<dyn Fn(String)>, placement: &str) -> Node {
+pub fn calendar_panel(
+    search: &SearchState,
+    on_pick: Rc<dyn Fn(String)>,
+    placement: &str,
+) -> Node {
     let (year, month) = calendar_month(search);
     let today = chrono::Local::now().date_naive();
     let Some(first) = NaiveDate::from_ymd_opt(year, month, 1) else {
@@ -826,7 +933,7 @@ pub fn calendar_panel(search: &SearchState, on_pick: Rc<dyn Fn(String)>, placeme
                 TextProps::new(day, 13.0_f32)
                     .line_height(13.0_f32)
                     .weight(Weight::MEDIUM)
-                    .color(Color::from_argb(0x99, 0xfb, 0xfb, 0xfb))
+                    .color(Color::from_argb(0x99, 0xFB, 0xFB, 0xFB))
                     .line_clamp(1_u32)
                     .build(),
             ),
@@ -844,9 +951,9 @@ pub fn calendar_panel(search: &SearchState, on_pick: Rc<dyn Fn(String)>, placeme
             let is_today = date == today;
             let faded = disabled || !in_month;
             let color = if faded {
-                Color::from_argb(0x4d, 0xfb, 0xfb, 0xfb)
+                Color::from_argb(0x4D, 0xFB, 0xFB, 0xFB)
             } else {
-                Color::from_rgb(0xfb, 0xfb, 0xfb)
+                Color::from_rgb(0xFB, 0xFB, 0xFB)
             };
             let weight = if is_today {
                 Weight::BOLD
@@ -894,14 +1001,11 @@ pub fn calendar_panel(search: &SearchState, on_pick: Rc<dyn Fn(String)>, placeme
         .child(div().class(cls::CAL_TITLE).child(title_node))
         .child(names)
         .child(grid);
-    Node::new(
-        "div",
-        PopoverPanelWidget::new(),
-    )
-    .class(cls::CALENDAR)
-    .class(placement.to_string())
-    .dom_id(POPOUT_DOM_ID)
-    .child(inner.child(month_box))
+    Node::new("div", PopoverPanelWidget::new())
+        .class(cls::CALENDAR)
+        .class(placement.to_string())
+        .dom_id(POPOUT_DOM_ID)
+        .child(inner.child(month_box))
 }
 
 pub struct ResultsEnv<'a> {
@@ -921,7 +1025,11 @@ pub struct ResultsEnv<'a> {
 
 const CARD_CONTENT_WIDTH: f32 = 288.0;
 
-fn results_key(submitted: &Submitted, sort: SortMode, page: u32) -> String {
+fn results_key(
+    submitted: &Submitted,
+    sort: SortMode,
+    page: u32,
+) -> String {
     let mut params = submitted.query.params();
     params.sort = sort;
     format!("search:{:?}:{params:?}:{page}", submitted.scope)
@@ -940,11 +1048,10 @@ pub fn build_results(env: &ResultsEnv) -> Node {
     let key = results_key(&submitted, sort, page);
     let result: Option<query::QueryResult<SearchPage>> = env.http.map(|http| {
         let (http, scope, fetch_params) = (http.clone(), submitted.scope, params.clone());
-        env.queries.query(
-            &key,
-            Duration::from_secs(30),
-            move || async move { search_api::search(&http, scope, &fetch_params, page).await },
-        )
+        env.queries
+            .query(&key, Duration::from_secs(30), move || async move {
+                search_api::search(&http, scope, &fetch_params, page).await
+            })
     });
     let loading = result
         .as_ref()
@@ -1073,7 +1180,11 @@ fn empty_state(message: &str) -> Node {
         .child(lines)
 }
 
-fn build_results_list(env: &ResultsEnv, submitted: &Submitted, page: &SearchPage) -> Node {
+fn build_results_list(
+    env: &ResultsEnv,
+    submitted: &Submitted,
+    page: &SearchPage,
+) -> Node {
     let terms = submitted.query.terms();
     let mut groups: BTreeMap<(i32, u64), (Option<Channel>, Vec<&Message>)> = BTreeMap::new();
     for message in page.hits() {
@@ -1256,8 +1367,7 @@ pub fn message_body(
         None => env.state.users.display_name(&author),
     };
 
-    let mut avatar_props =
-        ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
+    let mut avatar_props = ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
     if let Some(image) = author.avatar.as_deref().and_then(|hash| {
         env.images
             .get_or_decode_image(&env.backend.avatar_url(message.author.id, hash))
@@ -1329,9 +1439,7 @@ pub fn message_body(
             env.backend,
             message.format_header_timestamp(),
         )
-        .with_file_actions(context_menus::file_actions(
-            &menu_env, message, None,
-        ));
+        .with_file_actions(context_menus::file_actions(&menu_env, message, None));
         #[cfg(feature = "video")]
         let media = message_embed::attachment_images(
             &message.attachments,
@@ -1401,7 +1509,11 @@ pub fn message_body(
     body
 }
 
-fn build_pager(env: &ResultsEnv, pages: u32, page: u32) -> Node {
+fn build_pager(
+    env: &ResultsEnv,
+    pages: u32,
+    page: u32,
+) -> Node {
     let go = |target: u32| {
         let search = env.search.clone();
         move || {

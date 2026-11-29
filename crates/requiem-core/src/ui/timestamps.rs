@@ -1,18 +1,35 @@
-use chrono::{
-    DateTime, Datelike, Duration, Local, LocalResult, Months, NaiveDate, NaiveTime, TimeZone,
-    Timelike, Weekday,
-};
 use std::iter;
+
+use chrono::{
+    DateTime,
+    Datelike,
+    Duration,
+    Local,
+    LocalResult,
+    Months,
+    NaiveDate,
+    NaiveTime,
+    TimeZone,
+    Timelike,
+    Weekday,
+};
 
 fn local(unix: i64) -> Option<DateTime<Local>> {
     DateTime::from_timestamp(unix, 0).map(|utc| utc.with_timezone(&Local))
 }
 
-pub fn format(unix: i64, letter: Option<char>) -> String {
+pub fn format(
+    unix: i64,
+    letter: Option<char>,
+) -> String {
     format_at(unix, letter, Local::now())
 }
 
-fn format_at(unix: i64, letter: Option<char>, now: DateTime<Local>) -> String {
+fn format_at(
+    unix: i64,
+    letter: Option<char>,
+    now: DateTime<Local>,
+) -> String {
     let Some(time) = local(unix) else {
         return unix.to_string();
     };
@@ -176,7 +193,10 @@ fn split_compound(word: &str) -> Vec<String> {
     parts
 }
 
-fn amount_and_unit(words: &[String], i: usize) -> Option<(f64, Unit, usize)> {
+fn amount_and_unit(
+    words: &[String],
+    i: usize,
+) -> Option<(f64, Unit, usize)> {
     let word = words.get(i)?;
 
     let digits = word
@@ -238,7 +258,11 @@ fn duration(words: &[String]) -> Option<(Vec<(f64, Unit)>, i32)> {
     (!terms.is_empty()).then_some((terms, sign))
 }
 
-fn shift(base: DateTime<Local>, terms: &[(f64, Unit)], sign: i32) -> Option<DateTime<Local>> {
+fn shift(
+    base: DateTime<Local>,
+    terms: &[(f64, Unit)],
+    sign: i32,
+) -> Option<DateTime<Local>> {
     let mut time = base;
     for (amount, unit) in terms {
         let seconds_per = match unit {
@@ -303,7 +327,10 @@ fn month(word: &str) -> Option<u32> {
         .map(|i| i as u32 + 1)
 }
 
-fn at(date: NaiveDate, time: NaiveTime) -> Option<DateTime<Local>> {
+fn at(
+    date: NaiveDate,
+    time: NaiveTime,
+) -> Option<DateTime<Local>> {
     match Local.from_local_datetime(&date.and_time(time)) {
         LocalResult::Single(t) => Some(t),
         LocalResult::Ambiguous(first, _) => Some(first),
@@ -311,7 +338,11 @@ fn at(date: NaiveDate, time: NaiveTime) -> Option<DateTime<Local>> {
     }
 }
 
-fn hms(h: u32, m: u32, s: u32) -> Option<NaiveTime> {
+fn hms(
+    h: u32,
+    m: u32,
+    s: u32,
+) -> Option<NaiveTime> {
     NaiveTime::from_hms_opt(h, m, s)
 }
 
@@ -322,7 +353,10 @@ fn plain_hour(hour: u32) -> u32 {
     }
 }
 
-fn clock(words: &[String], i: usize) -> Option<(NaiveTime, usize, bool)> {
+fn clock(
+    words: &[String],
+    i: usize,
+) -> Option<(NaiveTime, usize, bool)> {
     let word = words.get(i)?.as_str();
     match word {
         "noon" => return hms(12, 0, 0).map(|t| (t, 1, false)),
@@ -372,7 +406,10 @@ fn clock(words: &[String], i: usize) -> Option<(NaiveTime, usize, bool)> {
     hms(hour, minute, second).map(|t| (t, used, second != 0))
 }
 
-fn spoken_clock(words: &[String], i: usize) -> Option<(NaiveTime, usize)> {
+fn spoken_clock(
+    words: &[String],
+    i: usize,
+) -> Option<(NaiveTime, usize)> {
     let (minutes, to) = match (words.get(i)?.as_str(), words.get(i + 1)?.as_str()) {
         ("half", "past") => (30, false),
         ("quarter", "past") => (15, false),
@@ -406,7 +443,10 @@ fn start_of_week(date: NaiveDate) -> NaiveDate {
     date - Duration::days(i64::from(date.weekday().num_days_from_sunday()))
 }
 
-fn last_day_of_month(year: i32, month: u32) -> Option<NaiveDate> {
+fn last_day_of_month(
+    year: i32,
+    month: u32,
+) -> Option<NaiveDate> {
     let first_next = if month == 12 {
         NaiveDate::from_ymd_opt(year + 1, 1, 1)?
     } else {
@@ -415,7 +455,11 @@ fn last_day_of_month(year: i32, month: u32) -> Option<NaiveDate> {
     Some(first_next - Duration::days(1))
 }
 
-fn calendar_date(words: &[String], i: usize, today: NaiveDate) -> Option<(NaiveDate, usize, bool)> {
+fn calendar_date(
+    words: &[String],
+    i: usize,
+    today: NaiveDate,
+) -> Option<(NaiveDate, usize, bool)> {
     let word = words.get(i)?.as_str();
     let next = words.get(i + 1).map(String::as_str);
     if let Some((y, rest)) = word.split_once('-') {
@@ -478,7 +522,10 @@ fn calendar_date(words: &[String], i: usize, today: NaiveDate) -> Option<(NaiveD
     None
 }
 
-pub fn parse(query: &str, now: DateTime<Local>) -> Option<Parsed> {
+pub fn parse(
+    query: &str,
+    now: DateTime<Local>,
+) -> Option<Parsed> {
     let words = words(query);
     if words.is_empty() || words == ["now"] {
         return Some(Parsed {
@@ -495,7 +542,10 @@ pub fn parse(query: &str, now: DateTime<Local>) -> Option<Parsed> {
         .map(|parsed| settle(parsed, now))
 }
 
-fn settle(mut parsed: Parsed, now: DateTime<Local>) -> Parsed {
+fn settle(
+    mut parsed: Parsed,
+    now: DateTime<Local>,
+) -> Parsed {
     let _ = now;
     if !parsed.hour {
         let quarter = 900_000;
@@ -508,7 +558,10 @@ fn settle(mut parsed: Parsed, now: DateTime<Local>) -> Parsed {
     parsed
 }
 
-fn read(words: &[String], now: DateTime<Local>) -> Option<Parsed> {
+fn read(
+    words: &[String],
+    now: DateTime<Local>,
+) -> Option<Parsed> {
     if let Some((terms, sign)) = duration(words) {
         let precise = terms
             .iter()
@@ -540,7 +593,10 @@ fn read(words: &[String], now: DateTime<Local>) -> Option<Parsed> {
     read_calendar(words, now)
 }
 
-fn read_calendar(words: &[String], now: DateTime<Local>) -> Option<Parsed> {
+fn read_calendar(
+    words: &[String],
+    now: DateTime<Local>,
+) -> Option<Parsed> {
     let today = now.date_naive();
     let mut date: Option<NaiveDate> = None;
     let mut time: Option<NaiveTime> = None;
@@ -692,7 +748,8 @@ fn read_calendar(words: &[String], now: DateTime<Local>) -> Option<Parsed> {
                     weekday_said = true;
                     i += 1;
                 } else {
-                    let d = day_number(word).filter(|_| word.ends_with(|c: char| c.is_ascii_alphabetic()))?;
+                    let d = day_number(word)
+                        .filter(|_| word.ends_with(|c: char| c.is_ascii_alphabetic()))?;
                     let this = NaiveDate::from_ymd_opt(today.year(), today.month(), d);
                     date = match this.filter(|day| *day >= today) {
                         Some(day) => Some(day),
@@ -732,7 +789,10 @@ fn read_calendar(words: &[String], now: DateTime<Local>) -> Option<Parsed> {
     })
 }
 
-fn fallback(text: &str, now: DateTime<Local>) -> Option<Parsed> {
+fn fallback(
+    text: &str,
+    now: DateTime<Local>,
+) -> Option<Parsed> {
     if text.rsplit(' ').next().is_some_and(|last| {
         !last.is_empty() && last.len() <= 2 && last.chars().all(|c| c.is_ascii_digit())
     }) {
@@ -799,7 +859,11 @@ enum Period {
 }
 
 impl Period {
-    fn same(self, a: DateTime<Local>, b: DateTime<Local>) -> bool {
+    fn same(
+        self,
+        a: DateTime<Local>,
+        b: DateTime<Local>,
+    ) -> bool {
         let (a, b) = (a.date_naive(), b.date_naive());
         match self {
             Period::Day => a == b,
@@ -808,7 +872,11 @@ impl Period {
         }
     }
 
-    fn step(self, time: DateTime<Local>, by: i64) -> DateTime<Local> {
+    fn step(
+        self,
+        time: DateTime<Local>,
+        by: i64,
+    ) -> DateTime<Local> {
         match self {
             Period::Day => time + Duration::days(by),
             Period::Week => time + Duration::days(7 * by),
@@ -844,7 +912,10 @@ impl Period {
     }
 }
 
-pub fn rows(parsed: &Parsed, now: DateTime<Local>) -> Vec<Row> {
+pub fn rows(
+    parsed: &Parsed,
+    now: DateTime<Local>,
+) -> Vec<Row> {
     let mut rows = Vec::new();
     let short = if parsed.second { 'S' } else { 's' };
     let period = if !parsed.day && !parsed.weekday {
@@ -1076,7 +1147,10 @@ mod tests {
         rows(parsed, now())
     }
 
-    fn rows_have(rows: &[Row], description: &str) -> bool {
+    fn rows_have(
+        rows: &[Row],
+        description: &str,
+    ) -> bool {
         rows.iter()
             .any(|r| matches!(r, Row::Format { description: Some(d), .. } if *d == description))
     }

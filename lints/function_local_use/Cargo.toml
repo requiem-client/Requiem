@@ -1,10 +1,13 @@
 [package]
-name = "function_local_use"
-version = "0.1.0"
-authors = ["Requiem"]
+name        = "function_local_use"
+version     = "0.1.0"
+authors     = ["Requiem"]
 description = "Dylint lint: no `use` declarations inside function bodies"
-edition = "2024"
-publish = false
+edition     = "2024"
+publish     = false
+
+[package.metadata.rust-analyzer]
+rustc_private = true
 
 [lib]
 crate-type = ["cdylib"]
@@ -16,6 +19,3 @@ dylint_linting = "6.0"
 dylint_testing = "6.0"
 
 [workspace]
-
-[package.metadata.rust-analyzer]
-rustc_private = true

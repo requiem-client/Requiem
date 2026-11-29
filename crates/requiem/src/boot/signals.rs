@@ -1,34 +1,65 @@
 use std::collections::HashMap;
-use std::fs;
 use std::rc::Rc;
-use std::thread;
+use std::{
+    fs,
+    thread,
+};
 
 use requiem::shell;
 use requiem_core::models::Id;
 use requiem_core::models::id::marker::ChannelMarker;
 use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
 use requiem_core::ui::account_popout::AccountPopoutState;
-use requiem_core::ui::attachments::{AttachmentsBackend, AttachmentsState};
-use requiem_core::ui::emoji_picker::{
-    EmojiPickerSignals, EmojiPickerState, PickerCategory, PickerTab,
+use requiem_core::ui::attachments::{
+    AttachmentsBackend,
+    AttachmentsState,
 };
-use requiem_core::ui::gif_picker::{GifPickerSignals, GifPickerState, GifView};
-use requiem_core::ui::media_viewer;
+use requiem_core::ui::emoji_picker::{
+    EmojiPickerSignals,
+    EmojiPickerState,
+    PickerCategory,
+    PickerTab,
+};
+use requiem_core::ui::gif_picker::{
+    GifPickerSignals,
+    GifPickerState,
+    GifView,
+};
 use requiem_core::ui::media_viewer::MediaViewerState;
 use requiem_core::ui::member_list::MemberListState;
-use requiem_core::ui::profile_popout::{ProfileOverlays, ProfilePopoutState};
+use requiem_core::ui::profile_popout::{
+    ProfileOverlays,
+    ProfilePopoutState,
+};
 use requiem_core::ui::search_state::SearchState;
-use requiem_core::ui::{RootSignals, SettingsUiState};
+use requiem_core::ui::{
+    RootSignals,
+    SettingsUiState,
+    media_viewer,
+};
 use requiem_core::uploads::UploadFile;
-use requiem_ui::signal::{Signal, signal};
+use requiem_ui::signal::{
+    Signal,
+    signal,
+};
 use requiem_ui::widget::anim::ToggleState;
 
-use super::{Senders, Services};
-use crate::{AppEvent, GifQuery, UploadCommand};
+use super::{
+    Senders,
+    Services,
+};
+use crate::{
+    AppEvent,
+    GifQuery,
+    UploadCommand,
+};
 
 /// Builds the root signals with their state. Every callback starts as a no-op; `wire_callbacks`
 /// fills them in.
-pub(crate) fn build_root_signals(services: &Services, senders: &Senders) -> RootSignals {
+pub(crate) fn build_root_signals(
+    services: &Services,
+    senders: &Senders,
+) -> RootSignals {
     let global_tick: Signal<u64> = signal(0);
     RootSignals {
         selected_channel: signal(None),
@@ -61,7 +92,10 @@ pub(crate) fn build_root_signals(services: &Services, senders: &Senders) -> Root
 
 /// Picking files opens the native dialog on its own thread; sending, cancelling and deleting go
 /// to the upload task.
-fn attachments_state(services: &Services, senders: &Senders) -> AttachmentsState {
+fn attachments_state(
+    services: &Services,
+    senders: &Senders,
+) -> AttachmentsState {
     AttachmentsState::new(AttachmentsBackend {
         pick_files: {
             let proxy_slot = services.proxy_slot.clone();

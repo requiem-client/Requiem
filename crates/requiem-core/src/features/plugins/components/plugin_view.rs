@@ -1,39 +1,70 @@
-use crate::models::Id;
-use crate::plugins;
-use crate::ui::classes::full_profile as classes_full_profile;
-use crate::ui::dim;
-use crate::ui::full_profile;
-use crate::ui::media_viewer;
-use crate::ui;
-use crate::utils::guild;
-use requiem_plugin_host::css;
-use requiem_ui::colors;
-use requiem_ui::components::TooltipProps;
-use requiem_ui::components;
-use requiem_ui::icons::Icon;
-use requiem_ui::style::values;
-use requiem_ui::timer;
-use std::cell::Cell;
-use std::cell::RefCell;
+use std::cell::{
+    Cell,
+    RefCell,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
+use requiem_plugin_host::css;
 use requiem_ui::components::{
-    Align, AvatarStatusSize, ButtonProps, ButtonSize, ButtonVariant, FormItemProps, HeadingLevel,
-    HeadingProps, Justify, Space, StackProps, SwitchProps, TabItem, TextFieldProps, TextInputProps,
-    TextProps, TextVariant, avatar_with_status, div, icon,
+    Align,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonSize,
+    ButtonVariant,
+    FormItemProps,
+    HeadingLevel,
+    HeadingProps,
+    Justify,
+    Space,
+    StackProps,
+    SwitchProps,
+    TabItem,
+    TextFieldProps,
+    TextInputProps,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    avatar_with_status,
+    div,
+    icon,
 };
+use requiem_ui::icons::Icon;
 use requiem_ui::node::Node;
 use requiem_ui::signal::Signal;
+use requiem_ui::style::values;
 use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::primitives::{ClickAreaWidget, ImageWidget, PresenceStatus};
+use requiem_ui::widget::primitives::{
+    ClickAreaWidget,
+    ImageWidget,
+    PresenceStatus,
+};
+use requiem_ui::{
+    colors,
+    components,
+    timer,
+};
 use serde_json::Value;
 
 use crate::images::ImageCache;
-use crate::plugins::{ViewNode, ViewTree};
-
-use crate::ui::Fonts;
+use crate::models::Id;
+use crate::plugins::{
+    ViewNode,
+    ViewTree,
+};
+use crate::ui::classes::full_profile as classes_full_profile;
+use crate::ui::{
+    Fonts,
+    dim,
+    full_profile,
+    media_viewer,
+};
+use crate::utils::guild;
+use crate::{
+    plugins,
+    ui,
+};
 
 #[derive(Clone)]
 pub struct ViewEnv {
@@ -78,7 +109,11 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
-    fn node(&self, id: u32, parent_path: &str) -> Node {
+    fn node(
+        &self,
+        id: u32,
+        parent_path: &str,
+    ) -> Node {
         let view = self.tree.node(id);
         let path = format!("{parent_path}/{}", view.key);
         let children = || {
@@ -268,15 +303,16 @@ impl Ctx<'_> {
         let node = finish(node, view);
         match str_prop(view, "tooltip") {
             Some(text) if view.tag != "mana:button" => {
-                TooltipProps::default()
-                    .text(text.to_string())
-                    .build(node)
+                TooltipProps::default().text(text.to_string()).build(node)
             }
             _ => node,
         }
     }
 
-    fn image(&self, view: &ViewNode) -> Node {
+    fn image(
+        &self,
+        view: &ViewNode,
+    ) -> Node {
         let Some(env) = self.env else { return div() };
         let Some(src) = str_prop(view, "src") else {
             return div();
@@ -321,7 +357,11 @@ impl Ctx<'_> {
         }
     }
 
-    fn image_node(&self, env: &ViewEnv, src: &str) -> Node {
+    fn image_node(
+        &self,
+        env: &ViewEnv,
+        src: &str,
+    ) -> Node {
         let source = self.resolve_image(env, src);
         let initial = env.images.get_or_decode_image(&source);
         Node::new("div", ImageWidget::new(initial).with_cover_centered()).bind_image(
@@ -333,7 +373,12 @@ impl Ctx<'_> {
         )
     }
 
-    fn profile(&self, id: u32, view: &ViewNode, path: &str) -> Node {
+    fn profile(
+        &self,
+        id: u32,
+        view: &ViewNode,
+        path: &str,
+    ) -> Node {
         let Some(env) = self.env else { return div() };
         let (mut body, mut tabs) = (Vec::new(), Vec::new());
         for child in self.tree.children(id) {
@@ -419,7 +464,10 @@ impl Ctx<'_> {
         finish(full_profile::plugin_profile(spec), view)
     }
 
-    fn avatar(&self, view: &ViewNode) -> Node {
+    fn avatar(
+        &self,
+        view: &ViewNode,
+    ) -> Node {
         let Some(env) = self.env else { return div() };
         let name = str_prop(view, "name").unwrap_or("?");
         let user_id = view
@@ -427,14 +475,13 @@ impl Ctx<'_> {
             .get("user-id")
             .and_then(Value::as_u64)
             .unwrap_or_default();
-        let mut props =
-            ui::user_avatar_props(Id::new(user_id.max(1)), "0", &env.fonts)
-                .fallback_initial(
-                    name.chars()
-                        .next()
-                        .map(|c| c.to_uppercase().to_string())
-                        .unwrap_or_default(),
-                );
+        let mut props = ui::user_avatar_props(Id::new(user_id.max(1)), "0", &env.fonts)
+            .fallback_initial(
+                name.chars()
+                    .next()
+                    .map(|c| c.to_uppercase().to_string())
+                    .unwrap_or_default(),
+            );
         if let Some(src) = str_prop(view, "src") {
             let source = self.resolve_image(env, src);
             if let Some(image) = env.images.get_or_decode_image(&source) {
@@ -458,7 +505,11 @@ impl Ctx<'_> {
         avatar_with_status(props, size, status)
     }
 
-    fn resolve_image(&self, env: &ViewEnv, src: &str) -> String {
+    fn resolve_image(
+        &self,
+        env: &ViewEnv,
+        src: &str,
+    ) -> String {
         if src.starts_with("plugin-image:") {
             let key = format!("{}/{src}", self.plugin_id);
             if env.images.get_or_decode_image(&key).is_none() {
@@ -471,7 +522,11 @@ impl Ctx<'_> {
         src.to_string()
     }
 
-    fn text_input(&self, id: u32, view: &ViewNode) -> TextInputProps {
+    fn text_input(
+        &self,
+        id: u32,
+        view: &ViewNode,
+    ) -> TextInputProps {
         let mut input = TextInputProps::new()
             .text(str_prop(view, "text").unwrap_or_default().to_string())
             .placeholder(
@@ -506,13 +561,20 @@ impl Ctx<'_> {
         input
     }
 
-    fn action(&self, action_id: &str, rerender: bool) -> Rc<dyn Fn(Option<Value>)> {
+    fn action(
+        &self,
+        action_id: &str,
+        rerender: bool,
+    ) -> Rc<dyn Fn(Option<Value>)> {
         let (on_action, action_id) = (self.on_action.clone(), action_id.to_string());
         Rc::new(move |value| on_action(action_id.clone(), value, rerender))
     }
 }
 
-fn finish(node: Node, view: &ViewNode) -> Node {
+fn finish(
+    node: Node,
+    view: &ViewNode,
+) -> Node {
     let node = node.classes(view.classes.iter().cloned());
     match &view.style {
         Some(style) => node.style(style),
@@ -520,7 +582,10 @@ fn finish(node: Node, view: &ViewNode) -> Node {
     }
 }
 
-fn with_color(node: Node, view: &ViewNode) -> Node {
+fn with_color(
+    node: Node,
+    view: &ViewNode,
+) -> Node {
     match str_prop(view, "color") {
         Some(color) if !color.contains(';') && !color.contains('}') => {
             node.style(format!("color: {color}"))
@@ -553,18 +618,27 @@ fn icon_color(view: &ViewNode) -> Option<skia_safe::Color> {
         .or(Some(colors::TEXT_SECONDARY))
 }
 
-fn str_prop<'a>(view: &'a ViewNode, name: &str) -> Option<&'a str> {
+fn str_prop<'a>(
+    view: &'a ViewNode,
+    name: &str,
+) -> Option<&'a str> {
     view.props.get(name).and_then(Value::as_str)
 }
 
-fn bool_prop(view: &ViewNode, name: &str) -> bool {
+fn bool_prop(
+    view: &ViewNode,
+    name: &str,
+) -> bool {
     view.props
         .get(name)
         .and_then(Value::as_bool)
         .unwrap_or(false)
 }
 
-fn u32_prop(view: &ViewNode, name: &str) -> Option<u32> {
+fn u32_prop(
+    view: &ViewNode,
+    name: &str,
+) -> Option<u32> {
     view.props
         .get(name)
         .and_then(Value::as_u64)

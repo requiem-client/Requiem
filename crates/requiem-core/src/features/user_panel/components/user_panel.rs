@@ -1,43 +1,66 @@
-use crate::ui::audio_menu::Kind;
-use crate::models::id::marker;
-use crate::models;
-use crate::ui::account_popout;
-use crate::ui::audio_menu;
-use crate::ui::classes::user_panel;
-use crate::ui::context_menu;
-use crate::ui::context_menus;
-use crate::ui::custom_status;
-use crate::ui::voice_panel;
-use crate::ui;
-use requiem_ui::components::ButtonVariant;
-use requiem_ui::components::TextVariant;
-use requiem_ui::components::line_clamp_class;
-use requiem_ui::signal;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::OnceLock;
 use std::time::Instant;
 
 use requiem_ui::components::{
-    AvatarStatusSize, ButtonProps, TextProps, TooltipProps, avatar_with_status, div,
+    AvatarStatusSize,
+    ButtonProps,
+    ButtonVariant,
+    TextProps,
+    TextVariant,
+    TooltipProps,
+    avatar_with_status,
+    div,
+    line_clamp_class,
 };
+use requiem_ui::icons::CHEVRON_LARGE_DOWN;
 use requiem_ui::node::Node;
+use requiem_ui::signal;
 use requiem_ui::signal::Signal;
 use requiem_ui::style::ComputedStyle;
 use requiem_ui::widget::anim::ToggleState;
 use requiem_ui::widget::primitives::{
-    AnimatedIconWidget, ChevronWidget, HoverRollWidget, TextWidget,
+    AnimatedIconWidget,
+    ChevronWidget,
+    HoverRollWidget,
+    TextWidget,
 };
-use requiem_ui::widget::{AbsoluteRect, Widget, WidgetId, WidgetTree};
+use requiem_ui::widget::{
+    AbsoluteRect,
+    Widget,
+    WidgetId,
+    WidgetTree,
+};
 use skia_safe::Canvas;
 use skia_safe::font_style::Weight;
 
 use crate::config::BackendConfig;
 use crate::images::ImageCache;
-use crate::lottie::{asset_json, fix_mask_gaps, recolor_fills_and_strokes};
+use crate::lottie::{
+    asset_json,
+    fix_mask_gaps,
+    recolor_fills_and_strokes,
+};
+use crate::models::id::marker;
 use crate::state::AppState;
-use crate::ui::{Fonts, TEXT_SECONDARY, TEXT_STRONG};
-use requiem_ui::icons::CHEVRON_LARGE_DOWN;
+use crate::ui::audio_menu::Kind;
+use crate::ui::classes::user_panel;
+use crate::ui::{
+    Fonts,
+    TEXT_SECONDARY,
+    TEXT_STRONG,
+    account_popout,
+    audio_menu,
+    context_menu,
+    context_menus,
+    custom_status,
+    voice_panel,
+};
+use crate::{
+    models,
+    ui,
+};
 
 const MIC_LOTTIE: &str = "lottie/mic";
 
@@ -56,7 +79,7 @@ const MIC_HOVER_UNMUTED_END: f64 = 220.0;
 const MIC_HOVER_MUTED_START: f64 = 240.0;
 const MIC_HOVER_MUTED_END: f64 = 280.0;
 
-const MIC_MUTED_RED: skia_safe::Color = skia_safe::Color::from_argb(255, 0xda, 0x3e, 0x44);
+const MIC_MUTED_RED: skia_safe::Color = skia_safe::Color::from_argb(255, 0xDA, 0x3E, 0x44);
 
 #[derive(Clone, Copy)]
 enum IconColorState {
@@ -76,7 +99,10 @@ fn sanitized_mic_json(state: IconColorState) -> &'static str {
         fix_mask_gaps(asset_json(MIC_LOTTIE)).expect("Discord's mic animation should be valid JSON")
     }
 
-    fn recolored(cache: &'static OnceLock<String>, color: skia_safe::Color) -> &'static str {
+    fn recolored(
+        cache: &'static OnceLock<String>,
+        color: skia_safe::Color,
+    ) -> &'static str {
         cache.get_or_init(|| {
             let json = base_pipeline();
             let (r, g, b) = (
@@ -146,7 +172,12 @@ impl MicIconWidget {
 }
 
 impl Widget for MicIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let elapsed_secs = self.mute_toggle.changed_at.elapsed().as_secs_f64();
         let transition_span = MIC_TRANSITION_FRAMES / MIC_FPS;
 
@@ -222,7 +253,10 @@ fn sanitized_deafen_json(state: IconColorState) -> &'static str {
             .expect("Discord's deafen animation should be valid JSON")
     }
 
-    fn recolored(cache: &'static OnceLock<String>, color: skia_safe::Color) -> &'static str {
+    fn recolored(
+        cache: &'static OnceLock<String>,
+        color: skia_safe::Color,
+    ) -> &'static str {
         cache.get_or_init(|| {
             let json = base_pipeline();
             let (r, g, b) = (
@@ -282,7 +316,12 @@ impl DeafenIconWidget {
 }
 
 impl Widget for DeafenIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         let elapsed_secs = self.deafen_toggle.changed_at.elapsed().as_secs_f64();
         let transition_span = DEAFEN_TRANSITION_FRAMES / DEAFEN_FPS;
 
@@ -371,7 +410,12 @@ impl SettingsIconWidget {
 }
 
 impl Widget for SettingsIconWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        style: &ComputedStyle,
+    ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
             self.hover_started_at.set(Some(Instant::now()));
         } else if !style.is_hovered {
@@ -449,8 +493,7 @@ fn split_button(
         )
         .class(user_panel::USER_PANEL_CHEVRON_ICON)
     });
-    let mut chevron_classes =
-        vec![user_panel::USER_PANEL_SPLIT_CHEVRON.to_string()];
+    let mut chevron_classes = vec![user_panel::USER_PANEL_SPLIT_CHEVRON.to_string()];
     if danger {
         chevron_classes.push(user_panel::USER_PANEL_SPLIT_DANGER.to_string());
     }
@@ -567,19 +610,17 @@ pub fn build(
     } else {
         roll
     };
-    let name_col = div()
-        .class(user_panel::USER_PANEL_NAME_COL)
-        .children([
-            TextProps::styled(display_name, TextVariant::TEXT_MD_MEDIUM)
-                .line_height(18.0_f32)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build()
-                .class(user_panel::USER_PANEL_TITLE),
-            Node::new("div", roll)
-                .class(user_panel::USER_PANEL_SUBTEXT)
-                .class(line_clamp_class(1)),
-        ]);
+    let name_col = div().class(user_panel::USER_PANEL_NAME_COL).children([
+        TextProps::styled(display_name, TextVariant::TEXT_MD_MEDIUM)
+            .line_height(18.0_f32)
+            .color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build()
+            .class(user_panel::USER_PANEL_TITLE),
+        Node::new("div", roll)
+            .class(user_panel::USER_PANEL_SUBTEXT)
+            .class(line_clamp_class(1)),
+    ]);
 
     let account_btn = {
         let (toggle, hover) = (account.clone(), account.panel_hover.clone());
@@ -646,14 +687,12 @@ pub fn build(
         deafen_tip.to_string(),
     );
 
-    let settings_glyph = Node::new("span", SettingsIconWidget::new())
-        .class(user_panel::USER_PANEL_ICON);
+    let settings_glyph =
+        Node::new("span", SettingsIconWidget::new()).class(user_panel::USER_PANEL_ICON);
     let on_open_settings = on_open_settings.clone();
     let settings_btn = ButtonProps::default()
         .variant(ButtonVariant::Bare)
-        .extra_classes(vec![
-            user_panel::USER_PANEL_ICON_BTN.to_string(),
-        ])
+        .extra_classes(vec![user_panel::USER_PANEL_ICON_BTN.to_string()])
         .on_click(move || on_open_settings())
         .build()
         .on_context_menu({
@@ -661,8 +700,7 @@ pub fn build(
             move |x: f32, y: f32| {
                 let (user, avatar, fonts) = (user.clone(), avatar.clone(), fonts.clone());
                 context_menu::open(x, y, move || {
-                    let mut props =
-                        ui::user_avatar_props(user.id, &user.discriminator, &fonts);
+                    let mut props = ui::user_avatar_props(user.id, &user.discriminator, &fonts);
                     if let Some(image) = &avatar {
                         props = props.image(image.clone());
                     }
@@ -675,9 +713,12 @@ pub fn build(
         .text(requiem_i18n::t!("voice-user-settings").to_string())
         .build(settings_btn);
 
-    let panel = div()
-        .class(user_panel::USER_PANEL)
-        .children([account_btn, mute_btn, deafen_btn, settings_btn]);
+    let panel = div().class(user_panel::USER_PANEL).children([
+        account_btn,
+        mute_btn,
+        deafen_btn,
+        settings_btn,
+    ]);
 
     let wrap = div()
         .class(user_panel::USER_PANEL_WRAP)

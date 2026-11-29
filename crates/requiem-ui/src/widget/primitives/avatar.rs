@@ -1,12 +1,29 @@
-use crate::icon_handle::IconPath;
-use crate::icon_handle;
-use crate::svg_icon;
-use skia_safe::surfaces;
-use skia_safe::{Canvas, ClipOp, Color, Font, Image, Matrix, Paint, RRect, Rect, Typeface};
 use std::rc;
 
+use skia_safe::{
+    Canvas,
+    ClipOp,
+    Color,
+    Font,
+    Image,
+    Matrix,
+    Paint,
+    RRect,
+    Rect,
+    Typeface,
+    surfaces,
+};
+
+use crate::icon_handle::IconPath;
 use crate::style::ComputedStyle;
-use crate::widget::{AbsoluteRect, Widget};
+use crate::widget::{
+    AbsoluteRect,
+    Widget,
+};
+use crate::{
+    icon_handle,
+    svg_icon,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub enum AvatarShape {
@@ -39,10 +56,8 @@ pub fn draw_fallback_icon(
     }
     let scale = rect.width * width_fraction / glyph.width();
     let (cx, cy) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
-    let mut matrix = Matrix::translate((
-        cx - glyph.center_x() * scale,
-        cy - glyph.center_y() * scale,
-    ));
+    let mut matrix =
+        Matrix::translate((cx - glyph.center_x() * scale, cy - glyph.center_y() * scale));
     matrix.pre_scale((scale, scale), None);
     canvas.save();
     canvas.concat(&matrix);
@@ -51,7 +66,11 @@ pub fn draw_fallback_icon(
 }
 
 /// A square avatar image: `icon` on `background`, with the same drawing the widget uses.
-pub fn render_fallback_avatar(background: Color, icon: FallbackIcon, size: i32) -> Option<Image> {
+pub fn render_fallback_avatar(
+    background: Color,
+    icon: FallbackIcon,
+    size: i32,
+) -> Option<Image> {
     let mut surface = surfaces::raster_n32_premul((size, size))?;
     let canvas = surface.canvas();
     canvas.clear(background);
@@ -145,25 +164,38 @@ impl AvatarWidget {
         }
     }
 
-    pub fn with_fallback_icon(mut self, icon: Option<FallbackIcon>) -> Self {
-        self.fallback_icon = icon.and_then(|icon| {
-            IconPath::art(&icon.path).map(|art| (art, icon.width_fraction))
-        });
+    pub fn with_fallback_icon(
+        mut self,
+        icon: Option<FallbackIcon>,
+    ) -> Self {
+        self.fallback_icon =
+            icon.and_then(|icon| IconPath::art(&icon.path).map(|art| (art, icon.width_fraction)));
         self
     }
 
-    pub fn with_status_cutout(mut self, cutout: Option<StatusCutout>) -> Self {
+    pub fn with_status_cutout(
+        mut self,
+        cutout: Option<StatusCutout>,
+    ) -> Self {
         self.status_cutout = cutout;
         self
     }
 
-    pub fn set_image(&mut self, image: Image) {
+    pub fn set_image(
+        &mut self,
+        image: Image,
+    ) {
         self.image = Some(image);
     }
 }
 
 impl Widget for AvatarWidget {
-    fn paint(&self, canvas: &Canvas, rect: AbsoluteRect, _style: &ComputedStyle) {
+    fn paint(
+        &self,
+        canvas: &Canvas,
+        rect: AbsoluteRect,
+        _style: &ComputedStyle,
+    ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let radius = match self.shape {
             AvatarShape::Circle => rect.width.min(rect.height) / 2.0,

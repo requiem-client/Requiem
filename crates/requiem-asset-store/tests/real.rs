@@ -1,14 +1,18 @@
-use std::env;
-use std::fs;
 use std::path::PathBuf;
+use std::{
+    env,
+    fs,
+};
 
-use requiem_asset_store::{AssetStore, ManifestSource};
+use requiem_asset_store::{
+    AssetStore,
+    ManifestSource,
+};
 use requiem_assets::manifest::Manifest;
 
 fn load() -> Option<AssetStore> {
     let manifest: Manifest =
-        serde_json::from_slice(&fs::read(env::var("ASSET_STORE_MANIFEST").ok()?).ok()?)
-            .ok()?;
+        serde_json::from_slice(&fs::read(env::var("ASSET_STORE_MANIFEST").ok()?).ok()?).ok()?;
     let dir = PathBuf::from(env::var("ASSET_STORE_CHUNK_DIR").ok()?);
     let chunks: Vec<Vec<u8>> = manifest
         .chunks
@@ -101,10 +105,9 @@ async fn all_fonts_match_the_formerly_bundled_ttfs() {
     let mut different = Vec::new();
     for name in &names {
         let converted = store.font_ttf(&client, name).await.unwrap();
-        let reference = fs::read(
-            PathBuf::from(&dir).join(format!("{}.ttf", name.trim_start_matches("font/"))),
-        )
-        .unwrap();
+        let reference =
+            fs::read(PathBuf::from(&dir).join(format!("{}.ttf", name.trim_start_matches("font/"))))
+                .unwrap();
         if converted != reference {
             different.push(name.clone());
         }

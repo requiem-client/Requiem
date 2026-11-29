@@ -1,15 +1,29 @@
-use chrono::{DateTime, Local, TimeZone};
-use crate::utils::time;
-use serde::{Deserialize, Serialize};
-use std::fmt;
-use std::sync;
+use std::{
+    fmt,
+    sync,
+};
 
-use super::embed::{Attachment, Embed};
-use super::id::{
-    Id,
-    marker::{ChannelMarker, MessageMarker},
+use chrono::{
+    DateTime,
+    Local,
+    TimeZone,
+};
+use serde::{
+    Deserialize,
+    Serialize,
+};
+
+use super::embed::{
+    Attachment,
+    Embed,
+};
+use super::id::Id;
+use super::id::marker::{
+    ChannelMarker,
+    MessageMarker,
 };
 use super::user::User;
+use crate::utils::time;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Message {
@@ -116,7 +130,10 @@ impl ReactionEmoji {
         }
     }
 
-    pub fn same_as(&self, other: &Self) -> bool {
+    pub fn same_as(
+        &self,
+        other: &Self,
+    ) -> bool {
         match (&self.id, &other.id) {
             (Some(a), Some(b)) => a == b,
             (None, None) => self.name == other.name,
@@ -155,7 +172,10 @@ pub struct MessageReference {
 }
 
 impl Message {
-    pub fn has_flag(&self, flag: u64) -> bool {
+    pub fn has_flag(
+        &self,
+        flag: u64,
+    ) -> bool {
         self.flags & flag != 0
     }
 
@@ -171,7 +191,10 @@ impl Message {
             && (!self.is_command() || self.interaction.is_none())
     }
 
-    pub fn starts_group_after(&self, last: &Message) -> bool {
+    pub fn starts_group_after(
+        &self,
+        last: &Message,
+    ) -> bool {
         if self.has_flag(message_flags::HAS_THREAD) || self.is_command() {
             return true;
         }
@@ -238,7 +261,10 @@ impl Message {
         Some(time::clock(&local))
     }
 
-    fn format_header_timestamp_in<Tz: TimeZone>(&self, now: DateTime<Tz>) -> Option<String>
+    fn format_header_timestamp_in<Tz: TimeZone>(
+        &self,
+        now: DateTime<Tz>,
+    ) -> Option<String>
     where
         Tz::Offset: fmt::Display,
     {
@@ -287,7 +313,10 @@ pub fn embed_timestamp(timestamp: &str) -> Option<String> {
 
 #[cfg(test)]
 mod timestamp_tests {
-    use chrono::{TimeZone, Utc};
+    use chrono::{
+        TimeZone,
+        Utc,
+    };
 
     use super::*;
 
@@ -430,7 +459,12 @@ mod spacebar_payload_tests {
 mod grouping_tests {
     use super::*;
 
-    fn message(author: u64, name: &str, minute: u32, kind: u8) -> Message {
+    fn message(
+        author: u64,
+        name: &str,
+        minute: u32,
+        kind: u8,
+    ) -> Message {
         let mut message: Message = serde_json::from_value(serde_json::json!({
             "id": "1", "channel_id": "1", "content": "", "timestamp": format!("2026-10-08T10:{minute:02}:00.000Z"),
             "author": { "id": author.to_string(), "username": name, "discriminator": "0" },

@@ -1,15 +1,23 @@
-use crate::utils::prefs;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
-use std::time::Instant;
-use std::time::SystemTime;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
 use std::time;
+use std::time::{
+    Duration,
+    Instant,
+    SystemTime,
+};
+
+use serde_json::{
+    Value,
+    json,
+};
 use tokio::sync::Notify;
 
-use serde_json::{Value, json};
-
 use super::opcodes;
+use crate::utils::prefs;
 
 pub const QOS_VERSION: u32 = 31;
 
@@ -48,7 +56,10 @@ pub struct QosState {
 }
 
 impl QosState {
-    pub fn handle_active_state_change(&mut self, change: Qos) -> bool {
+    pub fn handle_active_state_change(
+        &mut self,
+        change: Qos,
+    ) -> bool {
         let was_inactive = !self.current.as_ref().is_some_and(|c| c.active);
         let send_now = change.active && was_inactive;
         let current = self.current.get_or_insert_with(|| change.clone());
@@ -77,7 +88,10 @@ impl QosState {
     }
 }
 
-pub fn heartbeat(seq: Option<u64>, qos: Option<&Qos>) -> Value {
+pub fn heartbeat(
+    seq: Option<u64>,
+    qos: Option<&Qos>,
+) -> Value {
     json!({ "op": opcodes::QOS_HEARTBEAT, "d": { "seq": seq, "qos": qos.map(Qos::to_json) } })
 }
 
@@ -106,11 +120,17 @@ pub struct ClientSession {
 }
 
 impl ClientSession {
-    fn expired(&self, now_ms: u64) -> bool {
+    fn expired(
+        &self,
+        now_ms: u64,
+    ) -> bool {
         SESSION_LIFETIME_MS + self.last_used_ms <= now_ms
     }
 
-    pub fn announcement(&self, client_launch_id: &str) -> Value {
+    pub fn announcement(
+        &self,
+        client_launch_id: &str,
+    ) -> Value {
         json!({ "op": opcodes::UPDATE_TIME_SPENT_SESSION_ID, "d": { "initialization_timestamp": self.created_ms, "session_id": self.uuid, "client_launch_id": client_launch_id } })
     }
 }

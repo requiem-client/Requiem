@@ -1,11 +1,17 @@
 use std::collections::HashSet;
 use std::mem;
 use std::sync::Mutex;
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
-use tokio::sync::mpsc;
+use std::sync::atomic::{
+    AtomicBool,
+    Ordering,
+};
 
-use serde_json::{Map, Value, json};
+use serde_json::{
+    Map,
+    Value,
+    json,
+};
+use tokio::sync::mpsc;
 
 use super::opcodes;
 
@@ -23,7 +29,11 @@ pub fn default_ranges() -> Ranges {
     vec![(0, MINIMUM_RANGE - 1)]
 }
 
-pub fn ranges_for_dimensions(y: f32, height: f32, row_height: f32) -> Ranges {
+pub fn ranges_for_dimensions(
+    y: f32,
+    height: f32,
+    row_height: f32,
+) -> Ranges {
     let to_index =
         |n: f32, buffer: i64| -> i64 { ((n / row_height).ceil() as i64 + buffer).max(0) };
     let mut ranges = Ranges::new();
@@ -72,7 +82,12 @@ fn ranges_json(ranges: &Ranges) -> Value {
 }
 
 impl GuildSubscriptions {
-    fn enqueue(&mut self, guild: u64, key: &str, value: Value) {
+    fn enqueue(
+        &mut self,
+        guild: u64,
+        key: &str,
+        value: Value,
+    ) {
         let entry = match self.pending.iter().position(|(g, _)| *g == guild) {
             Some(i) => &mut self.pending[i].1,
             None => {
@@ -83,14 +98,20 @@ impl GuildSubscriptions {
         entry.insert(key.to_string(), value);
     }
 
-    fn channels_of(&self, guild: u64) -> Option<&Vec<(u64, Ranges)>> {
+    fn channels_of(
+        &self,
+        guild: u64,
+    ) -> Option<&Vec<(u64, Ranges)>> {
         self.channels
             .iter()
             .find(|(g, _)| *g == guild)
             .map(|(_, c)| c)
     }
 
-    fn channels_json(&self, guild: u64) -> Value {
+    fn channels_json(
+        &self,
+        guild: u64,
+    ) -> Value {
         let mut map = Map::new();
         for (channel, ranges) in self.channels_of(guild).into_iter().flatten() {
             map.insert(channel.to_string(), ranges_json(ranges));
@@ -98,7 +119,10 @@ impl GuildSubscriptions {
         Value::Object(map)
     }
 
-    pub fn subscribe_to_guild(&mut self, guild: u64) {
+    pub fn subscribe_to_guild(
+        &mut self,
+        guild: u64,
+    ) {
         if self.typing.insert(guild) {
             self.enqueue(guild, "typing", json!(true));
         }
@@ -110,7 +134,12 @@ impl GuildSubscriptions {
         }
     }
 
-    pub fn subscribe_channel(&mut self, guild: u64, channel: u64, ranges: Ranges) -> bool {
+    pub fn subscribe_channel(
+        &mut self,
+        guild: u64,
+        channel: u64,
+        ranges: Ranges,
+    ) -> bool {
         let index = match self.channels.iter().position(|(g, _)| *g == guild) {
             Some(i) => i,
             None => {
@@ -138,14 +167,21 @@ impl GuildSubscriptions {
         true
     }
 
-    fn subscribe(&mut self, guild: u64, channel: u64) {
+    fn subscribe(
+        &mut self,
+        guild: u64,
+        channel: u64,
+    ) {
         self.subscribe_to_guild(guild);
         if self.members_visible {
             self.subscribe_channel(guild, channel, default_ranges());
         }
     }
 
-    fn get(&self, guild: u64) -> Value {
+    fn get(
+        &self,
+        guild: u64,
+    ) -> Value {
         json!({
             "typing": self.typing.contains(&guild),
             "threads": self.threads.contains(&guild),
@@ -157,7 +193,10 @@ impl GuildSubscriptions {
         })
     }
 
-    fn clear_without_flushing(&mut self, guild: u64) {
+    fn clear_without_flushing(
+        &mut self,
+        guild: u64,
+    ) {
         self.subscribed.retain(|g| *g != guild);
         self.pending.retain(|(g, _)| *g != guild);
         self.channels.retain(|(g, _)| *g != guild);
@@ -181,13 +220,20 @@ impl GuildSubscriptions {
         )
     }
 
-    pub fn select_channel(&mut self, guild: u64, channel: u64) -> Vec<Value> {
+    pub fn select_channel(
+        &mut self,
+        guild: u64,
+        channel: u64,
+    ) -> Vec<Value> {
         self.selected = Some(Selected { guild, channel });
         self.subscribe(guild, channel);
         self.flush()
     }
 
-    pub fn set_members_visible(&mut self, visible: bool) -> Vec<Value> {
+    pub fn set_members_visible(
+        &mut self,
+        visible: bool,
+    ) -> Vec<Value> {
         if self.members_visible == visible {
             return Vec::new();
         }
@@ -201,7 +247,11 @@ impl GuildSubscriptions {
         }
     }
 
-    pub fn member_list_scrolled(&mut self, y: f32, height: f32) -> Vec<Value> {
+    pub fn member_list_scrolled(
+        &mut self,
+        y: f32,
+        height: f32,
+    ) -> Vec<Value> {
         let Some(s) = self.selected else {
             return Vec::new();
         };
@@ -216,7 +266,10 @@ impl GuildSubscriptions {
         self.flush()
     }
 
-    pub fn connection_open(&mut self, fresh: bool) -> Vec<Value> {
+    pub fn connection_open(
+        &mut self,
+        fresh: bool,
+    ) -> Vec<Value> {
         if fresh {
             let keep = self.selected.map(|s| s.guild);
             for guild in self.subscribed.clone() {
@@ -294,7 +347,10 @@ fn send(frames: Vec<Value>) {
     }
 }
 
-pub fn select_channel(guild: impl Into<u64>, channel: impl Into<u64>) {
+pub fn select_channel(
+    guild: impl Into<u64>,
+    channel: impl Into<u64>,
+) {
     send(with(|s| s.select_channel(guild.into(), channel.into())));
 }
 
@@ -302,7 +358,10 @@ pub fn set_members_visible(visible: bool) {
     send(with(|s| s.set_members_visible(visible)));
 }
 
-pub fn member_list_scrolled(y: f32, height: f32) {
+pub fn member_list_scrolled(
+    y: f32,
+    height: f32,
+) {
     send(with(|s| s.member_list_scrolled(y, height)));
 }
 

@@ -1,12 +1,16 @@
-use requiem_ui::widget::anim::ToggleState;
 use std::cell::RefCell;
 use std::rc::Rc;
+
+use requiem_ui::widget::anim::ToggleState;
 
 thread_local! {
     static MODALS: RefCell<Vec<(&'static str, Rc<dyn Fn() -> ToggleState>)>> = const { RefCell::new(Vec::new()) };
 }
 
-pub fn register(id: &'static str, read: impl Fn() -> ToggleState + 'static) {
+pub fn register(
+    id: &'static str,
+    read: impl Fn() -> ToggleState + 'static,
+) {
     MODALS.with(|modals| {
         let mut modals = modals.borrow_mut();
         modals.retain(|(existing, _)| *existing != id);
@@ -14,7 +18,10 @@ pub fn register(id: &'static str, read: impl Fn() -> ToggleState + 'static) {
     });
 }
 
-pub fn effective(id: &'static str, raw: ToggleState) -> ToggleState {
+pub fn effective(
+    id: &'static str,
+    raw: ToggleState,
+) -> ToggleState {
     let readers: Vec<(&'static str, Rc<dyn Fn() -> ToggleState>)> =
         MODALS.with(|modals| modals.borrow().clone());
     let states: Vec<(&'static str, ToggleState)> = readers

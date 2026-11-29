@@ -12,7 +12,11 @@ pub struct PermissionSection {
     pub rows: &'static [PermissionRow],
 }
 
-const fn row(title: &'static str, description: &'static str, flag: Permissions) -> PermissionRow {
+const fn row(
+    title: &'static str,
+    description: &'static str,
+    flag: Permissions,
+) -> PermissionRow {
     PermissionRow {
         title,
         description,

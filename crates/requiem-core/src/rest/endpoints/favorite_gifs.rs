@@ -1,11 +1,20 @@
 use std::cmp::Reverse;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde::Deserialize;
 use serde_json::json;
 
-use super::super::{HttpClient, RestError};
-use super::protobuf::{Field, Reader, put_bytes, put_uint};
+use super::super::{
+    HttpClient,
+    RestError,
+};
+use super::protobuf::{
+    Field,
+    Reader,
+    put_bytes,
+    put_uint,
+};
 
 pub(super) const FRECENCY_SETTINGS_TYPE: u8 = 2;
 const FIELD_FAVORITE_GIFS: u64 = 2;
@@ -37,11 +46,17 @@ impl FavoriteGifs {
         gifs
     }
 
-    pub fn contains(&self, url: &str) -> bool {
+    pub fn contains(
+        &self,
+        url: &str,
+    ) -> bool {
         self.gifs.iter().any(|g| g.url == url)
     }
 
-    pub fn toggle(&mut self, mut gif: FavoriteGif) {
+    pub fn toggle(
+        &mut self,
+        mut gif: FavoriteGif,
+    ) {
         if let Some(i) = self.gifs.iter().position(|g| g.url == gif.url) {
             self.gifs.remove(i);
         } else {
@@ -170,7 +185,10 @@ fn decode_entry(entry: &[u8]) -> Option<FavoriteGif> {
 mod tests {
     use super::*;
 
-    fn gif(url: &str, order: u32) -> FavoriteGif {
+    fn gif(
+        url: &str,
+        order: u32,
+    ) -> FavoriteGif {
         FavoriteGif {
             url: url.into(),
             format: GIF_TYPE_IMAGE,
@@ -204,7 +222,7 @@ mod tests {
 
     #[test]
     fn skips_other_top_level_fields() {
-        let mut buf = vec![0x0a, 0x02, 0x08, 0x01, 0x60, 0x05];
+        let mut buf = vec![0x0A, 0x02, 0x08, 0x01, 0x60, 0x05];
         let favs = FavoriteGifs {
             gifs: vec![gif("u", 3)],
             hide_tooltip: false,
@@ -231,7 +249,7 @@ mod tests {
     #[test]
     fn malformed_input_does_not_panic() {
         assert_eq!(
-            decode_frecency_favorites(&[0x12, 0x7f, 0x01]),
+            decode_frecency_favorites(&[0x12, 0x7F, 0x01]),
             FavoriteGifs::default()
         );
     }

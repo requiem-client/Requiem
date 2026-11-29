@@ -1,5 +1,13 @@
-use audiopus::coder::{Decoder, Encoder};
-use audiopus::{Application, Bitrate, Channels, SampleRate};
+use audiopus::coder::{
+    Decoder,
+    Encoder,
+};
+use audiopus::{
+    Application,
+    Bitrate,
+    Channels,
+    SampleRate,
+};
 
 pub const SAMPLE_RATE: u32 = 48_000;
 
@@ -40,13 +48,20 @@ impl OpusDecoder {
         })
     }
 
-    pub fn decode(&mut self, packet: &[u8], output: &mut [f32]) -> Result<usize, audiopus::Error> {
+    pub fn decode(
+        &mut self,
+        packet: &[u8],
+        output: &mut [f32],
+    ) -> Result<usize, audiopus::Error> {
         let packet = audiopus::packet::Packet::try_from(packet)?;
         let signals = audiopus::MutSignals::try_from(output)?;
         self.dec.decode_float(Some(packet), signals, false)
     }
 
-    pub fn decode_lost(&mut self, output: &mut [f32]) -> Result<usize, audiopus::Error> {
+    pub fn decode_lost(
+        &mut self,
+        output: &mut [f32],
+    ) -> Result<usize, audiopus::Error> {
         let signals = audiopus::MutSignals::try_from(output)?;
         self.dec.decode_float(None, signals, false)
     }

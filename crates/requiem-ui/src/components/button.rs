@@ -1,16 +1,22 @@
-use crate::classes::button as classes_button;
-use crate::font_system::TextFonts;
-use crate::font_system;
-use crate::icon_handle;
-use crate::widget::primitives::PulsingEllipsisWidget;
-use crate::widget;
 use skia_safe::Color;
 use skia_safe::font_style::Weight;
 
+use super::text::{
+    TextProps,
+    text,
+};
+use crate::classes::button as classes_button;
+use crate::font_system::TextFonts;
 use crate::node::Node;
-use crate::widget::primitives::ButtonWidget;
-
-use super::text::{TextProps, text};
+use crate::widget::primitives::{
+    ButtonWidget,
+    PulsingEllipsisWidget,
+};
+use crate::{
+    font_system,
+    icon_handle,
+    widget,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ButtonVariant {
@@ -251,10 +257,7 @@ pub fn button(props: ButtonProps) -> Node {
         node = node.class(classes_button::LOADING).child(
             Node::new(
                 "span",
-                PulsingEllipsisWidget::new(
-                    label_color(props.variant),
-                    scale,
-                ),
+                PulsingEllipsisWidget::new(label_color(props.variant), scale),
             )
             .class(classes_button::SPINNER),
         );
@@ -291,8 +294,8 @@ fn label_color(variant: ButtonVariant) -> Color {
         | ButtonVariant::Active
         | ButtonVariant::OverlaySecondary => Color::WHITE,
         ButtonVariant::OverlayPrimary | ButtonVariant::Expressive => Color::BLACK,
-        ButtonVariant::Secondary | ButtonVariant::Bare => Color::from_argb(255, 0xfb, 0xfb, 0xfb),
-        ButtonVariant::CriticalSecondary => Color::from_argb(255, 0xf8, 0x7e, 0x7a),
+        ButtonVariant::Secondary | ButtonVariant::Bare => Color::from_argb(255, 0xFB, 0xFB, 0xFB),
+        ButtonVariant::CriticalSecondary => Color::from_argb(255, 0xF8, 0x7E, 0x7A),
         ButtonVariant::IconOnly => Color::TRANSPARENT,
     }
 }

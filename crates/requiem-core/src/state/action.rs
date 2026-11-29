@@ -1,15 +1,29 @@
-use crate::gateway::events;
+use std::collections;
+
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::value::RawValue;
-use std::collections;
 
 use super::wire::*;
+use crate::gateway::events;
 use crate::gateway::events::GatewayEvent;
 use crate::models::id::marker::{
-    ChannelMarker, GuildMarker, MessageMarker, RoleMarker, UserMarker,
+    ChannelMarker,
+    GuildMarker,
+    MessageMarker,
+    RoleMarker,
+    UserMarker,
 };
-use crate::models::{Channel, CustomEmoji, Guild, Id, Message, ReactionEmoji, Role, User};
+use crate::models::{
+    Channel,
+    CustomEmoji,
+    Guild,
+    Id,
+    Message,
+    ReactionEmoji,
+    Role,
+    User,
+};
 
 pub struct GuildData {
     pub guild: Guild,
@@ -466,7 +480,10 @@ struct ReactionRemoveEmojiWire {
 }
 
 /// The text around byte `column` of `json`, for a parse error that only gives a position.
-fn error_context(json: &str, column: usize) -> String {
+fn error_context(
+    json: &str,
+    column: usize,
+) -> String {
     let mut start = column.saturating_sub(160).min(json.len());
     while !json.is_char_boundary(start) {
         start -= 1;
@@ -748,8 +765,9 @@ impl Action {
                     #[serde(flatten)]
                     direct: NotificationFlagsWire,
                 }
-                parse::<Update>(event)
-                    .map(|update| Self::NotificationSettingsUpdate(update.settings.unwrap_or(update.direct)))
+                parse::<Update>(event).map(|update| {
+                    Self::NotificationSettingsUpdate(update.settings.unwrap_or(update.direct))
+                })
             }
             "GUILD_EMOJIS_UPDATE" => {
                 parse::<EmojisUpdateWire>(event).map(|d| Self::GuildEmojisUpdate {
@@ -862,7 +880,10 @@ fn channel_kind_counts(channels: &[Channel]) -> String {
         .join(", ")
 }
 
-fn log_channel_classification(name: &str, channel: &ChannelWire) {
+fn log_channel_classification(
+    name: &str,
+    channel: &ChannelWire,
+) {
     let guild = channel.guild_id.is_some();
     let dm = channel.dm().is_some();
     let bucket = match (guild, dm) {
@@ -930,8 +951,7 @@ mod tests {
         );
         assert!(channel.dm().is_none(), "type 0 is not a DM");
         assert!(
-            events::summarize("CHANNEL_CREATE", event.json())
-                .contains("guild=<none>"),
+            events::summarize("CHANNEL_CREATE", event.json()).contains("guild=<none>"),
             "the dispatch summary has to show the missing guild id"
         );
     }
