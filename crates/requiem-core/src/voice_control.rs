@@ -1,17 +1,6 @@
 #[cfg(feature = "voice")]
 use std::sync;
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::state::AppState;
-use crate::utils::voice_settings;
 #[cfg(feature = "voice")]
 use crate::voice;
 #[cfg(feature = "voice")]
@@ -22,6 +11,19 @@ use crate::voice::capture::preview;
 use crate::voice::local_mute;
 #[cfg(feature = "voice")]
 use crate::voice::video::frames;
+use crate::{
+    models::{
+        Channel,
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    state::AppState,
+    utils::voice_settings,
+};
 
 pub fn join(
     state: &AppState,
@@ -30,7 +32,8 @@ pub fn join(
 ) -> bool {
     #[cfg(feature = "voice")]
     {
-        if voice::current_channel() == Some((guild_id.get(), channel.id.get())) {
+        if voice::current_channel() == Some((guild_id.get(), channel.id.get()))
+        {
             return false;
         }
         voice::join_channel(state, guild_id.get(), channel)
@@ -118,7 +121,9 @@ pub fn set_user_volume(
 }
 
 #[cfg(feature = "voice")]
-pub fn video_frame(user_id: Id<UserMarker>) -> Option<(u64, sync::Arc<preview::PreviewFrame>)> {
+pub fn video_frame(
+    user_id: Id<UserMarker>
+) -> Option<(u64, sync::Arc<preview::PreviewFrame>)> {
     frames::latest(user_id.get())
 }
 

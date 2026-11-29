@@ -1,6 +1,8 @@
-use std::collections::BTreeMap;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    collections::BTreeMap,
+    sync::Arc,
+    time::Duration,
+};
 
 use requiem_assets::manifest::{
     EntryKind,
@@ -10,8 +12,10 @@ use reqwest::{
     Client,
     header,
 };
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
+use tokio::{
+    sync::Semaphore,
+    task::JoinSet,
+};
 
 use crate::{
     Error,
@@ -78,7 +82,9 @@ async fn check_one(
                 url,
                 ok: false,
                 status,
-                detail: format!("size changed: expected {expected} bytes, now {actual}"),
+                detail: format!(
+                    "size changed: expected {expected} bytes, now {actual}"
+                ),
             };
         }
     }
@@ -90,7 +96,9 @@ async fn check_one(
     }
 }
 
-pub async fn check_urls(urls: BTreeMap<String, Option<u64>>) -> Result<Vec<UrlHealth>> {
+pub async fn check_urls(
+    urls: BTreeMap<String, Option<u64>>
+) -> Result<Vec<UrlHealth>> {
     let client = Client::builder()
         .user_agent("Mozilla/5.0 (requiem-asset-build health)")
         .timeout(Duration::from_secs(20))
@@ -100,13 +108,18 @@ pub async fn check_urls(urls: BTreeMap<String, Option<u64>>) -> Result<Vec<UrlHe
     for (url, size) in urls {
         let (client, permits) = (client.clone(), permits.clone());
         set.spawn(async move {
-            let _permit = permits.acquire_owned().await.expect("semaphore open");
+            let _permit = permits
+                .acquire_owned()
+                .await
+                .expect("semaphore open");
             check_one(&client, url, size).await
         });
     }
     let mut out = Vec::new();
     while let Some(joined) = set.join_next().await {
-        out.push(joined.map_err(|e| Error::Invalid(format!("health check task failed: {e}")))?);
+        out.push(joined.map_err(|e| {
+            Error::Invalid(format!("health check task failed: {e}"))
+        })?);
     }
     out.sort_by(|a, b| a.url.cmp(&b.url));
     Ok(out)
@@ -120,16 +133,20 @@ mod tests {
         ClientInfo,
         Entry,
     };
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
     };
-    use tokio::net::TcpListener;
 
     use super::*;
 
     async fn serve() -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap();
         let addr = listener.local_addr().unwrap();
         tokio::spawn(async move {
             loop {
@@ -139,8 +156,13 @@ mod tests {
                 tokio::spawn(async move {
                     let mut buf = [0u8; 1024];
                     let n = socket.read(&mut buf).await.unwrap_or(0);
-                    let request = String::from_utf8_lossy(&buf[..n]).to_string();
-                    let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
+                    let request =
+                        String::from_utf8_lossy(&buf[..n]).to_string();
+                    let path = request
+                        .split_whitespace()
+                        .nth(1)
+                        .unwrap_or("/")
+                        .to_string();
                     let (status, length) = match path.as_str() {
                         "/ok" => ("200 OK", 12),
                         "/gone" => ("404 Not Found", 0),
@@ -207,16 +229,31 @@ mod tests {
     #[tokio::test]
     async fn detects_gone_and_changed_files() {
         let base = serve().await;
-        let results = check_urls(manifest_urls(&manifest(&base))).await.unwrap();
+        let results = check_urls(manifest_urls(&manifest(&base)))
+            .await
+            .unwrap();
         let bad: Vec<_> = results
             .iter()
             .filter(|r| !r.ok)
-            .map(|r| (r.url.rsplit('/').next().unwrap().to_string(), r.status))
+            .map(|r| {
+                (
+                    r.url
+                        .rsplit('/')
+                        .next()
+                        .unwrap()
+                        .to_string(),
+                    r.status,
+                )
+            })
             .collect();
         assert_eq!(
             bad,
             [("gone".to_string(), 404), ("resized".to_string(), 200)]
         );
-        assert!(results.iter().any(|r| r.detail.contains("size changed")));
+        assert!(
+            results
+                .iter()
+                .any(|r| r.detail.contains("size changed"))
+        );
     }
 }

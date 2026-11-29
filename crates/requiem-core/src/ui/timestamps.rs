@@ -161,8 +161,9 @@ fn words(query: &str) -> Vec<String> {
         .split_whitespace()
         .filter_map(|w| match w {
             "at" | "@" => Some("@".to_string()),
-            "on" | "the" | "of" | "by" | "around" | "about" | "for" | "is" | "be"
-            | "approximately" | "approx" | "please" | "sometime" | "like" | "um" | "uh" => None,
+            "on" | "the" | "of" | "by" | "around" | "about" | "for" | "is"
+            | "be" | "approximately" | "approx" | "please" | "sometime"
+            | "like" | "um" | "uh" => None,
             _ => Some(w.trim_end_matches('.').to_string()),
         })
         .flat_map(|w| split_compound(&w))
@@ -170,12 +171,19 @@ fn words(query: &str) -> Vec<String> {
 }
 
 fn split_compound(word: &str) -> Vec<String> {
-    let plain = word.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
+    let plain = word
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '.');
     let mut starts = Vec::new();
     let mut previous_digit = false;
     for (at, c) in word.char_indices() {
         let digit = c.is_ascii_digit();
-        if digit && !previous_digit && at > 0 && word[..at].chars().any(|p| p.is_ascii_alphabetic())
+        if digit
+            && !previous_digit
+            && at > 0
+            && word[..at]
+                .chars()
+                .any(|p| p.is_ascii_alphabetic())
         {
             starts.push(at);
         }
@@ -186,7 +194,10 @@ fn split_compound(word: &str) -> Vec<String> {
     }
     let mut parts = Vec::new();
     let mut from = 0;
-    for at in starts.into_iter().chain(iter::once(word.len())) {
+    for at in starts
+        .into_iter()
+        .chain(iter::once(word.len()))
+    {
         parts.push(word[from..at].to_string());
         from = at;
     }
@@ -212,14 +223,20 @@ fn amount_and_unit(
     }
 
     if matches!(word.as_str(), "a" | "an")
-        && matches!(words.get(i + 1).map(String::as_str), Some("couple" | "few"))
+        && matches!(
+            words.get(i + 1).map(String::as_str),
+            Some("couple" | "few")
+        )
     {
-        return amount_and_unit(words, i + 1).map(|(amount, unit, used)| (amount, unit, used + 1));
+        return amount_and_unit(words, i + 1)
+            .map(|(amount, unit, used)| (amount, unit, used + 1));
     }
     let amount = number_word(word)?;
     let mut next = i + 1;
 
-    if amount == 0.5 && matches!(words.get(next).map(String::as_str), Some("a" | "an")) {
+    if amount == 0.5
+        && matches!(words.get(next).map(String::as_str), Some("a" | "an"))
+    {
         next += 1;
     }
     let unit = unit_of(words.get(next)?)?;
@@ -241,9 +258,13 @@ fn duration(words: &[String]) -> Option<(Vec<(f64, Unit)>, i32)> {
                 i += 1;
             }
             "later" | "hence" => i += 1,
-            "from" if words.get(i + 1).map(String::as_str) == Some("now") => i += 2,
+            "from" if words.get(i + 1).map(String::as_str) == Some("now") => {
+                i += 2
+            }
 
-            "a" if words.get(i + 1).map(String::as_str) == Some("half") && !terms.is_empty() => {
+            "a" if words.get(i + 1).map(String::as_str) == Some("half")
+                && !terms.is_empty() =>
+            {
                 let unit = terms.last()?.1;
                 terms.push((0.5, unit));
                 i += 2;
@@ -275,7 +296,8 @@ fn shift(
         };
         if seconds_per > 0.0 {
             time += Duration::milliseconds(
-                (amount * seconds_per * 1000.0).round() as i64 * i64::from(sign),
+                (amount * seconds_per * 1000.0).round() as i64
+                    * i64::from(sign),
             );
         } else {
             let months_per = if *unit == Unit::Year { 12.0 } else { 1.0 };
@@ -286,7 +308,9 @@ fn shift(
             } else {
                 time.checked_sub_months(whole)?
             };
-            time += Duration::seconds((months.fract() * 30.0 * 86400.0) as i64 * i64::from(sign));
+            time += Duration::seconds(
+                (months.fract() * 30.0 * 86400.0) as i64 * i64::from(sign),
+            );
         }
     }
     Some(time)
@@ -322,7 +346,9 @@ fn month(word: &str) -> Option<u32> {
     ];
     FULL.iter()
         .position(|name| {
-            word == *name || word == &name[..3] || (word == "sept" && *name == "september")
+            word == *name
+                || word == &name[..3]
+                || (word == "sept" && *name == "september")
         })
         .map(|i| i as u32 + 1)
 }
@@ -367,8 +393,10 @@ fn clock(
     let (body, mut meridiem) = match word
         .strip_suffix("pm")
         .map(|b| (b, true))
-        .or_else(|| word.strip_suffix("am").map(|b| (b, false)))
-    {
+        .or_else(|| {
+            word.strip_suffix("am")
+                .map(|b| (b, false))
+        }) {
         Some((b, pm)) => (b.trim_end_matches('.'), Some(pm)),
         None => (word, None),
     };
@@ -385,10 +413,17 @@ fn clock(
     }
     let mut parts = body.split(':');
     let hour: u32 = parts.next()?.parse().ok()?;
-    let minute: Option<u32> = parts.next().map(|m| m.parse().ok()).unwrap_or(Some(0));
-    let second: Option<u32> = parts.next().map(|s| s.parse().ok()).unwrap_or(Some(0));
+    let minute: Option<u32> = parts
+        .next()
+        .map(|m| m.parse().ok())
+        .unwrap_or(Some(0));
+    let second: Option<u32> = parts
+        .next()
+        .map(|s| s.parse().ok())
+        .unwrap_or(Some(0));
     let had_colon = body.contains(':');
-    if parts.next().is_some() || (!had_colon && meridiem.is_none() && !after_at) {
+    if parts.next().is_some() || (!had_colon && meridiem.is_none() && !after_at)
+    {
         return None;
     }
     let (minute, second) = (minute?, second?);
@@ -410,12 +445,13 @@ fn spoken_clock(
     words: &[String],
     i: usize,
 ) -> Option<(NaiveTime, usize)> {
-    let (minutes, to) = match (words.get(i)?.as_str(), words.get(i + 1)?.as_str()) {
-        ("half", "past") => (30, false),
-        ("quarter", "past") => (15, false),
-        ("quarter", "to") => (15, true),
-        _ => return None,
-    };
+    let (minutes, to) =
+        match (words.get(i)?.as_str(), words.get(i + 1)?.as_str()) {
+            ("half", "past") => (30, false),
+            ("quarter", "past") => (15, false),
+            ("quarter", "to") => (15, true),
+            _ => return None,
+        };
     let hour: u32 = words
         .get(i + 2)?
         .parse()
@@ -436,7 +472,10 @@ fn day_number(word: &str) -> Option<u32> {
     if !suffix.is_empty() && !matches!(suffix, "st" | "nd" | "rd" | "th") {
         return None;
     }
-    digits.parse::<u32>().ok().filter(|d| (1..=31).contains(d))
+    digits
+        .parse::<u32>()
+        .ok()
+        .filter(|d| (1..=31).contains(d))
 }
 
 fn start_of_week(date: NaiveDate) -> NaiveDate {
@@ -464,38 +503,51 @@ fn calendar_date(
     let next = words.get(i + 1).map(String::as_str);
     if let Some((y, rest)) = word.split_once('-') {
         let (m, d) = rest.split_once('-')?;
-        return NaiveDate::from_ymd_opt(y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
-            .map(|date| (date, 1, true));
+        return NaiveDate::from_ymd_opt(
+            y.parse().ok()?,
+            m.parse().ok()?,
+            d.parse().ok()?,
+        )
+        .map(|date| (date, 1, true));
     }
     if word.contains('/') {
         let parts: Vec<&str> = word.split('/').collect();
-        let (m, d): (u32, u32) = (parts.first()?.parse().ok()?, parts.get(1)?.parse().ok()?);
+        let (m, d): (u32, u32) =
+            (parts.first()?.parse().ok()?, parts.get(1)?.parse().ok()?);
         return match parts.get(2) {
             Some(y) => {
                 let y: i32 = y.parse().ok()?;
-                NaiveDate::from_ymd_opt(if y < 100 { 2000 + y } else { y }, m, d)
-                    .map(|date| (date, 1, true))
+                NaiveDate::from_ymd_opt(
+                    if y < 100 { 2000 + y } else { y },
+                    m,
+                    d,
+                )
+                .map(|date| (date, 1, true))
             }
-            None => NaiveDate::from_ymd_opt(today.year(), m, d).map(|date| (date, 1, false)),
+            None => NaiveDate::from_ymd_opt(today.year(), m, d)
+                .map(|date| (date, 1, false)),
         };
     }
 
     let holiday = |m: u32, d: u32, used: usize| {
-        NaiveDate::from_ymd_opt(today.year(), m, d).map(|date| (date, used, false))
+        NaiveDate::from_ymd_opt(today.year(), m, d)
+            .map(|date| (date, used, false))
     };
     match (word, next) {
         ("christmas", Some("eve")) => return holiday(12, 24, 2),
         ("christmas", _) => return holiday(12, 25, 1),
         ("halloween", _) => return holiday(10, 31, 1),
-        ("valentines" | "valentine's" | "valentine", Some("day")) => return holiday(2, 14, 2),
+        ("valentines" | "valentine's" | "valentine", Some("day")) => {
+            return holiday(2, 14, 2);
+        }
         ("valentines" | "valentine's", _) => return holiday(2, 14, 1),
         ("new", Some("year" | "years" | "year's")) => {
             return match words.get(i + 2).map(String::as_str) {
                 Some("eve") => holiday(12, 31, 3),
-                Some("day") => {
-                    NaiveDate::from_ymd_opt(today.year() + 1, 1, 1).map(|date| (date, 3, false))
-                }
-                _ => NaiveDate::from_ymd_opt(today.year() + 1, 1, 1).map(|date| (date, 2, false)),
+                Some("day") => NaiveDate::from_ymd_opt(today.year() + 1, 1, 1)
+                    .map(|date| (date, 3, false)),
+                _ => NaiveDate::from_ymd_opt(today.year() + 1, 1, 1)
+                    .map(|date| (date, 2, false)),
             };
         }
         _ => {}
@@ -508,7 +560,9 @@ fn calendar_date(
             .and_then(|y| y.parse::<i32>().ok())
             .filter(|y| (1000..=9999).contains(y));
         return NaiveDate::from_ymd_opt(year.unwrap_or(today.year()), m, d)
-            .map(|date| (date, if year.is_some() { 3 } else { 2 }, year.is_some()));
+            .map(|date| {
+                (date, if year.is_some() { 3 } else { 2 }, year.is_some())
+            });
     }
 
     if let (Some(d), Some(m)) = (day_number(word), next.and_then(month)) {
@@ -517,7 +571,9 @@ fn calendar_date(
             .and_then(|y| y.parse::<i32>().ok())
             .filter(|y| (1000..=9999).contains(y));
         return NaiveDate::from_ymd_opt(year.unwrap_or(today.year()), m, d)
-            .map(|date| (date, if year.is_some() { 3 } else { 2 }, year.is_some()));
+            .map(|date| {
+                (date, if year.is_some() { 3 } else { 2 }, year.is_some())
+            });
     }
     None
 }
@@ -549,9 +605,13 @@ fn settle(
     let _ = now;
     if !parsed.hour {
         let quarter = 900_000;
-        let rounded =
-            (parsed.time.timestamp_millis() as f64 / quarter as f64).round() as i64 * quarter;
-        if let Some(time) = Local.timestamp_millis_opt(rounded).single() {
+        let rounded = (parsed.time.timestamp_millis() as f64 / quarter as f64)
+            .round() as i64
+            * quarter;
+        if let Some(time) = Local
+            .timestamp_millis_opt(rounded)
+            .single()
+        {
             parsed.time = time;
         }
     }
@@ -563,9 +623,9 @@ fn read(
     now: DateTime<Local>,
 ) -> Option<Parsed> {
     if let Some((terms, sign)) = duration(words) {
-        let precise = terms
-            .iter()
-            .all(|(_, unit)| matches!(unit, Unit::Second | Unit::Minute | Unit::Hour));
+        let precise = terms.iter().all(|(_, unit)| {
+            matches!(unit, Unit::Second | Unit::Minute | Unit::Hour)
+        });
         return Some(Parsed {
             time: shift(now, &terms, sign)?,
             hour: precise,
@@ -634,7 +694,8 @@ fn read_calendar(
             }
             "day"
                 if next == Some("after")
-                    && words.get(i + 2).map(String::as_str) == Some("tomorrow") =>
+                    && words.get(i + 2).map(String::as_str)
+                        == Some("tomorrow") =>
             {
                 date = Some(today + Duration::days(2));
                 relative = true;
@@ -644,7 +705,8 @@ fn read_calendar(
             }
             "day"
                 if next == Some("before")
-                    && words.get(i + 2).map(String::as_str) == Some("yesterday") =>
+                    && words.get(i + 2).map(String::as_str)
+                        == Some("yesterday") =>
             {
                 date = Some(today - Duration::days(2));
                 relative = true;
@@ -675,17 +737,35 @@ fn read_calendar(
             {
                 let end = word == "end";
                 match (next, end) {
-                    (Some("month"), true) => date = last_day_of_month(today.year(), today.month()),
-                    (Some("month"), false) => {
-                        date = NaiveDate::from_ymd_opt(today.year(), today.month(), 1)
+                    (Some("month"), true) => {
+                        date = last_day_of_month(today.year(), today.month())
                     }
-                    (Some("week"), true) => date = Some(start_of_week(today) + Duration::days(5)),
-                    (Some("week"), false) => date = Some(start_of_week(today) + Duration::days(1)),
-                    (Some("year"), true) => date = NaiveDate::from_ymd_opt(today.year(), 12, 31),
-                    (Some("year"), false) => date = NaiveDate::from_ymd_opt(today.year(), 1, 1),
+                    (Some("month"), false) => {
+                        date = NaiveDate::from_ymd_opt(
+                            today.year(),
+                            today.month(),
+                            1,
+                        )
+                    }
+                    (Some("week"), true) => {
+                        date = Some(start_of_week(today) + Duration::days(5))
+                    }
+                    (Some("week"), false) => {
+                        date = Some(start_of_week(today) + Duration::days(1))
+                    }
+                    (Some("year"), true) => {
+                        date = NaiveDate::from_ymd_opt(today.year(), 12, 31)
+                    }
+                    (Some("year"), false) => {
+                        date = NaiveDate::from_ymd_opt(today.year(), 1, 1)
+                    }
                     _ => {
                         date.get_or_insert(today);
-                        time.get_or_insert(if end { hms(17, 0, 0)? } else { hms(9, 0, 0)? });
+                        time.get_or_insert(if end {
+                            hms(17, 0, 0)?
+                        } else {
+                            hms(9, 0, 0)?
+                        });
                     }
                 }
                 day_said = true;
@@ -704,20 +784,49 @@ fn read_calendar(
                         - i64::from(today.weekday().num_days_from_monday()))
                     .rem_euclid(7);
                     date = Some(match sign {
-                        1 => today + Duration::days(if ahead == 0 { 7 } else { ahead }),
-                        -1 => today - Duration::days(if ahead == 0 { 7 } else { 7 - ahead }),
-                        _ => today + Duration::days(if ahead > 3 { ahead - 7 } else { ahead }),
+                        1 => {
+                            today
+                                + Duration::days(if ahead == 0 {
+                                    7
+                                } else {
+                                    ahead
+                                })
+                        }
+                        -1 => {
+                            today
+                                - Duration::days(if ahead == 0 {
+                                    7
+                                } else {
+                                    7 - ahead
+                                })
+                        }
+                        _ => {
+                            today
+                                + Duration::days(if ahead > 3 {
+                                    ahead - 7
+                                } else {
+                                    ahead
+                                })
+                        }
                     });
                     weekday_said = true;
-                } else if let Some(unit) = unit_of(target)
-                    .filter(|u| matches!(u, Unit::Day | Unit::Week | Unit::Month | Unit::Year))
-                {
+                } else if let Some(unit) = unit_of(target).filter(|u| {
+                    matches!(
+                        u,
+                        Unit::Day | Unit::Week | Unit::Month | Unit::Year
+                    )
+                }) {
                     let base = at(today, hms(12, 0, 0)?)?;
-                    date = Some(shift(base, &[(1.0, unit)], sign as i32)?.date_naive());
+                    date = Some(
+                        shift(base, &[(1.0, unit)], sign as i32)?.date_naive(),
+                    );
                     relative = true;
                     year_said = true;
                     day_said = true;
-                } else if matches!(target, "morning" | "afternoon" | "evening" | "night") {
+                } else if matches!(
+                    target,
+                    "morning" | "afternoon" | "evening" | "night"
+                ) {
                     i -= 1;
                     date.get_or_insert(today);
                     day_said = true;
@@ -733,7 +842,9 @@ fn read_calendar(
                     time = Some(t);
                     second_said |= seconds;
                     i += used;
-                } else if let Some((found, used, with_year)) = calendar_date(words, i, today) {
+                } else if let Some((found, used, with_year)) =
+                    calendar_date(words, i, today)
+                {
                     date = Some(found);
                     day_said = true;
                     year_said |= with_year;
@@ -748,15 +859,21 @@ fn read_calendar(
                     weekday_said = true;
                     i += 1;
                 } else {
-                    let d = day_number(word)
-                        .filter(|_| word.ends_with(|c: char| c.is_ascii_alphabetic()))?;
-                    let this = NaiveDate::from_ymd_opt(today.year(), today.month(), d);
+                    let d = day_number(word).filter(|_| {
+                        word.ends_with(|c: char| c.is_ascii_alphabetic())
+                    })?;
+                    let this =
+                        NaiveDate::from_ymd_opt(today.year(), today.month(), d);
                     date = match this.filter(|day| *day >= today) {
                         Some(day) => Some(day),
                         None => today
                             .checked_add_months(Months::new(1))
                             .and_then(|next_month| {
-                                NaiveDate::from_ymd_opt(next_month.year(), next_month.month(), d)
+                                NaiveDate::from_ymd_opt(
+                                    next_month.year(),
+                                    next_month.month(),
+                                    d,
+                                )
                             }),
                     };
                     day_said = true;
@@ -793,12 +910,20 @@ fn fallback(
     text: &str,
     now: DateTime<Local>,
 ) -> Option<Parsed> {
-    if text.rsplit(' ').next().is_some_and(|last| {
-        !last.is_empty() && last.len() <= 2 && last.chars().all(|c| c.is_ascii_digit())
-    }) {
+    if text
+        .rsplit(' ')
+        .next()
+        .is_some_and(|last| {
+            !last.is_empty()
+                && last.len() <= 2
+                && last.chars().all(|c| c.is_ascii_digit())
+        })
+    {
         return None;
     }
-    if let Ok(time) = interim::parse_date_string(text, now, interim::Dialect::Us) {
+    if let Ok(time) =
+        interim::parse_date_string(text, now, interim::Dialect::Us)
+    {
         return Some(Parsed {
             time,
             hour: true,
@@ -820,14 +945,15 @@ fn fallback(
                 year: false,
                 second: date_time.second() != 0,
             }),
-        human_date_parser::ParseResult::Date(date) => at(date, hms(12, 0, 0)?).map(|time| Parsed {
-            time,
-            hour: false,
-            weekday: false,
-            day: true,
-            year: false,
-            second: false,
-        }),
+        human_date_parser::ParseResult::Date(date) => at(date, hms(12, 0, 0)?)
+            .map(|time| Parsed {
+                time,
+                hour: false,
+                weekday: false,
+                day: true,
+                year: false,
+                second: false,
+            }),
         human_date_parser::ParseResult::Time(clock) => {
             at(now.date_naive(), clock).map(|time| Parsed {
                 time,
@@ -883,9 +1009,11 @@ impl Period {
             Period::Year => {
                 let months = Months::new(12);
                 if by >= 0 {
-                    time.checked_add_months(months).unwrap_or(time)
+                    time.checked_add_months(months)
+                        .unwrap_or(time)
                 } else {
-                    time.checked_sub_months(months).unwrap_or(time)
+                    time.checked_sub_months(months)
+                        .unwrap_or(time)
                 }
             }
         }
@@ -953,7 +1081,9 @@ pub fn rows(
             adjusted = Some(period.step(parsed.time, 1));
         }
     }
-    let group = |rows: &mut Vec<Row>, time: DateTime<Local>, description: Option<&'static str>| {
+    let group = |rows: &mut Vec<Row>,
+                 time: DateTime<Local>,
+                 description: Option<&'static str>| {
         let unix = time.timestamp();
         rows.push(Row::Format {
             unix,
@@ -989,7 +1119,11 @@ mod tests {
     }
 
     fn shown(query: &str) -> Option<String> {
-        parse(query, now()).map(|p| p.time.format("%Y-%m-%d %H:%M:%S").to_string())
+        parse(query, now()).map(|p| {
+            p.time
+                .format("%Y-%m-%d %H:%M:%S")
+                .to_string()
+        })
     }
 
     #[test]
@@ -1016,13 +1150,18 @@ mod tests {
             shown("in 90 minutes").as_deref(),
             Some("2026-10-16 17:14:38")
         );
-        assert_eq!(shown("3 hours ago").as_deref(), Some("2026-10-16 12:44:38"));
+        assert_eq!(
+            shown("3 hours ago").as_deref(),
+            Some("2026-10-16 12:44:38")
+        );
         assert_eq!(
             shown("in a couple of hours").as_deref(),
             Some("2026-10-16 17:44:38")
         );
         assert_eq!(
-            shown("in 2 weeks").map(|s| s[..10].to_string()).as_deref(),
+            shown("in 2 weeks")
+                .map(|s| s[..10].to_string())
+                .as_deref(),
             Some("2026-10-30")
         );
     }
@@ -1056,7 +1195,10 @@ mod tests {
             shown("next friday at 9:30").as_deref(),
             Some("2026-10-23 09:30:00")
         );
-        assert_eq!(shown("friday at 3").as_deref(), Some("2026-10-16 15:00:00"));
+        assert_eq!(
+            shown("friday at 3").as_deref(),
+            Some("2026-10-16 15:00:00")
+        );
         assert_eq!(
             shown("half past 5 tomorrow").as_deref(),
             Some("2026-10-17 17:30:00")

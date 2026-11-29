@@ -1,41 +1,44 @@
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::Mutex;
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    sync::Mutex,
+};
 
-use requiem_ui::colors;
-use requiem_ui::colors::TEXT_ANCHOR;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    line_clamp_class,
-    message_text,
+use requiem_ui::{
+    colors,
+    colors::TEXT_ANCHOR,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        line_clamp_class,
+        message_text,
+    },
+    icons::{
+        AT,
+        CIRCLE_X,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives,
+        primitives::{
+            ClickAreaWidget,
+            ImageWidget,
+            MarkdownFeatures,
+        },
+    },
 };
-use requiem_ui::icons::{
-    AT,
-    CIRCLE_X,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ClickAreaWidget,
-    ImageWidget,
-    MarkdownFeatures,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    primitives,
-};
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
@@ -43,24 +46,27 @@ use skia_safe::{
     PaintStyle,
     PathBuilder,
     Rect,
+    font_style::Weight,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::rest::endpoints::messages::ReplyTo;
-use crate::ui::classes::reply as cls;
-use crate::ui::{
-    author_style,
-    twemoji,
-};
 use crate::{
     models,
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::messages::ReplyTo,
     ui,
+    ui::{
+        author_style,
+        classes::reply as cls,
+        twemoji,
+    },
 };
 
 #[derive(Clone)]
@@ -100,7 +106,8 @@ pub fn cancel(channel: Id<ChannelMarker>) {
 }
 
 pub fn is_active(channel: Id<ChannelMarker>) -> bool {
-    REPLYING.with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
+    REPLYING
+        .with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
 }
 
 pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
@@ -108,8 +115,8 @@ pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
 }
 
 pub fn take_for_send(channel: Id<ChannelMarker>) {
-    let Some(target) =
-        REPLYING.with(|r| r.with_untracked(|replies| replies.get(&channel).cloned()))
+    let Some(target) = REPLYING
+        .with(|r| r.with_untracked(|replies| replies.get(&channel).cloned()))
     else {
         return;
     };
@@ -194,14 +201,18 @@ pub fn bar(
                     Weight::BOLD,
                     color,
                 ));
-            bar = bar.child(toggle).child(div().class(cls::REPLY_DIVIDER));
+            bar = bar
+                .child(toggle)
+                .child(div().class(cls::REPLY_DIVIDER));
         }
         let close = ButtonProps::default()
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::REPLY_CLOSE.to_string()])
             .on_click(move || cancel(channel))
             .build()
-            .child(icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::REPLY_CLOSE_ICON));
+            .child(
+                icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::REPLY_CLOSE_ICON),
+            );
         bar.child(close)
     })
 }
@@ -311,11 +322,18 @@ pub fn preview(
     if let Some(tag) = author_tag {
         line = line.child(tag.class(cls::REPLY_TAG));
     }
-    let line = line.child(div().class(cls::REPLY_SNIPPET).child(snippet));
+    let line = line.child(
+        div()
+            .class(cls::REPLY_SNIPPET)
+            .child(snippet),
+    );
     match jump {
-        Some(jump) => Node::new("div", ClickAreaWidget::new().with_on_click(move || jump()))
-            .class(cls::REPLY_JUMP)
-            .child(line),
+        Some(jump) => Node::new(
+            "div",
+            ClickAreaWidget::new().with_on_click(move || jump()),
+        )
+        .class(cls::REPLY_JUMP)
+        .child(line),
         None => line,
     }
 }
@@ -351,8 +369,10 @@ pub fn used_line(
 pub fn command_chip(name: &str) -> Node {
     let mut chip = div().class(cls::USED_CHIP);
     if let Some(image) = ui::asset_svg("image/application_command", 28, 28) {
-        chip =
-            chip.child(Node::new("div", ImageWidget::new(Some(image))).class(cls::USED_CHIP_ICON));
+        chip = chip.child(
+            Node::new("div", ImageWidget::new(Some(image)))
+                .class(cls::USED_CHIP_ICON),
+        );
     }
     chip.child(
         TextProps::styled(name.to_string(), TextVariant::TEXT_SM_NORMAL)
@@ -394,17 +414,19 @@ impl Widget for ConnectorWidget {
 
 #[cfg(test)]
 mod tests {
-    use requiem_ui::font_system::TextFonts;
-    use requiem_ui::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use requiem_ui::widget::WidgetTree;
-    use requiem_ui::widget::primitives::BoxWidget;
     use requiem_ui::{
+        font_system::TextFonts,
         layout,
         paint as requiem_ui_paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
     use taffy::{
         AvailableSpace,
@@ -416,32 +438,43 @@ mod tests {
 
     fn chat_frame_width(snippet: Snippet) -> (f32, f32) {
         TextFonts::install_new(1024 * 1024);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let resolver: primitives::CustomEmojiResolver = Rc::new(|_, _| None);
         let wrap = |node: Node, _part: AuthorPart| node;
-        let body = div().class(message_list_cls::MESSAGE_BODY).child(preview(
-            None,
-            Some(("someone", None)),
-            None,
-            snippet,
-            Some(Rc::new(|| {})),
-            resolver,
-            Rc::default(),
-            Rc::default(),
-            Rc::default(),
-            &wrap,
-        ));
-        let row = div().class(message_list_cls::MESSAGE_ROW).children([
-            div().style("width: 40px; height: 40px; flex-shrink: 0"),
-            body,
-        ]);
+        let body = div()
+            .class(message_list_cls::MESSAGE_BODY)
+            .child(preview(
+                None,
+                Some(("someone", None)),
+                None,
+                snippet,
+                Some(Rc::new(|| {})),
+                resolver,
+                Rc::default(),
+                Rc::default(),
+                Rc::default(),
+                &wrap,
+            ));
+        let row = div()
+            .class(message_list_cls::MESSAGE_ROW)
+            .children([
+                div().style("width: 40px; height: 40px; flex-shrink: 0"),
+                body,
+            ]);
         let frame = tree.mount(
             root,
             div()
                 .class(message_list_cls::CHAT_FRAME)
-                .child(div().class(message_list_cls::MESSAGE_LIST).child(row)),
+                .child(
+                    div()
+                        .class(message_list_cls::MESSAGE_LIST)
+                        .child(row),
+                ),
         );
         tree.mount(
             root,
@@ -473,7 +506,8 @@ mod tests {
 
     #[test]
     fn a_long_reply_snippet_does_not_widen_the_chat() {
-        let (short, short_bottom) = chat_frame_width(Snippet::Text("hello".to_string()));
+        let (short, short_bottom) =
+            chat_frame_width(Snippet::Text("hello".to_string()));
         for (name, text) in [
             ("plain text", "word ".repeat(400)),
             (
@@ -485,7 +519,10 @@ mod tests {
         ] {
             let (width, bottom) = chat_frame_width(Snippet::Text(text));
             assert_eq!(width, short, "{name} widens the chat");
-            assert_eq!(bottom, short_bottom, "{name} wraps to more than one line");
+            assert_eq!(
+                bottom, short_bottom,
+                "{name} wraps to more than one line"
+            );
         }
     }
 }

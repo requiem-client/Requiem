@@ -1,13 +1,15 @@
-use std::path::PathBuf;
-use std::sync::OnceLock;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time::SystemTime;
 use std::{
     fs,
+    path::PathBuf,
+    sync::{
+        OnceLock,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     time,
+    time::SystemTime,
 };
 
 use serde::{
@@ -45,7 +47,8 @@ pub struct Prefs {
 
     pub voice_settings: Option<super::voice_settings::VoiceSettings>,
 
-    pub notification_settings: Option<super::notification_settings::NotificationSettings>,
+    pub notification_settings:
+        Option<super::notification_settings::NotificationSettings>,
 }
 
 pub fn config_dir() -> Option<PathBuf> {
@@ -70,7 +73,8 @@ fn db() -> &'static requiem_db::Db {
         else {
             return Err("not an object".into());
         };
-        db.set_prefs(&map).map_err(|e| e.to_string())?;
+        db.set_prefs(&map)
+            .map_err(|e| e.to_string())?;
         let _ = fs::rename(&path, path.with_extension("json.imported"));
         Ok(())
     });
@@ -80,7 +84,8 @@ fn db() -> &'static requiem_db::Db {
 static DEVELOPER_MODE: OnceLock<AtomicBool> = OnceLock::new();
 
 fn developer_mode_cell() -> &'static AtomicBool {
-    DEVELOPER_MODE.get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
+    DEVELOPER_MODE
+        .get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
 }
 
 pub fn developer_mode() -> bool {
@@ -97,7 +102,9 @@ pub fn set_developer_mode(on: bool) {
 }
 
 pub fn theme() -> String {
-    load().theme.unwrap_or_else(|| "dark".to_string())
+    load()
+        .theme
+        .unwrap_or_else(|| "dark".to_string())
 }
 
 pub fn set_theme(theme: &str) {
@@ -124,7 +131,9 @@ pub fn export_logs() -> Option<PathBuf> {
     let mut out = String::new();
     for path in [
         dir.join("requiem.log"),
-        config_dir()?.join("voice-logs").join("voice.log"),
+        config_dir()?
+            .join("voice-logs")
+            .join("voice.log"),
     ] {
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
@@ -138,10 +147,11 @@ pub fn export_logs() -> Option<PathBuf> {
     Some(dest)
 }
 pub fn load() -> Prefs {
-    serde_json::from_value(serde_json::Value::Object(db().prefs())).unwrap_or_else(|err| {
-        log::warn!("ignoring unreadable preferences: {err}");
-        Prefs::default()
-    })
+    serde_json::from_value(serde_json::Value::Object(db().prefs()))
+        .unwrap_or_else(|err| {
+            log::warn!("ignoring unreadable preferences: {err}");
+            Prefs::default()
+        })
 }
 
 pub fn save(prefs: &Prefs) {

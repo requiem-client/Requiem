@@ -1,8 +1,13 @@
-use std::borrow::Cow;
-use std::path;
+use std::{
+    borrow::Cow,
+    path,
+};
 
 pub fn get_text() -> Option<String> {
-    arboard::Clipboard::new().ok()?.get_text().ok()
+    arboard::Clipboard::new()
+        .ok()?
+        .get_text()
+        .ok()
 }
 
 pub fn set_text(text: impl Into<String>) -> bool {
@@ -19,7 +24,10 @@ pub fn get_files() -> Vec<path::PathBuf> {
 }
 
 pub fn get_image() -> Option<(usize, usize, Vec<u8>)> {
-    let image = arboard::Clipboard::new().ok()?.get_image().ok()?;
+    let image = arboard::Clipboard::new()
+        .ok()?
+        .get_image()
+        .ok()?;
     Some((image.width, image.height, image.bytes.into_owned()))
 }
 

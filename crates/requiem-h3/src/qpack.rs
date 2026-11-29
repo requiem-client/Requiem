@@ -1,6 +1,8 @@
-use std::collections;
-use std::collections::VecDeque;
-use std::sync::OnceLock;
+use std::{
+    collections,
+    collections::VecDeque,
+    sync::OnceLock,
+};
 
 use crate::qpack_tables::{
     HUFFMAN,
@@ -166,7 +168,9 @@ fn get_string(
     let end = used
         .checked_add(len as usize)
         .ok_or(Error::Malformed("length"))?;
-    let bytes = data.get(used..end).ok_or(Error::Truncated)?;
+    let bytes = data
+        .get(used..end)
+        .ok_or(Error::Truncated)?;
     Ok((
         if huffman {
             huffman_decode(bytes)?
@@ -187,7 +191,10 @@ pub fn encode_section(fields: &[(&[u8], &[u8])]) -> Vec<u8> {
             put_int(&mut out, 0b1100_0000, 6, index as u64);
             continue;
         }
-        if let Some(index) = STATIC_TABLE.iter().position(|(n, _)| *n == name) {
+        if let Some(index) = STATIC_TABLE
+            .iter()
+            .position(|(n, _)| *n == name)
+        {
             put_int(&mut out, 0b0101_0000, 4, index as u64);
             put_string(&mut out, 0, 8, value);
         } else {
@@ -261,7 +268,9 @@ impl Encoder {
         }
         let mut lines = Vec::new();
         let mut required = 0u64;
-        let limit = self.peer_max_capacity.min(ENCODER_TABLE_LIMIT);
+        let limit = self
+            .peer_max_capacity
+            .min(ENCODER_TABLE_LIMIT);
         for &(name, value) in fields {
             if let Some(index) = STATIC_TABLE
                 .iter()
@@ -288,14 +297,25 @@ impl Encoder {
             if limit > 0
                 && !never_index(name, value)
                 && self.size + entry_size <= limit
-                && !self.table.iter().any(|(n, v)| n == name && v == value)
+                && !self
+                    .table
+                    .iter()
+                    .any(|(n, v)| n == name && v == value)
             {
                 if self.capacity < limit {
                     self.capacity = limit;
                     put_int(&mut self.instructions, 0b0010_0000, 5, limit);
                 }
-                if let Some(index) = STATIC_TABLE.iter().position(|(n, _)| *n == name) {
-                    put_int(&mut self.instructions, 0b1100_0000, 6, index as u64);
+                if let Some(index) = STATIC_TABLE
+                    .iter()
+                    .position(|(n, _)| *n == name)
+                {
+                    put_int(
+                        &mut self.instructions,
+                        0b1100_0000,
+                        6,
+                        index as u64,
+                    );
                     put_string(&mut self.instructions, 0, 8, value);
                 } else if let Some(abs) = self
                     .table
@@ -314,12 +334,16 @@ impl Encoder {
                     put_string(&mut self.instructions, 0b0100_0000, 6, name);
                     put_string(&mut self.instructions, 0, 8, value);
                 }
-                self.table.push((name.to_vec(), value.to_vec()));
+                self.table
+                    .push((name.to_vec(), value.to_vec()));
                 self.size += entry_size;
             }
 
             let mut raw = Vec::new();
-            if let Some(index) = STATIC_TABLE.iter().position(|(n, _)| *n == name) {
+            if let Some(index) = STATIC_TABLE
+                .iter()
+                .position(|(n, _)| *n == name)
+            {
                 put_int(&mut raw, 0b0101_0000, 4, index as u64);
                 put_string(&mut raw, 0, 8, value);
             } else {
@@ -333,7 +357,9 @@ impl Encoder {
         for line in lines {
             match line {
                 Line::Raw(raw) => body.extend_from_slice(&raw),
-                Line::Dynamic(abs) => put_int(&mut body, 0b1000_0000, 6, required - 1 - abs),
+                Line::Dynamic(abs) => {
+                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs)
+                }
             }
         }
         let mut out = Vec::with_capacity(body.len() + 4);
@@ -356,8 +382,10 @@ impl Encoder {
         let mut pos = 0;
         while pos < buffer.len() {
             let first = buffer[pos];
-            let (value, used) = match get_int(&buffer[pos..], if first & 0x80 != 0 { 7 } else { 6 })
-            {
+            let (value, used) = match get_int(
+                &buffer[pos..],
+                if first & 0x80 != 0 { 7 } else { 6 },
+            ) {
                 Ok(x) => x,
                 Err(Error::Truncated) => break,
                 Err(e) => return Err(e),
@@ -486,7 +514,9 @@ impl Decoder {
                 } else if first & 0b0010_0000 != 0 {
                     let (capacity, used) = get_int(data, 5)?;
                     if capacity > self.max_capacity {
-                        return Err(Error::Malformed("capacity above the advertised maximum"));
+                        return Err(Error::Malformed(
+                            "capacity above the advertised maximum",
+                        ));
                     }
                     self.capacity = capacity;
                     self.evict_to(capacity);
@@ -525,7 +555,8 @@ impl Decoder {
         let (delta, used) = get_int(&data[pos..], 7)?;
         pos += used;
         let base = if sign {
-            ric.checked_sub(delta + 1).ok_or(Error::BadReference)?
+            ric.checked_sub(delta + 1)
+                .ok_or(Error::BadReference)?
         } else {
             ric + delta
         };
@@ -543,7 +574,9 @@ impl Decoder {
                         .ok_or(Error::BadReference)?;
                     fields.push((name.to_vec(), value.to_vec()));
                 } else {
-                    let absolute = base.checked_sub(1 + index).ok_or(Error::BadReference)?;
+                    let absolute = base
+                        .checked_sub(1 + index)
+                        .ok_or(Error::BadReference)?;
                     fields.push(self.dynamic(absolute)?.clone());
                 }
             } else if first & 0b0100_0000 != 0 {
@@ -557,7 +590,9 @@ impl Decoder {
                         .0
                         .to_vec()
                 } else {
-                    let absolute = base.checked_sub(1 + index).ok_or(Error::BadReference)?;
+                    let absolute = base
+                        .checked_sub(1 + index)
+                        .ok_or(Error::BadReference)?;
                     self.dynamic(absolute)?.0.clone()
                 };
                 fields.push((name, value));
@@ -640,7 +675,8 @@ mod tests {
         assert_eq!(
             encoded,
             [
-                0xF1, 0xE3, 0xC2, 0xE5, 0xF2, 0x3A, 0x6B, 0xA0, 0xAB, 0x90, 0xF4, 0xFF
+                0xF1, 0xE3, 0xC2, 0xE5, 0xF2, 0x3A, 0x6B, 0xA0, 0xAB, 0x90,
+                0xF4, 0xFF
             ]
         );
         assert_eq!(huffman_decode(&encoded).unwrap(), b"www.example.com");
@@ -660,7 +696,10 @@ mod tests {
         ];
         let encoded = encode_section(&fields);
         let decoder = Decoder::new(65536);
-        let Section::Fields(decoded) = decoder.decode_section(&encoded).unwrap() else {
+        let Section::Fields(decoded) = decoder
+            .decode_section(&encoded)
+            .unwrap()
+        else {
             panic!("blocked")
         };
         let expected: Vec<Field> = fields
@@ -685,22 +724,28 @@ mod tests {
         let mut instructions = mem::take(&mut encoder.instructions);
         assert!(!instructions.is_empty());
         assert_eq!(
-            decoder.encoder_stream(&mut instructions).unwrap(),
+            decoder
+                .encoder_stream(&mut instructions)
+                .unwrap(),
             1,
             "only the indexable field was inserted"
         );
-        let Section::Fields(decoded) = decoder.decode_section(&first).unwrap() else {
+        let Section::Fields(decoded) = decoder.decode_section(&first).unwrap()
+        else {
             panic!("blocked")
         };
         assert_eq!(decoded.len(), 3);
 
         let mut ack = Vec::new();
         put_int(&mut ack, 0, 6, 1);
-        encoder.decoder_stream(&mut ack).unwrap();
+        encoder
+            .decoder_stream(&mut ack)
+            .unwrap();
         let second = encoder.encode_section(4, &fields);
         assert_ne!(&second[..2], &[0, 0], "now it uses the table");
         assert!(second.len() < first.len());
-        let Section::Fields(decoded) = decoder.decode_section(&second).unwrap() else {
+        let Section::Fields(decoded) = decoder.decode_section(&second).unwrap()
+        else {
             panic!("blocked")
         };
         let expected: Vec<Field> = fields
@@ -716,7 +761,9 @@ mod tests {
 
         let section = [0x02, 0x00, 0b1000_0000];
         assert!(matches!(
-            decoder.decode_section(&section).unwrap(),
+            decoder
+                .decode_section(&section)
+                .unwrap(),
             Section::Blocked(1)
         ));
 
@@ -724,9 +771,17 @@ mod tests {
         put_int(&mut stream, 0b0010_0000, 5, 220);
         put_string(&mut stream, 0b0100_0000, 6, b"custom-key");
         put_string(&mut stream, 0, 8, b"custom-value");
-        assert_eq!(decoder.encoder_stream(&mut stream).unwrap(), 1);
+        assert_eq!(
+            decoder
+                .encoder_stream(&mut stream)
+                .unwrap(),
+            1
+        );
         assert!(stream.is_empty());
-        let Section::Fields(fields) = decoder.decode_section(&section).unwrap() else {
+        let Section::Fields(fields) = decoder
+            .decode_section(&section)
+            .unwrap()
+        else {
             panic!("still blocked")
         };
         assert_eq!(

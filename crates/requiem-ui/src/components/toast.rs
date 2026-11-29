@@ -1,10 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::VecDeque,
+    rc::Rc,
+    time::Duration,
 };
-use std::collections::VecDeque;
-use std::rc::Rc;
-use std::time::Duration;
 
 use skia_safe::Color;
 
@@ -13,21 +15,21 @@ use super::{
     div,
     icon,
 };
-use crate::classes::toast as css;
-use crate::control::section;
-use crate::node::Node;
-use crate::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use crate::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
+    classes::toast as css,
+    control::section,
     icons,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 const DURATION: Duration = Duration::from_millis(3000);
@@ -103,7 +105,11 @@ impl ToastState {
         timer::set_timeout(Duration::from_millis(16), move || shown.set(true));
         let state = self.clone();
         timer::set_timeout(DURATION, move || {
-            if state.current.peek().is_some_and(|t| t.id == id) {
+            if state
+                .current
+                .peek()
+                .is_some_and(|t| t.id == id)
+            {
                 state.finish();
             }
         });
@@ -178,12 +184,12 @@ pub fn mount(
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-    use std::time::Instant;
     use std::{
         env,
         fs,
+        path::Path,
         thread,
+        time::Instant,
     };
 
     use skia_safe::surfaces;
@@ -193,18 +199,18 @@ mod tests {
     };
 
     use super::*;
-    use crate::font_system::TextFonts;
-    use crate::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use crate::widget::primitives::BoxWidget;
     use crate::{
         app,
+        font_system::TextFonts,
         layout,
         paint,
         signal as crate_signal,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::primitives::BoxWidget,
     };
 
     fn settle(
@@ -224,9 +230,12 @@ mod tests {
         TextFonts::install_new(1024 * 1024);
         app::set_window_size(1400.0, 900.0);
         let state = ToastState::new();
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let _effect = mount(&mut tree, root, &state);
         let theme = parser::parse_stylesheet(&format!(
             "{}
@@ -242,7 +251,8 @@ mod tests {
             cascade::apply_stylesheet(tree, &theme);
             layout::compute_layout(tree, size);
             if let Ok(dir) = env::var("TOAST_PREVIEW_DIR") {
-                let mut surface = surfaces::raster_n32_premul((1400, 300)).unwrap();
+                let mut surface =
+                    surfaces::raster_n32_premul((1400, 300)).unwrap();
                 paint::paint(tree, surface.canvas());
                 let png = surface
                     .image_snapshot()

@@ -2,15 +2,15 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::user_profile::MutualFriend;
 use crate::models::{
     Id,
     UserProfile,
+    id::marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
+    user_profile::MutualFriend,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +33,9 @@ impl ProfileView {
             ProfileView::Popout { is_self, is_bot } => {
                 (Some("popout"), !is_self, !is_bot && !is_self, false)
             }
-            ProfileView::Modal { is_bot } => (Some("modal"), true, false, !is_bot),
+            ProfileView::Modal { is_bot } => {
+                (Some("modal"), true, false, !is_bot)
+            }
             ProfileView::Sidebar => (Some("sidebar"), true, true, false),
             ProfileView::Plain => (None, false, false, false),
         };
@@ -131,7 +133,11 @@ pub async fn get_note(
         .await
     {
         Ok(response) => Ok(Some(response.json::<Note>().await?.note)),
-        Err(RestError::Status { status, .. }) if status == wreq::StatusCode::NOT_FOUND => Ok(None),
+        Err(RestError::Status { status, .. })
+            if status == wreq::StatusCode::NOT_FOUND =>
+        {
+            Ok(None)
+        }
         Err(err) => Err(err),
     }
 }
@@ -233,8 +239,13 @@ pub async fn update_account(
     if let Some(avatar) = &update.avatar {
         body.insert("avatar".into(), serde_json::json!(avatar));
     }
-    http.request_with_json("PATCH /users/@me", wreq::Method::PATCH, "/users/@me", &body)
-        .await?;
+    http.request_with_json(
+        "PATCH /users/@me",
+        wreq::Method::PATCH,
+        "/users/@me",
+        &body,
+    )
+    .await?;
     Ok(())
 }
 
@@ -268,7 +279,9 @@ pub struct CatalogItem {
     pub kind: i32,
 }
 
-pub async fn list_catalog(http: &HttpClient) -> Result<Vec<CatalogItem>, RestError> {
+pub async fn list_catalog(
+    http: &HttpClient
+) -> Result<Vec<CatalogItem>, RestError> {
     #[derive(serde::Deserialize)]
     struct Category {
         #[serde(default)]
@@ -288,7 +301,9 @@ pub async fn list_catalog(http: &HttpClient) -> Result<Vec<CatalogItem>, RestErr
             .into_iter()
             .flat_map(|c| c.products)
             .collect()),
-        Err(RestError::Status { status, .. }) if status == wreq::StatusCode::NOT_FOUND => {
+        Err(RestError::Status { status, .. })
+            if status == wreq::StatusCode::NOT_FOUND =>
+        {
             Ok(Vec::new())
         }
         Err(err) => Err(err),

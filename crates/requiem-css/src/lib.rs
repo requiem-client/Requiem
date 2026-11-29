@@ -1,11 +1,13 @@
-use std::collections::{
-    BTreeMap,
-    HashMap,
-};
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    collections::{
+        BTreeMap,
+        HashMap,
+    },
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 pub fn process_crate(
@@ -21,14 +23,16 @@ pub fn process_crate(
 
     let mut bundled = String::new();
 
-    let mut modules: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    let mut modules: BTreeMap<String, BTreeMap<String, String>> =
+        BTreeMap::new();
 
     let mut seen_hashes: HashMap<String, (String, String)> = HashMap::new();
 
     for path in &global_files {
         let rel_path = rel_path_str(path, manifest_dir);
-        let text = fs::read_to_string(path)
-            .unwrap_or_else(|e| panic!("requiem-css: failed to read {}: {e}", path.display()));
+        let text = fs::read_to_string(path).unwrap_or_else(|e| {
+            panic!("requiem-css: failed to read {}: {e}", path.display())
+        });
         bundled.push_str("/* ");
         bundled.push_str(&rel_path);
         bundled.push_str(" (global) */\n");
@@ -38,17 +42,27 @@ pub fn process_crate(
 
     for path in &module_files {
         let rel_path = rel_path_str(path, manifest_dir);
-        let file_name = path.file_name().unwrap().to_string_lossy();
+        let file_name = path
+            .file_name()
+            .unwrap()
+            .to_string_lossy();
         let stem = file_name
             .strip_suffix(".module.css")
             .expect("collect_css only classifies *.module.css files as modules")
             .to_string();
 
-        let text = fs::read_to_string(path)
-            .unwrap_or_else(|e| panic!("requiem-css: failed to read {}: {e}", path.display()));
+        let text = fs::read_to_string(path).unwrap_or_else(|e| {
+            panic!("requiem-css: failed to read {}: {e}", path.display())
+        });
 
         let class_map = modules.entry(stem.clone()).or_default();
-        let rewritten = rewrite_stylesheet(&text, &rel_path, &stem, class_map, &mut seen_hashes);
+        let rewritten = rewrite_stylesheet(
+            &text,
+            &rel_path,
+            &stem,
+            class_map,
+            &mut seen_hashes,
+        );
 
         bundled.push_str("/* ");
         bundled.push_str(&rel_path);
@@ -88,7 +102,10 @@ fn collect_css(
             collect_css(&path, modules, globals);
             continue;
         }
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        let Some(name) = path
+            .file_name()
+            .and_then(|n| n.to_str())
+        else {
             continue;
         };
         if name.ends_with(".module.css") {
@@ -136,13 +153,21 @@ fn rewrite_stylesheet(
                 }
                 i += 1;
             }
-            out.push_str(&chars[block_start..i].iter().collect::<String>());
+            out.push_str(
+                &chars[block_start..i]
+                    .iter()
+                    .collect::<String>(),
+            );
             prelude_start = i;
             continue;
         }
         i += 1;
     }
-    out.push_str(&chars[prelude_start..].iter().collect::<String>());
+    out.push_str(
+        &chars[prelude_start..]
+            .iter()
+            .collect::<String>(),
+    );
     out
 }
 
@@ -194,12 +219,20 @@ fn rewrite_prelude(
             let start = i + 1;
             let mut j = start;
             while j < chars.len()
-                && (chars[j].is_alphanumeric() || chars[j] == '_' || chars[j] == '-')
+                && (chars[j].is_alphanumeric()
+                    || chars[j] == '_'
+                    || chars[j] == '-')
             {
                 j += 1;
             }
             let local_name: String = chars[start..j].iter().collect();
-            let hashed = hashed_name_for(&local_name, rel_path, stem, class_map, seen_hashes);
+            let hashed = hashed_name_for(
+                &local_name,
+                rel_path,
+                stem,
+                class_map,
+                seen_hashes,
+            );
             out.push('.');
             out.push_str(&hashed);
             i = j;
@@ -222,7 +255,8 @@ fn hashed_name_for(
         return existing.clone();
     }
     let hash_input = format!("{rel_path}::{local_name}");
-    let hashed = format!("{stem}-{local_name}_{}", base36_6(fnv1a64(&hash_input)));
+    let hashed =
+        format!("{stem}-{local_name}_{}", base36_6(fnv1a64(&hash_input)));
 
     if let Some((prev_path, prev_local)) = seen_hashes.get(&hashed) {
         if prev_path != rel_path || prev_local != local_name {
@@ -263,7 +297,9 @@ fn base36_6(hash: u64) -> String {
     String::from_utf8(out.to_vec()).unwrap()
 }
 
-fn generate_rust(modules: &BTreeMap<String, BTreeMap<String, String>>) -> String {
+fn generate_rust(
+    modules: &BTreeMap<String, BTreeMap<String, String>>
+) -> String {
     let mut out = String::new();
     out.push_str("// @generated by requiem-css build.rs integration — do not edit by hand.\n");
     for (stem, classes) in modules {
@@ -285,7 +321,11 @@ fn sanitize_ident(s: &str) -> String {
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { '_' })
         .collect();
-    if out.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+    if out
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_ascii_digit())
+    {
         out.insert(0, '_');
     }
     out
@@ -316,11 +356,18 @@ mod tests {
     fn rewrites_only_selector_classes_not_declarations() {
         let mut class_map = BTreeMap::new();
         let mut seen = HashMap::new();
-        let css =
-            ".root, .root:hover { opacity: 0.5; background: rgba(0,0,0,0.24); --x: .not-a-class; }";
-        let out = rewrite_stylesheet(css, "src/x.module.css", "x", &mut class_map, &mut seen);
+        let css = ".root, .root:hover { opacity: 0.5; background: rgba(0,0,0,0.24); --x: .not-a-class; }";
+        let out = rewrite_stylesheet(
+            css,
+            "src/x.module.css",
+            "x",
+            &mut class_map,
+            &mut seen,
+        );
 
-        assert!(out.contains("opacity: 0.5; background: rgba(0,0,0,0.24); --x: .not-a-class;"));
+        assert!(out.contains(
+            "opacity: 0.5; background: rgba(0,0,0,0.24); --x: .not-a-class;"
+        ));
 
         let hashed = class_map.get("root").unwrap();
         assert_eq!(out.matches(hashed.as_str()).count(), 2);
@@ -331,7 +378,13 @@ mod tests {
         let mut class_map = BTreeMap::new();
         let mut seen = HashMap::new();
         let css = "/* see .modeSelected and .module.css elsewhere */\n.real-btn { color: red; }";
-        let out = rewrite_stylesheet(css, "src/x.module.css", "x", &mut class_map, &mut seen);
+        let out = rewrite_stylesheet(
+            css,
+            "src/x.module.css",
+            "x",
+            &mut class_map,
+            &mut seen,
+        );
 
         assert_eq!(class_map.keys().collect::<Vec<_>>(), vec!["real-btn"]);
         assert!(out.contains("see .modeSelected and .module.css elsewhere"));
@@ -342,7 +395,13 @@ mod tests {
         let mut class_map = BTreeMap::new();
         let mut seen = HashMap::new();
         let css = ".a-btn, .b-btn { color: red; }\n.a-btn-selected:hover, .a-btn-selected:active { color: blue; }";
-        let out = rewrite_stylesheet(css, "src/x.module.css", "x", &mut class_map, &mut seen);
+        let out = rewrite_stylesheet(
+            css,
+            "src/x.module.css",
+            "x",
+            &mut class_map,
+            &mut seen,
+        );
         assert_eq!(class_map.len(), 3);
         for hashed in class_map.values() {
             assert!(out.contains(hashed.as_str()));

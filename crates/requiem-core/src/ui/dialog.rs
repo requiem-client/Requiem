@@ -1,13 +1,17 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
-
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
 };
-use requiem_ui::timer;
-use requiem_ui::widget::anim::ToggleState;
+
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
+    widget::anim::ToggleState,
+};
 
 const CLOSE_GRACE: Duration = Duration::from_millis(350);
 
@@ -53,7 +57,8 @@ impl Dialog {
         &self,
         after: impl FnOnce() + 'static,
     ) {
-        self.toggle.update(|t| *t = t.set(false));
+        self.toggle
+            .update(|t| *t = t.set(false));
         self.closing.set(self.closing.get() + 1);
         let ticket = self.closing.get();
         let this = self.clone();

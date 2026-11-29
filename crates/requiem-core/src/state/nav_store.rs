@@ -1,9 +1,11 @@
-use std::cell::Cell;
-use std::mem;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    cell::Cell,
+    mem,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
 use requiem_ui::signal::{
@@ -15,11 +17,13 @@ use super::{
     Action,
     Store,
 };
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug)]
@@ -94,7 +98,12 @@ impl NavStore {
     }
 
     pub fn take_inbox(&self) -> Vec<NavEvent> {
-        mem::take(&mut *self.inbox.lock().expect("nav inbox poisoned"))
+        mem::take(
+            &mut *self
+                .inbox
+                .lock()
+                .expect("nav inbox poisoned"),
+        )
     }
 }
 
@@ -107,7 +116,8 @@ impl Store for NavStore {
 
     fn reset(&self) {
         self.home.set(true);
-        self.friends_tab.set(FriendsTab::default());
+        self.friends_tab
+            .set(FriendsTab::default());
         self.friends_search.set(String::new());
         self.add_friend_result.set(None);
         self.take_inbox();

@@ -1,14 +1,18 @@
 use std::rc::Rc;
 
-use super::ModalSize;
-use super::button::{
-    ButtonProps,
-    ButtonVariant,
+use super::{
+    ModalSize,
+    button::{
+        ButtonProps,
+        ButtonVariant,
+    },
+    modal::ModalProps,
+    text::TextProps,
 };
-use super::modal::ModalProps;
-use super::text::TextProps;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
+use crate::{
+    node::Node,
+    widget::anim::ToggleState,
+};
 
 pub struct ConfirmModalProps {
     pub title: String,
@@ -119,8 +123,12 @@ pub fn confirm_modal(props: ConfirmModalProps) -> Node {
     let mut footer = Vec::new();
     if let Some(label) = cancel_label {
         let on_dismiss = on_dismiss.clone();
-        footer
-            .push(ButtonProps::new(ButtonVariant::Secondary, label, move || on_dismiss()).build());
+        footer.push(
+            ButtonProps::new(ButtonVariant::Secondary, label, move || {
+                on_dismiss()
+            })
+            .build(),
+        );
     }
     footer.push(confirm);
 
@@ -144,7 +152,9 @@ pub fn confirm_modal(props: ConfirmModalProps) -> Node {
                     .child(content),
             )
         }
-        (Some(message), None) => modal = modal.body(TextProps::new(message, 16.0).build()),
+        (Some(message), None) => {
+            modal = modal.body(TextProps::new(message, 16.0).build())
+        }
         (None, Some(content)) => modal = modal.body(content),
         (None, None) => {}
     }

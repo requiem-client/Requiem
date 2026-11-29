@@ -1,12 +1,12 @@
-use std::collections::VecDeque;
-use std::fs::OpenOptions;
-use std::io::Write;
-use std::path::PathBuf;
-use std::sync::Mutex;
-use std::time::SystemTime;
 use std::{
+    collections::VecDeque,
     fs,
+    fs::OpenOptions,
+    io::Write,
+    path::PathBuf,
+    sync::Mutex,
     time,
+    time::SystemTime,
 };
 
 use crate::utils::{
@@ -72,9 +72,15 @@ impl AudioRecording {
         &mut self,
         frame: &[f32],
     ) {
-        self.samples
-            .extend(frame.iter().map(|s| (s.clamp(-1.0, 1.0) * 32767.0) as i16));
-        let excess = self.samples.len().saturating_sub(RECORDING_SAMPLES);
+        self.samples.extend(
+            frame
+                .iter()
+                .map(|s| (s.clamp(-1.0, 1.0) * 32767.0) as i16),
+        );
+        let excess = self
+            .samples
+            .len()
+            .saturating_sub(RECORDING_SAMPLES);
         self.samples.drain(..excess);
     }
 
@@ -107,8 +113,13 @@ impl AudioRecording {
             bytes.extend_from_slice(&sample.to_le_bytes());
         }
         match fs::write(&path, bytes) {
-            Ok(()) => log::info!("voice: diagnostic recording saved to {}", path.display()),
-            Err(err) => log::warn!("voice: could not save the diagnostic recording: {err}"),
+            Ok(()) => log::info!(
+                "voice: diagnostic recording saved to {}",
+                path.display()
+            ),
+            Err(err) => log::warn!(
+                "voice: could not save the diagnostic recording: {err}"
+            ),
         }
     }
 }

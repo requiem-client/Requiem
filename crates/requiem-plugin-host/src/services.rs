@@ -1,10 +1,12 @@
-use crate::data::*;
-use crate::id::{
-    ChannelId,
-    GuildId,
-    MessageId,
-    RoleId,
-    UserId,
+use crate::{
+    data::*,
+    id::{
+        ChannelId,
+        GuildId,
+        MessageId,
+        RoleId,
+        UserId,
+    },
 };
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostError {
@@ -162,7 +164,9 @@ pub trait HostServices: Send + Sync + 'static {
         guild_id: GuildId,
         id: RoleId,
     ) -> Option<RoleData> {
-        self.roles(guild_id).into_iter().find(|r| r.id == id)
+        self.roles(guild_id)
+            .into_iter()
+            .find(|r| r.id == id)
     }
     fn roles(
         &self,

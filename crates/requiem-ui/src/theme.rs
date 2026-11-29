@@ -1,20 +1,22 @@
-use skia_safe::font_style::{
-    Slant,
-    Weight,
-    Width,
-};
-use skia_safe::textlayout::TypefaceFontProvider;
 use skia_safe::{
     Data,
     FontMgr,
     FontStyle,
     Typeface,
+    font_style::{
+        Slant,
+        Weight,
+        Width,
+    },
+    textlayout::TypefaceFontProvider,
 };
 
-use crate::fonts;
-use crate::style::parser::{
-    self,
-    StyleRule,
+use crate::{
+    fonts,
+    style::parser::{
+        self,
+        StyleRule,
+    },
 };
 
 pub const DEFAULT_CSS: &str = include_str!("../themes/default.css");
@@ -39,12 +41,16 @@ fn embedded_font_provider() -> TypefaceFontProvider {
     let parser = FontMgr::default();
     let mut provider = TypefaceFontProvider::new();
     for bytes in fonts::gg_sans() {
-        if let Some(typeface) = parser.new_from_data(Data::new_copy(bytes), None) {
+        if let Some(typeface) =
+            parser.new_from_data(Data::new_copy(bytes), None)
+        {
             provider.register_typeface(typeface, Some(GG_SANS_ALIAS));
         }
     }
     for bytes in fonts::gg_sans_mono() {
-        if let Some(typeface) = parser.new_from_data(Data::new_copy(bytes), None) {
+        if let Some(typeface) =
+            parser.new_from_data(Data::new_copy(bytes), None)
+        {
             provider.register_typeface(typeface, Some(GG_SANS_MONO_ALIAS));
         }
     }

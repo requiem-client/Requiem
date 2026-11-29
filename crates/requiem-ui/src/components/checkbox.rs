@@ -2,26 +2,30 @@ use std::rc::Rc;
 
 use skia_safe::Color;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::checkbox as classes_checkbox;
-use crate::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    CheckboxWidget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::checkbox as classes_checkbox,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            CheckboxWidget,
+        },
+    },
 };
 
 /// New checked state. Wrapper so a builder setter accepts a closure.
@@ -108,7 +112,9 @@ pub(crate) fn option_label(
 ) -> Node {
     let mut row = div().class(classes_checkbox::LABEL_ROW);
     if let Some(path) = icon {
-        row = row.child(super::icon::icon(&path, TEXT_STRONG).class(classes_checkbox::ICON));
+        row = row.child(
+            super::icon::icon(&path, TEXT_STRONG).class(classes_checkbox::ICON),
+        );
     }
     row = row.child(text(TextProps {
         content: label,
@@ -117,7 +123,9 @@ pub(crate) fn option_label(
         fonts: Some(fonts.clone()),
         ..Default::default()
     }));
-    let mut stack = div().class(classes_checkbox::LABEL_STACK).child(row);
+    let mut stack = div()
+        .class(classes_checkbox::LABEL_STACK)
+        .child(row);
     if let Some(description) = description {
         stack = stack.child(text(TextProps {
             content: description,

@@ -3,80 +3,86 @@
 //! active threads come from the store; older (archived) threads and name
 //! searches come from `/threads/search`.
 
-use std::cell::Cell;
-use std::cmp;
-use std::collections::HashMap;
+use std::{
+    cell::Cell,
+    cmp,
+    collections::HashMap,
+};
 
-use requiem_ui::components::{
-    Align,
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    PopoverAlign,
-    PopoverProps,
-    PopoverSide,
-    ScrollViewProps,
-    SearchBarProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    popover_backdrop,
-    scroll_view_with,
-};
-use requiem_ui::icons::{
-    THREAD,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::ImageWidget;
 use requiem_ui::{
     app,
     colors,
     components,
+    components::{
+        Align,
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        PopoverAlign,
+        PopoverProps,
+        PopoverSide,
+        ScrollViewProps,
+        SearchBarProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        popover_backdrop,
+        scroll_view_with,
+    },
+    icons::{
+        THREAD,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::ImageWidget,
+    },
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Message,
-    Permissions,
-    id,
-};
-use crate::rest::endpoints::threads as endpoints_threads;
-use crate::rest::endpoints::threads::{
-    ThreadSearch,
-    ThreadSearchQuery,
-};
-use crate::ui::classes::thread_browser as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::HomeEnv;
-use crate::ui::{
-    author_style,
-    context_menu,
-    context_menus,
-    guild_settings,
-    message_list,
-    threads,
-};
-use crate::utils::time;
 use crate::{
     models,
+    models::{
+        Channel,
+        Id,
+        Message,
+        Permissions,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    rest::endpoints::{
+        threads as endpoints_threads,
+        threads::{
+            ThreadSearch,
+            ThreadSearchQuery,
+        },
+    },
     state,
     ui,
+    ui::{
+        author_style,
+        classes::thread_browser as cls,
+        context_menu,
+        context_menus,
+        dialog::Dialog,
+        guild_settings,
+        home::HomeEnv,
+        message_list,
+        threads,
+    },
+    utils::time,
 };
 
 /// The virtual list loads the next archived page this close to the end.
@@ -159,7 +165,9 @@ pub fn close() {
             context: Context::Modal,
             ..
         }) => {
-            MODAL.with(|modal| modal.close_then(|| OPEN.with(|open| open.set(None))));
+            MODAL.with(|modal| {
+                modal.close_then(|| OPEN.with(|open| open.set(None)))
+            });
         }
         _ => OPEN.with(|open| open.set(None)),
     }
@@ -199,7 +207,9 @@ pub fn layer(env: &HomeEnv) -> Node {
     let Some(open) = OPEN.with(Signal::get) else {
         return layer;
     };
-    let Some(channel) = ui::find_channel(&env.state, open.channel_id).map(|(_, c)| c) else {
+    let Some(channel) =
+        ui::find_channel(&env.state, open.channel_id).map(|(_, c)| c)
+    else {
         return layer;
     };
     match open.context {
@@ -241,9 +251,15 @@ fn browser(
     channel: &Channel,
     context: Context,
 ) -> Node {
-    let can_read = env.state.can(channel, Permissions::READ_MESSAGE_HISTORY);
-    let can_create = env.state.can(channel, Permissions::CREATE_PUBLIC_THREADS)
-        || env.state.can(channel, Permissions::CREATE_PRIVATE_THREADS);
+    let can_read = env
+        .state
+        .can(channel, Permissions::READ_MESSAGE_HISTORY);
+    let can_create = env
+        .state
+        .can(channel, Permissions::CREATE_PUBLIC_THREADS)
+        || env
+            .state
+            .can(channel, Permissions::CREATE_PRIVATE_THREADS);
 
     let mut header = StackProps::horizontal()
         .gap(0)
@@ -262,21 +278,26 @@ fn browser(
         );
     if can_read {
         let channel_id = channel.id;
-        header = header.child(div().class(cls::DIVIDER)).child(
-            div().class(cls::SEARCH).child(
-                SearchBarProps::new(&requiem_i18n::t!("threads-browser-search"), |query| {
-                    QUERY.with(|q| q.set(query.to_string()));
-                    if query.is_empty() {
-                        SEARCH.with(|search| search.set(Search::Idle));
-                    }
-                })
-                .text(QUERY.with(Signal::peek))
-                .on_submit(move |query| submit_search(channel_id, query))
-                .autofocus(true)
-                .clearable(true)
-                .build(),
-            ),
-        );
+        header = header
+            .child(div().class(cls::DIVIDER))
+            .child(
+                div().class(cls::SEARCH).child(
+                    SearchBarProps::new(
+                        &requiem_i18n::t!("threads-browser-search"),
+                        |query| {
+                            QUERY.with(|q| q.set(query.to_string()));
+                            if query.is_empty() {
+                                SEARCH.with(|search| search.set(Search::Idle));
+                            }
+                        },
+                    )
+                    .text(QUERY.with(Signal::peek))
+                    .on_submit(move |query| submit_search(channel_id, query))
+                    .autofocus(true)
+                    .clearable(true)
+                    .build(),
+                ),
+            );
     }
     header = header.child(div().class(cls::SPACER));
     if can_create {
@@ -300,15 +321,23 @@ fn browser(
                 .extra_classes(vec![cls::CLOSE.to_string()])
                 .on_click(close)
                 .build()
-                .child(icon(X_SMALL, colors::TEXT_SECONDARY).class(cls::CLOSE_ICON)),
+                .child(
+                    icon(X_SMALL, colors::TEXT_SECONDARY)
+                        .class(cls::CLOSE_ICON),
+                ),
         );
     }
 
     let content = match SEARCH.with(Signal::get) {
         Search::Results(ids) => search_results(env, &ids, channel, can_create),
-        Search::Loading | Search::Idle => sections(env, channel, can_read, can_create),
+        Search::Loading | Search::Idle => {
+            sections(env, channel, can_read, can_create)
+        }
     };
-    div().class(cls::BROWSER).child(header).child(content)
+    div()
+        .class(cls::BROWSER)
+        .child(header)
+        .child(content)
 }
 
 fn start_thread(
@@ -332,7 +361,8 @@ fn submit_search(
     channel_id: Id<ChannelMarker>,
     query: String,
 ) {
-    if query.is_empty() || matches!(SEARCH.with(Signal::peek), Search::Loading) {
+    if query.is_empty() || matches!(SEARCH.with(Signal::peek), Search::Loading)
+    {
         return;
     }
     let Some(env) = threads::env() else {
@@ -343,7 +373,12 @@ fn submit_search(
     guild_settings::run(
         &env.queries,
         move || async move {
-            endpoints_threads::search(&http, channel_id, ThreadSearchQuery::Name(&query)).await
+            endpoints_threads::search(
+                &http,
+                channel_id,
+                ThreadSearchQuery::Name(&query),
+            )
+            .await
         },
         move |result| match result {
             Ok(page) => {
@@ -369,11 +404,19 @@ fn load_archived(
     guild_settings::run(
         &env.queries,
         move || async move {
-            endpoints_threads::search(&http, channel_id, ThreadSearchQuery::Archived { offset })
-                .await
+            endpoints_threads::search(
+                &http,
+                channel_id,
+                ThreadSearchQuery::Archived { offset },
+            )
+            .await
         },
         move |result| {
-            if OPEN.with(Signal::peek).map(|open| open.channel_id) != Some(channel_id) {
+            if OPEN
+                .with(Signal::peek)
+                .map(|open| open.channel_id)
+                != Some(channel_id)
+            {
                 return;
             }
             ARCHIVED.with(|a| {
@@ -410,7 +453,9 @@ fn absorb(
                 .members
                 .iter()
                 .find(|member| {
-                    member.id.is_none_or(|id| id == thread.id)
+                    member
+                        .id
+                        .is_none_or(|id| id == thread.id)
                         && (member.user_id.is_none() || member.user_id == me)
                 })
                 .cloned();
@@ -426,7 +471,10 @@ fn absorb(
             }
         })
     });
-    page.threads.iter().map(|thread| thread.id).collect()
+    page.threads
+        .iter()
+        .map(|thread| thread.id)
+        .collect()
 }
 
 /// Discord's `useActiveThreads`: viewable active threads of the channel,
@@ -436,7 +484,10 @@ fn active_threads(
     channel: &Channel,
 ) -> (Vec<Channel>, Vec<Channel>) {
     if let Some(guild_id) = channel.guild_id {
-        env.state.channels.by_guild.watch(&guild_id);
+        env.state
+            .channels
+            .by_guild
+            .watch(&guild_id);
     }
     let by_guild: HashMap<_, _> = channel
         .guild_id
@@ -444,7 +495,11 @@ fn active_threads(
             env.state
                 .channels
                 .by_guild
-                .with_untracked(|all| all.get(&id).cloned().map(|channels| (id, channels)))
+                .with_untracked(|all| {
+                    all.get(&id)
+                        .cloned()
+                        .map(|channels| (id, channels))
+                })
         })
         .into_iter()
         .collect();
@@ -458,7 +513,9 @@ fn active_threads(
                     c.is_thread()
                         && c.parent_id == Some(channel.id)
                         && !c.is_archived_thread()
-                        && env.state.can(c, Permissions::VIEW_CHANNEL)
+                        && env
+                            .state
+                            .can(c, Permissions::VIEW_CHANNEL)
                 })
                 .cloned()
                 .collect()
@@ -468,7 +525,9 @@ fn active_threads(
         env.state
             .read_states
             .last_message_id(thread.id)
-            .or(thread.last_message_id.map(|id| id.get()))
+            .or(thread
+                .last_message_id
+                .map(|id| id.get()))
             .unwrap_or(0)
     };
     threads.sort_by_key(|thread| cmp::Reverse(last_message(thread)));
@@ -491,13 +550,18 @@ fn sections(
     let older: Vec<Channel> = archived
         .threads
         .iter()
-        .filter(|thread| env.state.can(thread, Permissions::VIEW_CHANNEL))
+        .filter(|thread| {
+            env.state
+                .can(thread, Permissions::VIEW_CHANNEL)
+        })
         .cloned()
         .collect();
 
     if joined.is_empty() && other.is_empty() && older.is_empty() {
         return if archived.loading || !archived.loaded && can_read {
-            div().class(cls::LIST).child(div().class(cls::LOADING))
+            div()
+                .class(cls::LIST)
+                .child(div().class(cls::LOADING))
         } else {
             div()
                 .class(cls::LIST)
@@ -505,7 +569,10 @@ fn sections(
         };
     }
 
-    let mut column = StackProps::vertical().gap(8).build().class(cls::ROWS);
+    let mut column = StackProps::vertical()
+        .gap(8)
+        .build()
+        .class(cls::ROWS);
     let mut shown_sections = 0;
     for (title, threads) in [
         (
@@ -535,7 +602,8 @@ fn sections(
     ));
 
     let channel_id = channel.id;
-    let (more, env_for_scroll) = (archived.has_more && !archived.loading, env.clone());
+    let (more, env_for_scroll) =
+        (archived.has_more && !archived.loading, env.clone());
     scroll_view_with(ScrollViewProps {
         initial_offset_y: SCROLL.with(Cell::get),
         on_scroll: (move |offset: f32, max: f32| {
@@ -563,7 +631,13 @@ fn search_results(
         .filter_map(|id| {
             ui::find_channel(&env.state, *id)
                 .map(|(_, thread)| thread)
-                .or_else(|| archived.threads.iter().find(|t| t.id == *id).cloned())
+                .or_else(|| {
+                    archived
+                        .threads
+                        .iter()
+                        .find(|t| t.id == *id)
+                        .cloned()
+                })
         })
         .collect();
     if threads.is_empty() {
@@ -603,7 +677,10 @@ fn empty_state(
         .align(Align::Center)
         .build()
         .class(cls::EMPTY)
-        .child(Node::new("div", ImageWidget::new(IMAGE.with(Clone::clone))).class(cls::EMPTY_IMAGE))
+        .child(
+            Node::new("div", ImageWidget::new(IMAGE.with(Clone::clone)))
+                .class(cls::EMPTY_IMAGE),
+        )
         .child(
             TextProps::styled(
                 requiem_i18n::t!("threads-browser-empty-title").to_string(),
@@ -691,7 +768,8 @@ fn avatar(
     env: &HomeEnv,
     user: &models::User,
 ) -> Node {
-    let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, &env.fonts);
+    let mut avatar =
+        ui::user_avatar_props(user.id, &user.discriminator, &env.fonts);
     if let Some(image) = user.avatar.as_deref().and_then(|hash| {
         env.images
             .get_or_decode_image(&env.backend.avatar_url(user.id, hash))
@@ -710,7 +788,8 @@ fn author_name(
         .guild_id
         .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
         .unwrap_or_default();
-    let style = author_style::resolve(&env.state, &roles, thread.guild_id, user);
+    let style =
+        author_style::resolve(&env.state, &roles, thread.guild_id, user);
     author_style::name_node(
         env.state.users.display_name(user),
         TextVariant::TEXT_SM_SEMIBOLD,
@@ -737,7 +816,13 @@ fn latest(
     );
     let recent = RECENT
         .with(|recent| recent.get().get(&thread.id).cloned())
-        .or_else(|| env.state.messages.in_channel(thread.id).last().cloned());
+        .or_else(|| {
+            env.state
+                .messages
+                .in_channel(thread.id)
+                .last()
+                .cloned()
+        });
     let Some(message) = recent else {
         return line.child(subtext_text(format!(
             "{}{time}",
@@ -769,14 +854,18 @@ fn started_by(
         .state
         .read_states
         .last_message_id(thread.id)
-        .or(thread.last_message_id.map(|id| id.get()))
+        .or(thread
+            .last_message_id
+            .map(|id| id.get()))
         .map(|id| ((id >> 22) as i64) + id::DISCORD_EPOCH_MS)
         .or_else(|| {
             thread
                 .thread_metadata
                 .as_ref()
                 .and_then(|metadata| metadata.archive_timestamp.as_deref())
-                .and_then(|time| chrono::DateTime::parse_from_rfc3339(time).ok())
+                .and_then(|time| {
+                    chrono::DateTime::parse_from_rfc3339(time).ok()
+                })
                 .map(|time| time.timestamp_millis())
         })
         .unwrap_or_else(|| time::now_ms() as i64);
@@ -787,14 +876,14 @@ fn started_by(
         )
         .to_string(),
     );
-    let owner = thread.owner_id.and_then(|id| env.state.users.get(id));
+    let owner = thread
+        .owner_id
+        .and_then(|id| env.state.users.get(id));
     let Some(owner) = owner else {
         return line
-            .child(
-                div()
-                    .class(cls::NO_AVATAR)
-                    .child(icon(THREAD, colors::TEXT_DEFAULT).class(cls::NO_AVATAR_ICON)),
-            )
+            .child(div().class(cls::NO_AVATAR).child(
+                icon(THREAD, colors::TEXT_DEFAULT).class(cls::NO_AVATAR_ICON),
+            ))
             .child(last_active);
     };
     line.child(avatar(env, &owner))

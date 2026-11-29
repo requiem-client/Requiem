@@ -1,12 +1,14 @@
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    StatusCutout,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            StatusCutout,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -46,7 +48,10 @@ impl Widget for DimWidget {
             canvas.clip_path(&hole, ClipOp::Difference, true);
         }
         if has_any_corner_radius(style) {
-            canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_radii(bounds, &corner_radii(style)),
+                &paint,
+            );
         } else {
             canvas.draw_rect(bounds, &paint);
         }

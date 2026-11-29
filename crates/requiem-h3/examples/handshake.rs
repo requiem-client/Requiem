@@ -1,16 +1,18 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    env,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_h3::driver::Driver;
 use requiem_h3::{
     chrome_transport_config,
     crypto,
+    driver::Driver,
 };
 use tokio::{
     net,
@@ -22,7 +24,10 @@ use wreq::IntoEmulation;
 async fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let insecure = args.iter().any(|a| a == "--insecure");
-    let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
+    let positional: Vec<&String> = args
+        .iter()
+        .filter(|a| !a.starts_with("--"))
+        .collect();
     let host = positional
         .first()
         .map_or("discord.com", |s| s.as_str())
@@ -41,16 +46,22 @@ async fn main() {
         .headers(false)
         .build()
         .into_emulation();
-    let tls = emulation.tls_options.clone().expect("tls options");
-    let ssl_factory = Arc::new(move |name: &str| requiem_h3::quic_ssl(&tls, name, !insecure, None));
+    let tls = emulation
+        .tls_options
+        .clone()
+        .expect("tls options");
+    let ssl_factory = Arc::new(move |name: &str| {
+        requiem_h3::quic_ssl(&tls, name, !insecure, None)
+    });
     let crypto = Arc::new(crypto::ClientConfig {
         ssl: ssl_factory,
         params: Arc::new(requiem_h3::chrome_transport_parameters),
     });
     println!("connecting to {host} at {remote}");
-    let mut driver = Driver::connect(remote, &host, crypto, chrome_transport_config(), 0)
-        .await
-        .expect("connect");
+    let mut driver =
+        Driver::connect(remote, &host, crypto, chrome_transport_config(), 0)
+            .await
+            .expect("connect");
     let started = Instant::now();
     loop {
         match time::timeout(Duration::from_secs(10), driver.step()).await {
@@ -66,15 +77,23 @@ async fn main() {
                 }
             }
             Ok(Err(e)) => panic!("{e}"),
-            Err(_) => panic!("handshake timed out: {:?}", driver.conn.stats().udp_tx),
+            Err(_) => {
+                panic!("handshake timed out: {:?}", driver.conn.stats().udp_tx)
+            }
         }
     }
     println!("connected; handshaking={}", driver.conn.is_handshaking());
-    if let Some(data) = driver.conn.crypto_session().handshake_data() {
+    if let Some(data) = driver
+        .conn
+        .crypto_session()
+        .handshake_data()
+    {
         if let Ok(data) = data.downcast::<crypto::HandshakeData>() {
             println!(
                 "ALPN: {:?}",
-                data.protocol.as_deref().map(String::from_utf8_lossy)
+                data.protocol
+                    .as_deref()
+                    .map(String::from_utf8_lossy)
             );
         }
     }

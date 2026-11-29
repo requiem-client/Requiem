@@ -1,45 +1,48 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::fs::File;
-use std::io::{
-    BufReader,
-    Read,
-    Seek,
-    SeekFrom,
-};
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::atomic::{
-    AtomicBool,
-    AtomicUsize,
-    Ordering,
-};
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
+    cell::RefCell,
+    collections::HashMap,
     env,
     fs,
+    fs::File,
+    io::{
+        BufReader,
+        Read,
+        Seek,
+        SeekFrom,
+    },
+    path::PathBuf,
+    rc::Rc,
+    sync::{
+        Arc,
+        OnceLock,
+        atomic::{
+            AtomicBool,
+            AtomicUsize,
+            Ordering,
+        },
+    },
+    time::Duration,
 };
 
 use futures_util::StreamExt;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
 use requiem_ui::{
     control,
+    signal::{
+        Signal,
+        signal,
+    },
     timer,
 };
 use skia_safe::Image;
 use tokio::fs as tokio_fs;
 
-use crate::images::ImageCache;
-use crate::utils::prefs;
+use crate::{
+    images::ImageCache,
+    utils::prefs,
+};
 
-static VENDORS_JSON: &str = include_str!("../../assets/emoji-packs/vendors.json");
+static VENDORS_JSON: &str =
+    include_str!("../../assets/emoji-packs/vendors.json");
 
 const DEFAULT_PACK_SOURCE: &str = "https://raw.githubusercontent.com/NurMarvin/discord-skia/mistress/crates/requiem-core/assets/requiem-emojis";
 
@@ -61,7 +64,8 @@ struct Vendor {
 fn vendors() -> &'static [Vendor] {
     static VENDORS: OnceLock<Vec<Vendor>> = OnceLock::new();
     VENDORS.get_or_init(|| {
-        let list: Vec<serde_json::Value> = serde_json::from_str(VENDORS_JSON).unwrap_or_default();
+        let list: Vec<serde_json::Value> =
+            serde_json::from_str(VENDORS_JSON).unwrap_or_default();
         list.iter()
             .filter_map(|v| {
                 Some(Vendor {
@@ -102,7 +106,10 @@ impl EmojiPack {
         (0..Self::count())
             .map(EmojiPack)
             .filter(|pack| {
-                !(cfg!(target_os = "macos") && pack.vendor().is_some_and(|v| v.slug == "apple"))
+                !(cfg!(target_os = "macos")
+                    && pack
+                        .vendor()
+                        .is_some_and(|v| v.slug == "apple"))
             })
             .collect()
     }
@@ -111,7 +118,9 @@ impl EmojiPack {
         match self.0 {
             0 => "twemoji",
             1 => "native",
-            _ => self.vendor().map_or("twemoji", |v| v.slug.as_str()),
+            _ => self
+                .vendor()
+                .map_or("twemoji", |v| v.slug.as_str()),
         }
     }
 
@@ -132,15 +141,26 @@ impl EmojiPack {
     pub fn label(self) -> String {
         match self.0 {
             0 => requiem_i18n::t!("requiem-emoji-twemoji"),
-            1 if cfg!(target_os = "macos") => requiem_i18n::t!("requiem-emoji-native-apple"),
-            1 if cfg!(windows) => requiem_i18n::t!("requiem-emoji-native-windows"),
+            1 if cfg!(target_os = "macos") => {
+                requiem_i18n::t!("requiem-emoji-native-apple")
+            }
+            1 if cfg!(windows) => {
+                requiem_i18n::t!("requiem-emoji-native-windows")
+            }
             1 => requiem_i18n::t!("requiem-emoji-native-other"),
-            _ => self.vendor().map(|v| v.title.clone()).unwrap_or_default(),
+            _ => self
+                .vendor()
+                .map(|v| v.title.clone())
+                .unwrap_or_default(),
         }
     }
 
     fn folder(self) -> Option<PathBuf> {
-        Some(prefs::config_dir()?.join("emoji").join(self.key()))
+        Some(
+            prefs::config_dir()?
+                .join("emoji")
+                .join(self.key()),
+        )
     }
 
     fn pack_path(self) -> Option<PathBuf> {
@@ -148,7 +168,10 @@ impl EmojiPack {
     }
 
     pub fn is_downloaded(self) -> bool {
-        !self.is_remote() || self.pack_path().is_some_and(|path| path.is_file())
+        !self.is_remote()
+            || self
+                .pack_path()
+                .is_some_and(|path| path.is_file())
     }
 }
 
@@ -173,7 +196,8 @@ struct PackFile {
 impl PackFile {
     fn open(pack: EmojiPack) -> Option<PackFile> {
         let mut file = File::open(pack.pack_path()?).ok()?;
-        let header = requiem_emoji::Header::read(&mut BufReader::new(&mut file)).ok()?;
+        let header =
+            requiem_emoji::Header::read(&mut BufReader::new(&mut file)).ok()?;
         Some(PackFile {
             header,
             file: RefCell::new(file),
@@ -184,7 +208,9 @@ impl PackFile {
         &self,
         emoji: &str,
     ) -> Option<Vec<u8>> {
-        let (at, len) = self.header.tile(self.header.find(emoji)?)?;
+        let (at, len) = self
+            .header
+            .tile(self.header.find(emoji)?)?;
         let mut file = self.file.borrow_mut();
         file.seek(SeekFrom::Start(at)).ok()?;
         let mut bytes = vec![0u8; len];
@@ -227,7 +253,9 @@ pub fn statuses() -> Signal<Vec<PackStatus>> {
 }
 
 pub fn picked() -> EmojiPack {
-    PENDING.with(|p| p.get()).unwrap_or_else(current)
+    PENDING
+        .with(|p| p.get())
+        .unwrap_or_else(current)
 }
 
 pub fn preview_tick() -> Signal<u64> {
@@ -300,7 +328,9 @@ pub fn select(pack: EmojiPack) {
 
 fn cancel_running() {
     if let Some((pack, progress)) = RUNNING.with(|r| r.borrow_mut().take()) {
-        progress.cancelled.store(true, Ordering::Relaxed);
+        progress
+            .cancelled
+            .store(true, Ordering::Relaxed);
         set_status(pack, PackStatus::NotDownloaded);
     }
 }
@@ -314,7 +344,9 @@ async fn get(
 ) -> Option<Vec<u8>> {
     if !source.starts_with("http") {
         let bytes = tokio_fs::read(source).await.ok()?;
-        progress.percent.store(from + span, Ordering::Relaxed);
+        progress
+            .percent
+            .store(from + span, Ordering::Relaxed);
         return Some(bytes);
     }
     let response = http
@@ -328,7 +360,10 @@ async fn get(
     let mut stream = response.bytes_stream();
     let mut bytes = Vec::with_capacity(total);
     while let Some(chunk) = stream.next().await {
-        if progress.cancelled.load(Ordering::Relaxed) {
+        if progress
+            .cancelled
+            .load(Ordering::Relaxed)
+        {
             return None;
         }
         bytes.extend_from_slice(&chunk.ok()?);
@@ -338,7 +373,9 @@ async fn get(
                 .store(from + done.min(span), Ordering::Relaxed);
         }
     }
-    progress.percent.store(from + span, Ordering::Relaxed);
+    progress
+        .percent
+        .store(from + span, Ordering::Relaxed);
     Some(bytes)
 }
 
@@ -380,17 +417,27 @@ fn download(pack: EmojiPack) {
         let bytes = get(&http, &source, &task, 0, 100).await;
 
         let usable = bytes.filter(|bytes| {
-            requiem_emoji::Header::read(&mut &bytes[..]).is_ok_and(|header| !header.is_empty())
+            requiem_emoji::Header::read(&mut &bytes[..])
+                .is_ok_and(|header| !header.is_empty())
         });
-        if let (Some(bytes), false) = (usable, task.cancelled.load(Ordering::Relaxed)) {
-            if tokio_fs::create_dir_all(&folder).await.is_ok() {
+        if let (Some(bytes), false) =
+            (usable, task.cancelled.load(Ordering::Relaxed))
+        {
+            if tokio_fs::create_dir_all(&folder)
+                .await
+                .is_ok()
+            {
                 let part = path.with_extension("part");
-                if tokio_fs::write(&part, &bytes).await.is_ok() {
+                if tokio_fs::write(&part, &bytes)
+                    .await
+                    .is_ok()
+                {
                     let _ = tokio_fs::rename(&part, &path).await;
                 }
             }
         }
-        task.finished.store(true, Ordering::Relaxed);
+        task.finished
+            .store(true, Ordering::Relaxed);
         wake();
     });
     poll(pack, progress);
@@ -401,14 +448,23 @@ fn poll(
     progress: Arc<Progress>,
 ) {
     timer::set_timeout(POLL, move || {
-        if progress.cancelled.load(Ordering::Relaxed) {
+        if progress
+            .cancelled
+            .load(Ordering::Relaxed)
+        {
             return;
         }
-        if !progress.finished.load(Ordering::Relaxed) {
+        if !progress
+            .finished
+            .load(Ordering::Relaxed)
+        {
             set_status(
                 pack,
                 PackStatus::Downloading {
-                    percent: progress.percent.load(Ordering::Relaxed).min(99),
+                    percent: progress
+                        .percent
+                        .load(Ordering::Relaxed)
+                        .min(99),
                 },
             );
             return poll(pack, progress);
@@ -500,11 +556,15 @@ fn preview_path(pack: EmojiPack) -> Option<PathBuf> {
 pub fn preview(pack: EmojiPack) -> Option<Image> {
     const SMILE: &str = "\u{1F600}";
     match pack {
-        EmojiPack::TWEMOJI => super::twemoji::bundled_tile(SMILE).map(|(image, _)| image),
+        EmojiPack::TWEMOJI => {
+            super::twemoji::bundled_tile(SMILE).map(|(image, _)| image)
+        }
         EmojiPack::NATIVE => None,
         _ if pack.is_downloaded() => pack_image(pack, SMILE),
         _ => {
-            if let Some(known) = PREVIEWS.with(|previews| previews.borrow().get(&pack).cloned()) {
+            if let Some(known) =
+                PREVIEWS.with(|previews| previews.borrow().get(&pack).cloned())
+            {
                 if known.is_some() {
                     return known;
                 }
@@ -514,11 +574,20 @@ pub fn preview(pack: EmojiPack) -> Option<Image> {
                 .ok()
                 .and_then(|bytes| super::decode_image(&bytes))
             {
-                PREVIEWS.with(|previews| previews.borrow_mut().insert(pack, Some(image.clone())));
+                PREVIEWS.with(|previews| {
+                    previews
+                        .borrow_mut()
+                        .insert(pack, Some(image.clone()))
+                });
                 return Some(image);
             }
 
-            if PREVIEWS.with(|previews| previews.borrow_mut().insert(pack, None).is_some()) {
+            if PREVIEWS.with(|previews| {
+                previews
+                    .borrow_mut()
+                    .insert(pack, None)
+                    .is_some()
+            }) {
                 return None;
             }
             let url = pack.vendor()?.preview.clone()?;
@@ -624,17 +693,27 @@ mod tests {
             .join("emoji-packs");
         let mut checked = 0;
         for vendor in vendors() {
-            let Ok(mut file) = File::open(dir.join(format!("{}.pack", vendor.slug))) else {
+            let Ok(mut file) =
+                File::open(dir.join(format!("{}.pack", vendor.slug)))
+            else {
                 continue;
             };
-            let header = requiem_emoji::Header::read(&mut BufReader::new(&mut file))
-                .unwrap_or_else(|e| panic!("{}: {e}", vendor.slug));
+            let header =
+                requiem_emoji::Header::read(&mut BufReader::new(&mut file))
+                    .unwrap_or_else(|e| panic!("{}: {e}", vendor.slug));
             assert!(header.len() > 50, "{}: {}", vendor.slug, header.len());
-            if let Some((at, len)) = header.find("\u{1F600}").and_then(|n| header.tile(n)) {
+            if let Some((at, len)) = header
+                .find("\u{1F600}")
+                .and_then(|n| header.tile(n))
+            {
                 let mut bytes = vec![0u8; len];
                 file.seek(SeekFrom::Start(at)).unwrap();
                 file.read_exact(&mut bytes).unwrap();
-                assert!(bytes.starts_with(b"RIFF"), "{}: a WebP tile", vendor.slug);
+                assert!(
+                    bytes.starts_with(b"RIFF"),
+                    "{}: a WebP tile",
+                    vendor.slug
+                );
             }
             checked += 1;
         }

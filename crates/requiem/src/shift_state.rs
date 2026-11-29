@@ -28,18 +28,24 @@ mod imp {
 
     pub fn shift_down() -> Option<bool> {
         // SAFETY: plain CoreGraphics query with no pointer arguments.
-        Some(unsafe { CGEventSourceFlagsState(COMBINED_SESSION_STATE) } & FLAG_MASK_SHIFT != 0)
+        Some(
+            unsafe { CGEventSourceFlagsState(COMBINED_SESSION_STATE) }
+                & FLAG_MASK_SHIFT
+                != 0,
+        )
     }
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
 mod imp {
-    use std::cell::RefCell;
-    use std::os::raw::{
-        c_int,
-        c_uint,
+    use std::{
+        cell::RefCell,
+        os::raw::{
+            c_int,
+            c_uint,
+        },
+        ptr,
     };
-    use std::ptr;
 
     use x11_dl::xlib::{
         Display,
@@ -89,8 +95,12 @@ mod imp {
             unsafe {
                 let root = (x11.xlib.XDefaultRootWindow)(x11.display);
                 let (mut root_return, mut child_return) = (0, 0);
-                let (mut root_x, mut root_y, mut win_x, mut win_y): (c_int, c_int, c_int, c_int) =
-                    (0, 0, 0, 0);
+                let (mut root_x, mut root_y, mut win_x, mut win_y): (
+                    c_int,
+                    c_int,
+                    c_int,
+                    c_int,
+                ) = (0, 0, 0, 0);
                 let mut mask: c_uint = 0;
                 let ok = (x11.xlib.XQueryPointer)(
                     x11.display,
@@ -118,16 +128,21 @@ mod imp {
 
 #[cfg(all(test, unix, not(target_os = "macos")))]
 mod tests {
-    use std::os::raw::c_ulong;
-    use std::ptr;
+    use std::{
+        os::raw::c_ulong,
+        ptr,
+    };
 
-    use x11_dl::keysym::XK_Shift_L;
-    use x11_dl::xlib::Xlib;
+    use x11_dl::{
+        keysym::XK_Shift_L,
+        xlib::Xlib,
+    };
 
     #[test]
     fn x11_reports_a_faked_shift_press() {
         if std::env::var_os("DISPLAY").is_none()
-            || std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+            || std::env::var_os("WAYLAND_DISPLAY")
+                .is_some_and(|v| !v.is_empty())
         {
             return;
         }
@@ -138,7 +153,8 @@ mod tests {
         unsafe {
             let display = (xlib.XOpenDisplay)(ptr::null());
             assert!(!display.is_null());
-            let keycode = (xlib.XKeysymToKeycode)(display, XK_Shift_L as c_ulong);
+            let keycode =
+                (xlib.XKeysymToKeycode)(display, XK_Shift_L as c_ulong);
             assert_eq!(super::imp::shift_down(), Some(false));
             (xtest.XTestFakeKeyEvent)(display, keycode as u32, 1, 0);
             (xlib.XSync)(display, 0);

@@ -1,95 +1,101 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::Path;
-use std::rc::Rc;
-use std::time::Duration;
 use std::{
+    cell::RefCell,
+    collections::HashMap,
     env,
     fs,
+    path::Path,
+    rc::Rc,
     thread,
+    time::Duration,
 };
 
 use requiem::shell;
-use requiem_core::auth::AuthCoordinator;
-use requiem_core::config::BackendConfig;
-use requiem_core::images::ImageCache;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::models::{
-    Channel,
-    Guild,
-    Id,
-    Message,
-    User,
-};
-use requiem_core::query::QueryClient;
-use requiem_core::rest::HttpClient;
-use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
-use requiem_core::state::AppState;
-use requiem_core::ui::attachments::AttachmentsState;
-use requiem_core::ui::emoji_picker::{
-    EmojiPickerSignals,
-    EmojiPickerState,
-    PickerTab,
-};
-use requiem_core::ui::gif_picker::{
-    GifPickerSignals,
-    GifPickerState,
-    GifView,
-};
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::profile_popout::{
-    ProfileOverlays,
-    ProfilePopoutState,
-};
-use requiem_core::ui::{
-    Fonts,
-    RootContext,
-    RootSignals,
-    SettingsUiState,
-};
-use requiem_core::video::VideoCache;
 use requiem_core::{
+    auth::AuthCoordinator,
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Message,
+        User,
+        id::marker::ChannelMarker,
+    },
+    query::QueryClient,
     rest,
+    rest::{
+        HttpClient,
+        endpoints::favorite_gifs::FavoriteGifs,
+    },
+    state::AppState,
     ui,
-};
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::event::{
-    CursorIcon,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::signal::signal;
-use requiem_ui::style::{
-    ComputedStyle,
-    cascade,
-    parser,
-};
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+    ui::{
+        Fonts,
+        RootContext,
+        RootSignals,
+        SettingsUiState,
+        attachments::AttachmentsState,
+        emoji_picker::{
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerTab,
+        },
+        gif_picker::{
+            GifPickerSignals,
+            GifPickerState,
+            GifView,
+        },
+        media_viewer::MediaViewerState,
+        profile_popout::{
+            ProfileOverlays,
+            ProfilePopoutState,
+        },
+    },
+    video::VideoCache,
 };
 use requiem_ui::{
     app,
+    components::toast::ToastState,
+    event::{
+        CursorIcon,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
     layout as requiem_ui_layout,
     paint,
     signal as requiem_ui_signal,
+    signal::signal,
+    style::{
+        ComputedStyle,
+        cascade,
+        parser,
+    },
+    text_cache::MeasureCache,
     theme,
     timer,
     widget,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::BoxWidget,
+    },
 };
-use skia_safe::font_style::Weight;
-use skia_safe::surfaces;
+use skia_safe::{
+    font_style::Weight,
+    surfaces,
+};
 use taffy::{
     AvailableSpace,
     Size,
 };
-use tokio::runtime::Runtime;
-use tokio::sync::mpsc;
+use tokio::{
+    runtime::Runtime,
+    sync::mpsc,
+};
 
 fn user(
     id: u64,
@@ -141,7 +147,10 @@ fn boot(messages: Vec<Message>) -> App {
     let me = user(999, "tester");
     state.users.current.set(Some(me));
     let guild = Guild::new(Id::new(1), "g", None, None);
-    state.guilds.list.set(vec![guild.clone()]);
+    state
+        .guilds
+        .list
+        .set(vec![guild.clone()]);
     state.channels.by_guild.update(|m| {
         m.insert(
             guild.id,
@@ -280,7 +289,8 @@ fn boot(messages: Vec<Message>) -> App {
     };
 
     app::set_window_size(1400.0, 900.0);
-    let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+    let mut tree =
+        WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
     let effects = shell::mount_root(&mut tree, &state, &ctx, &signals);
     let theme = shell::load_theme();
     let mut app = App {
@@ -441,7 +451,10 @@ fn the_release_of_the_opening_click_does_not_zoom() {
     settle(&mut app);
     assert!(app.viewer.is_open());
 
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 700.0, y: 450.0 });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 700.0, y: 450.0 },
+    );
     paint::dispatch_event(
         &mut app.tree,
         &UiEvent::MouseUp {
@@ -496,8 +509,7 @@ fn clicking_an_image_link_embed_opens_the_viewer() {
 #[test]
 fn clicking_a_rich_embed_image_opens_the_viewer() {
     let author = user(100, "alex");
-    let embed =
-        serde_json::json!({ "type": "rich", "title": "t", "image": media("https://x.test/a.png") });
+    let embed = serde_json::json!({ "type": "rich", "title": "t", "image": media("https://x.test/a.png") });
     let (open, cursor) = open_by_clicking_class(
         message(1000, &author, serde_json::json!({ "embeds": [embed] })),
         ui::classes::message_embed::EMBED_IMAGE,
@@ -587,7 +599,10 @@ fn only_the_image_itself_is_clickable() {
         !app.viewer.is_open(),
         "clicking beside the image does nothing"
     );
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: x + 300.0, y });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: x + 300.0, y },
+    );
     app.layout();
     assert_ne!(
         paint::cursor_at(&app.tree, x + 300.0, y),
@@ -668,8 +683,14 @@ fn viewer_cursors_panning_and_view_details_flip() {
         );
     };
     down(&mut app, 700.0, 450.0);
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 640.0, y: 430.0 });
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 700.0, y: 450.0 });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 640.0, y: 430.0 },
+    );
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 700.0, y: 450.0 },
+    );
     assert_eq!(
         paint::cursor_at(&app.tree, 700.0, 450.0),
         CursorIcon::Grabbing
@@ -751,7 +772,10 @@ fn viewer_cursors_panning_and_view_details_flip() {
         "never moves after appearing"
     );
     let menu = app
-        .find_center(|c| c.iter().any(|c| c.contains("media_viewer-menu_")))
+        .find_center(|c| {
+            c.iter()
+                .any(|c| c.contains("media_viewer-menu_"))
+        })
         .unwrap();
     assert!(
         later.x + later.width < menu.0,

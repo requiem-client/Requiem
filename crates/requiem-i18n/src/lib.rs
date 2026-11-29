@@ -1,14 +1,16 @@
-use std::borrow::Cow;
-use std::sync::{
-    Arc,
-    RwLock,
+use std::{
+    borrow::Cow,
+    sync::{
+        Arc,
+        RwLock,
+    },
 };
 
-use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{
     FluentArgs,
     FluentResource,
     FluentValue,
+    concurrent::FluentBundle,
 };
 use unic_langid::LanguageIdentifier;
 
@@ -26,7 +28,9 @@ struct State {
 static STATE: RwLock<Option<State>> = RwLock::new(None);
 
 fn build_bundle(tag: &str) -> Option<Bundle> {
-    let (_, sources) = LOCALES.iter().find(|(t, _)| *t == tag)?;
+    let (_, sources) = LOCALES
+        .iter()
+        .find(|(t, _)| *t == tag)?;
     let langid: LanguageIdentifier = tag.parse().ok()?;
     let mut bundle = FluentBundle::new_concurrent(vec![langid]);
 
@@ -37,7 +41,9 @@ fn build_bundle(tag: &str) -> Option<Bundle> {
         let resource = match FluentResource::try_new((*source).to_string()) {
             Ok(resource) => resource,
             Err((resource, errors)) => {
-                log::error!("i18n: {tag}: syntax errors in a .ftl file: {errors:?}");
+                log::error!(
+                    "i18n: {tag}: syntax errors in a .ftl file: {errors:?}"
+                );
                 resource
             }
         };
@@ -60,7 +66,9 @@ pub fn set_locale(requested: &[&str]) -> &'static str {
     let available: Vec<LanguageIdentifier> = available_locales()
         .filter_map(|tag| tag.parse().ok())
         .collect();
-    let default: LanguageIdentifier = FALLBACK.parse().expect("valid fallback tag");
+    let default: LanguageIdentifier = FALLBACK
+        .parse()
+        .expect("valid fallback tag");
     let negotiated = fluent_langneg::negotiate_languages(
         &wanted,
         &available,
@@ -238,9 +246,15 @@ pub fn tr(
         fluent_args.set(
             *name,
             match value {
-                Value::Text(text) if args.markdown => FluentValue::String(Cow::Owned(escape(text))),
-                Value::Text(text) => FluentValue::String(Cow::Borrowed(text.as_str())),
-                Value::Markdown(markdown) => FluentValue::String(Cow::Borrowed(markdown.as_str())),
+                Value::Text(text) if args.markdown => {
+                    FluentValue::String(Cow::Owned(escape(text)))
+                }
+                Value::Text(text) => {
+                    FluentValue::String(Cow::Borrowed(text.as_str()))
+                }
+                Value::Markdown(markdown) => {
+                    FluentValue::String(Cow::Borrowed(markdown.as_str()))
+                }
                 Value::Number(n) => FluentValue::from(*n),
             },
         );
@@ -258,7 +272,9 @@ pub fn tr(
             continue;
         };
         let pattern = match attribute {
-            Some(name) => message.get_attribute(name).map(|a| a.value()),
+            Some(name) => message
+                .get_attribute(name)
+                .map(|a| a.value()),
             None => message.value(),
         };
         let Some(pattern) = pattern else { continue };
@@ -293,7 +309,12 @@ pub fn has(key: &str) -> bool {
         .read()
         .unwrap()
         .as_ref()
-        .is_some_and(|state| state.chain.iter().any(|bundle| bundle.has_message(id)))
+        .is_some_and(|state| {
+            state
+                .chain
+                .iter()
+                .any(|bundle| bundle.has_message(id))
+        })
 }
 
 #[macro_export]
@@ -314,12 +335,12 @@ macro_rules! md {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
-    use std::path::Path;
-    use std::sync::Mutex;
     use std::{
+        collections::BTreeSet,
         fs,
         path,
+        path::Path,
+        sync::Mutex,
     };
 
     use super::*;
@@ -331,9 +352,9 @@ mod tests {
         let _g = LOCK.lock().unwrap();
         set_locale(&["en-US"]);
         assert_eq!(t!("welcome-back", name = "Ana"), "Welcome back, **Ana**!");
-        assert!(
-            t!("upload-failed").starts_with("Your message could not be delivered.\n\nYou can see")
-        );
+        assert!(t!("upload-failed").starts_with(
+            "Your message could not be delivered.\n\nYou can see"
+        ));
     }
 
     #[test]
@@ -396,7 +417,8 @@ mod tests {
     #[test]
     fn every_locale_file_parses_without_duplicates() {
         for (tag, sources) in LOCALES {
-            let mut bundle = FluentBundle::new_concurrent(vec![tag.parse().unwrap()]);
+            let mut bundle =
+                FluentBundle::new_concurrent(vec![tag.parse().unwrap()]);
             for source in *sources {
                 let resource = FluentResource::try_new((*source).to_string())
                     .unwrap_or_else(|(_, e)| panic!("{tag}: {e:?}"));
@@ -420,13 +442,19 @@ mod tests {
                 let path = entry.path();
                 if path.is_dir() {
                     rust_files(&path, out);
-                } else if path.extension().is_some_and(|e| e == "rs") {
+                } else if path
+                    .extension()
+                    .is_some_and(|e| e == "rs")
+                {
                     out.push(path);
                 }
             }
         }
 
-        let (_, sources) = LOCALES.iter().find(|(tag, _)| *tag == FALLBACK).unwrap();
+        let (_, sources) = LOCALES
+            .iter()
+            .find(|(tag, _)| *tag == FALLBACK)
+            .unwrap();
         let mut defined = BTreeSet::new();
         for source in *sources {
             for line in source.lines() {
@@ -446,13 +474,17 @@ mod tests {
         let mut missing = Vec::new();
         for file in files {
             let text = fs::read_to_string(&file).unwrap();
-            for opener in ["t!(\"", "md!(\"", "key!(\"", "i18n::text(\"", "i18n::tr(\""] {
+            for opener in
+                ["t!(\"", "md!(\"", "key!(\"", "i18n::text(\"", "i18n::tr(\""]
+            {
                 let mut rest = text.as_str();
                 while let Some(at) = rest.find(opener) {
                     let boundary = rest[..at]
                         .bytes()
                         .next_back()
-                        .is_none_or(|b| !(b.is_ascii_alphanumeric() || b == b'_'));
+                        .is_none_or(|b| {
+                            !(b.is_ascii_alphanumeric() || b == b'_')
+                        });
                     let after = &rest[at + opener.len()..];
                     if !boundary {
                         rest = after;
@@ -463,7 +495,9 @@ mod tests {
                     if !defined.contains(id) {
                         missing.push(format!(
                             "{}: {id}",
-                            file.file_name().unwrap().to_string_lossy()
+                            file.file_name()
+                                .unwrap()
+                                .to_string_lossy()
                         ));
                     }
                     rest = after;

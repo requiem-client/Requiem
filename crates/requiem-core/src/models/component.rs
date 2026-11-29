@@ -110,7 +110,9 @@ pub struct ComponentMedia {
 
 impl ComponentMedia {
     pub fn source(&self) -> &str {
-        self.proxy_url.as_deref().unwrap_or(&self.url)
+        self.proxy_url
+            .as_deref()
+            .unwrap_or(&self.url)
     }
 }
 
@@ -135,7 +137,9 @@ pub struct ComponentEmoji {
 }
 
 /// A snowflake that arrives as a string or as a bare number.
-fn id_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
+fn id_text<'de, D: serde::Deserializer<'de>>(
+    deserializer: D
+) -> Result<Option<String>, D::Error> {
     Ok(
         match Option::<serde_json::Value>::deserialize(deserializer)? {
             Some(serde_json::Value::String(text)) => Some(text),
@@ -147,7 +151,9 @@ fn id_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<S
 
 impl Component {
     pub fn text(&self) -> &str {
-        self.content.as_deref().unwrap_or_default()
+        self.content
+            .as_deref()
+            .unwrap_or_default()
     }
 
     /// Text a component contributes to the message for search and copy.
@@ -155,7 +161,11 @@ impl Component {
         &self,
         out: &mut Vec<String>,
     ) {
-        if let Some(content) = self.content.as_deref().filter(|c| !c.is_empty()) {
+        if let Some(content) = self
+            .content
+            .as_deref()
+            .filter(|c| !c.is_empty())
+        {
             out.push(content.to_string());
         }
         for child in &self.components {

@@ -1,28 +1,23 @@
-use std::f32::consts;
-use std::time;
-use std::time::SystemTime;
+use std::{
+    f32::consts,
+    time,
+    time::SystemTime,
+};
 
-use requiem_ui::components::{
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     colors,
+    components::{
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
     paint as requiem_ui_paint,
-};
-use skia_safe::font_style::Weight;
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 use skia_safe::{
     Canvas,
@@ -31,21 +26,32 @@ use skia_safe::{
     Paint,
     Point,
     TileMode,
+    font_style::Weight,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
-};
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::classes::typing_bar as cls;
-use crate::ui::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
+use crate::{
+    models::{
+        Id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::relationships::BLOCKED,
+    state::AppState,
+    ui,
+    ui::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::typing_bar as cls,
+    },
 };
 
 /// Discord names up to three people, then says "Several people".
@@ -73,7 +79,11 @@ impl Widget for TypingDotsWidget {
             let phase = (seconds / PERIOD - dot as f32 * STAGGER) * consts::TAU;
             let radius = 2.8 + 0.7 * (0.5 + 0.5 * phase.sin());
             let cx = rect.x + 3.5 + dot as f32 * 8.75;
-            canvas.draw_circle((cx, rect.y + rect.height / 2.0), radius, &paint);
+            canvas.draw_circle(
+                (cx, rect.y + rect.height / 2.0),
+                radius,
+                &paint,
+            );
         }
         // The dots never settle; ask for the next frame.
         requiem_ui_paint::keep_animating();
@@ -178,11 +188,18 @@ fn display_name(
     user_id: Id<UserMarker>,
 ) -> Option<String> {
     if let Some(guild) = guild {
-        let named = state.members.by_guild.with_untracked(|all| {
-            all.get(&guild)?
-                .get(&user_id)
-                .map(|member| member.user.display_name(member.nick.as_deref()))
-        });
+        let named = state
+            .members
+            .by_guild
+            .with_untracked(|all| {
+                all.get(&guild)?
+                    .get(&user_id)
+                    .map(|member| {
+                        member
+                            .user
+                            .display_name(member.nick.as_deref())
+                    })
+            });
         if named.is_some() {
             return named;
         }
@@ -231,20 +248,26 @@ pub fn build(
         if names.is_empty() {
             return div().class(cls::TYPING_BAR);
         }
-        let pieces = sentence(&names).into_iter().map(|(text, is_name)| {
-            let (weight, color) = if is_name {
-                (Weight::SEMI_BOLD, TEXT_STRONG)
-            } else {
-                (Weight::MEDIUM, TEXT_SECONDARY)
-            };
-            let mut props = TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM).color(color);
-            props.weight = weight.into();
-            props.build()
-        });
+        let pieces = sentence(&names)
+            .into_iter()
+            .map(|(text, is_name)| {
+                let (weight, color) = if is_name {
+                    (Weight::SEMI_BOLD, TEXT_STRONG)
+                } else {
+                    (Weight::MEDIUM, TEXT_SECONDARY)
+                };
+                let mut props =
+                    TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM)
+                        .color(color);
+                props.weight = weight.into();
+                props.build()
+            });
         div().class(cls::TYPING_BAR).children([
             backdrop(),
             Node::new("div", TypingDotsWidget).class(cls::TYPING_DOTS),
-            div().class(cls::TYPING_TEXT).children(pieces),
+            div()
+                .class(cls::TYPING_TEXT)
+                .children(pieces),
         ])
     })
     .style("width: 100%; flex-shrink: 0; margin-top: -24px")

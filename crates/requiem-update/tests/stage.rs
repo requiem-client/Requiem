@@ -1,9 +1,9 @@
-use std::fs::File;
-use std::io::Write;
-use std::path::PathBuf;
 use std::{
     env,
     fs,
+    fs::File,
+    io::Write,
+    path::PathBuf,
     process,
 };
 
@@ -15,7 +15,8 @@ use requiem_update::{
 use zip::write::SimpleFileOptions;
 
 fn dir(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("requiem-update-stage-{name}-{}", process::id()));
+    let d = env::temp_dir()
+        .join(format!("requiem-update-stage-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -36,7 +37,8 @@ fn zip_of(
 ) {
     let mut w = zip::ZipWriter::new(File::create(path).unwrap());
     for (name, bytes) in entries {
-        w.start_file(*name, SimpleFileOptions::default()).unwrap();
+        w.start_file(*name, SimpleFileOptions::default())
+            .unwrap();
         w.write_all(bytes).unwrap();
     }
     w.finish().unwrap();

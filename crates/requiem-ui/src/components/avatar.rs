@@ -6,18 +6,22 @@ use skia_safe::{
     Typeface,
 };
 
-use crate::classes::avatar as cls;
-use crate::node::{
-    ImageBinding,
-    Node,
-};
-use crate::signal::Signal;
-use crate::widget::primitives;
-use crate::widget::primitives::{
-    AvatarShape,
-    AvatarWidget,
-    FallbackIcon,
-    StatusCutout,
+use crate::{
+    classes::avatar as cls,
+    node::{
+        ImageBinding,
+        Node,
+    },
+    signal::Signal,
+    widget::{
+        primitives,
+        primitives::{
+            AvatarShape,
+            AvatarWidget,
+            FallbackIcon,
+            StatusCutout,
+        },
+    },
 };
 
 #[derive(Default)]
@@ -69,7 +73,9 @@ impl AvatarProps {
 }
 
 pub fn avatar(props: AvatarProps) -> Node {
-    let typeface = props.typeface.expect("AvatarProps::typeface is required");
+    let typeface = props
+        .typeface
+        .expect("AvatarProps::typeface is required");
     let widget = AvatarWidget::new(
         props.image,
         props.fallback_initial,

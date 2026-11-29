@@ -3,10 +3,12 @@ use serde::{
     Serialize,
 };
 
-use super::id::Id;
-use super::id::marker::{
-    GuildMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -67,15 +69,21 @@ impl PrimaryGuild {
         }
         Some((
             self.identity_guild_id?,
-            self.tag.as_deref().filter(|t| !t.is_empty())?,
-            self.badge.as_deref().filter(|b| !b.is_empty()),
+            self.tag
+                .as_deref()
+                .filter(|t| !t.is_empty())?,
+            self.badge
+                .as_deref()
+                .filter(|b| !b.is_empty()),
         ))
     }
 }
 impl User {
     pub fn censor_email(email: &str) -> String {
         match email.split_once('@') {
-            Some((name, domain)) => format!("{}@{}", "*".repeat(name.chars().count()), domain),
+            Some((name, domain)) => {
+                format!("{}@{}", "*".repeat(name.chars().count()), domain)
+            }
             None => "*".repeat(email.chars().count()),
         }
     }

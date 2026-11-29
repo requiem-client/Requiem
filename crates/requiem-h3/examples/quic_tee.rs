@@ -1,17 +1,17 @@
 #![allow(clippy::print_stdout)]
 
-use std::net::SocketAddr;
-use std::time::Instant;
 use std::{
     env,
     fs,
+    net::SocketAddr,
     panic,
+    time::Instant,
 };
 
-use quinn_proto::crypto::HeaderKey;
 use quinn_proto::{
     ConnectionId,
     Side,
+    crypto::HeaderKey,
 };
 use requiem_h3::crypto::{
     initial_keys,
@@ -101,7 +101,9 @@ impl State {
             .filter_map(|line| {
                 let hex = line.split_whitespace().nth(2)?;
                 (0..hex.len() / 2)
-                    .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).ok())
+                    .map(|i| {
+                        u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).ok()
+                    })
                     .collect()
             })
             .collect()
@@ -124,8 +126,12 @@ impl State {
                 .iter()
                 .fold(0u64, |a, b| (a << 8) | *b as u64);
             let header = copy[..pn_offset + pn_len].to_vec();
-            let mut payload = bytes::BytesMut::from(&copy[pn_offset + pn_len..]);
-            if key.decrypt(pn, &header, &mut payload).is_ok() {
+            let mut payload =
+                bytes::BytesMut::from(&copy[pn_offset + pn_len..]);
+            if key
+                .decrypt(pn, &header, &mut payload)
+                .is_ok()
+            {
                 return Some((pn_len, pn, frames(&payload).into_bytes()));
             }
         }
@@ -141,13 +147,20 @@ impl State {
         while !rest.is_empty() {
             let first = rest[0];
             if first & 0x80 == 0 {
-                let dcid_len = self.server_cid.as_ref().map_or(0, |c| c.len());
+                let dcid_len = self
+                    .server_cid
+                    .as_ref()
+                    .map_or(0, |c| c.len());
                 let packet = rest.to_vec();
                 if packet.len() < 1 + dcid_len + 20 {
                     packets.push(format!("1-RTT {}B (too short)", rest.len()));
                     break;
                 }
-                match self.unprotect("CLIENT_TRAFFIC_SECRET_0", 1 + dcid_len, &packet) {
+                match self.unprotect(
+                    "CLIENT_TRAFFIC_SECRET_0",
+                    1 + dcid_len,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => packets.push(format!(
                         "1-RTT {}B pn_len={pn_len} pn(truncated)={pn} [{}]",
                         rest.len(),
@@ -184,16 +197,21 @@ impl State {
                         self.original_dcid = Some(dcid.clone());
                     }
                     let keys = initial_keys(
-                        &ConnectionId::new(self.original_dcid.as_ref().unwrap()),
+                        &ConnectionId::new(
+                            self.original_dcid.as_ref().unwrap(),
+                        ),
                         Side::Server,
                     );
-                    keys.header.remote.decrypt(pos, &mut packet);
+                    keys.header
+                        .remote
+                        .decrypt(pos, &mut packet);
                     let pn_len = (packet[0] & 3) as usize + 1;
                     let pn = packet[pos..pos + pn_len]
                         .iter()
                         .fold(0u64, |a, b| (a << 8) | *b as u64);
                     let header = packet[..pos + pn_len].to_vec();
-                    let mut payload = bytes::BytesMut::from(&packet[pos + pn_len..]);
+                    let mut payload =
+                        bytes::BytesMut::from(&packet[pos + pn_len..]);
                     let f = if keys
                         .packet
                         .remote
@@ -208,14 +226,22 @@ impl State {
                         "Initial dcid={dcid_len}B scid={scid_len}B token={token_len}B len={end} pn_len={pn_len} pn(truncated)={pn} [{f}]"
                     )
                 }
-                1 => match self.unprotect("CLIENT_EARLY_TRAFFIC_SECRET", pos, &packet) {
+                1 => match self.unprotect(
+                    "CLIENT_EARLY_TRAFFIC_SECRET",
+                    pos,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => format!(
                         "0-RTT len={end} pn_len={pn_len} pn(truncated)={pn} [{}]",
                         String::from_utf8_lossy(&f)
                     ),
                     None => format!("0-RTT len={end} (not unprotected)"),
                 },
-                2 => match self.unprotect("CLIENT_HANDSHAKE_TRAFFIC_SECRET", pos, &packet) {
+                2 => match self.unprotect(
+                    "CLIENT_HANDSHAKE_TRAFFIC_SECRET",
+                    pos,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => format!(
                         "Handshake len={end} pn_len={pn_len} pn(truncated)={pn} [{}]",
                         String::from_utf8_lossy(&f)
@@ -235,18 +261,24 @@ impl State {
         &mut self,
         datagram: &[u8],
     ) {
-        if datagram.len() > 7 && datagram[0] & 0x80 != 0 && (datagram[0] >> 4) & 3 == 0 {
+        if datagram.len() > 7
+            && datagram[0] & 0x80 != 0
+            && (datagram[0] >> 4) & 3 == 0
+        {
             let dcid_len = datagram[5] as usize;
             let scid_len = datagram[6 + dcid_len] as usize;
-            self.server_cid
-                .get_or_insert_with(|| datagram[7 + dcid_len..7 + dcid_len + scid_len].to_vec());
+            self.server_cid.get_or_insert_with(|| {
+                datagram[7 + dcid_len..7 + dcid_len + scid_len].to_vec()
+            });
         }
     }
 }
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    let port = env::args().nth(1).unwrap_or("4443".into());
+    let port = env::args()
+        .nth(1)
+        .unwrap_or("4443".into());
     let target: SocketAddr = env::args()
         .nth(2)
         .unwrap_or("127.0.0.1:443".into())
@@ -256,8 +288,12 @@ async fn main() {
         keylog: env::args().nth(3),
         ..State::default()
     };
-    let listen = UdpSocket::bind(format!("127.0.0.1:{port}")).await.unwrap();
-    let upstream = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let listen = UdpSocket::bind(format!("127.0.0.1:{port}"))
+        .await
+        .unwrap();
+    let upstream = UdpSocket::bind("127.0.0.1:0")
+        .await
+        .unwrap();
     let started = Instant::now();
     let mut client: Option<SocketAddr> = None;
     let (mut a, mut b) = (vec![0u8; 65536], vec![0u8; 65536]);

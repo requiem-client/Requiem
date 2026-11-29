@@ -1,12 +1,14 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::mem;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    mem,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::Color;
@@ -14,48 +16,52 @@ use taffy::{
     AvailableSpace,
     Size as TaffySize,
 };
-use winit::dpi::LogicalSize;
-use winit::event;
-use winit::event::{
-    ElementState,
-    Ime,
-    MouseButton as EventMouseButton,
-    MouseScrollDelta,
-    WindowEvent,
-};
-use winit::event_loop::ActiveEventLoop;
-use winit::keyboard::{
-    Key,
-    ModifiersState,
-};
-use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
-use winit::window::{
-    Window,
-    WindowId,
+use winit::{
+    dpi::LogicalSize,
+    event,
+    event::{
+        ElementState,
+        Ime,
+        MouseButton as EventMouseButton,
+        MouseScrollDelta,
+        WindowEvent,
+    },
+    event_loop::ActiveEventLoop,
+    keyboard::{
+        Key,
+        ModifiersState,
+    },
+    platform::modifier_supplement::KeyEventExtModifierSupplement,
+    window::{
+        Window,
+        WindowId,
+    },
 };
 
-use crate::classes::popout;
-use crate::event::{
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::gpu::SkiaGl;
-use crate::node::Node;
-use crate::style::cascade::StyleIndex;
-use crate::style::{
-    ComputedStyle,
-    cascade,
-};
-use crate::widget::WidgetTree;
-use crate::widget::primitives::BoxWidget;
 use crate::{
     app,
+    classes::popout,
+    event::{
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    gpu::SkiaGl,
     keymap,
     layout,
+    node::Node,
     paint,
     scroll_animation,
     signal,
+    style::{
+        ComputedStyle,
+        cascade,
+        cascade::StyleIndex,
+    },
+    widget::{
+        WidgetTree,
+        primitives::BoxWidget,
+    },
 };
 
 pub struct PopoutSpec {
@@ -124,12 +130,16 @@ impl PopoutWindow {
     ) -> Self {
         let attrs = Window::default_attributes()
             .with_title(&spec.title)
-            .with_inner_size(LogicalSize::new(spec.width as f64, spec.height as f64))
+            .with_inner_size(LogicalSize::new(
+                spec.width as f64,
+                spec.height as f64,
+            ))
             .with_min_inner_size(LogicalSize::new(240.0, 160.0));
         let skia = SkiaGl::new(event_loop, attrs);
         skia.gl.window.set_ime_allowed(true);
 
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         tree.owner = id;
         tree.nodes[tree.root]
             .classes
@@ -211,7 +221,8 @@ impl PopoutWindow {
         match event {
             WindowEvent::CloseRequested => return Outcome::Close,
             WindowEvent::Resized(size) => {
-                self.skia.resize(size.width, size.height);
+                self.skia
+                    .resize(size.width, size.height);
                 self.tree.invalidate_styles();
                 self.touch();
                 if !self.occluded && size.width > 0 && size.height > 0 {
@@ -231,7 +242,8 @@ impl PopoutWindow {
             }
             WindowEvent::CursorMoved { position, .. } => {
                 let scale = self.scale();
-                self.cursor = (position.x as f32 / scale, position.y as f32 / scale);
+                self.cursor =
+                    (position.x as f32 / scale, position.y as f32 / scale);
                 let before = self.tree.hovered_path.clone();
                 paint::dispatch_event(
                     &mut self.tree,
@@ -246,7 +258,10 @@ impl PopoutWindow {
                 self.refresh_cursor();
             }
             WindowEvent::CursorLeft { .. } => {
-                paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x: -1.0, y: -1.0 });
+                paint::dispatch_event(
+                    &mut self.tree,
+                    &UiEvent::MouseMoved { x: -1.0, y: -1.0 },
+                );
                 self.touch();
             }
             WindowEvent::MouseInput { state, button, .. } => {
@@ -272,7 +287,10 @@ impl PopoutWindow {
                         );
                     }
                     ElementState::Released => {
-                        paint::dispatch_event(&mut self.tree, &UiEvent::MouseUp { x, y, button });
+                        paint::dispatch_event(
+                            &mut self.tree,
+                            &UiEvent::MouseUp { x, y, button },
+                        );
                         paint::clear_all_press(&mut self.tree);
                     }
                 }
@@ -304,7 +322,9 @@ impl PopoutWindow {
                 );
                 self.touch();
             }
-            WindowEvent::ModifiersChanged(mods) => self.modifiers = mods.state(),
+            WindowEvent::ModifiersChanged(mods) => {
+                self.modifiers = mods.state()
+            }
             WindowEvent::KeyboardInput {
                 event: key_event, ..
             } if key_event.state == ElementState::Pressed => {
@@ -312,11 +332,17 @@ impl PopoutWindow {
                 self.touch();
             }
             WindowEvent::Ime(Ime::Commit(text)) => {
-                paint::dispatch_key_event(&mut self.tree, &UiEvent::TextInput { text });
+                paint::dispatch_key_event(
+                    &mut self.tree,
+                    &UiEvent::TextInput { text },
+                );
                 self.touch();
             }
             WindowEvent::Ime(Ime::Preedit(text, _)) => {
-                paint::dispatch_key_event(&mut self.tree, &UiEvent::ImePreedit { text });
+                paint::dispatch_key_event(
+                    &mut self.tree,
+                    &UiEvent::ImePreedit { text },
+                );
                 self.touch();
             }
             WindowEvent::ScaleFactorChanged { .. } => self.touch(),
@@ -327,7 +353,10 @@ impl PopoutWindow {
 
     fn refresh_cursor(&mut self) {
         let icon = paint::cursor_at(&self.tree, self.cursor.0, self.cursor.1);
-        self.skia.gl.window.set_cursor(app::map_cursor_icon(icon));
+        self.skia
+            .gl
+            .window
+            .set_cursor(app::map_cursor_icon(icon));
     }
 
     fn dispatch_key(
@@ -341,7 +370,10 @@ impl PopoutWindow {
             if let Key::Character(ch) = &unmodified {
                 let shortcut = keymap::ctrl_shortcut(ch.as_str(), shift);
                 if let Some(key) = shortcut {
-                    paint::dispatch_key_event(&mut self.tree, &UiEvent::KeyDown { key, shift });
+                    paint::dispatch_key_event(
+                        &mut self.tree,
+                        &UiEvent::KeyDown { key, shift },
+                    );
                 }
                 return;
             }
@@ -355,8 +387,16 @@ impl PopoutWindow {
             if key == NamedKey::Tab {
                 paint::cycle_focus(&mut self.tree, shift);
             } else {
-                let key = app::modified_nav_key(key, self.modifiers.control_key(), false, false);
-                paint::dispatch_key_event(&mut self.tree, &UiEvent::KeyDown { key, shift });
+                let key = app::modified_nav_key(
+                    key,
+                    self.modifiers.control_key(),
+                    false,
+                    false,
+                );
+                paint::dispatch_key_event(
+                    &mut self.tree,
+                    &UiEvent::KeyDown { key, shift },
+                );
             }
             return;
         }
@@ -376,7 +416,8 @@ impl PopoutWindow {
         self.skia.begin();
         let scale = self.scale();
         let size = self.skia.gl.window.inner_size();
-        let (width, height) = (size.width as f32 / scale, size.height as f32 / scale);
+        let (width, height) =
+            (size.width as f32 / scale, size.height as f32 / scale);
         if width <= 0.0 || height <= 0.0 {
             return;
         }
@@ -409,7 +450,10 @@ impl PopoutWindow {
         signal::set_owner(previous_owner);
         app::leave_render_context(saved);
 
-        if animation.full || !animation.regions.is_empty() || Instant::now() < self.redraw_until {
+        if animation.full
+            || !animation.regions.is_empty()
+            || Instant::now() < self.redraw_until
+        {
             self.skia.gl.window.request_redraw();
         }
     }

@@ -1,40 +1,44 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::components::toast::{
-    ToastKind,
-    ToastState,
-};
-use requiem_ui::components::{
-    ConfirmModalProps,
-    ContextItem,
-    ModalSize,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
 use requiem_ui::{
     clipboard,
     components,
+    components::{
+        ConfirmModalProps,
+        ContextItem,
+        ModalSize,
+        div,
+        toast::{
+            ToastKind,
+            ToastState,
+        },
+    },
+    control::section,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -176,11 +180,15 @@ pub fn web_base_url() -> String {
 }
 
 pub fn notify(message: &str) {
-    actions().toasts.show(message, ToastKind::Success);
+    actions()
+        .toasts
+        .show(message, ToastKind::Success);
 }
 
 pub fn notify_failure(message: &str) {
-    actions().toasts.show(message, ToastKind::Failure);
+    actions()
+        .toasts
+        .show(message, ToastKind::Failure);
 }
 
 pub fn copy_with_toast(
@@ -249,7 +257,9 @@ fn build_confirm(
     if request.critical {
         props = props.critical();
     }
-    props.on_confirm(move || on_confirm()).build()
+    props
+        .on_confirm(move || on_confirm())
+        .build()
 }
 
 pub fn install(actions: Actions) {
@@ -273,9 +283,12 @@ pub fn mount(
         None => div(),
     });
 
-    let confirm = section(tree, parent, move || match CONFIRM.with(Signal::get) {
-        Some(request) => build_confirm(&request, CONFIRM_OPEN.with(Signal::get)),
-        None => div(),
-    });
+    let confirm =
+        section(tree, parent, move || match CONFIRM.with(Signal::get) {
+            Some(request) => {
+                build_confirm(&request, CONFIRM_OPEN.with(Signal::get))
+            }
+            None => div(),
+        });
     vec![menu, confirm]
 }

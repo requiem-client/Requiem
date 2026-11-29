@@ -1,23 +1,27 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use super::badge::{
-    BadgeProps,
-    BadgeVariant,
-    badge,
+use super::{
+    badge::{
+        BadgeProps,
+        BadgeVariant,
+        badge,
+    },
+    container::div,
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use super::container::div;
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::form_section as cls;
-use crate::font_system::TextFonts;
-use crate::node::Node;
 use crate::{
+    classes::form_section as cls,
     font_system,
+    font_system::TextFonts,
     icons,
+    node::Node,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,25 +77,30 @@ pub fn feature_tag(tag: FeatureTag) -> Node {
                 .fonts(fonts.clone()),
         ),
         FeatureTag::Premium => {
-            icon(icons::NITRO_WHEEL, Color::from_rgb(0xC9, 0xCD, 0xFB)).class(cls::TAG_ICON)
+            icon(icons::NITRO_WHEEL, Color::from_rgb(0xC9, 0xCD, 0xFB))
+                .class(cls::TAG_ICON)
         }
     }
 }
 
 pub fn form_section(props: FormSectionProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
-    let mut title_row = div().class(cls::TITLE_ROW).child(text(TextProps {
-        content: props.title,
-        size: 16.0,
-        color: Color::from_rgb(0xFB, 0xFB, 0xFB),
-        weight: Weight::MEDIUM.into(),
-        fonts: Some(fonts.clone()),
-        ..Default::default()
-    }));
+    let mut title_row = div()
+        .class(cls::TITLE_ROW)
+        .child(text(TextProps {
+            content: props.title,
+            size: 16.0,
+            color: Color::from_rgb(0xFB, 0xFB, 0xFB),
+            weight: Weight::MEDIUM.into(),
+            fonts: Some(fonts.clone()),
+            ..Default::default()
+        }));
     for tag in props.tags {
         title_row = title_row.child(feature_tag(tag));
     }
-    let mut node = div().class(cls::SECTION).child(title_row);
+    let mut node = div()
+        .class(cls::SECTION)
+        .child(title_row);
     if let Some(description) = props.description {
         node = node.child(text(TextProps {
             content: description,

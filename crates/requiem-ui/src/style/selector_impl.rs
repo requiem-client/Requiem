@@ -1,5 +1,7 @@
-use std::borrow::Borrow;
-use std::fmt;
+use std::{
+    borrow::Borrow,
+    fmt,
+};
 
 use cssparser::{
     CowRcStr,
@@ -8,16 +10,16 @@ use cssparser::{
     ToCss,
 };
 use precomputed_hash::PrecomputedHash;
-use selectors::attr::CaseSensitivity;
-use selectors::parser::SelectorParseErrorKind;
 use selectors::{
     OpaqueElement,
     SelectorImpl,
     attr,
+    attr::CaseSensitivity,
     bloom,
     context,
     matching,
     parser,
+    parser::SelectorParseErrorKind,
 };
 
 use crate::widget::{
@@ -162,7 +164,9 @@ impl<'a> fmt::Debug for ElementRef<'a> {
         &self,
         f: &mut fmt::Formatter<'_>,
     ) -> fmt::Result {
-        f.debug_struct("ElementRef").field("id", &self.id).finish()
+        f.debug_struct("ElementRef")
+            .field("id", &self.id)
+            .finish()
     }
 }
 
@@ -174,10 +178,12 @@ impl<'a> selectors::Element for ElementRef<'a> {
     }
 
     fn parent_element(&self) -> Option<Self> {
-        self.tree.nodes[self.id].parent.map(|id| ElementRef {
-            tree: self.tree,
-            id,
-        })
+        self.tree.nodes[self.id]
+            .parent
+            .map(|id| ElementRef {
+                tree: self.tree,
+                id,
+            })
     }
 
     fn parent_node_is_shadow_root(&self) -> bool {
@@ -196,7 +202,9 @@ impl<'a> selectors::Element for ElementRef<'a> {
         let node = &self.tree.nodes[self.id];
         let parent = node.parent?;
         let siblings = &self.tree.nodes[parent].children;
-        let idx = siblings.iter().position(|&c| c == self.id)?;
+        let idx = siblings
+            .iter()
+            .position(|&c| c == self.id)?;
         idx.checked_sub(1).map(|i| ElementRef {
             tree: self.tree,
             id: siblings[i],
@@ -207,11 +215,15 @@ impl<'a> selectors::Element for ElementRef<'a> {
         let node = &self.tree.nodes[self.id];
         let parent = node.parent?;
         let siblings = &self.tree.nodes[parent].children;
-        let idx = siblings.iter().position(|&c| c == self.id)?;
-        siblings.get(idx + 1).map(|&id| ElementRef {
-            tree: self.tree,
-            id,
-        })
+        let idx = siblings
+            .iter()
+            .position(|&c| c == self.id)?;
+        siblings
+            .get(idx + 1)
+            .map(|&id| ElementRef {
+                tree: self.tree,
+                id,
+            })
     }
 
     fn first_element_child(&self) -> Option<Self> {
@@ -264,7 +276,10 @@ impl<'a> selectors::Element for ElementRef<'a> {
         _context: &mut context::MatchingContext<Self::Impl>,
     ) -> bool {
         match pc {
-            PseudoClass::Hover => self.tree.hovered_path.contains(&self.id),
+            PseudoClass::Hover => self
+                .tree
+                .hovered_path
+                .contains(&self.id),
             PseudoClass::Active => self.tree.active_path.contains(&self.id),
             PseudoClass::Focus => self.tree.focused == Some(self.id),
             PseudoClass::FocusWithin => {
@@ -273,7 +288,11 @@ impl<'a> selectors::Element for ElementRef<'a> {
                     if id == self.id {
                         return true;
                     }
-                    cursor = self.tree.nodes.get(id).and_then(|n| n.parent);
+                    cursor = self
+                        .tree
+                        .nodes
+                        .get(id)
+                        .and_then(|n| n.parent);
                 }
                 false
             }
@@ -308,7 +327,9 @@ impl<'a> selectors::Element for ElementRef<'a> {
         case_sensitivity: CaseSensitivity,
     ) -> bool {
         match &self.tree.nodes[self.id].dom_id {
-            Some(dom_id) => case_sensitivity.eq(dom_id.as_bytes(), id.0.as_bytes()),
+            Some(dom_id) => {
+                case_sensitivity.eq(dom_id.as_bytes(), id.0.as_bytes())
+            }
             None => false,
         }
     }
@@ -346,11 +367,15 @@ impl<'a> selectors::Element for ElementRef<'a> {
     }
 
     fn is_empty(&self) -> bool {
-        self.tree.nodes[self.id].children.is_empty()
+        self.tree.nodes[self.id]
+            .children
+            .is_empty()
     }
 
     fn is_root(&self) -> bool {
-        self.tree.nodes[self.id].parent.is_none()
+        self.tree.nodes[self.id]
+            .parent
+            .is_none()
     }
 
     fn add_element_unique_hashes(

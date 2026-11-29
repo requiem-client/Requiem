@@ -1,81 +1,87 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashSet,
+    rc::Rc,
 };
-use std::collections::HashSet;
-use std::rc::Rc;
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    Padding,
-    PopoverProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::icons::EMOJI_SLIGHTLY_SMILING_FACE;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     app,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        Padding,
+        PopoverProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    icons::EMOJI_SLIGHTLY_SMILING_FACE,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::ImageWidget,
+    },
 };
 use skia_safe::{
     Canvas,
     Color,
 };
 
-use crate::config::BackendConfig;
-use crate::frecency::Frecency;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    config::BackendConfig,
+    frecency::Frecency,
+    images::ImageCache,
+    models::{
+        Id,
+        Message,
+        Reaction,
+        ReactionEmoji,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    rest::{
+        RestError,
+        endpoints::{
+            emoji_frecency,
+            reactions,
+        },
+    },
+    ui::{
+        classes::reactions as cls,
+        context_menu,
+        context_menus::{
+            MenuEnv,
+            run_with_toast,
+        },
+        emoji_anim::EmojiImageWidget,
+        emoji_names,
+        emoji_picker,
+        emoji_picker::CustomEmojiSource,
+        emoji_skin,
+        message_toolbar,
+        twemoji,
+    },
+    utils::time,
 };
-use crate::models::{
-    Id,
-    Message,
-    Reaction,
-    ReactionEmoji,
-};
-use crate::rest::RestError;
-use crate::rest::endpoints::{
-    emoji_frecency,
-    reactions,
-};
-use crate::ui::classes::reactions as cls;
-use crate::ui::context_menus::{
-    MenuEnv,
-    run_with_toast,
-};
-use crate::ui::emoji_anim::EmojiImageWidget;
-use crate::ui::emoji_picker::CustomEmojiSource;
-use crate::ui::{
-    context_menu,
-    emoji_names,
-    emoji_picker,
-    emoji_skin,
-    message_toolbar,
-    twemoji,
-};
-use crate::utils::time;
 
 const FRECENCY_KEY: &str = "reaction-frecency";
 
@@ -91,9 +97,12 @@ fn frecency(env: &MenuEnv) -> Frecency {
     if let Some(http) = env.http.clone() {
         let loaded = env
             .queries
-            .query_default::<Frecency, _, RestError>(FRECENCY_KEY, move || async move {
-                emoji_frecency::get_reaction_frecency(&http).await
-            });
+            .query_default::<Frecency, _, RestError>(
+                FRECENCY_KEY,
+                move || async move {
+                    emoji_frecency::get_reaction_frecency(&http).await
+                },
+            );
         if let Some(loaded) = loaded.data {
             let list = if loaded.is_empty() {
                 Frecency::default_reactions(time::now_ms())
@@ -108,7 +117,8 @@ fn frecency(env: &MenuEnv) -> Frecency {
 }
 
 fn emoji_for_key(key: &str) -> Option<ReactionEmoji> {
-    emoji_names::emoji_for_name(key).map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
+    emoji_names::emoji_for_name(key)
+        .map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
 }
 
 pub fn quick_emoji(
@@ -120,11 +130,13 @@ pub fn quick_emoji(
         match key.parse::<u64>() {
             Ok(id) => {
                 let (guild, emoji) = env.state.emojis.find(Id::new(id))?;
-                (Some(guild) == guild_id && emoji.available).then_some(ReactionEmoji {
-                    id: Some(emoji.id),
-                    name: Some(emoji.name),
-                    animated: emoji.animated,
-                })
+                (Some(guild) == guild_id && emoji.available).then_some(
+                    ReactionEmoji {
+                        id: Some(emoji.id),
+                        name: Some(emoji.name),
+                        animated: emoji.animated,
+                    },
+                )
             }
             Err(_) => emoji_for_key(key),
         }
@@ -155,14 +167,20 @@ mod tests {
             ),
             (Some(123), Some("happy"), false)
         );
-        assert!(parse_custom_markup("<a:wiggle:9>").unwrap().animated);
+        assert!(
+            parse_custom_markup("<a:wiggle:9>")
+                .unwrap()
+                .animated
+        );
         assert_eq!(parse_custom_markup("\u{1F44D}"), None);
         assert_eq!(parse_custom_markup("<:no_id:>"), None);
     }
 }
 
 pub fn parse_custom_markup(text: &str) -> Option<ReactionEmoji> {
-    let inner = text.strip_prefix('<')?.strip_suffix('>')?;
+    let inner = text
+        .strip_prefix('<')?
+        .strip_suffix('>')?;
     let (animated, inner) = match inner.strip_prefix("a:") {
         Some(rest) => (true, rest),
         None => (false, inner.strip_prefix(':')?),
@@ -193,7 +211,9 @@ fn track(
         None => emoji
             .name
             .as_deref()
-            .and_then(|name| emoji_names::primary_name(&emoji_skin::plain(name)))
+            .and_then(|name| {
+                emoji_names::primary_name(&emoji_skin::plain(name))
+            })
             .map(str::to_string),
     }) else {
         return;
@@ -201,11 +221,18 @@ fn track(
     let mut list = frecency(env);
     list.track(&key, time::now_ms());
     WORKING.with(|w| *w.borrow_mut() = Some(list.clone()));
-    env.queries.set_data(FRECENCY_KEY, list.clone());
+    env.queries
+        .set_data(FRECENCY_KEY, list.clone());
     if let Some(http) = env.http.clone() {
-        env.queries.mutate(Vec::new(), move || async move {
-            emoji_frecency::set_reaction_frecency(&http, &list, time::now_ms()).await
-        });
+        env.queries
+            .mutate(Vec::new(), move || async move {
+                emoji_frecency::set_reaction_frecency(
+                    &http,
+                    &list,
+                    time::now_ms(),
+                )
+                .await
+            });
     }
 }
 
@@ -226,7 +253,10 @@ pub fn react(
             String::new(),
             requiem_i18n::t!("reactions-unable-to-remove-reaction"),
             move || async move {
-                reactions::remove_reaction(&http, channel_id, message_id, &emoji, location).await
+                reactions::remove_reaction(
+                    &http, channel_id, message_id, &emoji, location,
+                )
+                .await
             },
         );
     } else {
@@ -237,7 +267,10 @@ pub fn react(
             String::new(),
             requiem_i18n::t!("reactions-unable-to-add-reaction"),
             move || async move {
-                reactions::add_reaction(&http, channel_id, message_id, &emoji, location).await
+                reactions::add_reaction(
+                    &http, channel_id, message_id, &emoji, location,
+                )
+                .await
             },
         );
     }
@@ -400,25 +433,28 @@ pub fn picker_overlay(
             return probe;
         };
         let pick_env = env.clone();
-        let on_pick: Rc<dyn Fn(String, bool)> = Rc::new(move |picked, keep_open| {
-            let emoji =
-                parse_custom_markup(&picked).unwrap_or_else(|| ReactionEmoji::unicode(&picked));
-            react(
-                &pick_env,
-                target.channel_id,
-                target.message_id,
-                &emoji,
-                false,
-                reactions::LOCATION_REACTION_PICKER,
-            );
-            if !keep_open {
-                close_picker();
-            }
-        });
+        let on_pick: Rc<dyn Fn(String, bool)> =
+            Rc::new(move |picked, keep_open| {
+                let emoji = parse_custom_markup(&picked)
+                    .unwrap_or_else(|| ReactionEmoji::unicode(&picked));
+                react(
+                    &pick_env,
+                    target.channel_id,
+                    target.message_id,
+                    &emoji,
+                    false,
+                    reactions::LOCATION_REACTION_PICKER,
+                );
+                if !keep_open {
+                    close_picker();
+                }
+            });
 
-        let custom = CustomEmojiSource::new(&env, target.guild_id, false, &image_tick);
-        let panel = PICKER_SIGNALS
-            .with(|signals| emoji_picker::build_emoji_only(signals, on_pick, Some(custom)));
+        let custom =
+            CustomEmojiSource::new(&env, target.guild_id, false, &image_tick);
+        let panel = PICKER_SIGNALS.with(|signals| {
+            emoji_picker::build_emoji_only(signals, on_pick, Some(custom))
+        });
 
         let (window_x, window_y) = picker_position(target.anchor);
         let (origin_x, origin_y) = LAYER_ORIGIN.with(Cell::get);
@@ -473,7 +509,10 @@ pub fn row(
             .extra_classes(vec![cls::REACTION_ADD.to_string()])
             .on_click_at(move |rect: AbsoluteRect| add(rect))
             .build()
-            .child(icon(EMOJI_SLIGHTLY_SMILING_FACE, TEXT_SECONDARY).class(cls::REACTION_ADD_ICON))
+            .child(
+                icon(EMOJI_SLIGHTLY_SMILING_FACE, TEXT_SECONDARY)
+                    .class(cls::REACTION_ADD_ICON),
+            )
     })))
 }
 
@@ -493,9 +532,12 @@ fn pill(
     if me {
         classes.push(cls::REACTION_ME.to_string());
     }
-    let count = TextProps::styled(reaction.count.to_string(), TextVariant::TEXT_MD_SEMIBOLD)
-        .line_height(16.0_f32)
-        .color(if me { COUNT_COLOR_ME } else { TEXT_SECONDARY });
+    let count = TextProps::styled(
+        reaction.count.to_string(),
+        TextVariant::TEXT_MD_SEMIBOLD,
+    )
+    .line_height(16.0_f32)
+    .color(if me { COUNT_COLOR_ME } else { TEXT_SECONDARY });
     let count = if me {
         count
     } else {

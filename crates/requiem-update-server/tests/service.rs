@@ -1,16 +1,18 @@
-use std::path::PathBuf;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
 };
 
-use axum::body;
-use axum::body::Body;
-use axum::http::{
-    Method,
-    Request,
-    StatusCode,
+use axum::{
+    body,
+    body::Body,
+    http::{
+        Method,
+        Request,
+        StatusCode,
+    },
 };
 use requiem_update::{
     Artifact,
@@ -24,10 +26,10 @@ use requiem_update::{
     sha256_hex,
     sign_key_from_seed,
 };
-use requiem_update_server::auth::StaticToken;
 use requiem_update_server::{
     AppState,
     Config,
+    auth::StaticToken,
     router,
 };
 use tower::ServiceExt;
@@ -40,7 +42,8 @@ fn key() -> SigningKey {
 }
 
 fn root(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("requiem-update-server-{name}-{}", process::id()));
+    let d = env::temp_dir()
+        .join(format!("requiem-update-server-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -51,7 +54,9 @@ fn app(
     max_release: u64,
 ) -> (axum::Router, PathBuf) {
     let root = root(name);
-    let keys = KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())]).unwrap();
+    let keys =
+        KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())])
+            .unwrap();
     let state = AppState::new(
         Config {
             root: root.clone(),
@@ -72,7 +77,9 @@ async fn send(
     token: Option<&str>,
     body: Vec<u8>,
 ) -> (StatusCode, Vec<u8>) {
-    let mut request = Request::builder().method(method).uri(path);
+    let mut request = Request::builder()
+        .method(method)
+        .uri(path);
     if let Some(token) = token {
         request = request.header("authorization", format!("Bearer {token}"));
     }
@@ -101,7 +108,9 @@ async fn put(
 }
 
 fn zip_bytes() -> Vec<u8> {
-    (0..5000u32).map(|i| (i % 251) as u8).collect()
+    (0..5000u32)
+        .map(|i| (i % 251) as u8)
+        .collect()
 }
 
 fn manifest(
@@ -125,7 +134,8 @@ fn manifest(
             size: zip.len() as u64,
             urls: vec![
                 format!("{BASE}/v1/releases/1.2.0/app.zip"),
-                "https://github.com/o/r/releases/download/v1.2.0/app.zip".into(),
+                "https://github.com/o/r/releases/download/v1.2.0/app.zip"
+                    .into(),
             ],
         }],
     }
@@ -146,7 +156,9 @@ const ZIP: &str = "/api/v1/releases/1.2.0/app.zip";
 async fn publishing_needs_a_valid_token_and_reading_does_not() {
     let (app, _) = app("auth", 1 << 20);
     assert_eq!(
-        send(&app, Method::PUT, ZIP, None, zip_bytes()).await.0,
+        send(&app, Method::PUT, ZIP, None, zip_bytes())
+            .await
+            .0,
         StatusCode::UNAUTHORIZED
     );
     assert_eq!(
@@ -156,12 +168,16 @@ async fn publishing_needs_a_valid_token_and_reading_does_not() {
         StatusCode::UNAUTHORIZED
     );
     assert_eq!(
-        send(&app, Method::GET, "/api/health", None, vec![]).await.0,
+        send(&app, Method::GET, "/api/health", None, vec![])
+            .await
+            .0,
         StatusCode::OK
     );
 
     assert_eq!(
-        send(&app, Method::GET, ZIP, None, vec![]).await.0,
+        send(&app, Method::GET, ZIP, None, vec![])
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
 }
@@ -178,7 +194,9 @@ async fn a_release_is_stored_served_and_never_changes() {
     other[0] ^= 1;
     assert_eq!(put(&app, ZIP, other).await.0, StatusCode::CONFLICT);
     assert_eq!(
-        send(&app, Method::GET, ZIP, None, vec![]).await.1,
+        send(&app, Method::GET, ZIP, None, vec![])
+            .await
+            .1,
         zip_bytes(),
         "the published file is untouched"
     );
@@ -224,7 +242,8 @@ async fn a_feed_goes_live_only_after_the_zip_it_names_is_there_and_matches() {
     let (app, _) = app("feed", 1 << 20);
     let zip = zip_bytes();
 
-    let (status, message) = put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
+    let (status, message) =
+        put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{message}");
     assert!(message.contains("has not been uploaded"), "{message}");
 
@@ -236,7 +255,8 @@ async fn a_feed_goes_live_only_after_the_zip_it_names_is_there_and_matches() {
     assert_eq!(status, StatusCode::BAD_REQUEST, "{message}");
     assert!(message.contains("does not match"), "{message}");
 
-    let (status, message) = put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
+    let (status, message) =
+        put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
     assert_eq!(status, StatusCode::OK, "{message}");
     let (status, served) = send(&app, Method::GET, FEED, None, vec![]).await;
     assert_eq!(status, StatusCode::OK);
@@ -277,7 +297,9 @@ async fn feeds_that_are_not_acceptable_are_refused_and_the_live_one_stays() {
             .0,
         StatusCode::OK
     );
-    let live = send(&app, Method::GET, FEED, None, vec![]).await.1;
+    let live = send(&app, Method::GET, FEED, None, vec![])
+        .await
+        .1;
 
     let forged = Signed::sign(
         KIND_UPDATE,
@@ -318,7 +340,9 @@ async fn feeds_that_are_not_acceptable_are_refused_and_the_live_one_stays() {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{name}: {message}");
     }
     assert_eq!(
-        send(&app, Method::GET, FEED, None, vec![]).await.1,
+        send(&app, Method::GET, FEED, None, vec![])
+            .await
+            .1,
         live,
         "the live feed was not touched"
     );
@@ -328,7 +352,9 @@ async fn feeds_that_are_not_acceptable_are_refused_and_the_live_one_stays() {
 async fn the_identity_is_checked_and_served() {
     let (app, _) = app("identity", 1 << 20);
     let platform = r#"{"host_version":"1.0.1","native_build_number":1,"electron_version":"42.0.0","chrome_version":"148.0.0.0"}"#;
-    let good = format!(r#"{{"windows":{platform},"linux":{platform},"osx":{platform}}}"#);
+    let good = format!(
+        r#"{{"windows":{platform},"linux":{platform},"osx":{platform}}}"#
+    );
     let signed = |payload: &str, kind: &str| {
         Signed::sign_text(kind, payload.to_string(), "k", &key())
             .to_json()
@@ -375,7 +401,9 @@ async fn the_identity_is_checked_and_served() {
     .to_json()
     .into_bytes();
     assert_eq!(
-        put(&app, "/api/v1/identity.json", forged).await.0,
+        put(&app, "/api/v1/identity.json", forged)
+            .await
+            .0,
         StatusCode::BAD_REQUEST,
         "wrong key"
     );
@@ -384,9 +412,11 @@ async fn the_identity_is_checked_and_served() {
 #[tokio::test]
 async fn keys_json_lists_the_trusted_keys() {
     let (app, _) = app("keys", 1 << 20);
-    let (status, body) = send(&app, Method::GET, "/api/v1/keys.json", None, vec![]).await;
+    let (status, body) =
+        send(&app, Method::GET, "/api/v1/keys.json", None, vec![]).await;
     assert_eq!(status, StatusCode::OK);
-    let doc: requiem_update::KeysDocument = serde_json::from_slice(&body).unwrap();
+    let doc: requiem_update::KeysDocument =
+        serde_json::from_slice(&body).unwrap();
     assert_eq!(doc.keys, vec![KeyEntry::new("k", &key().verifying_key())]);
 }
 
@@ -403,23 +433,34 @@ async fn paths_cannot_escape_or_reach_other_things() {
         "/api/.tmp/x",
     ] {
         let (status, body) = send(&app, Method::GET, path, None, vec![]).await;
-        assert_ne!(body, b"private".to_vec(), "{path} leaked a file outside v1");
+        assert_ne!(
+            body,
+            b"private".to_vec(),
+            "{path} leaked a file outside v1"
+        );
         assert!(
-            status == StatusCode::NOT_FOUND || status == StatusCode::BAD_REQUEST,
+            status == StatusCode::NOT_FOUND
+                || status == StatusCode::BAD_REQUEST,
             "{path} -> {status}"
         );
     }
 
     assert_eq!(
-        put(&app, "/api/v1/anything/else", vec![1]).await.0,
+        put(&app, "/api/v1/anything/else", vec![1])
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
     assert_eq!(
-        put(&app, "/api/v1/keys.json", vec![1]).await.0,
+        put(&app, "/api/v1/keys.json", vec![1])
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
     assert_eq!(
-        send(&app, Method::DELETE, ZIP, Some(TOKEN), vec![]).await.0,
+        send(&app, Method::DELETE, ZIP, Some(TOKEN), vec![])
+            .await
+            .0,
         StatusCode::METHOD_NOT_ALLOWED
     );
 }
@@ -433,12 +474,16 @@ async fn release_files_are_cached_for_good_and_feeds_briefly() {
     let cache = |path: &'static str| {
         let app = app.clone();
         async move {
-            app.oneshot(Request::get(path).body(Body::empty()).unwrap())
-                .await
-                .unwrap()
-                .headers()
-                .get("cache-control")
-                .map(|v| v.to_str().unwrap().to_string())
+            app.oneshot(
+                Request::get(path)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap()
+            .headers()
+            .get("cache-control")
+            .map(|v| v.to_str().unwrap().to_string())
         }
     };
     assert_eq!(
@@ -449,12 +494,16 @@ async fn release_files_are_cached_for_good_and_feeds_briefly() {
 }
 
 fn big() -> Vec<u8> {
-    (0..5000u32).map(|i| (i % 253) as u8).collect()
+    (0..5000u32)
+        .map(|i| (i % 253) as u8)
+        .collect()
 }
 
 fn chunked_app(name: &str) -> (axum::Router, PathBuf) {
     let root = root(name);
-    let keys = KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())]).unwrap();
+    let keys =
+        KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())])
+            .unwrap();
 
     let state = AppState::new(
         Config {
@@ -483,7 +532,8 @@ fn complete_body(
 }
 
 #[tokio::test]
-async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_checked() {
+async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_checked()
+ {
     let (app, root) = chunked_app("chunks");
     let data = big();
 
@@ -498,12 +548,16 @@ async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_check
     assert_eq!(chunks.len(), 3);
     for (i, chunk) in chunks.iter().enumerate() {
         assert_eq!(
-            put(&app, &format!("{PARTS}/{i}"), chunk.to_vec()).await.0,
+            put(&app, &format!("{PARTS}/{i}"), chunk.to_vec())
+                .await
+                .0,
             StatusCode::OK
         );
     }
     assert_eq!(
-        put(&app, &format!("{PARTS}/1"), chunks[1].to_vec()).await.0,
+        put(&app, &format!("{PARTS}/1"), chunks[1].to_vec())
+            .await
+            .0,
         StatusCode::OK
     );
 
@@ -533,13 +587,17 @@ async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_check
     );
 
     assert_eq!(
-        put(&app, COMPLETE, complete_body(&data, 3)).await.0,
+        put(&app, COMPLETE, complete_body(&data, 3))
+            .await
+            .0,
         StatusCode::OK
     );
     let mut other = data.clone();
     other[10] ^= 1;
     assert_eq!(
-        put(&app, COMPLETE, complete_body(&other, 3)).await.0,
+        put(&app, COMPLETE, complete_body(&other, 3))
+            .await
+            .0,
         StatusCode::CONFLICT
     );
 }
@@ -551,18 +609,24 @@ async fn parts_are_checked_and_a_wrong_join_publishes_nothing() {
     let chunks: Vec<&[u8]> = data.chunks(2000).collect();
 
     assert_eq!(
-        put(&app, &format!("{PARTS}/0"), vec![0u8; 2001]).await.0,
+        put(&app, &format!("{PARTS}/0"), vec![0u8; 2001])
+            .await
+            .0,
         StatusCode::PAYLOAD_TOO_LARGE,
         "a part over the limit"
     );
     assert_eq!(
-        put(&app, &format!("{PARTS}/0"), vec![]).await.0,
+        put(&app, &format!("{PARTS}/0"), vec![])
+            .await
+            .0,
         StatusCode::BAD_REQUEST,
         "an empty part"
     );
     for bad in ["x", "-1", "10000", "1.5"] {
         assert_eq!(
-            put(&app, &format!("{PARTS}/{bad}"), vec![1]).await.0,
+            put(&app, &format!("{PARTS}/{bad}"), vec![1])
+                .await
+                .0,
             StatusCode::BAD_REQUEST,
             "part number {bad}"
         );
@@ -587,7 +651,8 @@ async fn parts_are_checked_and_a_wrong_join_publishes_nothing() {
     assert!(!root.join("v1").exists(), "nothing was published");
 
     let mut wrong_size =
-        serde_json::from_slice::<serde_json::Value>(&complete_body(&data, 3)).unwrap();
+        serde_json::from_slice::<serde_json::Value>(&complete_body(&data, 3))
+            .unwrap();
     wrong_size["size"] = serde_json::json!(4999);
     assert_eq!(
         put(&app, COMPLETE, serde_json::to_vec(&wrong_size).unwrap())
@@ -602,7 +667,9 @@ async fn parts_are_checked_and_a_wrong_join_publishes_nothing() {
         "nope",
     ] {
         assert_eq!(
-            put(&app, COMPLETE, body.as_bytes().to_vec()).await.0,
+            put(&app, COMPLETE, body.as_bytes().to_vec())
+                .await
+                .0,
             StatusCode::BAD_REQUEST,
             "{body}"
         );
@@ -630,7 +697,9 @@ async fn a_feed_can_name_a_release_that_was_sent_in_parts() {
         put(&app, &format!("{PARTS}/{i}"), chunk.to_vec()).await;
     }
     assert_eq!(
-        put(&app, COMPLETE, complete_body(&data, 3)).await.0,
+        put(&app, COMPLETE, complete_body(&data, 3))
+            .await
+            .0,
         StatusCode::CREATED
     );
     let mut m = manifest(&data, 1, FAR);
@@ -642,18 +711,24 @@ async fn a_feed_can_name_a_release_that_was_sent_in_parts() {
 async fn routes_exist_only_under_the_public_base_path() {
     let (app, _) = app("prefix", 1 << 20);
     assert_eq!(
-        send(&app, Method::GET, "/api/health", None, vec![]).await.0,
+        send(&app, Method::GET, "/api/health", None, vec![])
+            .await
+            .0,
         StatusCode::OK
     );
     for path in ["/health", "/v1/keys.json", "/other/health"] {
         assert_eq!(
-            send(&app, Method::GET, path, None, vec![]).await.0,
+            send(&app, Method::GET, path, None, vec![])
+                .await
+                .0,
             StatusCode::NOT_FOUND,
             "{path}"
         );
     }
     assert_eq!(
-        put(&app, "/v1/releases/1.2.0/app.zip", vec![1]).await.0,
+        put(&app, "/v1/releases/1.2.0/app.zip", vec![1])
+            .await
+            .0,
         StatusCode::NOT_FOUND
     );
     assert_eq!(

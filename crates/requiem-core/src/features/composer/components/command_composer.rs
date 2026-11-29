@@ -1,92 +1,98 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::mem;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    mem,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    AvatarProps,
-    ButtonProps,
-    ButtonVariant,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::event::{
-    CursorIcon,
-    NamedKey,
-};
-use requiem_ui::icons::{
-    ANGLE_BRACKETS,
-    CIRCLE_X,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::primitives::{
-    AutocompleteCandidate,
-    AutocompleteTrigger,
-    AvatarShape,
-    ClickAreaWidget,
-};
 use requiem_ui::{
     clipboard,
     colors,
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        AvatarProps,
+        ButtonProps,
+        ButtonVariant,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    event::{
+        CursorIcon,
+        NamedKey,
+    },
+    icons::{
+        ANGLE_BRACKETS,
+        CIRCLE_X,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        primitives::{
+            AutocompleteCandidate,
+            AutocompleteTrigger,
+            AvatarShape,
+            ClickAreaWidget,
+        },
+    },
 };
 use serde_json::{
     Value,
     json,
 };
 
-use crate::models::application_command::{
-    CommandApp,
-    CommandEntry,
-    CommandOption,
-    option_type,
-};
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::ui;
-use crate::ui::author_style::NameFill;
-use crate::ui::classes::{
-    command_composer,
-    command_composer as cls,
-    message_list as classes_message_list,
-};
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::slash_commands::{
-    self,
-    Invocation,
-    ParseError,
-};
-use crate::ui::{
-    Fonts,
-    author_style,
-    built_in_commands,
-    commands_panel,
-    context_menu,
-    emoji_picker,
-    message_list,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        application_command::{
+            CommandApp,
+            CommandEntry,
+            CommandOption,
+            option_type,
+        },
+        id::marker::ChannelMarker,
+    },
+    ui,
+    ui::{
+        Fonts,
+        author_style,
+        author_style::NameFill,
+        built_in_commands,
+        classes::{
+            command_composer,
+            command_composer as cls,
+            message_list as classes_message_list,
+        },
+        commands_panel,
+        context_menu,
+        context_menus::MenuEnv,
+        emoji_picker,
+        message_list,
+        slash_commands::{
+            self,
+            Invocation,
+            ParseError,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,7 +121,9 @@ pub struct Slot {
 
 impl Slot {
     fn is_chip(&self) -> bool {
-        self.value.as_ref().is_some_and(|v| v.mention.is_some())
+        self.value
+            .as_ref()
+            .is_some_and(|v| v.mention.is_some())
             || !self.option.choices.is_empty()
             || self.option.kind == option_type::BOOLEAN
     }
@@ -160,7 +168,10 @@ impl Active {
     }
 
     fn hidden_count(&self) -> usize {
-        self.slots.iter().filter(|s| !s.added).count()
+        self.slots
+            .iter()
+            .filter(|s| !s.added)
+            .count()
     }
 }
 
@@ -284,10 +295,12 @@ pub fn plain_undo(
 ) -> bool {
     let brings_back = peek(channel).is_none()
         && HISTORY.with(|h| {
-            h.borrow().get(&channel).is_some_and(|history| {
-                matches!(history.undo.last(), Some(Some(_)))
-                    && history.seed.as_deref().unwrap_or("") == text
-            })
+            h.borrow()
+                .get(&channel)
+                .is_some_and(|history| {
+                    matches!(history.undo.last(), Some(Some(_)))
+                        && history.seed.as_deref().unwrap_or("") == text
+                })
         });
     brings_back && undo(env, channel)
 }
@@ -302,7 +315,9 @@ pub fn plain_redo(
         && HISTORY.with(|h| {
             h.borrow()
                 .get(&channel)
-                .is_some_and(|history| matches!(history.redo.last(), Some(Some(_))))
+                .is_some_and(|history| {
+                    matches!(history.redo.last(), Some(Some(_)))
+                })
         });
     applies && redo(env, channel)
 }
@@ -379,7 +394,12 @@ pub fn cancel(channel: Id<ChannelMarker>) {
     if let Some(active) = peek(channel) {
         remember(channel, Some(active));
     }
-    HISTORY.with(|h| h.borrow_mut().entry(channel).or_default().seed = None);
+    HISTORY.with(|h| {
+        h.borrow_mut()
+            .entry(channel)
+            .or_default()
+            .seed = None
+    });
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
@@ -402,7 +422,12 @@ fn seed_plain(
     channel: Id<ChannelMarker>,
     text: &str,
 ) {
-    HISTORY.with(|h| h.borrow_mut().entry(channel).or_default().seed = Some(text.to_string()));
+    HISTORY.with(|h| {
+        h.borrow_mut()
+            .entry(channel)
+            .or_default()
+            .seed = Some(text.to_string())
+    });
 }
 
 fn keep_live_text(channel: Id<ChannelMarker>) {
@@ -460,9 +485,15 @@ fn line_text(active: &Active) -> String {
         let slot = &active.slots[index];
         let Some(value) = &slot.value else { continue };
         let shown = match value.mention {
-            Some(MentionKind::User) => format!("<@{}>", value.json.as_str().unwrap_or_default()),
-            Some(MentionKind::Role) => format!("<@&{}>", value.json.as_str().unwrap_or_default()),
-            Some(MentionKind::Channel) => format!("<#{}>", value.json.as_str().unwrap_or_default()),
+            Some(MentionKind::User) => {
+                format!("<@{}>", value.json.as_str().unwrap_or_default())
+            }
+            Some(MentionKind::Role) => {
+                format!("<@&{}>", value.json.as_str().unwrap_or_default())
+            }
+            Some(MentionKind::Channel) => {
+                format!("<#{}>", value.json.as_str().unwrap_or_default())
+            }
             None => value.display.clone(),
         };
         text.push_str(&format!(" {}:{shown}", slot.option.name));
@@ -645,7 +676,10 @@ fn send(
     if let Some(missing) = active.first_unfilled_required() {
         context_menu::notify_failure(&requiem_i18n::t!(
             "slash-commands-option-required",
-            option = active.slots[missing].option.name.clone()
+            option = active.slots[missing]
+                .option
+                .name
+                .clone()
         ));
         focus(channel.id, Focus::Slot(missing));
         return;
@@ -768,7 +802,10 @@ pub fn bar(
     let (title, description) = match active.focus {
         Focus::Slot(i) => (
             active.slots[i].option.name.clone(),
-            active.slots[i].option.description.clone(),
+            active.slots[i]
+                .option
+                .description
+                .clone(),
         ),
         Focus::Tail => (
             format!("/{}", active.entry.display()),
@@ -781,20 +818,24 @@ pub fn bar(
         .extra_classes(vec![cls::CMD_BAR_CLOSE.to_string()])
         .on_click(move || cancel(channel_id))
         .build()
-        .child(icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::CMD_BAR_CLOSE_ICON));
+        .child(
+            icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::CMD_BAR_CLOSE_ICON),
+        );
     div().class(cls::CMD_BAR).children([
-        div().class(cls::CMD_BAR_INFO).children([
-            TextProps::styled(title, TextVariant::TEXT_MD_SEMIBOLD)
-                .line_height(20.0_f32)
-                .color(TEXT_STRONG)
-                .line_clamp(1_u32)
-                .build(),
-            TextProps::styled(description, TextVariant::TEXT_SM_MEDIUM)
-                .line_height(16.0_f32)
-                .color(TEXT_SUBTLE)
-                .line_clamp(1_u32)
-                .build(),
-        ]),
+        div()
+            .class(cls::CMD_BAR_INFO)
+            .children([
+                TextProps::styled(title, TextVariant::TEXT_MD_SEMIBOLD)
+                    .line_height(20.0_f32)
+                    .color(TEXT_STRONG)
+                    .line_clamp(1_u32)
+                    .build(),
+                TextProps::styled(description, TextVariant::TEXT_SM_MEDIUM)
+                    .line_height(16.0_f32)
+                    .color(TEXT_SUBTLE)
+                    .line_clamp(1_u32)
+                    .build(),
+            ]),
         close,
     ])
 }
@@ -812,23 +853,27 @@ pub fn line(
             .fallback_background(colors::BRAND)
             .shape(AvatarShape::Circle)
             .typeface(ctx.fonts.typeface.clone());
-        if let Some(image) = active
-            .app
-            .as_ref()
-            .and_then(|app| {
-                Some(
-                    ctx.env
-                        .backend
-                        .app_icon_url(&app.id.to_string(), app.icon.as_deref()?),
-                )
-            })
-            .and_then(|url| ctx.env.images.get_or_decode_image(&url))
+        if let Some(image) =
+            active
+                .app
+                .as_ref()
+                .and_then(|app| {
+                    Some(ctx.env.backend.app_icon_url(
+                        &app.id.to_string(),
+                        app.icon.as_deref()?,
+                    ))
+                })
+                .and_then(|url| ctx.env.images.get_or_decode_image(&url))
         {
             icon_props = icon_props.image(image);
         }
-        icon_props.build().class(cls::CMD_APP_ICON)
+        icon_props
+            .build()
+            .class(cls::CMD_APP_ICON)
     };
-    let app_slot = div().class(cls::CMD_APP_SLOT).child(app_icon);
+    let app_slot = div()
+        .class(cls::CMD_APP_SLOT)
+        .child(app_icon);
 
     let selected = active.all_selected;
     let mut content = Node::new(
@@ -864,7 +909,9 @@ pub fn line(
         });
     }
     if active.focus == Focus::Tail {
-        let tail = div().class(cls::CMD_TAIL).child(tail_input(ctx, active));
+        let tail = div()
+            .class(cls::CMD_TAIL)
+            .child(tail_input(ctx, active));
         content = content.child(if selected {
             tail.class(cls::CMD_SELECTED_PART)
                 .class(cls::CMD_SELECTED_LAST)
@@ -882,9 +929,14 @@ pub fn line(
             .child(
                 TextProps::styled(
                     if active.shown().next().is_none() {
-                        requiem_i18n::t!("slash-commands-more-options", count = hidden).to_string()
+                        requiem_i18n::t!(
+                            "slash-commands-more-options",
+                            count = hidden
+                        )
+                        .to_string()
                     } else {
-                        requiem_i18n::t!("slash-commands-more", count = hidden).to_string()
+                        requiem_i18n::t!("slash-commands-more", count = hidden)
+                            .to_string()
                     },
                     TextVariant::TEXT_MD_NORMAL,
                 )
@@ -927,10 +979,13 @@ fn value_node(value: &Filled) -> Node {
                 .build(),
             )
         }
-        None => TextProps::styled(value.display.clone(), TextVariant::TEXT_MD_NORMAL)
-            .line_height(22.0_f32)
-            .color(TEXT_DEFAULT)
-            .build(),
+        None => TextProps::styled(
+            value.display.clone(),
+            TextVariant::TEXT_MD_NORMAL,
+        )
+        .line_height(22.0_f32)
+        .color(TEXT_DEFAULT)
+        .build(),
     }
 }
 
@@ -954,7 +1009,9 @@ fn pill(
     index: usize,
 ) -> Node {
     let slot = &active.slots[index];
-    let mut inner = div().class(cls::CMD_PILL).child(key_box(&slot.option.name));
+    let mut inner = div()
+        .class(cls::CMD_PILL)
+        .child(key_box(&slot.option.name));
     if slot.option.required && slot.value.is_none() {
         inner = inner.class(cls::CMD_PILL_ERRORED);
     }
@@ -969,7 +1026,11 @@ fn pill(
         ),
         (None, None) => None,
     };
-    inner = inner.child(div().class(cls::CMD_PILL_VALUE).children(value));
+    inner = inner.child(
+        div()
+            .class(cls::CMD_PILL_VALUE)
+            .children(value),
+    );
     let frame = pill_frame(ctx.channel.id, index, inner);
     if active.all_selected {
         frame.class(command_composer::CMD_SELECTED_PART)
@@ -992,17 +1053,30 @@ fn live_pill(
     } else {
         slot.draft
             .clone()
-            .or_else(|| slot.value.as_ref().map(|v| v.display.clone()))
+            .or_else(|| {
+                slot.value
+                    .as_ref()
+                    .map(|v| v.display.clone())
+            })
             .unwrap_or_default()
     };
     LIVE_TEXT.with(|t| *t.borrow_mut() = initial.clone());
     let initial_text = initial.clone();
 
-    let free_text = slot.option.kind == option_type::STRING && slot.option.choices.is_empty();
+    let free_text = slot.option.kind == option_type::STRING
+        && slot.option.choices.is_empty();
     let (base, triggers) = if free_text {
         (
-            message_list::chat_input_with(field(ctx, initial), Some(ctx.custom_emoji)),
-            message_list::autocomplete_triggers(&ctx.env.state, ctx.channel, ctx.colors, ctx.env),
+            message_list::chat_input_with(
+                field(ctx, initial),
+                Some(ctx.custom_emoji),
+            ),
+            message_list::autocomplete_triggers(
+                &ctx.env.state,
+                ctx.channel,
+                ctx.colors,
+                ctx.env,
+            ),
         )
     } else {
         (field(ctx, initial), value_triggers(ctx, active, index))
@@ -1010,14 +1084,20 @@ fn live_pill(
     let (submit_env, submit_channel) = (env.clone(), channel.clone());
     let input = base
         .autocomplete(triggers)
-        .on_change(|text: &str| LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string()))
+        .on_change(|text: &str| {
+            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string())
+        })
         .key_hook({
             let (history_env, unedited) = (env.clone(), initial_text);
             move |key: NamedKey, _shift: bool, text: &str| match key {
                 NamedKey::SelectAll => select_all_pressed(channel_id, text),
 
-                NamedKey::Undo => text == unedited && undo(&history_env, channel_id),
-                NamedKey::Redo => text == unedited && redo(&history_env, channel_id),
+                NamedKey::Undo => {
+                    text == unedited && undo(&history_env, channel_id)
+                }
+                NamedKey::Redo => {
+                    text == unedited && redo(&history_env, channel_id)
+                }
                 _ => false,
             }
         })
@@ -1027,7 +1107,9 @@ fn live_pill(
         })
         .edge_hook(move |key: NamedKey, _shift: bool, text: &str| match key {
             NamedKey::Tab => {
-                if commit_text(channel_id, index, text) || text.trim().is_empty() {
+                if commit_text(channel_id, index, text)
+                    || text.trim().is_empty()
+                {
                     update(channel_id, |a| a.advance());
                 }
                 true
@@ -1042,7 +1124,11 @@ fn live_pill(
             }
             NamedKey::ArrowLeft | NamedKey::ArrowRight => {
                 commit_text(channel_id, index, text);
-                step_sideways(channel_id, Some(index), key == NamedKey::ArrowLeft);
+                step_sideways(
+                    channel_id,
+                    Some(index),
+                    key == NamedKey::ArrowLeft,
+                );
                 true
             }
             _ => false,
@@ -1055,7 +1141,11 @@ fn live_pill(
         .child(key_box(&slot.option.name));
     if chip {
         if let Some(value) = &slot.value {
-            pill = pill.child(div().class(cls::CMD_PILL_VALUE).child(value_node(value)));
+            pill = pill.child(
+                div()
+                    .class(cls::CMD_PILL_VALUE)
+                    .child(value_node(value)),
+            );
         }
     }
 
@@ -1068,7 +1158,10 @@ fn tail_input(
 ) -> Node {
     let (env, channel) = (ctx.env.clone(), ctx.channel.clone());
     let channel_id = channel.id;
-    let missing_required = active.slots.iter().any(|s| !s.added && s.option.required);
+    let missing_required = active
+        .slots
+        .iter()
+        .any(|s| !s.added && s.option.required);
     let mut offers: Vec<AutocompleteCandidate> = Vec::new();
     for required in [true, false] {
         for (i, s) in active
@@ -1077,14 +1170,16 @@ fn tail_input(
             .enumerate()
             .filter(|(_, s)| !s.added && s.option.required == required)
         {
-            let starts_other =
-                !required && missing_required && offers.iter().all(|o| o.section == 1);
+            let starts_other = !required
+                && missing_required
+                && offers.iter().all(|o| o.section == 1);
             offers.push(AutocompleteCandidate {
                 display: s.option.name.clone(),
                 subtitle: Some(s.option.description.clone()),
                 section: if required { 1 } else { 2 },
-                section_label: starts_other
-                    .then(|| requiem_i18n::t!("slash-commands-other-options").to_string()),
+                section_label: starts_other.then(|| {
+                    requiem_i18n::t!("slash-commands-other-options").to_string()
+                }),
                 on_select: Some(Rc::new(move || add_option(channel_id, i))),
                 ..Default::default()
             });
@@ -1181,21 +1276,24 @@ fn value_triggers(
 ) -> Vec<AutocompleteTrigger> {
     let option = &active.slots[index].option;
     let channel_id = ctx.channel.id;
-    let chosen =
-        |display: String, json: Value, mention: Option<MentionKind>| -> Option<Rc<dyn Fn()>> {
-            Some(Rc::new(move || {
-                pick(
-                    channel_id,
-                    index,
-                    Filled {
-                        display: display.clone(),
-                        json: json.clone(),
-                        mention,
-                    },
-                )
-            }))
-        };
-    let options_label = || requiem_i18n::t!("slash-commands-options").to_string();
+    let chosen = |display: String,
+                  json: Value,
+                  mention: Option<MentionKind>|
+     -> Option<Rc<dyn Fn()>> {
+        Some(Rc::new(move || {
+            pick(
+                channel_id,
+                index,
+                Filled {
+                    display: display.clone(),
+                    json: json.clone(),
+                    mention,
+                },
+            )
+        }))
+    };
+    let options_label =
+        || requiem_i18n::t!("slash-commands-options").to_string();
 
     if !option.choices.is_empty() {
         let rows = option
@@ -1301,11 +1399,19 @@ fn value_triggers(
                 })
                 .into_iter()
                 .flatten()
-                .filter(|c| ctx.env.state.can(c, Permissions::VIEW_CHANNEL))
+                .filter(|c| {
+                    ctx.env
+                        .state
+                        .can(c, Permissions::VIEW_CHANNEL)
+                })
                 .filter_map(|c| Some((c.id, c.name.clone()?)))
                 .map(|(id, name)| AutocompleteCandidate {
                     display: name.clone(),
-                    on_select: chosen(name, json!(id.to_string()), Some(MentionKind::Channel)),
+                    on_select: chosen(
+                        name,
+                        json!(id.to_string()),
+                        Some(MentionKind::Channel),
+                    ),
                     show_trigger: true,
                     ..Default::default()
                 })

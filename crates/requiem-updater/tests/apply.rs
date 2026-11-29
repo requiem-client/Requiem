@@ -1,10 +1,10 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
     env,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
 };
 
@@ -15,7 +15,8 @@ use requiem_updater::apply::{
 };
 
 fn temp(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("update-apply-{name}-{}", process::id()));
+    let d =
+        env::temp_dir().join(format!("update-apply-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -62,7 +63,10 @@ fn a_swap_replaces_files_keeps_the_old_ones_aside_and_leaves_user_data_alone() {
     assert_eq!(read(&install, "data/app.db"), b"user data");
 
     apply::commit(&install, &journal);
-    assert!(!install.join("app.exe.old").exists() && !install.join("codec.dll.old").exists());
+    assert!(
+        !install.join("app.exe.old").exists()
+            && !install.join("codec.dll.old").exists()
+    );
     assert_eq!(read(&install, "app.exe"), b"new exe");
 }
 
@@ -116,10 +120,11 @@ fn a_stuck_old_file_gets_a_numbered_name_instead_of_failing() {
 
 #[test]
 fn helper_arguments_round_trip() {
-    let args: Vec<String> = ["C:/app", "C:/app/.update/2.0.0", "2.0.0", "app.exe"]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+    let args: Vec<String> =
+        ["C:/app", "C:/app/.update/2.0.0", "2.0.0", "app.exe"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
     let parsed = apply::helper_args_from(&args).unwrap();
     assert_eq!(parsed.version, "2.0.0");
     assert_eq!(parsed.root(), Path::new("C:/app/.update"));
@@ -146,20 +151,27 @@ fn a_report_is_read_once_and_a_pending_journal_is_committed_by_the_app() {
         br#"{"version":"2.0.0","reason":"x"}"#,
     )
     .unwrap();
-    assert_eq!(apply::take_report(&root).unwrap().version, "2.0.0");
+    assert_eq!(
+        apply::take_report(&root)
+            .unwrap()
+            .version,
+        "2.0.0"
+    );
     assert!(apply::take_report(&root).is_none());
     let _: Option<Journal> = None;
 }
 
 #[cfg(windows)]
 mod running_processes {
-    use std::process::{
-        Command,
-        Stdio,
-    };
-    use std::time::{
-        Duration,
-        Instant,
+    use std::{
+        process::{
+            Command,
+            Stdio,
+        },
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
     use super::*;
@@ -184,7 +196,9 @@ mod running_processes {
         dir: &Path,
         name: &str,
     ) -> u64 {
-        fs::metadata(dir.join(name)).unwrap().len()
+        fs::metadata(dir.join(name))
+            .unwrap()
+            .len()
     }
 
     fn sleeper(
@@ -254,7 +268,11 @@ mod running_processes {
             "echo ok > {} & ping -n 3 127.0.0.1 > nul",
             healthy.display()
         );
-        let code = apply::run_helper(&args_for(&install, &staged, vec!["/c".into(), script]));
+        let code = apply::run_helper(&args_for(
+            &install,
+            &staged,
+            vec!["/c".into(), script],
+        ));
         assert_eq!(code, 0);
         assert_eq!(size(&install, "app.exe"), new);
         assert!(!install.join("app.exe.old").exists());
@@ -275,7 +293,8 @@ mod running_processes {
         assert_eq!(code, 4);
         assert_eq!(size(&install, "app.exe"), old, "the old version is back");
         assert!(!install.join("app.exe.old").exists());
-        let report = apply::take_report(&root).expect("a report is left for the updater");
+        let report = apply::take_report(&root)
+            .expect("a report is left for the updater");
         assert_eq!(report.version, "2.0.0");
         assert!(report.reason.contains("exited"), "{}", report.reason);
         assert_eq!(read(&install, "data/app.db"), b"user data");
@@ -292,7 +311,11 @@ mod running_processes {
             healthy.display()
         );
         let started = Instant::now();
-        let code = apply::run_helper(&args_for(&install, &staged, vec!["/c".into(), script]));
+        let code = apply::run_helper(&args_for(
+            &install,
+            &staged,
+            vec!["/c".into(), script],
+        ));
         assert_eq!(code, 0);
         assert!(
             started.elapsed() > Duration::from_secs(2),

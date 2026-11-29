@@ -1,22 +1,24 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
+    time::Instant,
 };
-use std::rc::Rc;
-use std::time::Instant;
 
 use super::container::div;
-use crate::classes::slides;
-use crate::node::Node;
-use crate::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use crate::widget::WidgetTree;
 use crate::{
+    classes::slides,
+    node::Node,
     signal as crate_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::WidgetTree,
 };
 
 const MASS: f32 = 1.0;
@@ -93,9 +95,14 @@ impl SlideShow {
         step: impl Fn(usize) -> Node,
     ) -> Node {
         let _showing = self.index();
-        let mut host = div().class(slides::HOST).bind_style(self.host.clone());
+        let mut host = div()
+            .class(slides::HOST)
+            .bind_style(self.host.clone());
         for slot in 0..2 {
-            let content = self.slots[slot].get().map(&step).unwrap_or_else(div);
+            let content = self.slots[slot]
+                .get()
+                .map(&step)
+                .unwrap_or_else(div);
             host = host.child(
                 div()
                     .class(slides::SLOT)
@@ -182,11 +189,16 @@ impl SlideShow {
             let mut anim = self.anim.borrow_mut();
             let Some(anim) = anim.as_mut() else { return };
             let now = Instant::now();
-            let mut remaining = now.duration_since(anim.last).as_secs_f32().min(0.1);
+            let mut remaining = now
+                .duration_since(anim.last)
+                .as_secs_f32()
+                .min(0.1);
             anim.last = now;
             while remaining > 0.0 {
                 let dt = remaining.min(0.004);
-                anim.vel += (-TENSION * (anim.pos - 1.0) - FRICTION * anim.vel) / MASS * dt;
+                anim.vel += (-TENSION * (anim.pos - 1.0) - FRICTION * anim.vel)
+                    / MASS
+                    * dt;
                 anim.pos += anim.vel * dt;
                 remaining -= dt;
                 if anim.pos >= 1.0 {
@@ -197,8 +209,10 @@ impl SlideShow {
             let leaving = self.active.get();
             let entering = 1 - leaving;
             self.styles[leaving].set(offset(-anim.dir * self.width * anim.pos));
-            self.styles[entering].set(offset(anim.dir * self.width * (1.0 - anim.pos)));
-            let height = anim.from_height + (anim.to_height - anim.from_height) * anim.pos;
+            self.styles[entering]
+                .set(offset(anim.dir * self.width * (1.0 - anim.pos)));
+            let height = anim.from_height
+                + (anim.to_height - anim.from_height) * anim.pos;
             self.set_height(height);
             (anim.pos >= 1.0).then_some(anim.to)
         };

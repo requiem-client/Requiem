@@ -1,6 +1,8 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+};
 
 use skia_safe::{
     Color,
@@ -12,8 +14,10 @@ use skia_safe::{
     PathBuilder,
     PathFillType,
 };
-use usvg::tiny_skia_path;
-use usvg::tiny_skia_path::PathSegment;
+use usvg::{
+    tiny_skia_path,
+    tiny_skia_path::PathSegment,
+};
 
 const TINT: (u8, u8, u8) = (0xFE, 0x00, 0xFE);
 
@@ -75,7 +79,9 @@ fn cached(
             return hit.clone();
         }
         let parsed = make(key).map(Rc::new);
-        cache.borrow_mut().insert(key.to_string(), parsed.clone());
+        cache
+            .borrow_mut()
+            .insert(key.to_string(), parsed.clone());
         parsed
     })
 }
@@ -125,7 +131,9 @@ impl ParsedSvg {
                 None => b,
             });
         }
-        bounds.unwrap_or_else(|| skia_safe::Rect::from_wh(self.width, self.height))
+        bounds.unwrap_or_else(|| {
+            skia_safe::Rect::from_wh(self.width, self.height)
+        })
     }
 }
 
@@ -168,9 +176,13 @@ fn collect(
             }
             usvg::Node::Path(path) if path.is_visible() => {
                 let skia = to_skia(path.data(), path.abs_transform());
-                let fill_first = !matches!(path.paint_order(), usvg::PaintOrder::StrokeAndFill);
+                let fill_first = !matches!(
+                    path.paint_order(),
+                    usvg::PaintOrder::StrokeAndFill
+                );
                 let fill = path.fill().and_then(|fill| {
-                    let (color, opacity) = paint(fill.paint(), fill.opacity().get())?;
+                    let (color, opacity) =
+                        paint(fill.paint(), fill.opacity().get())?;
                     let mut p = skia.clone();
                     p.set_fill_type(match fill.rule() {
                         usvg::FillRule::EvenOdd => PathFillType::EvenOdd,
@@ -184,7 +196,8 @@ fn collect(
                     })
                 });
                 let stroke = path.stroke().and_then(|stroke| {
-                    let (color, opacity) = paint(stroke.paint(), stroke.opacity().get())?;
+                    let (color, opacity) =
+                        paint(stroke.paint(), stroke.opacity().get())?;
 
                     let scale = path.abs_transform().get_scale().0;
                     Some(SvgPart {
@@ -283,7 +296,10 @@ impl SvgPart {
     ) -> Paint {
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
-        let base = self.color.map(|c| c.with_a(255)).unwrap_or(tint);
+        let base = self
+            .color
+            .map(|c| c.with_a(255))
+            .unwrap_or(tint);
         paint.set_color(base);
         paint.set_alpha_f(base.a() as f32 / 255.0 * self.opacity);
         match &self.kind {

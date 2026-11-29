@@ -1,21 +1,23 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
 use super::text::{
     TextProps,
     text,
 };
-use crate::classes::button as classes_button;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::{
-    ButtonWidget,
-    PulsingEllipsisWidget,
-};
 use crate::{
+    classes::button as classes_button,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
     widget,
+    widget::primitives::{
+        ButtonWidget,
+        PulsingEllipsisWidget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -228,7 +230,10 @@ pub fn button(props: ButtonProps) -> Node {
             ButtonVariant::IconOnly => classes_button::ICON_ONLY_ICON_MD,
             _ => classes_button::ICON,
         };
-        node = node.child(super::icon::icon(path, label_color(props.variant)).class(icon_class));
+        node = node.child(
+            super::icon::icon(path, label_color(props.variant))
+                .class(icon_class),
+        );
     }
 
     if let Some(label) = props.label {
@@ -254,13 +259,18 @@ pub fn button(props: ButtonProps) -> Node {
         } else {
             0.9
         };
-        node = node.class(classes_button::LOADING).child(
-            Node::new(
-                "span",
-                PulsingEllipsisWidget::new(label_color(props.variant), scale),
-            )
-            .class(classes_button::SPINNER),
-        );
+        node = node
+            .class(classes_button::LOADING)
+            .child(
+                Node::new(
+                    "span",
+                    PulsingEllipsisWidget::new(
+                        label_color(props.variant),
+                        scale,
+                    ),
+                )
+                .class(classes_button::SPINNER),
+            );
     }
     node
 }
@@ -283,7 +293,9 @@ fn variant_class(variant: ButtonVariant) -> &'static str {
         ButtonVariant::OverlaySecondary => classes_button::OVERLAY_SECONDARY,
         ButtonVariant::Expressive => classes_button::EXPRESSIVE,
         ButtonVariant::IconOnly => classes_button::ICON_ONLY_VARIANT,
-        ButtonVariant::Bare => unreachable!("Bare is filtered out before calling variant_class"),
+        ButtonVariant::Bare => {
+            unreachable!("Bare is filtered out before calling variant_class")
+        }
     }
 }
 
@@ -293,9 +305,15 @@ fn label_color(variant: ButtonVariant) -> Color {
         | ButtonVariant::CriticalPrimary
         | ButtonVariant::Active
         | ButtonVariant::OverlaySecondary => Color::WHITE,
-        ButtonVariant::OverlayPrimary | ButtonVariant::Expressive => Color::BLACK,
-        ButtonVariant::Secondary | ButtonVariant::Bare => Color::from_argb(255, 0xFB, 0xFB, 0xFB),
-        ButtonVariant::CriticalSecondary => Color::from_argb(255, 0xF8, 0x7E, 0x7A),
+        ButtonVariant::OverlayPrimary | ButtonVariant::Expressive => {
+            Color::BLACK
+        }
+        ButtonVariant::Secondary | ButtonVariant::Bare => {
+            Color::from_argb(255, 0xFB, 0xFB, 0xFB)
+        }
+        ButtonVariant::CriticalSecondary => {
+            Color::from_argb(255, 0xF8, 0x7E, 0x7A)
+        }
         ButtonVariant::IconOnly => Color::TRANSPARENT,
     }
 }

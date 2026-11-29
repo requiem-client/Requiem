@@ -1,11 +1,13 @@
-use std::collections::HashMap;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 const REMEMBER_FOR: Duration = Duration::from_secs(10 * 60);
@@ -42,10 +44,14 @@ impl Denied {
         status: wreq::StatusCode,
         body: &str,
     ) {
-        let (Some(key), true) = (Self::key(method, path), permanent(status)) else {
+        let (Some(key), true) = (Self::key(method, path), permanent(status))
+        else {
             return;
         };
-        let mut entries = self.entries.lock().expect("denied set poisoned");
+        let mut entries = self
+            .entries
+            .lock()
+            .expect("denied set poisoned");
         if entries.len() >= MAX_ENTRIES {
             if let Some(oldest) = entries
                 .iter()
@@ -73,9 +79,14 @@ impl Denied {
         path: &str,
     ) -> Option<Refusal> {
         let key = Self::key(method, path)?;
-        let mut entries = self.entries.lock().expect("denied set poisoned");
+        let mut entries = self
+            .entries
+            .lock()
+            .expect("denied set poisoned");
         match entries.get(&key) {
-            Some((refusal, at)) if at.elapsed() < REMEMBER_FOR => Some(refusal.clone()),
+            Some((refusal, at)) if at.elapsed() < REMEMBER_FOR => {
+                Some(refusal.clone())
+            }
             Some(_) => {
                 entries.remove(&key);
                 None
@@ -103,14 +114,20 @@ mod tests {
     fn a_refused_read_is_answered_from_memory_until_asked_for_again() {
         let denied = Denied::default();
         let path = "/channels/42/messages?limit=10";
-        assert!(denied.check(&wreq::Method::GET, path).is_none());
+        assert!(
+            denied
+                .check(&wreq::Method::GET, path)
+                .is_none()
+        );
         denied.note(
             &wreq::Method::GET,
             path,
             wreq::StatusCode::FORBIDDEN,
             "{\"code\": 50001}",
         );
-        let refusal = denied.check(&wreq::Method::GET, path).expect("remembered");
+        let refusal = denied
+            .check(&wreq::Method::GET, path)
+            .expect("remembered");
         assert_eq!(refusal.status, wreq::StatusCode::FORBIDDEN);
         assert!(
             denied
@@ -120,7 +137,9 @@ mod tests {
         );
         denied.forget("/channels/42/");
         assert!(
-            denied.check(&wreq::Method::GET, path).is_none(),
+            denied
+                .check(&wreq::Method::GET, path)
+                .is_none(),
             "an explicit retry goes to the server"
         );
     }
@@ -142,8 +161,16 @@ mod tests {
         );
         denied.note(&wreq::Method::POST, "/c", wreq::StatusCode::FORBIDDEN, "");
         for path in ["/a", "/b"] {
-            assert!(denied.check(&wreq::Method::GET, path).is_none());
+            assert!(
+                denied
+                    .check(&wreq::Method::GET, path)
+                    .is_none()
+            );
         }
-        assert!(denied.check(&wreq::Method::POST, "/c").is_none());
+        assert!(
+            denied
+                .check(&wreq::Method::POST, "/c")
+                .is_none()
+        );
     }
 }

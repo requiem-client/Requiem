@@ -1,14 +1,15 @@
-use std::rc::Rc;
 use std::{
     fmt as std_fmt,
     fs,
     io,
     path,
+    rc::Rc,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
-use skia_safe::canvas::SrcRectConstraint;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use skia_safe::{
     AlphaType,
     ColorType,
@@ -18,6 +19,7 @@ use skia_safe::{
     Paint,
     Rect,
     SamplingOptions,
+    canvas::SrcRectConstraint,
     surfaces,
 };
 
@@ -44,9 +46,15 @@ impl std_fmt::Display for PrepareError {
         f: &mut std_fmt::Formatter<'_>,
     ) -> std_fmt::Result {
         match self {
-            PrepareError::Read(err) => write!(f, "couldn't read the file: {err}"),
-            PrepareError::NotAnImage => f.write_str("that file isn't an image this app can read"),
-            PrepareError::Encode => f.write_str("couldn't encode the cropped image"),
+            PrepareError::Read(err) => {
+                write!(f, "couldn't read the file: {err}")
+            }
+            PrepareError::NotAnImage => {
+                f.write_str("that file isn't an image this app can read")
+            }
+            PrepareError::Encode => {
+                f.write_str("couldn't encode the cropped image")
+            }
         }
     }
 }
@@ -69,8 +77,8 @@ pub fn prepare_bytes(
     target: ImageTarget,
     keep_animation: bool,
 ) -> Result<PendingUpload, PrepareError> {
-    let source =
-        Image::from_encoded(skia_safe::Data::new_copy(bytes)).ok_or(PrepareError::NotAnImage)?;
+    let source = Image::from_encoded(skia_safe::Data::new_copy(bytes))
+        .ok_or(PrepareError::NotAnImage)?;
     let b64 = |mime: &str, data: &[u8]| -> Rc<str> {
         format!(
             "data:{mime};base64,{}",
@@ -98,8 +106,8 @@ pub fn prepare_guild_image(
     banner: bool,
 ) -> Result<PendingUpload, PrepareError> {
     let bytes = fs::read(path).map_err(PrepareError::Read)?;
-    let source =
-        Image::from_encoded(skia_safe::Data::new_copy(&bytes)).ok_or(PrepareError::NotAnImage)?;
+    let source = Image::from_encoded(skia_safe::Data::new_copy(&bytes))
+        .ok_or(PrepareError::NotAnImage)?;
     let b64 = |mime: &str, data: &[u8]| -> Rc<str> {
         format!(
             "data:{mime};base64,{}",
@@ -134,19 +142,29 @@ fn crop_to(
     let src = Rect::from_xywh((sw - cw) / 2.0, (sh - ch) / 2.0, cw, ch);
 
     let mut surface = surfaces::raster(
-        &ImageInfo::new((out_w, out_h), ColorType::RGBA8888, AlphaType::Premul, None),
+        &ImageInfo::new(
+            (out_w, out_h),
+            ColorType::RGBA8888,
+            AlphaType::Premul,
+            None,
+        ),
         None,
         None,
     )
     .ok_or(PrepareError::Encode)?;
     let paint = Paint::default();
-    surface.canvas().draw_image_rect_with_sampling_options(
-        &source,
-        Some((&src, SrcRectConstraint::Strict)),
-        Rect::from_wh(out_w as f32, out_h as f32),
-        SamplingOptions::new(skia_safe::FilterMode::Linear, skia_safe::MipmapMode::Linear),
-        &paint,
-    );
+    surface
+        .canvas()
+        .draw_image_rect_with_sampling_options(
+            &source,
+            Some((&src, SrcRectConstraint::Strict)),
+            Rect::from_wh(out_w as f32, out_h as f32),
+            SamplingOptions::new(
+                skia_safe::FilterMode::Linear,
+                skia_safe::MipmapMode::Linear,
+            ),
+            &paint,
+        );
     let cropped = surface.image_snapshot();
     let png = cropped
         .encode(None, EncodedImageFormat::PNG, 100)
@@ -166,7 +184,9 @@ mod tests {
         h: i32,
     ) -> Vec<u8> {
         let mut surface = surfaces::raster_n32_premul((w, h)).unwrap();
-        surface.canvas().clear(skia_safe::Color::RED);
+        surface
+            .canvas()
+            .clear(skia_safe::Color::RED);
         surface
             .image_snapshot()
             .encode(None, EncodedImageFormat::PNG, 100)
@@ -177,17 +197,23 @@ mod tests {
 
     #[test]
     fn avatar_is_cropped_square_and_encoded_as_png() {
-        let upload = prepare_bytes(&png(800, 300), ImageTarget::Avatar, false).unwrap();
+        let upload =
+            prepare_bytes(&png(800, 300), ImageTarget::Avatar, false).unwrap();
         assert_eq!(
             (upload.preview.width(), upload.preview.height()),
             (AVATAR_SIZE, AVATAR_SIZE)
         );
-        assert!(upload.data_uri.starts_with("data:image/png;base64,"));
+        assert!(
+            upload
+                .data_uri
+                .starts_with("data:image/png;base64,")
+        );
     }
 
     #[test]
     fn banner_gets_the_banner_aspect() {
-        let upload = prepare_bytes(&png(300, 800), ImageTarget::Banner, false).unwrap();
+        let upload =
+            prepare_bytes(&png(300, 800), ImageTarget::Banner, false).unwrap();
         assert_eq!(
             (upload.preview.width(), upload.preview.height()),
             BANNER_SIZE

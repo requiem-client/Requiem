@@ -1,24 +1,26 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::cmp::{
-    Ordering as CmpOrdering,
-    Reverse,
-};
-use std::collections::HashMap;
 #[cfg(windows)]
 use std::mem;
-use std::sync::OnceLock;
-use std::sync::atomic::{
-    AtomicUsize,
-    Ordering,
-};
-use std::time::Instant;
 use std::{
     alloc,
+    cell::{
+        Cell,
+        RefCell,
+    },
+    cmp::{
+        Ordering as CmpOrdering,
+        Reverse,
+    },
+    collections::HashMap,
     env,
     ptr,
+    sync::{
+        OnceLock,
+        atomic::{
+            AtomicUsize,
+            Ordering,
+        },
+    },
+    time::Instant,
 };
 
 #[cfg(windows)]
@@ -170,11 +172,21 @@ thread_local! {
 }
 
 pub fn register_mem_probe(probe: impl Fn() -> String + 'static) {
-    MEM_PROBES.with(|probes| probes.borrow_mut().push(Box::new(probe)));
+    MEM_PROBES.with(|probes| {
+        probes
+            .borrow_mut()
+            .push(Box::new(probe))
+    });
 }
 
 pub fn mem_probe_reports() -> Vec<String> {
-    MEM_PROBES.with(|probes| probes.borrow().iter().map(|probe| probe()).collect())
+    MEM_PROBES.with(|probes| {
+        probes
+            .borrow()
+            .iter()
+            .map(|probe| probe())
+            .collect()
+    })
 }
 
 pub fn mb(bytes: usize) -> String {
@@ -249,7 +261,8 @@ pub fn win_heap_bytes() -> Option<usize> {
         // whose size is stored in `cb`.
         unsafe {
             let mut heaps = [ptr::null_mut(); 256];
-            let n = GetProcessHeaps(heaps.len() as u32, heaps.as_mut_ptr()) as usize;
+            let n = GetProcessHeaps(heaps.len() as u32, heaps.as_mut_ptr())
+                as usize;
             let mut total = 0usize;
             for &heap in heaps.iter().take(n.min(heaps.len())) {
                 let mut summary: HEAP_SUMMARY = mem::zeroed();
@@ -292,7 +305,8 @@ pub fn committed_by_type() -> Option<(usize, usize, usize)> {
                         _ => {}
                     }
                 }
-                let next = (info.BaseAddress as usize).wrapping_add(info.RegionSize);
+                let next =
+                    (info.BaseAddress as usize).wrapping_add(info.RegionSize);
                 if next <= address {
                     break;
                 }
@@ -334,21 +348,26 @@ pub fn working_set_breakdown() -> Option<String> {
                     let mut start = 0usize;
                     while start < pages {
                         let n = (pages - start).min(4096);
-                        let mut entries: Vec<PSAPI_WORKING_SET_EX_INFORMATION> = (0..n)
-                            .map(|i| PSAPI_WORKING_SET_EX_INFORMATION {
-                                VirtualAddress: (base + (start + i) * PAGE) as *mut _,
-                                VirtualAttributes: mem::zeroed(),
-                            })
-                            .collect();
+                        let mut entries: Vec<PSAPI_WORKING_SET_EX_INFORMATION> =
+                            (0..n)
+                                .map(|i| PSAPI_WORKING_SET_EX_INFORMATION {
+                                    VirtualAddress: (base + (start + i) * PAGE)
+                                        as *mut _,
+                                    VirtualAttributes: mem::zeroed(),
+                                })
+                                .collect();
                         if K32QueryWorkingSetEx(
                             process,
                             entries.as_mut_ptr().cast(),
-                            (n * size_of::<PSAPI_WORKING_SET_EX_INFORMATION>()) as u32,
+                            (n * size_of::<PSAPI_WORKING_SET_EX_INFORMATION>())
+                                as u32,
                         ) != 0
                         {
                             resident += entries
                                 .iter()
-                                .filter(|e| (e.VirtualAttributes.Flags & 1) != 0)
+                                .filter(|e| {
+                                    (e.VirtualAttributes.Flags & 1) != 0
+                                })
                                 .count()
                                 * PAGE;
                         }
@@ -356,14 +375,17 @@ pub fn working_set_breakdown() -> Option<String> {
                     }
                     match info.Type {
                         MEM_IMAGE => {
-                            *modules.entry(info.AllocationBase as usize).or_default() += resident
+                            *modules
+                                .entry(info.AllocationBase as usize)
+                                .or_default() += resident
                         }
                         MEM_MAPPED => mapped += resident,
                         MEM_PRIVATE => private += resident,
                         _ => {}
                     }
                 }
-                let next = (info.BaseAddress as usize).wrapping_add(info.RegionSize);
+                let next =
+                    (info.BaseAddress as usize).wrapping_add(info.RegionSize);
                 if next <= address {
                     break;
                 }
@@ -373,9 +395,17 @@ pub fn working_set_breakdown() -> Option<String> {
                 .into_iter()
                 .map(|(base, bytes)| {
                     let mut buf = [0u16; 260];
-                    let len = GetModuleFileNameW(base as _, buf.as_mut_ptr(), 260) as usize;
+                    let len =
+                        GetModuleFileNameW(base as _, buf.as_mut_ptr(), 260)
+                            as usize;
                     let name = String::from_utf16_lossy(&buf[..len]);
-                    (bytes, name.rsplit('\\').next().unwrap_or("?").to_string())
+                    (
+                        bytes,
+                        name.rsplit('\\')
+                            .next()
+                            .unwrap_or("?")
+                            .to_string(),
+                    )
                 })
                 .collect();
             named.sort_unstable_by_key(|a| Reverse(a.0));
@@ -425,8 +455,14 @@ pub fn take_widget_paint_report() -> Option<String> {
         if m.is_empty() {
             return None;
         }
-        let mut rows: Vec<(String, f64, u32)> = m.drain().map(|(k, (ms, n))| (k, ms, n)).collect();
-        rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(CmpOrdering::Equal));
+        let mut rows: Vec<(String, f64, u32)> = m
+            .drain()
+            .map(|(k, (ms, n))| (k, ms, n))
+            .collect();
+        rows.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(CmpOrdering::Equal)
+        });
         let plain = rows
             .iter()
             .filter(|r| !r.0.starts_with("SIGNAL-SET"))
@@ -440,7 +476,9 @@ pub fn take_widget_paint_report() -> Option<String> {
         let signals = signals
             .iter()
             .take(12)
-            .map(|(k, _, n)| format!("{} x{n}", k.trim_start_matches("SIGNAL-SET ")));
+            .map(|(k, _, n)| {
+                format!("{} x{n}", k.trim_start_matches("SIGNAL-SET "))
+            });
         Some(format!(
             "{} || signals set: {}",
             plain.collect::<Vec<_>>().join(" | "),

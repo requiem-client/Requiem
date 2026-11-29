@@ -1,46 +1,52 @@
 use std::rc::Rc;
 
-use requiem_core::models::Id;
-use requiem_core::query::QueryClient;
-use requiem_core::rest::endpoints::users;
-use requiem_core::rest::endpoints::users::CatalogItem;
-use requiem_core::rest::{
-    HttpClient,
-    RestError,
+use requiem_core::{
+    models::Id,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        RestError,
+        endpoints::{
+            users,
+            users::CatalogItem,
+        },
+    },
+    state::AppState,
+    ui,
+    ui::{
+        CatalogKind,
+        Fonts,
+        ImageTarget,
+        PendingImage,
+        PendingUpload,
+        ProfileDialog,
+        ProfileDialogState,
+        SettingsUiState,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
 };
-use requiem_core::state::AppState;
-use requiem_core::ui;
-use requiem_core::ui::{
-    CatalogKind,
-    Fonts,
-    ImageTarget,
-    PendingImage,
-    PendingUpload,
-    ProfileDialog,
-    ProfileDialogState,
-    SettingsUiState,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
+use requiem_ui::{
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        ModalProps,
+        ModalSize,
+        StackProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        image,
+    },
+    node::Node,
+    signal::Signal,
 };
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    ModalProps,
-    ModalSize,
-    StackProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    image,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
 
 use crate::shell::classes::profile_settings as c;
 
@@ -78,12 +84,18 @@ pub fn build(
                 let (close, draft) = (close.clone(), draft.clone());
                 ButtonProps::default()
                     .variant(ButtonVariant::Primary)
-                    .label(requiem_i18n::t!("profile-dialogs-apply").to_string())
+                    .label(
+                        requiem_i18n::t!("profile-dialogs-apply").to_string(),
+                    )
                     .on_click(move || {
                         let upload = upload.clone();
                         draft.update(|d| match target {
-                            ImageTarget::Avatar => d.avatar = PendingImage::Set(upload),
-                            ImageTarget::Banner => d.banner = PendingImage::Set(upload),
+                            ImageTarget::Avatar => {
+                                d.avatar = PendingImage::Set(upload)
+                            }
+                            ImageTarget::Banner => {
+                                d.banner = PendingImage::Set(upload)
+                            }
                         });
                         close();
                     })
@@ -96,7 +108,10 @@ pub fn build(
                     requiem_i18n::t!("profile-dialogs-edit-banner")
                 },
                 body,
-                vec![cancel(&requiem_i18n::t!("profile-dialogs-cancel")), apply],
+                vec![
+                    cancel(&requiem_i18n::t!("profile-dialogs-cancel")),
+                    apply,
+                ],
             )
         }
         ProfileDialog::Catalog(kind) => (
@@ -148,7 +163,8 @@ fn image_preview(
             avatar_with_status(props, AvatarStatusSize::Px120, None)
         }
         ImageTarget::Banner => {
-            image(Some(upload.preview.clone()), 360.0, 144.0).class(c::DIALOG_BANNER)
+            image(Some(upload.preview.clone()), 360.0, 144.0)
+                .class(c::DIALOG_BANNER)
         }
     };
     StackProps::vertical()
@@ -164,7 +180,8 @@ fn catalog_body(
     queries: &QueryClient,
     http: Option<&HttpClient>,
 ) -> Node {
-    let items: Option<Vec<CatalogItem>> = match (kind.collectible_type(), http) {
+    let items: Option<Vec<CatalogItem>> = match (kind.collectible_type(), http)
+    {
         (Some(wanted), Some(http)) => {
             let http = http.clone();
             queries
@@ -204,13 +221,17 @@ fn catalog_body(
             .build()
             .children([
                 TextProps::styled(
-                    requiem_i18n::t!("profile-dialogs-nothing-available-here-yet"),
+                    requiem_i18n::t!(
+                        "profile-dialogs-nothing-available-here-yet"
+                    ),
                     TextVariant::TEXT_MD_NORMAL,
                 )
                 .color(TEXT_STRONG)
                 .build(),
                 TextProps::styled(
-                    requiem_i18n::t!("profile-dialogs-this-server-doesn-t-offer-a"),
+                    requiem_i18n::t!(
+                        "profile-dialogs-this-server-doesn-t-offer-a"
+                    ),
                     TextVariant::TEXT_SM_NORMAL,
                 )
                 .color(TEXT_SECONDARY)

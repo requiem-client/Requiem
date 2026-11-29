@@ -1,37 +1,33 @@
 use std::rc::Rc;
 
-use requiem_ui::components;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    Padding,
-    StackProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    MarkdownFeatures,
-    PresenceStatus,
-    StatusCutout,
-    corner_radii,
-    has_any_corner_radius,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+use requiem_ui::{
+    components,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        Padding,
+        StackProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+    },
+    node::Node,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            ImageWidget,
+            MarkdownFeatures,
+            PresenceStatus,
+            StatusCutout,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 use skia_safe::{
     Canvas,
@@ -42,40 +38,48 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::UserMarker;
-use crate::models::{
-    Id,
-    UserProfile,
-};
-use crate::presence::CustomStatus;
-use crate::ui::author_style::TagPlace;
-use crate::ui::classes::{
-    profile_popout,
-    profile_popout as cls,
-};
-use crate::ui::custom_status::{
-    BubbleActions,
-    BubbleContent,
-    bubble,
-};
-use crate::ui::profile_popout::{
-    ColorBoxWidget,
-    badges_row,
-    separator_dot,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    author_style,
-    dim,
-    emoji_text,
-    twemoji,
-    user_avatar_props,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        UserProfile,
+        id::marker::UserMarker,
+    },
+    presence::CustomStatus,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        author_style,
+        author_style::TagPlace,
+        classes::{
+            profile_popout,
+            profile_popout as cls,
+        },
+        custom_status::{
+            BubbleActions,
+            BubbleContent,
+            bubble,
+        },
+        dim,
+        emoji_text,
+        profile_popout::{
+            ColorBoxWidget,
+            badges_row,
+            separator_dot,
+        },
+        twemoji,
+        user_avatar_props,
+    },
 };
 
 pub struct GradientBoxWidget {
@@ -100,7 +104,12 @@ impl Widget for GradientBoxWidget {
         ];
         let positions = [0.0, stop, 1.0];
         let gradient = Gradient::new(
-            Colors::new(&colors, Some(positions.as_slice()), TileMode::Clamp, None),
+            Colors::new(
+                &colors,
+                Some(positions.as_slice()),
+                TileMode::Clamp,
+                None,
+            ),
             Interpolation::default(),
         );
         let Some(shader) = linear_gradient(
@@ -117,7 +126,10 @@ impl Widget for GradientBoxWidget {
         paint.set_shader(shader);
         paint.set_anti_alias(true);
         if has_any_corner_radius(style) {
-            canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_radii(bounds, &corner_radii(style)),
+                &paint,
+            );
         } else {
             canvas.draw_rect(bounds, &paint);
         }
@@ -179,7 +191,9 @@ pub enum CardContainer {
 }
 
 pub fn footer_slot(child: Node) -> Node {
-    div().class(profile_popout::FOOTER).child(child)
+    div()
+        .class(profile_popout::FOOTER)
+        .child(child)
 }
 
 /// A user's bio with its inline markdown and emoji.
@@ -218,7 +232,8 @@ pub fn profile_card(
         .flatten();
 
     let banner = match &view.banner_image {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image.clone()))).class(cls::BANNER),
+        Some(image) => Node::new("div", ImageWidget::new(Some(image.clone())))
+            .class(cls::BANNER),
         None => Node::new(
             "div",
             ColorBoxWidget {
@@ -228,11 +243,13 @@ pub fn profile_card(
         .class(cls::BANNER),
     };
 
-    let mut avatar_props = user_avatar_props(view.user_id, view.discriminator, fonts);
+    let mut avatar_props =
+        user_avatar_props(view.user_id, view.discriminator, fonts);
     if let Some(image) = &view.avatar {
         avatar_props = avatar_props.image(image.clone());
     }
-    let avatar = avatar_with_status(avatar_props, AvatarStatusSize::Px80, view.status);
+    let avatar =
+        avatar_with_status(avatar_props, AvatarStatusSize::Px80, view.status);
 
     let avatar_wrap = match &parts.open_profile {
         Some(open) => {
@@ -247,13 +264,17 @@ pub fn profile_card(
                     Node::new(
                         "div",
                         dim::DimWidget {
-                            cutout: view.status.map(|_| StatusCutout::ROUND_80),
+                            cutout: view
+                                .status
+                                .map(|_| StatusCutout::ROUND_80),
                         },
                     )
                     .class(cls::AVATAR_OVERLAY),
                 )
         }
-        None => div().class(cls::AVATAR_WRAP).child(avatar),
+        None => div()
+            .class(cls::AVATAR_WRAP)
+            .child(avatar),
     };
 
     let mut ring = div().class(cls::AVATAR_RING);
@@ -267,16 +288,19 @@ pub fn profile_card(
         ));
     }
 
-    let mut header = div()
-        .class(cls::HEADER)
-        .children([banner, ring, avatar_wrap]);
+    let mut header =
+        div()
+            .class(cls::HEADER)
+            .children([banner, ring, avatar_wrap]);
     if status.actions.is_some() || status.status.is_some() {
         let content = match status.status {
             Some(custom) => BubbleContent::Status(custom),
             None => BubbleContent::Prompt(status.prompt),
         };
-        header =
-            header.child(bubble(content, status.actions, images, backend).class(cls::BUBBLE_SLOT));
+        header = header.child(
+            bubble(content, status.actions, images, backend)
+                .class(cls::BUBBLE_SLOT),
+        );
     }
     header = header.children(parts.header_extra);
 
@@ -292,10 +316,13 @@ pub fn profile_card(
         }
         None => inner,
     };
-    let name = TextProps::styled(view.display_name.to_string(), TextVariant::TEXT_LG_BOLD)
-        .color(view.name_color.unwrap_or(TEXT_DEFAULT))
-        .build()
-        .class(cls::DISPLAY_NAME);
+    let name = TextProps::styled(
+        view.display_name.to_string(),
+        TextVariant::TEXT_LG_BOLD,
+    )
+    .color(view.name_color.unwrap_or(TEXT_DEFAULT))
+    .build()
+    .class(cls::DISPLAY_NAME);
     let mut name_row = StackProps::horizontal()
         .align(Align::Center)
         .full_width(false)
@@ -316,10 +343,13 @@ pub fn profile_card(
     }
     name_row = name_row.children(parts.name_suffix);
 
-    let username_text = TextProps::styled(view.username.to_string(), TextVariant::TEXT_SM_NORMAL)
-        .color(TEXT_STRONG)
-        .build()
-        .class(cls::USERNAME_TEXT);
+    let username_text = TextProps::styled(
+        view.username.to_string(),
+        TextVariant::TEXT_SM_NORMAL,
+    )
+    .color(TEXT_STRONG)
+    .build()
+    .class(cls::USERNAME_TEXT);
     let mut username_row = div()
         .class(cls::USERNAME_ROW)
         .child(linkable(username_text));
@@ -327,12 +357,17 @@ pub fn profile_card(
     if pronouns.is_empty() {
         username_row = username_row.class(cls::USERNAME_ROW_NO_PRONOUNS);
     } else {
-        username_row = username_row.child(separator_dot(TEXT_DEFAULT)).child(
-            TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
+        username_row = username_row
+            .child(separator_dot(TEXT_DEFAULT))
+            .child(
+                TextProps::styled(
+                    pronouns.to_string(),
+                    TextVariant::TEXT_SM_NORMAL,
+                )
                 .color(TEXT_STRONG)
                 .line_clamp(1_u32)
                 .build(),
-        );
+            );
     }
     if let Some(tag) = view
         .badges_from
@@ -355,7 +390,12 @@ pub fn profile_card(
     let mut body = StackProps::vertical()
         .gap(12)
         .full_width(false)
-        .padding(Padding::top(4).with_right(16).with_bottom(8).with_left(16))
+        .padding(
+            Padding::top(4)
+                .with_right(16)
+                .with_bottom(8)
+                .with_left(16),
+        )
         .build();
     if parts.roomy_body {
         body = body.class(cls::BODY_ROOMY);
@@ -400,7 +440,9 @@ pub fn profile_card(
                     .class(cls::PANEL_INLINE)
                     .children(content),
                 Some((primary, accent)) => {
-                    let inner = div().class(cls::THEMED_INNER).children(content);
+                    let inner = div()
+                        .class(cls::THEMED_INNER)
+                        .children(content);
                     Node::new(
                         "div",
                         GradientBoxWidget {

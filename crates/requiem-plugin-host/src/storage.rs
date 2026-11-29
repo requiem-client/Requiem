@@ -1,8 +1,10 @@
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 use requiem_db::{
@@ -54,7 +56,9 @@ impl KvStore {
         self.db
             .kv_set(&self.plugin, &key, &value, self.quota)
             .map_err(|err| match err {
-                KvError::InvalidKey => ("invalid", format!("keys must be 1..={MAX_KEY_LEN} bytes")),
+                KvError::InvalidKey => {
+                    ("invalid", format!("keys must be 1..={MAX_KEY_LEN} bytes"))
+                }
                 KvError::Quota(used) => (
                     "quota-exceeded",
                     format!("storage would use {used} of {} bytes", self.quota),
@@ -130,10 +134,14 @@ mod tests {
             .join("plugin-kv-test-none")
             .join("storage.bin");
         let mut kv = KvStore::open(db.clone(), "p", legacy.clone(), 1);
-        kv.set("a".into(), b"hello".to_vec()).unwrap();
-        kv.set("b/c".into(), vec![0; 10]).unwrap();
+        kv.set("a".into(), b"hello".to_vec())
+            .unwrap();
+        kv.set("b/c".into(), vec![0; 10])
+            .unwrap();
         assert_eq!(
-            kv.set("big".into(), vec![0; 2000]).unwrap_err().0,
+            kv.set("big".into(), vec![0; 2000])
+                .unwrap_err()
+                .0,
             "quota-exceeded"
         );
         let reopened = KvStore::open(db, "p", legacy, 1);
@@ -143,7 +151,8 @@ mod tests {
 
     #[test]
     fn an_old_storage_file_is_imported_once() {
-        let dir = env::temp_dir().join(format!("plugin-kv-import-{}", process::id()));
+        let dir =
+            env::temp_dir().join(format!("plugin-kv-import-{}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("storage.bin");
         let mut file = Vec::new();

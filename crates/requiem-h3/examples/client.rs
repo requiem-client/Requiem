@@ -14,7 +14,8 @@ async fn main() {
         .headers(false)
         .build()
         .into_emulation();
-    let transport = Arc::new(Transport::new(emulation.tls_options.clone().unwrap(), true));
+    let transport =
+        Arc::new(Transport::new(emulation.tls_options.clone().unwrap(), true));
     let client = wreq::Client::builder()
         .emulation(emulation)
         .cookie_store(true)
@@ -30,7 +31,11 @@ async fn main() {
             .unwrap();
         let version = response.version();
         let status = response.status();
-        let cookies = response.headers().get_all("set-cookie").iter().count();
+        let cookies = response
+            .headers()
+            .get_all("set-cookie")
+            .iter()
+            .count();
         let body = response.text().await.unwrap();
         println!(
             "round {round}: {version:?} {status} set-cookie={cookies} body={} bytes (decompressed): {}",

@@ -1,9 +1,11 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use requiem_ui::signal::{
     KeyedSignal,
@@ -15,15 +17,15 @@ use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::UserMarker;
-use crate::models::user_profile::{
-    MutualFriend,
-    ProfileUser,
-};
 use crate::models::{
     Id,
     Message,
     User,
+    id::marker::UserMarker,
+    user_profile::{
+        MutualFriend,
+        ProfileUser,
+    },
 };
 
 #[derive(Clone)]
@@ -44,7 +46,9 @@ struct Entry {
 }
 
 fn is_placeholder(user: &User) -> bool {
-    user.username == "unknown" && user.global_name.is_none() && user.avatar.is_none()
+    user.username == "unknown"
+        && user.global_name.is_none()
+        && user.avatar.is_none()
 }
 
 fn same_identity(
@@ -97,11 +101,17 @@ impl UserStore {
         if count == 0 {
             return false;
         }
-        let complete = self.mutual_friends.with_untracked(|all| {
-            all.get(&user_id)
-                .is_some_and(|friends| friends.len() == count as usize)
-        });
-        !complete && self.mutual_friends_tried.borrow_mut().insert(user_id)
+        let complete = self
+            .mutual_friends
+            .with_untracked(|all| {
+                all.get(&user_id)
+                    .is_some_and(|friends| friends.len() == count as usize)
+            });
+        !complete
+            && self
+                .mutual_friends_tried
+                .borrow_mut()
+                .insert(user_id)
     }
 
     pub fn set_mutual_friends(
@@ -109,15 +119,22 @@ impl UserStore {
         user_id: Id<UserMarker>,
         friends: &[MutualFriend],
     ) {
-        let unchanged = self.mutual_friends.with_untracked(|all| {
-            all.get(&user_id).is_some_and(|known| {
-                known.len() == friends.len() && known.iter().zip(friends).all(|(a, b)| a.id == b.id)
-            })
-        });
-        if !unchanged {
-            self.mutual_friends.update_key(&user_id, |all| {
-                all.insert(user_id, friends.to_vec());
+        let unchanged = self
+            .mutual_friends
+            .with_untracked(|all| {
+                all.get(&user_id).is_some_and(|known| {
+                    known.len() == friends.len()
+                        && known
+                            .iter()
+                            .zip(friends)
+                            .all(|(a, b)| a.id == b.id)
+                })
             });
+        if !unchanged {
+            self.mutual_friends
+                .update_key(&user_id, |all| {
+                    all.insert(user_id, friends.to_vec());
+                });
         }
     }
 
@@ -146,8 +163,11 @@ impl UserStore {
                             .global_name
                             .take()
                             .or_else(|| user.global_name.clone());
-                        entry.user.avatar =
-                            entry.user.avatar.take().or_else(|| user.avatar.clone());
+                        entry.user.avatar = entry
+                            .user
+                            .avatar
+                            .take()
+                            .or_else(|| user.avatar.clone());
                         entry.user.primary_guild = user
                             .primary_guild
                             .clone()
@@ -158,7 +178,10 @@ impl UserStore {
                                 .global_name
                                 .clone()
                                 .or_else(|| entry.user.global_name.take()),
-                            avatar: user.avatar.clone().or_else(|| entry.user.avatar.take()),
+                            avatar: user
+                                .avatar
+                                .clone()
+                                .or_else(|| entry.user.avatar.take()),
                             ..user.clone()
                         };
                         entry.user = if is_placeholder(&before) {
@@ -233,7 +256,10 @@ impl UserStore {
         id: Id<UserMarker>,
     ) -> Option<User> {
         self.version.with(|_| ());
-        self.known.borrow().get(&id).map(|entry| entry.user.clone())
+        self.known
+            .borrow()
+            .get(&id)
+            .map(|entry| entry.user.clone())
     }
 
     pub fn observe_messages<'a>(
@@ -242,7 +268,10 @@ impl UserStore {
     ) {
         for message in messages {
             self.observe(&message.author);
-            message.mentions.iter().for_each(|user| self.observe(user));
+            message
+                .mentions
+                .iter()
+                .for_each(|user| self.observe(user));
         }
     }
 
@@ -276,12 +305,21 @@ impl Store for UserStore {
                 self.current.set(Some(user.clone()));
 
                 self.observe_all(&ready.users);
-                self.observe_all(ready.relationships.iter().filter_map(|r| r.user.as_ref()));
+                self.observe_all(
+                    ready
+                        .relationships
+                        .iter()
+                        .filter_map(|r| r.user.as_ref()),
+                );
             }
-            Action::ReadySupplemental(friends) => {
-                self.observe_all(friends.iter().filter_map(|friend| friend.user.as_ref()))
+            Action::ReadySupplemental(friends) => self.observe_all(
+                friends
+                    .iter()
+                    .filter_map(|friend| friend.user.as_ref()),
+            ),
+            Action::RelationshipAdd(data) => {
+                self.observe_all(data.user.as_ref())
             }
-            Action::RelationshipAdd(data) => self.observe_all(data.user.as_ref()),
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
                 self.observe_all(&data.recipients)
             }
@@ -293,22 +331,34 @@ impl Store for UserStore {
                     .peek()
                     .filter(|current| current.id == user.id)
                     .map(|current| User {
-                        email: user.email.clone().or_else(|| current.email.clone()),
-                        phone: user.phone.clone().or_else(|| current.phone.clone()),
+                        email: user
+                            .email
+                            .clone()
+                            .or_else(|| current.email.clone()),
+                        phone: user
+                            .phone
+                            .clone()
+                            .or_else(|| current.phone.clone()),
                         verified: user.verified.or(current.verified),
                         mfa_enabled: user.mfa_enabled.or(current.mfa_enabled),
-                        premium_type: user.premium_type.or(current.premium_type),
+                        premium_type: user
+                            .premium_type
+                            .or(current.premium_type),
                         ..user.clone()
                     });
                 if let Some(merged) = merged {
-                    let unchanged = self.current.peek().is_some_and(|current| {
-                        same_identity(&current, &merged)
-                            && current.premium_type == merged.premium_type
-                            && current.email == merged.email
-                            && current.phone == merged.phone
-                            && current.verified == merged.verified
-                            && current.mfa_enabled == merged.mfa_enabled
-                    });
+                    let unchanged =
+                        self.current
+                            .peek()
+                            .is_some_and(|current| {
+                                same_identity(&current, &merged)
+                                    && current.premium_type
+                                        == merged.premium_type
+                                    && current.email == merged.email
+                                    && current.phone == merged.phone
+                                    && current.verified == merged.verified
+                                    && current.mfa_enabled == merged.mfa_enabled
+                            });
                     if !unchanged {
                         self.current.set(Some(merged));
                     }
@@ -317,9 +367,11 @@ impl Store for UserStore {
             Action::MessageCreate(message) | Action::MessageUpdate(message) => {
                 self.observe_messages([message])
             }
-            Action::MemberListUpdate(update) => {
-                self.observe_all(update.members().map(|member| &member.user))
-            }
+            Action::MemberListUpdate(update) => self.observe_all(
+                update
+                    .members()
+                    .map(|member| &member.user),
+            ),
             _ => {}
         }
     }
@@ -328,7 +380,9 @@ impl Store for UserStore {
         self.current.set(None);
         self.known.borrow_mut().clear();
         self.mutual_friends.set(HashMap::new());
-        self.mutual_friends_tried.borrow_mut().clear();
+        self.mutual_friends_tried
+            .borrow_mut()
+            .clear();
         self.version.update(|v| *v += 1);
     }
 }
@@ -369,11 +423,14 @@ mod tests {
     }
 
     #[test]
-    fn a_placeholder_never_overwrites_real_data_and_real_data_replaces_a_placeholder() {
+    fn a_placeholder_never_overwrites_real_data_and_real_data_replaces_a_placeholder()
+     {
         let store = UserStore::new();
         store.observe(&user(1, "unknown", None, None));
         assert_eq!(
-            store.resolve(&user(1, "unknown", None, None)).username,
+            store
+                .resolve(&user(1, "unknown", None, None))
+                .username,
             "unknown"
         );
         store.observe(&user(1, "ada", Some("Ada"), Some("hash")));
@@ -387,7 +444,12 @@ mod tests {
             ("ada", Some("Ada"), Some("hash"))
         );
         store.observe(&user(1, "unknown", None, None));
-        assert_eq!(store.resolve(&user(1, "x", None, None)).username, "ada");
+        assert_eq!(
+            store
+                .resolve(&user(1, "x", None, None))
+                .username,
+            "ada"
+        );
     }
 
     #[test]

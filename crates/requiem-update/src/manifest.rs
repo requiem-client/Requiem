@@ -87,8 +87,9 @@ impl UpdateManifest {
         if policy.now >= self.expires_at {
             return Err(Error::Expired(self.expires_at));
         }
-        let version = Version::parse(&self.version)
-            .map_err(|e| Error::Malformed(format!("version `{}`: {e}", self.version)))?;
+        let version = Version::parse(&self.version).map_err(|e| {
+            Error::Malformed(format!("version `{}`: {e}", self.version))
+        })?;
         if self.revoked.contains(&self.version) {
             return Err(Error::Revoked(self.version.clone()));
         }
@@ -121,10 +122,9 @@ impl Artifact {
             return Err(Error::BadArtifact("size is zero".into()));
         }
         if self.urls.is_empty()
-            || self
-                .urls
-                .iter()
-                .any(|u| !(u.starts_with("https://") || u.starts_with("http://")))
+            || self.urls.iter().any(|u| {
+                !(u.starts_with("https://") || u.starts_with("http://"))
+            })
         {
             return Err(Error::BadArtifact(
                 "urls must be a non-empty list of http(s) URLs".into(),

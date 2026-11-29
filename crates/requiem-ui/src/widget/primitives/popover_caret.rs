@@ -7,10 +7,12 @@ use skia_safe::{
 };
 
 use super::tooltip::PointerEdge;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct PopoverCaretWidget {
@@ -80,14 +82,21 @@ impl Widget for PopoverCaretWidget {
 
         canvas.translate((-11.0, -7.0));
 
-        canvas.clip_rect(skia_safe::Rect::from_xywh(0.0, 0.0, 22.0, 14.0), None, true);
+        canvas.clip_rect(
+            skia_safe::Rect::from_xywh(0.0, 0.0, 22.0, 14.0),
+            None,
+            true,
+        );
         if let Some(color) = style.background {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
             canvas.draw_path(&fill_path(), &paint);
         }
-        if let Some(color) = style.border_color.filter(|_| style.border_width > 0.0) {
+        if let Some(color) = style
+            .border_color
+            .filter(|_| style.border_width > 0.0)
+        {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);

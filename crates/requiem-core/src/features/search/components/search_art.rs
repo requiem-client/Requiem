@@ -1,7 +1,9 @@
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
+use requiem_ui::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 use skia_safe::{
     Canvas,

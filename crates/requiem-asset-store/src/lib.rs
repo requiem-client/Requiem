@@ -1,40 +1,46 @@
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
-use std::io::Error as IoError;
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::{
-    Arc,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
+    collections::{
+        HashMap,
+        hash_map::Entry,
+    },
     fs,
     io,
+    io::Error as IoError,
+    path::{
+        Path,
+        PathBuf,
+    },
     result,
     sync,
+    sync::{
+        Arc,
+        OnceLock,
+    },
+    time::Duration,
 };
 
-use requiem_assets::extract::{
-    chunk_of,
-    extract_svg_verified,
-    extract_text_verified,
-    verify_chunk,
-};
-use requiem_assets::manifest::{
-    ChunkRef,
-    ClientInfo,
-};
 pub use requiem_assets::manifest::{
     EntryKind,
     Manifest,
 };
-use requiem_assets::sha256_hex;
-use tokio::fs as tokio_fs;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
+use requiem_assets::{
+    extract::{
+        chunk_of,
+        extract_svg_verified,
+        extract_text_verified,
+        verify_chunk,
+    },
+    manifest::{
+        ChunkRef,
+        ClientInfo,
+    },
+    sha256_hex,
+};
+use tokio::{
+    fs as tokio_fs,
+    sync::Semaphore,
+    task::JoinSet,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -145,7 +151,14 @@ impl AssetStore {
             done: 1,
             total: 1,
         });
-        Self::load_manifest(client, &config.cache_dir, manifest, source, on_progress).await
+        Self::load_manifest(
+            client,
+            &config.cache_dir,
+            manifest,
+            source,
+            on_progress,
+        )
+        .await
     }
 
     pub async fn load_manifest(
@@ -155,7 +168,9 @@ impl AssetStore {
         source: ManifestSource,
         on_progress: impl Fn(Progress),
     ) -> Result<Self> {
-        let chunks = fetch_chunks(client, cache_dir, &manifest.chunks, &on_progress).await?;
+        let chunks =
+            fetch_chunks(client, cache_dir, &manifest.chunks, &on_progress)
+                .await?;
         Self::from_chunks(manifest, source, &chunks, cache_dir.to_path_buf())
     }
 
@@ -200,9 +215,14 @@ impl AssetStore {
         for entry in &manifest.entries {
             if let Some(index) = chunk_of(entry) {
                 if let Entry::Vacant(e) = verified.entry(index) {
-                    let bytes = chunks.get(index as usize).ok_or_else(|| {
-                        requiem_assets::Error::Unresolved(format!("no bytes for chunk {index}"))
-                    })?;
+                    let bytes =
+                        chunks
+                            .get(index as usize)
+                            .ok_or_else(|| {
+                                requiem_assets::Error::Unresolved(format!(
+                                    "no bytes for chunk {index}"
+                                ))
+                            })?;
                     e.insert(verify_chunk(&manifest, index, bytes)?);
                 }
             }
@@ -216,9 +236,12 @@ impl AssetStore {
                             Ok(svg) => {
                                 svgs.insert(entry.name.clone(), Arc::from(svg));
                             }
-                            Err(e) => problems.push((entry.name.clone(), e.to_string())),
+                            Err(e) => problems
+                                .push((entry.name.clone(), e.to_string())),
                         },
-                        Err(e) => problems.push((entry.name.clone(), e.to_string())),
+                        Err(e) => {
+                            problems.push((entry.name.clone(), e.to_string()))
+                        }
                     }
                 }
                 EntryKind::Text { chunk, .. } => {
@@ -226,7 +249,9 @@ impl AssetStore {
                         Ok(text) => {
                             texts.insert(entry.name.clone(), Arc::from(text));
                         }
-                        Err(e) => problems.push((entry.name.clone(), e.to_string())),
+                        Err(e) => {
+                            problems.push((entry.name.clone(), e.to_string()))
+                        }
                     }
                 }
                 EntryKind::File { url, sha256 } => {
@@ -340,9 +365,13 @@ impl AssetStore {
         let permits = Arc::new(Semaphore::new(6));
         let mut set = JoinSet::new();
         for (url, sha256) in wanted {
-            let (client, dir, permits) = (client.clone(), self.dir.join("files"), permits.clone());
+            let (client, dir, permits) =
+                (client.clone(), self.dir.join("files"), permits.clone());
             set.spawn(async move {
-                let _permit = permits.acquire_owned().await.expect("semaphore open");
+                let _permit = permits
+                    .acquire_owned()
+                    .await
+                    .expect("semaphore open");
                 fetch_verified(&client, &dir, &url, sha256.as_deref())
                     .await
                     .map(|_| ())
@@ -393,7 +422,10 @@ impl AssetStore {
         name: &str,
     ) -> Option<Vec<u8>> {
         let file = self.files.get(name)?;
-        let path = self.dir.join("files").join(file.sha256.as_deref()?);
+        let path = self
+            .dir
+            .join("files")
+            .join(file.sha256.as_deref()?);
         let bytes = fs::read(path).ok()?;
         (sha256_hex(&bytes) == file.sha256.as_deref()?).then_some(bytes)
     }
@@ -412,7 +444,10 @@ impl AssetStore {
         )
         .await?;
         let key = sha256_hex(&woff2);
-        let cached = self.dir.join("fonts").join(format!("{key}.ttf"));
+        let cached = self
+            .dir
+            .join("fonts")
+            .join(format!("{key}.ttf"));
         if let Ok(ttf) = tokio_fs::read(&cached).await {
             return Ok(ttf);
         }
@@ -486,14 +521,19 @@ pub async fn fetch_manifest(
             }
             Err(network) => {
                 if let Ok(bytes) = tokio_fs::read(&cache_path).await {
-                    return Ok((serde_json::from_slice(&bytes)?, ManifestSource::Cache));
+                    return Ok((
+                        serde_json::from_slice(&bytes)?,
+                        ManifestSource::Cache,
+                    ));
                 }
                 override_failure = Some(network.to_string());
             }
         }
     }
     match config.embedded_manifest {
-        Some(json) => Ok((serde_json::from_str(json)?, ManifestSource::Embedded)),
+        Some(json) => {
+            Ok((serde_json::from_str(json)?, ManifestSource::Embedded))
+        }
         None => Err(Error::NoManifest(override_failure.unwrap_or_else(|| {
             "this build embeds no manifest and no override URL is set".into()
         }))),
@@ -515,9 +555,13 @@ async fn fetch_chunks(
     let permits = Arc::new(Semaphore::new(6));
     let mut set = JoinSet::new();
     for (index, chunk) in chunks.iter().cloned().enumerate() {
-        let (client, dir, permits) = (client.clone(), dir.to_path_buf(), permits.clone());
+        let (client, dir, permits) =
+            (client.clone(), dir.to_path_buf(), permits.clone());
         set.spawn(async move {
-            let _permit = permits.acquire_owned().await.expect("semaphore open");
+            let _permit = permits
+                .acquire_owned()
+                .await
+                .expect("semaphore open");
             (
                 index,
                 fetch_verified(
@@ -533,7 +577,8 @@ async fn fetch_chunks(
     let mut bytes: Vec<Option<Vec<u8>>> = vec![None; total];
     let mut done = 0;
     while let Some(joined) = set.join_next().await {
-        let (index, result) = joined.map_err(|e| IoError::other(e.to_string()))?;
+        let (index, result) =
+            joined.map_err(|e| IoError::other(e.to_string()))?;
         bytes[index] = Some(result?);
         done += 1;
         on_progress(Progress {
@@ -555,8 +600,11 @@ pub async fn fetch_file(
     name: &str,
 ) -> Result<PathBuf> {
     let (url, sha256) = file_entry(manifest, name)?;
-    let bytes = fetch_verified(client, &cache_dir.join("files"), url, sha256).await?;
-    Ok(cache_dir.join("files").join(sanitize(&sha256_hex(&bytes))))
+    let bytes =
+        fetch_verified(client, &cache_dir.join("files"), url, sha256).await?;
+    Ok(cache_dir
+        .join("files")
+        .join(sanitize(&sha256_hex(&bytes))))
 }
 
 pub fn cached_file(
@@ -565,7 +613,9 @@ pub fn cached_file(
     name: &str,
 ) -> Option<PathBuf> {
     let (_, sha256) = file_entry(manifest, name).ok()?;
-    let path = cache_dir.join("files").join(sanitize(sha256?));
+    let path = cache_dir
+        .join("files")
+        .join(sanitize(sha256?));
     let bytes = fs::read(&path).ok()?;
     (sha256_hex(&bytes) == sha256?).then_some(path)
 }
@@ -585,8 +635,12 @@ pub fn cache_ready(
     cache_dir: &Path,
 ) -> bool {
     let chunks_present = manifest.chunks.iter().all(|c| {
-        fs::metadata(cache_dir.join("chunks").join(sanitize(&c.sha256)))
-            .is_ok_and(|m| m.len() == c.size)
+        fs::metadata(
+            cache_dir
+                .join("chunks")
+                .join(sanitize(&c.sha256)),
+        )
+        .is_ok_and(|m| m.len() == c.size)
     });
     let fonts_present = manifest
         .entries
@@ -608,7 +662,10 @@ pub fn cache_ready(
         .all(|e| match &e.kind {
             EntryKind::File {
                 sha256: Some(sha), ..
-            } => cache_dir.join("files").join(sanitize(sha)).is_file(),
+            } => cache_dir
+                .join("files")
+                .join(sanitize(sha))
+                .is_file(),
             EntryKind::File { sha256: None, .. } => false,
             _ => true,
         });
@@ -631,7 +688,9 @@ async fn fetch_verified(
             let _ = tokio_fs::remove_file(&path).await;
         }
     }
-    let response = shaped(client.get(url), url).send().await?;
+    let response = shaped(client.get(url), url)
+        .send()
+        .await?;
     if !response.status().is_success() {
         return Err(Error::Status {
             url: url.to_string(),
@@ -764,7 +823,8 @@ mod tests {
 
     #[tokio::test]
     async fn file_cache_is_checked_before_any_network_use() {
-        let dir = env::temp_dir().join(format!("requiem-asset-store-test-{}", process::id()));
+        let dir = env::temp_dir()
+            .join(format!("requiem-asset-store-test-{}", process::id()));
         let _ = std_fs::remove_dir_all(&dir);
         let bytes = b"hello".to_vec();
         let sha = sha256_hex(&bytes);
@@ -781,19 +841,46 @@ mod tests {
         };
         let mut manifest = manifest_with(vec![entry], "unused");
         manifest.chunks.clear();
-        let store =
-            AssetStore::from_chunks(manifest, ManifestSource::Cache, &[], dir.clone()).unwrap();
+        let store = AssetStore::from_chunks(
+            manifest,
+            ManifestSource::Cache,
+            &[],
+            dir.clone(),
+        )
+        .unwrap();
         assert_eq!(store.file_if_cached("image/x"), Some(bytes.clone()));
         let client = wreq::Client::new();
-        assert_eq!(store.file(&client, "image/x").await.unwrap(), bytes);
+        assert_eq!(
+            store
+                .file(&client, "image/x")
+                .await
+                .unwrap(),
+            bytes
+        );
         assert!(matches!(
-            store.file(&client, "image/missing").await,
+            store
+                .file(&client, "image/missing")
+                .await,
             Err(Error::UnknownAsset(_))
         ));
 
-        std_fs::write(dir.join("files").join(sha256_hex(b"hello")), b"corrupt").unwrap();
-        assert!(store.file_if_cached("image/x").is_none());
-        assert!(store.file(&client, "image/x").await.is_err());
+        std_fs::write(
+            dir.join("files")
+                .join(sha256_hex(b"hello")),
+            b"corrupt",
+        )
+        .unwrap();
+        assert!(
+            store
+                .file_if_cached("image/x")
+                .is_none()
+        );
+        assert!(
+            store
+                .file(&client, "image/x")
+                .await
+                .is_err()
+        );
         let _ = std_fs::remove_dir_all(&dir);
     }
 }

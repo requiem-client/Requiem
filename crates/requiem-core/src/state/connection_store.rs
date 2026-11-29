@@ -40,7 +40,8 @@ impl Store for ConnectionStore {
                 auth_session_id_hash,
                 ..
             } => {
-                self.auth_session_id_hash.set(auth_session_id_hash.clone());
+                self.auth_session_id_hash
+                    .set(auth_session_id_hash.clone());
                 self.ready.set(true);
             }
 

@@ -1,23 +1,29 @@
-use std::sync::Arc;
-use std::time;
-use std::time::SystemTime;
+use std::{
+    sync::Arc,
+    time,
+    time::SystemTime,
+};
 
 use async_trait::async_trait;
-use base64::Engine as _;
-use base64::engine::general_purpose;
+use base64::{
+    Engine as _,
+    engine::general_purpose,
+};
 use jsonwebtoken::{
     Algorithm,
     DecodingKey,
     EncodingKey,
     Header,
 };
-use requiem_update_server::auth::{
-    Authenticator,
-    GithubOidc,
-    KeyProvider,
-    OidcPolicy,
+use requiem_update_server::{
+    auth::{
+        Authenticator,
+        GithubOidc,
+        KeyProvider,
+        OidcPolicy,
+    },
+    error::ApiError,
 };
-use requiem_update_server::error::ApiError;
 use serde_json::{
     Value,
     json,
@@ -35,7 +41,8 @@ impl KeyProvider for Keys {
         &self,
         kid: &str,
     ) -> Option<DecodingKey> {
-        (kid == "test-kid").then(|| DecodingKey::from_rsa_pem(PUBLIC.as_bytes()).unwrap())
+        (kid == "test-kid")
+            .then(|| DecodingKey::from_rsa_pem(PUBLIC.as_bytes()).unwrap())
     }
 }
 
@@ -105,7 +112,10 @@ fn without(
     mut claims: Value,
     key: &str,
 ) -> Value {
-    claims.as_object_mut().unwrap().remove(key);
+    claims
+        .as_object_mut()
+        .unwrap()
+        .remove(key);
     claims
 }
 
@@ -129,7 +139,9 @@ async fn a_job_of_the_right_repository_environment_and_workflow_is_accepted() {
     let identity = with(
         good_claims(),
         "job_workflow_ref",
-        json!("owner/repo/.github/workflows/desktop-identity.yml@refs/heads/main"),
+        json!(
+            "owner/repo/.github/workflows/desktop-identity.yml@refs/heads/main"
+        ),
     );
     assert!(
         auth(policy())
@@ -140,7 +152,8 @@ async fn a_job_of_the_right_repository_environment_and_workflow_is_accepted() {
 }
 
 #[tokio::test]
-async fn tokens_that_are_not_for_this_server_or_not_from_the_right_job_are_refused() {
+async fn tokens_that_are_not_for_this_server_or_not_from_the_right_job_are_refused()
+ {
     let a = auth(policy());
     let cases: Vec<(&str, String, u16)> = vec![
         (
@@ -206,7 +219,9 @@ async fn tokens_that_are_not_for_this_server_or_not_from_the_right_job_are_refus
                 &with(
                     good_claims(),
                     "job_workflow_ref",
-                    json!("owner/repo/.github/workflows/other.yml@refs/heads/main"),
+                    json!(
+                        "owner/repo/.github/workflows/other.yml@refs/heads/main"
+                    ),
                 ),
                 "test-kid",
             ),
@@ -218,7 +233,9 @@ async fn tokens_that_are_not_for_this_server_or_not_from_the_right_job_are_refus
                 &with(
                     good_claims(),
                     "job_workflow_ref",
-                    json!("evil/repo/.github/workflows/release.yml@refs/heads/main"),
+                    json!(
+                        "evil/repo/.github/workflows/release.yml@refs/heads/main"
+                    ),
                 ),
                 "test-kid",
             ),
@@ -236,7 +253,9 @@ async fn tokens_that_are_not_for_this_server_or_not_from_the_right_job_are_refus
 async fn an_unsigned_or_differently_signed_token_is_refused() {
     let a = auth(policy());
 
-    let enc = |v: &Value| general_purpose::URL_SAFE_NO_PAD.encode(serde_json::to_vec(v).unwrap());
+    let enc = |v: &Value| {
+        general_purpose::URL_SAFE_NO_PAD.encode(serde_json::to_vec(v).unwrap())
+    };
     let none = format!(
         "{}.{}.",
         enc(&json!({"alg": "none", "kid": "test-kid"})),
@@ -246,7 +265,13 @@ async fn an_unsigned_or_differently_signed_token_is_refused() {
 
     let genuine = token(&good_claims(), "test-kid");
     let (head, _) = genuine.rsplit_once('.').unwrap();
-    assert_eq!(status(a.authenticate(&format!("{head}.AAAA")).await), 401);
+    assert_eq!(
+        status(
+            a.authenticate(&format!("{head}.AAAA"))
+                .await
+        ),
+        401
+    );
 
     let mut header = Header::new(Algorithm::HS256);
     header.kid = Some("test-kid".into());
@@ -260,7 +285,8 @@ async fn an_unsigned_or_differently_signed_token_is_refused() {
 }
 
 #[tokio::test]
-async fn without_an_environment_or_workflow_restriction_only_the_repository_counts() {
+async fn without_an_environment_or_workflow_restriction_only_the_repository_counts()
+ {
     let loose = OidcPolicy {
         environment: None,
         workflows: vec![],

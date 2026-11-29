@@ -1,14 +1,20 @@
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    create_effect,
+use requiem_ui::{
+    signal::{
+        Effect,
+        Signal,
+        create_effect,
+    },
+    widget::WidgetTree,
 };
-use requiem_ui::widget::WidgetTree;
 
-use crate::models::Id;
-use crate::models::id::marker::ChannelMarker;
-use crate::net_profile;
-use crate::state::AppState;
+use crate::{
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    net_profile,
+    state::AppState,
+};
 
 pub fn track_displayed_channel(
     tree: &mut WidgetTree,
@@ -18,7 +24,8 @@ pub fn track_displayed_channel(
     let state = state.clone();
     create_effect(
         move |_| {
-            let channel = super::displayed_channel(&state, selected_channel.get());
+            let channel =
+                super::displayed_channel(&state, selected_channel.get());
 
             net_profile::set_route(&match &channel {
                 Some(channel) => match channel.guild_id {

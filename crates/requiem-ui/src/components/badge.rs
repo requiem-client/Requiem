@@ -1,21 +1,25 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
-
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use crate::classes::badge as cls;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::{
-    BoxWidget,
-    GradientRingWidget,
+
+use super::{
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::badge as cls,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
+    widget::primitives::{
+        BoxWidget,
+        GradientRingWidget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -94,13 +98,21 @@ pub fn badge(props: BadgeProps) -> Node {
     };
 
     let ring = match props.variant {
-        BadgeVariant::Rare => Some((rgb(0x58, 0x65, 0xF2), rgb(0x2D, 0x35, 0xAD))),
-        BadgeVariant::Epic => Some((rgb(0xFF, 0x4C, 0xD2), rgb(0xA0, 0x56, 0xF2))),
-        BadgeVariant::Mythic => Some((rgb(0xFF, 0xE0, 0x47), rgb(0xFE, 0x6E, 0x0D))),
+        BadgeVariant::Rare => {
+            Some((rgb(0x58, 0x65, 0xF2), rgb(0x2D, 0x35, 0xAD)))
+        }
+        BadgeVariant::Epic => {
+            Some((rgb(0xFF, 0x4C, 0xD2), rgb(0xA0, 0x56, 0xF2)))
+        }
+        BadgeVariant::Mythic => {
+            Some((rgb(0xFF, 0xE0, 0x47), rgb(0xFE, 0x6E, 0x0D)))
+        }
         _ => None,
     };
     let mut node = match ring {
-        Some((start, end)) => Node::new("div", GradientRingWidget::new(start, end, -78.0)),
+        Some((start, end)) => {
+            Node::new("div", GradientRingWidget::new(start, end, -78.0))
+        }
         None => Node::new("div", BoxWidget),
     }
     .class(cls::BADGE)

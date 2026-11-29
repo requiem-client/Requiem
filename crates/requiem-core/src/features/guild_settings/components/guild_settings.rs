@@ -1,56 +1,63 @@
-use std::cell::Cell;
-use std::future::Future;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Duration;
 use std::{
+    cell::Cell,
     collections,
     env,
+    future::Future,
     mem,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
 
 use requiem_i18n::key;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer;
-use requiem_ui::widget::anim::ToggleState;
-
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Guild,
-    Id,
-    Permissions,
-    Role,
-};
-use crate::query::QueryClient;
-use crate::rest;
-use crate::rest::endpoints::guilds::{
-    self,
-    RoleEdit,
-};
-use crate::rest::endpoints::users;
-use crate::rest::{
-    HttpClient,
-    endpoints,
-};
-use crate::state::{
-    Action,
-    AppState,
-};
-use crate::ui::{
-    PendingImage,
-    PendingUpload,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
+    widget::anim::ToggleState,
 };
 
-pub const SERVER_PROFILE_PAGE: &str = requiem_i18n::key!("guild-settings-server-profile");
+use crate::{
+    models::{
+        Guild,
+        Id,
+        Permissions,
+        Role,
+        id::marker::{
+            GuildMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    query::QueryClient,
+    rest,
+    rest::{
+        HttpClient,
+        endpoints,
+        endpoints::{
+            guilds::{
+                self,
+                RoleEdit,
+            },
+            users,
+        },
+    },
+    state::{
+        Action,
+        AppState,
+    },
+    ui::{
+        PendingImage,
+        PendingUpload,
+    },
+};
+
+pub const SERVER_PROFILE_PAGE: &str =
+    requiem_i18n::key!("guild-settings-server-profile");
 pub const INVITES_PAGE: &str = requiem_i18n::key!("guild-settings-invites");
 pub const ROLES_PAGE: &str = requiem_i18n::key!("guild-settings-roles");
 
@@ -168,8 +175,14 @@ impl ProfileDraft {
         Self {
             name: guild.name.clone(),
             saved_name: guild.name.clone(),
-            description: guild.description.clone().unwrap_or_default(),
-            saved_description: guild.description.clone().unwrap_or_default(),
+            description: guild
+                .description
+                .clone()
+                .unwrap_or_default(),
+            saved_description: guild
+                .description
+                .clone()
+                .unwrap_or_default(),
             traits: vec![String::new(); TRAIT_SLOTS],
             saved_traits: vec![String::new(); TRAIT_SLOTS],
             ..Default::default()
@@ -329,11 +342,14 @@ pub fn run<T, Fut>(
     T: Send + 'static,
     Fut: Future<Output = Result<T, String>> + Send + 'static,
 {
-    let slot: Arc<Mutex<Option<Result<T, String>>>> = Arc::new(Mutex::new(None));
+    let slot: Arc<Mutex<Option<Result<T, String>>>> =
+        Arc::new(Mutex::new(None));
     let writer = slot.clone();
     queries.mutate(Vec::new(), move || async move {
         let result = work().await;
-        *writer.lock().expect("result mutex poisoned") = Some(result);
+        *writer
+            .lock()
+            .expect("result mutex poisoned") = Some(result);
         Ok::<(), String>(())
     });
     poll(slot, Box::new(done), 0);
@@ -345,7 +361,10 @@ fn poll<T: Send + 'static>(
     attempt: u32,
 ) {
     timer::set_timeout(Duration::from_millis(60), move || {
-        let result = slot.lock().expect("result mutex poisoned").take();
+        let result = slot
+            .lock()
+            .expect("result mutex poisoned")
+            .take();
         match result {
             Some(result) => done(result),
             None if attempt < 600 => poll(slot, done, attempt + 1),
@@ -364,17 +383,23 @@ pub fn save_role(
     if !draft.dirty() {
         return;
     }
-    let (http, edit, role_id) = (http.clone(), draft.current.clone(), draft.role_id);
+    let (http, edit, role_id) =
+        (http.clone(), draft.current.clone(), draft.role_id);
     let sent = edit.clone();
     s.error.set(None);
     run(
         queries,
-        move || async move { guilds::update_role(&http, guild_id, role_id, &edit).await },
+        move || async move {
+            guilds::update_role(&http, guild_id, role_id, &edit).await
+        },
         move |result| {
             let s = state();
             match result {
                 Ok(_) => s.draft.update(|d| {
-                    if let Some(d) = d.as_mut().filter(|d| d.role_id == role_id) {
+                    if let Some(d) = d
+                        .as_mut()
+                        .filter(|d| d.role_id == role_id)
+                    {
                         d.saved = sent;
                     }
                 }),
@@ -476,7 +501,9 @@ pub fn role_members(
     queries
         .query_default::<Vec<Id<UserMarker>>, _, rest::RestError>(
             &members_key(guild_id, role_id),
-            move || async move { guilds::role_member_ids(&http, guild_id, role_id).await },
+            move || async move {
+                guilds::role_member_ids(&http, guild_id, role_id).await
+            },
         )
         .data
 }
@@ -492,7 +519,9 @@ pub fn add_members(
     let q = queries.clone();
     run(
         queries,
-        move || async move { guilds::add_role_members(&http, guild_id, role_id, &ids).await },
+        move || async move {
+            guilds::add_role_members(&http, guild_id, role_id, &ids).await
+        },
         move |result| {
             let s = state();
             match result {
@@ -541,7 +570,10 @@ pub fn seed_profile(profile: &guilds::GuildProfile) {
     }
     s.profile.update(|d| {
         d.seeded = true;
-        d.description = profile.description.clone().unwrap_or_default();
+        d.description = profile
+            .description
+            .clone()
+            .unwrap_or_default();
         d.saved_description = d.description.clone();
         let mut traits: Vec<String> = profile
             .traits
@@ -575,7 +607,10 @@ pub fn profile(
             &profile_key(guild_id),
             move || async move {
                 match guilds::get_guild_profile(&http, guild_id).await {
-                    Err(_) if env::var_os("REQUIEM_SPOOF_PERMISSIONS").is_some() => {
+                    Err(_)
+                        if env::var_os("REQUIEM_SPOOF_PERMISSIONS")
+                            .is_some() =>
+                    {
                         Ok(guilds::GuildProfile {
                             member_count: 3,
                             online_count: 2,
@@ -609,7 +644,10 @@ pub fn save_profile(
         .enumerate()
         .filter(|(_, label)| !label.trim().is_empty())
         .map(|(index, label)| {
-            let kept = d.traits_full.iter().find(|t| t.label == *label);
+            let kept = d
+                .traits_full
+                .iter()
+                .find(|t| t.label == *label);
             guilds::GuildTrait {
                 emoji_id: kept.and_then(|t| t.emoji_id),
                 emoji_name: kept.and_then(|t| t.emoji_name.clone()),
@@ -636,7 +674,9 @@ pub fn save_profile(
     s.error.set(None);
     run(
         queries,
-        move || async move { guilds::update_guild_profile(&http, guild_id, &edit).await },
+        move || async move {
+            guilds::update_guild_profile(&http, guild_id, &edit).await
+        },
         move |result| {
             let s = state();
             match result {
@@ -647,7 +687,9 @@ pub fn save_profile(
                     d.saved_private = d.private;
                     d.saved_brand = d.brand;
                     d.icon = match mem::take(&mut d.icon) {
-                        PendingImage::Set(upload) => PendingImage::Saved(upload),
+                        PendingImage::Set(upload) => {
+                            PendingImage::Saved(upload)
+                        }
                         other => other,
                     };
                 }),
@@ -666,7 +708,9 @@ pub fn can_grant(
     guild: &Guild,
     flag: Permissions,
 ) -> bool {
-    app.permissions.guild_permissions(guild).contains(flag)
+    app.permissions
+        .guild_permissions(guild)
+        .contains(flag)
 }
 
 pub fn everyone_id(guild_id: Id<GuildMarker>) -> Id<RoleMarker> {
@@ -692,7 +736,9 @@ pub fn can_access(
     guild: &Guild,
 ) -> bool {
     let bits = app.permissions.guild_permissions(guild);
-    SETTINGS_ACCESS.iter().any(|flag| bits.contains(*flag))
+    SETTINGS_ACCESS
+        .iter()
+        .any(|flag| bits.contains(*flag))
 }
 
 pub fn can_see_page(
@@ -716,7 +762,9 @@ fn page_permission(page: &str) -> Option<Permissions> {
             Permissions::MANAGE_GUILD_EXPRESSIONS
         }
         p if p == key!("guild-settings-roles") => Permissions::MANAGE_ROLES,
-        p if p == key!("guild-settings-audit-log") => Permissions::VIEW_AUDIT_LOG,
+        p if p == key!("guild-settings-audit-log") => {
+            Permissions::VIEW_AUDIT_LOG
+        }
         p if p == key!("guild-settings-bans") => Permissions::BAN_MEMBERS,
         p if p == key!("guild-settings-server-profile")
             || p == key!("guild-settings-server-tag")
@@ -761,7 +809,8 @@ mod tests {
     fn a_role_draft_is_dirty_only_when_it_differs_and_reset_undoes_it() {
         let mut draft = RoleDraft::of(&role());
         assert!(!draft.dirty());
-        draft.current.permissions = draft.current.permissions | Permissions::BAN_MEMBERS;
+        draft.current.permissions =
+            draft.current.permissions | Permissions::BAN_MEMBERS;
         assert!(draft.dirty());
         draft.reset();
         assert!(!draft.dirty());
@@ -792,7 +841,9 @@ mod tests {
             Some(Permissions::MANAGE_GUILD_EXPRESSIONS)
         );
         assert_eq!(
-            page_permission(requiem_i18n::key!("guild-settings-server-profile")),
+            page_permission(requiem_i18n::key!(
+                "guild-settings-server-profile"
+            )),
             Some(Permissions::MANAGE_GUILD)
         );
         assert_eq!(page_permission("not-a-page"), None);

@@ -1,6 +1,8 @@
 use super::container::div;
-use crate::classes::stack as cls;
-use crate::node::Node;
+use crate::{
+    classes::stack as cls,
+    node::Node,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Space(pub f32);
@@ -285,16 +287,18 @@ mod tests {
     };
 
     use super::*;
-    use crate::style::{
-        ComputedStyle,
-        cascade,
-        parser,
-    };
-    use crate::widget::WidgetTree;
-    use crate::widget::primitives::BoxWidget;
     use crate::{
         layout,
         paint,
+        style::{
+            ComputedStyle,
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
 
     #[test]
@@ -312,9 +316,12 @@ mod tests {
 
     #[test]
     fn lays_out_with_gap_direction_and_padding() {
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        tree.nodes[root].classes.push("root".to_string());
+        tree.nodes[root]
+            .classes
+            .push("root".to_string());
         let child = || div().style("width: 20px; height: 10px; flex-shrink: 0");
         let row = tree.mount(
             root,

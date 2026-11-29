@@ -1,23 +1,27 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::Canvas;
 
 use super::box_paint::paint_box;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::anim::ease_out;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ease_out,
+    },
 };
 
 struct Surface {
@@ -89,11 +93,13 @@ impl Widget for PopoverPanelWidget {
         self.identity = Some(identity.to_string());
         SURFACES.with(|surfaces| {
             let mut surfaces = surfaces.borrow_mut();
-            let surface = surfaces.entry(identity.to_string()).or_insert(Surface {
-                opened_at: self.opened_at,
-                alive: 0,
-                gone_at: None,
-            });
+            let surface = surfaces
+                .entry(identity.to_string())
+                .or_insert(Surface {
+                    opened_at: self.opened_at,
+                    alive: 0,
+                    gone_at: None,
+                });
             let continuing = surface.alive > 0
                 || surface
                     .gone_at
@@ -137,7 +143,9 @@ impl Widget for PopoverPanelWidget {
     }
 
     fn paint_group_transform(&self) -> Option<(f32, f32, f32, f32)> {
-        let raw_t = (self.opened_at.elapsed().as_secs_f32() / DURATION.as_secs_f32()).min(1.0);
+        let raw_t = (self.opened_at.elapsed().as_secs_f32()
+            / DURATION.as_secs_f32())
+        .min(1.0);
 
         if raw_t >= 1.0 {
             return None;

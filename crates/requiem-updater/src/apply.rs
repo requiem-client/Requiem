@@ -1,26 +1,26 @@
-use std::fs::OpenOptions;
-use std::io::{
-    Error,
-    Write,
-};
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::process::{
-    Command,
-    Stdio,
-};
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     env,
     fs,
+    fs::OpenOptions,
     io,
+    io::{
+        Error,
+        Write,
+    },
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
+    process::{
+        Command,
+        Stdio,
+    },
     thread,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use serde::{
@@ -70,7 +70,11 @@ fn files_under(dir: &Path) -> io::Result<Vec<PathBuf>> {
             if entry.file_type()?.is_dir() {
                 walk(base, &path, out)?;
             } else {
-                out.push(path.strip_prefix(base).expect("under base").to_path_buf());
+                out.push(
+                    path.strip_prefix(base)
+                        .expect("under base")
+                        .to_path_buf(),
+                );
             }
         }
         Ok(())
@@ -125,8 +129,9 @@ pub fn swap(
             }
             let old = if target.exists() {
                 let old = old_name(&target);
-                fs::rename(&target, &old)
-                    .map_err(|e| other(format!("cannot move {} aside: {e}", rel.display())))?;
+                fs::rename(&target, &old).map_err(|e| {
+                    other(format!("cannot move {} aside: {e}", rel.display()))
+                })?;
                 Some(
                     old.strip_prefix(install)
                         .expect("under install")
@@ -140,8 +145,9 @@ pub fn swap(
                 target: rel.clone(),
                 old,
             });
-            move_file(&staged.join(&rel), &target)
-                .map_err(|e| other(format!("cannot place {}: {e}", rel.display())))?;
+            move_file(&staged.join(&rel), &target).map_err(|e| {
+                other(format!("cannot place {}: {e}", rel.display()))
+            })?;
         }
         Ok(())
     })();
@@ -165,7 +171,10 @@ pub fn rollback(
         if let Some(old) = &entry.old {
             if let Err(e) = fs::rename(install.join(old), &target) {
                 first_error.get_or_insert_with(|| {
-                    other(format!("cannot restore {}: {e}", entry.target.display()))
+                    other(format!(
+                        "cannot restore {}: {e}",
+                        entry.target.display()
+                    ))
                 });
             }
         }
@@ -215,7 +224,8 @@ pub fn mark_healthy(root: &Path) {
 }
 
 pub fn take_report(root: &Path) -> Option<Report> {
-    let report = serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
+    let report =
+        serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
     let _ = fs::remove_file(root.join(REPORT));
     report
 }
@@ -225,7 +235,11 @@ pub fn sweep_helpers(install: &Path) {
         return;
     };
     for entry in entries.flatten() {
-        if entry.file_name().to_string_lossy().ends_with(HELPER_SUFFIX) {
+        if entry
+            .file_name()
+            .to_string_lossy()
+            .ends_with(HELPER_SUFFIX)
+        {
             let _ = fs::remove_file(entry.path());
         }
     }
@@ -245,7 +259,11 @@ fn log(
 }
 
 fn writable_now(path: &Path) -> bool {
-    !path.exists() || OpenOptions::new().write(true).open(path).is_ok()
+    !path.exists()
+        || OpenOptions::new()
+            .write(true)
+            .open(path)
+            .is_ok()
 }
 
 pub fn wait_until_free(

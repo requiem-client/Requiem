@@ -1,5 +1,7 @@
-use std::env;
-use std::path::PathBuf;
+use std::{
+    env,
+    path::PathBuf,
+};
 
 use anyhow::{
     Context,
@@ -39,7 +41,11 @@ pub fn workspace_root() -> Result<PathBuf> {
     let start = env::current_dir().context("reading current directory")?;
     let mut dir = start.as_path();
     loop {
-        if dir.join("rust-toolchain.toml").is_file() && dir.join("crates").is_dir() {
+        if dir
+            .join("rust-toolchain.toml")
+            .is_file()
+            && dir.join("crates").is_dir()
+        {
             return Ok(dir.to_path_buf());
         }
         match dir.parent() {
@@ -56,7 +62,11 @@ pub async fn command_output(
     program: &str,
     args: &[&str],
 ) -> Option<String> {
-    let output = Command::new(program).args(args).output().await.ok()?;
+    let output = Command::new(program)
+        .args(args)
+        .output()
+        .await
+        .ok()?;
     if !output.status.success() {
         return None;
     }
@@ -79,7 +89,11 @@ pub async fn command_output_all(
     program: &str,
     args: &[&str],
 ) -> Option<String> {
-    let output = Command::new(program).args(args).output().await.ok()?;
+    let output = Command::new(program)
+        .args(args)
+        .output()
+        .await
+        .ok()?;
     Some(format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),

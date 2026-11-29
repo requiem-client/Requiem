@@ -1,8 +1,10 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{
@@ -115,7 +117,9 @@ pub fn cubic_bezier(
     };
     let sample_dx = |p: f32| {
         let inv = 1.0 - p;
-        3.0 * inv * inv * x1 + 6.0 * inv * p * (x2 - x1) + 3.0 * p * p * (1.0 - x2)
+        3.0 * inv * inv * x1
+            + 6.0 * inv * p * (x2 - x1)
+            + 3.0 * p * p * (1.0 - x2)
     };
 
     let mut p = t;
@@ -200,7 +204,9 @@ impl ColorTransition {
         let now = Instant::now();
         if self.target.get() != Some(wanted) {
             let from = match self.target.get() {
-                Some(prev_target) => lerp_color(self.from.get(), prev_target, self.progress(now)),
+                Some(prev_target) => {
+                    lerp_color(self.from.get(), prev_target, self.progress(now))
+                }
                 None => wanted,
             };
             self.from.set(from);
@@ -249,7 +255,9 @@ impl FloatTransition {
         let now = Instant::now();
         if self.target.get() != Some(wanted) {
             let from = match self.target.get() {
-                Some(prev_target) => lerp(self.from.get(), prev_target, self.progress(now)),
+                Some(prev_target) => {
+                    lerp(self.from.get(), prev_target, self.progress(now))
+                }
                 None => wanted,
             };
             self.from.set(from);
@@ -279,7 +287,9 @@ impl ToggleState {
         let now = Instant::now();
         Self {
             on,
-            changed_at: now.checked_sub(SETTLED_AGE).unwrap_or(now),
+            changed_at: now
+                .checked_sub(SETTLED_AGE)
+                .unwrap_or(now),
         }
     }
 

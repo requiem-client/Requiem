@@ -1,12 +1,12 @@
-use audiopus::coder::{
-    Decoder,
-    Encoder,
-};
 use audiopus::{
     Application,
     Bitrate,
     Channels,
     SampleRate,
+    coder::{
+        Decoder,
+        Encoder,
+    },
 };
 
 pub const SAMPLE_RATE: u32 = 48_000;
@@ -21,7 +21,11 @@ pub struct OpusEncoder {
 
 impl OpusEncoder {
     pub fn new() -> Result<Self, audiopus::Error> {
-        let mut enc = Encoder::new(SampleRate::Hz48000, Channels::Mono, Application::Voip)?;
+        let mut enc = Encoder::new(
+            SampleRate::Hz48000,
+            Channels::Mono,
+            Application::Voip,
+        )?;
 
         enc.set_bitrate(Bitrate::BitsPerSecond(64_000))?;
         Ok(Self { enc })
@@ -55,7 +59,8 @@ impl OpusDecoder {
     ) -> Result<usize, audiopus::Error> {
         let packet = audiopus::packet::Packet::try_from(packet)?;
         let signals = audiopus::MutSignals::try_from(output)?;
-        self.dec.decode_float(Some(packet), signals, false)
+        self.dec
+            .decode_float(Some(packet), signals, false)
     }
 
     pub fn decode_lost(
@@ -63,7 +68,8 @@ impl OpusDecoder {
         output: &mut [f32],
     ) -> Result<usize, audiopus::Error> {
         let signals = audiopus::MutSignals::try_from(output)?;
-        self.dec.decode_float(None, signals, false)
+        self.dec
+            .decode_float(None, signals, false)
     }
 }
 
@@ -80,11 +86,15 @@ mod tests {
 
         let silence = vec![0.0f32; FRAME_SAMPLES];
         let mut packet = [0u8; MAX_PACKET];
-        let n = enc.encode(&silence, &mut packet).unwrap();
+        let n = enc
+            .encode(&silence, &mut packet)
+            .unwrap();
         assert!(n > 0 && n < MAX_PACKET);
 
         let mut out = vec![0.0f32; STEREO_FRAME_SAMPLES];
-        let samples = dec.decode(&packet[..n], &mut out).unwrap();
+        let samples = dec
+            .decode(&packet[..n], &mut out)
+            .unwrap();
         assert_eq!(samples, FRAME_SAMPLES);
     }
 }

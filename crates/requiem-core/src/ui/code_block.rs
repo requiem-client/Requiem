@@ -1,9 +1,11 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    ops::Range,
+    rc::Rc,
 };
-use std::ops::Range;
-use std::rc::Rc;
 
 use cosmic_text::{
     Attrs,
@@ -15,26 +17,26 @@ use cosmic_text::{
     Shaping,
     Wrap,
 };
-use requiem_ui::app::current_scale_factor;
-use requiem_ui::event::CursorIcon;
-use requiem_ui::font_system::{
-    GG_SANS_MONO_FAMILY,
-    TextFonts,
-};
-use requiem_ui::glyph_cache::{
-    GlyphCache,
-    paint_glyph,
-};
-use requiem_ui::node::Node;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::primitives::CodeHighlighter;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
+    app::current_scale_factor,
     colors,
+    event::CursorIcon,
+    font_system::{
+        GG_SANS_MONO_FAMILY,
+        TextFonts,
+    },
+    glyph_cache::{
+        GlyphCache,
+        paint_glyph,
+    },
+    node::Node,
     selection,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::CodeHighlighter,
+    },
 };
 use skia_safe::{
     Canvas,
@@ -96,12 +98,17 @@ pub fn segments(text: &str) -> Vec<Segment> {
 
     for idx in 0..out.len() {
         let prev_is_code = idx > 0 && matches!(out[idx - 1], Segment::Code(_));
-        let next_is_code = idx + 1 < out.len() && matches!(out[idx + 1], Segment::Code(_));
+        let next_is_code =
+            idx + 1 < out.len() && matches!(out[idx + 1], Segment::Code(_));
         if let Segment::Text(range) = &mut out[idx] {
-            if prev_is_code && text.as_bytes().get(range.start) == Some(&b'\n') {
+            if prev_is_code && text.as_bytes().get(range.start) == Some(&b'\n')
+            {
                 range.start += 1;
             }
-            if next_is_code && range.end > range.start && text.as_bytes()[range.end - 1] == b'\n' {
+            if next_is_code
+                && range.end > range.start
+                && text.as_bytes()[range.end - 1] == b'\n'
+            {
                 range.end -= 1;
             }
         }
@@ -120,19 +127,20 @@ fn parse_block(
         .bytes()
         .take_while(|b| b.is_ascii_alphanumeric() || *b == b'-')
         .count();
-    let (lang, content_start) = if lang_len > 0 && rest.as_bytes().get(lang_len) == Some(&b'\n') {
-        let mut j = lang_len;
-        while rest.as_bytes().get(j) == Some(&b'\n') {
-            j += 1;
-        }
-        (rest[..lang_len].to_ascii_lowercase(), j)
-    } else {
-        let mut j = 0;
-        while rest.as_bytes().get(j) == Some(&b'\n') {
-            j += 1;
-        }
-        (String::new(), j)
-    };
+    let (lang, content_start) =
+        if lang_len > 0 && rest.as_bytes().get(lang_len) == Some(&b'\n') {
+            let mut j = lang_len;
+            while rest.as_bytes().get(j) == Some(&b'\n') {
+                j += 1;
+            }
+            (rest[..lang_len].to_ascii_lowercase(), j)
+        } else {
+            let mut j = 0;
+            while rest.as_bytes().get(j) == Some(&b'\n') {
+                j += 1;
+            }
+            (String::new(), j)
+        };
     let content = &rest[content_start..];
     let close = content.find("```")?;
     let code = content[..close].trim_end_matches('\n');
@@ -210,7 +218,9 @@ impl Lang {
     fn from_alias(alias: &str) -> Option<Lang> {
         match alias {
             "rust" | "rs" => Some(Lang::Rust),
-            "javascript" | "js" | "jsx" | "mjs" | "cjs" | "node" => Some(Lang::JavaScript),
+            "javascript" | "js" | "jsx" | "mjs" | "cjs" | "node" => {
+                Some(Lang::JavaScript)
+            }
             "typescript" | "ts" => Some(Lang::TypeScript),
             "tsx" => Some(Lang::Tsx),
             "python" | "py" | "python3" => Some(Lang::Python),
@@ -233,7 +243,9 @@ impl Lang {
         match self {
             Lang::Rust => tree_sitter_rust::LANGUAGE.into(),
             Lang::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
-            Lang::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+            Lang::TypeScript => {
+                tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()
+            }
             Lang::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
             Lang::Python => tree_sitter_python::LANGUAGE.into(),
             Lang::Json => tree_sitter_json::LANGUAGE.into(),
@@ -259,7 +271,10 @@ fn highlight(
         return highlight_diff(code);
     }
     let mut parser = Parser::new();
-    if parser.set_language(&lang.language()).is_err() {
+    if parser
+        .set_language(&lang.language())
+        .is_err()
+    {
         return Vec::new();
     }
     let Some(tree) = parser.parse(code, None) else {
@@ -305,7 +320,9 @@ fn walk(
     }
     let kind = node.kind();
 
-    if let Some(h) = classify_direct(kind, node.is_named(), node.child_count() == 0) {
+    if let Some(h) =
+        classify_direct(kind, node.is_named(), node.child_count() == 0)
+    {
         out.push((node.start_byte()..node.end_byte(), h));
         return;
     }
@@ -330,12 +347,17 @@ fn is_string_kind(kind: &str) -> bool {
         || kind.contains("heredoc")
         || matches!(
             kind,
-            "character_literal" | "chunk" | "template_string" | "interpreted_string_literal"
+            "character_literal"
+                | "chunk"
+                | "template_string"
+                | "interpreted_string_literal"
         )
 }
 
 fn is_number_kind(kind: &str) -> bool {
-    kind.contains("number") || kind.contains("integer") || kind.contains("float")
+    kind.contains("number")
+        || kind.contains("integer")
+        || kind.contains("float")
 }
 
 fn is_constant_kind(kind: &str) -> bool {
@@ -542,7 +564,10 @@ fn is_keyword(kind: &str) -> bool {
 fn is_type_kind(kind: &str) -> bool {
     matches!(
         kind,
-        "type_identifier" | "primitive_type" | "class_identifier" | "builtin_type"
+        "type_identifier"
+            | "primitive_type"
+            | "class_identifier"
+            | "builtin_type"
     )
 }
 
@@ -645,7 +670,9 @@ fn classify_identifier_leaf(
                 return Some(Highlight::Type);
             }
         }
-        Some("function") | Some("method") | Some("callee") => return Some(Highlight::Function),
+        Some("function") | Some("method") | Some("callee") => {
+            return Some(Highlight::Function);
+        }
         Some("type") | Some("superclass") => return Some(Highlight::Type),
         _ => {}
     }
@@ -705,7 +732,8 @@ impl CodeBlockWidget {
         let default = Attrs::new()
             .family(Family::Name(GG_SANS_MONO_FAMILY))
             .color(CosmicColor::rgba(ink.r(), ink.g(), ink.b(), ink.a()));
-        let mut spans: Vec<(&str, Attrs)> = Vec::with_capacity(self.highlights.len() + 1);
+        let mut spans: Vec<(&str, Attrs)> =
+            Vec::with_capacity(self.highlights.len() + 1);
         let mut last = 0usize;
         for (range, h) in &self.highlights {
             if range.start > last {
@@ -746,14 +774,20 @@ impl CodeBlockWidget {
             buffers.clear();
             self.theme_seen.set(theme);
         }
-        let index = match buffers.iter().position(|(w, _)| *w == key) {
+        let index = match buffers
+            .iter()
+            .position(|(w, _)| *w == key)
+        {
             Some(index) => index,
             None => {
                 const CACHE_SLOTS: usize = 4;
                 if buffers.len() >= CACHE_SLOTS {
                     buffers.remove(0);
                 }
-                buffers.push((key, self.build_buffer(Wrap::WordOrGlyph, Some(width))));
+                buffers.push((
+                    key,
+                    self.build_buffer(Wrap::WordOrGlyph, Some(width)),
+                ));
                 buffers.len() - 1
             }
         };
@@ -761,9 +795,11 @@ impl CodeBlockWidget {
     }
 
     fn extent(buffer: &Buffer) -> (f32, f32) {
-        buffer.layout_runs().fold((0.0f32, 0.0f32), |(w, h), run| {
-            (w.max(run.line_w), h.max(run.line_top + run.line_height))
-        })
+        buffer
+            .layout_runs()
+            .fold((0.0f32, 0.0f32), |(w, h), run| {
+                (w.max(run.line_w), h.max(run.line_top + run.line_height))
+            })
     }
 
     fn natural_width(&self) -> f32 {
@@ -792,7 +828,9 @@ impl CodeBlockWidget {
                     if let Some(range) = selection::range_for(id) {
                         if let Some((x, w)) = selection_span(&run, range) {
                             let mut paint = Paint::default();
-                            paint.set_color(Color::from_argb(0x80, 0x58, 0x65, 0xF2));
+                            paint.set_color(Color::from_argb(
+                                0x80, 0x58, 0x65, 0xF2,
+                            ));
                             canvas.draw_rect(
                                 Rect::from_xywh(
                                     origin.0 + x * scale,
@@ -806,7 +844,8 @@ impl CodeBlockWidget {
                     }
                 }
                 for glyph in run.glyphs {
-                    let physical = glyph.physical((0.0, run.line_y * scale), scale);
+                    let physical =
+                        glyph.physical((0.0, run.line_y * scale), scale);
                     let color = glyph.color_opt.map_or(default, |c| c);
                     paint_glyph(
                         canvas,
@@ -840,7 +879,8 @@ impl Widget for CodeBlockWidget {
         };
 
         let inner_width = (width - 2.0 * CODE_PADDING).max(1.0);
-        let height = self.with_wrapped_buffer(inner_width, |buffer| Self::extent(buffer).1);
+        let height = self
+            .with_wrapped_buffer(inner_width, |buffer| Self::extent(buffer).1);
         Size {
             width,
             height: height + 2.0 * CODE_PADDING,
@@ -872,11 +912,13 @@ impl Widget for CodeBlockWidget {
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.selection_key().map(|_| CursorIcon::Text)
+        self.selection_key()
+            .map(|_| CursorIcon::Text)
     }
 
     fn selection_key(&self) -> Option<u64> {
-        self.selection_key.filter(|_| !self.code.is_empty())
+        self.selection_key
+            .filter(|_| !self.code.is_empty())
     }
 
     fn selection_offset_at(
@@ -887,7 +929,11 @@ impl Widget for CodeBlockWidget {
     ) -> u64 {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
-            offset_at(buffer, x - rect.x - CODE_PADDING, y - rect.y - CODE_PADDING)
+            offset_at(
+                buffer,
+                x - rect.x - CODE_PADDING,
+                y - rect.y - CODE_PADDING,
+            )
         })
     }
 
@@ -897,9 +943,12 @@ impl Widget for CodeBlockWidget {
     ) -> u64 {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
-            buffer.layout_runs().last().map_or(0, |run| {
-                encode(run.line_i, run.glyphs.last().map_or(0, |g| g.end))
-            })
+            buffer
+                .layout_runs()
+                .last()
+                .map_or(0, |run| {
+                    encode(run.line_i, run.glyphs.last().map_or(0, |g| g.end))
+                })
         })
     }
 
@@ -918,7 +967,9 @@ impl Widget for CodeBlockWidget {
         offset: u64,
     ) -> (u64, u64) {
         let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
-        self.with_wrapped_buffer(inner, |buffer| paragraph_range(buffer, offset))
+        self.with_wrapped_buffer(inner, |buffer| {
+            paragraph_range(buffer, offset)
+        })
     }
 
     fn selection_text(
@@ -959,7 +1010,8 @@ fn selection_span(
     run: &cosmic_text::LayoutRun,
     range: (u64, u64),
 ) -> Option<(f32, f32)> {
-    let ((start_line, start_index), (end_line, end_index)) = (decode(range.0), decode(range.1));
+    let ((start_line, start_index), (end_line, end_index)) =
+        (decode(range.0), decode(range.1));
     if range.0 == range.1 || run.line_i < start_line || run.line_i > end_line {
         return None;
     }
@@ -1001,7 +1053,10 @@ fn offset_at(
         } else {
             runs.last().unwrap_or(first)
         });
-    let mut index = run.glyphs.first().map_or(0, |g| g.start);
+    let mut index = run
+        .glyphs
+        .first()
+        .map_or(0, |g| g.start);
     for glyph in run.glyphs {
         if local_x < glyph.x + glyph.w / 2.0 {
             return encode(run.line_i, glyph.start);
@@ -1042,9 +1097,15 @@ fn selected_text(
     buffer: &Buffer,
     range: (u64, u64),
 ) -> String {
-    let ((start_line, start_index), (end_line, end_index)) = (decode(range.0), decode(range.1));
+    let ((start_line, start_index), (end_line, end_index)) =
+        (decode(range.0), decode(range.1));
     let mut out = String::new();
-    for (line, text) in buffer.lines.iter().map(|l| l.text()).enumerate() {
+    for (line, text) in buffer
+        .lines
+        .iter()
+        .map(|l| l.text())
+        .enumerate()
+    {
         if line < start_line || line > end_line {
             continue;
         }
@@ -1099,11 +1160,15 @@ mod tests {
         let text = "😀 hello\n```rust\nlet café = \"✓\";\n```\n世界";
         let segs = code(text);
         assert_eq!(segs.len(), 3);
-        assert!(matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "😀 hello"));
+        assert!(
+            matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "😀 hello")
+        );
         let block = as_code(&segs[1]).unwrap();
         assert_eq!(block.lang, "rust");
         assert_eq!(block.code, "let café = \"✓\";");
-        assert!(matches!(&segs[2], Segment::Text(r) if &text[r.clone()] == "世界"));
+        assert!(
+            matches!(&segs[2], Segment::Text(r) if &text[r.clone()] == "世界")
+        );
     }
 
     #[test]
@@ -1144,11 +1209,15 @@ mod tests {
         let text = "before\n```js\nlet x = 1;\n```\nafter";
         let segs = code(text);
         assert_eq!(segs.len(), 3);
-        assert!(matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "before"));
+        assert!(
+            matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "before")
+        );
         let block = as_code(&segs[1]).unwrap();
         assert_eq!(block.lang, "js");
         assert_eq!(block.code, "let x = 1;");
-        assert!(matches!(&segs[2], Segment::Text(r) if &text[r.clone()] == "after"));
+        assert!(
+            matches!(&segs[2], Segment::Text(r) if &text[r.clone()] == "after")
+        );
     }
 
     #[test]
@@ -1156,7 +1225,9 @@ mod tests {
         let text = "a\n\n```code```";
         let segs = code(text);
         assert_eq!(segs.len(), 2);
-        assert!(matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "a\n"));
+        assert!(
+            matches!(&segs[0], Segment::Text(r) if &text[r.clone()] == "a\n")
+        );
         assert_eq!(as_code(&segs[1]).unwrap().code, "code");
     }
 
@@ -1188,12 +1259,14 @@ mod tests {
         assert!(
             spans
                 .iter()
-                .any(|(r, h)| *h == Highlight::Keyword && &code[r.clone()] == "fn")
+                .any(|(r, h)| *h == Highlight::Keyword
+                    && &code[r.clone()] == "fn")
         );
         assert!(
             spans
                 .iter()
-                .any(|(r, h)| *h == Highlight::String && &code[r.clone()] == "\"hi\"")
+                .any(|(r, h)| *h == Highlight::String
+                    && &code[r.clone()] == "\"hi\"")
         );
 
         for pair in spans.windows(2) {
@@ -1208,7 +1281,8 @@ mod tests {
         assert!(
             spans
                 .iter()
-                .any(|(r, h)| *h == Highlight::String && &code[r.clone()] == "\"hi\"")
+                .any(|(r, h)| *h == Highlight::String
+                    && &code[r.clone()] == "\"hi\"")
         );
     }
 
@@ -1220,7 +1294,9 @@ mod tests {
             .map(|(r, h)| (&code[r], h))
             .collect();
         assert!(
-            spans.iter().all(|(text, _)| text.len() < code.len() / 2),
+            spans
+                .iter()
+                .all(|(text, _)| text.len() < code.len() / 2),
             "{spans:?}"
         );
         assert!(
@@ -1250,12 +1326,14 @@ mod tests {
         assert!(
             spans
                 .iter()
-                .any(|(r, h)| *h == Highlight::Addition && &code[r.clone()] == "+added")
+                .any(|(r, h)| *h == Highlight::Addition
+                    && &code[r.clone()] == "+added")
         );
         assert!(
             spans
                 .iter()
-                .any(|(r, h)| *h == Highlight::Deletion && &code[r.clone()] == "-removed")
+                .any(|(r, h)| *h == Highlight::Deletion
+                    && &code[r.clone()] == "-removed")
         );
     }
 
@@ -1264,10 +1342,13 @@ mod tests {
         let fonts = TextFonts::new(0);
         let block = CodeBlock {
             lang: "rust".to_string(),
-            code: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".to_string(),
+            code:
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                    .to_string(),
         };
         let lang = Lang::from_alias(&block.lang);
-        let widget = CodeBlockWidget::new(block.code.clone(), lang, &fonts, None);
+        let widget =
+            CodeBlockWidget::new(block.code.clone(), lang, &fonts, None);
         let known = Size {
             width: None,
             height: None,
@@ -1295,10 +1376,9 @@ mod tests {
             narrow.height
         );
         assert!(
-            widget.with_wrapped_buffer(120.0 - 2.0 * CODE_PADDING, |buffer| buffer
-                .layout_runs()
-                .count())
-                > 1
+            widget.with_wrapped_buffer(120.0 - 2.0 * CODE_PADDING, |buffer| {
+                buffer.layout_runs().count()
+            }) > 1
         );
     }
 }

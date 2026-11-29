@@ -1,14 +1,14 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
-};
 use std::{
     io,
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
+    sync::atomic::{
+        AtomicU64,
+        Ordering,
+    },
 };
 
 use axum::body::Body;
@@ -18,20 +18,22 @@ use sha2::{
     Digest,
     Sha256,
 };
-use tokio::fs;
-use tokio::fs::File;
-use tokio::io::{
-    AsyncReadExt,
-    AsyncWriteExt,
+use tokio::{
+    fs,
+    fs::File,
+    io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    },
 };
 
 use crate::error::ApiError;
 
 pub fn release_version(text: &str) -> Option<Version> {
     if text.len() > 64
-        || !text
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
+        || !text.bytes().all(|b| {
+            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+')
+        })
     {
         return None;
     }
@@ -45,9 +47,9 @@ pub fn release_name_ok(name: &str) -> bool {
             .bytes()
             .next()
             .is_some_and(|b| b.is_ascii_alphanumeric())
-        && name
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+        && name.bytes().all(|b| {
+            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-')
+        })
         && !name.contains("..")
 }
 
@@ -60,7 +62,8 @@ pub fn slug_ok(text: &str) -> bool {
 }
 
 pub fn feed_target(file: &str) -> Option<&str> {
-    file.strip_suffix(".json").filter(|t| slug_ok(t))
+    file.strip_suffix(".json")
+        .filter(|t| slug_ok(t))
 }
 
 pub struct Received {
@@ -76,7 +79,10 @@ impl Received {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    bytes
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 pub fn tmp_path(root: &Path) -> PathBuf {
@@ -97,21 +103,30 @@ pub async fn receive(
     fs::create_dir_all(tmp.parent().expect("has a parent"))
         .await
         .map_err(ApiError::internal)?;
-    let mut file = File::create(&tmp).await.map_err(ApiError::internal)?;
+    let mut file = File::create(&tmp)
+        .await
+        .map_err(ApiError::internal)?;
     let (mut hasher, mut size) = (Sha256::new(), 0u64);
     let mut stream = body.into_data_stream();
     let result: Result<(), ApiError> = async {
         while let Some(chunk) = stream.next().await {
-            let chunk =
-                chunk.map_err(|e| ApiError::bad(format!("the upload was interrupted: {e}")))?;
+            let chunk = chunk.map_err(|e| {
+                ApiError::bad(format!("the upload was interrupted: {e}"))
+            })?;
             size += chunk.len() as u64;
             if size > max {
-                return Err(ApiError::TooLarge(format!("more than {max} bytes")));
+                return Err(ApiError::TooLarge(format!(
+                    "more than {max} bytes"
+                )));
             }
             hasher.update(&chunk);
-            file.write_all(&chunk).await.map_err(ApiError::internal)?;
+            file.write_all(&chunk)
+                .await
+                .map_err(ApiError::internal)?;
         }
-        file.flush().await.map_err(ApiError::internal)
+        file.flush()
+            .await
+            .map_err(ApiError::internal)
     }
     .await;
     drop(file);
@@ -135,7 +150,9 @@ pub async fn read_capped(
     let mut out = Vec::new();
     let mut stream = body.into_data_stream();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| ApiError::bad(format!("the upload was interrupted: {e}")))?;
+        let chunk = chunk.map_err(|e| {
+            ApiError::bad(format!("the upload was interrupted: {e}"))
+        })?;
         if out.len() + chunk.len() > max {
             return Err(ApiError::TooLarge(format!("more than {max} bytes")));
         }
@@ -163,9 +180,13 @@ pub async fn commit(
     dest: &Path,
 ) -> Result<(), ApiError> {
     if let Some(dir) = dest.parent() {
-        fs::create_dir_all(dir).await.map_err(ApiError::internal)?;
+        fs::create_dir_all(dir)
+            .await
+            .map_err(ApiError::internal)?;
     }
-    fs::rename(tmp, dest).await.map_err(ApiError::internal)
+    fs::rename(tmp, dest)
+        .await
+        .map_err(ApiError::internal)
 }
 
 pub async fn write_atomic(
@@ -177,7 +198,9 @@ pub async fn write_atomic(
     fs::create_dir_all(tmp.parent().expect("has a parent"))
         .await
         .map_err(ApiError::internal)?;
-    fs::write(&tmp, bytes).await.map_err(ApiError::internal)?;
+    fs::write(&tmp, bytes)
+        .await
+        .map_err(ApiError::internal)?;
     commit(&tmp, dest).await
 }
 
@@ -186,7 +209,10 @@ pub fn parts_dir(
     version: &str,
     name: &str,
 ) -> PathBuf {
-    root.join(".tmp").join("parts").join(version).join(name)
+    root.join(".tmp")
+        .join("parts")
+        .join(version)
+        .join(name)
 }
 
 pub async fn assemble(
@@ -198,22 +224,33 @@ pub async fn assemble(
         .await
         .map_err(ApiError::internal)?;
     let result: Result<(String, u64), ApiError> = async {
-        let mut out = File::create(&tmp).await.map_err(ApiError::internal)?;
+        let mut out = File::create(&tmp)
+            .await
+            .map_err(ApiError::internal)?;
         let (mut hasher, mut size) = (Sha256::new(), 0u64);
         let mut buf = vec![0u8; 256 * 1024];
         for part in parts {
-            let mut file = File::open(part).await.map_err(ApiError::internal)?;
+            let mut file = File::open(part)
+                .await
+                .map_err(ApiError::internal)?;
             loop {
-                let n = file.read(&mut buf).await.map_err(ApiError::internal)?;
+                let n = file
+                    .read(&mut buf)
+                    .await
+                    .map_err(ApiError::internal)?;
                 if n == 0 {
                     break;
                 }
                 hasher.update(&buf[..n]);
-                out.write_all(&buf[..n]).await.map_err(ApiError::internal)?;
+                out.write_all(&buf[..n])
+                    .await
+                    .map_err(ApiError::internal)?;
                 size += n as u64;
             }
         }
-        out.flush().await.map_err(ApiError::internal)?;
+        out.flush()
+            .await
+            .map_err(ApiError::internal)?;
         Ok((hex(&hasher.finalize()), size))
     }
     .await;

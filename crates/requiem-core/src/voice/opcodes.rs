@@ -3,8 +3,10 @@ use serde::{
     Serialize,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
+use crate::models::{
+    Id,
+    id::marker::UserMarker,
+};
 
 pub mod op {
     pub const IDENTIFY: u8 = 0;
@@ -68,7 +70,11 @@ pub mod close {
     pub fn is_fatal(code: u16) -> bool {
         matches!(
             code,
-            AUTHENTICATION_FAILED | INVALID_SESSION | SERVER_NOT_FOUND | SERVER_CRASH | CANCELED
+            AUTHENTICATION_FAILED
+                | INVALID_SESSION
+                | SERVER_NOT_FOUND
+                | SERVER_CRASH
+                | CANCELED
         )
     }
 }

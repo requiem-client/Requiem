@@ -7,21 +7,23 @@ use skia_safe::{
 };
 
 use super::box_paint::paint_box;
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    cubic_bezier,
-    ease_out,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            cubic_bezier,
+            ease_out,
+        },
+    },
 };
 
 const DURATION: Duration = Duration::from_millis(300);
@@ -32,7 +34,12 @@ fn raw_progress(
     toggle: ToggleState,
     duration: Duration,
 ) -> f32 {
-    (toggle.changed_at.elapsed().as_secs_f32() / duration.as_secs_f32()).min(1.0)
+    (toggle
+        .changed_at
+        .elapsed()
+        .as_secs_f32()
+        / duration.as_secs_f32())
+    .min(1.0)
 }
 
 fn open_amount(toggle: ToggleState) -> f32 {
@@ -101,12 +108,15 @@ impl Widget for ModalPanelWidget {
         if self.toggle.on && raw_progress(self.toggle, DURATION) >= 1.0 {
             return None;
         }
-        let scale = INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
+        let scale =
+            INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
         Some((open_amount(self.toggle), scale, scale, 0.5))
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.toggle.on.then_some(CursorIcon::Default)
+        self.toggle
+            .on
+            .then_some(CursorIcon::Default)
     }
 
     fn blocks_descendant_hit_test(&self) -> bool {
@@ -190,7 +200,9 @@ impl Widget for ModalBackdropWidget {
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        self.toggle.on.then_some(CursorIcon::Default)
+        self.toggle
+            .on
+            .then_some(CursorIcon::Default)
     }
 
     fn paint_group_transform(&self) -> Option<(f32, f32, f32, f32)> {

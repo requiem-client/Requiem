@@ -1,93 +1,103 @@
-use std::cell::Cell;
-use std::fs;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::Cell,
+    fs,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_core::sounds::Sound;
-use requiem_core::state::AppState;
-use requiem_core::ui::SettingsUiState;
-use requiem_core::ui::dialog::Dialog;
-use requiem_core::utils::link;
-use requiem_core::utils::voice_settings::{
-    self,
-    AudioSubsystem,
-    InputMode,
-    InputProfile,
-    MAX_PTT_RELEASE_DELAY,
-    VoiceSettings,
-    slider_to_volume,
-    volume_to_slider,
-};
 use requiem_core::{
     models,
     sounds,
+    sounds::Sound,
+    state::AppState,
+    ui::{
+        SettingsUiState,
+        dialog::Dialog,
+    },
+    utils::{
+        link,
+        voice_settings::{
+            self,
+            AudioSubsystem,
+            InputMode,
+            InputProfile,
+            MAX_PTT_RELEASE_DELAY,
+            VoiceSettings,
+            slider_to_volume,
+            volume_to_slider,
+        },
+    },
     voice,
-};
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    AccordionProps,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    ControlItemProps,
-    FormItemProps,
-    MessageTextProps,
-    RadioGroupProps,
-    RadioOption,
-    SelectOption,
-    SelectProps,
-    SliderProps,
-    SwitchProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::BELL;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
 };
 use requiem_ui::{
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        AccordionProps,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        ControlItemProps,
+        FormItemProps,
+        MessageTextProps,
+        RadioGroupProps,
+        RadioOption,
+        SelectOption,
+        SelectProps,
+        SliderProps,
+        SwitchProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+    },
+    control::section,
+    icons::BELL,
+    node::Node,
     signal as requiem_ui_signal,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
     timer,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
 use super::voice_meter;
-use crate::features::user_settings::settings_page::{
-    self,
-    Anchors,
-    Switches,
-    category,
-    plain,
-    rich,
-    setting,
-};
-use crate::shell::classes::{
-    settings_page as settings_page_cls,
-    voice_settings as cls,
+use crate::{
+    features::user_settings::settings_page::{
+        self,
+        Anchors,
+        Switches,
+        category,
+        plain,
+        rich,
+        setting,
+    },
+    shell::classes::{
+        settings_page as settings_page_cls,
+        voice_settings as cls,
+    },
 };
 
 const TROUBLESHOOTING_URL: &str = "https://support.discord.com/hc/en-us/articles/360045138471?utm_source=discord&utm_medium=blog&utm_campaign=2020-06_help-voice-video&utm_content=--t%3Apm";
-const NO_INPUT_URL: &str = "https://support.discord.com/hc/en-us/articles/214925018";
-const SOUNDBOARD_URL: &str = "https://support.discord.com/hc/en-us/articles/12612888127767";
+const NO_INPUT_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/214925018";
+const SOUNDBOARD_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/12612888127767";
 
 const KEYBINDS_LINK: &str = "https://app.invalid/keybinds";
 const PREVIEW_LINK: &str = "https://app.invalid/preview";
@@ -248,7 +258,9 @@ fn settings_page() -> &'static Page {
 
 fn change(f: impl FnOnce(&mut VoiceSettings)) {
     voice_settings::update(f);
-    settings_page().revision.update(|r| *r += 1);
+    settings_page()
+        .revision
+        .update(|r| *r += 1);
 }
 
 fn switch_state(
@@ -261,7 +273,9 @@ fn switch_state(
 fn ensure_ticker(settings_ui: &Signal<SettingsUiState>) {
     fn schedule(settings_ui: Signal<SettingsUiState>) {
         timer::set_timeout(Duration::from_millis(50), move || {
-            if settings_ui.peek().category != requiem_i18n::key!("settings-modal-voice-video") {
+            if settings_ui.peek().category
+                != requiem_i18n::key!("settings-modal-voice-video")
+            {
                 TICKING.with(|t| t.set(false));
                 on_leave();
                 return;
@@ -291,7 +305,8 @@ fn tick() {
             if level > voice::engine::SILENCE_DB {
                 page.last_voice.set(Instant::now());
             }
-            let detecting = page.last_voice.get().elapsed() < Duration::from_secs(2);
+            let detecting =
+                page.last_voice.get().elapsed() < Duration::from_secs(2);
             if page.detecting.peek() != detecting {
                 page.detecting.set(detecting);
             }
@@ -344,7 +359,9 @@ fn start_test() {
 fn stop_test() {
     let page = settings_page();
     voice::engine::set_loopback(false);
-    if page.deafened_for_test.replace(false) && voice::current_channel().is_some() {
+    if page.deafened_for_test.replace(false)
+        && voice::current_channel().is_some()
+    {
         voice::set_deaf(false);
     }
     page.testing.set(false);
@@ -358,11 +375,12 @@ fn toggle(
     disabled: bool,
     set: fn(&mut VoiceSettings, bool),
 ) -> Node {
-    let mut props = SwitchProps::new(switch_state(key, on), move |next: bool| {
-        change(|s| set(s, next))
-    })
-    .label(label)
-    .disabled(disabled);
+    let mut props =
+        SwitchProps::new(switch_state(key, on), move |next: bool| {
+            change(|s| set(s, next))
+        })
+        .label(label)
+        .disabled(disabled);
     props.description_node = description;
     setting(props.build())
 }
@@ -406,7 +424,10 @@ fn list_subtitle(
             .join(", ")
     };
     if titles.len() > limit {
-        return requiem_i18n::t!("voice-settings-list-more", items = joined(&shown));
+        return requiem_i18n::t!(
+            "voice-settings-list-more",
+            items = joined(&shown)
+        );
     }
     match shown.as_slice() {
         [] => String::new(),
@@ -449,7 +470,9 @@ fn voice_category(settings: &VoiceSettings) -> Node {
                 .clone()
                 .unwrap_or_else(|| DEFAULT.into()),
             false,
-            |value| change(|s| s.input_device = (value != DEFAULT).then_some(value)),
+            |value| {
+                change(|s| s.input_device = (value != DEFAULT).then_some(value))
+            },
         ),
     )
     .build();
@@ -463,7 +486,11 @@ fn voice_category(settings: &VoiceSettings) -> Node {
                 .clone()
                 .unwrap_or_else(|| DEFAULT.into()),
             false,
-            |value| change(|s| s.output_device = (value != DEFAULT).then_some(value)),
+            |value| {
+                change(|s| {
+                    s.output_device = (value != DEFAULT).then_some(value)
+                })
+            },
         ),
     )
     .build();
@@ -476,13 +503,17 @@ fn voice_category(settings: &VoiceSettings) -> Node {
         .value(volume_to_slider(settings.input_volume))
         .max(100.0_f32)
         .on_change(|value: f32| {
-            voice_settings::update(|s| s.input_volume = slider_to_volume(value, 100.0))
+            voice_settings::update(|s| {
+                s.input_volume = slider_to_volume(value, 100.0)
+            })
         });
     let speaker_volume = SliderProps::default()
         .value(volume_to_slider(settings.output_volume))
         .max(200.0_f32)
         .on_change(|value: f32| {
-            voice_settings::update(|s| s.output_volume = slider_to_volume(value, 200.0))
+            voice_settings::update(|s| {
+                s.output_volume = slider_to_volume(value, 200.0)
+            })
         });
     let volumes = div().class(cls::SPLIT).children([
         setting(
@@ -509,7 +540,8 @@ fn voice_category(settings: &VoiceSettings) -> Node {
     } else {
         requiem_i18n::t!("voice-settings-mic-test")
     };
-    let mut button = ButtonProps::new(ButtonVariant::Primary, label, toggle_test).build();
+    let mut button =
+        ButtonProps::new(ButtonVariant::Primary, label, toggle_test).build();
     if voice::current_channel().is_some() && !testing {
         button = TooltipProps {
             text: requiem_i18n::t!("voice-settings-mic-test-in-call"),
@@ -531,29 +563,35 @@ fn voice_category(settings: &VoiceSettings) -> Node {
             "[{}]({NO_INPUT_URL})",
             requiem_i18n::t!("voice-settings-mic-test-no-voice-link")
         );
-        div().class(cls::MIC_TEST_NO_VOICE).children([
-            TextProps::styled(
-                requiem_i18n::t!("voice-settings-mic-test-no-voice-title"),
-                TextVariant::TEXT_XS_SEMIBOLD,
-            )
-            .color(TEXT_STRONG)
-            .build(),
-            components::message_text(MessageTextProps {
-                content: format!(
-                    "{} {help}",
-                    requiem_i18n::t!("voice-settings-mic-test-no-voice")
-                ),
-                size: 12.0,
-                line_height: Some(16.0),
-                color: TEXT_SECONDARY,
-                ..Default::default()
-            }),
-        ])
+        div()
+            .class(cls::MIC_TEST_NO_VOICE)
+            .children([
+                TextProps::styled(
+                    requiem_i18n::t!("voice-settings-mic-test-no-voice-title"),
+                    TextVariant::TEXT_XS_SEMIBOLD,
+                )
+                .color(TEXT_STRONG)
+                .build(),
+                components::message_text(MessageTextProps {
+                    content: format!(
+                        "{} {help}",
+                        requiem_i18n::t!("voice-settings-mic-test-no-voice")
+                    ),
+                    size: 12.0,
+                    line_height: Some(16.0),
+                    color: TEXT_SECONDARY,
+                    ..Default::default()
+                }),
+            ])
     };
-    let meter_column = div().class(cls::MIC_TEST_METER_COLUMN).children([
-        voice_meter::mic_test_meter(testing),
-        div().class(cls::MIC_TEST_CAPTION).child(caption),
-    ]);
+    let meter_column = div()
+        .class(cls::MIC_TEST_METER_COLUMN)
+        .children([
+            voice_meter::mic_test_meter(testing),
+            div()
+                .class(cls::MIC_TEST_CAPTION)
+                .child(caption),
+        ]);
     let mut help = rich(
         requiem_i18n::t!(
             "voice-settings-mic-test-help",
@@ -624,20 +662,29 @@ fn input_profile_category(
     .options(options)
     .build();
     rows.push(setting(
-        FormItemProps::new(requiem_i18n::t!("voice-settings-input-profile"), radios).build(),
+        FormItemProps::new(
+            requiem_i18n::t!("voice-settings-input-profile"),
+            radios,
+        )
+        .build(),
     ));
 
     if custom {
         let disabled = effective.mode != InputMode::VoiceActivity;
         let auto = effective.mode_options.auto_threshold;
         let description = if auto {
-            requiem_i18n::t!("voice-settings-input-sensitivity-auto-description")
+            requiem_i18n::t!(
+                "voice-settings-input-sensitivity-auto-description"
+            )
         } else {
-            requiem_i18n::t!("voice-settings-input-sensitivity-manual-description")
+            requiem_i18n::t!(
+                "voice-settings-input-sensitivity-manual-description"
+            )
         };
-        let mut auto_switch = SwitchProps::new(switch_state("auto-threshold", auto), |on: bool| {
-            change(|s| s.mode_options.auto_threshold = on)
-        })
+        let mut auto_switch = SwitchProps::new(
+            switch_state("auto-threshold", auto),
+            |on: bool| change(|s| s.mode_options.auto_threshold = on),
+        )
         .label(requiem_i18n::t!("voice-settings-input-sensitivity-auto"))
         .disabled(disabled);
         auto_switch.description_node = plain(description);
@@ -651,14 +698,17 @@ fn input_profile_category(
                 .overlay(voice_meter::level_fraction)
                 .disabled(disabled)
                 .on_change(|value: f32| {
-                    voice_settings::update(|s| s.mode_options.threshold = value - 100.0)
+                    voice_settings::update(|s| {
+                        s.mode_options.threshold = value - 100.0
+                    })
                 })
                 .build()
         };
         let mut sensitivity = vec![auto_switch.build(), meter];
         if voice::audio::device_names(true).is_empty() {
-            let on_link: Rc<dyn Fn(&str)> =
-                Rc::new(|_url: &str| link::open_url("ms-settings:privacy-microphone"));
+            let on_link: Rc<dyn Fn(&str)> = Rc::new(|_url: &str| {
+                link::open_url("ms-settings:privacy-microphone")
+            });
             let message = rich(
                 requiem_i18n::t!(
                     "voice-settings-no-input-devices",
@@ -674,7 +724,11 @@ fn input_profile_category(
                 .build(),
             );
         }
-        rows.push(setting(div().class(cls::STACK_8).children(sensitivity)));
+        rows.push(setting(
+            div()
+                .class(cls::STACK_8)
+                .children(sensitivity),
+        ));
 
         let value = if effective.noise_suppression {
             "STANDARD"
@@ -691,18 +745,14 @@ fn input_profile_category(
                 requiem_i18n::t!("voice-settings-noise-suppression-none"),
             ),
         ];
-        let control = div().class(cls::NOISE_SELECT).child(select(
-            "noise",
-            options,
-            value.into(),
-            false,
-            |value| {
+        let control = div()
+            .class(cls::NOISE_SELECT)
+            .child(select("noise", options, value.into(), false, |value| {
                 change(|s| {
                     s.noise_cancellation = false;
                     s.noise_suppression = value == "STANDARD";
                 })
-            },
-        ));
+            }));
         let mut field = FormItemProps::new(
             requiem_i18n::t!("voice-settings-noise-suppression"),
             control,
@@ -745,7 +795,9 @@ fn input_profile_category(
             .value(effective.mode_options.delay as f32)
             .max(MAX_PTT_RELEASE_DELAY as f32)
             .on_change(|value: f32| {
-                voice_settings::update(|s| s.mode_options.delay = value.round() as u32)
+                voice_settings::update(|s| {
+                    s.mode_options.delay = value.round() as u32
+                })
             });
         rows.push(setting(
             FormItemProps::new(
@@ -773,8 +825,8 @@ fn input_profile_category(
             ),
         ));
         let title = requiem_i18n::t!("voice-settings-advanced-voice-activity");
-        let ava_disabled =
-            effective.mode != InputMode::VoiceActivity || !effective.mode_options.auto_threshold;
+        let ava_disabled = effective.mode != InputMode::VoiceActivity
+            || !effective.mode_options.auto_threshold;
         advanced.push((
             title.clone(),
             toggle(
@@ -838,7 +890,9 @@ fn input_profile_category(
         AudioSubsystem::Standard.as_str(),
         requiem_i18n::t!("voice-settings-audio-subsystem-standard"),
     )];
-    if voice::audio::asio_available() || settings.audio_subsystem == AudioSubsystem::Asio {
+    if voice::audio::asio_available()
+        || settings.audio_subsystem == AudioSubsystem::Asio
+    {
         subsystems.push(SelectOption::new(
             AudioSubsystem::Asio.as_str(),
             requiem_i18n::t!("voice-settings-audio-subsystem-asio"),
@@ -874,18 +928,32 @@ fn input_profile_category(
         ),
     ));
 
-    let titles: Vec<String> = advanced.iter().map(|(title, _)| title.clone()).collect();
+    let titles: Vec<String> = advanced
+        .iter()
+        .map(|(title, _)| title.clone())
+        .collect();
     let open = page.advanced_open.get();
     rows.push(
         AccordionProps {
             title_closed: requiem_i18n::t!("voice-settings-advanced-show"),
             title_open: requiem_i18n::t!("voice-settings-advanced-hide"),
-            subtitle_closed: Some(list_subtitle(&titles, if custom { 3 } else { 2 })),
+            subtitle_closed: Some(list_subtitle(
+                &titles,
+                if custom { 3 } else { 2 },
+            )),
             open,
-            on_toggle: Rc::new(|| settings_page().advanced_open.update(|o| *o = !*o)),
+            on_toggle: Rc::new(|| {
+                settings_page()
+                    .advanced_open
+                    .update(|o| *o = !*o)
+            }),
             content: div()
                 .class(settings_page_cls::ROWS)
-                .children(advanced.into_iter().map(|(_, node)| node)),
+                .children(
+                    advanced
+                        .into_iter()
+                        .map(|(_, node)| node),
+                ),
         }
         .build(),
     );
@@ -936,8 +1004,12 @@ fn keybind_row(
     .size(ButtonSize::Small)
     .build();
     let mut recorder = div().class(cls::RECORDER).children([
-        div().class(cls::RECORDER_KEYS).child(shown),
-        div().class(cls::RECORDER_BUTTON).child(button),
+        div()
+            .class(cls::RECORDER_KEYS)
+            .child(shown),
+        div()
+            .class(cls::RECORDER_BUTTON)
+            .child(button),
     ]);
     if recording {
         recorder = recorder.class(cls::RECORDER_ACTIVE);
@@ -945,8 +1017,10 @@ fn keybind_row(
 
     let settings_ui = settings_ui.clone();
     let on_link: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| {
-        settings_ui
-            .update(|ui| ui.category = requiem_i18n::key!("settings-modal-system").to_string())
+        settings_ui.update(|ui| {
+            ui.category =
+                requiem_i18n::key!("settings-modal-system").to_string()
+        })
     });
     let mut field = FormItemProps::new(
         requiem_i18n::t!("voice-settings-push-to-talk-keybind"),
@@ -967,8 +1041,13 @@ fn attenuation_fieldset(settings: &VoiceSettings) -> Node {
     let strength = SliderProps::default()
         .value(f32::from(settings.attenuation))
         .max(100.0_f32)
-        .on_change(|value: f32| voice_settings::update(|s| s.attenuation = value.round() as u8));
-    let switch = |key: &'static str, label: String, on: bool, set: fn(&mut VoiceSettings, bool)| {
+        .on_change(|value: f32| {
+            voice_settings::update(|s| s.attenuation = value.round() as u8)
+        });
+    let switch = |key: &'static str,
+                  label: String,
+                  on: bool,
+                  set: fn(&mut VoiceSettings, bool)| {
         SwitchProps::new(switch_state(key, on), move |next: bool| {
             change(|s| set(s, next))
         })
@@ -1039,7 +1118,11 @@ fn camera_category(settings: &VoiceSettings) -> Node {
         }
     };
     let rows = vec![
-        setting(div().class(cls::CAMERA_BOX).child(content)),
+        setting(
+            div()
+                .class(cls::CAMERA_BOX)
+                .child(content),
+        ),
         toggle(
             "always-preview",
             requiem_i18n::t!("voice-settings-always-preview-video"),
@@ -1061,7 +1144,11 @@ fn camera_category(settings: &VoiceSettings) -> Node {
                         .clone()
                         .unwrap_or_else(|| DEFAULT.into()),
                     !available,
-                    |value| change(|s| s.video_device = (value != DEFAULT).then_some(value)),
+                    |value| {
+                        change(|s| {
+                            s.video_device = (value != DEFAULT).then_some(value)
+                        })
+                    },
                 ),
             )
             .build(),
@@ -1082,14 +1169,17 @@ fn streaming_category(settings: &VoiceSettings) -> Node {
         false,
         |s, on| s.sidechain_compression = on,
     )];
-    let mut titles = vec![requiem_i18n::t!("voice-settings-stream-attenuation")];
+    let mut titles =
+        vec![requiem_i18n::t!("voice-settings-stream-attenuation")];
     if settings.sidechain_compression {
         let strength = SliderProps::default()
             .value(f32::from(settings.sidechain_compression_strength))
             .min(1.0_f32)
             .max(100.0_f32)
             .on_change(|value: f32| {
-                voice_settings::update(|s| s.sidechain_compression_strength = value.round() as u8)
+                voice_settings::update(|s| {
+                    s.sidechain_compression_strength = value.round() as u8
+                })
             });
         advanced.push(setting(
             FormItemProps::new(
@@ -1114,12 +1204,22 @@ fn streaming_category(settings: &VoiceSettings) -> Node {
             |s, on| s.stream_previews_disabled = !on,
         ),
         AccordionProps {
-            title_closed: requiem_i18n::t!("voice-settings-streaming-advanced-show"),
-            title_open: requiem_i18n::t!("voice-settings-streaming-advanced-hide"),
+            title_closed: requiem_i18n::t!(
+                "voice-settings-streaming-advanced-show"
+            ),
+            title_open: requiem_i18n::t!(
+                "voice-settings-streaming-advanced-hide"
+            ),
             subtitle_closed: Some(list_subtitle(&titles, 3)),
             open: page.stream_advanced_open.get(),
-            on_toggle: Rc::new(|| settings_page().stream_advanced_open.update(|o| *o = !*o)),
-            content: div().class(settings_page_cls::ROWS).children(advanced),
+            on_toggle: Rc::new(|| {
+                settings_page()
+                    .stream_advanced_open
+                    .update(|o| *o = !*o)
+            }),
+            content: div()
+                .class(settings_page_cls::ROWS)
+                .children(advanced),
         }
         .build(),
     ];
@@ -1131,20 +1231,27 @@ fn sound_row(
     title: &'static str,
     enabled: bool,
 ) -> Node {
-    let preview: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| sounds::preview(sound));
+    let preview: Rc<dyn Fn(&str)> =
+        Rc::new(move |_url: &str| sounds::preview(sound));
     let description = rich(
-        requiem_i18n::t!("voice-settings-preview-sound", onClick = PREVIEW_LINK),
+        requiem_i18n::t!(
+            "voice-settings-preview-sound",
+            onClick = PREVIEW_LINK
+        ),
         Some(preview),
     );
-    let mut props = SwitchProps::new(switch_state(sound.id(), enabled), move |on: bool| {
-        change(|s| {
-            s.disabled_sounds.retain(|id| id != sound.id());
-            if !on {
-                s.disabled_sounds.push(sound.id().to_string());
-            }
+    let mut props =
+        SwitchProps::new(switch_state(sound.id(), enabled), move |on: bool| {
+            change(|s| {
+                s.disabled_sounds
+                    .retain(|id| id != sound.id());
+                if !on {
+                    s.disabled_sounds
+                        .push(sound.id().to_string());
+                }
+            })
         })
-    })
-    .label(requiem_i18n::text(title));
+        .label(requiem_i18n::text(title));
     props.description_node = Some(description);
     setting(props.build())
 }
@@ -1156,7 +1263,11 @@ fn sounds_category(
     let page = settings_page();
     let mut rows = Vec::new();
     let divider = settings_page::divider;
-    for (i, (sound, title)) in SOUNDS.iter().take(SOUNDS_ALWAYS_SHOWN).enumerate() {
+    for (i, (sound, title)) in SOUNDS
+        .iter()
+        .take(SOUNDS_ALWAYS_SHOWN)
+        .enumerate()
+    {
         if i > 0 {
             rows.push(divider());
         }
@@ -1187,12 +1298,24 @@ fn sounds_category(
     rows.push(divider());
     rows.push(
         AccordionProps {
-            title_closed: requiem_i18n::t!("voice-settings-sounds-show", count = count),
-            title_open: requiem_i18n::t!("voice-settings-sounds-hide", count = count),
+            title_closed: requiem_i18n::t!(
+                "voice-settings-sounds-show",
+                count = count
+            ),
+            title_open: requiem_i18n::t!(
+                "voice-settings-sounds-hide",
+                count = count
+            ),
             subtitle_closed: Some(list_subtitle(&titles, 3)),
             open,
-            on_toggle: Rc::new(|| settings_page().sounds_open.update(|o| *o = !*o)),
-            content: div().class(settings_page_cls::LIST).children(more),
+            on_toggle: Rc::new(|| {
+                settings_page()
+                    .sounds_open
+                    .update(|o| *o = !*o)
+            }),
+            content: div()
+                .class(settings_page_cls::LIST)
+                .children(more),
         }
         .build(),
     );
@@ -1204,7 +1327,8 @@ fn sounds_category(
         BELL,
         move || {
             settings_ui.update(|ui| {
-                ui.category = requiem_i18n::key!("settings-modal-notifications").to_string()
+                ui.category = requiem_i18n::key!("settings-modal-notifications")
+                    .to_string()
             })
         },
     ));
@@ -1216,7 +1340,9 @@ fn soundboard_category(settings: &VoiceSettings) -> Node {
         .value(volume_to_slider(settings.soundboard_volume))
         .max(100.0_f32)
         .on_change(|value: f32| {
-            voice_settings::update(|s| s.soundboard_volume = slider_to_volume(value, 100.0))
+            voice_settings::update(|s| {
+                s.soundboard_volume = slider_to_volume(value, 100.0)
+            })
         });
     let mut volume_field = FormItemProps::new(
         requiem_i18n::t!("voice-settings-soundboard-volume"),
@@ -1247,18 +1373,21 @@ fn advanced_category(settings: &VoiceSettings) -> Node {
                 |on: bool| change(|s| s.debug_logging = on),
             )
             .label(requiem_i18n::t!("voice-settings-debug-logging"));
-            props.description_node =
-                plain(requiem_i18n::t!("voice-settings-debug-logging-description"));
+            props.description_node = plain(requiem_i18n::t!(
+                "voice-settings-debug-logging-description"
+            ));
             props.build()
         },
-        div().class(settings_page_cls::BUTTON_ROW).child(
-            ButtonProps::new(
-                ButtonVariant::Secondary,
-                requiem_i18n::t!("voice-settings-show-logs-folder"),
-                move || open_logs(),
-            )
-            .build(),
-        ),
+        div()
+            .class(settings_page_cls::BUTTON_ROW)
+            .child(
+                ButtonProps::new(
+                    ButtonVariant::Secondary,
+                    requiem_i18n::t!("voice-settings-show-logs-folder"),
+                    move || open_logs(),
+                )
+                .build(),
+            ),
     ]);
     let diagnostics = vec![
         toggle(
@@ -1298,10 +1427,18 @@ fn advanced_category(settings: &VoiceSettings) -> Node {
         AccordionProps {
             title_closed: requiem_i18n::t!("voice-settings-diagnostics-show"),
             title_open: requiem_i18n::t!("voice-settings-diagnostics-hide"),
-            subtitle_closed: Some(requiem_i18n::t!("voice-settings-diagnostics-description")),
+            subtitle_closed: Some(requiem_i18n::t!(
+                "voice-settings-diagnostics-description"
+            )),
             open: page.diagnostics_open.get(),
-            on_toggle: Rc::new(|| settings_page().diagnostics_open.update(|o| *o = !*o)),
-            content: div().class(settings_page_cls::ROWS).children(diagnostics),
+            on_toggle: Rc::new(|| {
+                settings_page()
+                    .diagnostics_open
+                    .update(|o| *o = !*o)
+            }),
+            content: div()
+                .class(settings_page_cls::ROWS)
+                .children(diagnostics),
         }
         .build(),
         reset,
@@ -1344,7 +1481,8 @@ pub fn join_voice(
     guild_id: u64,
     channel: &models::Channel,
 ) {
-    let in_other = voice::current_channel().is_some_and(|(_, current)| current != channel.id.get());
+    let in_other = voice::current_channel()
+        .is_some_and(|(_, current)| current != channel.id.get());
     if in_other && !voice_settings::get().disable_voice_channel_change_alert {
         let (state, channel_owned) = (state.clone(), channel.clone());
         let join: Rc<dyn Fn()> = Rc::new(move || {
@@ -1377,7 +1515,9 @@ fn confirm_dialog() -> Node {
             close_confirm();
             settings_page().switches.clear();
             voice_settings::reset();
-            settings_page().revision.update(|r| *r += 1);
+            settings_page()
+                .revision
+                .update(|r| *r += 1);
         })
         .build(),
         Confirm::Subsystem(subsystem) => ConfirmModalProps::new(
@@ -1399,7 +1539,10 @@ fn confirm_dialog() -> Node {
         .build(),
         Confirm::SwitchChannel { channel, join } => {
             let body = components::message_text(MessageTextProps {
-                content: requiem_i18n::md!("voice-settings-switch-channel-body", channel = channel),
+                content: requiem_i18n::md!(
+                    "voice-settings-switch-channel-body",
+                    channel = channel
+                ),
                 size: 16.0,
                 line_height: Some(20.0),
                 color: colors::TEXT_DEFAULT,

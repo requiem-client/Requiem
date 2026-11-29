@@ -1,11 +1,15 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
 use super::{
     TextProps,
@@ -14,30 +18,32 @@ use super::{
     icon_with_hover,
     text,
 };
-use crate::classes::context_menu as cls;
-use crate::event::NamedKey as K;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ContextBackdropWidget,
-    ContextPanelWidget,
-    RadioWidget,
-    SubmenuHostWidget,
-    SubmenuPanelWidget,
-};
 use crate::{
     app,
+    classes::context_menu as cls,
     components,
     event,
+    event::NamedKey as K,
     font_system,
+    font_system::TextFonts,
     icon_handle,
     icons,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            ContextBackdropWidget,
+            ContextPanelWidget,
+            RadioWidget,
+            SubmenuHostWidget,
+            SubmenuPanelWidget,
+        },
+    },
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -332,9 +338,14 @@ fn item_node(
                 ..Default::default()
             })
             .class(cls::SUBTITLE);
-            div().class(cls::TEXT_COLUMN).child(label).child(subtitle)
+            div()
+                .class(cls::TEXT_COLUMN)
+                .child(label)
+                .child(subtitle)
         }
-        None => div().class(cls::TEXT_COLUMN).child(label),
+        None => div()
+            .class(cls::TEXT_COLUMN)
+            .child(label),
     };
 
     let submenu = action.submenu.clone();
@@ -393,35 +404,45 @@ fn item_node(
     let danger = Color::from_rgb(0xF8, 0x7E, 0x7A);
     match action.trailing {
         Trailing::Caret => {
-            row = row.child(
-                div()
-                    .class(cls::ICON)
-                    .child(icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH)),
-            )
+            row = row.child(div().class(cls::ICON).child(
+                icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH),
+            ))
         }
         Trailing::Check(checked) => {
             let mut boxed = div().class(cls::CHECKBOX);
             if checked {
                 boxed = boxed
                     .class(cls::CHECKBOX_CHECKED)
-                    .child(icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE).class(cls::CHECK_GLYPH));
+                    .child(
+                        icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE)
+                            .class(cls::CHECK_GLYPH),
+                    );
             }
             row = row.child(div().class(cls::ICON).child(boxed));
         }
 
         Trailing::Radio(selected) => {
             let ring =
-                Node::new("div", RadioWidget::new(ToggleState::new(selected))).class(cls::RADIO);
+                Node::new("div", RadioWidget::new(ToggleState::new(selected)))
+                    .class(cls::RADIO);
             row = row.child(div().class(cls::ICON).child(ring));
         }
         Trailing::None => {
-            if let Some(path) = action.icon.as_ref().filter(|_| !icon_is_leading) {
+            if let Some(path) = action
+                .icon
+                .as_ref()
+                .filter(|_| !icon_is_leading)
+            {
                 let glyph = if action.danger {
                     icon(path, danger)
                 } else {
                     icon_with_hover(path, default, strong)
                 };
-                row = row.child(div().class(cls::ICON).child(glyph.class(cls::ICON_GLYPH)));
+                row = row.child(
+                    div()
+                        .class(cls::ICON)
+                        .child(glyph.class(cls::ICON_GLYPH)),
+                );
             }
         }
     }
@@ -506,17 +527,23 @@ fn items_nodes(
         .into_iter()
         .map(|item| match item {
             ContextItem::Separator => div().class(cls::SEPARATOR),
-            ContextItem::Header(label) => div().class(cls::HEADER).child(text(TextProps {
-                content: label,
-                size: 14.0,
-                line_height: Some(20.0),
-                weight: Weight::MEDIUM.into(),
-                color: Color::from_rgb(0x96, 0x97, 0x9E),
-                fonts: Some(fonts.clone()),
-                ..Default::default()
-            })),
+            ContextItem::Header(label) => {
+                div()
+                    .class(cls::HEADER)
+                    .child(text(TextProps {
+                        content: label,
+                        size: 14.0,
+                        line_height: Some(20.0),
+                        weight: Weight::MEDIUM.into(),
+                        color: Color::from_rgb(0x96, 0x97, 0x9E),
+                        fonts: Some(fonts.clone()),
+                        ..Default::default()
+                    }))
+            }
             ContextItem::Custom(node) => node,
-            ContextItem::Action(action) => item_node(action, fonts, on_dismiss, track),
+            ContextItem::Action(action) => {
+                item_node(action, fonts, on_dismiss, track)
+            }
         })
         .collect()
 }
@@ -537,7 +564,8 @@ pub fn context_menu_panel_at(
 ) -> Node {
     let fonts = &font_system::resolve(None);
 
-    let max_height = (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
+    let max_height =
+        (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
 
     KEY_ROWS.with(|rows| rows.borrow_mut().clear());
     CURSOR.with(|c| c.set(None));
@@ -566,7 +594,8 @@ pub fn context_menu_layer_at(
 ) -> Node {
     let backdrop = {
         let dismiss = on_dismiss.clone();
-        Node::new("div", ContextBackdropWidget::new(move || dismiss())).class(cls::BACKDROP)
+        Node::new("div", ContextBackdropWidget::new(move || dismiss()))
+            .class(cls::BACKDROP)
     };
     div()
         .class(cls::LAYER)

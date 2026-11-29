@@ -3,10 +3,12 @@ use serde::{
     Serialize,
 };
 
-use crate::models::Id;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
+use crate::models::{
+    Id,
+    id::marker::{
+        ChannelMarker,
+        GuildMarker,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,10 +41,12 @@ impl StreamKey {
                     owner_id: owner.parse().ok()?,
                 })
             }
-            (Some("call"), Some(channel), Some(owner), None, _) => Some(StreamKey::Call {
-                channel_id: channel.parse().ok()?,
-                owner_id: owner.parse().ok()?,
-            }),
+            (Some("call"), Some(channel), Some(owner), None, _) => {
+                Some(StreamKey::Call {
+                    channel_id: channel.parse().ok()?,
+                    owner_id: owner.parse().ok()?,
+                })
+            }
             _ => None,
         }
     }

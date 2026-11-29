@@ -9,10 +9,12 @@ pub mod qos;
 pub mod session;
 pub mod stack;
 
-use std::time as std_time;
-use std::time::{
-    Duration,
-    Instant as TimeInstant,
+use std::{
+    time as std_time,
+    time::{
+        Duration,
+        Instant as TimeInstant,
+    },
 };
 
 use events::GatewayEvent;
@@ -25,18 +27,24 @@ use serde::Deserialize;
 use serde_json::value;
 pub use session::Session;
 use thiserror::Error;
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedSender;
-use tokio::time;
-use tokio::time::Instant;
+use tokio::{
+    sync::{
+        mpsc,
+        mpsc::UnboundedSender,
+    },
+    time,
+    time::Instant,
+};
 use wreq::ws::message::{
     CloseFrame,
     Message as WsMessage,
 };
 
-use crate::config::BackendConfig;
-use crate::properties::SuperProperties;
-use crate::rest;
+use crate::{
+    config::BackendConfig,
+    properties::SuperProperties,
+    rest,
+};
 
 const CLOSE_CODE_AUTHENTICATION_FAILED: u16 = 4004;
 
@@ -89,20 +97,30 @@ fn close_frame_error(
     frame: Option<CloseFrame>,
     session: &mut Session,
 ) -> GatewayError {
-    let reason = frame.as_ref().map(|f| f.reason.as_str().to_string());
+    let reason = frame
+        .as_ref()
+        .map(|f| f.reason.as_str().to_string());
     let code = frame.map(|f| u16::from(f.code));
     if code.is_some_and(session::close_code_ends_session) {
         session.clear();
     }
     match code {
-        Some(CLOSE_CODE_AUTHENTICATION_FAILED) => GatewayError::AuthenticationFailed,
+        Some(CLOSE_CODE_AUTHENTICATION_FAILED) => {
+            GatewayError::AuthenticationFailed
+        }
         _ => {
             match (code, reason) {
                 (Some(code), Some(reason)) => {
-                    log::info!("gateway closed by server: code {code} reason {reason:?}")
+                    log::info!(
+                        "gateway closed by server: code {code} reason {reason:?}"
+                    )
                 }
-                (Some(code), None) => log::info!("gateway closed by server: code {code}"),
-                (None, _) => log::info!("gateway connection dropped without a close frame"),
+                (Some(code), None) => {
+                    log::info!("gateway closed by server: code {code}")
+                }
+                (None, _) => log::info!(
+                    "gateway connection dropped without a close frame"
+                ),
             }
             GatewayError::Closed
         }
@@ -172,7 +190,9 @@ pub async fn run(
         )
         .await;
         match &result {
-            Err(GatewayError::StackRejected(why)) if index + 1 < candidates.len() => {
+            Err(GatewayError::StackRejected(why))
+                if index + 1 < candidates.len() =>
+            {
                 log::info!(
                     "gateway: {base} did not take {wire:?} ({why}); trying the next wire format"
                 );
@@ -205,7 +225,9 @@ async fn run_url(
     let mut connected_url = String::new();
 
     for url in session.urls(gateway_url) {
-        let attempt = rest::websocket(client, url.as_str()).send().await;
+        let attempt = rest::websocket(client, url.as_str())
+            .send()
+            .await;
         match attempt {
             Ok(upgrade) => {
                 upgraded = Some(upgrade);
@@ -226,7 +248,9 @@ async fn run_url(
             return Err(match last_error {
                 Some(err)
                     if negotiating.is_some()
-                        && (err.is_upgrade() || err.is_status() || err.is_websocket()) =>
+                        && (err.is_upgrade()
+                            || err.is_status()
+                            || err.is_websocket()) =>
                 {
                     GatewayError::StackRejected(err.to_string())
                 }
@@ -241,8 +265,14 @@ async fn run_url(
 
     let hello_text = time::timeout(HELLO_TIMEOUT, async {
         loop {
-            match read.next().await.ok_or(GatewayError::ClosedBeforeHello)?? {
-                WsMessage::Close(frame) => return Err(close_frame_error(frame, session)),
+            match read
+                .next()
+                .await
+                .ok_or(GatewayError::ClosedBeforeHello)??
+            {
+                WsMessage::Close(frame) => {
+                    return Err(close_frame_error(frame, session));
+                }
                 message => {
                     if let Some(text) = codec.decode(message)? {
                         return Ok(text);
@@ -255,8 +285,10 @@ async fn run_url(
     .map_err(|_| GatewayError::ClosedBeforeHello)
     .and_then(|result| result)
     .map_err(|err| reject_if_negotiating(negotiating.is_some(), err))?;
-    let hello: RawPayload = serde_json::from_str(&hello_text)
-        .map_err(|err| reject_if_negotiating(negotiating.is_some(), err.into()))?;
+    let hello: RawPayload =
+        serde_json::from_str(&hello_text).map_err(|err| {
+            reject_if_negotiating(negotiating.is_some(), err.into())
+        })?;
     if hello.op != opcodes::HELLO {
         return Err(reject_if_negotiating(
             negotiating.is_some(),
@@ -281,17 +313,21 @@ async fn run_url(
 
     let interval = Duration::from_millis(heartbeat_interval_ms);
     let first_delay = Duration::from_millis(
-        (uuid::Uuid::new_v4().as_u128() % u128::from(heartbeat_interval_ms.max(1))) as u64,
+        (uuid::Uuid::new_v4().as_u128()
+            % u128::from(heartbeat_interval_ms.max(1))) as u64,
     );
     let mut next_beat = Instant::now() + first_delay;
     let mut qos_state = qos::QosState::default();
-    qos_state.handle_active_state_change(qos::Qos::for_foreground(qos::is_foreground()));
+    qos_state.handle_active_state_change(qos::Qos::for_foreground(
+        qos::is_foreground(),
+    ));
     let launch_id = super_properties.gateway_value()["client_launch_id"]
         .as_str()
         .unwrap_or_default()
         .to_string();
 
-    let mut next_client_heartbeat: Option<Instant> = qos::is_foreground().then(Instant::now);
+    let mut next_client_heartbeat: Option<Instant> =
+        qos::is_foreground().then(Instant::now);
     let mut established = false;
 
     let mut awaiting_ack = false;
@@ -423,7 +459,10 @@ fn begin_session(
     let young = last_ack.is_none_or(|at| at.elapsed() <= MAX_RESUME_AGE);
 
     *last_ack = Some(TimeInstant::now());
-    match young.then(|| session.resume_payload(token)).flatten() {
+    match young
+        .then(|| session.resume_payload(token))
+        .flatten()
+    {
         Some(resume) => {
             log::info!(
                 "gateway: resuming the session after sequence {:?}",
@@ -446,7 +485,9 @@ async fn send<S>(
 where
     S: futures_util::Sink<WsMessage, Error = wreq::Error> + Unpin,
 {
-    write.send(codec.encode(payload)).await?;
+    write
+        .send(codec.encode(payload))
+        .await?;
     Ok(())
 }
 

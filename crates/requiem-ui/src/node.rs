@@ -1,11 +1,13 @@
 use std::rc::Rc;
 
-use crate::signal::Signal;
-use crate::widget::Widget;
-use crate::widget::primitives::BoxWidget;
 use crate::{
     control,
+    signal::Signal,
     widget,
+    widget::{
+        Widget,
+        primitives::BoxWidget,
+    },
 };
 
 #[derive(Clone)]
@@ -124,7 +126,8 @@ impl Node {
         mut self,
         classes: impl IntoIterator<Item = impl Into<String>>,
     ) -> Self {
-        self.classes.extend(classes.into_iter().map(Into::into));
+        self.classes
+            .extend(classes.into_iter().map(Into::into));
         self
     }
 
@@ -240,7 +243,8 @@ impl Node {
 
     #[track_caller]
     pub fn reactive(render: impl Fn() -> Node + 'static) -> Node {
-        let mut node = Node::new("div", BoxWidget).style("display: flex; flex-direction: column");
+        let mut node = Node::new("div", BoxWidget)
+            .style("display: flex; flex-direction: column");
         let origin = std::panic::Location::caller();
         node.reactive = Some(Rc::new(move || {
             control::set_current_origin(origin);

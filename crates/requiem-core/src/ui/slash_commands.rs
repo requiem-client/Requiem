@@ -1,7 +1,9 @@
-use std::env;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    env,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use requiem_ui::widget::primitives::AutocompleteCandidate;
 use serde_json::{
@@ -10,25 +12,29 @@ use serde_json::{
 };
 
 use super::context_menus::MenuEnv;
-use crate::gateway::events::GatewayEvent;
-use crate::gateway::session;
-use crate::models;
-use crate::models::application_command::{
-    CommandEntry,
-    CommandIndex,
-    CommandOption,
-    option_type,
+use crate::{
+    gateway::{
+        events::GatewayEvent,
+        session,
+    },
+    models,
+    models::{
+        Channel,
+        Id,
+        application_command::{
+            CommandEntry,
+            CommandIndex,
+            CommandOption,
+            option_type,
+        },
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+        },
+    },
+    rest::endpoints::commands,
+    utils::time,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::rest::endpoints::commands;
-use crate::utils::time;
 
 pub(super) fn spoofed() -> bool {
     cfg!(debug_assertions) && env::var_os("REQUIEM_SPOOF_COMMANDS").is_some()
@@ -89,15 +95,20 @@ pub fn index_for(
 ) -> Option<Arc<CommandIndex>> {
     let key = query_key(channel.guild_id, channel.id);
     if spoofed() {
-        env.queries.set_data(&key, spoof_index());
+        env.queries
+            .set_data(&key, spoof_index());
         return env.queries.peek::<CommandIndex>(&key);
     }
     let http = env.http.clone()?;
     let (guild_id, channel_id) = (channel.guild_id, channel.id);
     env.queries
-        .query::<CommandIndex, _, String>(&key, Duration::from_secs(300), move || async move {
-            commands::fetch_index(&http, guild_id, channel_id).await
-        })
+        .query::<CommandIndex, _, String>(
+            &key,
+            Duration::from_secs(300),
+            move || async move {
+                commands::fetch_index(&http, guild_id, channel_id).await
+            },
+        )
         .data
 }
 
@@ -114,7 +125,8 @@ pub fn candidates(
             let icon = app.and_then(|app| Some((app.id, app.icon.clone()?)));
             let avatar = icon.map(|(id, hash)| {
                 let (url, images) = (
-                    env.backend.app_icon_url(&id.to_string(), &hash),
+                    env.backend
+                        .app_icon_url(&id.to_string(), &hash),
                     env.images.clone(),
                 );
                 Rc::new(move || images.get_or_decode_image(&url))
@@ -132,7 +144,10 @@ pub fn candidates(
                     )
                 })),
                 subtitle: Some(entry.description.clone()),
-                avatar_color: Some(super::default_avatar_color(Id::new(app_id.max(1)), "0")),
+                avatar_color: Some(super::default_avatar_color(
+                    Id::new(app_id.max(1)),
+                    "0",
+                )),
                 avatar,
                 show_trigger: true,
                 display,
@@ -212,18 +227,31 @@ pub fn parse(
         && entry.options.len() == 1
     {
         let option = &entry.options[0];
-        values.push((option.kind, option.name.clone(), coerce(option, rest_text)?));
+        values.push((
+            option.kind,
+            option.name.clone(),
+            coerce(option, rest_text)?,
+        ));
     }
     for (i, (_, value_start, option)) in marks.iter().enumerate() {
-        let end = marks.get(i + 1).map_or(typed.len(), |next| next.0);
+        let end = marks
+            .get(i + 1)
+            .map_or(typed.len(), |next| next.0);
         let raw = typed[*value_start..end].trim();
         if raw.is_empty() {
             continue;
         }
         values.push((option.kind, option.name.clone(), coerce(option, raw)?));
     }
-    for option in entry.options.iter().filter(|o| o.required) {
-        if !values.iter().any(|(_, name, _)| *name == option.name) {
+    for option in entry
+        .options
+        .iter()
+        .filter(|o| o.required)
+    {
+        if !values
+            .iter()
+            .any(|(_, name, _)| *name == option.name)
+        {
             return Err(ParseError::Missing(option.name.clone()));
         }
     }
@@ -239,7 +267,11 @@ fn mention_id(raw: &str) -> Option<String> {
         .and_then(|r| r.strip_suffix('>'))
         .unwrap_or(raw);
     let digits = inner.trim_start_matches(['@', '#', '&', '!']);
-    (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then(|| digits.to_string())
+    (!digits.is_empty()
+        && digits
+            .chars()
+            .all(|c| c.is_ascii_digit()))
+    .then(|| digits.to_string())
 }
 
 pub fn coerce(
@@ -251,11 +283,10 @@ pub fn coerce(
         expected,
     };
 
-    if let Some(choice) = option
-        .choices
-        .iter()
-        .find(|c| c.name.eq_ignore_ascii_case(raw) || c.value.to_string().trim_matches('"') == raw)
-    {
+    if let Some(choice) = option.choices.iter().find(|c| {
+        c.name.eq_ignore_ascii_case(raw)
+            || c.value.to_string().trim_matches('"') == raw
+    }) {
         return Ok(choice.value.clone());
     }
     if !option.choices.is_empty() {
@@ -278,11 +309,12 @@ pub fn coerce(
             "false" | "no" | "off" => Ok(Value::Bool(false)),
             _ => Err(invalid("true or false")),
         },
-        option_type::USER | option_type::CHANNEL | option_type::ROLE | option_type::MENTIONABLE => {
-            mention_id(raw)
-                .map(Value::String)
-                .ok_or_else(|| invalid("a mention"))
-        }
+        option_type::USER
+        | option_type::CHANNEL
+        | option_type::ROLE
+        | option_type::MENTIONABLE => mention_id(raw)
+            .map(Value::String)
+            .ok_or_else(|| invalid("a mention")),
         _ => Err(invalid("a value this client can send")),
     }
 }
@@ -300,7 +332,8 @@ pub fn interaction_body(
         .map(|(kind, name, value)| json!({ "type": kind, "name": name, "value": value }))
         .collect();
     for (kind, name) in invocation.entry.path.iter().rev() {
-        options = vec![json!({ "type": kind, "name": name, "options": options })];
+        options =
+            vec![json!({ "type": kind, "name": name, "options": options })];
     }
     let command = &invocation.entry.command;
     let mut body = json!({
@@ -371,7 +404,8 @@ pub fn dispatch(
         super::built_in_commands::run(env, channel, invocation);
         return true;
     }
-    let nonce = time::snowflake_at(chrono::Utc::now().timestamp_millis()).to_string();
+    let nonce =
+        time::snowflake_at(chrono::Utc::now().timestamp_millis()).to_string();
     let body = interaction_body(
         invocation,
         channel.guild_id,
@@ -387,9 +421,19 @@ pub fn dispatch(
             body["data"]["options"]
         ));
 
-        if let Some(me) = env.state.users.current.with_untracked(|u| u.clone()) {
+        if let Some(me) = env
+            .state
+            .users
+            .current
+            .with_untracked(|u| u.clone())
+        {
             let id = time::snowflake_at(chrono::Utc::now().timestamp_millis());
-            let app_id = invocation.entry.command.application_id.get().max(1);
+            let app_id = invocation
+                .entry
+                .command
+                .application_id
+                .get()
+                .max(1);
             let event = serde_json::json!({
                 "id": id.to_string(), "channel_id": channel.id.to_string(), "guild_id": channel.guild_id.map(|g| g.to_string()),
                 "type": 20, "flags": 64, "timestamp": chrono::Utc::now().to_rfc3339(), "content": format!("Ran /{} with {}", invocation.entry.display(), body["data"]["options"]),
@@ -429,7 +473,9 @@ fn spoof_messages(
             "type": kind, "flags": 0, "timestamp": chrono::Utc::now().to_rfc3339(), "content": content, "author": author.clone(),
             "attachments": [], "embeds": [], "mentions": [], "mention_roles": [], "mention_everyone": false, "pinned": false,
         });
-        if let (Some(target), Some(extra)) = (event.as_object_mut(), extra.as_object()) {
+        if let (Some(target), Some(extra)) =
+            (event.as_object_mut(), extra.as_object())
+        {
             target.extend(extra.clone());
         }
         env.state
@@ -462,7 +508,10 @@ mod tests {
 
     #[test]
     fn subcommands_are_flattened() {
-        let names: Vec<String> = entries().iter().map(CommandEntry::display).collect();
+        let names: Vec<String> = entries()
+            .iter()
+            .map(CommandEntry::display)
+            .collect();
         assert!(names.contains(&"permissions user get".to_string()));
         assert!(names.contains(&"permissions role".to_string()));
         assert!(
@@ -514,7 +563,9 @@ mod tests {
 
     #[test]
     fn the_longest_command_wins_and_nests_its_path() {
-        let found = parse("/permissions user get user:<@5> channel:<#9>", &entries()).unwrap();
+        let found =
+            parse("/permissions user get user:<@5> channel:<#9>", &entries())
+                .unwrap();
         assert_eq!(found.entry.display(), "permissions user get");
         let body = interaction_body(
             &found,

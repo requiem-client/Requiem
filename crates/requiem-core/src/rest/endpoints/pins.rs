@@ -5,15 +5,17 @@ use super::super::{
     RequestExtras,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+        },
+    },
+    state::Pin,
 };
-use crate::models::{
-    Id,
-    Message,
-};
-use crate::state::Pin;
 
 pub const PAGE_SIZE: u32 = 25;
 
@@ -36,12 +38,16 @@ pub async fn list(
     channel_id: Id<ChannelMarker>,
     before: Option<&str>,
 ) -> Result<(Vec<Pin>, bool), RestError> {
-    let mut path = format!("/channels/{channel_id}/messages/pins?limit={PAGE_SIZE}");
+    let mut path =
+        format!("/channels/{channel_id}/messages/pins?limit={PAGE_SIZE}");
     if let Some(before) = before {
         path.push_str("&before=");
         path.push_str(
-            &percent_encoding::utf8_percent_encode(before, percent_encoding::NON_ALPHANUMERIC)
-                .to_string(),
+            &percent_encoding::utf8_percent_encode(
+                before,
+                percent_encoding::NON_ALPHANUMERIC,
+            )
+            .to_string(),
         );
     }
     let response = http

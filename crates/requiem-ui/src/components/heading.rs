@@ -4,10 +4,12 @@ use super::text::{
     TextProps,
     text,
 };
-use crate::colors;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::typography::TextVariant;
+use crate::{
+    colors,
+    font_system::TextFonts,
+    node::Node,
+    typography::TextVariant,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum HeadingLevel {
@@ -89,7 +91,8 @@ impl HeadingProps {
 }
 
 pub fn heading(props: HeadingProps) -> Node {
-    let mut text_props = TextProps::styled(props.content, props.variant).color(props.color);
+    let mut text_props =
+        TextProps::styled(props.content, props.variant).color(props.color);
     text_props.fonts = props.fonts;
     let node = text(text_props);
     Node {

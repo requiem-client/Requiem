@@ -1,22 +1,24 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use skia_safe::Canvas;
 
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::primitives::PopoverPanelWidget;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     app,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::PopoverPanelWidget,
+    },
 };
 
 const EDGE_MARGIN: f32 = 8.0;
@@ -146,7 +148,8 @@ impl Widget for ContextPanelWidget {
         style: &ComputedStyle,
     ) {
         if self.size.get() != Some((rect.width, rect.height)) {
-            self.size.set(Some((rect.width, rect.height)));
+            self.size
+                .set(Some((rect.width, rect.height)));
             crate_paint::request_repaint();
         }
         self.popover.paint(canvas, rect, style);
@@ -165,9 +168,9 @@ impl Widget for ContextPanelWidget {
         _rect: AbsoluteRect,
     ) -> EventResult {
         match event {
-            UiEvent::MouseDown { .. } | UiEvent::MouseUp { .. } | UiEvent::Scroll { .. } => {
-                EventResult::Handled
-            }
+            UiEvent::MouseDown { .. }
+            | UiEvent::MouseUp { .. }
+            | UiEvent::Scroll { .. } => EventResult::Handled,
             _ => EventResult::Ignored,
         }
     }
@@ -269,7 +272,8 @@ impl Widget for SubmenuPanelWidget {
         _style: &ComputedStyle,
     ) {
         if self.size.get() != Some((rect.width, rect.height)) {
-            self.size.set(Some((rect.width, rect.height)));
+            self.size
+                .set(Some((rect.width, rect.height)));
             crate_paint::request_repaint();
         }
     }
@@ -287,9 +291,9 @@ impl Widget for SubmenuPanelWidget {
         _rect: AbsoluteRect,
     ) -> EventResult {
         match event {
-            UiEvent::MouseDown { .. } | UiEvent::MouseUp { .. } | UiEvent::Scroll { .. } => {
-                EventResult::Handled
-            }
+            UiEvent::MouseDown { .. }
+            | UiEvent::MouseUp { .. }
+            | UiEvent::Scroll { .. } => EventResult::Handled,
             _ => EventResult::Ignored,
         }
     }

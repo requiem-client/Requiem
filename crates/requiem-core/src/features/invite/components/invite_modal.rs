@@ -1,92 +1,98 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-
-use requiem_ui::colors;
-use requiem_ui::components::{
-    AvatarProps,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ConfirmModalProps,
-    CopyInputProps,
-    FormItemProps,
-    ModalProps,
-    ModalSize,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    SwitchProps,
-    TextInputProps,
-    TextLinkProps,
-    TextLinkVariant,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    icon,
-    input_leading_icon,
-};
-use requiem_ui::control::section;
-use requiem_ui::icons::MAGNIFYING_GLASS;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleMemo;
-use requiem_ui::widget::primitives::PresenceStatus;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
 
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    UserMarker,
+use requiem_ui::{
+    colors,
+    components::{
+        AvatarProps,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ConfirmModalProps,
+        CopyInputProps,
+        FormItemProps,
+        ModalProps,
+        ModalSize,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        SwitchProps,
+        TextInputProps,
+        TextLinkProps,
+        TextLinkVariant,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        icon,
+        input_leading_icon,
+    },
+    control::section,
+    icons::MAGNIFYING_GLASS,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleMemo,
+        primitives::PresenceStatus,
+    },
 };
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-    User,
+
+use crate::{
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        User,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::{
+        channels,
+        invites::{
+            self,
+            InviteSettings,
+            Validate,
+        },
+        messages,
+        messages::send_location,
+        relationships,
+    },
+    state::DmChannel,
+    ui,
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        classes::invite_modal as cls,
+        dialog::Dialog,
+        guild_settings,
+        home,
+        home::{
+            HomeEnv,
+            dm_title,
+            user_name,
+        },
+    },
+    utils::link,
 };
-use crate::rest::endpoints::invites::{
-    self,
-    InviteSettings,
-    Validate,
-};
-use crate::rest::endpoints::messages::send_location;
-use crate::rest::endpoints::{
-    channels,
-    messages,
-    relationships,
-};
-use crate::state::DmChannel;
-use crate::ui;
-use crate::ui::classes::invite_modal as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{
-    HomeEnv,
-    dm_title,
-    user_name,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    guild_settings,
-    home,
-};
-use crate::utils::link;
 
 pub mod location {
 
@@ -101,7 +107,8 @@ pub mod location {
 
 const MAX_ROWS: usize = 100;
 
-const INVITES_HELP_URL: &str = "https://support.discord.com/hc/en-us/articles/208866998";
+const INVITES_HELP_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/208866998";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Page {
@@ -165,7 +172,8 @@ pub fn close() {
 }
 
 pub fn escape() {
-    let select_open = AGE_OPEN.with(Signal::peek) || USES_OPEN.with(Signal::peek);
+    let select_open =
+        AGE_OPEN.with(Signal::peek) || USES_OPEN.with(Signal::peek);
     if select_open {
         AGE_OPEN.with(|o| o.set(false));
         USES_OPEN.with(|o| o.set(false));
@@ -193,20 +201,30 @@ fn open_with(
     explicit: Option<Id<ChannelMarker>>,
     from: &'static str,
 ) {
-    let Some(env) = ENV.with(|e| e.borrow().clone()).map(|factory| factory()) else {
+    let Some(env) = ENV
+        .with(|e| e.borrow().clone())
+        .map(|factory| factory())
+    else {
         return;
     };
     let channel = match explicit {
-        Some(id) => ui::find_channel(&env.state, id).map(|(_, channel)| channel),
+        Some(id) => {
+            ui::find_channel(&env.state, id).map(|(_, channel)| channel)
+        }
         None => target_channel(
             &env,
             guild_id,
-            SELECTED.with(|s| s.borrow().as_ref().and_then(Signal::peek)),
+            SELECTED.with(|s| {
+                s.borrow()
+                    .as_ref()
+                    .and_then(Signal::peek)
+            }),
         ),
     };
-    let can_create = channel
-        .as_ref()
-        .is_some_and(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE));
+    let can_create = channel.as_ref().is_some_and(|c| {
+        env.state
+            .can(c, Permissions::CREATE_INSTANT_INVITE)
+    });
     let vanity = env
         .state
         .guilds
@@ -239,19 +257,26 @@ fn open_with(
                 .guild_permissions(g)
                 .contains(Permissions::CREATE_INSTANT_INVITE)
         });
-        let texts: Vec<Channel> = env.state.channels.by_guild.with_untracked(|all| {
-            all.get(&guild_id)
-                .map(|list| {
-                    list.iter()
-                        .filter(|c| matches!(c.kind, 0 | 5))
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default()
-        });
+        let texts: Vec<Channel> = env
+            .state
+            .channels
+            .by_guild
+            .with_untracked(|all| {
+                all.get(&guild_id)
+                    .map(|list| {
+                        list.iter()
+                            .filter(|c| matches!(c.kind, 0 | 5))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            });
         let can = texts
             .iter()
-            .filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
+            .filter(|c| {
+                env.state
+                    .can(c, Permissions::CREATE_INSTANT_INVITE)
+            })
             .count();
         (guild_can, texts.len(), can)
     };
@@ -262,9 +287,12 @@ fn open_with(
         VANITY.with(|v| v.borrow().clone())
     );
     DIALOG.with(Dialog::open);
-    if let Some(channel) = channel.filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
-    {
-        let validate = LAST_CODES.with(|codes| codes.borrow().get(&channel.id).cloned());
+    if let Some(channel) = channel.filter(|c| {
+        env.state
+            .can(c, Permissions::CREATE_INSTANT_INVITE)
+    }) {
+        let validate =
+            LAST_CODES.with(|codes| codes.borrow().get(&channel.id).cloned());
         request_invite(
             &env,
             channel.id,
@@ -300,21 +328,25 @@ fn target_channel(
     {
         return Some(channel);
     }
-    let any = state.channels.by_guild.with_untracked(|by_guild| {
-        let mut channels: Vec<&Channel> = by_guild
-            .get(&guild_id)?
-            .iter()
-            .filter(|c| {
-                matches!(c.kind, 0 | 5)
-                    && state.can(
-                        c,
-                        Permissions::VIEW_CHANNEL | Permissions::CREATE_INSTANT_INVITE,
-                    )
-            })
-            .collect();
-        channels.sort_by_key(|c| c.position.unwrap_or(0));
-        channels.first().map(|c| (*c).clone())
-    });
+    let any = state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            let mut channels: Vec<&Channel> = by_guild
+                .get(&guild_id)?
+                .iter()
+                .filter(|c| {
+                    matches!(c.kind, 0 | 5)
+                        && state.can(
+                            c,
+                            Permissions::VIEW_CHANNEL
+                                | Permissions::CREATE_INSTANT_INVITE,
+                        )
+                })
+                .collect();
+            channels.sort_by_key(|c| c.position.unwrap_or(0));
+            channels.first().map(|c| (*c).clone())
+        });
     any.or(viewable)
 }
 
@@ -345,13 +377,18 @@ fn request_invite(
                 ValidateOwned::Null => Validate::Code(None),
                 ValidateOwned::Omit => Validate::Omit,
             };
-            invites::create_invite(&http, channel_id, settings, validate, from).await
+            invites::create_invite(&http, channel_id, settings, validate, from)
+                .await
         },
         move |result| match result {
             Ok(invites::Created::TooMany) => LIMIT.with(|l| l.set(true)),
             Ok(invites::Created::Code(code)) => {
                 LIMIT.with(|l| l.set(false));
-                LAST_CODES.with(|codes| codes.borrow_mut().insert(channel_id, code.clone()));
+                LAST_CODES.with(|codes| {
+                    codes
+                        .borrow_mut()
+                        .insert(channel_id, code.clone())
+                });
                 SETTINGS.with(|s| s.set(settings));
                 CODE.with(|c| c.set(Some(code)));
                 ERROR.with(|e| e.set(None));
@@ -406,7 +443,8 @@ fn main_page(env: &HomeEnv) -> Node {
     let list = Node::reactive(move || rows(&list_env)).class(cls::ROWS);
 
     let footer_env = env.clone();
-    let preview = Node::reactive(move || link_section(&footer_env)).class(cls::PREVIEW);
+    let preview =
+        Node::reactive(move || link_section(&footer_env)).class(cls::PREVIEW);
 
     let mut props = ModalProps::default()
         .size(ModalSize::Medium)
@@ -470,16 +508,23 @@ fn suggestions(
 ) -> Vec<Row> {
     let state = &env.state;
     let guild = GUILD.with(Cell::get);
-    let is_member = |id: Id<UserMarker>| guild.is_some_and(|g| state.members.is_member(g, id));
-    let blocked =
-        |id: Id<UserMarker>| state.relationships.kind_of(id) == Some(relationships::BLOCKED);
+    let is_member = |id: Id<UserMarker>| {
+        guild.is_some_and(|g| state.members.is_member(g, id))
+    };
+    let blocked = |id: Id<UserMarker>| {
+        state.relationships.kind_of(id) == Some(relationships::BLOCKED)
+    };
     let me = state
         .users
         .current
         .with_untracked(|u| u.as_ref().map(|u| u.id));
     let matches = |user: &User| {
         let name = user_name(state, user).to_lowercase();
-        name.contains(query) || user.username.to_lowercase().contains(query)
+        name.contains(query)
+            || user
+                .username
+                .to_lowercase()
+                .contains(query)
     };
     let dms = state.dms.list.get();
     let friends: Vec<User> = state
@@ -493,8 +538,14 @@ fn suggestions(
 
     let mut shown: HashSet<Id<UserMarker>> = HashSet::new();
     let mut rows = Vec::new();
-    let push_user = |rows: &mut Vec<Row>, shown: &mut HashSet<Id<UserMarker>>, user: User| {
-        if Some(user.id) == me || user.bot || blocked(user.id) || shown.contains(&user.id) {
+    let push_user = |rows: &mut Vec<Row>,
+                     shown: &mut HashSet<Id<UserMarker>>,
+                     user: User| {
+        if Some(user.id) == me
+            || user.bot
+            || blocked(user.id)
+            || shown.contains(&user.id)
+        {
             return;
         }
         let member = is_member(user.id);
@@ -509,7 +560,11 @@ fn suggestions(
             break;
         }
         if dm.is_group() {
-            if query.is_empty() || dm_title(state, dm).to_lowercase().contains(query) {
+            if query.is_empty()
+                || dm_title(state, dm)
+                    .to_lowercase()
+                    .contains(query)
+            {
                 rows.push(Row::Group(dm.clone()));
             }
             continue;
@@ -539,7 +594,10 @@ fn suggestions(
 
 fn rows(env: &HomeEnv) -> Node {
     let _ = env.tick.get();
-    let query = QUERY.with(Signal::get).trim().to_lowercase();
+    let query = QUERY
+        .with(Signal::get)
+        .trim()
+        .to_lowercase();
     let rows = suggestions(env, &query);
     let has_code = CODE.with(Signal::get).is_some();
     let sends = SENDS.with(Signal::get);
@@ -572,10 +630,19 @@ fn row_node(
     let key = row.key();
     let (avatar, name, sub, member) = match &row {
         Row::User { user, member } => {
-            let status = env.state.user_presence.of(user.id).status;
+            let status = env
+                .state
+                .user_presence
+                .of(user.id)
+                .status;
             let status = (status != PresenceStatus::Offline).then_some(status);
             (
-                home::user_avatar(env, user, Some(AvatarStatusSize::Px32), status),
+                home::user_avatar(
+                    env,
+                    user,
+                    Some(AvatarStatusSize::Px32),
+                    status,
+                ),
                 user_name(&env.state, user),
                 Some(user.username.clone()),
                 *member,
@@ -587,7 +654,12 @@ fn row_node(
                 .first()
                 .and_then(|id| env.state.users.get(*id));
             let avatar = match first {
-                Some(user) => home::user_avatar(env, &user, Some(AvatarStatusSize::Px32), None),
+                Some(user) => home::user_avatar(
+                    env,
+                    &user,
+                    Some(AvatarStatusSize::Px32),
+                    None,
+                ),
                 None => avatar_with_status(
                     AvatarProps::default().typeface(env.fonts.typeface.clone()),
                     AvatarStatusSize::Px32,
@@ -674,7 +746,11 @@ fn send_invite(
         })
     });
     let known_dm = match target {
-        Target::User(user) => env.state.dms.with_user(user).map(|dm| dm.id),
+        Target::User(user) => env
+            .state
+            .dms
+            .with_user(user)
+            .map(|dm| dm.id),
         Target::Channel(channel) => Some(channel),
     };
     let http = env.http.clone();
@@ -723,25 +799,41 @@ fn link_section(env: &HomeEnv) -> Node {
     let can_invite = CHANNEL.with(|c| {
         c.borrow()
             .as_ref()
-            .is_some_and(|channel| env.state.can(channel, Permissions::CREATE_INSTANT_INVITE))
+            .is_some_and(|channel| {
+                env.state
+                    .can(channel, Permissions::CREATE_INSTANT_INVITE)
+            })
     });
-    let value = code.as_deref().map(invites::invite_url).unwrap_or_default();
+    let value = code
+        .as_deref()
+        .map(invites::invite_url)
+        .unwrap_or_default();
     let mut stack = StackProps::vertical()
         .gap(16)
         .full_width(true)
         .build()
-        .child(CopyInputProps::new(value).disabled(code.is_none()).build());
+        .child(
+            CopyInputProps::new(value)
+                .disabled(code.is_none())
+                .build(),
+        );
     if can_invite {
         let settings = SETTINGS.with(Signal::get);
-        let edit = TextLinkProps::new(requiem_i18n::t!("invite-modal-edit-link"), open_settings)
-            .variant(TextLinkVariant::Anchor)
-            .inline_variant(TextVariant::TEXT_XS_NORMAL)
-            .build();
+        let edit = TextLinkProps::new(
+            requiem_i18n::t!("invite-modal-edit-link"),
+            open_settings,
+        )
+        .variant(TextLinkVariant::Anchor)
+        .inline_variant(TextVariant::TEXT_XS_NORMAL)
+        .build();
         stack = stack.child(
             div().class(cls::EXPIRY).children([
-                TextProps::styled(expiry_text(settings), TextVariant::TEXT_XS_NORMAL)
-                    .color(TEXT_MUTED)
-                    .build(),
+                TextProps::styled(
+                    expiry_text(settings),
+                    TextVariant::TEXT_XS_NORMAL,
+                )
+                .color(TEXT_MUTED)
+                .build(),
                 edit,
             ]),
         );
@@ -755,7 +847,8 @@ fn link_section(env: &HomeEnv) -> Node {
                 .build(),
         );
     }
-    FormItemProps::new(requiem_i18n::t!("invite-modal-send-link"), stack).build()
+    FormItemProps::new(requiem_i18n::t!("invite-modal-send-link"), stack)
+        .build()
 }
 
 /// Web client parity: with Manage Server the message links to the invite list and the help
@@ -768,12 +861,15 @@ fn limit_message(env: &HomeEnv) -> Node {
     };
     let guild = GUILD.with(Cell::get);
     let can_manage = guild.is_some_and(|guild| {
-        env.state.guilds.find(guild).is_some_and(|g| {
-            env.state
-                .permissions
-                .guild_permissions(&g)
-                .contains(Permissions::MANAGE_GUILD)
-        })
+        env.state
+            .guilds
+            .find(guild)
+            .is_some_and(|g| {
+                env.state
+                    .permissions
+                    .guild_permissions(&g)
+                    .contains(Permissions::MANAGE_GUILD)
+            })
     });
     if !can_manage {
         return text(requiem_i18n::t!("invite-modal-limit-admins"));
@@ -790,7 +886,11 @@ fn limit_message(env: &HomeEnv) -> Node {
         Rc::new(move || {
             close();
             if let Some(guild) = guild {
-                guild_settings::open(&state, guild, guild_settings::INVITES_PAGE);
+                guild_settings::open(
+                    &state,
+                    guild,
+                    guild_settings::INVITES_PAGE,
+                );
             }
         }),
     );
@@ -811,8 +911,13 @@ fn expiry_text(settings: InviteSettings) -> String {
     match settings.max_age {
         0 if uses == 0 => requiem_i18n::t!("invite-modal-never-expires"),
         0 => requiem_i18n::t!("invite-modal-expires-uses", uses = uses),
-        1800 if uses == 0 => requiem_i18n::t!("invite-modal-expires-30-minutes"),
-        1800 => requiem_i18n::t!("invite-modal-expires-30-minutes-uses", uses = uses),
+        1800 if uses == 0 => {
+            requiem_i18n::t!("invite-modal-expires-30-minutes")
+        }
+        1800 => requiem_i18n::t!(
+            "invite-modal-expires-30-minutes-uses",
+            uses = uses
+        ),
         age if age < 86_400 => {
             let hours = age / 3600;
             if uses == 0 {
@@ -830,7 +935,11 @@ fn expiry_text(settings: InviteSettings) -> String {
             if uses == 0 {
                 requiem_i18n::t!("invite-modal-expires-days", days = days)
             } else {
-                requiem_i18n::t!("invite-modal-expires-days-uses", days = days, uses = uses)
+                requiem_i18n::t!(
+                    "invite-modal-expires-days-uses",
+                    days = days,
+                    uses = uses
+                )
             }
         }
     }
@@ -850,7 +959,9 @@ fn age_label(age: u64) -> String {
     match age {
         0 => requiem_i18n::t!("invite-modal-age-never"),
         1800 => requiem_i18n::t!("invite-modal-age-30-minutes"),
-        age if age < 86_400 => requiem_i18n::t!("invite-modal-age-hours", hours = age / 3600),
+        age if age < 86_400 => {
+            requiem_i18n::t!("invite-modal-age-hours", hours = age / 3600)
+        }
         age => requiem_i18n::t!("invite-modal-age-days", days = age / 86_400),
     }
 }
@@ -911,12 +1022,20 @@ fn settings_page(env: &HomeEnv) -> Node {
         .full_width(true)
         .build()
         .children([
-            FormItemProps::new(requiem_i18n::t!("invite-modal-expire-after"), age).build(),
-            FormItemProps::new(requiem_i18n::t!("invite-modal-max-uses"), uses).build(),
-            FormItemProps::new(requiem_i18n::t!("invite-modal-temporary"), temporary)
-                .description(requiem_i18n::t!("invite-modal-temporary-description"))
-                .horizontal(true)
+            FormItemProps::new(
+                requiem_i18n::t!("invite-modal-expire-after"),
+                age,
+            )
+            .build(),
+            FormItemProps::new(requiem_i18n::t!("invite-modal-max-uses"), uses)
                 .build(),
+            FormItemProps::new(
+                requiem_i18n::t!("invite-modal-temporary"),
+                temporary,
+            )
+            .description(requiem_i18n::t!("invite-modal-temporary-description"))
+            .horizontal(true)
+            .build(),
         ]);
 
     let cancel = ButtonProps::new(
@@ -953,7 +1072,10 @@ fn generate(env: &HomeEnv) {
     let settings = DRAFT.with(Signal::peek);
     if let Some(channel) = CHANNEL
         .with(|c| c.borrow().clone())
-        .filter(|c| env.state.can(c, Permissions::CREATE_INSTANT_INVITE))
+        .filter(|c| {
+            env.state
+                .can(c, Permissions::CREATE_INSTANT_INVITE)
+        })
     {
         CODE.with(|c| c.set(vanity_placeholder()));
         request_invite(env, channel.id, settings, ValidateOwned::Omit);

@@ -3,12 +3,14 @@ use serde::{
     Serialize,
 };
 
-use super::id::Id;
-use super::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
+use super::id::{
+    Id,
+    marker::{
+        ChannelMarker,
+        GuildMarker,
+        MessageMarker,
+        UserMarker,
+    },
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -92,7 +94,8 @@ impl Channel {
     pub const OBFUSCATED: u64 = 1 << 17;
 
     pub fn is_obfuscated(&self) -> bool {
-        self.flags & Self::OBFUSCATED != 0 || self.name.as_deref() == Some("___hidden___")
+        self.flags & Self::OBFUSCATED != 0
+            || self.name.as_deref() == Some("___hidden___")
     }
 
     pub const fn is_thread(&self) -> bool {

@@ -1,33 +1,35 @@
 pub mod marker;
 
-use std::cmp::Ordering;
-use std::fmt::{
-    Debug,
-    Display,
-    Formatter,
-    Result as FmtResult,
-};
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::marker::PhantomData;
-use std::num::ParseIntError;
-use std::str::FromStr;
 use std::{
     any,
+    cmp::Ordering,
+    fmt::{
+        Debug,
+        Display,
+        Formatter,
+        Result as FmtResult,
+    },
+    hash::{
+        Hash,
+        Hasher,
+    },
+    marker::PhantomData,
     num,
+    num::ParseIntError,
+    str::FromStr,
 };
 
-use serde::Deserialize;
-use serde::de::{
-    Deserializer,
-    Error as DeError,
-    Visitor,
-};
-use serde::ser::{
-    Serialize,
-    Serializer,
+use serde::{
+    Deserialize,
+    de::{
+        Deserializer,
+        Error as DeError,
+        Visitor,
+    },
+    ser::{
+        Serialize,
+        Serializer,
+    },
 };
 
 #[repr(transparent)]
@@ -78,7 +80,10 @@ impl<T> Debug for Id<T> {
     ) -> FmtResult {
         f.write_str("Id<")?;
         let type_name = any::type_name::<T>();
-        let name = type_name.rsplit("::").next().unwrap_or(type_name);
+        let name = type_name
+            .rsplit("::")
+            .next()
+            .unwrap_or(type_name);
         f.write_str(name)?;
         f.write_str(">(")?;
         Display::fmt(&self.value, f)?;
@@ -233,20 +238,26 @@ impl<'de, T> Visitor<'de> for IdVisitor<T> {
         value
             .parse::<u64>()
             .map(Id::from_u64)
-            .map_err(|_| DeError::custom("ID string is not a valid unsigned integer"))
+            .map_err(|_| {
+                DeError::custom("ID string is not a valid unsigned integer")
+            })
     }
 }
 
 impl<'de, T> Deserialize<'de> for Id<T> {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D
+    ) -> Result<Self, D::Error> {
         deserializer.deserialize_any(IdVisitor::new())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Id;
-    use super::marker::UserMarker;
+    use super::{
+        Id,
+        marker::UserMarker,
+    };
 
     #[test]
     fn serialize_is_string() {
@@ -272,6 +283,10 @@ mod tests {
     #[test]
     fn cast_preserves_value() {
         let id = Id::<UserMarker>::new(5);
-        assert_eq!(5, id.cast::<super::marker::GuildMarker>().get());
+        assert_eq!(
+            5,
+            id.cast::<super::marker::GuildMarker>()
+                .get()
+        );
     }
 }

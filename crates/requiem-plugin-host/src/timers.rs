@@ -1,19 +1,24 @@
-use std::collections::HashMap;
-use std::sync::{
-    Mutex,
-    OnceLock,
-    Weak,
-    mpsc,
-};
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::HashMap,
+    sync::{
+        Mutex,
+        OnceLock,
+        Weak,
+        mpsc,
+    },
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 pub fn monotonic_ms() -> u64 {
     static START: OnceLock<Instant> = OnceLock::new();
-    START.get_or_init(Instant::now).elapsed().as_millis() as u64
+    START
+        .get_or_init(Instant::now)
+        .elapsed()
+        .as_millis() as u64
 }
 
 const MAX_TIMERS: usize = 64;

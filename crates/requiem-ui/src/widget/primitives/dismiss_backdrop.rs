@@ -1,12 +1,14 @@
 use std::rc::Rc;
 
-use crate::event::{
-    EventResult,
-    UiEvent,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    event::{
+        EventResult,
+        UiEvent,
+    },
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct DismissBackdropWidget {
@@ -48,12 +50,13 @@ impl Widget for DismissBackdropWidget {
         &self,
         _rect: AbsoluteRect,
     ) -> Option<AbsoluteRect> {
-        self.covers_window.then_some(AbsoluteRect {
-            x: -1.0e6,
-            y: -1.0e6,
-            width: 2.0e6,
-            height: 2.0e6,
-        })
+        self.covers_window
+            .then_some(AbsoluteRect {
+                x: -1.0e6,
+                y: -1.0e6,
+                width: 2.0e6,
+                height: 2.0e6,
+            })
     }
 
     fn dismiss(&mut self) -> bool {

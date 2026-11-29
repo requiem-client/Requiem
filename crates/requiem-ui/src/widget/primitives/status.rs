@@ -7,10 +7,12 @@ use skia_safe::{
     Rect,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -85,8 +87,12 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Online => None,
             PresenceStatus::Idle => Some(oval(0.25, 0.25, 0.375)),
             PresenceStatus::Dnd => {
-                let bar =
-                    Rect::from_xywh(x + size * 0.125, y + size * 0.375, size * 0.75, size * 0.25);
+                let bar = Rect::from_xywh(
+                    x + size * 0.125,
+                    y + size * 0.375,
+                    size * 0.75,
+                    size * 0.25,
+                );
                 Some(Path::rrect(
                     RRect::new_rect_xy(bar, size * 0.125, size * 0.125),
                     None,
@@ -95,12 +101,18 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Offline => Some(oval(0.5, 0.5, 0.25)),
         };
         let shape = match cut {
-            Some(cut) => dot.op(&cut, PathOp::Difference).unwrap_or(dot),
+            Some(cut) => dot
+                .op(&cut, PathOp::Difference)
+                .unwrap_or(dot),
             None => dot,
         };
 
         let mut paint = Paint::default();
-        paint.set_color(style.text_color.unwrap_or(self.fallback));
+        paint.set_color(
+            style
+                .text_color
+                .unwrap_or(self.fallback),
+        );
         paint.set_anti_alias(true);
         canvas.draw_path(&shape, &paint);
     }

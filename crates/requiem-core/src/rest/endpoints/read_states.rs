@@ -1,15 +1,17 @@
-use std::future;
-use std::rc::Rc;
-use std::sync::Arc;
-use std::time::Duration;
+use std::{
+    future,
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use serde::{
     Deserialize,
     Serialize,
 };
-use tokio::sync::Mutex;
 use tokio::{
     runtime,
+    sync::Mutex,
     time,
 };
 
@@ -17,16 +19,18 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    state::AckRequest,
 };
-use crate::models::{
-    Id,
-    Message,
-};
-use crate::state::AckRequest;
 
 #[derive(Serialize)]
 struct AckBody<'a> {
@@ -141,17 +145,18 @@ pub fn ack_sender(
                 } => {
                     let mut token = token.lock().await;
                     let current = token.clone();
-                    if let Some(next) = retried("acknowledging a channel", || {
-                        ack_message(
-                            &http,
-                            channel_id,
-                            message_id,
-                            current.as_deref(),
-                            last_viewed,
-                            flags,
-                        )
-                    })
-                    .await
+                    if let Some(next) =
+                        retried("acknowledging a channel", || {
+                            ack_message(
+                                &http,
+                                channel_id,
+                                message_id,
+                                current.as_deref(),
+                                last_viewed,
+                                flags,
+                            )
+                        })
+                        .await
                     {
                         if next.is_some() {
                             *token = next;
@@ -159,11 +164,17 @@ pub fn ack_sender(
                     }
                 }
                 AckRequest::Bulk(channels) => {
-                    for (index, chunk) in channels.chunks(BULK_ACK_CHUNK).enumerate() {
+                    for (index, chunk) in channels
+                        .chunks(BULK_ACK_CHUNK)
+                        .enumerate()
+                    {
                         if index > 0 {
                             time::sleep(Duration::from_secs(1)).await;
                         }
-                        retried("acknowledging channels", || ack_bulk(&http, chunk)).await;
+                        retried("acknowledging channels", || {
+                            ack_bulk(&http, chunk)
+                        })
+                        .await;
                     }
                 }
             }

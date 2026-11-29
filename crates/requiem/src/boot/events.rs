@@ -1,51 +1,57 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    path::PathBuf,
+    rc::Rc,
 };
-use std::path::PathBuf;
-use std::rc::Rc;
 
-use requiem::features::auth as features_auth;
-use requiem::features::auth::{
-    AuthOutcome,
-    AuthState,
-};
 use requiem::{
+    features::{
+        auth as features_auth,
+        auth::{
+            AuthOutcome,
+            AuthState,
+        },
+    },
     notifications as requiem_notifications,
     shell,
     updater,
 };
-use requiem_core::gateway::events::GatewayEvent;
-use requiem_core::images::ImageCache;
-use requiem_core::instances::Instance;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::state::{
-    AppState,
-    NavEvent,
-};
-use requiem_core::ui::context_menu::EditorCommand;
-use requiem_core::ui::{
-    RootSignals,
-    create_channel,
-    create_guild,
-    home,
-};
 use requiem_core::{
     auth,
+    gateway::events::GatewayEvent,
+    images::ImageCache,
+    instances::Instance,
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
     plugins,
+    state::{
+        AppState,
+        NavEvent,
+    },
+    ui::{
+        RootSignals,
+        context_menu::EditorCommand,
+        create_channel,
+        create_guild,
+        home,
+    },
 };
-use requiem_ui::app::WindowAction;
-use requiem_ui::components::toast;
-use requiem_ui::event::{
-    NamedKey,
-    UiEvent,
-};
-use requiem_ui::style::cascade;
-use requiem_ui::widget::WidgetTree;
 use requiem_ui::{
     app,
+    app::WindowAction,
+    components::toast,
+    event::{
+        NamedKey,
+        UiEvent,
+    },
     paint,
+    style::cascade,
+    widget::WidgetTree,
 };
 
 use crate::{
@@ -94,7 +100,9 @@ impl EventHandler {
             AppEvent::ChannelHistory {
                 channel_id,
                 messages,
-            } => self.state.set_initial_history(channel_id, messages),
+            } => self
+                .state
+                .set_initial_history(channel_id, messages),
             AppEvent::Wake => self.on_wake(tree),
             AppEvent::InsertComposerText(text) => {
                 paint::focus_by_dom_id(tree, "composer-input");
@@ -104,7 +112,9 @@ impl EventHandler {
                 paint::focus_by_dom_id(tree, dom_id);
                 paint::dispatch_key_event(tree, &UiEvent::TextInput { text });
             }
-            AppEvent::EditorCommand(command) => run_editor_command(tree, command),
+            AppEvent::EditorCommand(command) => {
+                run_editor_command(tree, command)
+            }
             AppEvent::NotificationClicked(channel_id) => {
                 app::request_window_action(WindowAction::Focus);
                 (self.signals.on_select_channel)(channel_id);
@@ -121,9 +131,10 @@ impl EventHandler {
             AppEvent::FilesPicked { channel_id, paths } => {
                 self.on_files_picked(channel_id, paths, tree)
             }
-            AppEvent::UploadProgress { nonce, progress } => {
-                self.signals.attachments.progress(nonce, progress)
-            }
+            AppEvent::UploadProgress { nonce, progress } => self
+                .signals
+                .attachments
+                .progress(nonce, progress),
             AppEvent::UploadSent { nonce, message } => {
                 self.state.insert_message(*message);
                 self.signals.attachments.sent(nonce);
@@ -132,7 +143,11 @@ impl EventHandler {
                 self.on_upload_failed(nonce, &uploaded, tree)
             }
             AppEvent::UploadCancelled { nonce } => {
-                if let Some((channel_id, text)) = self.signals.attachments.cancelled(nonce) {
+                if let Some((channel_id, text)) = self
+                    .signals
+                    .attachments
+                    .cancelled(nonce)
+                {
                     self.restore_composer(tree, channel_id, text);
                 }
             }
@@ -148,9 +163,13 @@ impl EventHandler {
                 .signals
                 .favorites
                 .set(favorites),
-            AppEvent::GifSearchResults(results) => {
-                self.signals.emoji_picker.gif.signals.results.set(results)
-            }
+            AppEvent::GifSearchResults(results) => self
+                .signals
+                .emoji_picker
+                .gif
+                .signals
+                .results
+                .set(results),
         }
     }
 
@@ -175,8 +194,12 @@ impl EventHandler {
         outcome: AuthOutcome,
         tree: &mut WidgetTree,
     ) {
-        if let Some((instance, token)) = features_auth::apply_outcome(&self.auth_state, outcome) {
-            if let Err(err) = auth::TokenStore::new(instance.token_account()).save(&token) {
+        if let Some((instance, token)) =
+            features_auth::apply_outcome(&self.auth_state, outcome)
+        {
+            if let Err(err) =
+                auth::TokenStore::new(instance.token_account()).save(&token)
+            {
                 log::error!("logged in, but failed to store the token: {err}");
             }
             (self.start_session)(tree, instance, token);
@@ -221,7 +244,9 @@ impl EventHandler {
                 app_state,
                 selected_channel_for_sounds.peek(),
                 &event,
-                images_for_notifications.borrow().as_ref(),
+                images_for_notifications
+                    .borrow()
+                    .as_ref(),
             );
             let nonce = event
                 .parse::<NonceOnly>()
@@ -256,8 +281,14 @@ impl EventHandler {
         for event in app_state.nav.take_inbox() {
             match event {
                 NavEvent::FriendRequestSent { username, error } => {
-                    let (message, ok) = home::friend_request_message(&username, error.as_deref());
-                    app_state.nav.add_friend_result.set(Some((message, ok)));
+                    let (message, ok) = home::friend_request_message(
+                        &username,
+                        error.as_deref(),
+                    );
+                    app_state
+                        .nav
+                        .add_friend_result
+                        .set(Some((message, ok)));
                 }
                 NavEvent::GuildFlow {
                     guild_id, error, ..
@@ -271,7 +302,10 @@ impl EventHandler {
                 } => {
                     let kind = if recipients.len() > 1 { 3 } else { 1 };
                     let data = serde_json::json!({ "id": channel_id.to_string(), "type": kind, "recipient_ids": recipients.iter().map(ToString::to_string).collect::<Vec<_>>() });
-                    app_state.apply_event(&GatewayEvent::new("CHANNEL_CREATE", data));
+                    app_state.apply_event(&GatewayEvent::new(
+                        "CHANNEL_CREATE",
+                        data,
+                    ));
                     nav_select(channel_id);
                 }
                 NavEvent::OpenChannel(channel_id) => nav_select(channel_id),
@@ -284,7 +318,10 @@ impl EventHandler {
             }
         }
 
-        for restore in app_state.plugins.apply_events(plugins::take_events()) {
+        for restore in app_state
+            .plugins
+            .apply_events(plugins::take_events())
+        {
             restore_composer_text(
                 tree,
                 app_state,
@@ -328,14 +365,23 @@ impl EventHandler {
         let selected_channel_for_restore = &self.signals.selected_channel;
         let channel = attachments
             .uploads
-            .with_untracked(|list| list.iter().find(|u| u.nonce == nonce).map(|u| u.channel));
+            .with_untracked(|list| {
+                list.iter()
+                    .find(|u| u.nonce == nonce)
+                    .map(|u| u.channel)
+            });
         let after = channel.and_then(|channel| {
             app_state
                 .messages
                 .by_channel
-                .with_untracked(|by| by.get(&channel).and_then(|list| list.last().map(|m| m.id)))
+                .with_untracked(|by| {
+                    by.get(&channel)
+                        .and_then(|list| list.last().map(|m| m.id))
+                })
         });
-        if let Some((channel_id, text)) = attachments.failed(nonce, uploaded, after) {
+        if let Some((channel_id, text)) =
+            attachments.failed(nonce, uploaded, after)
+        {
             restore_composer_text(
                 tree,
                 app_state,

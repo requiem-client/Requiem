@@ -1,5 +1,7 @@
-use std::fmt;
-use std::marker::PhantomData;
+use std::{
+    fmt,
+    marker::PhantomData,
+};
 
 #[derive(Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct Id<T> {

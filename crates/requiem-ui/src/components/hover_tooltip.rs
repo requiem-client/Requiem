@@ -1,30 +1,36 @@
-use std::cell::Cell;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    time::Duration,
+};
 
-use super::container::div;
-use super::popover::{
-    Anchor,
-    PopoverProps,
+use super::{
+    container::div,
+    popover::{
+        Anchor,
+        PopoverProps,
+    },
+    tooltip::{
+        TooltipColor,
+        TooltipPosition,
+        TooltipState,
+        bubble,
+    },
 };
-use super::tooltip::{
-    TooltipColor,
-    TooltipPosition,
-    TooltipState,
-    bubble,
+use crate::{
+    classes::tooltip as cls,
+    components::{
+        PopoverAlign,
+        PopoverSide,
+    },
+    font_system,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::set_timeout,
+    widget::AbsoluteRect,
 };
-use crate::classes::tooltip as cls;
-use crate::components::{
-    PopoverAlign,
-    PopoverSide,
-};
-use crate::font_system;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::timer::set_timeout;
-use crate::widget::AbsoluteRect;
 
 thread_local! {
 
@@ -86,5 +92,7 @@ pub fn hover_tooltip_layer() -> Node {
             .bind_class(state.visible_signal(), cls::SHOWN, cls::HIDDEN)
             .child(bubble)
     });
-    div().class(cls::HOVER_HOLDER).child(layer)
+    div()
+        .class(cls::HOVER_HOLDER)
+        .child(layer)
 }

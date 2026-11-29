@@ -1,32 +1,36 @@
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    TextProps,
-    TextVariant,
-    div,
-    scroll_view,
-};
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::Effect;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        TextProps,
+        TextVariant,
+        div,
+        scroll_view,
+    },
+    control::section,
+    node::Node,
+    signal::Effect,
+    widget::{
+        WidgetId,
+        WidgetTree,
+    },
 };
 
-use crate::keybinds;
-use crate::keybinds::{
-    ENTRIES,
-    Group,
-    display_groups,
-};
-use crate::ui::classes::shortcuts_dialog as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::{
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use crate::{
+    keybinds,
+    keybinds::{
+        ENTRIES,
+        Group,
+        display_groups,
+    },
+    ui::{
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::shortcuts_dialog as cls,
+        dialog::Dialog,
+    },
 };
 
 thread_local! {
@@ -80,16 +84,21 @@ fn entry(entry: &keybinds::Entry) -> Node {
             .class(cls::DESCRIPTION),
         )
         .child(
-            div()
-                .class(cls::BINDS)
-                .children(display_groups(entry.binds).into_iter().map(bind)),
+            div().class(cls::BINDS).children(
+                display_groups(entry.binds)
+                    .into_iter()
+                    .map(bind),
+            ),
         )
 }
 
 fn body() -> Node {
     let mut list = scroll_view().class(cls::LIST);
     for group in Group::ALL {
-        let entries: Vec<&keybinds::Entry> = ENTRIES.iter().filter(|e| e.group == group).collect();
+        let entries: Vec<&keybinds::Entry> = ENTRIES
+            .iter()
+            .filter(|e| e.group == group)
+            .collect();
         if entries.is_empty() {
             continue;
         }

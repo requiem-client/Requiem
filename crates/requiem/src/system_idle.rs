@@ -45,7 +45,8 @@ pub fn idle_ms() -> Option<u64> {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 pub fn idle_ms() -> Option<u64> {
-    let on_wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty());
+    let on_wayland =
+        std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty());
     if on_wayland {
         wayland::idle_ms().or_else(x11::idle_ms)
     } else {
@@ -55,14 +56,18 @@ pub fn idle_ms() -> Option<u64> {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 mod x11 {
-    use std::cell::RefCell;
-    use std::ptr;
-
-    use x11_dl::xlib::{
-        Display,
-        Xlib,
+    use std::{
+        cell::RefCell,
+        ptr,
     };
-    use x11_dl::xss::Xss;
+
+    use x11_dl::{
+        xlib::{
+            Display,
+            Xlib,
+        },
+        xss::Xss,
+    };
 
     struct Connection {
         xlib: Xlib,
@@ -92,7 +97,11 @@ mod x11 {
                 // SAFETY: a null name makes Xlib use $DISPLAY; the result is null-checked before it
                 // is used.
                 let display = unsafe { (xlib.XOpenDisplay)(ptr::null()) };
-                (!display.is_null()).then_some(Connection { xlib, xss, display })
+                (!display.is_null()).then_some(Connection {
+                    xlib,
+                    xss,
+                    display,
+                })
             });
             let connection = connection.as_ref()?;
             // SAFETY: `connection.display` is the open connection owned by `Connection`. `info` is
@@ -102,9 +111,13 @@ mod x11 {
                 if info.is_null() {
                     return None;
                 }
-                let root = (connection.xlib.XDefaultRootWindow)(connection.display);
-                let queried =
-                    (connection.xss.XScreenSaverQueryInfo)(connection.display, root, info);
+                let root =
+                    (connection.xlib.XDefaultRootWindow)(connection.display);
+                let queried = (connection.xss.XScreenSaverQueryInfo)(
+                    connection.display,
+                    root,
+                    info,
+                );
                 let idle = (queried != 0).then(|| (*info).idle as u64);
                 (connection.xlib.XFree)(info.cast());
                 idle

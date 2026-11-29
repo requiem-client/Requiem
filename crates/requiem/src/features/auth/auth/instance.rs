@@ -3,19 +3,21 @@ use requiem_core::instances::{
     derived_urls,
     is_valid_base_url,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    DisclosureProps,
-    ModalProps,
-    ModalSize,
-    SelectOption,
-    SelectProps,
-    div,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        DisclosureProps,
+        ModalProps,
+        ModalSize,
+        SelectOption,
+        SelectProps,
+        div,
+    },
+    node::Node,
+    widget::anim::ToggleState,
 };
-use requiem_ui::node::Node;
-use requiem_ui::widget::anim::ToggleState;
 
 use super::{
     AuthState,
@@ -31,7 +33,10 @@ pub(super) fn picker(state: &AuthState) -> Node {
     let options = store
         .all()
         .into_iter()
-        .map(|i| SelectOption::new(i.id.clone(), i.name.clone()).with_description(i.display_host()))
+        .map(|i| {
+            SelectOption::new(i.id.clone(), i.name.clone())
+                .with_description(i.display_host())
+        })
         .collect::<Vec<_>>();
 
     let add = {
@@ -55,7 +60,9 @@ pub(super) fn picker(state: &AuthState) -> Node {
     let pick = {
         let state = state.clone();
         move |id: String| {
-            state.instances.update(|s| s.select(&id));
+            state
+                .instances
+                .update(|s| s.select(&id));
             state.picker_open.set(false);
 
             if matches!(state.screen.peek(), Screen::Mfa { .. }) {
@@ -82,11 +89,15 @@ pub(super) fn picker(state: &AuthState) -> Node {
 fn open_add_modal(state: &AuthState) {
     state.add_form.reset(Some("name"));
     state.advanced_open.set(false);
-    state.add_open.set(ToggleState::new(false).set(true));
+    state
+        .add_open
+        .set(ToggleState::new(false).set(true));
 }
 
 fn close_add_modal(state: &AuthState) {
-    state.add_open.update(|t| *t = t.set(false));
+    state
+        .add_open
+        .update(|t| *t = t.set(false));
 }
 
 fn value(
@@ -103,10 +114,14 @@ fn save(state: &AuthState) {
         return;
     }
     if !is_valid_base_url(&base_url) {
-        form.set_error("base_url", requiem_i18n::t!("instance-not-a-valid-url"));
+        form.set_error(
+            "base_url",
+            requiem_i18n::t!("instance-not-a-valid-url"),
+        );
         return;
     }
-    let non_empty = |key: &str| Some(value(state, key)).filter(|v| !v.is_empty());
+    let non_empty =
+        |key: &str| Some(value(state, key)).filter(|v| !v.is_empty());
     let overrides = InstanceOverrides {
         api: non_empty("api"),
         gateway: non_empty("gateway"),
@@ -136,45 +151,48 @@ pub(super) fn add_modal(
     };
 
     let advanced_signal = state.advanced_open.clone();
-    let advanced = DisclosureProps::new(move || advanced_signal.update(|o| *o = !*o))
-        .title(requiem_i18n::t!("instance-advanced"))
-        .description(requiem_i18n::t!("instance-override-the-api-gateway-or-cdn"))
-        .open(state.advanced_open.get())
-        .content(
-            div()
-                .class(cls::MODAL_FORM)
-                .child(
-                    field(
-                        "api",
-                        &requiem_i18n::t!("instance-api-url"),
-                        derived
-                            .api
-                            .unwrap_or_else(|| "https://example.com/api/v9".into()),
+    let advanced =
+        DisclosureProps::new(move || advanced_signal.update(|o| *o = !*o))
+            .title(requiem_i18n::t!("instance-advanced"))
+            .description(requiem_i18n::t!(
+                "instance-override-the-api-gateway-or-cdn"
+            ))
+            .open(state.advanced_open.get())
+            .content(
+                div()
+                    .class(cls::MODAL_FORM)
+                    .child(
+                        field(
+                            "api",
+                            &requiem_i18n::t!("instance-api-url"),
+                            derived.api.unwrap_or_else(|| {
+                                "https://example.com/api/v9".into()
+                            }),
+                        )
+                        .build(),
                     )
-                    .build(),
-                )
-                .child(
-                    field(
-                        "gateway",
-                        &requiem_i18n::t!("instance-gateway-url"),
-                        derived
-                            .gateway
-                            .unwrap_or_else(|| "wss://gateway.example.com".into()),
+                    .child(
+                        field(
+                            "gateway",
+                            &requiem_i18n::t!("instance-gateway-url"),
+                            derived.gateway.unwrap_or_else(|| {
+                                "wss://gateway.example.com".into()
+                            }),
+                        )
+                        .build(),
                     )
-                    .build(),
-                )
-                .child(
-                    field(
-                        "cdn",
-                        &requiem_i18n::t!("instance-cdn-url"),
-                        derived
-                            .cdn
-                            .unwrap_or_else(|| "https://cdn.example.com".into()),
-                    )
-                    .build(),
-                ),
-        )
-        .build();
+                    .child(
+                        field(
+                            "cdn",
+                            &requiem_i18n::t!("instance-cdn-url"),
+                            derived.cdn.unwrap_or_else(|| {
+                                "https://cdn.example.com".into()
+                            }),
+                        )
+                        .build(),
+                    ),
+            )
+            .build();
 
     let body = div()
         .class(cls::MODAL_FORM)

@@ -1,5 +1,7 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use skia_safe::{
     Canvas,
@@ -11,18 +13,20 @@ use skia_safe::{
     Rect,
 };
 
-use crate::classes::slider as cls;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::node::Node;
-use crate::paint as crate_paint;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    classes::slider as cls,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    node::Node,
+    paint as crate_paint,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 const INSET: f32 = 5.0;
@@ -50,7 +54,9 @@ impl SliderWidget {
         x: f32,
         rect: AbsoluteRect,
     ) {
-        let fraction = ((x - rect.x - INSET) / (rect.width - 2.0 * INSET).max(1.0)).clamp(0.0, 1.0);
+        let fraction = ((x - rect.x - INSET)
+            / (rect.width - 2.0 * INSET).max(1.0))
+        .clamp(0.0, 1.0);
         let next = self.min + fraction * (self.max - self.min);
         self.value.set(next);
         (self.on_change)(next);
@@ -66,21 +72,34 @@ impl Widget for SliderWidget {
         style: &ComputedStyle,
     ) {
         let alpha = if self.disabled { 0.5 } else { 1.0 };
-        let with_alpha = |color: Color| color.with_a((color.a() as f32 * alpha) as u8);
+        let with_alpha =
+            |color: Color| color.with_a((color.a() as f32 * alpha) as u8);
         let fraction = self.fraction();
-        let bar = Rect::from_xywh(rect.x, rect.y + (rect.height - BAR) / 2.0, rect.width, BAR);
+        let bar = Rect::from_xywh(
+            rect.x,
+            rect.y + (rect.height - BAR) / 2.0,
+            rect.width,
+            BAR,
+        );
         let bar_rrect = RRect::new_rect_xy(bar, BAR, BAR);
 
         let mut paint = Paint::default();
         paint.set_anti_alias(true);
-        paint.set_color(with_alpha(style.background.unwrap_or(Color::DARK_GRAY)));
+        paint.set_color(with_alpha(
+            style
+                .background
+                .unwrap_or(Color::DARK_GRAY),
+        ));
         canvas.draw_rrect(bar_rrect, &paint);
 
         canvas.save();
         canvas.clip_rrect(bar_rrect, None, true);
-        let fill = Rect::from_xywh(bar.left, bar.top, fraction * bar.width(), BAR);
+        let fill =
+            Rect::from_xywh(bar.left, bar.top, fraction * bar.width(), BAR);
         if fill.width() > 0.0 {
-            paint.set_color(with_alpha(style.text_color.unwrap_or(Color::WHITE)));
+            paint.set_color(with_alpha(
+                style.text_color.unwrap_or(Color::WHITE),
+            ));
             canvas.draw_rect(fill, &paint);
             let mut edge = Paint::default();
             edge.set_anti_alias(true);
@@ -98,7 +117,12 @@ impl Widget for SliderWidget {
                         .unwrap_or(Color::from_argb(61, 0, 0, 0)),
                 );
                 canvas.draw_rect(
-                    Rect::from_xywh(bar.left, bar.top, shade * bar.width(), BAR),
+                    Rect::from_xywh(
+                        bar.left,
+                        bar.top,
+                        shade * bar.width(),
+                        BAR,
+                    ),
                     &paint,
                 );
             }
@@ -120,7 +144,11 @@ impl Widget for SliderWidget {
         let mut shadow = Paint::default();
         shadow.set_anti_alias(true);
         shadow.set_color(with_alpha(Color::from_argb(36, 0, 0, 0)));
-        shadow.set_mask_filter(MaskFilter::blur(skia_safe::BlurStyle::Normal, 2.0, false));
+        shadow.set_mask_filter(MaskFilter::blur(
+            skia_safe::BlurStyle::Normal,
+            2.0,
+            false,
+        ));
         canvas.draw_oval(grabber.with_offset((0.0, 1.0)), &shadow);
         paint.set_color(with_alpha(Color::WHITE));
         canvas.draw_oval(grabber, &paint);

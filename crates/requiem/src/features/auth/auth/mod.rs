@@ -1,61 +1,63 @@
 mod forms;
 mod instance;
 
-use std::sync::Arc;
-use std::time::Duration;
 use std::{
     fmt,
     future,
+    sync::Arc,
+    time::Duration,
 };
 
-use requiem_core::auth::{
-    self,
-    ApiError,
-    AuthRequestError,
-    CaptchaChallenge,
-    CaptchaSolution,
-    LoginError,
-    RegisterForm,
-};
-use requiem_core::instances::{
-    Instance,
-    InstanceStore,
-};
-use requiem_core::properties::SuperProperties;
-use requiem_core::ui::Fonts;
 use requiem_core::{
+    auth::{
+        self,
+        ApiError,
+        AuthRequestError,
+        CaptchaChallenge,
+        CaptchaSolution,
+        LoginError,
+        RegisterForm,
+    },
     config,
+    instances::{
+        Instance,
+        InstanceStore,
+    },
+    properties::SuperProperties,
     rest,
     ui,
-};
-use requiem_ui::components::div;
-use requiem_ui::control::section;
-use requiem_ui::form::Form;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::style::cascade;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::ImageWidget;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+    ui::Fonts,
 };
 use requiem_ui::{
+    components::div,
+    control::section,
     form,
+    form::Form,
+    node::Node,
     paint,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    style::cascade,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives::ImageWidget,
+    },
 };
 use tokio::runtime;
 
-use crate::features::{
-    captcha,
-    title_bar,
+use crate::{
+    features::{
+        captcha,
+        title_bar,
+    },
+    shell,
+    shell::classes::auth_screen as cls,
 };
-use crate::shell;
-use crate::shell::classes::auth_screen as cls;
 
 const BACKGROUND_PX: (u32, u32) = (1920, 1200);
 const WORDMARK_PX: (u32, u32) = (248, 48);
@@ -145,9 +147,11 @@ impl AuthState {
         self.form.reset(Some("login"));
         self.dob.set(Dob::default());
         self.dob_open.set(None);
-        self.consent.set(ToggleState::new(false));
+        self.consent
+            .set(ToggleState::new(false));
         self.picker_open.set(false);
-        self.add_open.set(ToggleState::new(false));
+        self.add_open
+            .set(ToggleState::new(false));
         self.add_form.reset(None);
         self.reset_notice
             .set((ToggleState::new(false), String::new()));
@@ -180,14 +184,22 @@ pub fn mount(
 ) -> Vec<Effect> {
     let mut effects = Vec::new();
     let root = tree.root;
-    tree.nodes[root].classes.push(cls::ROOT.to_string());
+    tree.nodes[root]
+        .classes
+        .push(cls::ROOT.to_string());
 
-    let background = ui::asset_svg("image/auth_background", BACKGROUND_PX.0, BACKGROUND_PX.1);
+    let background = ui::asset_svg(
+        "image/auth_background",
+        BACKGROUND_PX.0,
+        BACKGROUND_PX.1,
+    );
     tree.mount(
         root,
-        Node::new("div", ImageWidget::new(background).with_cover()).class(cls::BACKGROUND),
+        Node::new("div", ImageWidget::new(background).with_cover())
+            .class(cls::BACKGROUND),
     );
-    let wordmark = ui::asset_svg("image/auth_wordmark", WORDMARK_PX.0, WORDMARK_PX.1);
+    let wordmark =
+        ui::asset_svg("image/auth_wordmark", WORDMARK_PX.0, WORDMARK_PX.1);
     tree.mount(
         root,
         Node::new("div", ImageWidget::new(wordmark)).class(cls::WORDMARK),
@@ -234,8 +246,10 @@ pub fn handle_mouse_down(
     tree: &WidgetTree,
     handled_id: Option<WidgetId>,
 ) {
-    let inside =
-        |dom_id: &str| handled_id.is_some_and(|id| paint::is_descendant_or_self(tree, id, dom_id));
+    let inside = |dom_id: &str| {
+        handled_id
+            .is_some_and(|id| paint::is_descendant_or_self(tree, id, dom_id))
+    };
     if state.picker_open.peek() && !inside(PICKER_DOM_ID) {
         state.picker_open.set(false);
     }
@@ -322,7 +336,9 @@ where
                 shown += 1;
                 match solve(challenge).await {
                     Ok(answer) => solution = Some(answer),
-                    Err(message) => return AuthOutcome::Failed(to_api_error(message)),
+                    Err(message) => {
+                        return AuthOutcome::Failed(to_api_error(message));
+                    }
                 }
             }
             Err(error) => return AuthOutcome::Failed(error),
@@ -336,17 +352,21 @@ fn spawn_request<F, Fut>(
     instance: Instance,
     request: F,
 ) where
-    F: FnOnce(wreq::Client, config::BackendConfig, Instance) -> Fut + Send + 'static,
+    F: FnOnce(wreq::Client, config::BackendConfig, Instance) -> Fut
+        + Send
+        + 'static,
     Fut: future::Future<Output = AuthOutcome> + Send + 'static,
 {
     if state.submitting.peek() {
         return;
     }
     let Some(backend) = instance.backend() else {
-        state.form.set_general_error(requiem_i18n::t!(
-            "auth-no-base-url",
-            name = instance.name.as_str()
-        ));
+        state
+            .form
+            .set_general_error(requiem_i18n::t!(
+                "auth-no-base-url",
+                name = instance.name.as_str()
+            ));
         return;
     };
     state.submitting.set(true);
@@ -364,11 +384,18 @@ fn submit_login(
     state: &AuthState,
     ctx: &AuthContext,
 ) {
-    if !state.form.require(&["login", "password"]) {
+    if !state
+        .form
+        .require(&["login", "password"])
+    {
         return;
     }
-    let (login, password) = (state.form.value("login"), state.form.value("password"));
-    let instance = state.instances.peek().selected_instance();
+    let (login, password) =
+        (state.form.value("login"), state.form.value("password"));
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,
@@ -392,10 +419,12 @@ fn submit_login(
                             instance: instance.clone(),
                             token,
                         }),
-                        Err(LoginError::MfaRequired { ticket }) => Ok(AuthOutcome::MfaRequired {
-                            instance: instance.clone(),
-                            ticket,
-                        }),
+                        Err(LoginError::MfaRequired { ticket }) => {
+                            Ok(AuthOutcome::MfaRequired {
+                                instance: instance.clone(),
+                                ticket,
+                            })
+                        }
                         Err(LoginError::Api { error, .. }) => Err(error),
                         Err(other) => Err(to_api_error(other)),
                     }
@@ -411,8 +440,11 @@ fn submit_register(
     ctx: &AuthContext,
 ) {
     let dob = state.dob.peek();
-    let fields_ok = state.form.require(&["email", "username", "password"]);
-    let (Some(month), Some(day), Some(year)) = (dob.month, dob.day, dob.year) else {
+    let fields_ok = state
+        .form
+        .require(&["email", "username", "password"]);
+    let (Some(month), Some(day), Some(year)) = (dob.month, dob.day, dob.year)
+    else {
         state
             .form
             .set_error("date_of_birth", form::REQUIRED_MESSAGE);
@@ -424,7 +456,9 @@ fn submit_register(
     if !state.consent.peek().on {
         state
             .form
-            .set_general_error(requiem_i18n::t!("auth-you-need-to-agree-to-our"));
+            .set_general_error(requiem_i18n::t!(
+                "auth-you-need-to-agree-to-our"
+            ));
         return;
     }
     let (email, global_name, username, password) = (
@@ -434,14 +468,18 @@ fn submit_register(
         state.form.value("password"),
     );
     let date_of_birth = format!("{year:04}-{month:02}-{day:02}");
-    let instance = state.instances.peek().selected_instance();
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,
         instance,
         move |client, backend, instance| async move {
             with_captcha(&backend.web_base_url(), |captcha| {
-                let (client, backend, instance) = (&client, &backend, &instance);
+                let (client, backend, instance) =
+                    (&client, &backend, &instance);
                 let form = RegisterForm {
                     email: &email,
                     global_name: Some(&global_name),
@@ -512,7 +550,10 @@ fn forgot_password(
         return;
     }
     let login = state.form.value("login");
-    let instance = state.instances.peek().selected_instance();
+    let instance = state
+        .instances
+        .peek()
+        .selected_instance();
     spawn_request(
         state,
         ctx,
@@ -577,7 +618,9 @@ mod tests {
             .block_on(future)
     }
 
-    fn solved(challenge: CaptchaChallenge) -> future::Ready<Result<CaptchaSolution, String>> {
+    fn solved(
+        challenge: CaptchaChallenge
+    ) -> future::Ready<Result<CaptchaSolution, String>> {
         future::ready(Ok(CaptchaSolution::new(&challenge, "answer".into())))
     }
 
@@ -599,7 +642,8 @@ mod tests {
     }
 
     #[test]
-    fn a_challenge_is_solved_and_the_same_request_is_sent_again_with_the_answer() {
+    fn a_challenge_is_solved_and_the_same_request_is_sent_again_with_the_answer()
+     {
         let sent = Cell::new(0);
         let outcome = run(retry_with_captcha(solved, |answer| {
             sent.set(sent.get() + 1);

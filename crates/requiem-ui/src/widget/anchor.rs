@@ -1,8 +1,10 @@
 use super::AbsoluteRect;
-use crate::app;
-use crate::components::{
-    PopoverAlign,
-    PopoverSide,
+use crate::{
+    app,
+    components::{
+        PopoverAlign,
+        PopoverSide,
+    },
 };
 
 pub const VIEWPORT_MARGIN: f32 = 12.0;
@@ -103,7 +105,8 @@ pub fn place(
         y: anchor.target.y - viewport.y,
         ..anchor.target
     };
-    let (x, y) = place_in(anchor, target, size, (viewport.width, viewport.height));
+    let (x, y) =
+        place_in(anchor, target, size, (viewport.width, viewport.height));
     (x + viewport.x, y + viewport.y)
 }
 
@@ -158,13 +161,23 @@ fn position_style(
     (w, h): (f32, f32),
     layer: (f32, f32),
 ) -> (f32, f32) {
-    let align = anchor.align.unwrap_or(PopoverAlign::Start);
+    let align = anchor
+        .align
+        .unwrap_or(PopoverAlign::Start);
     let s = anchor.spacing;
     match side {
-        PopoverSide::Top => (horizontal(anchor, align, t, w, layer.0), t.y - s - h),
-        PopoverSide::Bottom => (horizontal(anchor, align, t, w, layer.0), t.y + t.height + s),
-        PopoverSide::Left => (t.x - s - w, vertical(anchor, align, t, h, layer.1)),
-        PopoverSide::Right => (t.x + t.width + s, vertical(anchor, align, t, h, layer.1)),
+        PopoverSide::Top => {
+            (horizontal(anchor, align, t, w, layer.0), t.y - s - h)
+        }
+        PopoverSide::Bottom => {
+            (horizontal(anchor, align, t, w, layer.0), t.y + t.height + s)
+        }
+        PopoverSide::Left => {
+            (t.x - s - w, vertical(anchor, align, t, h, layer.1))
+        }
+        PopoverSide::Right => {
+            (t.x + t.width + s, vertical(anchor, align, t, h, layer.1))
+        }
     }
 }
 
@@ -277,7 +290,9 @@ mod tests {
         };
         assert_eq!(
             place(
-                &Anchor::new(row).position(PopoverSide::Left).spacing(16.0),
+                &Anchor::new(row)
+                    .position(PopoverSide::Left)
+                    .spacing(16.0),
                 (300.0, 344.0),
                 LAYER
             ),
@@ -317,7 +332,8 @@ mod tests {
 
         let tall = (200.0, 760.0);
         let (_, y) = place(
-            &Anchor::new(AbsoluteRect { y: 400.0, ..target }).position(PopoverSide::Bottom),
+            &Anchor::new(AbsoluteRect { y: 400.0, ..target })
+                .position(PopoverSide::Bottom),
             tall,
             LAYER,
         );

@@ -49,10 +49,12 @@ pub struct PageInfo {
 }
 
 pub fn parse_page(html: &str) -> Result<PageInfo, ParseError> {
-    let build_id =
-        string_after(html, "\"VERSION_HASH\":\"").ok_or(ParseError::MissingEnv("VERSION_HASH"))?;
-    let build_number = string_after(html, "\"BUILD_NUMBER\":\"").and_then(|s| s.parse().ok());
-    let channel = string_after(html, "\"RELEASE_CHANNEL\":\"").unwrap_or_else(|| "stable".into());
+    let build_id = string_after(html, "\"VERSION_HASH\":\"")
+        .ok_or(ParseError::MissingEnv("VERSION_HASH"))?;
+    let build_number =
+        string_after(html, "\"BUILD_NUMBER\":\"").and_then(|s| s.parse().ok());
+    let channel = string_after(html, "\"RELEASE_CHANNEL\":\"")
+        .unwrap_or_else(|| "stable".into());
     let linked = asset_names(html, &["js", "css"]);
     let entry_script = linked
         .iter()
@@ -161,7 +163,11 @@ fn fallback_map(
                 continue;
             };
             let hash = value.trim().trim_matches('"');
-            if (8..=64).contains(&hash.len()) && hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+            if (8..=64).contains(&hash.len())
+                && hash
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit())
+            {
                 out.push(ChunkFile {
                     name: format!("{hash}.{ext}"),
                 });
@@ -209,10 +215,16 @@ fn asset_names(
     for part in text.split("/assets/").skip(1) {
         let len = part
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+            .take_while(|b| {
+                b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_')
+            })
             .count();
         let name = &part[..len];
-        if exts.iter().any(|e| name.ends_with(&format!(".{e}"))) && seen.insert(name.to_string()) {
+        if exts
+            .iter()
+            .any(|e| name.ends_with(&format!(".{e}")))
+            && seen.insert(name.to_string())
+        {
             out.push(ChunkFile {
                 name: name.to_string(),
             });
@@ -232,7 +244,10 @@ mod tests {
     #[test]
     fn explicit_and_fallback_forms() {
         let src = r#"T.u=e=>"1"===e?""+e+".aaaaaaaaaaaaaaaa.js":"2"===e?"2.bbbbbbbbbbbbbbbb.js":""+({10:"cccccccccccccccc",x:"dddddddddddddddd"})[e]+".js",T.g=1"#;
-        let names: Vec<_> = lazy_chunks(src).into_iter().map(|c| c.name).collect();
+        let names: Vec<_> = lazy_chunks(src)
+            .into_iter()
+            .map(|c| c.name)
+            .collect();
         assert_eq!(
             names,
             [
@@ -261,8 +276,16 @@ mod tests {
         let html = fs::read_to_string(format!("{dir}/app.html")).unwrap();
         let web = fs::read_to_string(format!("{dir}/web.js")).unwrap();
         let info = build_info(parse_page(&html).unwrap(), &web);
-        let js = info.chunks.iter().filter(|c| c.is_js()).count();
-        let css = info.chunks.iter().filter(|c| c.is_css()).count();
+        let js = info
+            .chunks
+            .iter()
+            .filter(|c| c.is_js())
+            .count();
+        let css = info
+            .chunks
+            .iter()
+            .filter(|c| c.is_css())
+            .count();
         eprintln!(
             "build {} #{:?}: {js} js + {css} css",
             info.build_id, info.build_number

@@ -10,11 +10,13 @@ use skia_safe::{
     Rect,
 };
 
-use crate::icon_handle::Icon;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    icon_handle::Icon,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct BoxWidget;
@@ -23,16 +25,22 @@ pub fn squircle_path(bounds: Rect) -> Path {
     let path = Path::from_svg(Icon::Named("shape/squircle_mask").path())
         .filter(|p| !p.is_empty())
         .unwrap_or_else(|| {
-            Path::rect(Rect::from_wh(40.0, 40.0), None).with_transform(&Matrix::default())
+            Path::rect(Rect::from_wh(40.0, 40.0), None)
+                .with_transform(&Matrix::default())
         });
-    let mut matrix = Matrix::scale((bounds.width() / 40.0, bounds.height() / 40.0));
+    let mut matrix =
+        Matrix::scale((bounds.width() / 40.0, bounds.height() / 40.0));
     matrix.post_translate((bounds.left, bounds.top));
     path.with_transform(&matrix)
 }
 
 pub fn corner_radii(style: &ComputedStyle) -> [Point; 4] {
-    let tl = style.corner_radius_top_left.unwrap_or(style.corner_radius);
-    let tr = style.corner_radius_top_right.unwrap_or(style.corner_radius);
+    let tl = style
+        .corner_radius_top_left
+        .unwrap_or(style.corner_radius);
+    let tr = style
+        .corner_radius_top_right
+        .unwrap_or(style.corner_radius);
     let br = style
         .corner_radius_bottom_right
         .unwrap_or(style.corner_radius);
@@ -51,8 +59,12 @@ pub fn has_any_corner_radius(style: &ComputedStyle) -> bool {
     style.corner_radius > 0.0
         || style.corner_radius_top_left.is_some()
         || style.corner_radius_top_right.is_some()
-        || style.corner_radius_bottom_right.is_some()
-        || style.corner_radius_bottom_left.is_some()
+        || style
+            .corner_radius_bottom_right
+            .is_some()
+        || style
+            .corner_radius_bottom_left
+            .is_some()
 }
 
 pub struct HoverBoxWidget {
@@ -122,7 +134,8 @@ impl Widget for BoxWidget {
                 canvas.draw_oval(bounds, &paint);
             } else if has_any_corner_radius(style) {
                 let radii = corner_radii(style);
-                canvas.draw_rrect(RRect::new_rect_radii(bounds, &radii), &paint);
+                canvas
+                    .draw_rrect(RRect::new_rect_radii(bounds, &radii), &paint);
             } else {
                 canvas.draw_rect(bounds, &paint);
             }
@@ -155,14 +168,19 @@ pub(crate) fn paint_borders(
                 canvas.draw_path(&squircle_path(inset), &paint);
             } else if style.corner_radius > 0.0 {
                 let radius = (style.corner_radius - width / 2.0).max(0.0);
-                canvas.draw_rrect(RRect::new_rect_xy(inset, radius, radius), &paint);
+                canvas.draw_rrect(
+                    RRect::new_rect_xy(inset, radius, radius),
+                    &paint,
+                );
             } else {
                 canvas.draw_rect(inset, &paint);
             }
         }
     }
 
-    if let (Some(color), width) = (style.border_bottom_color, style.border_bottom_width) {
+    if let (Some(color), width) =
+        (style.border_bottom_color, style.border_bottom_width)
+    {
         if width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
@@ -171,8 +189,11 @@ pub(crate) fn paint_borders(
             paint.set_stroke_width(width);
             let y = bounds.bottom - width / 2.0;
             // A rounded bottom-left corner is drawn by the left border.
-            let bl = style.corner_radius_bottom_left.unwrap_or(0.0);
-            let has_left = style.border_left_color.is_some() && style.border_left_width > 0.0;
+            let bl = style
+                .corner_radius_bottom_left
+                .unwrap_or(0.0);
+            let has_left = style.border_left_color.is_some()
+                && style.border_left_width > 0.0;
             let x_start = if has_left && bl > width / 2.0 {
                 bounds.left + bl
             } else {
@@ -182,7 +203,9 @@ pub(crate) fn paint_borders(
         }
     }
 
-    if let (Some(color), width) = (style.border_top_color, style.border_top_width) {
+    if let (Some(color), width) =
+        (style.border_top_color, style.border_top_width)
+    {
         if width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
@@ -190,7 +213,9 @@ pub(crate) fn paint_borders(
             paint.set_style(PaintStyle::Stroke);
             paint.set_stroke_width(width);
             let y = bounds.top + width / 2.0;
-            let tl = style.corner_radius_top_left.unwrap_or(0.0);
+            let tl = style
+                .corner_radius_top_left
+                .unwrap_or(0.0);
             let x_start = if tl > width / 2.0 {
                 bounds.left + tl
             } else {
@@ -200,7 +225,9 @@ pub(crate) fn paint_borders(
         }
     }
 
-    if let (Some(color), width) = (style.border_left_color, style.border_left_width) {
+    if let (Some(color), width) =
+        (style.border_left_color, style.border_left_width)
+    {
         if width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
@@ -208,15 +235,25 @@ pub(crate) fn paint_borders(
             paint.set_style(PaintStyle::Stroke);
             paint.set_stroke_width(width);
             let inset = width / 2.0;
-            let tl = style.corner_radius_top_left.unwrap_or(0.0);
-            let bl = style.corner_radius_bottom_left.unwrap_or(0.0);
-            let has_bottom = style.border_bottom_color.is_some() && style.border_bottom_width > 0.0;
+            let tl = style
+                .corner_radius_top_left
+                .unwrap_or(0.0);
+            let bl = style
+                .corner_radius_bottom_left
+                .unwrap_or(0.0);
+            let has_bottom = style.border_bottom_color.is_some()
+                && style.border_bottom_width > 0.0;
             let mut builder = PathBuilder::new();
             if tl > inset {
                 let r = tl - inset;
                 builder.move_to((bounds.left + tl, bounds.top + inset));
                 builder.arc_to(
-                    Rect::from_xywh(bounds.left + inset, bounds.top + inset, r * 2.0, r * 2.0),
+                    Rect::from_xywh(
+                        bounds.left + inset,
+                        bounds.top + inset,
+                        r * 2.0,
+                        r * 2.0,
+                    ),
                     270.0,
                     -90.0,
                     false,
@@ -245,7 +282,9 @@ pub(crate) fn paint_borders(
         }
     }
 
-    if let (Some(color), width) = (style.border_right_color, style.border_right_width) {
+    if let (Some(color), width) =
+        (style.border_right_color, style.border_right_width)
+    {
         if width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);

@@ -1,48 +1,54 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    ScrollViewProps,
-    StackProps,
-    TextProps,
-    div,
-    icon,
-    text,
+use requiem_ui::{
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        ScrollViewProps,
+        StackProps,
+        TextProps,
+        div,
+        icon,
+        text,
+    },
+    icons::{
+        ANALYTICS,
+        ARROW_SMALL_LEFT,
+        Icon,
+        STAR,
+        STAR_OUTLINE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::icons::{
-    ANALYTICS,
-    ARROW_SMALL_LEFT,
-    Icon,
-    STAR,
-    STAR_OUTLINE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::font_style::Weight;
 
-use crate::images::ImageCache;
-use crate::rest::endpoints::favorite_gifs::{
-    FavoriteGif,
-    FavoriteGifs,
-    GIF_TYPE_IMAGE,
-};
-use crate::rest::endpoints::gifs::{
-    GifCategory,
-    GifResult,
-};
-use crate::ui::classes::{
-    emoji_picker as classes_emoji_picker,
-    gif_picker as cls,
-};
-use crate::ui::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    emoji_picker,
+use crate::{
+    images::ImageCache,
+    rest::endpoints::{
+        favorite_gifs::{
+            FavoriteGif,
+            FavoriteGifs,
+            GIF_TYPE_IMAGE,
+        },
+        gifs::{
+            GifCategory,
+            GifResult,
+        },
+    },
+    ui::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        classes::{
+            emoji_picker as classes_emoji_picker,
+            gif_picker as cls,
+        },
+        emoji_picker,
+    },
 };
 
 const EMPTY_HINTS: [&str; 5] = [
@@ -169,13 +175,21 @@ pub fn build(
             .map(GifTile::from_result)
             .collect();
         (
-            build_search_header(&state.signals.search, &state.on_search, &search),
+            build_search_header(
+                &state.signals.search,
+                &state.on_search,
+                &search,
+            ),
             result_grid(&tiles, state, &favorites, images, &on_pick),
         )
     } else {
         match view {
             GifView::Browse => (
-                build_search_header(&state.signals.search, &state.on_search, &search),
+                build_search_header(
+                    &state.signals.search,
+                    &state.on_search,
+                    &search,
+                ),
                 browse_grid(state, &favorites, images),
             ),
             GifView::Favorites => {
@@ -226,7 +240,10 @@ pub fn build(
         .build()
         .class(cls::GIF_BODY_SCROLL)
         .child(grid);
-    div().class(cls::GIF_TAB).child(header).child(body)
+    div()
+        .class(cls::GIF_TAB)
+        .child(header)
+        .child(body)
 }
 
 fn build_search_header(
@@ -287,16 +304,23 @@ fn rows_of_two(
     let rows_total = count.div_ceil(2);
     Node::reactive(move || {
         let offset = GIF_SCROLL.with(Signal::get);
-        let start = ((offset - OVERSCAN) / ROW).floor().max(0.0) as usize;
-        let end = (((offset + 486.0 + OVERSCAN) / ROW).ceil() as usize).clamp(start, rows_total);
+        let start = ((offset - OVERSCAN) / ROW)
+            .floor()
+            .max(0.0) as usize;
+        let end = (((offset + 486.0 + OVERSCAN) / ROW).ceil() as usize)
+            .clamp(start, rows_total);
         let mut grid = div().class(cls::GIF_GRID);
         if start > 0 {
-            grid = grid
-                .child(div().style(format!("height: {}px; flex-shrink: 0", start as f32 * ROW)));
+            grid = grid.child(div().style(format!(
+                "height: {}px; flex-shrink: 0",
+                start as f32 * ROW
+            )));
         }
         for row_index in start..end {
             let first = row_index * 2;
-            let mut row = div().class(cls::GIF_ROW).child(make(first));
+            let mut row = div()
+                .class(cls::GIF_ROW)
+                .child(make(first));
             if first + 1 < count {
                 row = row.child(make(first + 1));
             }
@@ -324,7 +348,12 @@ fn browse_grid(
         Category { name: String, src: String },
     }
     let mut tiles = vec![
-        Tile::Favorites(favorites.sorted().first().map(|f| f.src.clone())),
+        Tile::Favorites(
+            favorites
+                .sorted()
+                .first()
+                .map(|f| f.src.clone()),
+        ),
         Tile::Trending(
             state
                 .signals
@@ -409,7 +438,9 @@ fn thumbnail_image(
     }
     let images = images.clone();
     let src = src.to_string();
-    node.bind_image(image_tick.clone(), move || images.get_or_decode_image(&src))
+    node.bind_image(image_tick.clone(), move || {
+        images.get_or_decode_image(&src)
+    })
 }
 
 fn category_tile(
@@ -427,7 +458,10 @@ fn category_tile(
         .on_click(on_click)
         .build();
     if let Some(src) = thumbnail {
-        tile = tile.child(thumbnail_image(src, images, image_tick).class(cls::GIF_CATEGORY_IMAGE));
+        tile = tile.child(
+            thumbnail_image(src, images, image_tick)
+                .class(cls::GIF_CATEGORY_IMAGE),
+        );
     }
     let fade = if blurple {
         cls::GIF_CATEGORY_FADE_BLURPLE
@@ -436,7 +470,8 @@ fn category_tile(
     };
     let mut label_row = div().class(cls::GIF_CATEGORY_TEXT);
     if let Some(path) = icon_path {
-        label_row = label_row.child(icon(path, TEXT_STRONG).class(cls::GIF_CATEGORY_ICON));
+        label_row = label_row
+            .child(icon(path, TEXT_STRONG).class(cls::GIF_CATEGORY_ICON));
     }
     label_row = label_row.child(
         text(TextProps {
@@ -448,7 +483,8 @@ fn category_tile(
         })
         .class(cls::GIF_CATEGORY_LABEL),
     );
-    tile.child(div().class(fade)).child(label_row)
+    tile.child(div().class(fade))
+        .child(label_row)
 }
 
 fn result_grid(
@@ -460,7 +496,8 @@ fn result_grid(
 ) -> Node {
     let count = tiles.len();
     let (tiles, favorites) = (Rc::new(tiles.to_vec()), favorites.clone());
-    let (state, images, on_pick) = (state.clone(), images.clone(), on_pick.clone());
+    let (state, images, on_pick) =
+        (state.clone(), images.clone(), on_pick.clone());
     rows_of_two(
         count,
         Rc::new(move |index| {
@@ -509,25 +546,31 @@ fn result_tile(
     if is_favorite {
         star = star.class(cls::GIF_FAV_BTN_SELECTED);
     }
-    node.child(div().class(cls::GIF_RESULT_HOVER)).child(star)
+    node.child(div().class(cls::GIF_RESULT_HOVER))
+        .child(star)
 }
 
 fn empty_hints() -> Node {
     let card = |i: usize, hint: &str| {
-        let mut card = div().class(cls::GIF_EMPTY_HINT_CARD).child(
-            text(TextProps {
-                content: hint.to_string(),
-                size: 15.0,
-                color: TEXT_DEFAULT,
-                center: true,
-                ..Default::default()
-            })
-            .class(cls::GIF_EMPTY_HINT_TEXT),
-        );
+        let mut card = div()
+            .class(cls::GIF_EMPTY_HINT_CARD)
+            .child(
+                text(TextProps {
+                    content: hint.to_string(),
+                    size: 15.0,
+                    color: TEXT_DEFAULT,
+                    center: true,
+                    ..Default::default()
+                })
+                .class(cls::GIF_EMPTY_HINT_TEXT),
+            );
         if i == 0 {
-            card = card.child(icon(STAR, TEXT_STRONG).class(cls::GIF_EMPTY_HINT_STAR));
+            card = card
+                .child(icon(STAR, TEXT_STRONG).class(cls::GIF_EMPTY_HINT_STAR));
         }
-        div().class(cls::GIF_EMPTY_HINT).child(card)
+        div()
+            .class(cls::GIF_EMPTY_HINT)
+            .child(card)
     };
     let mut hints = div().class(cls::GIF_EMPTY_HINTS);
     let cards: Vec<Node> = EMPTY_HINTS

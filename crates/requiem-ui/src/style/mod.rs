@@ -197,7 +197,10 @@ mod blend_mode_tests {
     #[test]
     fn the_css_names_map_and_normal_is_no_blend_mode() {
         assert_eq!(BlendMode::parse("multiply"), Some(BlendMode::Multiply));
-        assert_eq!(BlendMode::parse(" hard-light "), Some(BlendMode::HardLight));
+        assert_eq!(
+            BlendMode::parse(" hard-light "),
+            Some(BlendMode::HardLight)
+        );
         assert_eq!(BlendMode::parse("normal"), None);
         assert_eq!(BlendMode::parse("plus-lighter"), None);
     }

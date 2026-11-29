@@ -1,10 +1,12 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 struct Pending {
@@ -47,19 +49,26 @@ pub fn set_deadline(
     TimeoutHandle(id)
 }
 
-pub fn request_animation_frame(callback: impl FnOnce() + 'static) -> TimeoutHandle {
+pub fn request_animation_frame(
+    callback: impl FnOnce() + 'static
+) -> TimeoutHandle {
     set_timeout(Duration::ZERO, callback)
 }
 
 pub fn clear_timeout(handle: TimeoutHandle) {
-    QUEUE.with(|q| q.borrow_mut().retain(|p| p.id != handle.0));
+    QUEUE.with(|q| {
+        q.borrow_mut()
+            .retain(|p| p.id != handle.0)
+    });
 }
 
 pub fn run_due() -> bool {
     let now = Instant::now();
     let mut due: Vec<Pending> = QUEUE.with(|q| {
         let mut q = q.borrow_mut();
-        let (due, rest): (Vec<_>, Vec<_>) = q.drain(..).partition(|p| p.deadline <= now);
+        let (due, rest): (Vec<_>, Vec<_>) = q
+            .drain(..)
+            .partition(|p| p.deadline <= now);
         *q = rest;
         due
     });
@@ -72,7 +81,12 @@ pub fn run_due() -> bool {
 }
 
 pub(crate) fn next_deadline() -> Option<Instant> {
-    QUEUE.with(|q| q.borrow().iter().map(|p| p.deadline).min())
+    QUEUE.with(|q| {
+        q.borrow()
+            .iter()
+            .map(|p| p.deadline)
+            .min()
+    })
 }
 
 #[cfg(test)]
@@ -87,7 +101,8 @@ mod tests {
         let h = hits.clone();
         set_timeout(Duration::ZERO, move || h.set(h.get() + 1));
         let h = hits.clone();
-        let cancelled = set_timeout(Duration::ZERO, move || h.set(h.get() + 10));
+        let cancelled =
+            set_timeout(Duration::ZERO, move || h.set(h.get() + 10));
         let h = hits.clone();
         set_timeout(Duration::from_secs(3600), move || h.set(h.get() + 100));
         clear_timeout(cancelled);

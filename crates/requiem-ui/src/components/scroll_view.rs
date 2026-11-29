@@ -1,7 +1,9 @@
 use skia_safe::Color;
 
-use crate::node::Node;
-use crate::widget::primitives::ScrollViewWidget;
+use crate::{
+    node::Node,
+    widget::primitives::ScrollViewWidget,
+};
 
 pub fn scroll_view() -> Node {
     Node::new("div", ScrollViewWidget::new())
@@ -59,7 +61,8 @@ impl ScrollViewProps {
 }
 
 pub fn scroll_view_with(props: ScrollViewProps) -> Node {
-    let mut widget = ScrollViewWidget::new().with_initial_offset(props.initial_offset_y);
+    let mut widget =
+        ScrollViewWidget::new().with_initial_offset(props.initial_offset_y);
     if let Some(on_scroll) = props.on_scroll.0 {
         widget = widget.with_on_scroll(on_scroll);
     }

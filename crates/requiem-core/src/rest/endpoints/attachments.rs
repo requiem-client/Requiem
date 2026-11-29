@@ -7,12 +7,14 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Message,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::ChannelMarker,
+    },
+    rest::RequestExtras,
 };
-use crate::rest::RequestExtras;
 
 pub const MAX_ATTACHMENTS_PER_MESSAGE: usize = 10;
 
@@ -111,8 +113,10 @@ pub async fn delete_upload(
     http: &HttpClient,
     upload_filename: &str,
 ) -> Result<(), RestError> {
-    let segment =
-        percent_encoding::utf8_percent_encode(upload_filename, percent_encoding::NON_ALPHANUMERIC);
+    let segment = percent_encoding::utf8_percent_encode(
+        upload_filename,
+        percent_encoding::NON_ALPHANUMERIC,
+    );
     http.request(
         "DELETE /attachments/:name",
         wreq::Method::DELETE,
@@ -136,7 +140,8 @@ mod tests {
             original_content_type: Some("image/png".into()),
         }];
         assert_eq!(
-            serde_json::to_value(CreateAttachmentsPayload { files: &files }).unwrap(),
+            serde_json::to_value(CreateAttachmentsPayload { files: &files })
+                .unwrap(),
             serde_json::json!({"files": [{"id": "0", "filename": "cat.png", "file_size": 12, "is_clip": false, "original_content_type": "image/png"}]})
         );
         let refs = [
@@ -175,7 +180,8 @@ mod tests {
     #[test]
     fn parses_the_upload_url_response() {
         let body = r#"{"attachments":[{"id":"0","upload_url":"https://s3.example/x?sig=1","upload_filename":"uploads/9/cat.png"}]}"#;
-        let parsed: CreateAttachmentsResponse = serde_json::from_str(body).unwrap();
+        let parsed: CreateAttachmentsResponse =
+            serde_json::from_str(body).unwrap();
         assert_eq!(parsed.attachments[0].upload_filename, "uploads/9/cat.png");
         assert_eq!(parsed.attachments[0].id.as_deref(), Some("0"));
     }

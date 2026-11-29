@@ -88,7 +88,11 @@ mod tests {
             .unwrap()
             .saved_at;
         assert!(take_at(&db, saved_at + MAX_AGE_SECS + 1).is_none());
-        assert!(db.meta(KEY).as_deref().is_none_or(str::is_empty));
+        assert!(
+            db.meta(KEY)
+                .as_deref()
+                .is_none_or(str::is_empty)
+        );
     }
 
     #[test]

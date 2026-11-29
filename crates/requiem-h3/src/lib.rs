@@ -5,25 +5,27 @@ pub mod qpack;
 mod qpack_tables;
 pub mod transport;
 
-use std::sync::Arc;
-use std::time::Duration;
 use std::{
     collections,
     env,
     net,
     sync,
+    sync::Arc,
+    time::Duration,
 };
 
 use btls::ssl;
 use foreign_types::ForeignType;
-use quinn_proto::coding::Codec;
-use quinn_proto::transport_parameters::TransportParameters;
 use quinn_proto::{
     TransportConfig,
     VarInt,
+    coding::Codec,
+    transport_parameters::TransportParameters,
 };
-use rand::RngExt;
-use rand::seq::SliceRandom;
+use rand::{
+    RngExt,
+    seq::SliceRandom,
+};
 use tokio::time;
 use wreq::tls;
 
@@ -37,7 +39,8 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
     options.pre_shared_key = false;
     if let Some(list) = &options.sigalgs_list {
         if !list.contains("rsa_pkcs1_sha1") {
-            options.sigalgs_list = Some(format!("{list}:rsa_pkcs1_sha1").into());
+            options.sigalgs_list =
+                Some(format!("{list}:rsa_pkcs1_sha1").into());
         }
     }
     options
@@ -46,7 +49,10 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
 #[derive(Default)]
 pub struct SessionStore {
     sessions: sync::Mutex<
-        collections::HashMap<String, collections::VecDeque<(ssl::SslSession, Vec<u8>)>>,
+        collections::HashMap<
+            String,
+            collections::VecDeque<(ssl::SslSession, Vec<u8>)>,
+        >,
     >,
 
     rtts: sync::Mutex<collections::HashMap<String, Duration>>,
@@ -96,8 +102,13 @@ impl tls::QuicSessionStore for SessionStore {
         session: ssl::SslSession,
         peer_params: Vec<u8>,
     ) {
-        let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
-        let queue = sessions.entry(host.to_string()).or_default();
+        let mut sessions = self
+            .sessions
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let queue = sessions
+            .entry(host.to_string())
+            .or_default();
         queue.push_back((session, peer_params));
         while queue.len() > TICKETS_PER_HOST {
             queue.pop_front();
@@ -124,7 +135,8 @@ pub fn quic_ssl(
 ) -> Result<(ssl::Ssl, Option<Vec<u8>>), String> {
     let store = sessions.map(|s| s as Arc<dyn tls::QuicSessionStore>);
     let (ssl, remembered) =
-        tls::quic_ssl(&quic_tls_options(base), host, verify, store).map_err(|e| e.to_string())?;
+        tls::quic_ssl(&quic_tls_options(base), host, verify, store)
+            .map_err(|e| e.to_string())?;
     if env::var_os("H3_NO_TA").is_some() {
         return Ok((ssl, remembered));
     }
@@ -177,7 +189,9 @@ pub fn chrome_transport_parameters_resumed(
     version_information.extend_from_slice(&first.to_be_bytes());
     version_information.extend_from_slice(&second.to_be_bytes());
     let grease_len = rng.random_range(0..=16usize);
-    let grease_payload: Vec<u8> = (0..grease_len).map(|_| rng.random::<u8>()).collect();
+    let grease_payload: Vec<u8> = (0..grease_len)
+        .map(|_| rng.random::<u8>())
+        .collect();
     let mut entries: Vec<(u64, Vec<u8>)> = vec![
         (0x03, int(1472)),
         (0x01, int(30_000)),
@@ -195,7 +209,9 @@ pub fn chrome_transport_parameters_resumed(
     if let Some(rtt) = rtt {
         entries.push((
             0x3127,
-            int(rtt.as_micros().min(0x3FFF_FFFF_FFFF_FFFF) as u64),
+            int(rtt
+                .as_micros()
+                .min(0x3FFF_FFFF_FFFF_FFFF) as u64),
         ));
     }
     entries.extend([(
@@ -214,7 +230,11 @@ pub fn chrome_transport_parameters_resumed(
 
 pub fn chrome_transport_config() -> TransportConfig {
     let mut config = TransportConfig::default();
-    config.max_idle_timeout(Some(Duration::from_secs(30).try_into().unwrap()));
+    config.max_idle_timeout(Some(
+        Duration::from_secs(30)
+            .try_into()
+            .unwrap(),
+    ));
     config.max_concurrent_bidi_streams(VarInt::from_u32(100));
     config.max_concurrent_uni_streams(VarInt::from_u32(103));
     config.stream_receive_window(VarInt::from_u32(6 * 1024 * 1024));
@@ -232,18 +252,29 @@ pub async fn connect(
     timeout: Duration,
 ) -> Result<connection::Connection, driver::Error> {
     let sessions_for_rtt = sessions.clone();
-    let rtt_sink = sessions.clone().map(|s| (s, host.to_string()));
-    let ssl: Arc<crypto::SslFactory> =
-        Arc::new(move |name: &str| quic_ssl(&tls, name, verify, sessions.clone()));
+    let rtt_sink = sessions
+        .clone()
+        .map(|s| (s, host.to_string()));
+    let ssl: Arc<crypto::SslFactory> = Arc::new(move |name: &str| {
+        quic_ssl(&tls, name, verify, sessions.clone())
+    });
     let rtt = sessions_for_rtt
         .as_ref()
         .filter(|s| s.has_ticket(host))
         .and_then(|s| s.rtt(host));
     let params: Arc<crypto::ParamsEncoder> =
-        Arc::new(move |ours: &TransportParameters| chrome_transport_parameters_resumed(ours, rtt));
+        Arc::new(move |ours: &TransportParameters| {
+            chrome_transport_parameters_resumed(ours, rtt)
+        });
     let crypto = Arc::new(crypto::ClientConfig { ssl, params });
-    let mut driver =
-        driver::Driver::connect(remote, host, crypto, chrome_transport_config(), 0).await?;
+    let mut driver = driver::Driver::connect(
+        remote,
+        host,
+        crypto,
+        chrome_transport_config(),
+        0,
+    )
+    .await?;
 
     if driver.conn.has_0rtt() {
         return connection::Connection::start(driver, rtt_sink).await;
@@ -260,6 +291,8 @@ pub async fn connect(
     };
     time::timeout(timeout, handshake)
         .await
-        .map_err(|_| driver::Error::Other("QUIC handshake timed out".into()))??;
+        .map_err(|_| {
+            driver::Error::Other("QUIC handshake timed out".into())
+        })??;
     connection::Connection::start(driver, rtt_sink).await
 }

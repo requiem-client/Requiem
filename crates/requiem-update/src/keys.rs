@@ -1,7 +1,9 @@
 use std::str;
 
-use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine as _,
+    engine::general_purpose::STANDARD,
+};
 use ed25519_dalek::VerifyingKey;
 use serde::{
     Deserialize,
@@ -39,7 +41,10 @@ impl KeyEntry {
             .ok()
             .and_then(|b| b.try_into().ok())
             .ok_or_else(|| {
-                Error::Malformed(format!("key `{}` is not 32 bytes of base64", self.id))
+                Error::Malformed(format!(
+                    "key `{}` is not 32 bytes of base64",
+                    self.id
+                ))
             })?;
         VerifyingKey::from_bytes(&bytes)
             .map_err(|e| Error::Malformed(format!("key `{}`: {e}", self.id)))
@@ -73,15 +78,21 @@ const OFFICIAL: &[(&str, &str)] = &[
 ];
 
 pub fn official_keys() -> KeySet {
-    KeySet::from_entries(OFFICIAL.iter().map(|(id, public)| KeyEntry {
-        id: id.to_string(),
-        public: public.to_string(),
-    }))
+    KeySet::from_entries(
+        OFFICIAL
+            .iter()
+            .map(|(id, public)| KeyEntry {
+                id: id.to_string(),
+                public: public.to_string(),
+            }),
+    )
     .expect("the compiled-in keys are valid")
 }
 
 impl KeySet {
-    pub fn from_entries(entries: impl IntoIterator<Item = KeyEntry>) -> Result<Self> {
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = KeyEntry>
+    ) -> Result<Self> {
         let mut set = Self::default();
         for entry in entries {
             set.insert(&entry)?;
@@ -94,7 +105,8 @@ impl KeySet {
         entry: &KeyEntry,
     ) -> Result<()> {
         let key = entry.verifying_key()?;
-        self.keys.retain(|(id, _)| *id != entry.id);
+        self.keys
+            .retain(|(id, _)| *id != entry.id);
         self.keys.push((entry.id.clone(), key));
         Ok(())
     }
@@ -103,11 +115,16 @@ impl KeySet {
         &self,
         id: &str,
     ) -> Option<&VerifyingKey> {
-        self.keys.iter().find(|(k, _)| k == id).map(|(_, key)| key)
+        self.keys
+            .iter()
+            .find(|(k, _)| k == id)
+            .map(|(_, key)| key)
     }
 
     pub fn ids(&self) -> impl Iterator<Item = &str> {
-        self.keys.iter().map(|(id, _)| id.as_str())
+        self.keys
+            .iter()
+            .map(|(id, _)| id.as_str())
     }
 
     pub fn is_empty(&self) -> bool {
@@ -118,9 +135,11 @@ impl KeySet {
         &mut self,
         statement: &Signed,
     ) -> Result<()> {
-        let rotation: RotationStatement = statement.open(self, KIND_ROTATION)?;
+        let rotation: RotationStatement =
+            statement.open(self, KIND_ROTATION)?;
         rotation.new_key.verifying_key()?;
-        self.keys.retain(|(id, _)| !rotation.retire.contains(id));
+        self.keys
+            .retain(|(id, _)| !rotation.retire.contains(id));
         self.insert(&rotation.new_key)
     }
 }

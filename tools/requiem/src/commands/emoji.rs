@@ -1,10 +1,12 @@
-use std::fs;
-use std::path::{
-    Path,
-    PathBuf,
+use std::{
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::Arc,
+    time::Duration,
 };
-use std::sync::Arc;
-use std::time::Duration;
 
 use anyhow::{
     Context,
@@ -24,9 +26,11 @@ use serde_json::{
     Value,
     json,
 };
-use tokio::sync::Semaphore;
-use tokio::task;
-use tokio::task::JoinSet;
+use tokio::{
+    sync::Semaphore,
+    task,
+    task::JoinSet,
+};
 use webp::Encoder;
 
 use crate::util::{
@@ -63,7 +67,9 @@ async fn fetch(
 ) -> Option<Vec<u8>> {
     for _ in 0..3 {
         match client.get(url).send().await {
-            Ok(response) if response.status() == StatusCode::NOT_FOUND => return None,
+            Ok(response) if response.status() == StatusCode::NOT_FOUND => {
+                return None;
+            }
             Ok(response) if response.status().is_success() => {
                 if let Ok(bytes) = response.bytes().await {
                     return Some(bytes.to_vec());
@@ -98,12 +104,18 @@ async fn vendor_slugs(client: &Client) -> Result<Vec<String>> {
 
 fn emoji_of(key: &str) -> Option<String> {
     key.split('-')
-        .map(|hex| u32::from_str_radix(hex, 16).ok().and_then(char::from_u32))
+        .map(|hex| {
+            u32::from_str_radix(hex, 16)
+                .ok()
+                .and_then(char::from_u32)
+        })
         .collect()
 }
 
 fn make_tile(fetched: &[u8]) -> Option<Vec<u8>> {
-    let image: RgbaImage = image::load_from_memory(fetched).ok()?.to_rgba8();
+    let image: RgbaImage = image::load_from_memory(fetched)
+        .ok()?
+        .to_rgba8();
     if image.width() == 0 || image.height() == 0 {
         return None;
     }
@@ -126,10 +138,13 @@ fn make_tile(fetched: &[u8]) -> Option<Vec<u8>> {
 pub async fn vendors() -> Result<i32> {
     let client = client()?;
     for slug in vendor_slugs(&client).await? {
-        let latest = fetch_json(&client, &format!("vendors/{slug}/latest.json")).await?;
+        let latest =
+            fetch_json(&client, &format!("vendors/{slug}/latest.json")).await?;
         println!(
             "  {slug:28} {:5} emoji",
-            latest.as_object().map_or(0, |m| m.len())
+            latest
+                .as_object()
+                .map_or(0, |m| m.len())
         );
     }
     Ok(0)
@@ -166,7 +181,9 @@ pub async fn manifest(
                 .and_then(Value::as_str)
                 .unwrap_or(&slug)
                 .to_string();
-            let count = latest.as_object().map_or(0, |m| m.len());
+            let count = latest
+                .as_object()
+                .map_or(0, |m| m.len());
             let preview = latest
                 .get("1f600")
                 .and_then(Value::as_str)
@@ -184,7 +201,10 @@ pub async fn manifest(
         }
     }
     entries.sort_by_key(|(n, _)| *n);
-    let list: Vec<Value> = entries.into_iter().map(|(_, v)| v).collect();
+    let list: Vec<Value> = entries
+        .into_iter()
+        .map(|(_, v)| v)
+        .collect();
     fs::create_dir_all(&out)?;
     let path = out.join("vendors.json");
     fs::write(&path, serde_json::to_string_pretty(&list)? + "\n")?;
@@ -197,12 +217,15 @@ async fn build_vendor(
     client: &Client,
     slug: &str,
 ) -> Result<()> {
-    let latest = fetch_json(client, &format!("vendors/{slug}/latest.json")).await?;
+    let latest =
+        fetch_json(client, &format!("vendors/{slug}/latest.json")).await?;
     let mut images: Vec<(String, String)> = latest
         .as_object()
         .with_context(|| format!("{slug}: latest.json is not a map"))?
         .iter()
-        .filter_map(|(key, url)| Some((emoji_of(key)?, url.as_str()?.to_string())))
+        .filter_map(|(key, url)| {
+            Some((emoji_of(key)?, url.as_str()?.to_string()))
+        })
         .collect();
 
     images.sort();
@@ -249,7 +272,8 @@ async fn build_vendor(
     let bytes = requiem_emoji::write(&entries);
     fs::create_dir_all(out_dir)?;
     let path = out_dir.join(format!("{slug}.pack"));
-    fs::write(&path, &bytes).with_context(|| format!("writing {}", path.display()))?;
+    fs::write(&path, &bytes)
+        .with_context(|| format!("writing {}", path.display()))?;
     ok(&format!(
         "{} ({:.1} MB, {} emoji)",
         path.display(),
@@ -279,11 +303,18 @@ pub async fn build(
     } else if all.iter().any(|s| s == which) {
         vec![which.to_string()]
     } else {
-        bail!("unknown vendor `{which}`; `cargo requiem emoji vendors` lists them");
+        bail!(
+            "unknown vendor `{which}`; `cargo requiem emoji vendors` lists them"
+        );
     };
     let mut failed = Vec::new();
     for slug in &slugs {
-        if everything && !force && out.join(format!("{slug}.pack")).is_file() {
+        if everything
+            && !force
+            && out
+                .join(format!("{slug}.pack"))
+                .is_file()
+        {
             println!("  {DIM}{slug}: already built{RESET}");
             continue;
         }
@@ -304,6 +335,8 @@ pub async fn build(
         ));
         return Ok(1);
     }
-    hint("`cargo requiem emoji manifest` refreshes the list of vendors the app offers");
+    hint(
+        "`cargo requiem emoji manifest` refreshes the list of vendors the app offers",
+    );
     Ok(0)
 }

@@ -1,15 +1,17 @@
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use async_trait::async_trait;
-use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{
     Algorithm,
     DecodingKey,
     Validation,
+    jwk::JwkSet,
 };
 use reqwest::Client;
 use serde::Deserialize;
@@ -115,7 +117,10 @@ impl KeyProvider for GithubJwks {
                 key
             }
             Err(error) => {
-                log::warn!("could not fetch the token keys from {}: {error}", self.url);
+                log::warn!(
+                    "could not fetch the token keys from {}: {error}",
+                    self.url
+                );
                 None
             }
         }
@@ -154,12 +159,17 @@ impl Authenticator for GithubOidc {
         &self,
         token: &str,
     ) -> Result<String, ApiError> {
-        let denied = |why: &str| ApiError::Unauthorized(format!("token rejected: {why}"));
-        let header = jsonwebtoken::decode_header(token).map_err(|_| denied("not a token"))?;
+        let denied = |why: &str| {
+            ApiError::Unauthorized(format!("token rejected: {why}"))
+        };
+        let header = jsonwebtoken::decode_header(token)
+            .map_err(|_| denied("not a token"))?;
         if header.alg != Algorithm::RS256 {
             return Err(denied("unexpected algorithm"));
         }
-        let kid = header.kid.ok_or_else(|| denied("no key id"))?;
+        let kid = header
+            .kid
+            .ok_or_else(|| denied("no key id"))?;
         let key = self
             .keys
             .key(&kid)
@@ -175,7 +185,8 @@ impl Authenticator for GithubOidc {
             .map_err(|e| denied(&e.to_string()))?
             .claims;
 
-        if claims.repository.as_deref() != Some(self.policy.repository.as_str()) {
+        if claims.repository.as_deref() != Some(self.policy.repository.as_str())
+        {
             return Err(ApiError::Forbidden(
                 "this repository may not publish".into(),
             ));
@@ -188,16 +199,23 @@ impl Authenticator for GithubOidc {
             }
         }
         if !self.policy.workflows.is_empty() {
-            let workflow = claims.job_workflow_ref.as_deref().unwrap_or("");
+            let workflow = claims
+                .job_workflow_ref
+                .as_deref()
+                .unwrap_or("");
             if !self
                 .policy
                 .workflows
                 .iter()
                 .any(|allowed| workflow.starts_with(allowed.as_str()))
             {
-                return Err(ApiError::Forbidden("this workflow may not publish".into()));
+                return Err(ApiError::Forbidden(
+                    "this workflow may not publish".into(),
+                ));
             }
         }
-        Ok(claims.sub.unwrap_or_else(|| "unknown".into()))
+        Ok(claims
+            .sub
+            .unwrap_or_else(|| "unknown".into()))
     }
 }

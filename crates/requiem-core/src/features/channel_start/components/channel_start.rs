@@ -1,27 +1,33 @@
-use requiem_ui::components::{
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    components::{
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        message_text,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 use skia_safe::font_style::Weight;
 
-use crate::models::{
-    Channel,
-    Permissions,
-    Role,
-};
-use crate::state::AppState;
-use crate::ui;
-use crate::ui::classes::channel_start as cls;
-use crate::ui::message_list::ChatColors;
-use crate::ui::profile_popout;
-use crate::ui::profile_popout::{
-    DEFAULT_ROLE_COLOR,
-    accent_to_color,
+use crate::{
+    models::{
+        Channel,
+        Permissions,
+        Role,
+    },
+    state::AppState,
+    ui,
+    ui::{
+        classes::channel_start as cls,
+        message_list::ChatColors,
+        profile_popout,
+        profile_popout::{
+            DEFAULT_ROLE_COLOR,
+            accent_to_color,
+        },
+    },
 };
 
 pub fn build(
@@ -33,11 +39,16 @@ pub fn build(
     if !matches!(channel.kind, 0 | 5) {
         return None;
     }
-    let name = channel.name.as_deref().unwrap_or("unknown");
+    let name = channel
+        .name
+        .as_deref()
+        .unwrap_or("unknown");
     let permissions = state.channel_permissions(channel);
 
     let show_private = permissions.contains(Permissions::MANAGE_ROLES)
-        && state.permissions.role_required(guild_id, channel);
+        && state
+            .permissions
+            .role_required(guild_id, channel);
 
     let glyph = ui::channel_icon_for(channel, show_private);
     let circle = div()
@@ -73,12 +84,17 @@ pub fn build(
         .child(heading)
         .child(description);
     if show_private {
-        let roles = state.permissions.roles_that_can_view(guild_id, channel);
+        let roles = state
+            .permissions
+            .roles_that_can_view(guild_id, channel);
         if !roles.is_empty() {
             root = root.child(
-                div()
-                    .class(cls::ROLES)
-                    .children(roles.iter().map(role_label).collect::<Vec<_>>()),
+                div().class(cls::ROLES).children(
+                    roles
+                        .iter()
+                        .map(role_label)
+                        .collect::<Vec<_>>(),
+                ),
             );
         }
     }
@@ -91,10 +107,15 @@ fn role_label(role: &Role) -> Node {
     } else {
         accent_to_color(role.color)
     };
-    let dot = Node::new("div", profile_popout::ColorBoxWidget { color }).class(cls::ROLE_DOT);
-    let label = TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
-        .color(ui::TEXT_DEFAULT)
-        .line_clamp(1_u32)
-        .build();
-    div().class(cls::ROLE).child(dot).child(label)
+    let dot = Node::new("div", profile_popout::ColorBoxWidget { color })
+        .class(cls::ROLE_DOT);
+    let label =
+        TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
+            .color(ui::TEXT_DEFAULT)
+            .line_clamp(1_u32)
+            .build();
+    div()
+        .class(cls::ROLE)
+        .child(dot)
+        .child(label)
 }

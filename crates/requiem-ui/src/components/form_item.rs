@@ -1,32 +1,37 @@
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::icon::icon;
-use super::text::{
-    TextProps,
-    text,
+use super::{
+    container::div,
+    icon::icon,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use crate::classes::{
-    form_item as classes_form_item,
-    form_item as cls,
-};
-use crate::colors::{
-    TEXT_CRITICAL,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
 use crate::{
+    classes::{
+        form_item as classes_form_item,
+        form_item as cls,
+    },
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_STRONG,
+    },
     font_system,
+    font_system::TextFonts,
     icon_handle,
     icons,
+    node::Node,
 };
 
 pub fn field_error(message: String) -> Node {
     let fonts = font_system::resolve(None);
     div()
         .class(classes_form_item::ERROR_ROW)
-        .child(icon(icons::CIRCLE_ERROR, TEXT_CRITICAL).class(classes_form_item::ERROR_ICON))
+        .child(
+            icon(icons::CIRCLE_ERROR, TEXT_CRITICAL)
+                .class(classes_form_item::ERROR_ICON),
+        )
         .child(text(TextProps {
             content: message,
             size: 12.0,
@@ -134,7 +139,8 @@ pub fn form_item(props: FormItemProps) -> Node {
         let fonts = font_system::resolve(fonts.clone());
         let mut title_row = div().class(cls::TITLE_ROW);
         if let Some(path) = title_icon {
-            title_row = title_row.child(icon(&path, TEXT_STRONG).class(cls::TITLE_ICON));
+            title_row = title_row
+                .child(icon(&path, TEXT_STRONG).class(cls::TITLE_ICON));
         }
         let mut title = TextProps {
             content: title,

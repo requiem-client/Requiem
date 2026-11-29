@@ -1,22 +1,24 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    OnceLock,
-    RwLock,
-};
-use std::time::{
-    Duration,
-    SystemTime,
-};
 use std::{
     collections,
+    sync::{
+        OnceLock,
+        RwLock,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     time as std_time,
+    time::{
+        Duration,
+        SystemTime,
+    },
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use requiem_updater::sources;
 use serde::Serialize;
 use serde_json::{
@@ -29,9 +31,11 @@ use wreq::header::{
     HeaderValue,
 };
 
-use crate::gateway::qos;
-use crate::net_profile;
-use crate::utils::prefs;
+use crate::{
+    gateway::qos,
+    net_profile,
+    utils::prefs,
+};
 
 pub const RELEASE_CHANNEL: &str = "stable";
 
@@ -46,7 +50,12 @@ pub fn client_build_number() -> u32 {
 
 pub fn release_channel() -> String {
     requiem_asset_store::get()
-        .map(|store| store.client_info().release_channel.clone())
+        .map(|store| {
+            store
+                .client_info()
+                .release_channel
+                .clone()
+        })
         .unwrap_or_else(|| RELEASE_CHANNEL.to_string())
 }
 
@@ -161,7 +170,11 @@ struct Identity {
 
 impl Identity {
     fn chrome_major(&self) -> Option<u32> {
-        self.chrome_version.split('.').next()?.parse().ok()
+        self.chrome_version
+            .split('.')
+            .next()?
+            .parse()
+            .ok()
     }
 }
 
@@ -170,7 +183,10 @@ type Identities = collections::BTreeMap<String, Identity>;
 static IDENTITY: RwLock<Option<Identity>> = RwLock::new(None);
 
 fn identity() -> Option<Identity> {
-    IDENTITY.read().ok().and_then(|slot| slot.clone())
+    IDENTITY
+        .read()
+        .ok()
+        .and_then(|slot| slot.clone())
 }
 
 pub fn host_version() -> String {
@@ -216,7 +232,9 @@ fn profile_for(major: u32) -> Option<wreq_util::Profile> {
 }
 
 pub fn emulation_profile() -> wreq_util::Profile {
-    let major = identity().and_then(|i| i.chrome_major()).unwrap_or(0);
+    let major = identity()
+        .and_then(|i| i.chrome_major())
+        .unwrap_or(0);
     profile_for(major).unwrap_or_else(|| {
         log::warn!(
             "no TLS profile for Chromium {major}; using the newest available (update wreq-util)"
@@ -261,12 +279,17 @@ static CORDAPI: RwLock<Option<Cordapi>> = RwLock::new(None);
 fn parse_cordapi(body: &Value) -> Option<(Identity, Cordapi)> {
     let properties = body["properties"].as_object()?.clone();
     let identity = Identity {
-        host_version: properties.get("client_version")?.as_str()?.to_string(),
+        host_version: properties
+            .get("client_version")?
+            .as_str()?
+            .to_string(),
         native_build_number: properties
             .get("native_build_number")
             .and_then(|n| n.as_u64())
             .and_then(|n| u32::try_from(n).ok()),
-        electron_version: body["metadata"]["electron_version"].as_str()?.to_string(),
+        electron_version: body["metadata"]["electron_version"]
+            .as_str()?
+            .to_string(),
         chrome_version: body["metadata"]["native_chrome_version"]
             .as_str()?
             .to_string(),
@@ -284,7 +307,9 @@ fn parse_cordapi(body: &Value) -> Option<(Identity, Cordapi)> {
     ))
 }
 
-async fn fetch_from_cordapi(client: &wreq::Client) -> Option<(Identity, Cordapi)> {
+async fn fetch_from_cordapi(
+    client: &wreq::Client
+) -> Option<(Identity, Cordapi)> {
     let body: Value = client
         .post(cordapi_url())
         .json(&serde_json::json!({}))
@@ -302,14 +327,19 @@ async fn fetch_from_cordapi(client: &wreq::Client) -> Option<(Identity, Cordapi)
 pub async fn refresh_identity() {
     let client = wreq::Client::new();
     let timeout = Duration::from_secs(5);
-    let (latest, cordapi) = match time::timeout(timeout, fetch_from_cordapi(&client))
-        .await
-        .ok()
-        .flatten()
+    let (latest, cordapi) = match time::timeout(
+        timeout,
+        fetch_from_cordapi(&client),
+    )
+    .await
+    .ok()
+    .flatten()
     {
         Some((identity, cordapi)) => (Some(identity), Some(cordapi)),
         None => {
-            log::info!("cordapi unavailable; trying the signed identity of the update backends");
+            log::info!(
+                "cordapi unavailable; trying the signed identity of the update backends"
+            );
             let sources = sources::configured();
             let fetch = async {
                 serde_json::from_str::<Identities>(
@@ -328,10 +358,16 @@ pub async fn refresh_identity() {
         }
     };
     let Some(latest) = latest else {
-        log::info!("couldn't fetch the latest desktop identity; keeping the current one");
+        log::info!(
+            "couldn't fetch the latest desktop identity; keeping the current one"
+        );
         return;
     };
-    if latest.chrome_major().and_then(profile_for).is_none() {
+    if latest
+        .chrome_major()
+        .and_then(profile_for)
+        .is_none()
+    {
         log::warn!(
             "latest desktop identity names Chromium {}, which this build has no TLS profile for; keeping the current one",
             latest.chrome_version
@@ -369,7 +405,9 @@ fn installation_id() -> String {
         .map(|d| d.as_millis() as u64)
         .unwrap_or(DISCORD_EPOCH_MS);
     let snowflake = ((now_ms.saturating_sub(DISCORD_EPOCH_MS)) << 22) | 4096;
-    let mut token_bytes = uuid::Uuid::new_v4().into_bytes().to_vec();
+    let mut token_bytes = uuid::Uuid::new_v4()
+        .into_bytes()
+        .to_vec();
     token_bytes.extend(uuid::Uuid::new_v4().into_bytes());
     let id = format!(
         "{snowflake}.{}",
@@ -383,7 +421,9 @@ fn installation_id() -> String {
 pub fn system_locale() -> String {
     static LOCALE: OnceLock<String> = OnceLock::new();
     LOCALE
-        .get_or_init(|| sys_locale::get_locale().unwrap_or_else(|| "en-US".to_string()))
+        .get_or_init(|| {
+            sys_locale::get_locale().unwrap_or_else(|| "en-US".to_string())
+        })
         .clone()
 }
 
@@ -398,9 +438,12 @@ pub fn user_agent() -> String {
 }
 
 pub(crate) fn sec_ch_ua() -> String {
-    const CHARS: [&str; 11] = [" ", "(", ":", "-", ".", "/", ")", ";", "=", "?", "_"];
+    const CHARS: [&str; 11] =
+        [" ", "(", ":", "-", ".", "/", ")", ";", "=", "?", "_"];
     const VERSIONS: [&str; 3] = ["8", "99", "24"];
-    let major = identity().and_then(|i| i.chrome_major()).unwrap_or(0) as usize;
+    let major = identity()
+        .and_then(|i| i.chrome_major())
+        .unwrap_or(0) as usize;
     let grease = format!(
         "\"Not{}A{}Brand\";v=\"{}\"",
         CHARS[major % 11],
@@ -499,8 +542,8 @@ impl SuperProperties {
     }
 
     pub fn to_header_value(&self) -> String {
-        let json =
-            serde_json::to_vec(&self.with_live_state()).expect("SuperProperties always serializes");
+        let json = serde_json::to_vec(&self.with_live_state())
+            .expect("SuperProperties always serializes");
         general_purpose::STANDARD.encode(json)
     }
 
@@ -521,7 +564,10 @@ impl SuperProperties {
                 .unwrap_or_else(|| {
                     let mut extra = Map::new();
                     extra.insert("is_fast_connect".into(), false.into());
-                    extra.insert("gateway_connect_reasons".into(), "AppSkeleton".into());
+                    extra.insert(
+                        "gateway_connect_reasons".into(),
+                        "AppSkeleton".into(),
+                    );
                     extra
                 }),
         )
@@ -671,7 +717,10 @@ mod tests {
         );
         println!("{identity:?}");
         assert!(
-            identity.chrome_major().and_then(profile_for).is_some(),
+            identity
+                .chrome_major()
+                .and_then(profile_for)
+                .is_some(),
             "Chromium {} has no TLS profile",
             identity.chrome_version
         );
@@ -692,8 +741,16 @@ mod tests {
                 .unwrap(),
         )
         .unwrap();
-        let sent_keys: Vec<&String> = sent.as_object().unwrap().keys().collect();
-        let cordapi_keys: Vec<&String> = body["properties"].as_object().unwrap().keys().collect();
+        let sent_keys: Vec<&String> = sent
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect();
+        let cordapi_keys: Vec<&String> = body["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect();
         assert_eq!(
             sent_keys, cordapi_keys,
             "same keys, same order, including keys we don't know about"
@@ -721,7 +778,10 @@ mod tests {
             .unwrap();
             let gateway = xsp.with_gateway_extras(Map::new());
             assert_eq!(json["client_app_state"], gateway["client_app_state"]);
-            json["client_app_state"].as_str().unwrap().to_string()
+            json["client_app_state"]
+                .as_str()
+                .unwrap()
+                .to_string()
         };
         set_app_focused(false);
         assert_eq!(state(&xsp), "unfocused");
@@ -758,7 +818,8 @@ mod tests {
 
     #[test]
     fn desktop_properties_have_the_real_shape() {
-        let json = serde_json::to_value(SuperProperties::desktop_like()).unwrap();
+        let json =
+            serde_json::to_value(SuperProperties::desktop_like()).unwrap();
         assert_eq!(json["browser_version"], electron_version());
         assert_eq!(json["browser_user_agent"], user_agent());
         assert_eq!(json["has_client_mods"], false);
@@ -769,9 +830,13 @@ mod tests {
             electron_version()
         )));
 
-        let signature = uuid::Uuid::parse_str(json["launch_signature"].as_str().unwrap())
-            .unwrap()
-            .as_u128();
+        let signature = uuid::Uuid::parse_str(
+            json["launch_signature"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap()
+        .as_u128();
         assert_eq!(signature & 0b00000000100000000001000000010000000010000001000000001000000000000010000010000001000000000100000000000001000000000000100000000000, 0);
 
         assert_eq!(

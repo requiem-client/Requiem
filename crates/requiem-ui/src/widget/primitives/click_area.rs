@@ -1,17 +1,19 @@
 use skia_safe::Canvas;
 
 use super::box_paint::paint_box;
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-    anchor,
+use crate::{
+    event::{
+        CursorIcon,
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anchor,
+    },
 };
 
 pub struct ClickAreaWidget {
@@ -123,7 +125,9 @@ impl Widget for ClickAreaWidget {
                 button: MouseButton::Left,
                 ..
             } => EventResult::Handled,
-            UiEvent::Scroll { .. } if self.swallow_scroll => EventResult::Handled,
+            UiEvent::Scroll { .. } if self.swallow_scroll => {
+                EventResult::Handled
+            }
             _ => EventResult::Ignored,
         }
     }
@@ -133,7 +137,9 @@ impl Widget for ClickAreaWidget {
             return self.cursor;
         }
 
-        self.on_click.is_some().then_some(CursorIcon::Pointer)
+        self.on_click
+            .is_some()
+            .then_some(CursorIcon::Pointer)
     }
 
     fn absolute_position_override(&self) -> Option<(f32, f32)> {

@@ -1,6 +1,8 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    sync::OnceLock,
+};
 
 use skia_safe::Image;
 
@@ -14,7 +16,8 @@ const GRID_COLS: usize = 63;
 
 const TILE_CACHE_LIMIT: usize = 768;
 
-static ATLAS_LOOKUP: OnceLock<HashMap<&'static str, (u16, u16)>> = OnceLock::new();
+static ATLAS_LOOKUP: OnceLock<HashMap<&'static str, (u16, u16)>> =
+    OnceLock::new();
 
 thread_local! {
 
@@ -60,10 +63,15 @@ fn tile_image(index: usize) -> Option<Image> {
             return image.clone();
         }
         if map.len() >= TILE_CACHE_LIMIT {
-            let mut by_use: Vec<(u64, usize)> =
-                map.iter().map(|(k, (_, used))| (*used, *k)).collect();
+            let mut by_use: Vec<(u64, usize)> = map
+                .iter()
+                .map(|(k, (_, used))| (*used, *k))
+                .collect();
             by_use.sort_unstable();
-            for (_, key) in by_use.into_iter().take(TILE_CACHE_LIMIT / 4) {
+            for (_, key) in by_use
+                .into_iter()
+                .take(TILE_CACHE_LIMIT / 4)
+            {
                 map.remove(&key);
             }
         }

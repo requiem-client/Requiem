@@ -1,100 +1,100 @@
-pub use crate::features::channel_start::{
-    channel_start,
-    dm_start,
-};
-pub use crate::features::composer::{
-    command_composer,
-    commands_panel,
-    time_panel,
-};
-pub use crate::features::context_menus::{
-    context_menu,
-    context_menus,
-};
-pub use crate::features::emoji::{
-    emoji_picker,
-    emoji_popout,
-    emoji_skin,
-    emoji_style_menu,
-    emoji_usage,
-};
-pub use crate::features::invite::{
-    invite_embed,
-    invite_modal,
-};
-pub use crate::features::link_warning::link_warning;
-pub use crate::features::messages::{
-    attachments,
-    join_message,
-    message_components,
-    message_confirm,
-    message_edit,
-    message_embed,
-    message_keys,
-    message_list,
-    message_toolbar,
-    pending_uploads,
-    pins,
-    reactions,
-    reply,
-};
-pub use crate::features::plugins::{
-    plugin_install,
-    plugin_modal,
-    plugin_parts,
-    plugin_view,
-};
-pub use crate::features::profile::{
-    dm_profile,
-    full_profile,
-    profile_card,
-    profile_image,
-    profile_popout,
-};
-pub use crate::features::search::{
-    search,
-    search_art,
-    search_filters,
-    search_state,
-};
-pub use crate::features::shortcuts::shortcuts_dialog;
-pub use crate::features::threads::{
-    thread_browser,
-    threads,
-};
-pub use crate::features::typing::typing_bar;
-pub use crate::features::user_settings::{
-    language_settings,
-    notification_settings,
-    plugins_settings,
-};
 #[cfg(feature = "video")]
 pub use crate::features::video_player;
-pub use crate::features::voice::{
-    audio_menu,
-    call_view,
-    voice_panel,
-    voice_users,
-};
 pub use crate::features::{
     account_popout,
     channel_sidebar,
+    channel_start::{
+        channel_start,
+        dm_start,
+    },
+    composer::{
+        command_composer,
+        commands_panel,
+        time_panel,
+    },
+    context_menus::{
+        context_menu,
+        context_menus,
+    },
     create_channel,
     create_guild,
     custom_status,
     devtools,
+    emoji::{
+        emoji_picker,
+        emoji_popout,
+        emoji_skin,
+        emoji_style_menu,
+        emoji_usage,
+    },
     gif_picker,
     guild_rail,
     guild_settings,
     home,
     inbox,
+    invite::{
+        invite_embed,
+        invite_modal,
+    },
+    link_warning::link_warning,
     loading_screen,
     media_viewer,
     member_list,
+    messages::{
+        attachments,
+        join_message,
+        message_components,
+        message_confirm,
+        message_edit,
+        message_embed,
+        message_keys,
+        message_list,
+        message_toolbar,
+        pending_uploads,
+        pins,
+        reactions,
+        reply,
+    },
     new_message,
     playground,
+    plugins::{
+        plugin_install,
+        plugin_modal,
+        plugin_parts,
+        plugin_view,
+    },
+    profile::{
+        dm_profile,
+        full_profile,
+        profile_card,
+        profile_image,
+        profile_popout,
+    },
     quick_switcher,
+    search::{
+        search,
+        search_art,
+        search_filters,
+        search_state,
+    },
+    shortcuts::shortcuts_dialog,
+    threads::{
+        thread_browser,
+        threads,
+    },
+    typing::typing_bar,
     user_panel,
+    user_settings::{
+        language_settings,
+        notification_settings,
+        plugins_settings,
+    },
+    voice::{
+        audio_menu,
+        call_view,
+        voice_panel,
+        voice_users,
+    },
 };
 pub mod author_style;
 pub mod avatar_color;
@@ -124,13 +124,13 @@ pub mod slash_commands;
 pub mod timestamps;
 pub mod twemoji;
 mod twemoji_atlas_data;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
 use std::{
     cell,
+    cell::RefCell,
+    collections::HashMap,
     fmt as std_fmt,
     mem,
+    rc::Rc,
     sync,
 };
 
@@ -142,60 +142,68 @@ pub use requiem_ui::colors::{
     TEXT_STRONG,
     TEXT_SUBTLE,
 };
-use requiem_ui::components::AvatarProps;
-use requiem_ui::components::toast::ToastState;
-use requiem_ui::icons::{
-    CLYDE,
-    Icon,
-};
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    AvatarShape,
-    BoxWidget,
-    ScrollPosition,
-};
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use requiem_ui::{
+    components::{
+        AvatarProps,
+        toast::ToastState,
+    },
     font_system,
     icons as i,
+    icons::{
+        CLYDE,
+        Icon,
+    },
     node,
     signal,
+    signal::Signal,
     text_cache,
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            AvatarShape,
+            BoxWidget,
+            ScrollPosition,
+        },
+    },
 };
-use resvg::tiny_skia::{
-    Pixmap,
-    Transform,
+use resvg::{
+    tiny_skia::{
+        Pixmap,
+        Transform,
+    },
+    usvg::Tree,
 };
-use resvg::usvg::Tree;
 use skia_safe::{
     Typeface,
     images,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state;
-use crate::state::AppState;
 #[cfg(feature = "video")]
 use crate::video;
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::{
+            marker,
+            marker::{
+                ChannelMarker,
+                GuildMarker,
+            },
+        },
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state,
+    state::AppState,
+};
 
 #[derive(Clone, Debug)]
 pub struct MessageListScroll {
@@ -290,7 +298,9 @@ impl PendingImage {
 
     pub fn shown(&self) -> Option<&PendingUpload> {
         match self {
-            PendingImage::Set(upload) | PendingImage::Saved(upload) => Some(upload),
+            PendingImage::Set(upload) | PendingImage::Saved(upload) => {
+                Some(upload)
+            }
             _ => None,
         }
     }
@@ -310,7 +320,8 @@ impl ProfileDraft {
 
     pub fn preview_colors(&self) -> (i64, i64) {
         self.preview_theme.unwrap_or_else(|| {
-            let preset = &NITRO_PRESETS[self.preview_preset % NITRO_PRESETS.len()];
+            let preset =
+                &NITRO_PRESETS[self.preview_preset % NITRO_PRESETS.len()];
             (preset.primary, preset.accent)
         })
     }
@@ -324,7 +335,8 @@ impl ProfileDraft {
                 || self.theme_colors != self.saved_theme_colors
                 || self.avatar.is_changed()
                 || self.banner.is_changed()))
-            || (self.server.seeded && self.server.nick != self.server.saved_nick)
+            || (self.server.seeded
+                && self.server.nick != self.server.saved_nick)
     }
 
     pub fn seed(
@@ -444,11 +456,19 @@ pub enum CatalogKind {
 impl CatalogKind {
     pub fn title(self) -> String {
         match self {
-            CatalogKind::AvatarDecoration => requiem_i18n::t!("ui-change-avatar-decoration"),
+            CatalogKind::AvatarDecoration => {
+                requiem_i18n::t!("ui-change-avatar-decoration")
+            }
             CatalogKind::Nameplate => requiem_i18n::t!("ui-change-nameplate"),
-            CatalogKind::ProfileEffect => requiem_i18n::t!("ui-change-profile-effect"),
-            CatalogKind::ProfileFrame => requiem_i18n::t!("ui-change-profile-frame"),
-            CatalogKind::DisplayNameStyle => requiem_i18n::t!("ui-change-display-name-style"),
+            CatalogKind::ProfileEffect => {
+                requiem_i18n::t!("ui-change-profile-effect")
+            }
+            CatalogKind::ProfileFrame => {
+                requiem_i18n::t!("ui-change-profile-frame")
+            }
+            CatalogKind::DisplayNameStyle => {
+                requiem_i18n::t!("ui-change-display-name-style")
+            }
             CatalogKind::Widgets => requiem_i18n::t!("ui-add-widgets"),
         }
     }
@@ -495,7 +515,9 @@ pub enum SettingsSubPage {
 impl SettingsSubPage {
     pub fn title(self) -> String {
         match self {
-            SettingsSubPage::LoggedInDevices => requiem_i18n::t!("ui-logged-in-devices"),
+            SettingsSubPage::LoggedInDevices => {
+                requiem_i18n::t!("ui-logged-in-devices")
+            }
         }
     }
 }
@@ -509,7 +531,9 @@ impl Default for SettingsUiState {
             logout_confirm: ToggleState::new(false),
             profile_draft: signal::signal(ProfileDraft::default()),
             profile_dialog: signal::signal(ProfileDialogState::default()),
-            plugin_install: signal::signal(plugin_install::PluginInstallState::default()),
+            plugin_install: signal::signal(
+                plugin_install::PluginInstallState::default(),
+            ),
             profile_tab: ProfileTab::Main,
             bio_emoji_open: signal::signal(false),
             color_popout: signal::signal(None),
@@ -527,7 +551,8 @@ impl Default for MessageListScroll {
     }
 }
 
-pub const THEME_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
+pub const THEME_CSS: &str =
+    include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
 
 pub mod classes {
     include!(concat!(env!("OUT_DIR"), "/css_classes.rs"));
@@ -665,15 +690,21 @@ pub fn detach(
     }
 }
 
-pub fn borrow_images(cell: &Rc<RefCell<Option<ImageCache>>>) -> cell::Ref<'_, ImageCache> {
+pub fn borrow_images(
+    cell: &Rc<RefCell<Option<ImageCache>>>
+) -> cell::Ref<'_, ImageCache> {
     cell::Ref::map(cell.borrow(), |opt| {
-        opt.as_ref().expect("ImageCache not yet installed")
+        opt.as_ref()
+            .expect("ImageCache not yet installed")
     })
 }
 
-pub fn borrow_queries(cell: &Rc<RefCell<Option<QueryClient>>>) -> cell::Ref<'_, QueryClient> {
+pub fn borrow_queries(
+    cell: &Rc<RefCell<Option<QueryClient>>>
+) -> cell::Ref<'_, QueryClient> {
     cell::Ref::map(cell.borrow(), |opt| {
-        opt.as_ref().expect("QueryClient not yet installed")
+        opt.as_ref()
+            .expect("QueryClient not yet installed")
     })
 }
 
@@ -689,8 +720,10 @@ pub fn decode_svg(
     let tree = Tree::from_data(svg, &resvg::usvg::Options::default()).ok()?;
     let mut pixmap = Pixmap::new(width, height)?;
     let size = tree.size();
-    let transform =
-        Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
+    let transform = Transform::from_scale(
+        width as f32 / size.width(),
+        height as f32 / size.height(),
+    );
     resvg::render(&tree, transform, &mut pixmap.as_mut());
 
     let info = skia_safe::ImageInfo::new(
@@ -766,14 +799,19 @@ pub fn find_channel(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
 ) -> Option<(Id<GuildMarker>, Channel)> {
-    let found = state.channels.by_guild.with_untracked(|by_guild| {
-        by_guild.iter().find_map(|(guild_id, channels)| {
-            channels
+    let found = state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            by_guild
                 .iter()
-                .find(|c| c.id == channel_id)
-                .map(|c| (*guild_id, c.clone()))
-        })
-    });
+                .find_map(|(guild_id, channels)| {
+                    channels
+                        .iter()
+                        .find(|c| c.id == channel_id)
+                        .map(|c| (*guild_id, c.clone()))
+                })
+        });
     if let Some((guild_id, _)) = &found {
         state.channels.by_guild.watch(guild_id);
     }
@@ -791,7 +829,12 @@ pub fn displayed_channel(
             .and_then(|id| find_channel(state, id))
             .map(|(_, c)| c)
             .filter(|c| state.can(c, Permissions::VIEW_CHANNEL))
-            .or_else(|| default_channel(state, resolve_selected_guild(state, selected_channel))),
+            .or_else(|| {
+                default_channel(
+                    state,
+                    resolve_selected_guild(state, selected_channel),
+                )
+            }),
     }
 }
 
@@ -799,17 +842,20 @@ pub fn can_attach_files(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
 ) -> bool {
-    displayed_channel(state, selected_channel)
-        .is_none_or(|c| state.can(&c, Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES))
+    displayed_channel(state, selected_channel).is_none_or(|c| {
+        state.can(&c, Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES)
+    })
 }
 
 pub fn channel_icon(
     state: &AppState,
     channel: &Channel,
 ) -> Icon {
-    let limited = channel
-        .guild_id
-        .is_some_and(|guild| state.permissions.role_required(guild, channel));
+    let limited = channel.guild_id.is_some_and(|guild| {
+        state
+            .permissions
+            .role_required(guild, channel)
+    });
     channel_icon_for(channel, limited)
 }
 
@@ -850,21 +896,27 @@ pub fn default_channel(
 ) -> Option<Channel> {
     let guild_id = guild_id?;
     state.channels.by_guild.watch(&guild_id);
-    state.channels.by_guild.with_untracked(|by_guild| {
-        let mut channels: Vec<&Channel> = by_guild
-            .get(&guild_id)?
-            .iter()
-            .filter(|c| c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL))
-            .collect();
-        channels.sort_by_key(|c| c.position.unwrap_or(0));
-        channels.first().map(|c| (*c).clone())
-    })
+    state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            let mut channels: Vec<&Channel> = by_guild
+                .get(&guild_id)?
+                .iter()
+                .filter(|c| {
+                    c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL)
+                })
+                .collect();
+            channels.sort_by_key(|c| c.position.unwrap_or(0));
+            channels.first().map(|c| (*c).clone())
+        })
 }
 
-pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon = primitives::FallbackIcon {
-    path: CLYDE,
-    width_fraction: 152.0 / 256.0,
-};
+pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon =
+    primitives::FallbackIcon {
+        path: CLYDE,
+        width_fraction: 152.0 / 256.0,
+    };
 
 pub const DEFAULT_AVATAR_COLORS: [skia_safe::Color; 6] = [
     skia_safe::Color::from_rgb(0x58, 0x65, 0xF2),
@@ -901,10 +953,10 @@ pub fn user_avatar_props(
 #[cfg(test)]
 mod asset_raster_tests {
 
-    use std::path::PathBuf;
     use std::{
         env,
         fs,
+        path::PathBuf,
     };
 
     use skia_safe::surfaces;
@@ -914,8 +966,12 @@ mod asset_raster_tests {
     fn composited_on_white(image: &skia_safe::Image) -> (i32, i32, Vec<u8>) {
         let (w, h) = (image.width(), image.height());
         let mut surface = surfaces::raster_n32_premul((w, h)).unwrap();
-        surface.canvas().clear(skia_safe::Color::WHITE);
-        surface.canvas().draw_image(image, (0, 0), None);
+        surface
+            .canvas()
+            .clear(skia_safe::Color::WHITE);
+        surface
+            .canvas()
+            .draw_image(image, (0, 0), None);
         let info = skia_safe::ImageInfo::new(
             (w, h),
             skia_safe::ColorType::RGBA8888,
@@ -923,7 +979,12 @@ mod asset_raster_tests {
             None,
         );
         let mut pixels = vec![0u8; (w * h * 4) as usize];
-        assert!(surface.read_pixels(&info, &mut pixels, (w * 4) as usize, (0, 0)));
+        assert!(surface.read_pixels(
+            &info,
+            &mut pixels,
+            (w * 4) as usize,
+            (0, 0)
+        ));
         (w, h, pixels)
     }
 
@@ -1003,11 +1064,12 @@ mod asset_raster_tests {
         let mut worst = 0.0f64;
         for (name, old_path, w, h) in cases {
             let old = super::decode_image(
-                &fs::read(&old_path).unwrap_or_else(|e| panic!("{}: {e}", old_path.display())),
+                &fs::read(&old_path)
+                    .unwrap_or_else(|e| panic!("{}: {e}", old_path.display())),
             )
             .expect("old image decodes");
-            let new =
-                super::asset_svg(&name, w, h).unwrap_or_else(|| panic!("{name} did not rasterize"));
+            let new = super::asset_svg(&name, w, h)
+                .unwrap_or_else(|| panic!("{name} did not rasterize"));
             assert_eq!(
                 (old.width(), old.height()),
                 (new.width(), new.height()),

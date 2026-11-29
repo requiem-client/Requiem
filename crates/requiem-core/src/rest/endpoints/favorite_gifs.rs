@@ -1,19 +1,23 @@
 use std::cmp::Reverse;
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde::Deserialize;
 use serde_json::json;
 
-use super::super::{
-    HttpClient,
-    RestError,
-};
-use super::protobuf::{
-    Field,
-    Reader,
-    put_bytes,
-    put_uint,
+use super::{
+    super::{
+        HttpClient,
+        RestError,
+    },
+    protobuf::{
+        Field,
+        Reader,
+        put_bytes,
+        put_uint,
+    },
 };
 
 pub(super) const FRECENCY_SETTINGS_TYPE: u8 = 2;
@@ -57,10 +61,20 @@ impl FavoriteGifs {
         &mut self,
         mut gif: FavoriteGif,
     ) {
-        if let Some(i) = self.gifs.iter().position(|g| g.url == gif.url) {
+        if let Some(i) = self
+            .gifs
+            .iter()
+            .position(|g| g.url == gif.url)
+        {
             self.gifs.remove(i);
         } else {
-            gif.order = self.gifs.iter().map(|g| g.order).max().unwrap_or(0) + 1;
+            gif.order = self
+                .gifs
+                .iter()
+                .map(|g| g.order)
+                .max()
+                .unwrap_or(0)
+                + 1;
             self.gifs.push(gif);
         }
     }
@@ -71,7 +85,9 @@ pub(super) struct SettingsResponse {
     pub(super) settings: String,
 }
 
-pub async fn get_favorite_gifs(http: &HttpClient) -> Result<FavoriteGifs, RestError> {
+pub async fn get_favorite_gifs(
+    http: &HttpClient
+) -> Result<FavoriteGifs, RestError> {
     let path = format!("/users/@me/settings-proto/{FRECENCY_SETTINGS_TYPE}");
     let response = http
         .request(
@@ -81,7 +97,9 @@ pub async fn get_favorite_gifs(http: &HttpClient) -> Result<FavoriteGifs, RestEr
         )
         .await?;
     let parsed: SettingsResponse = response.json().await?;
-    let bytes = STANDARD.decode(parsed.settings.trim()).unwrap_or_default();
+    let bytes = STANDARD
+        .decode(parsed.settings.trim())
+        .unwrap_or_default();
     Ok(decode_frecency_favorites(&bytes))
 }
 
@@ -160,13 +178,17 @@ fn decode_entry(entry: &[u8]) -> Option<FavoriteGif> {
     let mut r = Reader::new(entry);
     while let Some((field, value)) = r.next() {
         match (field, value) {
-            (1, Field::Bytes(b)) => url = Some(String::from_utf8_lossy(b).into_owned()),
+            (1, Field::Bytes(b)) => {
+                url = Some(String::from_utf8_lossy(b).into_owned())
+            }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);
                 while let Some((field, value)) = v.next() {
                     match (field, value) {
                         (1, Field::Varint(x)) => gif.format = x,
-                        (2, Field::Bytes(b)) => gif.src = String::from_utf8_lossy(b).into_owned(),
+                        (2, Field::Bytes(b)) => {
+                            gif.src = String::from_utf8_lossy(b).into_owned()
+                        }
                         (3, Field::Varint(x)) => gif.width = x as u32,
                         (4, Field::Varint(x)) => gif.height = x as u32,
                         (5, Field::Varint(x)) => gif.order = x as u32,
@@ -239,7 +261,9 @@ mod tests {
         };
         favs.toggle(gif("b", 0));
         assert_eq!(
-            favs.sorted().first().map(|g| (g.url.as_str(), g.order)),
+            favs.sorted()
+                .first()
+                .map(|g| (g.url.as_str(), g.order)),
             Some(("b", 6))
         );
         favs.toggle(gif("a", 0));

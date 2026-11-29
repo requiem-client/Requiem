@@ -1,20 +1,20 @@
 pub mod paths;
 
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::{
-    Arc,
-    Mutex,
-    MutexGuard,
-    OnceLock,
-};
-use std::time::Duration;
 use std::{
     fmt,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     result,
+    sync::{
+        Arc,
+        Mutex,
+        MutexGuard,
+        OnceLock,
+    },
+    time::Duration,
 };
 
 pub use rusqlite::{
@@ -140,7 +140,9 @@ impl Db {
     }
 
     fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(|e| e.into_inner())
+        self.conn
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn meta(
@@ -181,7 +183,8 @@ impl Db {
 
     pub fn prefs(&self) -> Map<String, Value> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs") else {
+        let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs")
+        else {
             return Map::new();
         };
         let rows = statement.query_map([], |row| {
@@ -251,11 +254,15 @@ impl Db {
 
     pub fn alt_svc(&self) -> Vec<(String, u64)> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT origin, expires FROM alt_svc") else {
+        let Ok(mut statement) =
+            conn.prepare("SELECT origin, expires FROM alt_svc")
+        else {
             return Vec::new();
         };
         statement
-            .query_map([], |row| Ok((row.get(0)?, row.get::<_, i64>(1)? as u64)))
+            .query_map([], |row| {
+                Ok((row.get(0)?, row.get::<_, i64>(1)? as u64))
+            })
             .map(|rows| rows.flatten().collect())
             .unwrap_or_default()
     }
@@ -278,7 +285,8 @@ impl Db {
 
     pub fn intermediates(&self) -> Vec<Vec<u8>> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates") else {
+        let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates")
+        else {
             return Vec::new();
         };
         statement
@@ -417,8 +425,13 @@ impl Db {
 }
 
 fn migrate(conn: &mut Connection) -> Result<()> {
-    let current: usize = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
-    for (index, sql) in MIGRATIONS.iter().enumerate().skip(current) {
+    let current: usize =
+        conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    for (index, sql) in MIGRATIONS
+        .iter()
+        .enumerate()
+        .skip(current)
+    {
         let tx = conn.transaction()?;
         tx.execute_batch(sql)?;
         tx.pragma_update(None, "user_version", index + 1)?;
@@ -438,7 +451,8 @@ mod tests {
 
     #[test]
     fn migrations_apply_once_and_a_reopened_file_keeps_its_data() {
-        let dir = env::temp_dir().join(format!("requiem-db-test-{}", process::id()));
+        let dir =
+            env::temp_dir().join(format!("requiem-db-test-{}", process::id()));
         let path = dir.join("app.db");
         let db = Db::open(&path).unwrap();
         db.set_meta("a", "1").unwrap();
@@ -446,7 +460,8 @@ mod tests {
         let db = Db::open(&path).unwrap();
         assert_eq!(db.meta("a").as_deref(), Some("1"));
         assert_eq!(
-            db.with(|c| c.pragma_query_value(None, "user_version", |r| r.get::<_, usize>(0)))
+            db.with(|c| c.pragma_query_value(None, "user_version", |r| r
+                .get::<_, usize>(0)))
                 .unwrap(),
             MIGRATIONS.len()
         );
@@ -485,7 +500,8 @@ mod tests {
                 overrides: "{\"cdn\":\"x\"}".into(),
             },
         ];
-        db.set_instances(&rows, "custom-1").unwrap();
+        db.set_instances(&rows, "custom-1")
+            .unwrap();
         let (loaded, selected) = db.instances();
         assert_eq!(loaded, rows);
         assert_eq!(selected.as_deref(), Some("custom-1"));
@@ -494,14 +510,17 @@ mod tests {
     #[test]
     fn plugin_storage_enforces_its_quota_and_counts_replacements_once() {
         let db = Db::open_in_memory().unwrap();
-        db.kv_set("p", "a", b"hello", 1024).unwrap();
-        db.kv_set("p", "b/c", &[0; 10], 1024).unwrap();
+        db.kv_set("p", "a", b"hello", 1024)
+            .unwrap();
+        db.kv_set("p", "b/c", &[0; 10], 1024)
+            .unwrap();
         assert_eq!(
             db.kv_set("p", "big", &[0; 2000], 1024),
             Err(KvError::Quota(19 + 3 + 2000))
         );
         assert_eq!(db.kv_used("p"), 1 + 5 + 3 + 10);
-        db.kv_set("p", "a", b"hello world", 1024).unwrap();
+        db.kv_set("p", "a", b"hello world", 1024)
+            .unwrap();
         assert_eq!(db.kv_used("p"), 1 + 11 + 3 + 10);
         assert_eq!(db.kv_keys("p", "b/"), vec!["b/c".to_string()]);
         assert_eq!(db.kv_set("p", "", b"x", 1024), Err(KvError::InvalidKey));

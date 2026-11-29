@@ -1,21 +1,29 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
 };
-use requiem_ui::widget::primitives::PresenceStatus;
 
-use super::wire::PresenceWire;
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::PresenceStatus,
+};
+
 use super::{
     Action,
     Store,
+    wire::PresenceWire,
 };
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
-use crate::presence::CustomStatus;
+use crate::{
+    models::{
+        Id,
+        id::marker::UserMarker,
+    },
+    presence::CustomStatus,
+};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UserPresence {
@@ -32,7 +40,12 @@ pub struct PresenceStore {
 }
 
 fn parse(entry: &PresenceWire) -> (Id<UserMarker>, UserPresence) {
-    let status = PresenceStatus::from_gateway(entry.status.as_deref().unwrap_or("offline"));
+    let status = PresenceStatus::from_gateway(
+        entry
+            .status
+            .as_deref()
+            .unwrap_or("offline"),
+    );
     let custom_status = CustomStatus::from_activities(&entry.activities)
         .filter(|_| status != PresenceStatus::Offline);
     (
@@ -72,11 +85,15 @@ impl PresenceStore {
         if let Some(existing) = self.watched.borrow().get(&user_id) {
             return existing.clone();
         }
-        let current = self
-            .by_user
-            .with_untracked(|all| all.get(&user_id).cloned().unwrap_or_default());
+        let current = self.by_user.with_untracked(|all| {
+            all.get(&user_id)
+                .cloned()
+                .unwrap_or_default()
+        });
         let watched = signal(current);
-        self.watched.borrow_mut().insert(user_id, watched.clone());
+        self.watched
+            .borrow_mut()
+            .insert(user_id, watched.clone());
         watched
     }
 
@@ -87,7 +104,8 @@ impl PresenceStore {
     ) {
         if self.by_user.with_untracked(|all| {
             all.get(&id) != Some(&presence)
-                && (presence.status != PresenceStatus::Offline || all.contains_key(&id))
+                && (presence.status != PresenceStatus::Offline
+                    || all.contains_key(&id))
         }) {
             let watched = self.watched.borrow().get(&id).cloned();
             self.by_user.update(|all| {
@@ -107,8 +125,14 @@ impl Store for PresenceStore {
     ) {
         match action {
             Action::ReadySupplemental(friends) => {
-                log::debug!("presences: {} from READY_SUPPLEMENTAL", friends.len());
-                for (id, presence) in friends.iter().map(|friend| parse(&friend.presence)) {
+                log::debug!(
+                    "presences: {} from READY_SUPPLEMENTAL",
+                    friends.len()
+                );
+                for (id, presence) in friends
+                    .iter()
+                    .map(|friend| parse(&friend.presence))
+                {
                     self.set(id, presence);
                 }
             }

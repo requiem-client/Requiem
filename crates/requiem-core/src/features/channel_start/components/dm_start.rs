@@ -1,39 +1,45 @@
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    message_text,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        message_text,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::relationships as rels;
-use crate::state::{
-    AppState,
-    DmChannel,
-};
-use crate::ui::classes::dm_start as cls;
-use crate::ui::home::dm_title;
-use crate::ui::message_list::ChatColors;
-use crate::ui::profile_popout::{
-    ProfilePopoutState,
-    ProfileSurface,
-    load_profile,
-    separator_dot,
-};
-use crate::ui::{
-    Fonts,
-    user_avatar_props,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::relationships as rels,
+    },
+    state::{
+        AppState,
+        DmChannel,
+    },
+    ui::{
+        Fonts,
+        classes::dm_start as cls,
+        home::dm_title,
+        message_list::ChatColors,
+        profile_popout::{
+            ProfilePopoutState,
+            ProfileSurface,
+            load_profile,
+            separator_dot,
+        },
+        user_avatar_props,
+    },
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -51,19 +57,23 @@ pub fn build(
     let title = dm_title(state, dm);
     let mut root = div().class(cls::CONTAINER);
 
-    let person = dm.recipients.first().copied().filter(|_| !dm.is_group());
+    let person = dm
+        .recipients
+        .first()
+        .copied()
+        .filter(|_| !dm.is_group());
     let user = person.and_then(|id| state.users.get(id));
     if let Some(user) = &user {
         let mut props = user_avatar_props(user.id, &user.discriminator, fonts);
-        if let Some(image) = user
-            .avatar
-            .as_deref()
-            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-        {
+        if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+            images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+        }) {
             props = props.image(image);
         }
-        root =
-            root.child(avatar_with_status(props, AvatarStatusSize::Px80, None).class(cls::AVATAR));
+        root = root.child(
+            avatar_with_status(props, AvatarStatusSize::Px80, None)
+                .class(cls::AVATAR),
+        );
     }
 
     root = root.child(
@@ -82,7 +92,8 @@ pub fn build(
                 .class(cls::USERNAME),
         );
     }
-    let description = requiem_i18n::md!("dm-start-description", name = title.clone());
+    let description =
+        requiem_i18n::md!("dm-start-description", name = title.clone());
     root = root.child(
         message_text(MessageTextProps {
             content: description,
@@ -106,7 +117,11 @@ pub fn build(
         None,
         ProfileSurface::Modal,
     )
-    .and_then(|p| p.mutual_guilds.as_ref().map(|g| g.len()))
+    .and_then(|p| {
+        p.mutual_guilds
+            .as_ref()
+            .map(|g| g.len())
+    })
     .unwrap_or(0);
     if mutual > 0 {
         actions = actions
@@ -136,7 +151,8 @@ pub fn build(
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
-                        rels::remove(&http, user_id, rels::location::DM_CHANNEL).await
+                        rels::remove(&http, user_id, rels::location::DM_CHANNEL)
+                            .await
                     });
                 }),
             ))
@@ -147,7 +163,12 @@ pub fn build(
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
-                        rels::send_friend_request(&http, user_id, rels::location::DM_CHANNEL).await
+                        rels::send_friend_request(
+                            &http,
+                            user_id,
+                            rels::location::DM_CHANNEL,
+                        )
+                        .await
                     });
                 }),
             ))
@@ -155,11 +176,16 @@ pub fn build(
         _ => {}
     }
     if state.relationships.kind_of(user_id) != Some(2) {
-        let (overlays, name) = (popout.overlays.clone(), state.users.display_name(&user));
+        let (overlays, name) =
+            (popout.overlays.clone(), state.users.display_name(&user));
         actions = actions.child(button(
             requiem_i18n::t!("home-block").to_string(),
             Box::new(move || {
-                overlays.confirm_block(user_id, name.clone(), rels::location::DM_CHANNEL)
+                overlays.confirm_block(
+                    user_id,
+                    name.clone(),
+                    rels::location::DM_CHANNEL,
+                )
             }),
         ));
     }

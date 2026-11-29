@@ -106,7 +106,9 @@ impl UiEvent {
             | UiEvent::KeyDown { .. }
             | UiEvent::ImePreedit { .. }
             | UiEvent::ImeSyncState { .. } => {
-                unreachable!("keyboard events are routed by focus, not hit-tested")
+                unreachable!(
+                    "keyboard events are routed by focus, not hit-tested"
+                )
             }
         }
     }

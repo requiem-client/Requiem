@@ -1,12 +1,12 @@
-use std::ffi::OsString;
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
     cmp,
     env,
+    ffi::OsString,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 #[derive(Debug, Default)]
@@ -47,7 +47,12 @@ impl BuildEnv {
         let mut path_front: Vec<PathBuf> = Vec::new();
 
         if let Some(msvc) = &self.msvc {
-            path_front.push(msvc.root.join("bin").join("Hostx64").join("x64"));
+            path_front.push(
+                msvc.root
+                    .join("bin")
+                    .join("Hostx64")
+                    .join("x64"),
+            );
         }
         if let Some(ffmpeg) = &self.ffmpeg {
             path_front.push(ffmpeg.join("bin"));
@@ -55,7 +60,9 @@ impl BuildEnv {
         }
         if !path_front.is_empty() {
             let mut all = path_front;
-            all.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()));
+            all.extend(env::split_paths(
+                &env::var_os("PATH").unwrap_or_default(),
+            ));
             if let Ok(joined) = env::join_paths(all) {
                 vars.push(("PATH", joined));
             }
@@ -101,7 +108,14 @@ fn version_dirs(dir: &Path) -> Vec<(String, PathBuf)> {
         .flatten()
         .flatten()
         .filter(|e| e.path().is_dir())
-        .map(|e| (e.file_name().to_string_lossy().to_string(), e.path()))
+        .map(|e| {
+            (
+                e.file_name()
+                    .to_string_lossy()
+                    .to_string(),
+                e.path(),
+            )
+        })
         .collect();
     found.sort_by_key(|(name, _)| cmp::Reverse(version_key(name)));
     found
@@ -115,21 +129,28 @@ fn version_key(name: &str) -> Vec<u32> {
 
 fn find_msvc() -> Option<Msvc> {
     for program_files in ["C:\\Program Files", "C:\\Program Files (x86)"] {
-        for year_dir in version_dirs(&Path::new(program_files).join("Microsoft Visual Studio")) {
-            for edition in ["Community", "Professional", "Enterprise", "BuildTools"] {
+        for year_dir in version_dirs(
+            &Path::new(program_files).join("Microsoft Visual Studio"),
+        ) {
+            for edition in
+                ["Community", "Professional", "Enterprise", "BuildTools"]
+            {
                 let tools = year_dir
                     .1
                     .join(edition)
                     .join("VC")
                     .join("Tools")
                     .join("MSVC");
-                if let Some((version, root)) = version_dirs(&tools).into_iter().find(|(_, root)| {
-                    root.join("bin")
-                        .join("Hostx64")
-                        .join("x64")
-                        .join("link.exe")
-                        .is_file()
-                }) {
+                if let Some((version, root)) = version_dirs(&tools)
+                    .into_iter()
+                    .find(|(_, root)| {
+                        root.join("bin")
+                            .join("Hostx64")
+                            .join("x64")
+                            .join("link.exe")
+                            .is_file()
+                    })
+                {
                     return Some(Msvc { version, root });
                 }
             }

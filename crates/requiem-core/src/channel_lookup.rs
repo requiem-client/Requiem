@@ -1,30 +1,38 @@
 //! Names for channels mentioned as `<#id>`, for any channel the account can reach: in the
 //! store when it's there, otherwise fetched once.
 
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::sync::Mutex;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::{
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    sync::{
+        Mutex,
+        atomic::{
+            AtomicU64,
+            Ordering,
+        },
+    },
 };
 
 use requiem_ui::widget::primitives;
 
-use crate::models::{
-    Id,
-    Permissions,
+use crate::{
+    models::{
+        Id,
+        Permissions,
+    },
+    rest::{
+        RequestExtras,
+        RestError,
+    },
+    ui,
+    ui::{
+        home,
+        home::HomeEnv,
+    },
 };
-use crate::rest::{
-    RequestExtras,
-    RestError,
-};
-use crate::ui;
-use crate::ui::home;
-use crate::ui::home::HomeEnv;
 
 /// What a fetch found: the name, or that the channel exists but isn't open to this
 /// account. A channel that doesn't exist is recorded as `None`.
@@ -44,7 +52,9 @@ pub fn revision() -> u64 {
 }
 
 pub fn install(env: Rc<dyn Fn() -> HomeEnv>) {
-    primitives::set_channel_name_resolver(Rc::new(move |id| name_of(&env(), id)));
+    primitives::set_channel_name_resolver(Rc::new(move |id| {
+        name_of(&env(), id)
+    }));
 }
 
 fn name_of(
@@ -53,10 +63,16 @@ fn name_of(
 ) -> Option<String> {
     let channel_id = Id::new(id);
     if let Some((_, channel)) = ui::find_channel(&env.state, channel_id) {
-        if !env.state.can(&channel, Permissions::VIEW_CHANNEL) {
+        if !env
+            .state
+            .can(&channel, Permissions::VIEW_CHANNEL)
+        {
             return Some(no_access());
         }
-        if let Some(name) = channel.name.filter(|name| !name.is_empty()) {
+        if let Some(name) = channel
+            .name
+            .filter(|name| !name.is_empty())
+        {
             return Some(name);
         }
     }
@@ -96,39 +112,47 @@ fn fetch(
         return;
     }
     let (http, wake) = (env.http.clone(), env.images.ready_notifier());
-    env.queries.mutate(Vec::new(), move || async move {
-        let fetched = match http
-            .request_with::<()>(
-                "GET /channels/:id",
-                wreq::Method::GET,
-                &format!("/channels/{id}"),
-                None,
-                &RequestExtras::default(),
-            )
-            .await
-        {
-            Ok(response) => response
-                .json::<serde_json::Value>()
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let fetched = match http
+                .request_with::<()>(
+                    "GET /channels/:id",
+                    wreq::Method::GET,
+                    &format!("/channels/{id}"),
+                    None,
+                    &RequestExtras::default(),
+                )
                 .await
-                .ok()
-                .and_then(|channel| channel.get("name")?.as_str().map(str::to_string))
-                .map(Fetched::Name),
-            // Forbidden: it exists, this account just can't open it.
-            Err(RestError::Status { status, .. }) if status.as_u16() == 403 => {
-                Some(Fetched::NoAccess)
-            }
-            Err(err) => {
-                log::debug!("channel names: could not fetch {id}: {err}");
-                None
-            }
-        };
-        FETCHED
-            .lock()
-            .expect("channel names poisoned")
-            .get_or_insert_with(HashMap::new)
-            .insert(id, fetched);
-        REVISION.fetch_add(1, Ordering::Relaxed);
-        wake();
-        Ok::<(), String>(())
-    });
+            {
+                Ok(response) => response
+                    .json::<serde_json::Value>()
+                    .await
+                    .ok()
+                    .and_then(|channel| {
+                        channel
+                            .get("name")?
+                            .as_str()
+                            .map(str::to_string)
+                    })
+                    .map(Fetched::Name),
+                // Forbidden: it exists, this account just can't open it.
+                Err(RestError::Status { status, .. })
+                    if status.as_u16() == 403 =>
+                {
+                    Some(Fetched::NoAccess)
+                }
+                Err(err) => {
+                    log::debug!("channel names: could not fetch {id}: {err}");
+                    None
+                }
+            };
+            FETCHED
+                .lock()
+                .expect("channel names poisoned")
+                .get_or_insert_with(HashMap::new)
+                .insert(id, fetched);
+            REVISION.fetch_add(1, Ordering::Relaxed);
+            wake();
+            Ok::<(), String>(())
+        });
 }

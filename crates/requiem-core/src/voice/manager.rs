@@ -1,56 +1,64 @@
-use std::collections::btree_map::Entry;
-use std::collections::{
-    BTreeMap,
-    HashSet,
-};
-use std::mem;
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    collections::{
+        BTreeMap,
+        HashSet,
+        btree_map::Entry,
+    },
+    mem,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::time;
-use tokio::time::MissedTickBehavior;
+use tokio::{
+    sync::{
+        mpsc,
+        mpsc::UnboundedReceiver,
+    },
+    time,
+    time::MissedTickBehavior,
+};
 
-use super::audio::{
-    AudioInput,
-    AudioOutput,
-};
-use super::dave::{
-    Dave,
-    DaveAction,
-};
-use super::engine::CapturePipeline;
-use super::gateway::{
-    VoiceEvent,
-    VoiceGateway,
-    VoiceGatewayConfig,
-};
-use super::opus::{
-    FRAME_SAMPLES,
-    MAX_PACKET,
-    OpusDecoder,
-    OpusEncoder,
-    STEREO_FRAME_SAMPLES,
-};
-use super::status::{
-    self,
-    RtcState,
-};
-use super::udp::{
-    self,
-    OPUS_PAYLOAD_TYPE,
-    UdpTransport,
-};
 use super::{
+    audio::{
+        AudioInput,
+        AudioOutput,
+    },
+    dave::{
+        Dave,
+        DaveAction,
+    },
+    engine::CapturePipeline,
+    gateway::{
+        VoiceEvent,
+        VoiceGateway,
+        VoiceGatewayConfig,
+    },
     opcodes,
+    opus::{
+        FRAME_SAMPLES,
+        MAX_PACKET,
+        OpusDecoder,
+        OpusEncoder,
+        STEREO_FRAME_SAMPLES,
+    },
+    status::{
+        self,
+        RtcState,
+    },
+    udp::{
+        self,
+        OPUS_PAYLOAD_TYPE,
+        UdpTransport,
+    },
     video,
 };
 use crate::utils::voice_settings;
@@ -213,11 +221,17 @@ async fn run_inner(
     let is_call = config.video != VideoMode::Screen;
     let report = |state: RtcState| {
         if is_call {
-            status::rtc_state(state, config.scope_guild, Some(config.channel_id));
+            status::rtc_state(
+                state,
+                config.scope_guild,
+                Some(config.channel_id),
+            );
         }
     };
     report(RtcState::Authenticating);
-    let rtc_connection_id = uuid::Uuid::new_v4().simple().to_string();
+    let rtc_connection_id = uuid::Uuid::new_v4()
+        .simple()
+        .to_string();
     let (gw, mut events) = VoiceGateway::connect(
         &config.client,
         VoiceGatewayConfig {
@@ -286,7 +300,8 @@ async fn run_inner(
     let mut others_spoke = Instant::now() - Duration::from_secs(10);
 
     let mut recording = super::diag::AudioRecording::new();
-    let encoder = OpusEncoder::new().map_err(|e| format!("opus encoder: {e}"))?;
+    let encoder =
+        OpusEncoder::new().map_err(|e| format!("opus encoder: {e}"))?;
     let mut decoders: BTreeMap<u32, OpusDecoder> = BTreeMap::new();
     let mut jitter: BTreeMap<u32, JitterBuffer> = BTreeMap::new();
     let mut ssrc_to_user: BTreeMap<u32, u64> = BTreeMap::new();
@@ -586,10 +601,14 @@ async fn handshake(
             }
             Some(VoiceEvent::Closed { code }) => {
                 log::warn!("voice: gateway closed during handshake ({code:?})");
-                return Err(format!("voice gateway closed during handshake ({code:?})"));
+                return Err(format!(
+                    "voice gateway closed during handshake ({code:?})"
+                ));
             }
             None => {
-                log::warn!("voice: gateway closed during handshake before READY");
+                log::warn!(
+                    "voice: gateway closed during handshake before READY"
+                );
                 return Err("voice gateway closed during handshake".into());
             }
             Some(other) => {
@@ -622,7 +641,10 @@ async fn handshake(
                     config.user_id,
                     config.channel_id,
                 ) {
-                    gw.dave_binary(opcodes::op::DAVE_MLS_KEY_PACKAGE, key_package);
+                    gw.dave_binary(
+                        opcodes::op::DAVE_MLS_KEY_PACKAGE,
+                        key_package,
+                    );
                 }
                 return Ok(Session {
                     transport: Arc::new(transport),
@@ -633,19 +655,29 @@ async fn handshake(
                 });
             }
             Some(VoiceEvent::SessionDescription { mode: None, .. }) => {
-                log::warn!("voice: SESSION_DESCRIPTION arrived without an encryption mode");
+                log::warn!(
+                    "voice: SESSION_DESCRIPTION arrived without an encryption mode"
+                );
                 return Err("SESSION_DESCRIPTION without a mode".into());
             }
             Some(VoiceEvent::Closed { code }) => {
-                log::warn!("voice: gateway closed during handshake after READY ({code:?})");
-                return Err(format!("voice gateway closed during handshake ({code:?})"));
+                log::warn!(
+                    "voice: gateway closed during handshake after READY ({code:?})"
+                );
+                return Err(format!(
+                    "voice gateway closed during handshake ({code:?})"
+                ));
             }
             None => {
-                log::warn!("voice: gateway closed during handshake before SESSION_DESCRIPTION");
+                log::warn!(
+                    "voice: gateway closed during handshake before SESSION_DESCRIPTION"
+                );
                 return Err("voice gateway closed during handshake".into());
             }
             Some(other) => {
-                log::debug!("voice: handshake queued {other:?} before SESSION_DESCRIPTION");
+                log::debug!(
+                    "voice: handshake queued {other:?} before SESSION_DESCRIPTION"
+                );
                 backlog.push(other);
             }
         }
@@ -653,7 +685,8 @@ async fn handshake(
 }
 
 fn rand_u16() -> u16 {
-    uuid::Uuid::new_v4().as_bytes()[0] as u16 | (uuid::Uuid::new_v4().as_bytes()[1] as u16) << 8
+    uuid::Uuid::new_v4().as_bytes()[0] as u16
+        | (uuid::Uuid::new_v4().as_bytes()[1] as u16) << 8
 }
 
 fn rand_u32() -> u32 {
@@ -670,9 +703,13 @@ fn handle_dave_binary(
     recognized: &[u64],
 ) {
     match opcode {
-        opcodes::recv::DAVE_MLS_EXTERNAL_SENDER => dave.set_external_sender(payload),
+        opcodes::recv::DAVE_MLS_EXTERNAL_SENDER => {
+            dave.set_external_sender(payload)
+        }
         opcodes::recv::DAVE_MLS_PROPOSALS => {
-            if let Some(DaveAction::CommitWelcome(bytes)) = dave.on_proposals(payload, recognized) {
+            if let Some(DaveAction::CommitWelcome(bytes)) =
+                dave.on_proposals(payload, recognized)
+            {
                 gw.dave_binary(opcodes::op::DAVE_MLS_COMMIT_WELCOME, bytes);
             }
         }
@@ -682,7 +719,9 @@ fn handle_dave_binary(
             }
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_commit(&payload[2..], transition_id) {
-                Ok(Some(DaveAction::TransitionReady(id))) => gw.dave_transition_ready(id),
+                Ok(Some(DaveAction::TransitionReady(id))) => {
+                    gw.dave_transition_ready(id)
+                }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),
             }
@@ -693,7 +732,9 @@ fn handle_dave_binary(
             }
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_welcome(&payload[2..], transition_id) {
-                Ok(Some(DaveAction::TransitionReady(id))) => gw.dave_transition_ready(id),
+                Ok(Some(DaveAction::TransitionReady(id))) => {
+                    gw.dave_transition_ready(id)
+                }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),
             }
@@ -728,7 +769,9 @@ async fn recv_mic_frame(audio_in: Option<&mut AudioInput>) -> Option<Vec<f32>> {
     audio_in?.frames.recv().await
 }
 
-async fn recv_camera(rx: Option<&mut UnboundedReceiver<(Vec<u8>, u32)>>) -> Option<(Vec<u8>, u32)> {
+async fn recv_camera(
+    rx: Option<&mut UnboundedReceiver<(Vec<u8>, u32)>>
+) -> Option<(Vec<u8>, u32)> {
     rx?.recv().await
 }
 
@@ -742,13 +785,19 @@ fn play_frame(
     frame: Vec<u8>,
     volume: f32,
 ) {
-    let buffer = jitter.entry(ssrc).or_insert_with(JitterBuffer::new);
+    let buffer = jitter
+        .entry(ssrc)
+        .or_insert_with(JitterBuffer::new);
     let (ready, lost) = buffer.push(seq, frame);
 
     if lost > 0 && decoders.contains_key(&ssrc) {
         let mut pcm = vec![0.0f32; STEREO_FRAME_SAMPLES];
         for _ in 0..lost {
-            if let Ok(n) = decoders.get_mut(&ssrc).unwrap().decode_lost(&mut pcm) {
+            if let Ok(n) = decoders
+                .get_mut(&ssrc)
+                .unwrap()
+                .decode_lost(&mut pcm)
+            {
                 let len = n * 2;
                 if let Some(out) = audio_out {
                     out.mix(ssrc, &pcm[..len], volume);
@@ -770,7 +819,11 @@ fn play_frame(
             }
         }
         let mut pcm = vec![0.0f32; STEREO_FRAME_SAMPLES];
-        if let Ok(n) = decoders.get_mut(&ssrc).unwrap().decode(&opus, &mut pcm) {
+        if let Ok(n) = decoders
+            .get_mut(&ssrc)
+            .unwrap()
+            .decode(&opus, &mut pcm)
+        {
             let len = n * 2;
             if let Some(out) = audio_out {
                 out.mix(ssrc, &pcm[..len], volume);

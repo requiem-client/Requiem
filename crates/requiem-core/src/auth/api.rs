@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::fmt as std_fmt;
+use std::{
+    collections::HashMap,
+    fmt as std_fmt,
+};
 
 use requiem_ui::form;
 use serde::Serialize;
@@ -10,9 +12,11 @@ use super::captcha::{
     CaptchaChallenge,
     CaptchaSolution,
 };
-use crate::config::BackendConfig;
-use crate::properties::SuperProperties;
-use crate::rest;
+use crate::{
+    config::BackendConfig,
+    properties::SuperProperties,
+    rest,
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct ApiError {
@@ -25,10 +29,12 @@ pub struct ApiError {
 
 impl From<ApiError> for form::FormErrors {
     fn from(error: ApiError) -> Self {
-        let general = error
-            .fields
-            .is_empty()
-            .then(|| error.message.clone().unwrap_or_else(|| error.to_string()));
+        let general = error.fields.is_empty().then(|| {
+            error
+                .message
+                .clone()
+                .unwrap_or_else(|| error.to_string())
+        });
         Self {
             fields: error.fields,
             general,
@@ -44,7 +50,9 @@ impl std_fmt::Display for ApiError {
         match (&self.message, self.fields.iter().next()) {
             (_, Some((field, msg))) => write!(f, "{field}: {msg}"),
             (Some(message), None) => f.write_str(message),
-            (None, None) => write!(f, "request failed with status {}", self.status),
+            (None, None) => {
+                write!(f, "request failed with status {}", self.status)
+            }
         }
     }
 }
@@ -59,18 +67,24 @@ impl ApiError {
             ..Default::default()
         };
         let Ok(json) = serde_json::from_str::<Value>(body) else {
-            error.message = (!body.trim().is_empty()).then(|| body.trim().to_string());
+            error.message =
+                (!body.trim().is_empty()).then(|| body.trim().to_string());
             return error;
         };
 
         if json.get("captcha_key").is_some() {
-            match CaptchaChallenge::from_body(&json).filter(|challenge| challenge.sitekey.is_some())
+            match CaptchaChallenge::from_body(&json)
+                .filter(|challenge| challenge.sitekey.is_some())
             {
                 Some(challenge) => {
-                    error.message = Some(requiem_i18n::t!("auth-captcha-failed"));
+                    error.message =
+                        Some(requiem_i18n::t!("auth-captcha-failed"));
                     error.captcha = Some(challenge);
                 }
-                None => error.message = Some(requiem_i18n::t!("auth-captcha-unsupported")),
+                None => {
+                    error.message =
+                        Some(requiem_i18n::t!("auth-captcha-unsupported"))
+                }
             }
             return error;
         }
@@ -81,7 +95,9 @@ impl ApiError {
         if let Some(Value::Object(fields)) = json.get("errors") {
             for (field, value) in fields {
                 if let Some(message) = first_error_message(value) {
-                    error.fields.insert(field.clone(), message);
+                    error
+                        .fields
+                        .insert(field.clone(), message);
                 }
             }
         }
@@ -105,7 +121,10 @@ fn first_error_message(value: &Value) -> Option<String> {
     {
         return Some(message.to_string());
     }
-    value.as_object()?.values().find_map(first_error_message)
+    value
+        .as_object()?
+        .values()
+        .find_map(first_error_message)
 }
 
 #[derive(Debug, Error)]
@@ -124,7 +143,13 @@ pub(crate) async fn post_json(
     body: &impl Serialize,
     captcha: Option<&CaptchaSolution>,
 ) -> Result<Value, AuthRequestError> {
-    let url = format!("{}{}", config.rest_base_url.trim_end_matches('/'), path);
+    let url = format!(
+        "{}{}",
+        config
+            .rest_base_url
+            .trim_end_matches('/'),
+        path
+    );
     super::fingerprint::ensure(client, config, super_properties).await;
     let extras = rest::RequestExtras {
         headers: captcha
@@ -162,7 +187,11 @@ fn token_from(
     value: &Value,
     status_hint: u16,
 ) -> Result<String, AuthRequestError> {
-    if value.get("token").and_then(Value::as_str).is_some() {
+    if value
+        .get("token")
+        .and_then(Value::as_str)
+        .is_some()
+    {
         super::fingerprint::forget();
     }
     value
@@ -210,7 +239,9 @@ pub async fn register(
 ) -> Result<String, AuthRequestError> {
     let body = RegisterRequest {
         email: form.email,
-        global_name: form.global_name.filter(|n| !n.trim().is_empty()),
+        global_name: form
+            .global_name
+            .filter(|n| !n.trim().is_empty()),
         username: form.username,
         password: form.password,
         date_of_birth: form.date_of_birth,
@@ -305,10 +336,11 @@ mod tests {
 
     #[test]
     fn parses_nested_field_errors() {
-        let body =
-            r#"{"errors":{"date_of_birth":{"year":{"_errors":[{"message":"Too young."}]}}}}"#;
+        let body = r#"{"errors":{"date_of_birth":{"year":{"_errors":[{"message":"Too young."}]}}}}"#;
         assert_eq!(
-            ApiError::parse(400, body).field("date_of_birth").as_deref(),
+            ApiError::parse(400, body)
+                .field("date_of_birth")
+                .as_deref(),
             Some("Too young.")
         );
     }
@@ -319,7 +351,14 @@ mod tests {
             400,
             r#"{"captcha_key":["captcha-required"],"captcha_service":"hcaptcha","captcha_sitekey":"x"}"#,
         );
-        assert_eq!(error.captcha.unwrap().sitekey.as_deref(), Some("x"));
+        assert_eq!(
+            error
+                .captcha
+                .unwrap()
+                .sitekey
+                .as_deref(),
+            Some("x")
+        );
     }
 
     #[test]
@@ -329,8 +368,14 @@ mod tests {
             r#"{"captcha_key":["captcha-required"],"captcha_service":"mystery","captcha_sitekey":"x"}"#,
         );
         assert!(error.captcha.is_none());
-        assert!(error.message.unwrap().contains("captcha"));
-        let error = ApiError::parse(400, r#"{"captcha_key":["captcha-required"]}"#);
+        assert!(
+            error
+                .message
+                .unwrap()
+                .contains("captcha")
+        );
+        let error =
+            ApiError::parse(400, r#"{"captcha_key":["captcha-required"]}"#);
         assert!(error.captcha.is_none(), "no sitekey, nothing to render");
         assert!(error.fields.is_empty());
     }

@@ -1,22 +1,26 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    signal::Signal,
+    text_cache::MeasureCache,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::text_cache::MeasureCache;
 
 use super::message_embed::{
     MosaicItem,
@@ -29,20 +33,26 @@ use super::message_embed::{
     mosaic,
     viewable_row,
 };
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::Message;
-use crate::models::component::{
-    Component,
-    button_style,
-    component_type,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Message,
+        component::{
+            Component,
+            button_style,
+            component_type,
+        },
+    },
+    ui::classes::{
+        message_components,
+        message_components as cls,
+    },
+    utils::{
+        format::file_size,
+        link,
+    },
 };
-use crate::ui::classes::{
-    message_components,
-    message_components as cls,
-};
-use crate::utils::format::file_size;
-use crate::utils::link;
 
 const TEXT_LINE_HEIGHT: f32 = 19.25;
 const THUMBNAIL_SIZE: f32 = 85.0;
@@ -91,12 +101,18 @@ pub fn cards(
         .components
         .iter()
         .enumerate()
-        .filter_map(|(index, component)| node(component, &ctx, index as u64 + 1))
+        .filter_map(|(index, component)| {
+            node(component, &ctx, index as u64 + 1)
+        })
         .collect();
     if nodes.is_empty() {
         return None;
     }
-    Some(div().class(message_components::COMPONENTS).children(nodes))
+    Some(
+        div()
+            .class(message_components::COMPONENTS)
+            .children(nodes),
+    )
 }
 
 fn node(
@@ -118,7 +134,8 @@ fn node(
                 .iter()
                 .filter_map(|child| node(child, ctx, salt))
                 .collect();
-            (!children.is_empty()).then(|| div().class(cls::ROW).children(children))
+            (!children.is_empty())
+                .then(|| div().class(cls::ROW).children(children))
         }
         component_type::BUTTON => Some(button(component)),
         kind if (3..=8).contains(&kind) => Some(select(component)),
@@ -131,15 +148,17 @@ fn text(
     ctx: &Ctx,
     salt: u64,
 ) -> Node {
-    div().class(message_components::TEXT).child(embed_markdown(
-        content,
-        TEXT_LINE_HEIGHT,
-        ctx.images,
-        ctx.backend,
-        ctx.tick,
-        ctx.measure_cache,
-        ctx.key ^ (salt << 32),
-    ))
+    div()
+        .class(message_components::TEXT)
+        .child(embed_markdown(
+            content,
+            TEXT_LINE_HEIGHT,
+            ctx.images,
+            ctx.backend,
+            ctx.tick,
+            ctx.measure_cache,
+            ctx.key ^ (salt << 32),
+        ))
 }
 
 fn separator(component: &Component) -> Node {
@@ -169,7 +188,9 @@ fn container(
     let outer = ctx.width.get();
     ctx.width.set(outer - CONTAINER_INSET);
     for (index, child) in component.components.iter().enumerate() {
-        if let Some(child) = self::node(child, ctx, (salt << 8) ^ (index as u64 + 1)) {
+        if let Some(child) =
+            self::node(child, ctx, (salt << 8) ^ (index as u64 + 1))
+        {
             node = node.child(child);
         }
     }
@@ -185,7 +206,11 @@ fn section(
     let mut texts = div().class(cls::SECTION_TEXT);
     for (index, child) in component.components.iter().enumerate() {
         if child.kind == component_type::TEXT_DISPLAY {
-            texts = texts.child(text(child.text(), ctx, (salt << 8) ^ (index as u64 + 1)));
+            texts = texts.child(text(
+                child.text(),
+                ctx,
+                (salt << 8) ^ (index as u64 + 1),
+            ));
         }
     }
     let mut row = div().class(cls::SECTION).child(texts);
@@ -194,7 +219,11 @@ fn section(
             row = row.class(cls::SECTION_CENTERED);
         }
         if let Some(accessory) = node(accessory, ctx, salt) {
-            row = row.child(div().class(cls::SECTION_ACCESSORY).child(accessory));
+            row = row.child(
+                div()
+                    .class(cls::SECTION_ACCESSORY)
+                    .child(accessory),
+            );
         }
     }
     row
@@ -254,7 +283,11 @@ fn gallery(
         }
         _ => mosaic(&items, width, ctx.images, ctx.tick, ctx.viewer),
     };
-    Some(div().class(cls::GALLERY).child(pictures))
+    Some(
+        div()
+            .class(cls::GALLERY)
+            .child(pictures),
+    )
 }
 
 fn file(component: &Component) -> Option<Node> {
@@ -262,15 +295,23 @@ fn file(component: &Component) -> Option<Node> {
     let name = component
         .name
         .clone()
-        .or_else(|| media.url.rsplit('/').next().map(str::to_string))
+        .or_else(|| {
+            media
+                .url
+                .rsplit('/')
+                .next()
+                .map(str::to_string)
+        })
         .filter(|name| !name.is_empty())?;
     let url = media.url.clone();
-    let mut card = div().class(message_components::FILE).child(
-        TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
-            .color(TEXT_STRONG)
-            .line_clamp(1_u32)
-            .build(),
-    );
+    let mut card = div()
+        .class(message_components::FILE)
+        .child(
+            TextProps::styled(name, TextVariant::TEXT_SM_SEMIBOLD)
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build(),
+        );
     if let Some(size) = component.size {
         card = card.child(
             TextProps::styled(file_size(size), TextVariant::TEXT_XS_NORMAL)
@@ -288,20 +329,27 @@ fn file(component: &Component) -> Option<Node> {
 }
 
 fn button(component: &Component) -> Node {
-    let style = component.style.unwrap_or(button_style::PRIMARY);
+    let style = component
+        .style
+        .unwrap_or(button_style::PRIMARY);
     let variant = match style {
         button_style::PRIMARY | button_style::SUCCESS => ButtonVariant::Primary,
         button_style::DANGER => ButtonVariant::CriticalPrimary,
         _ => ButtonVariant::Secondary,
     };
-    let mut label = component.label.clone().unwrap_or_default();
+    let mut label = component
+        .label
+        .clone()
+        .unwrap_or_default();
     if let Some(emoji) = component
         .emoji
         .as_ref()
         .filter(|emoji| emoji.id.is_none())
         .and_then(|emoji| emoji.name.as_deref())
     {
-        label = format!("{emoji} {label}").trim().to_string();
+        label = format!("{emoji} {label}")
+            .trim()
+            .to_string();
     }
     let url = component
         .url
@@ -322,11 +370,16 @@ fn button(component: &Component) -> Node {
 }
 
 fn select(component: &Component) -> Node {
-    let placeholder = component.placeholder.clone().unwrap_or_default();
-    div().class(message_components::SELECT).child(
-        TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
-            .color(TEXT_DEFAULT)
-            .line_clamp(1_u32)
-            .build(),
-    )
+    let placeholder = component
+        .placeholder
+        .clone()
+        .unwrap_or_default();
+    div()
+        .class(message_components::SELECT)
+        .child(
+            TextProps::styled(placeholder, TextVariant::TEXT_SM_NORMAL)
+                .color(TEXT_DEFAULT)
+                .line_clamp(1_u32)
+                .build(),
+        )
 }

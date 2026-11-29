@@ -1,12 +1,16 @@
 use std::path::Path;
 
-use ffmpeg_next::codec::context::Context;
-use ffmpeg_next::format;
-use ffmpeg_next::format::Pixel;
-use ffmpeg_next::frame::Video;
-use ffmpeg_next::media::Type;
-use ffmpeg_next::software::scaling::Context as ScalingContext;
-use ffmpeg_next::software::scaling::flag::Flags;
+use ffmpeg_next::{
+    codec::context::Context,
+    format,
+    format::Pixel,
+    frame::Video,
+    media::Type,
+    software::scaling::{
+        Context as ScalingContext,
+        flag::Flags,
+    },
+};
 use skia_safe::{
     Image,
     images,
@@ -19,9 +23,13 @@ const MAX_EDGE: u32 = 400;
 pub fn first_frame(path: &Path) -> Result<Image, String> {
     ffmpeg_next::init().map_err(|e| e.to_string())?;
     let mut input = format::input(path).map_err(|e| format!("open: {e}"))?;
-    let stream = input.streams().best(Type::Video).ok_or("no video stream")?;
+    let stream = input
+        .streams()
+        .best(Type::Video)
+        .ok_or("no video stream")?;
     let index = stream.index();
-    let context = Context::from_parameters(stream.parameters()).map_err(|e| e.to_string())?;
+    let context = Context::from_parameters(stream.parameters())
+        .map_err(|e| e.to_string())?;
     let mut decoder = context
         .decoder()
         .video()
@@ -30,17 +38,24 @@ pub fn first_frame(path: &Path) -> Result<Image, String> {
     let mut decoded = Video::empty();
     let mut got = false;
     for (packet_stream, packet) in input.packets() {
-        if packet_stream.index() != index || decoder.send_packet(&packet).is_err() {
+        if packet_stream.index() != index
+            || decoder.send_packet(&packet).is_err()
+        {
             continue;
         }
-        if decoder.receive_frame(&mut decoded).is_ok() {
+        if decoder
+            .receive_frame(&mut decoded)
+            .is_ok()
+        {
             got = true;
             break;
         }
     }
     if !got {
         decoder.send_eof().ok();
-        got = decoder.receive_frame(&mut decoded).is_ok();
+        got = decoder
+            .receive_frame(&mut decoded)
+            .is_ok();
     }
     if !got {
         return Err("the video decoded to no frames".into());

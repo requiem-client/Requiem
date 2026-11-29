@@ -3,26 +3,32 @@ use std::{
     str,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde::Deserialize;
 use serde_json::json;
 
-use super::super::{
-    HttpClient,
-    RestError,
+use super::{
+    super::{
+        HttpClient,
+        RestError,
+    },
+    protobuf::{
+        put_bytes,
+        put_fixed64,
+        read_varint,
+    },
 };
-use super::protobuf::{
-    put_bytes,
-    put_fixed64,
-    read_varint,
+use crate::{
+    presence::{
+        CustomStatus,
+        OwnStatus,
+        StatusEmoji,
+    },
+    utils::time,
 };
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
-    StatusEmoji,
-};
-use crate::utils::time;
 
 const PRELOADED_SETTINGS_TYPE: u8 = 1;
 const FIELD_STATUS_SETTINGS: u64 = 11;
@@ -64,7 +70,8 @@ fn guild_folders_from_settings(settings: &[u8]) -> Option<GuildFolderSettings> {
         match field.number {
             1 => {
                 if let Some(payload) = field.payload {
-                    out.folders.push(folder_from_message(payload));
+                    out.folders
+                        .push(folder_from_message(payload));
                 }
             }
             2 => out.positions.extend(fixed64s(&field)),
@@ -85,8 +92,14 @@ fn folder_from_message(message: &[u8]) -> FolderSetting {
     let mut folder = FolderSetting::default();
     for field in fields(message) {
         match field.number {
-            1 => folder.guild_ids.extend(fixed64s(&field)),
-            2 => folder.id = wrapped(&field).and_then(|f| f.value).map(|v| v as i64),
+            1 => folder
+                .guild_ids
+                .extend(fixed64s(&field)),
+            2 => {
+                folder.id = wrapped(&field)
+                    .and_then(|f| f.value)
+                    .map(|v| v as i64)
+            }
             3 => {
                 folder.name = wrapped(&field)
                     .and_then(|f| f.payload)
@@ -94,7 +107,11 @@ fn folder_from_message(message: &[u8]) -> FolderSetting {
                     .map(str::to_string)
                     .filter(|name| !name.is_empty())
             }
-            4 => folder.color = wrapped(&field).and_then(|f| f.value).map(|v| v as u32),
+            4 => {
+                folder.color = wrapped(&field)
+                    .and_then(|f| f.value)
+                    .map(|v| v as u32)
+            }
             _ => {}
         }
     }
@@ -106,7 +123,9 @@ fn fixed64s(field: &Field<'_>) -> Vec<u64> {
     match field.payload {
         Some(packed) => packed
             .chunks_exact(8)
-            .map(|c| u64::from_le_bytes(c.try_into().expect("chunk is 8 bytes")))
+            .map(|c| {
+                u64::from_le_bytes(c.try_into().expect("chunk is 8 bytes"))
+            })
             .collect(),
         None => fixed64(field).into_iter().collect(),
     }
@@ -129,7 +148,9 @@ fn status_from_settings(settings: &[u8]) -> Option<OwnStatus> {
     let string_value = fields(status_settings)
         .find(|f| f.number == FIELD_STATUS)?
         .payload?;
-    let value = fields(string_value).find(|f| f.number == 1)?.payload?;
+    let value = fields(string_value)
+        .find(|f| f.number == 1)?
+        .payload?;
     OwnStatus::from_str(str::from_utf8(value).ok()?)
 }
 
@@ -190,7 +211,9 @@ async fn read_settings(
         )
         .await?;
     let current: SettingsResponse = response.json().await?;
-    Ok(STANDARD.decode(current.settings.trim()).unwrap_or_default())
+    Ok(STANDARD
+        .decode(current.settings.trim())
+        .unwrap_or_default())
 }
 
 async fn write_settings(
@@ -280,9 +303,9 @@ fn status_patch(
     put_bytes(&mut string_value, 1, status.as_str().as_bytes());
     let mut status_settings = Vec::new();
     put_bytes(&mut status_settings, FIELD_STATUS, &string_value);
-    for field in
-        fields(existing).filter(|f| f.number != FIELD_STATUS && f.number != FIELD_STATUS_EXPIRES_AT)
-    {
+    for field in fields(existing).filter(|f| {
+        f.number != FIELD_STATUS && f.number != FIELD_STATUS_EXPIRES_AT
+    }) {
         status_settings.extend_from_slice(field.raw);
     }
 
@@ -313,18 +336,24 @@ fn fields(buf: &[u8]) -> impl Iterator<Item = Field<'_>> {
                 None
             }
             1 => {
-                pos = pos.checked_add(8).filter(|&p| p <= buf.len())?;
+                pos = pos
+                    .checked_add(8)
+                    .filter(|&p| p <= buf.len())?;
                 None
             }
             2 => {
                 let len = usize::try_from(read_varint(buf, &mut pos)?).ok()?;
-                let end = pos.checked_add(len).filter(|&e| e <= buf.len())?;
+                let end = pos
+                    .checked_add(len)
+                    .filter(|&e| e <= buf.len())?;
                 let payload = &buf[pos..end];
                 pos = end;
                 Some(payload)
             }
             5 => {
-                pos = pos.checked_add(4).filter(|&p| p <= buf.len())?;
+                pos = pos
+                    .checked_add(4)
+                    .filter(|&p| p <= buf.len())?;
                 None
             }
             _ => return None,
@@ -364,7 +393,10 @@ mod tests {
     #[test]
     fn folders_decode_with_packed_and_unpacked_ids() {
         let mut folder = Vec::new();
-        let packed: Vec<u8> = [11u64, 22].iter().flat_map(|v| v.to_le_bytes()).collect();
+        let packed: Vec<u8> = [11u64, 22]
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
         put_bytes(&mut folder, 1, &packed);
         put_bytes(
             &mut folder,
@@ -393,7 +425,8 @@ mod tests {
         let mut settings = Vec::new();
         put_bytes(&mut settings, FIELD_GUILD_FOLDERS, &message);
 
-        let decoded = guild_folders_from_base64(&STANDARD.encode(&settings)).expect("folders");
+        let decoded = guild_folders_from_base64(&STANDARD.encode(&settings))
+            .expect("folders");
         assert_eq!(
             decoded,
             GuildFolderSettings {
@@ -436,8 +469,14 @@ mod tests {
 
         let patch = status_patch(&settings, OwnStatus::Idle);
         assert_eq!(status_from_settings(&patch), Some(OwnStatus::Idle));
-        let inner = fields(&patch).next().unwrap().payload.unwrap();
-        let numbers: Vec<u64> = fields(inner).map(|f| f.number).collect();
+        let inner = fields(&patch)
+            .next()
+            .unwrap()
+            .payload
+            .unwrap();
+        let numbers: Vec<u64> = fields(inner)
+            .map(|f| f.number)
+            .collect();
         assert_eq!(numbers, vec![1, 2]);
         assert_eq!(fields(inner).nth(1).unwrap().payload, Some(&b"cs"[..]));
 

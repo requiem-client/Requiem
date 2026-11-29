@@ -1,48 +1,54 @@
-use std::collections::HashMap;
-use std::rc::Rc;
 use std::{
+    collections::HashMap,
     fs,
+    rc::Rc,
     thread,
 };
 
 use requiem::shell;
-use requiem_core::models::Id;
-use requiem_core::models::id::marker::ChannelMarker;
-use requiem_core::rest::endpoints::favorite_gifs::FavoriteGifs;
-use requiem_core::ui::account_popout::AccountPopoutState;
-use requiem_core::ui::attachments::{
-    AttachmentsBackend,
-    AttachmentsState,
+use requiem_core::{
+    models::{
+        Id,
+        id::marker::ChannelMarker,
+    },
+    rest::endpoints::favorite_gifs::FavoriteGifs,
+    ui::{
+        RootSignals,
+        SettingsUiState,
+        account_popout::AccountPopoutState,
+        attachments::{
+            AttachmentsBackend,
+            AttachmentsState,
+        },
+        emoji_picker::{
+            EmojiPickerSignals,
+            EmojiPickerState,
+            PickerCategory,
+            PickerTab,
+        },
+        gif_picker::{
+            GifPickerSignals,
+            GifPickerState,
+            GifView,
+        },
+        media_viewer,
+        media_viewer::MediaViewerState,
+        member_list::MemberListState,
+        profile_popout::{
+            ProfileOverlays,
+            ProfilePopoutState,
+        },
+        search_state::SearchState,
+    },
+    uploads::UploadFile,
 };
-use requiem_core::ui::emoji_picker::{
-    EmojiPickerSignals,
-    EmojiPickerState,
-    PickerCategory,
-    PickerTab,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::anim::ToggleState,
 };
-use requiem_core::ui::gif_picker::{
-    GifPickerSignals,
-    GifPickerState,
-    GifView,
-};
-use requiem_core::ui::media_viewer::MediaViewerState;
-use requiem_core::ui::member_list::MemberListState;
-use requiem_core::ui::profile_popout::{
-    ProfileOverlays,
-    ProfilePopoutState,
-};
-use requiem_core::ui::search_state::SearchState;
-use requiem_core::ui::{
-    RootSignals,
-    SettingsUiState,
-    media_viewer,
-};
-use requiem_core::uploads::UploadFile;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
 
 use super::{
     Senders,
@@ -100,7 +106,11 @@ fn attachments_state(
         pick_files: {
             let proxy_slot = services.proxy_slot.clone();
             Rc::new(move |channel_id: Id<ChannelMarker>| {
-                let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").clone() else {
+                let Some(proxy) = proxy_slot
+                    .lock()
+                    .expect("proxy slot poisoned")
+                    .clone()
+                else {
                     return;
                 };
                 thread::spawn(move || {
@@ -109,7 +119,10 @@ fn attachments_state(
                         .pick_files();
                     shell::note_native_dialog_closed();
                     if let Some(paths) = picked_files {
-                        let _ = proxy.send_event(AppEvent::FilesPicked { channel_id, paths });
+                        let _ = proxy.send_event(AppEvent::FilesPicked {
+                            channel_id,
+                            paths,
+                        });
                     }
                 });
             })
@@ -148,7 +161,11 @@ fn attachments_state(
 fn media_viewer_state(services: &Services) -> MediaViewerState {
     let proxy_slot = services.proxy_slot.clone();
     let save_to_disk = Rc::new(move |bytes: Vec<u8>, filename: String| {
-        let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").clone() else {
+        let Some(proxy) = proxy_slot
+            .lock()
+            .expect("proxy slot poisoned")
+            .clone()
+        else {
             return;
         };
 
@@ -162,7 +179,10 @@ fn media_viewer_state(services: &Services) -> MediaViewerState {
             let saved = match fs::write(&path, bytes) {
                 Ok(()) => true,
                 Err(err) => {
-                    log::warn!("media viewer: saving {} failed: {err}", path.display());
+                    log::warn!(
+                        "media viewer: saving {} failed: {err}",
+                        path.display()
+                    );
                     false
                 }
             };
@@ -226,7 +246,8 @@ fn emoji_picker_state(
             on_save_favorites: {
                 let gif_query_tx = senders.gif_query_tx.clone();
                 Rc::new(move |favorites: FavoriteGifs| {
-                    let _ = gif_query_tx.send(GifQuery::SaveFavorites(favorites));
+                    let _ =
+                        gif_query_tx.send(GifQuery::SaveFavorites(favorites));
                 })
             },
         },
@@ -234,7 +255,8 @@ fn emoji_picker_state(
             let proxy_cell = services.emoji_insert_proxy.clone();
             Rc::new(move |text: String| {
                 if let Some(proxy) = proxy_cell.borrow().as_ref() {
-                    let _ = proxy.send_event(AppEvent::InsertComposerText(text));
+                    let _ =
+                        proxy.send_event(AppEvent::InsertComposerText(text));
                 }
             })
         },
@@ -242,7 +264,8 @@ fn emoji_picker_state(
             let proxy_cell = services.emoji_insert_proxy.clone();
             Rc::new(move |dom_id: &'static str, text: String| {
                 if let Some(proxy) = proxy_cell.borrow().as_ref() {
-                    let _ = proxy.send_event(AppEvent::InsertText { dom_id, text });
+                    let _ =
+                        proxy.send_event(AppEvent::InsertText { dom_id, text });
                 }
             })
         },

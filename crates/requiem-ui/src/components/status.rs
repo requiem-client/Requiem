@@ -1,10 +1,12 @@
 use skia_safe::Color;
 
-use crate::classes::status;
-use crate::node::Node;
-use crate::widget::primitives::{
-    PresenceStatus,
-    StatusIndicatorWidget,
+use crate::{
+    classes::status,
+    node::Node,
+    widget::primitives::{
+        PresenceStatus,
+        StatusIndicatorWidget,
+    },
 };
 
 pub fn status_indicator(status: PresenceStatus) -> Node {

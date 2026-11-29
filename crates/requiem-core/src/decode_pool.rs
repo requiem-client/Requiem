@@ -1,10 +1,12 @@
-use std::sync::{
-    Condvar,
-    Mutex,
-    OnceLock,
+use std::{
+    sync::{
+        Condvar,
+        Mutex,
+        OnceLock,
+    },
+    thread,
+    thread::Builder,
 };
-use std::thread;
-use std::thread::Builder;
 
 type Job = Box<dyn FnOnce() + Send>;
 
@@ -20,19 +22,27 @@ fn pool() -> &'static Pool {
             jobs: Mutex::new(Vec::new()),
             wake: Condvar::new(),
         }));
-        let workers = (thread::available_parallelism().map_or(4, |n| n.get()) / 2).clamp(2, 4);
+        let workers = (thread::available_parallelism().map_or(4, |n| n.get())
+            / 2)
+        .clamp(2, 4);
         for index in 0..workers {
             let spawned = Builder::new()
                 .name(format!("decode-{index}"))
                 .spawn(move || {
                     loop {
                         let job = {
-                            let mut jobs = pool.jobs.lock().expect("decode jobs poisoned");
+                            let mut jobs = pool
+                                .jobs
+                                .lock()
+                                .expect("decode jobs poisoned");
                             loop {
                                 if let Some(job) = jobs.pop() {
                                     break job;
                                 }
-                                jobs = pool.wake.wait(jobs).expect("decode jobs poisoned");
+                                jobs = pool
+                                    .wake
+                                    .wait(jobs)
+                                    .expect("decode jobs poisoned");
                             }
                         };
                         job();

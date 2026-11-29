@@ -1,24 +1,30 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    ModalProps,
-    ModalSize,
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        ModalProps,
+        ModalSize,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
 };
-use requiem_ui::node::Node;
 
-use crate::plugins;
-use crate::state::{
-    AppState,
-    PLUGIN_MODAL_CONTEXT,
-    PluginSurface,
-};
-use crate::ui::full_profile;
-use crate::ui::plugin_view::{
-    self,
-    ViewEnv,
+use crate::{
+    plugins,
+    state::{
+        AppState,
+        PLUGIN_MODAL_CONTEXT,
+        PluginSurface,
+    },
+    ui::{
+        full_profile,
+        plugin_view::{
+            self,
+            ViewEnv,
+        },
+    },
 };
 
 pub fn current(state: &AppState) -> Option<PluginSurface> {
@@ -68,10 +74,18 @@ pub fn build(
         .build()
         .style("color: var(--text-feedback-critical)"),
         Some(Ok(tree)) => {
-            let (plugin, view_id) = (surface.plugin.clone(), surface.view_id.clone());
-            let on_action: plugin_view::OnAction = Rc::new(move |action, value, _| {
-                plugins::view_action(&plugin, &view_id, action, value, PLUGIN_MODAL_CONTEXT)
-            });
+            let (plugin, view_id) =
+                (surface.plugin.clone(), surface.view_id.clone());
+            let on_action: plugin_view::OnAction =
+                Rc::new(move |action, value, _| {
+                    plugins::view_action(
+                        &plugin,
+                        &view_id,
+                        action,
+                        value,
+                        PLUGIN_MODAL_CONTEXT,
+                    )
+                });
             plugin_view::render(&surface.plugin, tree, on_action, Some(env))
         }
     };
@@ -79,7 +93,11 @@ pub fn build(
     if surface.size == "profile" {
         let content =
             body.style("flex-grow: 1; min-height: 0px; display: flex; flex-direction: column");
-        return full_profile::plugin_profile_modal(content, surface.open, dismiss);
+        return full_profile::plugin_profile_modal(
+            content,
+            surface.open,
+            dismiss,
+        );
     }
     let on_dismiss = dismiss.clone();
     ModalProps::default()

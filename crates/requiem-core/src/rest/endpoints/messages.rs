@@ -1,5 +1,7 @@
-use std::time;
-use std::time::SystemTime;
+use std::{
+    time,
+    time::SystemTime,
+};
 
 use serde::Serialize;
 
@@ -7,19 +9,21 @@ use super::super::{
     HttpClient,
     RestError,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+        },
+    },
+    plugins,
+    plugins::IncomingSource,
+    rest::RequestExtras,
 };
-use crate::models::{
-    Id,
-    Message,
-    id,
-};
-use crate::plugins;
-use crate::plugins::IncomingSource;
-use crate::rest::RequestExtras;
 
 async fn history(messages: Vec<Message>) -> Result<Vec<Message>, RestError> {
     plugins::transform(&messages, IncomingSource::History).await;
@@ -42,7 +46,9 @@ pub async fn get_channel_messages_before(
         .request_with::<()>(
             "GET /channels/:id/messages",
             wreq::Method::GET,
-            &format!("/channels/{channel_id}/messages?before={before}&limit={limit}"),
+            &format!(
+                "/channels/{channel_id}/messages?before={before}&limit={limit}"
+            ),
             None,
             &RequestExtras {
                 retries: 2,
@@ -63,7 +69,9 @@ pub async fn get_channel_messages_after(
         .request_with::<()>(
             "GET /channels/:id/messages",
             wreq::Method::GET,
-            &format!("/channels/{channel_id}/messages?after={after}&limit={limit}"),
+            &format!(
+                "/channels/{channel_id}/messages?after={after}&limit={limit}"
+            ),
             None,
             &RequestExtras {
                 retries: 2,
@@ -84,7 +92,9 @@ pub async fn get_channel_messages_around(
         .request_with::<()>(
             "GET /channels/:id/messages",
             wreq::Method::GET,
-            &format!("/channels/{channel_id}/messages?around={around}&limit={limit}"),
+            &format!(
+                "/channels/{channel_id}/messages?around={around}&limit={limit}"
+            ),
             None,
             &RequestExtras {
                 retries: 2,
@@ -171,9 +181,11 @@ impl<'a> SendBody<'a> {
                 channel_id: r.channel_id.to_string(),
                 message_id: r.message_id.to_string(),
             }),
-            allowed_mentions: reply.filter(|r| !r.pings).map(|_| AllowedMentionsPayload {
-                parse: ["users", "roles", "everyone"],
-                replied_user: false,
+            allowed_mentions: reply.filter(|r| !r.pings).map(|_| {
+                AllowedMentionsPayload {
+                    parse: ["users", "roles", "everyone"],
+                    replied_user: false,
+                }
             }),
             flags: 0,
             attachments,
@@ -212,7 +224,8 @@ pub async fn send_reply(
     content: &str,
     reply: Option<&ReplyTo>,
 ) -> Result<Message, RestError> {
-    send_reply_from(http, channel_id, content, reply, send_location::CHAT_INPUT).await
+    send_reply_from(http, channel_id, content, reply, send_location::CHAT_INPUT)
+        .await
 }
 
 pub mod send_location {
@@ -231,7 +244,8 @@ pub async fn send_reply_from(
     reply: Option<&ReplyTo>,
     location: &str,
 ) -> Result<Message, RestError> {
-    let (content, reply) = plugins::before_send(channel_id, content, reply).await?;
+    let (content, reply) =
+        plugins::before_send(channel_id, content, reply).await?;
     let nonce = new_nonce();
     let response = http
         .request_with(
@@ -275,7 +289,8 @@ pub async fn edit_message_content(
     original: &str,
     content: &str,
 ) -> Result<(), RestError> {
-    let content = plugins::before_edit(channel_id, message_id, original, content).await?;
+    let content =
+        plugins::before_edit(channel_id, message_id, original, content).await?;
     http.request_with(
         "PATCH /channels/:id/messages/:id",
         wreq::Method::PATCH,
@@ -323,7 +338,9 @@ mod tests {
 
     #[test]
     fn a_plain_send_has_discords_fields_in_discords_order() {
-        let body = serde_json::to_string(&SendBody::new("hi", "1234", None, None)).unwrap();
+        let body =
+            serde_json::to_string(&SendBody::new("hi", "1234", None, None))
+                .unwrap();
         assert_eq!(
             body,
             r#"{"mobile_network_type":"unknown","content":"hi","nonce":"1234","tts":false,"flags":0}"#
@@ -339,7 +356,13 @@ mod tests {
             pings: false,
         };
         assert_eq!(
-            serde_json::to_string(&SendBody::new("hi", "1", Some(&silent), None)).unwrap(),
+            serde_json::to_string(&SendBody::new(
+                "hi",
+                "1",
+                Some(&silent),
+                None
+            ))
+            .unwrap(),
             r#"{"mobile_network_type":"unknown","content":"hi","nonce":"1","tts":false,"message_reference":{"guild_id":"3","channel_id":"9","message_id":"7"},"allowed_mentions":{"parse":["users","roles","everyone"],"replied_user":false},"flags":0}"#
         );
         let pinging = ReplyTo {
@@ -348,7 +371,13 @@ mod tests {
             ..silent
         };
         assert_eq!(
-            serde_json::to_string(&SendBody::new("hi", "1", Some(&pinging), None)).unwrap(),
+            serde_json::to_string(&SendBody::new(
+                "hi",
+                "1",
+                Some(&pinging),
+                None
+            ))
+            .unwrap(),
             r#"{"mobile_network_type":"unknown","content":"hi","nonce":"1","tts":false,"message_reference":{"channel_id":"9","message_id":"7"},"flags":0}"#
         );
     }

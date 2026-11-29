@@ -1,220 +1,224 @@
-use std::cell::Cell;
-use std::collections::hash_map::DefaultHasher;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::ops::Range;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::Cell,
     cmp,
+    collections::{
+        HashMap,
+        HashSet,
+        hash_map::DefaultHasher,
+    },
     env,
+    hash::{
+        Hash,
+        Hasher,
+    },
+    ops::Range,
+    rc::Rc,
+    sync::OnceLock,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::colors::{
-    MENTION_BACKGROUND,
-    TEXT_MENTION,
-};
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    HeadingLevel,
-    HeadingProps,
-    MessageTextProps,
-    TextInputProps,
-    TextLinkProps,
-    TextProps,
-    TextVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    hover_tooltip,
-    icon,
-    line_clamp_class,
-    message_text,
-    popover_backdrop,
-    scroll_view,
-};
-use requiem_ui::event::NamedKey;
-use requiem_ui::icon_handle::IconSpec;
-use requiem_ui::icons::{
-    APPS,
-    CHAT_CHECK,
-    FILE_UP,
-    Icon,
-    IconPath,
-    PLUS_LARGE,
-    POLLS,
-    TEXT,
-    THREAD_PLUS,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::text_cache::MeasureCache;
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives::{
-    AnimatedIconWidget,
-    AutocompleteCandidate,
-    AutocompleteTrigger,
-    HoverBoxWidget,
-    ImageWidget,
-    MarkdownFeatures,
-    MentionTarget,
-    PresenceStatus,
-    ScrollPosition,
-    ScrollViewWidget,
-};
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetId,
-    WidgetTree,
-    primitives,
-};
 use requiem_ui::{
     app,
     colors,
+    colors::{
+        MENTION_BACKGROUND,
+        TEXT_MENTION,
+    },
     components,
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        HeadingLevel,
+        HeadingProps,
+        MessageTextProps,
+        TextInputProps,
+        TextLinkProps,
+        TextProps,
+        TextVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        hover_tooltip,
+        icon,
+        line_clamp_class,
+        message_text,
+        popover_backdrop,
+        scroll_view,
+    },
     control,
+    event::NamedKey,
+    icon_handle::IconSpec,
+    icons::{
+        APPS,
+        CHAT_CHECK,
+        FILE_UP,
+        Icon,
+        IconPath,
+        PLUS_LARGE,
+        POLLS,
+        TEXT,
+        THREAD_PLUS,
+    },
+    node::Node,
     signal,
+    signal::Signal,
+    style::ComputedStyle,
+    text_cache::MeasureCache,
     timer,
     timestamp,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            AnimatedIconWidget,
+            AutocompleteCandidate,
+            AutocompleteTrigger,
+            HoverBoxWidget,
+            ImageWidget,
+            MarkdownFeatures,
+            MentionTarget,
+            PresenceStatus,
+            ScrollPosition,
+            ScrollViewWidget,
+        },
+    },
 };
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Canvas,
     Color,
+    font_style::Weight,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
-use crate::config::BackendConfig;
-use crate::gateway::events::GatewayEvent;
-use crate::images::ImageCache;
-use crate::lottie::{
-    asset_json,
-    fix_mask_gaps,
-    recolor_fills_and_strokes,
-};
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    ChannelMarker,
-    UserMarker,
-};
-use crate::models::message::{
-    message_flags,
-    message_type,
-};
-use crate::models::{
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::{
-    messages,
-    reactions as endpoints_reactions,
-};
-use crate::state::{
-    AppState,
-    NavEvent,
-    NewMarker,
-};
-use crate::ui::attachments::{
-    self,
-    AttachmentsState,
-};
-use crate::ui::author_style::{
-    NameFill,
-    TagPlace,
-};
-use crate::ui::classes::{
-    author_style as classes_author_style,
-    commands_panel as classes_commands_panel,
-    message_embed as classes_message_embed,
-    message_list as cls,
-    message_list,
-    pins,
-    profile_popout as classes_profile_popout,
-    reply as reply_cls,
-    threads as classes_threads,
-};
-use crate::ui::code_block::Segment;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_picker::{
-    self,
-    EmojiPickerState,
-};
-use crate::ui::message_embed::ViewerLink;
-use crate::ui::profile_popout::{
-    self,
-    ProfilePopoutState,
-};
-use crate::ui::reply::{
-    AuthorPart,
-    Snippet,
-};
-use crate::ui::{
-    Fonts,
-    MessageListScroll,
-    TEXT_DEFAULT,
-    TEXT_PLACEHOLDER,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    author_style,
-    channel_start,
-    code_block,
-    command_composer,
-    commands_panel,
-    context_menu,
-    context_menus,
-    dm_start,
-    emoji_popout,
-    emoji_skin,
-    emoji_text,
-    home,
-    invite_embed,
-    join_message,
-    media_viewer,
-    message_components,
-    message_edit,
-    message_embed,
-    message_keys,
-    message_toolbar,
-    pending_uploads,
-    pins as ui_pins,
-    reactions,
-    reply,
-    role_popout,
-    slash_commands,
-    threads,
-    time_panel,
-    twemoji,
-    typing_bar,
-};
-use crate::utils::{
-    prefs,
-    time as utils_time,
-};
 use crate::{
     channel_lookup,
+    config::BackendConfig,
+    gateway::events::GatewayEvent,
+    images::ImageCache,
+    lottie::{
+        asset_json,
+        fix_mask_gaps,
+        recolor_fills_and_strokes,
+    },
     models,
+    models::{
+        Channel,
+        Id,
+        Permissions,
+        id::{
+            marker,
+            marker::{
+                ChannelMarker,
+                UserMarker,
+            },
+        },
+        message::{
+            message_flags,
+            message_type,
+        },
+    },
     plugins,
     query,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::{
+            messages,
+            reactions as endpoints_reactions,
+        },
+    },
+    state::{
+        AppState,
+        NavEvent,
+        NewMarker,
+    },
     typing_local,
     ui,
+    ui::{
+        Fonts,
+        MessageListScroll,
+        TEXT_DEFAULT,
+        TEXT_PLACEHOLDER,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        attachments::{
+            self,
+            AttachmentsState,
+        },
+        author_style,
+        author_style::{
+            NameFill,
+            TagPlace,
+        },
+        channel_start,
+        classes::{
+            author_style as classes_author_style,
+            commands_panel as classes_commands_panel,
+            message_embed as classes_message_embed,
+            message_list as cls,
+            message_list,
+            pins,
+            profile_popout as classes_profile_popout,
+            reply as reply_cls,
+            threads as classes_threads,
+        },
+        code_block,
+        code_block::Segment,
+        command_composer,
+        commands_panel,
+        context_menu,
+        context_menus,
+        dm_start,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerState,
+        },
+        emoji_popout,
+        emoji_skin,
+        emoji_text,
+        home,
+        invite_embed,
+        join_message,
+        media_viewer,
+        message_components,
+        message_edit,
+        message_embed,
+        message_embed::ViewerLink,
+        message_keys,
+        message_toolbar,
+        pending_uploads,
+        pins as ui_pins,
+        profile_popout::{
+            self,
+            ProfilePopoutState,
+        },
+        reactions,
+        reply,
+        reply::{
+            AuthorPart,
+            Snippet,
+        },
+        role_popout,
+        slash_commands,
+        threads,
+        time_panel,
+        twemoji,
+        typing_bar,
+    },
+    utils::{
+        prefs,
+        time as utils_time,
+    },
 };
 
 const GIF_BUTTON_LOTTIE: &str = "lottie/gif_button";
@@ -244,7 +248,8 @@ fn sanitized_gif_button_json(color: Color) -> &'static str {
                 f64::from(color.g()) / 255.0,
                 f64::from(color.b()) / 255.0,
             );
-            recolor_fills_and_strokes(&json, r, g, b).expect("still valid JSON after recoloring")
+            recolor_fills_and_strokes(&json, r, g, b)
+                .expect("still valid JSON after recoloring")
         })
     }
 
@@ -289,16 +294,20 @@ impl Widget for GifButtonIconWidget {
         style: &ComputedStyle,
     ) {
         if style.is_hovered && self.hover_started_at.get().is_none() {
-            self.hover_started_at.set(Some(Instant::now()));
+            self.hover_started_at
+                .set(Some(Instant::now()));
         } else if !style.is_hovered {
             self.hover_started_at.set(None);
         }
 
         let frame = match self.hover_started_at.get() {
             Some(hover_started_at) => {
-                let hover_span = (GIF_BUTTON_HOVER_END - GIF_BUTTON_HOVER_START) / GIF_BUTTON_FPS;
+                let hover_span = (GIF_BUTTON_HOVER_END
+                    - GIF_BUTTON_HOVER_START)
+                    / GIF_BUTTON_FPS;
                 let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-                GIF_BUTTON_HOVER_START + hover_elapsed.min(hover_span) * GIF_BUTTON_FPS
+                GIF_BUTTON_HOVER_START
+                    + hover_elapsed.min(hover_span) * GIF_BUTTON_FPS
             }
             None => GIF_BUTTON_IDLE_FRAME,
         };
@@ -338,23 +347,27 @@ impl ChatColors {
 const MESSAGE_LINE_HEIGHT: f32 = 22.0;
 
 mod virtualization {
-    use std::cell::{
-        Cell,
-        RefCell as CellRefCell,
-    };
-    use std::collections::HashMap as CollectionsHashMap;
-    use std::rc::Rc as RcRc;
     use std::{
         cell,
+        cell::{
+            Cell,
+            RefCell as CellRefCell,
+        },
         collections,
+        collections::HashMap as CollectionsHashMap,
+        rc::Rc as RcRc,
         time,
     };
 
-    use requiem_ui::signal;
-    use requiem_ui::widget::primitives;
+    use requiem_ui::{
+        signal,
+        widget::primitives,
+    };
 
-    use crate::models;
-    use crate::models::id::marker;
+    use crate::{
+        models,
+        models::id::marker,
+    };
 
     pub const ROW_HEIGHT_START: f32 = 48.0;
 
@@ -405,7 +418,8 @@ pub fn request_jump(
     channel_id: Id<ChannelMarker>,
     message_id: Id<marker::MessageMarker>,
 ) {
-    virtualization::PENDING_JUMP.with(|jump| jump.set(Some((channel_id, message_id))));
+    virtualization::PENDING_JUMP
+        .with(|jump| jump.set(Some((channel_id, message_id))));
 }
 
 pub fn jump_to_present(
@@ -436,14 +450,18 @@ impl Widget for MessageRowPlaceholder {
 }
 
 mod skeleton {
-    use std::cell::RefCell;
-    use std::collections::HashMap;
-    use std::rc::Rc;
+    use std::{
+        cell::RefCell,
+        collections::HashMap,
+        rc::Rc,
+    };
 
-    use requiem_ui::style::ComputedStyle;
-    use requiem_ui::widget::{
-        AbsoluteRect,
-        Widget,
+    use requiem_ui::{
+        style::ComputedStyle,
+        widget::{
+            AbsoluteRect,
+            Widget,
+        },
     };
     use skia_safe::{
         Canvas,
@@ -527,10 +545,15 @@ mod skeleton {
             .collect();
         let mut free: Vec<usize> = (0..GROUPS).collect();
         for _ in 0..ATTACHMENTS {
-            let group = free.swap_remove(rng.range(0, free.len() as u64 - 1) as usize);
-            let at = rng.range(0, groups[group].lines.len() as u64 - 1) as usize;
-            groups[group].attachment =
-                Some((at, rng.range(140, 400) as f32, rng.range(100, 320) as f32));
+            let group =
+                free.swap_remove(rng.range(0, free.len() as u64 - 1) as usize);
+            let at =
+                rng.range(0, groups[group].lines.len() as u64 - 1) as usize;
+            groups[group].attachment = Some((
+                at,
+                rng.range(140, 400) as f32,
+                rng.range(100, 320) as f32,
+            ));
         }
         let height = groups
             .iter()
@@ -538,7 +561,8 @@ mod skeleton {
                 GROUP_SPACING
                     + LINE
                     + g.lines.len() as f32 * LINE
-                    + g.attachment.map_or(0.0, |(_, _, h)| h + ATTACHMENT_PADDING)
+                    + g.attachment
+                        .map_or(0.0, |(_, _, h)| h + ATTACHMENT_PADDING)
             })
             .sum();
         Spec { groups, height }
@@ -627,11 +651,13 @@ mod skeleton {
                 None,
                 false,
             );
-            let (x, right) = (rect.x + CONTENT_X, rect.x + rect.width - PADDING_RIGHT);
+            let (x, right) =
+                (rect.x + CONTENT_X, rect.x + rect.width - PADDING_RIGHT);
             let mut y = rect.y;
             for group in &self.spec.groups {
                 y += GROUP_SPACING;
-                let circle = Rect::from_xywh(rect.x + AVATAR_X, y + 2.0, AVATAR, AVATAR);
+                let circle =
+                    Rect::from_xywh(rect.x + AVATAR_X, y + 2.0, AVATAR, AVATAR);
                 self.blob(canvas, circle, AVATAR / 2.0, AVATAR_OPACITY);
                 self.line(
                     canvas,
@@ -645,7 +671,10 @@ mod skeleton {
                 for (i, words) in group.lines.iter().enumerate() {
                     self.line(canvas, x, y, right, words, CONTENT_OPACITY);
                     y += LINE;
-                    if let Some((_, w, h)) = group.attachment.filter(|(at, _, _)| *at == i) {
+                    if let Some((_, w, h)) = group
+                        .attachment
+                        .filter(|(at, _, _)| *at == i)
+                    {
                         self.blob(
                             canvas,
                             Rect::from_xywh(x, y + 4.0, w.min(right - x), h),
@@ -708,8 +737,14 @@ fn row_version(
         )
             .hash(&mut h);
     }
-    message.message_reference.is_some().hash(&mut h);
-    message.interaction.is_some().hash(&mut h);
+    message
+        .message_reference
+        .is_some()
+        .hash(&mut h);
+    message
+        .interaction
+        .is_some()
+        .hash(&mut h);
     extra.hash(&mut h);
     h.finish()
 }
@@ -742,21 +777,23 @@ pub fn build_channel_header(
         Some(name) => name.to_string(),
         None => requiem_i18n::t!("message-list-select-a-channel").to_string(),
     };
-    let mut header = div().class(message_list::CHANNEL_HEADER).children([
-        icon(
-            channel.map_or(TEXT, |c| ui::channel_icon(state, c)),
-            colors.text_muted,
-        )
-        .class(message_list::CHANNEL_HEADER_ICON),
-        HeadingProps::default()
-            .level(HeadingLevel::H3)
-            .variant(TextVariant::HEADING_MD_MEDIUM)
-            .content(header_label)
-            .color(colors.text_strong)
-            .build()
-            .class(line_clamp_class(1))
-            .class(message_list::CHANNEL_HEADER_TITLE),
-    ]);
+    let mut header = div()
+        .class(message_list::CHANNEL_HEADER)
+        .children([
+            icon(
+                channel.map_or(TEXT, |c| ui::channel_icon(state, c)),
+                colors.text_muted,
+            )
+            .class(message_list::CHANNEL_HEADER_ICON),
+            HeadingProps::default()
+                .level(HeadingLevel::H3)
+                .variant(TextVariant::HEADING_MD_MEDIUM)
+                .content(header_label)
+                .color(colors.text_strong)
+                .build()
+                .class(line_clamp_class(1))
+                .class(message_list::CHANNEL_HEADER_TITLE),
+        ]);
     if let Some(toolbar) = toolbar {
         header = header
             .child(div().class(message_list::CHANNEL_HEADER_SPACER))
@@ -831,7 +868,8 @@ struct RowEnv<'a> {
     role_mentions: &'a Rc<HashMap<u64, (String, Option<Color>)>>,
     emoji_click: &'a primitives::EmojiClickHandler,
     messages: &'a [&'a models::Message],
-    plugin_overlays: &'a HashMap<Id<marker::MessageMarker>, plugins::IncomingOutcome>,
+    plugin_overlays:
+        &'a HashMap<Id<marker::MessageMarker>, plugins::IncomingOutcome>,
     show_original: &'a HashSet<Id<marker::MessageMarker>>,
     editing: Option<Id<marker::MessageMarker>>,
     replying: Option<Id<marker::MessageMarker>>,
@@ -876,10 +914,13 @@ fn pinned_row(
         style: author_style,
         ..
     } = &input.author;
-    let newest = messages.last().is_some_and(|m| m.id == message.id);
+    let newest = messages
+        .last()
+        .is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get()))
+            .focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -922,10 +963,13 @@ fn join_row(
         style: author_style,
         ..
     } = &input.author;
-    let newest = messages.last().is_some_and(|m| m.id == message.id);
+    let newest = messages
+        .last()
+        .is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get()))
+            .focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -968,10 +1012,13 @@ fn thread_created_row(
         style: author_style,
         ..
     } = &input.author;
-    let newest = messages.last().is_some_and(|m| m.id == message.id);
+    let newest = messages
+        .last()
+        .is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get()))
+            .focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .class(pins::SYSTEM_ROW)
@@ -1025,16 +1072,24 @@ fn leading_and_prefix(
         ..
     } = &input.author;
     let leading = if starts_group {
-        let image = author.avatar.as_deref().and_then(|hash| {
-            let url = backend.avatar_url(message.author.id, hash);
-            images.get_or_decode_image(&url)
-        });
-        let mut avatar_props =
-            ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
+        let image = author
+            .avatar
+            .as_deref()
+            .and_then(|hash| {
+                let url = backend.avatar_url(message.author.id, hash);
+                images.get_or_decode_image(&url)
+            });
+        let mut avatar_props = ui::user_avatar_props(
+            message.author.id,
+            &author.discriminator,
+            fonts,
+        );
         if let Some(image) = image {
             avatar_props = avatar_props.image(image);
         }
-        let avatar_node = avatar_props.build().class(message_list::MESSAGE_AVATAR);
+        let avatar_node = avatar_props
+            .build()
+            .class(message_list::MESSAGE_AVATAR);
         profile_popout::clickable(
             avatar_node,
             message.id,
@@ -1059,8 +1114,14 @@ fn leading_and_prefix(
         .filter(|_| starts_group && !replied)
         .and_then(|interaction| {
             Some((
-                serde_json::from_value::<models::User>(interaction.get("user")?.clone()).ok()?,
-                interaction.get("name")?.as_str()?.to_string(),
+                serde_json::from_value::<models::User>(
+                    interaction.get("user")?.clone(),
+                )
+                .ok()?,
+                interaction
+                    .get("name")?
+                    .as_str()?
+                    .to_string(),
             ))
         });
     let replied = replied || command_user.is_some();
@@ -1072,12 +1133,20 @@ fn leading_and_prefix(
     let mut body = div().class(message_list::MESSAGE_BODY);
     if let Some((user, command)) = &command_user {
         let runner = state.users.resolve(user);
-        let style = author_style::resolve(state, guild_roles, channel.guild_id, &runner);
-        let mut avatar = ui::user_avatar_props(runner.id, &runner.discriminator, fonts);
+        let style = author_style::resolve(
+            state,
+            guild_roles,
+            channel.guild_id,
+            &runner,
+        );
+        let mut avatar =
+            ui::user_avatar_props(runner.id, &runner.discriminator, fonts);
         if let Some(image) = runner
             .avatar
             .as_deref()
-            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(runner.id, hash)))
+            .and_then(|hash| {
+                images.get_or_decode_image(&backend.avatar_url(runner.id, hash))
+            })
         {
             avatar = avatar.image(image);
         }
@@ -1088,10 +1157,9 @@ fn leading_and_prefix(
             style.fill.as_ref(),
             Color::from_argb(163, 0xFB, 0xFB, 0xFB),
         );
-        let tag = style
-            .tag
-            .as_ref()
-            .map(|tag| author_style::tag_chip(tag, TagPlace::Reply, images, backend));
+        let tag = style.tag.as_ref().map(|tag| {
+            author_style::tag_chip(tag, TagPlace::Reply, images, backend)
+        });
         body = body.child(reply::used_line(
             Some(avatar.build()),
             name,
@@ -1169,24 +1237,34 @@ fn append_header(
         }
         if let (Some(role_icon), Some(node)) = (
             author_style.icon.as_ref(),
-            author_style.icon.as_ref().and_then(|icon| {
-                author_style::role_icon_node(
-                    icon,
-                    classes_author_style::ROLE_ICON_MESSAGE,
-                    images,
-                    backend,
-                )
-            }),
+            author_style
+                .icon
+                .as_ref()
+                .and_then(|icon| {
+                    author_style::role_icon_node(
+                        icon,
+                        classes_author_style::ROLE_ICON_MESSAGE,
+                        images,
+                        backend,
+                    )
+                }),
         ) {
             let (name, icon) = (
-                author_style.icon_role_name.clone().unwrap_or_default(),
+                author_style
+                    .icon_role_name
+                    .clone()
+                    .unwrap_or_default(),
                 role_icon.clone(),
             );
             header = header.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![classes_author_style::ROLE_ICON_BUTTON.to_string()])
-                    .on_click_at(move |rect| role_popout::open(name.clone(), icon.clone(), rect))
+                    .extra_classes(vec![
+                        classes_author_style::ROLE_ICON_BUTTON.to_string(),
+                    ])
+                    .on_click_at(move |rect| {
+                        role_popout::open(name.clone(), icon.clone(), rect)
+                    })
                     .build()
                     .child(node),
             );
@@ -1253,7 +1331,8 @@ fn append_content(
     let rewritten = overlay
         .and_then(|o| o.display_content.as_ref())
         .filter(|_| !show_original.contains(&message.id));
-    let content = rewritten.map_or(message.content.as_str(), |r| r.value.as_str());
+    let content =
+        rewritten.map_or(message.content.as_str(), |r| r.value.as_str());
     if is_editing {
         let (save_env, channel_id, message_id, original) = (
             menu_env.clone(),
@@ -1266,10 +1345,14 @@ fn append_content(
             colors,
             Some(custom),
             Rc::new(move |content| {
-                context_menus::save_edit(&save_env, channel_id, message_id, &original, content)
+                context_menus::save_edit(
+                    &save_env, channel_id, message_id, &original, content,
+                )
             }),
         ));
-    } else if !content.is_empty() && !message_embed::should_hide_content(content, &message.embeds) {
+    } else if !content.is_empty()
+        && !message_embed::should_hide_content(content, &message.embeds)
+    {
         let mention_click: Rc<dyn Fn(MentionTarget, AbsoluteRect)> = {
             let (popout, message_id, queries, inbox) = (
                 profile_popout.clone(),
@@ -1278,9 +1361,12 @@ fn append_content(
                 state.nav.inbox(),
             );
             Rc::new(move |target, at| match target {
-                MentionTarget::User(id) => {
-                    profile_popout::toggle_for(message_id, Some(Id::new(id)), at, &popout)
-                }
+                MentionTarget::User(id) => profile_popout::toggle_for(
+                    message_id,
+                    Some(Id::new(id)),
+                    at,
+                    &popout,
+                ),
 
                 MentionTarget::Channel(id) => {
                     let inbox = inbox.clone();
@@ -1323,7 +1409,8 @@ fn append_content(
                 emoji_provider: Some(twemoji::tile),
                 custom_emoji: Some(emoji_text::resolver(images, backend)),
 
-                emoji_scale: emoji_text::is_jumbo(piece).then_some(emoji_text::JUMBO_SCALE),
+                emoji_scale: emoji_text::is_jumbo(piece)
+                    .then_some(emoji_text::JUMBO_SCALE),
                 line_height: Some(MESSAGE_LINE_HEIGHT),
                 on_emoji_click: Some(emoji_click.clone()),
                 markdown: Some(MarkdownFeatures::CHAT),
@@ -1334,7 +1421,10 @@ fn append_content(
             })
         };
         let segments = code_block::segments(content);
-        if segments.iter().all(|s| matches!(s, Segment::Text(_))) {
+        if segments
+            .iter()
+            .all(|s| matches!(s, Segment::Text(_)))
+        {
             body = body.child(text_node(content, 0, true));
         } else {
             let last = segments.len().saturating_sub(1);
@@ -1344,7 +1434,11 @@ fn append_content(
                     Segment::Text(range) => {
                         let piece = &content[range];
                         if !piece.is_empty() {
-                            body = body.child(text_node(piece, index, position == last));
+                            body = body.child(text_node(
+                                piece,
+                                index,
+                                position == last,
+                            ));
                         }
                     }
                     Segment::Code(block) => {
@@ -1358,15 +1452,18 @@ fn append_content(
             }
         }
     }
-    if let Some(note) = overlay.filter(|_| !is_editing).and_then(|o| {
-        plugin_note(
-            state,
-            message.id,
-            o,
-            show_original.contains(&message.id),
-            colors,
-        )
-    }) {
+    if let Some(note) = overlay
+        .filter(|_| !is_editing)
+        .and_then(|o| {
+            plugin_note(
+                state,
+                message.id,
+                o,
+                show_original.contains(&message.id),
+                colors,
+            )
+        })
+    {
         body = body.child(note);
     }
     body
@@ -1403,7 +1500,8 @@ fn append_accessories(
     .with_file_actions(context_menus::file_actions(
         menu_env,
         message,
-        (Some(message.author.id.get()) == current_user_id).then_some(attachments),
+        (Some(message.author.id.get()) == current_user_id)
+            .then_some(attachments),
     ));
     #[cfg(feature = "video")]
     let media = message_embed::attachment_images(
@@ -1497,7 +1595,8 @@ fn append_reactions(
     let can_add_reactions = env.can_add_reactions;
     let message = input.message;
     let reaction_actions = {
-        let (react_env, channel_id, message_id) = (menu_env.clone(), channel.id, message.id);
+        let (react_env, channel_id, message_id) =
+            (menu_env.clone(), channel.id, message.id);
         reactions::ReactionActions {
             react: Rc::new(move |emoji, remove| {
                 reactions::react(
@@ -1510,15 +1609,20 @@ fn append_reactions(
                 )
             }),
             add: {
-                let (channel_id, guild_id, message_id) = (channel.id, channel.guild_id, message.id);
+                let (channel_id, guild_id, message_id) =
+                    (channel.id, channel.guild_id, message.id);
                 Rc::new(move |anchor| {
-                    reactions::open_picker(channel_id, guild_id, message_id, anchor)
+                    reactions::open_picker(
+                        channel_id, guild_id, message_id, anchor,
+                    )
                 })
             },
             can_add: can_add_reactions,
         }
     };
-    if let Some(reactions) = reactions::row(message, images, backend, &reaction_actions) {
+    if let Some(reactions) =
+        reactions::row(message, images, backend, &reaction_actions)
+    {
         body = body.child(reactions);
     }
     body
@@ -1550,10 +1654,13 @@ fn regular_row(
         body = body.child(card);
     }
 
-    let newest = messages.last().is_some_and(|m| m.id == message.id);
+    let newest = messages
+        .last()
+        .is_some_and(|m| m.id == message.id);
     let mut row = Node::new(
         "div",
-        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get())).focusable(newest),
+        HoverBoxWidget::new(message_toolbar::on_row_hover(message.id.get()))
+            .focusable(newest),
     )
     .class(message_list::MESSAGE_ROW)
     .dom_id(message.id.get().to_string());
@@ -1566,7 +1673,9 @@ fn regular_row(
     if is_editing {
         row = row.class(message_list::MESSAGE_ROW_EDITING);
     }
-    if replying == Some(message.id) || message.has_flag(message_flags::EPHEMERAL) {
+    if replying == Some(message.id)
+        || message.has_flag(message_flags::EPHEMERAL)
+    {
         row = row.class(reply_cls::MESSAGE_ROW_REPLYING);
     }
     if virtualization::JUMPED
@@ -1634,11 +1743,16 @@ fn compute_row_version(
         ..
     } = author;
     let avatar_loaded = starts_group
-        && author.avatar.as_deref().is_some_and(|hash| {
-            images
-                .get_or_decode_image(&backend.avatar_url(message.author.id, hash))
-                .is_some()
-        });
+        && author
+            .avatar
+            .as_deref()
+            .is_some_and(|hash| {
+                images
+                    .get_or_decode_image(
+                        &backend.avatar_url(message.author.id, hash),
+                    )
+                    .is_some()
+            });
     let overlay = plugin_overlays.get(&message.id);
     let reference_name = message
         .referenced_message
@@ -1689,14 +1803,26 @@ fn compute_row_version(
                 .and_then(|o| o.display_content.as_ref())
                 .map_or("", |r| r.value.as_str()),
         ),
-        text_hash(&message.format_header_timestamp().unwrap_or_default()),
-        text_hash(&message.format_short_time().unwrap_or_default()),
+        text_hash(
+            &message
+                .format_header_timestamp()
+                .unwrap_or_default(),
+        ),
+        text_hash(
+            &message
+                .format_short_time()
+                .unwrap_or_default(),
+        ),
         reference_name,
         reference_avatar,
         channel_lookup::revision(),
         mentions.len() as u64,
         channels.len() as u64,
-        u64::from(messages.last().is_some_and(|m| m.id == message.id)),
+        u64::from(
+            messages
+                .last()
+                .is_some_and(|m| m.id == message.id),
+        ),
         u64::from(can_add_reactions),
         u64::from(message.pinned),
         control::locale_epoch(),
@@ -1724,8 +1850,10 @@ fn follow_own_message(
     scroll_state: &mut MessageListScroll,
 ) {
     if let Some(newest) = messages.last() {
-        let previous = virtualization::NEWEST_SEEN
-            .with(|seen| seen.borrow_mut().insert(channel.id, newest.id));
+        let previous = virtualization::NEWEST_SEEN.with(|seen| {
+            seen.borrow_mut()
+                .insert(channel.id, newest.id)
+        });
         if previous.is_some_and(|p| p != newest.id)
             && Some(newest.author.id.get()) == current_user_id
         {
@@ -1749,22 +1877,31 @@ fn resolve_pending_jump(
     http: Option<&HttpClient>,
     images_ready: &Signal<u64>,
 ) {
-    if let Some((jump_channel, jump_message)) = virtualization::PENDING_JUMP.with(Signal::get) {
+    if let Some((jump_channel, jump_message)) =
+        virtualization::PENDING_JUMP.with(Signal::get)
+    {
         if jump_channel == channel.id {
-            if messages.iter().any(|m| m.id == jump_message) {
+            if messages
+                .iter()
+                .any(|m| m.id == jump_message)
+            {
                 let (_, window_height) = app::current_window_size();
-                let view =
-                    (window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX).max(0.0);
-                scroll_state.position = ScrollPosition::Anchored(primitives::ScrollAnchor {
-                    key: jump_message.get().to_string(),
-                    offset_from_top: (view / 2.0 - 22.0).max(16.0),
-                    height: 44.0,
-                });
+                let view = (window_height
+                    - CHANNEL_HEADER_HEIGHT_PX
+                    - COMPOSER_ROW_HEIGHT_PX)
+                    .max(0.0);
+                scroll_state.position =
+                    ScrollPosition::Anchored(primitives::ScrollAnchor {
+                        key: jump_message.get().to_string(),
+                        offset_from_top: (view / 2.0 - 22.0).max(16.0),
+                        height: 44.0,
+                    });
                 message_scroll.update(|m| {
                     m.insert(channel.id, scroll_state.clone());
                 });
                 let started = Instant::now();
-                virtualization::JUMPED.with(|j| j.set(Some((jump_message, started))));
+                virtualization::JUMPED
+                    .with(|j| j.set(Some((jump_message, started))));
 
                 // Only the newest jump may end its own highlight; an older timer firing
                 // mid-flash would switch the new one off and back on.
@@ -1774,15 +1911,16 @@ fn resolve_pending_jump(
                         .is_some_and(|(_, at)| at == started);
                     if current {
                         virtualization::JUMPED.with(|j| j.set(None));
-                        virtualization::WINDOW_TICK.with(|tick| tick.update(|n| *n += 1));
+                        virtualization::WINDOW_TICK
+                            .with(|tick| tick.update(|n| *n += 1));
                     }
                 });
                 virtualization::PENDING_JUMP.with(|j| j.set(None));
             } else if let Some(http) = http {
                 let key = format!("jump_around:{}:{jump_message}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
-                let window: query::QueryResult<Vec<models::Message>> =
-                    queries.query(&key, Duration::from_secs(30), move || async move {
+                let window: query::QueryResult<Vec<models::Message>> = queries
+                    .query(&key, Duration::from_secs(30), move || async move {
                         messages::get_channel_messages_around(
                             &fetch_http,
                             channel_id,
@@ -1817,13 +1955,15 @@ fn resolve_pending_present(
     http: Option<&HttpClient>,
     images_ready: &Signal<u64>,
 ) {
-    if let Some((present_channel, request)) = virtualization::PENDING_PRESENT.with(Signal::get) {
+    if let Some((present_channel, request)) =
+        virtualization::PENDING_PRESENT.with(Signal::get)
+    {
         if present_channel == channel.id {
             if let Some(http) = http {
                 let key = format!("present:{}:{request}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
-                let latest: query::QueryResult<Vec<models::Message>> =
-                    queries.query(&key, Duration::from_secs(30), move || async move {
+                let latest: query::QueryResult<Vec<models::Message>> = queries
+                    .query(&key, Duration::from_secs(30), move || async move {
                         messages::get_channel_messages(
                             &fetch_http,
                             channel_id,
@@ -1894,7 +2034,11 @@ fn compute_row_metas(
             virtualization::ROW_HEIGHT_CONTINUATION
         };
         let height = virtualization::MEASURED
-            .with(|m| m.borrow().get(&message.id.get()).copied())
+            .with(|m| {
+                m.borrow()
+                    .get(&message.id.get())
+                    .copied()
+            })
             .unwrap_or(estimate);
 
         let divider = if day.is_some() {
@@ -1985,20 +2129,21 @@ fn mount_history_header(
     } else {
         tree.mount(list_id, div().class(message_list::MESSAGE_LIST_TOP_FILL));
 
-        let start = channel_start::build(state, channel, colors).or_else(|| {
-            let dm = state.dms.find(channel.id)?;
-            Some(dm_start::build(
-                state,
-                &dm,
-                colors,
-                profile_popout,
-                fonts,
-                images,
-                backend,
-                queries,
-                http,
-            ))
-        });
+        let start =
+            channel_start::build(state, channel, colors).or_else(|| {
+                let dm = state.dms.find(channel.id)?;
+                Some(dm_start::build(
+                    state,
+                    &dm,
+                    colors,
+                    profile_popout,
+                    fonts,
+                    images,
+                    backend,
+                    queries,
+                    http,
+                ))
+            });
         if let Some(start) = start {
             tree.mount(list_id, start);
         }
@@ -2014,7 +2159,8 @@ fn schedule_follow_up(deferred_rows: usize) {
         });
         if follow_ups <= virtualization::MAX_FOLLOW_UPS {
             timer::request_animation_frame(|| {
-                virtualization::WINDOW_TICK.with(|tick| tick.update(|n| *n += 1))
+                virtualization::WINDOW_TICK
+                    .with(|tick| tick.update(|n| *n += 1))
             });
         }
     } else {
@@ -2038,11 +2184,13 @@ fn mount_jump_to_present(
                 n.set(n.get() + 1);
                 n.get()
             });
-            virtualization::PENDING_PRESENT.with(|p| p.set(Some((channel_id, request))));
+            virtualization::PENDING_PRESENT
+                .with(|p| p.set(Some((channel_id, request))));
         })
         .build();
     let label = TextProps::styled(
-        requiem_i18n::t!("message-list-you-re-viewing-older-messages").to_string(),
+        requiem_i18n::t!("message-list-you-re-viewing-older-messages")
+            .to_string(),
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(colors.text_default)
@@ -2065,8 +2213,11 @@ fn mount_new_messages_bar(
     channel_id: Id<ChannelMarker>,
     marker: &NewMarker,
 ) {
-    let first =
-        Id::<marker::MessageMarker>::new(marker.first_unread.unwrap_or(marker.acked_at_open));
+    let first = Id::<marker::MessageMarker>::new(
+        marker
+            .first_unread
+            .unwrap_or(marker.acked_at_open),
+    );
     let text = new_messages_text(
         marker.count,
         marker.estimated,
@@ -2089,7 +2240,11 @@ fn mount_new_messages_bar(
     let mark = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::NEW_BAR_READ.to_string()])
-        .on_click(move || read_state.read_states.mark_channel_read(channel_id))
+        .on_click(move || {
+            read_state
+                .read_states
+                .mark_channel_read(channel_id)
+        })
         .build()
         .child(
             TextProps::styled(
@@ -2101,7 +2256,10 @@ fn mount_new_messages_bar(
             .build(),
         )
         .child(icon(CHAT_CHECK, white).class(cls::NEW_BAR_ICON));
-    let bar = div().class(cls::NEW_BAR).child(jump).child(mark);
+    let bar = div()
+        .class(cls::NEW_BAR)
+        .child(jump)
+        .child(mark);
     tree.mount(main_id, bar);
 }
 
@@ -2121,7 +2279,12 @@ fn mount_profile_popout(
     queries: &QueryClient,
     http: Option<&HttpClient>,
 ) {
-    let anchor = Anchor::new(profile_popout.overlays.popout_anchor.peek());
+    let anchor = Anchor::new(
+        profile_popout
+            .overlays
+            .popout_anchor
+            .peek(),
+    );
 
     let popout_state = profile_popout.clone();
     tree.mount(
@@ -2131,7 +2294,11 @@ fn mount_profile_popout(
 
     let status = channel
         .guild_id
-        .and_then(|guild_id| state.members.presence_of(guild_id, author_id))
+        .and_then(|guild_id| {
+            state
+                .members
+                .presence_of(guild_id, author_id)
+        })
         .unwrap_or(if current_user_id == Some(author_id.get()) {
             PresenceStatus::Online
         } else {
@@ -2144,13 +2311,22 @@ fn mount_profile_popout(
     let custom_status = if viewer == Some(author_id) {
         state.presence.custom_status.get()
     } else {
-        channel
-            .guild_id
-            .and_then(|guild_id| state.members.custom_status_of(guild_id, author_id))
+        channel.guild_id.and_then(|guild_id| {
+            state
+                .members
+                .custom_status_of(guild_id, author_id)
+        })
     };
     let popout = if let Some(webhook) = webhook_author {
-        profile_popout::build_webhook(webhook, anchor, fonts, images, backend, profile_popout)
-            .focus_scope()
+        profile_popout::build_webhook(
+            webhook,
+            anchor,
+            fonts,
+            images,
+            backend,
+            profile_popout,
+        )
+        .focus_scope()
     } else {
         profile_popout::build(
             author_id,
@@ -2191,16 +2367,21 @@ fn compute_window(
     metas: &[RowMeta],
     scroll_state: &MessageListScroll,
 ) -> ListWindow {
-    let total_estimated_height = metas.last().map_or(0.0, |m| m.y + m.height);
+    let total_estimated_height = metas
+        .last()
+        .map_or(0.0, |m| m.y + m.height);
     let index_of = |key: &str| {
-        key.parse::<u64>()
-            .ok()
-            .and_then(|id| messages.iter().position(|m| m.id.get() == id))
+        key.parse::<u64>().ok().and_then(|id| {
+            messages
+                .iter()
+                .position(|m| m.id.get() == id)
+        })
     };
 
     let viewport_px = {
         let (_, window_height) = app::current_window_size();
-        let real = window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX;
+        let real =
+            window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX;
         if real > 200.0 {
             real
         } else {
@@ -2210,9 +2391,10 @@ fn compute_window(
     let pinned_top = (total_estimated_height - viewport_px).max(0.0);
     let viewport_top = match &scroll_state.position {
         ScrollPosition::Pinned => pinned_top,
-        ScrollPosition::Anchored(anchor) => index_of(&anchor.key).map_or(pinned_top, |i| {
-            (metas[i].y - anchor.offset_from_top).max(0.0)
-        }),
+        ScrollPosition::Anchored(anchor) => index_of(&anchor.key)
+            .map_or(pinned_top, |i| {
+                (metas[i].y - anchor.offset_from_top).max(0.0)
+            }),
     };
     let window_start = (viewport_top - virtualization::OVERSCAN_PX).max(0.0);
     let window_end = viewport_top + viewport_px + virtualization::OVERSCAN_PX;
@@ -2226,15 +2408,19 @@ fn compute_window(
         .rposition(|m| m.y + m.height >= window_start && m.y <= window_end)
         .map_or(visible_start, |i| i + 1);
 
-    let has_more_before = !state.messages.exhausted.get().contains(&channel_id);
+    let has_more_before = !state
+        .messages
+        .exhausted
+        .get()
+        .contains(&channel_id);
     let (_, window_height) = app::current_window_size();
     let real_view_height =
-        (window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX).max(0.0);
+        (window_height - CHANNEL_HEADER_HEIGHT_PX - COMPOSER_ROW_HEIGHT_PX)
+            .max(0.0);
     let view_top_from_oldest = match &scroll_state.position {
         ScrollPosition::Pinned => total_estimated_height - real_view_height,
-        ScrollPosition::Anchored(anchor) => {
-            index_of(&anchor.key).map_or(f32::MAX, |i| metas[i].y - anchor.offset_from_top)
-        }
+        ScrollPosition::Anchored(anchor) => index_of(&anchor.key)
+            .map_or(f32::MAX, |i| metas[i].y - anchor.offset_from_top),
     };
     ListWindow {
         total_estimated_height,
@@ -2268,7 +2454,12 @@ fn list_scroll_widget(
         ..
     } = *window;
     let message_count = messages.len();
-    let message_ids: Rc<Vec<u64>> = Rc::new(messages.iter().map(|m| m.id.get()).collect());
+    let message_ids: Rc<Vec<u64>> = Rc::new(
+        messages
+            .iter()
+            .map(|m| m.id.get())
+            .collect(),
+    );
     let row_tops: Rc<Vec<f32>> = Rc::new(metas.iter().map(|m| m.y).collect());
     let pinned_view_top = total_estimated_height - real_view_height;
     let scroll_write = message_scroll.clone();
@@ -2281,7 +2472,9 @@ fn list_scroll_widget(
         carry.clone()
     });
 
-    let window_top_y = metas.get(visible_start).map_or(0.0, |m| m.y);
+    let window_top_y = metas
+        .get(visible_start)
+        .map_or(0.0, |m| m.y);
     let window_bottom_y = visible_end
         .checked_sub(1)
         .and_then(|i| metas.get(i))
@@ -2298,7 +2491,8 @@ fn list_scroll_widget(
             virtualization::PIN_THRESHOLD_PX,
         )
         .with_on_position(move |position| {
-            read_states.set_at_bottom(matches!(position, ScrollPosition::Pinned));
+            read_states
+                .set_at_bottom(matches!(position, ScrollPosition::Pinned));
             scroll_write.update(|m| {
                 m.insert(
                     scroll_channel_id,
@@ -2309,19 +2503,27 @@ fn list_scroll_widget(
             });
 
             let (near_edge, view_top) = match position {
-                ScrollPosition::Pinned => (visible_end < message_count, pinned_view_top),
+                ScrollPosition::Pinned => {
+                    (visible_end < message_count, pinned_view_top)
+                }
                 ScrollPosition::Anchored(anchor) => match anchor
                     .key
                     .parse::<u64>()
                     .ok()
-                    .and_then(|id| message_ids.iter().position(|&m| m == id))
-                {
+                    .and_then(|id| {
+                        message_ids
+                            .iter()
+                            .position(|&m| m == id)
+                    }) {
                     Some(i) => {
                         let top = row_tops[i] - anchor.offset_from_top;
                         (
-                            (visible_start > 0 && top - window_top_y < virtualization::EDGE_PX)
+                            (visible_start > 0
+                                && top - window_top_y
+                                    < virtualization::EDGE_PX)
                                 || (visible_end < message_count
-                                    && window_bottom_y - (top + real_view_height)
+                                    && window_bottom_y
+                                        - (top + real_view_height)
                                         < virtualization::EDGE_PX),
                             top,
                         )
@@ -2330,7 +2532,8 @@ fn list_scroll_widget(
                 },
             };
 
-            let loading_more = has_more_before && view_top < virtualization::LOAD_MORE_BUFFER_PX;
+            let loading_more = has_more_before
+                && view_top < virtualization::LOAD_MORE_BUFFER_PX;
             let ask_for_more = virtualization::LOAD_MORE_ASKED.with(|asked| {
                 let channel = Some(scroll_channel_id.get());
                 let ask = loading_more && asked.get() != channel;
@@ -2338,7 +2541,8 @@ fn list_scroll_widget(
                 ask
             });
             if near_edge || ask_for_more {
-                virtualization::WINDOW_TICK.with(|tick| tick.update(|n| *n += 1));
+                virtualization::WINDOW_TICK
+                    .with(|tick| tick.update(|n| *n += 1));
             }
         })
         .with_on_measure(|rows| {
@@ -2385,7 +2589,9 @@ fn day_divider(
         None if meta.starts_group => div()
             .class(cls::UNREAD_LINE)
             .class(cls::UNREAD_LINE_BEFORE_GROUP),
-        None => div().class(cls::UNREAD_LINE).class(cls::UNREAD_LINE_INLINE),
+        None => div()
+            .class(cls::UNREAD_LINE)
+            .class(cls::UNREAD_LINE_INLINE),
     };
     if meta.unread_marker {
         line = line.class(cls::DAY_DIVIDER_UNREAD);
@@ -2396,11 +2602,16 @@ fn day_divider(
         } else {
             colors.text_muted
         };
-        let label = TextProps::styled(day.clone(), TextVariant::TEXT_XS_SEMIBOLD)
-            .line_height(13.0_f32)
-            .color(color)
-            .build();
-        line = line.child(div().class(cls::DAY_DIVIDER_LABEL_BOX).child(label));
+        let label =
+            TextProps::styled(day.clone(), TextVariant::TEXT_XS_SEMIBOLD)
+                .line_height(13.0_f32)
+                .color(color)
+                .build();
+        line = line.child(
+            div()
+                .class(cls::DAY_DIVIDER_LABEL_BOX)
+                .child(label),
+        );
     }
     if meta.unread_marker {
         line = line.child(new_pill());
@@ -2440,7 +2651,8 @@ fn mount_rows(
     let (visible_start, visible_end) = (visible.start, visible.end);
     let (must_build_from, must_build_to) = must_build;
     let (mut built_ahead, mut deferred_rows) = (0usize, 0usize);
-    let mut popout_target: Option<(Id<UserMarker>, Option<models::User>)> = None;
+    let mut popout_target: Option<(Id<UserMarker>, Option<models::User>)> =
+        None;
     for (message, meta) in messages[visible_start..visible_end]
         .iter()
         .copied()
@@ -2449,7 +2661,11 @@ fn mount_rows(
         let starts_group = meta.starts_group;
         if profile_popout_open == Some(message.id) {
             let webhook_author = (message.webhook_id.is_some()
-                && profile_popout.overlays.popout_user.peek().is_none())
+                && profile_popout
+                    .overlays
+                    .popout_user
+                    .peek()
+                    .is_none())
             .then(|| state.users.resolve(&message.author));
             popout_target = Some((
                 profile_popout
@@ -2463,14 +2679,20 @@ fn mount_rows(
 
         let author = state.users.resolve(&message.author);
         let name = author_display_name(state, channel, &author);
-        let style = author_style::resolve(state, guild_roles, channel.guild_id, &author);
+        let style = author_style::resolve(
+            state,
+            guild_roles,
+            channel.guild_id,
+            &author,
+        );
         let author = RowAuthor {
             user: author,
             name,
             style,
         };
         let row_key = message.id.get();
-        let row_version = compute_row_version(env, message, starts_group, &author);
+        let row_version =
+            compute_row_version(env, message, starts_group, &author);
         let input = RowInput {
             message,
             starts_group,
@@ -2478,11 +2700,13 @@ fn mount_rows(
             row_version,
             author,
         };
-        let reusable = rows_are_reused() && control::retained_available(row_key, row_version);
+        let reusable = rows_are_reused()
+            && control::retained_available(row_key, row_version);
 
         if rows_are_reused()
             && !reusable
-            && (meta.y + meta.height < must_build_from || meta.y > must_build_to)
+            && (meta.y + meta.height < must_build_from
+                || meta.y > must_build_to)
         {
             if built_ahead >= virtualization::NEW_ROWS_PER_REBUILD {
                 deferred_rows += 1;
@@ -2516,7 +2740,9 @@ fn mount_rows(
             tree.mount(list_id, day_divider(meta, colors));
         }
         tree.mount(list_id, row);
-        for notice in pending_uploads::notices_after(attachments, channel.id, message.id) {
+        for notice in
+            pending_uploads::notices_after(attachments, channel.id, message.id)
+        {
             tree.mount(list_id, notice);
         }
     }
@@ -2562,7 +2788,10 @@ pub fn build(
 
     let _ = virtualization::WINDOW_TICK.with(Signal::get);
 
-    let _ = state.read_states.marker_revision(channel.id).get();
+    let _ = state
+        .read_states
+        .marker_revision(channel.id)
+        .get();
     let first_unread = state
         .read_states
         .new_marker(channel.id)
@@ -2586,7 +2815,12 @@ pub fn build(
                 .is_some_and(|o| o.hidden.is_some())
         })
         .collect();
-    let current_user_id = state.users.current.get().as_ref().map(|u| u.id.get());
+    let current_user_id = state
+        .users
+        .current
+        .get()
+        .as_ref()
+        .map(|u| u.id.get());
 
     let mut scroll_state = message_scroll
         .with_untracked(|m| m.get(&channel.id).cloned())
@@ -2611,7 +2845,14 @@ pub fn build(
         images_ready,
     );
 
-    resolve_pending_present(state, channel, message_scroll, queries, http, images_ready);
+    resolve_pending_present(
+        state,
+        channel,
+        message_scroll,
+        queries,
+        http,
+        images_ready,
+    );
 
     let mentions = Rc::new(mention_names(state, channel));
     let channels = Rc::new(channel_names(state, channel));
@@ -2623,7 +2864,10 @@ pub fn build(
 
     let profile_popout_open = profile_popout.open.get();
     if profile_popout_open.is_some() {
-        let _ = profile_popout.overlays.popout_user.get();
+        let _ = profile_popout
+            .overlays
+            .popout_user
+            .get();
         let _ = images_ready.get();
 
         let _ = profile_popout.window_resize_tick.get();
@@ -2641,8 +2885,17 @@ pub fn build(
         view_top_from_oldest,
     } = compute_window(state, channel.id, &messages, &metas, &scroll_state);
 
-    if has_more_before && view_top_from_oldest < virtualization::LOAD_MORE_BUFFER_PX {
-        fetch_older_history(state, channel, &messages, queries, http, images_ready);
+    if has_more_before
+        && view_top_from_oldest < virtualization::LOAD_MORE_BUFFER_PX
+    {
+        fetch_older_history(
+            state,
+            channel,
+            &messages,
+            queries,
+            http,
+            images_ready,
+        );
     }
 
     let list_widget = list_scroll_widget(
@@ -2697,7 +2950,8 @@ pub fn build(
         tree.mount(list_id, spacer);
     }
 
-    let menu_env = message_menu_env(state, backend, queries, http, images, media_viewer);
+    let menu_env =
+        message_menu_env(state, backend, queries, http, images, media_viewer);
 
     message_keys::set_env(menu_env.clone());
 
@@ -2756,15 +3010,18 @@ pub fn build(
         (must_build_from, must_build_to),
         profile_popout_open,
     );
-    REBUILD_PARTS_MS
-        .with(|parts| parts.set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1)));
+    REBUILD_PARTS_MS.with(|parts| {
+        parts
+            .set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1))
+    });
     schedule_follow_up(deferred_rows);
 
     if visible_end < metas.len() {
         let trailing_start = metas
             .get(visible_end)
             .map_or(total_estimated_height, |m| m.y - m.margin);
-        let trailing_height = (total_estimated_height - trailing_start).max(0.0);
+        let trailing_height =
+            (total_estimated_height - trailing_start).max(0.0);
         let spacer = Node::new(
             "div",
             MessageRowPlaceholder {
@@ -2777,15 +3034,21 @@ pub fn build(
 
     let pending_ctx = pending_uploads::PendingContext {
         user: state.users.current.get(),
-        last: messages
-            .last()
-            .and_then(|m| m.timestamp_millis().map(|at| (m.author.id, at))),
+        last: messages.last().and_then(|m| {
+            m.timestamp_millis()
+                .map(|at| (m.author.id, at))
+        }),
         images: images.clone(),
         backend: backend.clone(),
     };
     tree.mount(
         list_id,
-        pending_uploads::build_bottom(attachments, channel.id, pending_ctx, fonts),
+        pending_uploads::build_bottom(
+            attachments,
+            channel.id,
+            pending_ctx,
+            fonts,
+        ),
     );
 
     // The typing strip overlays the list's bottom edge; leave it room so the last message stays clear.
@@ -2796,7 +3059,12 @@ pub fn build(
             .style(format!("height: {TYPING_CLEARANCE_PX}px")),
     );
 
-    if state.messages.detached.get().contains(&channel.id) {
+    if state
+        .messages
+        .detached
+        .get()
+        .contains(&channel.id)
+    {
         mount_jump_to_present(tree, main_id, channel.id, colors);
     }
 
@@ -2893,12 +3161,18 @@ fn plugin_note(
         };
         let plugins = state.plugins.clone();
         parts.push(
-            TextLinkProps::new(label, move || plugins.toggle_original(message_id))
-                .small(true)
-                .build(),
+            TextLinkProps::new(label, move || {
+                plugins.toggle_original(message_id)
+            })
+            .small(true)
+            .build(),
         );
     }
-    (!parts.is_empty()).then(|| div().class(message_list::PLUGIN_NOTE).children(parts))
+    (!parts.is_empty()).then(|| {
+        div()
+            .class(message_list::PLUGIN_NOTE)
+            .children(parts)
+    })
 }
 
 fn new_messages_text(
@@ -2907,10 +3181,14 @@ fn new_messages_text(
     since_ms: i64,
     now: chrono::DateTime<chrono::Local>,
 ) -> String {
-    let Some(since) =
-        chrono::DateTime::from_timestamp_millis(since_ms).map(|t| t.with_timezone(&chrono::Local))
+    let Some(since) = chrono::DateTime::from_timestamp_millis(since_ms)
+        .map(|t| t.with_timezone(&chrono::Local))
     else {
-        return requiem_i18n::t!("message-list-new-messages-since", count = count, time = "");
+        return requiem_i18n::t!(
+            "message-list-new-messages-since",
+            count = count,
+            time = ""
+        );
     };
     let time = utils_time::clock(&since);
     let date = utils_time::date_long(&since);
@@ -2951,7 +3229,9 @@ fn new_pill() -> Node {
     ));
     div()
         .class(cls::UNREAD_PILL)
-        .child(icon(cap, colors::BADGE_NOTIFICATION).class(cls::UNREAD_PILL_CAP))
+        .child(
+            icon(cap, colors::BADGE_NOTIFICATION).class(cls::UNREAD_PILL_CAP),
+        )
         .child(
             TextProps::new(requiem_i18n::t!("message-list-new"), 10.0_f32)
                 .line_height(9.0_f32)
@@ -3008,17 +3288,26 @@ fn reply_preview(
     let (avatar, name, style) = match target {
         Some(target) => {
             let author = state.users.resolve(&target.author);
-            let style = author_style::resolve(state, roles, channel.guild_id, &author);
+            let style =
+                author_style::resolve(state, roles, channel.guild_id, &author);
             let image = author
                 .avatar
                 .as_deref()
-                .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(author.id, hash)));
-            let mut props = ui::user_avatar_props(author.id, &author.discriminator, fonts);
+                .and_then(|hash| {
+                    images.get_or_decode_image(
+                        &backend.avatar_url(author.id, hash),
+                    )
+                });
+            let mut props =
+                ui::user_avatar_props(author.id, &author.discriminator, fonts);
             if let Some(image) = image {
                 props = props.image(image);
             }
             // The reply pings its author only when they are among its mentions.
-            let pinged = message.mentions.iter().any(|user| user.id == author.id);
+            let pinged = message
+                .mentions
+                .iter()
+                .any(|user| user.id == author.id);
             let shown = author_display_name(state, channel, &author);
             (
                 Some(props.build()),
@@ -3045,24 +3334,33 @@ fn reply_preview(
                 AuthorPart::Avatar => reply_cls::REPLY_AVATAR_BTN,
                 AuthorPart::Name => reply_cls::REPLY_AUTHOR_BTN,
             };
-            profile_popout::clickable_user(node, message.id, user_id, profile_popout, Some(class))
+            profile_popout::clickable_user(
+                node,
+                message.id,
+                user_id,
+                profile_popout,
+                Some(class),
+            )
         }
         None => node,
     };
 
     let mut names = (**mentions).clone();
-    for user in target.into_iter().flat_map(|t| t.mentions.iter()) {
+    for user in target
+        .into_iter()
+        .flat_map(|t| t.mentions.iter())
+    {
         names
             .entry(user.id.get())
             .or_insert_with(|| state.users.display_name(user));
     }
-    let tag = style
-        .tag
-        .as_ref()
-        .map(|tag| author_style::tag_chip(tag, TagPlace::Reply, images, backend));
+    let tag = style.tag.as_ref().map(|tag| {
+        author_style::tag_chip(tag, TagPlace::Reply, images, backend)
+    });
     reply::preview(
         avatar,
-        name.as_deref().map(|name| (name, style.fill.as_ref())),
+        name.as_deref()
+            .map(|name| (name, style.fill.as_ref())),
         tag,
         Snippet::of(target),
         jump,
@@ -3078,7 +3376,8 @@ fn ephemeral_footer(
     state: &AppState,
     message: &models::Message,
 ) -> Node {
-    let (state, id, channel_id) = (state.clone(), message.id, message.channel_id);
+    let (state, id, channel_id) =
+        (state.clone(), message.id, message.channel_id);
     let dismiss = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .on_click(move || {
@@ -3096,15 +3395,17 @@ fn ephemeral_footer(
             .color(colors::TEXT_ANCHOR)
             .build(),
         );
-    div().class(reply_cls::EPHEMERAL_NOTE).children([
-        TextProps::styled(
-            format!("{} \u{b7}", requiem_i18n::t!("reply-only-you")),
-            TextVariant::TEXT_XS_NORMAL,
-        )
-        .color(TEXT_SUBTLE)
-        .build(),
-        dismiss,
-    ])
+    div()
+        .class(reply_cls::EPHEMERAL_NOTE)
+        .children([
+            TextProps::styled(
+                format!("{} \u{b7}", requiem_i18n::t!("reply-only-you")),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .color(TEXT_SUBTLE)
+            .build(),
+            dismiss,
+        ])
 }
 
 fn message_menu_handler(
@@ -3112,10 +3413,13 @@ fn message_menu_handler(
     message: &models::Message,
     channel: &Channel,
 ) -> impl Fn(f32, f32) + 'static {
-    let (env, target) = (env.clone(), Rc::new(message_target(message, channel)));
+    let (env, target) =
+        (env.clone(), Rc::new(message_target(message, channel)));
     move |x, y| {
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || context_menus::message_items(&env, &target));
+        context_menu::open(x, y, move || {
+            context_menus::message_items(&env, &target)
+        });
     }
 }
 
@@ -3139,14 +3443,20 @@ pub fn preview_message(
     }
     let avatar = div()
         .class(cls::MESSAGE_AVATAR_BTN)
-        .child(avatar.build().class(cls::MESSAGE_AVATAR));
+        .child(
+            avatar
+                .build()
+                .class(cls::MESSAGE_AVATAR),
+        );
     let mut header = div()
         .class(cls::MESSAGE_HEADER)
         .class(cls::MESSAGE_HEADER_PREVIEW)
         .child(message.name.class(cls::MESSAGE_NOWRAP));
     if let Some(image) = message.role_icon {
-        header = header
-            .child(Node::new("div", ImageWidget::new(Some(image))).class(cls::MESSAGE_ROLE_ICON));
+        header = header.child(
+            Node::new("div", ImageWidget::new(Some(image)))
+                .class(cls::MESSAGE_ROLE_ICON),
+        );
     }
     header = header.child(
         TextProps::styled(message.time, TextVariant::TEXT_XS_MEDIUM)
@@ -3155,12 +3465,17 @@ pub fn preview_message(
             .build()
             .class(cls::MESSAGE_NOWRAP),
     );
-    let text = TextProps::styled(message.text.to_string(), TextVariant::TEXT_MD_NORMAL)
-        .line_height(MESSAGE_LINE_HEIGHT)
-        .color(message.text_color)
-        .build()
-        .class(cls::MESSAGE_NOWRAP);
-    let body = div().class(cls::MESSAGE_BODY).children([header, text]);
+    let text = TextProps::styled(
+        message.text.to_string(),
+        TextVariant::TEXT_MD_NORMAL,
+    )
+    .line_height(MESSAGE_LINE_HEIGHT)
+    .color(message.text_color)
+    .build()
+    .class(cls::MESSAGE_NOWRAP);
+    let body = div()
+        .class(cls::MESSAGE_BODY)
+        .children([header, text]);
     div()
         .class(cls::MESSAGE_ROW)
         .class(cls::MESSAGE_ROW_STATIC)
@@ -3175,7 +3490,11 @@ pub fn author_display_name(
     author.display_name(
         channel
             .guild_id
-            .and_then(|guild_id| state.members.nick_of(guild_id, author.id))
+            .and_then(|guild_id| {
+                state
+                    .members
+                    .nick_of(guild_id, author.id)
+            })
             .as_deref(),
     )
 }
@@ -3198,7 +3517,9 @@ fn user_menu_handler(
             return;
         }
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || context_menus::user_items(&env, &target));
+        context_menu::open(x, y, move || {
+            context_menus::user_items(&env, &target)
+        });
     }
 }
 
@@ -3207,9 +3528,11 @@ fn attachment_menu_handler(
     message: &models::Message,
     channel: &Channel,
 ) -> message_embed::AttachmentMenu {
-    let (env, target) = (env.clone(), Rc::new(message_target(message, channel)));
+    let (env, target) =
+        (env.clone(), Rc::new(message_target(message, channel)));
     Rc::new(move |attachment: &models::Attachment, x: f32, y: f32| {
-        let (env, target, attachment) = (env.clone(), target.clone(), attachment.clone());
+        let (env, target, attachment) =
+            (env.clone(), target.clone(), attachment.clone());
         context_menu::open(x, y, move || {
             context_menus::attachment_items(&env, &attachment, &target)
         });
@@ -3222,28 +3545,44 @@ fn mention_names(
 ) -> HashMap<u64, String> {
     let mut names = HashMap::new();
     if let Some(guild_id) = channel.guild_id {
-        state.members.by_guild.with_untracked(|by_guild| {
-            if let Some(members) = by_guild.get(&guild_id) {
-                for member in members.values() {
-                    let display = member.user.display_name(member.nick.as_deref());
-                    names.insert(member.user.id.get(), display);
+        state
+            .members
+            .by_guild
+            .with_untracked(|by_guild| {
+                if let Some(members) = by_guild.get(&guild_id) {
+                    for member in members.values() {
+                        let display = member
+                            .user
+                            .display_name(member.nick.as_deref());
+                        names.insert(member.user.id.get(), display);
+                    }
+                }
+            });
+    }
+    state
+        .messages
+        .by_channel
+        .with_untracked(|by_channel| {
+            for message in by_channel
+                .get(&channel.id)
+                .into_iter()
+                .flatten()
+            {
+                names
+                    .entry(message.author.id.get())
+                    .or_insert_with(|| {
+                        state
+                            .users
+                            .display_name(&message.author)
+                    });
+
+                for user in &message.mentions {
+                    names
+                        .entry(user.id.get())
+                        .or_insert_with(|| state.users.display_name(user));
                 }
             }
         });
-    }
-    state.messages.by_channel.with_untracked(|by_channel| {
-        for message in by_channel.get(&channel.id).into_iter().flatten() {
-            names
-                .entry(message.author.id.get())
-                .or_insert_with(|| state.users.display_name(&message.author));
-
-            for user in &message.mentions {
-                names
-                    .entry(user.id.get())
-                    .or_insert_with(|| state.users.display_name(user));
-            }
-        }
-    });
     names
 }
 
@@ -3255,15 +3594,18 @@ fn channel_names(
         return HashMap::new();
     };
     state.channels.by_guild.watch(&guild_id);
-    state.channels.by_guild.with_untracked(|by_guild| {
-        by_guild
-            .get(&guild_id)
-            .into_iter()
-            .flatten()
-            .filter(|c| state.can(c, Permissions::VIEW_CHANNEL))
-            .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
-            .collect()
-    })
+    state
+        .channels
+        .by_guild
+        .with_untracked(|by_guild| {
+            by_guild
+                .get(&guild_id)
+                .into_iter()
+                .flatten()
+                .filter(|c| state.can(c, Permissions::VIEW_CHANNEL))
+                .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
+                .collect()
+        })
 }
 
 fn mentions_current_user(
@@ -3296,7 +3638,10 @@ pub fn chat_input_with(
             custom.map(|c| c.lookup_sections()),
         )]);
     match custom {
-        Some(source) => props.custom_emoji(emoji_text::resolver(&source.images, &source.backend)),
+        Some(source) => props.custom_emoji(emoji_text::resolver(
+            &source.images,
+            &source.backend,
+        )),
         None => props,
     }
 }
@@ -3306,11 +3651,15 @@ fn custom_emoji_source(
     channel: &Channel,
     tick: &Signal<u64>,
 ) -> emoji_picker::CustomEmojiSource {
-    let nitro = env.state.users.current.with_untracked(|u| {
-        u.as_ref()
-            .and_then(|u| u.premium_type)
-            .is_some_and(|t| t > 0)
-    });
+    let nitro = env
+        .state
+        .users
+        .current
+        .with_untracked(|u| {
+            u.as_ref()
+                .and_then(|u| u.premium_type)
+                .is_some_and(|t| t > 0)
+        });
     emoji_picker::CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
 }
 
@@ -3328,10 +3677,10 @@ pub fn member_candidates(
         .filter(|members| !members.is_empty());
 
     let avatar_of = |user: &models::User| {
-        let url = user
-            .avatar
-            .as_deref()
-            .map(|hash| env.backend.avatar_url_sized(user.id, hash, 48))?;
+        let url = user.avatar.as_deref().map(|hash| {
+            env.backend
+                .avatar_url_sized(user.id, hash, 48)
+        })?;
         let images = env.images.clone();
         Some(Rc::new(move || images.get_or_decode_image(&url))
             as Rc<dyn Fn() -> Option<skia_safe::Image>>)
@@ -3340,9 +3689,11 @@ pub fn member_candidates(
         Some(members) => members
             .values()
             .map(|member| {
-                let display = member.user.display_name(member.nick.as_deref());
-                let subtitle =
-                    (display != member.user.username).then(|| member.user.username.clone());
+                let display = member
+                    .user
+                    .display_name(member.nick.as_deref());
+                let subtitle = (display != member.user.username)
+                    .then(|| member.user.username.clone());
                 AutocompleteCandidate {
                     display,
                     id: Some(member.user.id.get()),
@@ -3412,7 +3763,11 @@ pub fn autocomplete_triggers(
             state
                 .channels
                 .by_guild
-                .with_untracked(|all| all.get(&id).cloned().map(|channels| (id, channels)))
+                .with_untracked(|all| {
+                    all.get(&id)
+                        .cloned()
+                        .map(|channels| (id, channels))
+                })
         })
         .into_iter()
         .collect();
@@ -3436,9 +3791,13 @@ pub fn autocomplete_triggers(
         let (time_env, channel_id) = (env.clone(), channel.id);
         mentions.push(AutocompleteCandidate {
             display: "time".to_string(),
-            subtitle: Some(requiem_i18n::t!("time-panel-mention-description").to_string()),
+            subtitle: Some(
+                requiem_i18n::t!("time-panel-mention-description").to_string(),
+            ),
             section: 1,
-            on_select: Some(Rc::new(move || time_panel::begin(&time_env, channel_id))),
+            on_select: Some(Rc::new(move || {
+                time_panel::begin(&time_env, channel_id)
+            })),
             ..Default::default()
         });
     }
@@ -3464,7 +3823,8 @@ pub fn autocomplete_triggers(
         let mut roles: Vec<&models::Role> = stored
             .iter()
             .filter(|role| {
-                role.id.get() != guild_id.get() && (role.mentionable || may_ping_everyone)
+                role.id.get() != guild_id.get()
+                    && (role.mentionable || may_ping_everyone)
             })
             .collect();
         roles.sort_by_key(|role| cmp::Reverse(role.position));
@@ -3477,7 +3837,9 @@ pub fn autocomplete_triggers(
             };
             mentions.push(AutocompleteCandidate {
                 display: role.name.clone(),
-                subtitle: Some(requiem_i18n::t!("message-list-mention-role").to_string()),
+                subtitle: Some(
+                    requiem_i18n::t!("message-list-mention-role").to_string(),
+                ),
                 section: 2,
                 name_color: color,
                 token: Some(format!("<@&{}>", role.id)),
@@ -3556,7 +3918,8 @@ fn build_composer(
     let permissions = state.channel_permissions(channel);
     if !permissions.contains(Permissions::SEND_MESSAGES) {
         let reason = TextProps::styled(
-            requiem_i18n::t!("message-list-you-do-not-have-permission-to").to_string(),
+            requiem_i18n::t!("message-list-you-do-not-have-permission-to")
+                .to_string(),
             TextVariant::TEXT_MD_NORMAL,
         )
         .line_height(22.0_f32)
@@ -3570,7 +3933,10 @@ fn build_composer(
             .child(reason);
         tree.mount(
             parent,
-            div().class(row_class).child(typing_bar::fade()).child(pill),
+            div()
+                .class(row_class)
+                .child(typing_bar::fade())
+                .child(pill),
         );
         return;
     }
@@ -3614,111 +3980,148 @@ fn build_composer(
         .dom_id(attachments::MENU_BUTTON_DOM_ID)
         .child(icon(PLUS_LARGE, ui::TEXT_SECONDARY).class(attach_icon_class));
 
-    let placeholder = match (state.dms.find(channel.id), channel.name.as_deref()) {
-        (Some(dm), _) if dm.is_group() => requiem_i18n::t!(
-            "message-list-placeholder-group",
-            name = home::dm_title(state, &dm)
-        ),
-        (Some(dm), _) => requiem_i18n::t!(
-            "message-list-placeholder-dm",
-            name = home::dm_title(state, &dm)
-        ),
-        (None, Some(name)) => requiem_i18n::t!("message-list-placeholder-channel", name = name),
-        (None, None) => requiem_i18n::t!("message-list-message-2").to_string(),
-    };
+    let placeholder =
+        match (state.dms.find(channel.id), channel.name.as_deref()) {
+            (Some(dm), _) if dm.is_group() => requiem_i18n::t!(
+                "message-list-placeholder-group",
+                name = home::dm_title(state, &dm)
+            ),
+            (Some(dm), _) => requiem_i18n::t!(
+                "message-list-placeholder-dm",
+                name = home::dm_title(state, &dm)
+            ),
+            (None, Some(name)) => requiem_i18n::t!(
+                "message-list-placeholder-channel",
+                name = name
+            ),
+            (None, None) => {
+                requiem_i18n::t!("message-list-message-2").to_string()
+            }
+        };
 
     let custom_source = custom_emoji_source(menu_env, channel, images_ready);
-    let input: Node = chat_input_with(TextInputProps::default(), Some(&custom_source))
-        .text(initial_text)
-        .placeholder(placeholder)
-        .font_size(16.0_f32)
-        .line_height(22.0_f32)
-        .vertical_padding(17.0_f32)
-        .color(colors.text_default)
-        .placeholder_color(colors.text_placeholder)
-        .focused(initial_focused)
-        .wrap(true)
-        .key_hook({
-            let (hook_env, hook_channel) = (menu_env.clone(), channel.clone());
-            move |key: NamedKey, shift: bool, text: &str| match key {
-                NamedKey::Undo
-                    if command_composer::plain_undo(&hook_env, hook_channel.id, text) =>
+    let input: Node =
+        chat_input_with(TextInputProps::default(), Some(&custom_source))
+            .text(initial_text)
+            .placeholder(placeholder)
+            .font_size(16.0_f32)
+            .line_height(22.0_f32)
+            .vertical_padding(17.0_f32)
+            .color(colors.text_default)
+            .placeholder_color(colors.text_placeholder)
+            .focused(initial_focused)
+            .wrap(true)
+            .key_hook({
+                let (hook_env, hook_channel) =
+                    (menu_env.clone(), channel.clone());
+                move |key: NamedKey, shift: bool, text: &str| match key {
+                    NamedKey::Undo
+                        if command_composer::plain_undo(
+                            &hook_env,
+                            hook_channel.id,
+                            text,
+                        ) =>
+                    {
+                        true
+                    }
+                    NamedKey::Redo
+                        if command_composer::plain_redo(
+                            &hook_env,
+                            hook_channel.id,
+                            text,
+                        ) =>
+                    {
+                        true
+                    }
+                    _ => commands_panel::handle_key(
+                        &hook_env,
+                        &hook_channel,
+                        key,
+                        shift,
+                    ),
+                }
+            })
+            .on_change(move |text: &str| {
+                commands_panel::set_text(channel_id, text);
+
+                if text.starts_with('/') && picker_open_for_panel.peek() {
+                    picker_open_for_panel.set(false);
+                }
+
+                typing_local::composer_changed(
+                    channel_id.get(),
+                    &change_draft.text(channel_id),
+                    text,
+                    first_change.replace(false),
+                );
+
+                change_draft.set(channel_id, text);
+
+                let has_text = !text.trim().is_empty();
+                if has_text_draft.peek() != has_text {
+                    has_text_draft.set(has_text);
+                    let current_toggle = send_toggle_draft.peek();
+                    send_toggle_draft.set(current_toggle.set(has_text));
+                }
+            })
+            .on_focus_change(move |focused| {
+                focus_draft.set(focused);
+            })
+            .on_submit(move |content: String| {
+                let content = emoji_skin::strip_tones(&content).into_owned();
+
+                submit_draft.clear(channel_id);
+                typing_local::stopped(channel_id.get());
+
+                if slash_commands::try_send(
+                    &submit_env,
+                    &submit_channel,
+                    &content,
+                ) {
+                    return;
+                }
+
+                reply::take_for_send(channel_id);
+
+                match submit_attachments.begin_send(channel_id, content.clone())
                 {
-                    true
+                    Some((nonce, files)) => {
+                        (submit_attachments.backend.send)(
+                            channel_id, nonce, content, files,
+                        );
+                        jump_to_present(&submit_scroll, channel_id);
+                    }
+                    None => {
+                        let _ = submit_tx.send((channel_id, content));
+                    }
                 }
-                NamedKey::Redo
-                    if command_composer::plain_redo(&hook_env, hook_channel.id, text) =>
-                {
-                    true
-                }
-                _ => commands_panel::handle_key(&hook_env, &hook_channel, key, shift),
-            }
-        })
-        .on_change(move |text: &str| {
-            commands_panel::set_text(channel_id, text);
-
-            if text.starts_with('/') && picker_open_for_panel.peek() {
-                picker_open_for_panel.set(false);
-            }
-
-            typing_local::composer_changed(
-                channel_id.get(),
-                &change_draft.text(channel_id),
-                text,
-                first_change.replace(false),
-            );
-
-            change_draft.set(channel_id, text);
-
-            let has_text = !text.trim().is_empty();
-            if has_text_draft.peek() != has_text {
-                has_text_draft.set(has_text);
-                let current_toggle = send_toggle_draft.peek();
-                send_toggle_draft.set(current_toggle.set(has_text));
-            }
-        })
-        .on_focus_change(move |focused| {
-            focus_draft.set(focused);
-        })
-        .on_submit(move |content: String| {
-            let content = emoji_skin::strip_tones(&content).into_owned();
-
-            submit_draft.clear(channel_id);
-            typing_local::stopped(channel_id.get());
-
-            if slash_commands::try_send(&submit_env, &submit_channel, &content) {
-                return;
-            }
-
-            reply::take_for_send(channel_id);
-
-            match submit_attachments.begin_send(channel_id, content.clone()) {
-                Some((nonce, files)) => {
-                    (submit_attachments.backend.send)(channel_id, nonce, content, files);
-                    jump_to_present(&submit_scroll, channel_id);
-                }
-                None => {
-                    let _ = submit_tx.send((channel_id, content));
-                }
-            }
-        })
-        .paste_override({
-            let attachments = attachments.clone();
-            Rc::new(move || {
-                can_attach && attachments::paste_from_clipboard(&attachments, channel_id)
-            }) as Rc<dyn Fn() -> bool>
-        })
-        .submit_when_empty({
-            let attachments = attachments.clone();
-            Rc::new(move || attachments.count(channel_id) > 0) as Rc<dyn Fn() -> bool>
-        })
-        .autocomplete(autocomplete_triggers(state, channel, colors, menu_env))
-        .popup_outset(popup_outset)
-        .build()
-        .dom_id("composer-input")
-        .bind_image(images_ready.clone(), || None)
-        .on_context_menu(|x, y| context_menu::open(x, y, context_menus::composer_items))
-        .class(composer_class);
+            })
+            .paste_override({
+                let attachments = attachments.clone();
+                Rc::new(move || {
+                    can_attach
+                        && attachments::paste_from_clipboard(
+                            &attachments,
+                            channel_id,
+                        )
+                }) as Rc<dyn Fn() -> bool>
+            })
+            .submit_when_empty({
+                let attachments = attachments.clone();
+                Rc::new(move || attachments.count(channel_id) > 0)
+                    as Rc<dyn Fn() -> bool>
+            })
+            .autocomplete(autocomplete_triggers(
+                state, channel, colors, menu_env,
+            ))
+            .popup_outset(popup_outset)
+            .build()
+            .dom_id("composer-input")
+            .bind_image(images_ready.clone(), || None)
+            .on_context_menu(|x, y| {
+                context_menu::open(x, y, context_menus::composer_items)
+            })
+            .class(composer_class);
 
     let input = if initial_focused {
         input.wants_focus()
@@ -3754,10 +4157,12 @@ fn build_composer(
     };
     composer_box = composer_box.class(message_list::COMPOSER_LINE);
     if !can_attach {
-        composer_box = composer_box.class(message_list::COMPOSER_LINE_SANS_ATTACH);
+        composer_box =
+            composer_box.class(message_list::COMPOSER_LINE_SANS_ATTACH);
     }
 
-    let command_frame: Signal<AbsoluteRect> = signal::signal(AbsoluteRect::default());
+    let command_frame: Signal<AbsoluteRect> =
+        signal::signal(AbsoluteRect::default());
     let mut command_bar: Option<Node> = None;
     if let Some(active) = command_composer::active(channel_id) {
         let ctx = command_composer::Ctx {
@@ -3851,7 +4256,10 @@ fn build_composer(
         ))
         .child(composer_box);
     // The fade is first so the composer box paints over it, as on Discord.
-    let mut row = div().class(row_class).child(typing_bar::fade()).child(pill);
+    let mut row = div()
+        .class(row_class)
+        .child(typing_bar::fade())
+        .child(pill);
     if !in_command {
         // Top-layer like the emoji picker and attach menu, so the message list can't paint over it.
         row = row.child(
@@ -3867,26 +4275,31 @@ fn build_composer(
         row = row.child(
             Node::new("div", primitives::TopLayerWidget)
                 .class(classes_commands_panel::CMD_PANEL_HOLDER)
-                .child(time_panel::panel(time_ctx.clone(), command_frame.clone())),
+                .child(time_panel::panel(
+                    time_ctx.clone(),
+                    command_frame.clone(),
+                )),
         );
     }
 
     if has_picker {
         let on_insert = emoji_picker.on_insert.clone();
         let open_after_emoji_pick = emoji_picker.open.clone();
-        let on_pick_emoji: Rc<dyn Fn(String, bool)> = Rc::new(move |text: String, shift: bool| {
-            on_insert(format!("{text} "));
-            if !shift {
-                open_after_emoji_pick.set(false);
-            }
-        });
+        let on_pick_emoji: Rc<dyn Fn(String, bool)> =
+            Rc::new(move |text: String, shift: bool| {
+                on_insert(format!("{text} "));
+                if !shift {
+                    open_after_emoji_pick.set(false);
+                }
+            });
 
         let send_tx = compose_tx.clone();
         let open_after_gif_pick = emoji_picker.open.clone();
-        let on_pick_gif: Rc<dyn Fn(String)> = Rc::new(move |gif_url: String| {
-            let _ = send_tx.send((channel_id, gif_url));
-            open_after_gif_pick.set(false);
-        });
+        let on_pick_gif: Rc<dyn Fn(String)> =
+            Rc::new(move |gif_url: String| {
+                let _ = send_tx.send((channel_id, gif_url));
+                open_after_gif_pick.set(false);
+            });
 
         let picker_state = emoji_picker.clone();
         let images = images.clone();
@@ -3897,11 +4310,15 @@ fn build_composer(
                 return div();
             }
 
-            let nitro = picker_env.state.users.current.with_untracked(|u| {
-                u.as_ref()
-                    .and_then(|u| u.premium_type)
-                    .is_some_and(|t| t > 0)
-            });
+            let nitro = picker_env
+                .state
+                .users
+                .current
+                .with_untracked(|u| {
+                    u.as_ref()
+                        .and_then(|u| u.premium_type)
+                        .is_some_and(|t| t > 0)
+                });
             let custom = emoji_picker::CustomEmojiSource::new(
                 &picker_env,
                 picker_guild,
@@ -3951,27 +4368,35 @@ pub fn attach_menu(
         if !state.menu_open.get() {
             return div();
         }
-        let entry =
-            |icon_path: Icon, label: &str, enabled: bool, on_click: Option<Box<dyn FnMut()>>| {
-                let mut props = ButtonProps::default()
-                    .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![cls::ATTACH_MENU_ITEM.to_string()]);
-                if let Some(on_click) = on_click {
-                    props = props.on_click(on_click);
-                }
-                let mut item = props
-                    .build()
-                    .child(icon(icon_path, ui::TEXT_SECONDARY).class(cls::ATTACH_MENU_ICON))
-                    .child(
-                        TextProps::styled(label.to_string(), TextVariant::TEXT_SM_MEDIUM)
-                            .color(TEXT_STRONG)
-                            .build(),
-                    );
-                if !enabled {
-                    item = item.class(cls::ATTACH_MENU_ITEM_DISABLED);
-                }
-                item
-            };
+        let entry = |icon_path: Icon,
+                     label: &str,
+                     enabled: bool,
+                     on_click: Option<Box<dyn FnMut()>>| {
+            let mut props = ButtonProps::default()
+                .variant(ButtonVariant::Bare)
+                .extra_classes(vec![cls::ATTACH_MENU_ITEM.to_string()]);
+            if let Some(on_click) = on_click {
+                props = props.on_click(on_click);
+            }
+            let mut item = props
+                .build()
+                .child(
+                    icon(icon_path, ui::TEXT_SECONDARY)
+                        .class(cls::ATTACH_MENU_ICON),
+                )
+                .child(
+                    TextProps::styled(
+                        label.to_string(),
+                        TextVariant::TEXT_SM_MEDIUM,
+                    )
+                    .color(TEXT_STRONG)
+                    .build(),
+                );
+            if !enabled {
+                item = item.class(cls::ATTACH_MENU_ITEM_DISABLED);
+            }
+            item
+        };
         let upload = {
             let state = state.clone();
             Box::new(move || {
@@ -4049,10 +4474,13 @@ mod new_messages_bar_tests {
     }
 
     #[test]
-    fn the_bar_counts_the_messages_and_says_since_when_with_the_date_only_when_it_was_not_today() {
+    fn the_bar_counts_the_messages_and_says_since_when_with_the_date_only_when_it_was_not_today()
+     {
         let since = local(8, 9, 48).timestamp_millis();
         let today = local(8, 15, 0);
-        let text = |count, estimated, now| new_messages_text(count, estimated, since, now);
+        let text = |count, estimated, now| {
+            new_messages_text(count, estimated, since, now)
+        };
 
         assert!(
             text(4, false, today).starts_with("4 new messages since "),

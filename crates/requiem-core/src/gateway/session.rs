@@ -1,5 +1,7 @@
-use std::mem;
-use std::sync::RwLock;
+use std::{
+    mem,
+    sync::RwLock,
+};
 
 use serde_json::{
     Value,
@@ -13,7 +15,10 @@ pub fn close_code_ends_session(code: u16) -> bool {
 static CURRENT_ID: RwLock<Option<String>> = RwLock::new(None);
 
 pub fn current_id() -> Option<String> {
-    CURRENT_ID.read().ok().and_then(|id| id.clone())
+    CURRENT_ID
+        .read()
+        .ok()
+        .and_then(|id| id.clone())
 }
 
 fn publish_id(id: Option<&str>) {
@@ -72,13 +77,16 @@ impl Session {
             session_id: Option<String>,
             resume_gateway_url: Option<String>,
         }
-        let ready: MinimalReady = serde_json::from_str(ready).unwrap_or(MinimalReady {
-            session_id: None,
-            resume_gateway_url: None,
-        });
+        let ready: MinimalReady =
+            serde_json::from_str(ready).unwrap_or(MinimalReady {
+                session_id: None,
+                resume_gateway_url: None,
+            });
         publish_id(ready.session_id.as_deref());
         self.id = ready.session_id;
-        self.resume_url = ready.resume_gateway_url.filter(|url| !url.is_empty());
+        self.resume_url = ready
+            .resume_gateway_url
+            .filter(|url| !url.is_empty());
     }
 
     pub fn urls(
@@ -88,9 +96,13 @@ impl Session {
         let mut urls = Vec::with_capacity(2);
         if self.can_resume() {
             if let Some(resume) = &self.resume_url {
-                let query = default_url.split_once('?').map(|(_, query)| query);
+                let query = default_url
+                    .split_once('?')
+                    .map(|(_, query)| query);
                 let url = match (resume.contains('?'), query) {
-                    (false, Some(query)) => format!("{}/?{query}", resume.trim_end_matches('/')),
+                    (false, Some(query)) => {
+                        format!("{}/?{query}", resume.trim_end_matches('/'))
+                    }
                     _ => resume.clone(),
                 };
                 if url != default_url {
@@ -151,7 +163,8 @@ mod tests {
     }
 
     #[test]
-    fn a_resume_url_gets_the_query_of_the_configured_one_and_the_configured_one_is_the_fallback() {
+    fn a_resume_url_gets_the_query_of_the_configured_one_and_the_configured_one_is_the_fallback()
+     {
         let mut session = Session::default();
         let default = "wss://gateway.example/?v=9&encoding=json";
         assert_eq!(
@@ -167,7 +180,8 @@ mod tests {
         );
 
         session.on_ready_raw(
-            &json!({ "session_id": "abc", "resume_gateway_url": default }).to_string(),
+            &json!({ "session_id": "abc", "resume_gateway_url": default })
+                .to_string(),
         );
         assert_eq!(session.urls(default), [default]);
     }

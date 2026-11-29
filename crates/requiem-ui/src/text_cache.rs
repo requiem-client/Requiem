@@ -1,7 +1,9 @@
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
+use std::{
+    collections::hash_map::DefaultHasher,
+    hash::{
+        Hash,
+        Hasher,
+    },
 };
 
 use moka::sync::Cache;
@@ -37,7 +39,9 @@ pub struct MeasureCache {
 impl MeasureCache {
     pub fn new(max_capacity: u64) -> Self {
         Self {
-            cache: Cache::builder().max_capacity(max_capacity).build(),
+            cache: Cache::builder()
+                .max_capacity(max_capacity)
+                .build(),
         }
     }
 
@@ -59,7 +63,8 @@ impl MeasureCache {
             return (f32::from_bits(w), f32::from_bits(h));
         }
         let (w, h) = compute();
-        self.cache.insert(measure_key, (w.to_bits(), h.to_bits()));
+        self.cache
+            .insert(measure_key, (w.to_bits(), h.to_bits()));
         (w, h)
     }
 }

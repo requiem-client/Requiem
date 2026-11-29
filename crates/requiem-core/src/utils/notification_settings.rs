@@ -1,7 +1,9 @@
-use std::sync::RwLock;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::sync::{
+    RwLock,
+    atomic::{
+        AtomicU64,
+        Ordering,
+    },
 };
 
 use serde::{
@@ -9,7 +11,9 @@ use serde::{
     Serialize,
 };
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Reactions {
     #[default]
@@ -18,7 +22,9 @@ pub enum Reactions {
     Never,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum TtsMessages {
     AllChannels,
@@ -82,7 +88,9 @@ pub fn get() -> NotificationSettings {
     {
         return settings.clone();
     }
-    let mut slot = SETTINGS.write().expect("notification settings poisoned");
+    let mut slot = SETTINGS
+        .write()
+        .expect("notification settings poisoned");
     slot.get_or_insert_with(|| {
         super::prefs::load()
             .notification_settings
@@ -97,7 +105,9 @@ pub fn version() -> u64 {
 
 pub fn update(change: impl FnOnce(&mut NotificationSettings)) {
     let saved = {
-        let mut slot = SETTINGS.write().expect("notification settings poisoned");
+        let mut slot = SETTINGS
+            .write()
+            .expect("notification settings poisoned");
         let settings = slot.get_or_insert_with(|| {
             super::prefs::load()
                 .notification_settings

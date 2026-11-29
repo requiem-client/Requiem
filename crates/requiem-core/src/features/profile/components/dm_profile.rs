@@ -1,70 +1,76 @@
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-    popover_backdrop,
-};
-use requiem_ui::icons;
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    PresenceStatus,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+        popover_backdrop,
+    },
+    icons,
+    node::Node,
+    widget::primitives::{
+        ImageWidget,
+        PresenceStatus,
+    },
 };
 use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models;
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::relationships::{
-    FRIEND,
-    location,
-};
-use crate::state::{
-    AppState,
-    DmChannel,
-};
-use crate::ui::classes::{
-    dm_profile as cls,
-    member_list as member_list_cls,
-    profile_popout,
-};
-use crate::ui::member_list::MemberListState;
-use crate::ui::profile_popout::{
-    ColorBoxWidget,
-    FullProfileTab,
-    FullProfileTarget,
-    ProfilePopoutState,
-    ProfileSurface,
-    badges_row,
-    banner_buttons,
-    banner_color,
-    friend_menu,
-    load_profile,
-    more_menu,
-    separator_dot,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-    channel_sidebar,
-    profile_card,
-    user_avatar_props,
-};
-use crate::utils::{
-    guild,
-    time,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models,
+    query::QueryClient,
+    rest::{
+        HttpClient,
+        endpoints::relationships::{
+            FRIEND,
+            location,
+        },
+    },
+    state::{
+        AppState,
+        DmChannel,
+    },
+    ui::{
+        Fonts,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        channel_sidebar,
+        classes::{
+            dm_profile as cls,
+            member_list as member_list_cls,
+            profile_popout,
+        },
+        member_list::MemberListState,
+        profile_card,
+        profile_popout::{
+            ColorBoxWidget,
+            FullProfileTab,
+            FullProfileTarget,
+            ProfilePopoutState,
+            ProfileSurface,
+            badges_row,
+            banner_buttons,
+            banner_color,
+            friend_menu,
+            load_profile,
+            more_menu,
+            separator_dot,
+        },
+        user_avatar_props,
+    },
+    utils::{
+        guild,
+        time,
+    },
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -97,12 +103,18 @@ pub fn build(
         return panel;
     };
 
-    let banner_image =
-        profile.user.banner.as_deref().and_then(|hash| {
-            images.get_or_decode_image(&backend.banner_url(profile.user.id, hash))
+    let banner_image = profile
+        .user
+        .banner
+        .as_deref()
+        .and_then(|hash| {
+            images
+                .get_or_decode_image(&backend.banner_url(profile.user.id, hash))
         });
     let banner = match banner_image {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::BANNER),
+        Some(image) => {
+            Node::new("div", ImageWidget::new(Some(image))).class(cls::BANNER)
+        }
         None => {
             let color = banner_color(
                 profile.user.id,
@@ -116,17 +128,22 @@ pub fn build(
         }
     };
 
-    let mut avatar_props = user_avatar_props(profile.user.id, &profile.user.discriminator, fonts);
+    let mut avatar_props =
+        user_avatar_props(profile.user.id, &profile.user.discriminator, fonts);
     if let Some(image) = profile
         .user
         .avatar
         .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(profile.user.id, hash)))
+        .and_then(|hash| {
+            images
+                .get_or_decode_image(&backend.avatar_url(profile.user.id, hash))
+        })
     {
         avatar_props = avatar_props.image(image);
     }
     let status = state.user_presence.of(user_id).status;
-    let avatar = avatar_with_status(avatar_props, AvatarStatusSize::Px80, Some(status));
+    let avatar =
+        avatar_with_status(avatar_props, AvatarStatusSize::Px80, Some(status));
 
     let relationship = state.relationships.kind_of(user_id);
     let display_name = profile
@@ -155,9 +172,12 @@ pub fn build(
         .line_clamp(1_u32)
         .build();
     let mut username_row = div().class(cls::USERNAME_ROW).child(
-        TextProps::styled(profile.user.username.clone(), TextVariant::TEXT_SM_NORMAL)
-            .color(TEXT_STRONG)
-            .build(),
+        TextProps::styled(
+            profile.user.username.clone(),
+            TextVariant::TEXT_SM_NORMAL,
+        )
+        .color(TEXT_STRONG)
+        .build(),
     );
     if let Some(pronouns) = profile
         .user_profile
@@ -165,12 +185,17 @@ pub fn build(
         .map(|meta| meta.pronouns.trim())
         .filter(|p| !p.is_empty())
     {
-        username_row = username_row.child(separator_dot(TEXT_STRONG)).child(
-            TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
+        username_row = username_row
+            .child(separator_dot(TEXT_STRONG))
+            .child(
+                TextProps::styled(
+                    pronouns.to_string(),
+                    TextVariant::TEXT_SM_NORMAL,
+                )
                 .color(TEXT_STRONG)
                 .line_clamp(1_u32)
                 .build(),
-        );
+            );
     }
     if let Some(badges) = badges_row(&profile, images, backend) {
         username_row = username_row.child(badges);
@@ -190,12 +215,22 @@ pub fn build(
             })
         })
         .build()
-        .child(icon(icons::PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON));
+        .child(
+            icon(icons::PAPER_PLUS, TEXT_SECONDARY)
+                .class(profile_popout::NOTE_ICON),
+        );
     let note = TooltipProps::default()
-        .text(requiem_i18n::t!("full-profile-note-only-visible-to-you").to_string())
+        .text(
+            requiem_i18n::t!("full-profile-note-only-visible-to-you")
+                .to_string(),
+        )
         .build(note);
-    let name_row = div().class(cls::NAME_ROW).children([name, note]);
-    let info = div().class(cls::INFO).children([name_row, username_row]);
+    let name_row = div()
+        .class(cls::NAME_ROW)
+        .children([name, note]);
+    let info = div()
+        .class(cls::INFO)
+        .children([name_row, username_row]);
 
     let section = |title: String, body: Node| {
         div().class(cls::SECTION).children([
@@ -209,7 +244,13 @@ pub fn build(
     if !profile.user.bio.trim().is_empty() {
         card = card.child(section(
             requiem_i18n::t!("full-profile-bio").to_string(),
-            profile_card::bio_text(&profile.user.bio, 14.0, 18.0, images, backend),
+            profile_card::bio_text(
+                &profile.user.bio,
+                14.0,
+                18.0,
+                images,
+                backend,
+            ),
         ));
     }
     card = card.child(section(
@@ -222,7 +263,9 @@ pub fn build(
         .build(),
     ));
 
-    let mut body = div().class(cls::BODY).children([info, card]);
+    let mut body = div()
+        .class(cls::BODY)
+        .children([info, card]);
     let mutual_guilds: Vec<_> = profile
         .mutual_guilds
         .as_deref()
@@ -231,7 +274,13 @@ pub fn build(
         .filter_map(|m| state.guilds.find(m.id))
         .collect();
     if !mutual_guilds.is_empty() {
-        body = body.child(mutual_servers(&mutual_guilds, ui, popout, images, backend));
+        body = body.child(mutual_servers(
+            &mutual_guilds,
+            ui,
+            popout,
+            images,
+            backend,
+        ));
     }
 
     let open = popout.overlays.clone();
@@ -240,7 +289,10 @@ pub fn build(
             .variant(ButtonVariant::Secondary)
             .size(ButtonSize::Medium)
             .full_width(true)
-            .label(requiem_i18n::t!("profile-popout-view-full-profile").to_string())
+            .label(
+                requiem_i18n::t!("profile-popout-view-full-profile")
+                    .to_string(),
+            )
             .on_click(move || {
                 open.open_full_profile(FullProfileTarget {
                     user_id,
@@ -253,7 +305,8 @@ pub fn build(
             .build(),
     );
 
-    let mut panel = panel.children([header, div().class(cls::SCROLL).child(body), footer]);
+    let mut panel =
+        panel.children([header, div().class(cls::SCROLL).child(body), footer]);
     if popout.overlays.friend_menu_open.get() {
         panel = panel.children(friend_menu(
             user_id,
@@ -316,7 +369,10 @@ fn mutual_servers(
         .build()
         .children([
             TextProps::styled(
-                requiem_i18n::t!("dm-profile-mutual-servers", count = guilds.len()),
+                requiem_i18n::t!(
+                    "dm-profile-mutual-servers",
+                    count = guilds.len()
+                ),
                 TextVariant::TEXT_SM_MEDIUM,
             )
             .color(TEXT_STRONG)
@@ -328,13 +384,15 @@ fn mutual_servers(
     if expanded {
         let mut list = div().class(cls::MUTUALS_LIST);
         for guild in guilds {
-            let (on_open, guild_id) = (popout.overlays.on_open_guild.clone(), guild.id);
+            let (on_open, guild_id) =
+                (popout.overlays.on_open_guild.clone(), guild.id);
             let mut tile = match guild.icon.as_deref().and_then(|hash| {
-                images.get_or_decode_image(&backend.guild_icon_url(guild.id, hash))
+                images.get_or_decode_image(
+                    &backend.guild_icon_url(guild.id, hash),
+                )
             }) {
-                Some(image) => {
-                    Node::new("div", ImageWidget::new(Some(image))).class(cls::GUILD_ICON)
-                }
+                Some(image) => Node::new("div", ImageWidget::new(Some(image)))
+                    .class(cls::GUILD_ICON),
                 None => div()
                     .class(cls::GUILD_ICON)
                     .class(cls::GUILD_ACRONYM)
@@ -362,11 +420,14 @@ fn mutual_servers(
                     .build()
                     .children([
                         tile,
-                        TextProps::styled(guild.name.clone(), TextVariant::TEXT_MD_MEDIUM)
-                            .color(TEXT_STRONG)
-                            .line_clamp(1_u32)
-                            .build()
-                            .class(cls::GUILD_NAME),
+                        TextProps::styled(
+                            guild.name.clone(),
+                            TextVariant::TEXT_MD_MEDIUM,
+                        )
+                        .color(TEXT_STRONG)
+                        .line_clamp(1_u32)
+                        .build()
+                        .class(cls::GUILD_NAME),
                     ]),
             );
         }
@@ -403,7 +464,11 @@ fn build_group(
     .class(member_list_cls::GROUP_LABEL);
     let mut column = div()
         .class(member_list_cls::LIST)
-        .child(div().class(member_list_cls::GROUP).child(label));
+        .child(
+            div()
+                .class(member_list_cls::GROUP)
+                .child(label),
+        );
     for id in ids {
         let Some(user) = state.users.get(id) else {
             continue;
@@ -411,27 +476,38 @@ fn build_group(
         let status = state.user_presence.of(id).status;
         let offline = status == PresenceStatus::Offline;
         let mut props = user_avatar_props(user.id, &user.discriminator, fonts);
-        if let Some(image) = user
-            .avatar
-            .as_deref()
-            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-        {
+        if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+            images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+        }) {
             props = props.image(image);
         }
 
-        let avatar =
-            avatar_with_status(props, AvatarStatusSize::Px32, (!offline).then_some(status))
-                .class(member_list_cls::AVATAR_WRAP);
-        let name = TextProps::styled(state.users.display_name(&user), TextVariant::TEXT_MD_MEDIUM)
-            .line_clamp(1_u32)
-            .color(TEXT_SUBTLE)
-            .build()
-            .class(member_list_cls::NAME);
-        let inner = div().class(member_list_cls::ROW_INNER).child(avatar).child(
-            div()
-                .class(member_list_cls::NAMES)
-                .child(div().class(member_list_cls::NAME_ROW).child(name)),
-        );
+        let avatar = avatar_with_status(
+            props,
+            AvatarStatusSize::Px32,
+            (!offline).then_some(status),
+        )
+        .class(member_list_cls::AVATAR_WRAP);
+        let name = TextProps::styled(
+            state.users.display_name(&user),
+            TextVariant::TEXT_MD_MEDIUM,
+        )
+        .line_clamp(1_u32)
+        .color(TEXT_SUBTLE)
+        .build()
+        .class(member_list_cls::NAME);
+        let inner = div()
+            .class(member_list_cls::ROW_INNER)
+            .child(avatar)
+            .child(
+                div()
+                    .class(member_list_cls::NAMES)
+                    .child(
+                        div()
+                            .class(member_list_cls::NAME_ROW)
+                            .child(name),
+                    ),
+            );
         let overlays = popout.overlays.clone();
         let mut row = ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -452,10 +528,12 @@ fn build_group(
         }
         column = column.child(row);
     }
-    div().class(member_list_cls::PANEL).child(
-        ScrollViewProps::default()
-            .build()
-            .class(member_list_cls::SCROLL)
-            .child(column),
-    )
+    div()
+        .class(member_list_cls::PANEL)
+        .child(
+            ScrollViewProps::default()
+                .build()
+                .class(member_list_cls::SCROLL)
+                .child(column),
+        )
 }

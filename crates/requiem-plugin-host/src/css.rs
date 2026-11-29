@@ -89,12 +89,14 @@ pub fn scope_stylesheet(
                 ));
                 continue;
             }
-            selectors.push(format!("{root} {}", prefix_classes(selector, &prefix)));
+            selectors
+                .push(format!("{root} {}", prefix_classes(selector, &prefix)));
         }
         if selectors.is_empty() {
             continue;
         }
-        let declarations = scope_declarations(&body, &prefix, &keyframe_names, &mut warnings);
+        let declarations =
+            scope_declarations(&body, &prefix, &keyframe_names, &mut warnings);
         out.push_str(&format!("{} {{{declarations}}}\n", selectors.join(", ")));
     }
     Scoped { css: out, warnings }
@@ -124,7 +126,10 @@ fn scope_declarations(
             value = value
                 .split_whitespace()
                 .map(|word| {
-                    if keyframes.iter().any(|k| k == word.trim_end_matches(',')) {
+                    if keyframes
+                        .iter()
+                        .any(|k| k == word.trim_end_matches(','))
+                    {
                         format!("{prefix}-{word}")
                     } else {
                         word.to_string()
@@ -148,9 +153,9 @@ fn prefix_classes(
     while let Some(c) = chars.next() {
         out.push(c);
         if c == '.'
-            && chars
-                .peek()
-                .is_some_and(|n| n.is_ascii_alphabetic() || *n == '-' || *n == '_')
+            && chars.peek().is_some_and(|n| {
+                n.is_ascii_alphabetic() || *n == '-' || *n == '_'
+            })
         {
             out.push_str(prefix);
             out.push('-');
@@ -189,7 +194,8 @@ fn split_blocks(css: &str) -> Vec<(String, String)> {
             '}' if depth > 0 => {
                 depth -= 1;
                 if depth == 0 {
-                    blocks.push((mem::take(&mut prelude), mem::take(&mut body)));
+                    blocks
+                        .push((mem::take(&mut prelude), mem::take(&mut body)));
                 } else {
                     body.push(c);
                 }
@@ -227,16 +233,24 @@ fn names_html_or_body(selector: &str) -> bool {
     let chars: Vec<char> = selector.chars().collect();
     let mut i = 0;
     while i < chars.len() {
-        if chars[i].is_ascii_alphanumeric() || chars[i] == '-' || chars[i] == '_' {
+        if chars[i].is_ascii_alphanumeric()
+            || chars[i] == '-'
+            || chars[i] == '_'
+        {
             let start = i;
             while i < chars.len()
-                && (chars[i].is_ascii_alphanumeric() || chars[i] == '-' || chars[i] == '_')
+                && (chars[i].is_ascii_alphanumeric()
+                    || chars[i] == '-'
+                    || chars[i] == '_')
             {
                 i += 1;
             }
             let word: String = chars[start..i].iter().collect();
-            let after_name_start =
-                start > 0 && matches!(chars[start - 1], '.' | '#' | ':' | '[' | '=' | '"' | '\'');
+            let after_name_start = start > 0
+                && matches!(
+                    chars[start - 1],
+                    '.' | '#' | ':' | '[' | '=' | '"' | '\''
+                );
             if !after_name_start && (word == "html" || word == "body") {
                 return true;
             }
@@ -284,11 +298,18 @@ mod tests {
             ":root { --text-default: red; }\n.x { --mine: 1; position: fixed; color: var(--text-muted); }\nbody { margin: 0 }",
         );
         assert!(
-            !scoped.css.contains("--text-default") && !scoped.css.contains("--mine"),
+            !scoped.css.contains("--text-default")
+                && !scoped.css.contains("--mine"),
             "{}",
             scoped.css
         );
-        assert!(scoped.css.contains("position: absolute"), "{}", scoped.css);
+        assert!(
+            scoped
+                .css
+                .contains("position: absolute"),
+            "{}",
+            scoped.css
+        );
         assert!(scoped.css.contains("var(--text-muted)"), "{}", scoped.css);
         assert!(!scoped.css.contains("margin"), "{}", scoped.css);
         assert_eq!(scoped.warnings.len(), 3, "{:?}", scoped.warnings);
@@ -302,7 +323,9 @@ mod tests {
             "@keyframes spin { from { opacity: 0; } to { opacity: 1; } }\n.s { animation: spin 1s linear infinite; }\n@media (x) { .y { color: red; } }",
         );
         assert!(
-            scoped.css.contains(&format!("@keyframes {p}-spin {{")),
+            scoped
+                .css
+                .contains(&format!("@keyframes {p}-spin {{")),
             "{}",
             scoped.css
         );
@@ -328,7 +351,8 @@ mod tests {
 
     #[test]
     fn comments_are_stripped() {
-        let scoped = scope_stylesheet(ID, "/* .evil { } */ .ok { color: red; }");
+        let scoped =
+            scope_stylesheet(ID, "/* .evil { } */ .ok { color: red; }");
         assert!(!scoped.css.contains("evil"));
         assert!(scoped.css.contains("-ok"));
     }

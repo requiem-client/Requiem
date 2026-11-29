@@ -1,11 +1,13 @@
-use std::sync::Arc;
-use std::sync::atomic::{
-    AtomicU32,
-    Ordering,
-};
 use std::{
     collections,
     fmt,
+    sync::{
+        Arc,
+        atomic::{
+            AtomicU32,
+            Ordering,
+        },
+    },
 };
 
 use cpal::traits::{
@@ -14,15 +16,19 @@ use cpal::traits::{
     StreamTrait,
 };
 use parking_lot::Mutex;
-use tokio::sync::mpsc;
-use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::sync::{
+    mpsc,
+    mpsc::UnboundedReceiver,
+};
 
 use super::opus::{
     FRAME_SAMPLES,
     SAMPLE_RATE,
 };
-use crate::utils::voice_settings;
-use crate::utils::voice_settings::AudioSubsystem;
+use crate::utils::{
+    voice_settings,
+    voice_settings::AudioSubsystem,
+};
 
 const OUTPUT_BUFFER_SECS: f32 = 0.25;
 
@@ -41,7 +47,9 @@ fn host(subsystem: AudioSubsystem) -> cpal::Host {
     if subsystem == AudioSubsystem::Asio {
         match cpal::host_from_id(cpal::HostId::Asio) {
             Ok(host) => return host,
-            Err(err) => log::warn!("voice: ASIO unavailable ({err}), using WASAPI"),
+            Err(err) => {
+                log::warn!("voice: ASIO unavailable ({err}), using WASAPI")
+            }
         }
     }
     let _ = subsystem;
@@ -162,7 +170,9 @@ fn resolve_device(
                     return Ok(device);
                 }
             }
-            log::warn!("voice: {which} device {wanted:?} is gone, using the default");
+            log::warn!(
+                "voice: {which} device {wanted:?} is gone, using the default"
+            );
         }
     }
     let fallback = if input {
@@ -177,7 +187,9 @@ fn resolve_device(
         } else {
             host.output_devices()
         };
-        listed.ok().and_then(|mut devices| devices.next())
+        listed
+            .ok()
+            .and_then(|mut devices| devices.next())
     });
     fallback.ok_or(AudioError::NoDevice(which))
 }
@@ -196,7 +208,11 @@ pub fn device_names(input: bool) -> Vec<String> {
     };
     listed
         .ok()
-        .map(|listed| listed.filter_map(|device| device.name().ok()).collect())
+        .map(|listed| {
+            listed
+                .filter_map(|device| device.name().ok())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -233,7 +249,9 @@ impl AudioInput {
     pub fn start(device: Option<&str>) -> Result<Self, AudioError> {
         let host = current_host();
         let device = resolve_device(&host, device, true)?;
-        let config = device.default_input_config().map_err(cpal_err)?;
+        let config = device
+            .default_input_config()
+            .map_err(cpal_err)?;
         let (rate, channels, format) = (
             config.sample_rate().0,
             config.channels(),
@@ -254,10 +272,19 @@ impl AudioInput {
         let on_samples = move |data: &[f32]| {
             let mut buf = buffer.lock();
             let (rate, channels) = (buf.device_rate, buf.device_channels);
-            push_downmixed_resampled(&mut buf.mono, data, rate, channels, SAMPLE_RATE);
+            push_downmixed_resampled(
+                &mut buf.mono,
+                data,
+                rate,
+                channels,
+                SAMPLE_RATE,
+            );
 
             while buf.mono.len() >= FRAME_SAMPLES {
-                let frame: Vec<f32> = buf.mono.drain(..FRAME_SAMPLES).collect();
+                let frame: Vec<f32> = buf
+                    .mono
+                    .drain(..FRAME_SAMPLES)
+                    .collect();
                 let _ = tx.send(frame);
             }
         };
@@ -282,8 +309,12 @@ impl AudioInput {
         let stream = match format {
             cpal::SampleFormat::F32 => input!(f32, |s: f32| s),
             cpal::SampleFormat::I16 => input!(i16, |s: i16| s as f32 / 32768.0),
-            cpal::SampleFormat::I32 => input!(i32, |s: i32| s as f32 / 2_147_483_648.0),
-            cpal::SampleFormat::U16 => input!(u16, |s: u16| (s as f32 - 32768.0) / 32768.0),
+            cpal::SampleFormat::I32 => {
+                input!(i32, |s: i32| s as f32 / 2_147_483_648.0)
+            }
+            cpal::SampleFormat::U16 => {
+                input!(u16, |s: u16| (s as f32 - 32768.0) / 32768.0)
+            }
             other => {
                 return Err(AudioError::Unsupported(
                     "input",
@@ -328,7 +359,9 @@ impl AudioOutput {
     pub fn start(device: Option<&str>) -> Result<Self, AudioError> {
         let host = current_host();
         let device = resolve_device(&host, device, false)?;
-        let config = device.default_output_config().map_err(cpal_err)?;
+        let config = device
+            .default_output_config()
+            .map_err(cpal_err)?;
         let (rate, channels, format) = (
             config.sample_rate().0,
             config.channels(),
@@ -356,7 +389,8 @@ impl AudioOutput {
                 let to_channels = buf.device_channels.max(1) as usize;
 
                 let device_frames = data.len() / to_channels;
-                let source_frames = device_frames * SAMPLE_RATE as usize / buf.device_rate as usize;
+                let source_frames = device_frames * SAMPLE_RATE as usize
+                    / buf.device_rate as usize;
                 let wanted = (source_frames * 2).min(buf.stereo.len());
                 let rendered = render_upmixed_resampled(
                     &buf.stereo[..wanted],
@@ -366,7 +400,10 @@ impl AudioOutput {
                 );
                 let len = rendered.len().min(data.len());
                 let gain = f32::from_bits(gain.load(Ordering::Relaxed));
-                for (out, sample) in data[..len].iter_mut().zip(&rendered[..len]) {
+                for (out, sample) in data[..len]
+                    .iter_mut()
+                    .zip(&rendered[..len])
+                {
                     *out = (sample * gain).clamp(-1.0, 1.0);
                 }
                 data[len..].fill(0.0);
@@ -397,9 +434,15 @@ impl AudioOutput {
         }
         let stream = match format {
             cpal::SampleFormat::F32 => output!(f32, |s: f32| s),
-            cpal::SampleFormat::I16 => output!(i16, |s: f32| (s * 32767.0) as i16),
-            cpal::SampleFormat::I32 => output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32),
-            cpal::SampleFormat::U16 => output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16),
+            cpal::SampleFormat::I16 => {
+                output!(i16, |s: f32| (s * 32767.0) as i16)
+            }
+            cpal::SampleFormat::I32 => {
+                output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32)
+            }
+            cpal::SampleFormat::U16 => {
+                output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16)
+            }
             other => {
                 return Err(AudioError::Unsupported(
                     "output",
@@ -421,7 +464,8 @@ impl AudioOutput {
         &self,
         gain: f32,
     ) {
-        self.gain.store(gain.max(0.0).to_bits(), Ordering::Relaxed);
+        self.gain
+            .store(gain.max(0.0).to_bits(), Ordering::Relaxed);
     }
 
     pub fn push(
@@ -446,12 +490,19 @@ impl AudioOutput {
             .min(buf.stereo.len())
             & !1;
         let overlap = (buf.stereo.len() - at).min(samples.len());
-        for (out, s) in buf.stereo[at..at + overlap].iter_mut().zip(samples) {
+        for (out, s) in buf.stereo[at..at + overlap]
+            .iter_mut()
+            .zip(samples)
+        {
             *out += s * volume;
         }
-        buf.stereo
-            .extend(samples[overlap..].iter().map(|s| s * volume));
-        buf.cursors.insert(source, at + samples.len());
+        buf.stereo.extend(
+            samples[overlap..]
+                .iter()
+                .map(|s| s * volume),
+        );
+        buf.cursors
+            .insert(source, at + samples.len());
 
         let max = (buf.device_rate as f32 * OUTPUT_BUFFER_SECS) as usize * 2;
         if buf.stereo.len() > max {
@@ -509,8 +560,17 @@ fn render_upmixed_resampled(
 ) -> Vec<f32> {
     let to_channels = to_channels.max(1) as usize;
 
-    let left: Vec<f32> = stereo.iter().step_by(2).copied().collect();
-    let right: Vec<f32> = stereo.iter().skip(1).step_by(2).copied().collect();
+    let left: Vec<f32> = stereo
+        .iter()
+        .step_by(2)
+        .copied()
+        .collect();
+    let right: Vec<f32> = stereo
+        .iter()
+        .skip(1)
+        .step_by(2)
+        .copied()
+        .collect();
     let mut l = Vec::new();
     let mut r = Vec::new();
     resample_into(&mut l, &left, from_rate, to_rate);
@@ -555,7 +615,13 @@ mod tests {
     #[test]
     fn a_six_input_interface_uses_its_first_pair() {
         let mut out = Vec::new();
-        push_downmixed_resampled(&mut out, &[1.0, 3.0, 9.0, 9.0, 9.0, 9.0], 48000, 6, 48000);
+        push_downmixed_resampled(
+            &mut out,
+            &[1.0, 3.0, 9.0, 9.0, 9.0, 9.0],
+            48000,
+            6,
+            48000,
+        );
         assert_eq!(out, vec![2.0]);
     }
 

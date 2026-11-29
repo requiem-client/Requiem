@@ -1,12 +1,8 @@
-use std::cell::Cell;
-use std::rc::Rc;
-
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
+use std::{
+    cell::Cell,
+    rc::Rc,
 };
+
 use skia_safe::{
     Canvas,
     Color,
@@ -17,44 +13,52 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use super::text_input::{
-    TextInputProps,
-    input_accessory,
-};
-use crate::classes::color_picker as cls;
-use crate::colors::INPUT_PLACEHOLDER;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::style::ComputedStyle;
-use crate::widget::primitives::{
-    ButtonWidget,
-    corner_radii,
-    has_any_corner_radius,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
+    text_input::{
+        TextInputProps,
+        input_accessory,
+    },
 };
 use crate::{
+    classes::color_picker as cls,
+    colors::INPUT_PLACEHOLDER,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
     icons,
+    node::Node,
     paint as crate_paint,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        primitives::{
+            ButtonWidget,
+            corner_radii,
+            has_any_corner_radius,
+        },
+    },
 };
 
 pub fn parse_hex_color(text: &str) -> Option<u32> {
@@ -120,7 +124,11 @@ pub fn hsv_to_rgb((h, s, v): Hsv) -> u32 {
         4 => (x, 0.0, c),
         _ => (c, 0.0, x),
     };
-    let channel = |value: f32| ((value + m) * 255.0).round().clamp(0.0, 255.0) as u32;
+    let channel = |value: f32| {
+        ((value + m) * 255.0)
+            .round()
+            .clamp(0.0, 255.0) as u32
+    };
     (channel(r) << 16) | (channel(g) << 8) | channel(b)
 }
 
@@ -168,7 +176,10 @@ fn fill_rounded(
     paint: &Paint,
 ) {
     if has_any_corner_radius(style) {
-        canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), paint);
+        canvas.draw_rrect(
+            RRect::new_rect_radii(bounds, &corner_radii(style)),
+            paint,
+        );
     } else {
         canvas.draw_rect(bounds, paint);
     }
@@ -244,7 +255,10 @@ impl Widget for SaturationFieldWidget {
         }
         canvas.restore();
 
-        let center = Point::new(rect.x + s * rect.width, rect.y + (1.0 - v) * rect.height);
+        let center = Point::new(
+            rect.x + s * rect.width,
+            rect.y + (1.0 - v) * rect.height,
+        );
         let mut ring = Paint::default();
         ring.set_anti_alias(true);
         ring.set_style(PaintStyle::Stroke);
@@ -306,10 +320,13 @@ impl HueSliderWidget {
         rect: AbsoluteRect,
     ) {
         let (_, s, v) = self.shared.hsv.get();
-        let fraction =
-            ((x - rect.x - HUE_INSET) / (rect.width - 2.0 * HUE_INSET).max(1.0)).clamp(0.0, 1.0);
+        let fraction = ((x - rect.x - HUE_INSET)
+            / (rect.width - 2.0 * HUE_INSET).max(1.0))
+        .clamp(0.0, 1.0);
 
-        self.shared.hsv.set(((fraction * 360.0).min(359.99), s, v));
+        self.shared
+            .hsv
+            .set(((fraction * 360.0).min(359.99), s, v));
         self.shared.commit();
     }
 }
@@ -331,7 +348,10 @@ impl Widget for HueSliderWidget {
             0xFF00FF,
             0xFF0000,
         ];
-        let colors: Vec<Color4f> = stops.iter().map(|&c| Color4f::from(rgb_color(c))).collect();
+        let colors: Vec<Color4f> = stops
+            .iter()
+            .map(|&c| Color4f::from(rgb_color(c)))
+            .collect();
         let gradient = Gradient::new(
             Colors::new(&colors, None, TileMode::Clamp, None),
             Interpolation::default(),
@@ -351,7 +371,10 @@ impl Widget for HueSliderWidget {
         }
 
         let (h, _, _) = self.shared.hsv.get();
-        let center_x = rect.x + HUE_INSET + h / 360.0 * (rect.width - 2.0 * HUE_INSET) + 2.0;
+        let center_x = rect.x
+            + HUE_INSET
+            + h / 360.0 * (rect.width - 2.0 * HUE_INSET)
+            + 2.0;
         let knob = Rect::from_xywh(center_x - 4.0, rect.y - 4.0, 8.0, 16.0);
         let mut halo = Paint::default();
         halo.set_anti_alias(true);
@@ -492,14 +515,15 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
                 .leading(leading)
                 .autofocus(autofocus)
                 .on_change(move |value: &str| {
-                    if let Some(rgb) =
-                        parse_hex_color(value).filter(|_| value.trim_start_matches('#').len() == 6)
+                    if let Some(rgb) = parse_hex_color(value)
+                        .filter(|_| value.trim_start_matches('#').len() == 6)
                     {
                         typed.set_rgb(rgb, false);
                     }
                 });
             if !plain {
-                input = input.trailing(input_accessory(icons::EYE_DROPPER, || {}));
+                input =
+                    input.trailing(input_accessory(icons::EYE_DROPPER, || {}));
             }
             input.build()
         }
@@ -511,14 +535,17 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
         suggested = suggested.child(
             Node::new(
                 "button",
-                ButtonWidget::new().with_on_click(move || shared.set_rgb(rgb, true)),
+                ButtonWidget::new()
+                    .with_on_click(move || shared.set_rgb(rgb, true)),
             )
             .class(cls::SUGGESTION)
             .style(format!("background-color: #{:06x}", rgb & 0xFFFFFF)),
         );
     }
 
-    let mut root = div().class(cls::ROOT).children([field, hue, hex_row]);
+    let mut root = div()
+        .class(cls::ROOT)
+        .children([field, hue, hex_row]);
     if !props.plain {
         root = root.child(suggested);
     }
@@ -542,7 +569,8 @@ mod tests {
     #[test]
     fn hsv_round_trips_the_live_pickers_colors() {
         for rgb in [
-            0x747C8C, 0x4EB25F, 0xB2914E, 0xB24EA1, 0x000000, 0xFFFFFF, 0x5865F2,
+            0x747C8C, 0x4EB25F, 0xB2914E, 0xB24EA1, 0x000000, 0xFFFFFF,
+            0x5865F2,
         ] {
             let back = hsv_to_rgb(rgb_to_hsv(rgb));
             for shift in [16, 8, 0] {

@@ -6,13 +6,15 @@ use anyhow::{
 };
 use tokio::process::Command;
 
-use crate::commands::asio;
-use crate::env::BuildEnv;
-use crate::util::{
-    DIM,
-    RESET,
-    step,
-    warn,
+use crate::{
+    commands::asio,
+    env::BuildEnv,
+    util::{
+        DIM,
+        RESET,
+        step,
+        warn,
+    },
 };
 
 const DESKTOP: &str = "requiem";
@@ -43,7 +45,10 @@ pub async fn cargo(
                 sdk.version,
                 env.ffmpeg
                     .as_ref()
-                    .map_or(String::new(), |f| format!(" · FFmpeg {}", f.display()))
+                    .map_or(String::new(), |f| format!(
+                        " · FFmpeg {}",
+                        f.display()
+                    ))
             ),
             _ => warn(
                 "MSVC or the Windows SDK was not found; building may fail (run `cargo requiem doctor`)",
@@ -55,7 +60,10 @@ pub async fn cargo(
     for (name, value) in env.vars() {
         command.env(name, value);
     }
-    let status = command.status().await.context("starting cargo")?;
+    let status = command
+        .status()
+        .await
+        .context("starting cargo")?;
     Ok(status.code().unwrap_or(1))
 }
 

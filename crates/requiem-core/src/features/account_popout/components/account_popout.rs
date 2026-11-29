@@ -1,65 +1,71 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
+};
 
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    MenuItem,
-    Padding,
-    PopoverProps,
-    StackProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    TooltipState,
-    div,
-    icon,
-    menu,
-    popover_backdrop,
-    status_indicator,
+use requiem_ui::{
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        MenuItem,
+        Padding,
+        PopoverProps,
+        StackProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        TooltipState,
+        div,
+        icon,
+        menu,
+        popover_backdrop,
+        status_indicator,
+    },
+    icons::{
+        CHEVRON_SMALL_RIGHT,
+        COPY,
+        PENCIL,
+        USER_CIRCLE,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
+    widget::primitives::HoverFlag,
 };
-use requiem_ui::icons::{
-    CHEVRON_SMALL_RIGHT,
-    COPY,
-    PENCIL,
-    USER_CIRCLE,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
-};
-use requiem_ui::widget::primitives::HoverFlag;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::presence::{
-    CustomStatus,
-    OwnStatus,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state::AppState;
-use crate::ui::classes::account_popout as cls;
-use crate::ui::custom_status::{
-    self,
-    BubbleActions,
-    CustomStatusModalState,
-};
-use crate::ui::profile_card::CardContainer;
-use crate::ui::profile_popout::ProfileSurface;
-use crate::ui::{
-    Fonts,
-    TEXT_SECONDARY,
-    profile_card,
-    profile_popout,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    presence::{
+        CustomStatus,
+        OwnStatus,
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state::AppState,
+    ui::{
+        Fonts,
+        TEXT_SECONDARY,
+        classes::account_popout as cls,
+        custom_status::{
+            self,
+            BubbleActions,
+            CustomStatusModalState,
+        },
+        profile_card,
+        profile_card::CardContainer,
+        profile_popout,
+        profile_popout::ProfileSurface,
+    },
 };
 
 const HOVER_LINGER: Duration = Duration::from_millis(500);
@@ -122,7 +128,8 @@ impl AccountPopoutState {
         if self.open.peek() {
             self.close();
         } else {
-            self.prompt.set(custom_status::random_prompt());
+            self.prompt
+                .set(custom_status::random_prompt());
             self.open.set(true);
         }
     }
@@ -141,7 +148,9 @@ impl AccountPopoutState {
         } else {
             let hovered = self.hovered.clone();
             self.hover_timer
-                .set(Some(set_timeout(HOVER_LINGER, move || hovered.set(false))));
+                .set(Some(set_timeout(HOVER_LINGER, move || {
+                    hovered.set(false)
+                })));
         }
     }
 
@@ -191,19 +200,22 @@ pub fn build(
     let banner_image = profile
         .as_ref()
         .and_then(|p| p.user.banner.as_deref())
-        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(user_id, hash)));
+        .and_then(|hash| {
+            images.get_or_decode_image(&backend.banner_url(user_id, hash))
+        });
     let banner_fallback = profile_popout::banner_color(
         user_id,
         &user.discriminator,
-        profile.as_ref().and_then(|p| p.user.accent_color),
+        profile
+            .as_ref()
+            .and_then(|p| p.user.accent_color),
         user.avatar.as_deref(),
         images,
         backend,
     );
-    let avatar_image = user
-        .avatar
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)));
+    let avatar_image = user.avatar.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+    });
     let view_full_profile = {
         let (ui, on_view) = (ui.clone(), ui.on_view_full_profile.clone());
         Rc::new(move || {
@@ -247,7 +259,8 @@ pub fn build(
         .child(copy);
 
     let edit_profile = {
-        let (on_edit, close, ui) = (ui.on_edit_profile.clone(), close.clone(), ui.clone());
+        let (on_edit, close, ui) =
+            (ui.on_edit_profile.clone(), close.clone(), ui.clone());
         menu_row(
             icon(PENCIL, TEXT_SECONDARY).class(cls::ITEM_ICON),
             &requiem_i18n::t!("account-popout-edit-profile"),
@@ -264,10 +277,11 @@ pub fn build(
         })
     };
     let status_row = {
-        let (open_menu, toggle_menu) = (ui.status_menu_open.clone(), ui.status_menu_open.clone());
-        let dot = div()
-            .class(cls::ITEM_ICON)
-            .child(status_indicator(status.indicator()).class(cls::STATUS_ICON));
+        let (open_menu, toggle_menu) =
+            (ui.status_menu_open.clone(), ui.status_menu_open.clone());
+        let dot = div().class(cls::ITEM_ICON).child(
+            status_indicator(status.indicator()).class(cls::STATUS_ICON),
+        );
         menu_row(
             dot,
             &status.label(),
@@ -300,7 +314,9 @@ pub fn build(
             }
         })
     };
-    let card_accounts = div().class(cls::CARD).child(switch_accounts.build(false));
+    let card_accounts = div()
+        .class(cls::CARD)
+        .child(switch_accounts.build(false));
 
     let pronouns = profile
         .as_deref()
@@ -360,7 +376,9 @@ pub fn build(
         backend,
     );
 
-    let mut layer = layer.child(popover_backdrop(move || close())).child(panel);
+    let mut layer = layer
+        .child(popover_backdrop(move || close()))
+        .child(panel);
     if status_menu_open {
         layer = layer.child(status_menu(ui).class(cls::STATUS_MENU));
     }
@@ -448,7 +466,11 @@ impl MenuRow {
             .child(self.icon)
             .child(label);
         if let Some(trailing) = self.trailing {
-            content = content.child(div().class(cls::CARET_WRAP).child(trailing));
+            content = content.child(
+                div()
+                    .class(cls::CARET_WRAP)
+                    .child(trailing),
+            );
         }
         let on_click = self.on_click;
         let mut props = ButtonProps::default()

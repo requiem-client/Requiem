@@ -1,11 +1,11 @@
-use std::collections::BTreeMap;
-use std::path::{
-    Path,
-    PathBuf,
-};
 use std::{
+    collections::BTreeMap,
     fs,
     mem,
+    path::{
+        Path,
+        PathBuf,
+    },
 };
 
 #[allow(clippy::print_stdout)]
@@ -26,10 +26,12 @@ pub fn process_crate(
             .strip_prefix(&icons_dir)
             .expect("file under icons dir")
             .to_path_buf();
-        let source = fs::read_to_string(file)
-            .unwrap_or_else(|err| panic!("requiem-icons: reading {}: {err}", file.display()));
-        let path_data = parse_svg(&source)
-            .unwrap_or_else(|err| panic!("requiem-icons: {}: {err}", file.display()));
+        let source = fs::read_to_string(file).unwrap_or_else(|err| {
+            panic!("requiem-icons: reading {}: {err}", file.display())
+        });
+        let path_data = parse_svg(&source).unwrap_or_else(|err| {
+            panic!("requiem-icons: {}: {err}", file.display())
+        });
 
         let mut modules: Vec<String> = relative
             .parent()
@@ -59,7 +61,9 @@ pub fn process_crate(
         module.icons.insert(
             name,
             (
-                relative.to_string_lossy().replace('\\', "/"),
+                relative
+                    .to_string_lossy()
+                    .replace('\\', "/"),
                 IconSource::Local(path_data),
             ),
         );
@@ -111,8 +115,9 @@ struct Module {
 
 fn remote_stems(manifest_dir: &Path) -> Vec<String> {
     let path = manifest_dir.join("../requiem-assets/src/recipes.rs");
-    let text = fs::read_to_string(&path)
-        .unwrap_or_else(|err| panic!("requiem-icons: reading {}: {err}", path.display()));
+    let text = fs::read_to_string(&path).unwrap_or_else(|err| {
+        panic!("requiem-icons: reading {}: {err}", path.display())
+    });
     let mut stems = Vec::new();
     // rustfmt breaks a long call after its opening parenthesis and puts the key on the next line.
     let mut call_open = false;
@@ -181,7 +186,11 @@ fn collect_svgs(
         let path = entry.path();
         if path.is_dir() {
             collect_svgs(&path, out);
-        } else if path.extension().and_then(|e| e.to_str()) == Some("svg") {
+        } else if path
+            .extension()
+            .and_then(|e| e.to_str())
+            == Some("svg")
+        {
             out.push(path);
         }
     }
@@ -191,15 +200,20 @@ fn remote_const_name(stem: &str) -> String {
     if !stem.contains(|c: char| c.is_ascii_uppercase()) {
         return to_screaming(stem);
     }
-    let base = stem.strip_suffix("Icon").unwrap_or(stem);
+    let base = stem
+        .strip_suffix("Icon")
+        .unwrap_or(stem);
     let chars: Vec<char> = base.chars().collect();
     let mut out = String::new();
     for (i, &c) in chars.iter().enumerate() {
-        let after_lower =
-            i > 0 && (chars[i - 1].is_ascii_lowercase() || chars[i - 1].is_ascii_digit());
+        let after_lower = i > 0
+            && (chars[i - 1].is_ascii_lowercase()
+                || chars[i - 1].is_ascii_digit());
         let starts_word = i > 0
             && chars[i - 1].is_ascii_uppercase()
-            && chars.get(i + 1).is_some_and(|n| n.is_ascii_lowercase());
+            && chars
+                .get(i + 1)
+                .is_some_and(|n| n.is_ascii_lowercase());
         if c.is_ascii_uppercase() && (after_lower || starts_word) {
             out.push('_');
         }
@@ -209,7 +223,9 @@ fn remote_const_name(stem: &str) -> String {
 }
 
 fn to_screaming(kebab: &str) -> String {
-    let name = kebab.replace(['-', ' '], "_").to_ascii_uppercase();
+    let name = kebab
+        .replace(['-', ' '], "_")
+        .to_ascii_uppercase();
 
     if name.starts_with(|c: char| c.is_ascii_digit()) {
         format!("I_{name}")
@@ -219,7 +235,9 @@ fn to_screaming(kebab: &str) -> String {
 }
 
 fn to_snake(kebab: &str) -> String {
-    kebab.replace(['-', ' '], "_").to_ascii_lowercase()
+    kebab
+        .replace(['-', ' '], "_")
+        .to_ascii_lowercase()
 }
 
 fn attributes(tag: &str) -> Vec<(String, String)> {
@@ -229,7 +247,8 @@ fn attributes(tag: &str) -> Vec<(String, String)> {
     while i < bytes.len() {
         let start = i;
         while i < bytes.len()
-            && (bytes[i].is_ascii_alphanumeric() || matches!(bytes[i], b'-' | b':' | b'_'))
+            && (bytes[i].is_ascii_alphanumeric()
+                || matches!(bytes[i], b'-' | b':' | b'_'))
         {
             i += 1;
         }
@@ -259,13 +278,20 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
         rest = &rest[open + 1..];
 
         if rest.starts_with("!--") {
-            rest = rest.find("-->").map_or("", |end| &rest[end + 3..]);
+            rest = rest
+                .find("-->")
+                .map_or("", |end| &rest[end + 3..]);
             continue;
         }
-        if rest.starts_with('?') || rest.starts_with('/') || rest.starts_with('!') {
+        if rest.starts_with('?')
+            || rest.starts_with('/')
+            || rest.starts_with('!')
+        {
             continue;
         }
-        let end = rest.find('>').ok_or("unterminated tag")?;
+        let end = rest
+            .find('>')
+            .ok_or("unterminated tag")?;
         let tag = &rest[..end];
         let name_end = tag
             .find(|c: char| c.is_whitespace() || c == '/')
@@ -277,7 +303,11 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
                 let view_box = attrs
                     .iter()
                     .find(|(k, _)| k == "viewBox")
-                    .map(|(_, v)| v.split_whitespace().collect::<Vec<_>>().join(" "));
+                    .map(|(_, v)| {
+                        v.split_whitespace()
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    });
                 if view_box.as_deref() != Some("0 0 24 24") {
                     return Err(format!(
                         "viewBox must be \"0 0 24 24\" (the engine draws 24x24 icons), found {view_box:?}"
@@ -293,14 +323,24 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
                 if d.is_empty() {
                     return Err("a <path> has an empty d attribute".to_string());
                 }
-                if attrs.iter().any(|(k, _)| k == "transform") {
-                    return Err("a <path> has a transform, which isn't supported".to_string());
+                if attrs
+                    .iter()
+                    .any(|(k, _)| k == "transform")
+                {
+                    return Err(
+                        "a <path> has a transform, which isn't supported"
+                            .to_string(),
+                    );
                 }
                 paths.push(d);
             }
             "g" => {
-                if attrs.iter().any(|(k, _)| k == "transform") {
-                    return Err("a <g> has a transform, which isn't supported".to_string());
+                if attrs
+                    .iter()
+                    .any(|(k, _)| k == "transform")
+                {
+                    return Err("a <g> has a transform, which isn't supported"
+                        .to_string());
                 }
             }
             "title" | "desc" | "defs" => {}

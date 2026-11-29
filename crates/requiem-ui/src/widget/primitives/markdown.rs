@@ -105,7 +105,11 @@ impl Default for MarkdownFeatures {
     }
 }
 
-const DELIMITERS: &[(&str, fn(&mut SpanAttrs), fn(&MarkdownFeatures) -> bool)] = &[
+const DELIMITERS: &[(
+    &str,
+    fn(&mut SpanAttrs),
+    fn(&MarkdownFeatures) -> bool,
+)] = &[
     ("**", |a| a.bold = true, |f| f.bold),
     ("~~", |a| a.strikethrough = true, |f| f.strikethrough),
     ("__", |a| a.underline = true, |f| f.underline),
@@ -132,7 +136,10 @@ pub fn plain_text(text: &str) -> String {
             if let Some(rest) = line.strip_prefix("-# ") {
                 return rest.to_string();
             }
-            let hashes = line.bytes().take_while(|b| *b == b'#').count();
+            let hashes = line
+                .bytes()
+                .take_while(|b| *b == b'#')
+                .count();
             if (1..=3).contains(&hashes) && line[hashes..].starts_with(' ') {
                 return line[hashes + 1..].to_string();
             }
@@ -148,14 +155,17 @@ pub fn plain_text(text: &str) -> String {
         ..MarkdownFeatures::ALL
     };
     // Underscores and asterisks inside a bare address belong to it.
-    let addresses: Vec<Range<usize>> = scan_urls(&joined).into_iter().map(|u| u.range).collect();
+    let addresses: Vec<Range<usize>> = scan_urls(&joined)
+        .into_iter()
+        .map(|u| u.range)
+        .collect();
     tokenize(&joined, features)
         .into_iter()
         .filter(|span| {
             !span.attrs.delimiter
-                || addresses
-                    .iter()
-                    .any(|a| a.start <= span.range.start && span.range.end <= a.end)
+                || addresses.iter().any(|a| {
+                    a.start <= span.range.start && span.range.end <= a.end
+                })
         })
         .map(|span| &joined[span.range])
         .collect()
@@ -170,7 +180,10 @@ pub fn tokenize(
     } else {
         Vec::new()
     };
-    let skip: Vec<Range<usize>> = masked.iter().map(|m| m.url_part.clone()).collect();
+    let skip: Vec<Range<usize>> = masked
+        .iter()
+        .map(|m| m.url_part.clone())
+        .collect();
     let mut raw = scan_delimited_spans(text, features, &skip);
     if features.link {
         raw.extend(scan_urls(text).into_iter().filter(|u| {
@@ -221,7 +234,8 @@ fn scan_subtext(
             let spaces = after.len() - after.trim_start_matches(' ').len();
             let content = &after[spaces..];
             if spaces > 0 && !content.is_empty() && !content.starts_with("-#") {
-                let marker = line_start + indent..line_start + indent + 2 + spaces;
+                let marker =
+                    line_start + indent..line_start + indent + 2 + spaces;
                 raw.push(Span {
                     range: marker.clone(),
                     attrs: SpanAttrs {
@@ -263,13 +277,19 @@ impl ComposerCodeBlock {
         &self,
         text_len: usize,
     ) -> Range<usize> {
-        self.open.start..self.close.as_ref().map_or(text_len, |c| c.end)
+        self.open.start
+            ..self
+                .close
+                .as_ref()
+                .map_or(text_len, |c| c.end)
     }
 }
 
 fn code_language(rest: &str) -> bool {
-    rest.bytes()
-        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'+' | b'-' | b'.' | b'#'))
+    rest.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'_' | b'+' | b'-' | b'.' | b'#')
+    })
 }
 
 fn fence_starts(text: &str) -> Vec<usize> {
@@ -291,15 +311,23 @@ fn fence_starts(text: &str) -> Vec<usize> {
 
 pub fn composer_code_blocks(text: &str) -> Vec<ComposerCodeBlock> {
     let fences = fence_starts(text);
-    let line_end = |from: usize| text[from..].find('\n').map_or(text.len(), |rel| from + rel);
+    let line_end = |from: usize| {
+        text[from..]
+            .find('\n')
+            .map_or(text.len(), |rel| from + rel)
+    };
     fences
         .chunks(2)
         .map(|pair| {
             let open = pair[0]..pair[0] + 3;
             let close = pair.get(1).map(|&c| c..c + 3);
-            let close_start = close.as_ref().map_or(text.len(), |c| c.start);
+            let close_start = close
+                .as_ref()
+                .map_or(text.len(), |c| c.start);
             let open_line_end = line_end(open.end);
-            if close_start < open_line_end || !code_language(&text[open.end..open_line_end]) {
+            if close_start < open_line_end
+                || !code_language(&text[open.end..open_line_end])
+            {
                 return ComposerCodeBlock {
                     content: open.end..close_start,
                     lang: None,
@@ -308,8 +336,8 @@ pub fn composer_code_blocks(text: &str) -> Vec<ComposerCodeBlock> {
                     close,
                 };
             }
-            let lang =
-                Some(text[open.end..open_line_end].to_ascii_lowercase()).filter(|l| !l.is_empty());
+            let lang = Some(text[open.end..open_line_end].to_ascii_lowercase())
+                .filter(|l| !l.is_empty());
             let content_start = (open_line_end + 1).min(close_start);
             let lines_end = match &close {
                 Some(_) => text[content_start..close_start]
@@ -357,7 +385,10 @@ fn scan_masked_links(text: &str) -> Vec<MaskedLink> {
             continue;
         };
         let close = label_start + close_rel;
-        if text.as_bytes()[close] != b']' || close == label_start || is_escaped(text, close) {
+        if text.as_bytes()[close] != b']'
+            || close == label_start
+            || is_escaped(text, close)
+        {
             continue;
         }
         if !text[close + 1..].starts_with('(') {
@@ -366,11 +397,13 @@ fn scan_masked_links(text: &str) -> Vec<MaskedLink> {
         // `(<url>)` is the same link with its embed suppressed.
         let angled = text[close + 2..].starts_with('<');
         let url_start = close + 2 + usize::from(angled);
-        if !(text[url_start..].starts_with("http://") || text[url_start..].starts_with("https://"))
+        if !(text[url_start..].starts_with("http://")
+            || text[url_start..].starts_with("https://"))
         {
             continue;
         }
-        let stop = |c: char| c.is_whitespace() || c == if angled { '>' } else { ')' };
+        let stop =
+            |c: char| c.is_whitespace() || c == if angled { '>' } else { ')' };
         let Some(end_rel) = text[url_start..].find(stop) else {
             continue;
         };
@@ -490,8 +523,11 @@ pub fn escape_len(
     i: usize,
 ) -> Option<usize> {
     let bytes = text.as_bytes();
-    (bytes.get(i) == Some(&b'\\') && bytes.get(i + 1).is_some_and(u8::is_ascii_punctuation))
-        .then_some(1)
+    (bytes.get(i) == Some(&b'\\')
+        && bytes
+            .get(i + 1)
+            .is_some_and(u8::is_ascii_punctuation))
+    .then_some(1)
 }
 
 pub fn is_escaped(
@@ -526,14 +562,18 @@ fn find_unescaped(
 
 const URL_PREFIXES: &[&str] = &["https://", "http://", "www.", "discord.gg/"];
 
-const URL_TRAILING_TRIM: &[char] = &['.', ',', '!', '?', ')', '*', '_', '~', '|', '`'];
+const URL_TRAILING_TRIM: &[char] =
+    &['.', ',', '!', '?', ')', '*', '_', '~', '|', '`'];
 
 fn scan_urls(text: &str) -> Vec<Span> {
     let mut spans = Vec::new();
     let mut i = 0usize;
 
     while i < text.len() {
-        let Some(&prefix) = URL_PREFIXES.iter().find(|p| text[i..].starts_with(*p)) else {
+        let Some(&prefix) = URL_PREFIXES
+            .iter()
+            .find(|p| text[i..].starts_with(*p))
+        else {
             i += next_char_len(text, i);
             continue;
         };
@@ -542,14 +582,19 @@ fn scan_urls(text: &str) -> Vec<Span> {
             && text[..i]
                 .chars()
                 .next_back()
-                .is_some_and(|c| c.is_alphanumeric() || c == '.' || c == '-' || c == '/')
+                .is_some_and(|c| {
+                    c.is_alphanumeric() || c == '.' || c == '-' || c == '/'
+                })
         {
             i += next_char_len(text, i);
             continue;
         }
         let mut end = i + prefix.len();
         while end < text.len() {
-            let ch = text[end..].chars().next().expect("end < len");
+            let ch = text[end..]
+                .chars()
+                .next()
+                .expect("end < len");
             if ch.is_whitespace() {
                 break;
             }
@@ -557,7 +602,9 @@ fn scan_urls(text: &str) -> Vec<Span> {
         }
 
         let mut trimmed_end = end;
-        if text[i..trimmed_end].ends_with(')') && !text[i..trimmed_end].contains('(') {
+        if text[i..trimmed_end].ends_with(')')
+            && !text[i..trimmed_end].contains('(')
+        {
             trimmed_end -= 1;
         }
         while trimmed_end > i {
@@ -701,7 +748,10 @@ fn next_char_len(
     text: &str,
     at: usize,
 ) -> usize {
-    text[at..].chars().next().map_or(1, char::len_utf8)
+    text[at..]
+        .chars()
+        .next()
+        .map_or(1, char::len_utf8)
 }
 
 pub(crate) fn visible_subranges(
@@ -758,9 +808,21 @@ mod tests {
         };
         let text = "[first](<https://example.com/a/1>) \u{2022} [second](https://example.com/b)";
         let spans = masked(text);
-        assert!(spans.contains(&(link, "first", Some("https://example.com/a/1"))));
-        assert!(spans.contains(&(delim(), "](<https://example.com/a/1>)", None)));
-        assert!(spans.contains(&(link, "second", Some("https://example.com/b"))));
+        assert!(spans.contains(&(
+            link,
+            "first",
+            Some("https://example.com/a/1")
+        )));
+        assert!(spans.contains(&(
+            delim(),
+            "](<https://example.com/a/1>)",
+            None
+        )));
+        assert!(spans.contains(&(
+            link,
+            "second",
+            Some("https://example.com/b")
+        )));
         assert!(spans.contains(&(plain(), " \u{2022} ", None)));
     }
 
@@ -841,8 +903,16 @@ mod tests {
         };
         let spans = kinds(text);
         assert_eq!(spans.first(), Some(&(delim(), "*")));
-        assert!(spans.iter().any(|(a, t)| a.delimiter && *t == "\\"));
-        assert!(spans.iter().any(|(a, t)| *a == italic && t.contains('b')));
+        assert!(
+            spans
+                .iter()
+                .any(|(a, t)| a.delimiter && *t == "\\")
+        );
+        assert!(
+            spans
+                .iter()
+                .any(|(a, t)| *a == italic && t.contains('b'))
+        );
     }
 
     #[test]
@@ -974,7 +1044,10 @@ b"
 
     #[test]
     fn plain_text_is_one_span() {
-        assert_eq!(kinds("just plain text"), vec![(plain(), "just plain text")]);
+        assert_eq!(
+            kinds("just plain text"),
+            vec![(plain(), "just plain text")]
+        );
     }
 
     #[test]

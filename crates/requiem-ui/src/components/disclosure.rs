@@ -1,22 +1,24 @@
 use skia_safe::font_style::Weight;
 
-use super::container::div;
-use super::select::OnToggle;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::disclosure as classes_disclosure;
-use crate::font_system::TextFonts;
-use crate::icons::CHEVRON_LARGE_DOWN;
-use crate::node::Node;
-use crate::widget::primitives::{
-    ButtonWidget,
-    ChevronWidget,
+use super::{
+    container::div,
+    select::OnToggle,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::disclosure as classes_disclosure,
     colors,
     font_system,
+    font_system::TextFonts,
+    icons::CHEVRON_LARGE_DOWN,
+    node::Node,
+    widget::primitives::{
+        ButtonWidget,
+        ChevronWidget,
+    },
 };
 
 pub struct DisclosureProps {
@@ -59,16 +61,18 @@ pub fn disclosure(props: DisclosureProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let toggle = props.on_toggle.0.clone();
 
-    let mut labels = div().class(classes_disclosure::LABELS).child(
-        text(TextProps {
-            content: props.title,
-            size: 16.0,
-            weight: Weight::MEDIUM.into(),
-            fonts: Some(fonts.clone()),
-            ..Default::default()
-        })
-        .class(classes_disclosure::TITLE),
-    );
+    let mut labels = div()
+        .class(classes_disclosure::LABELS)
+        .child(
+            text(TextProps {
+                content: props.title,
+                size: 16.0,
+                weight: Weight::MEDIUM.into(),
+                fonts: Some(fonts.clone()),
+                ..Default::default()
+            })
+            .class(classes_disclosure::TITLE),
+        );
     if let Some(description) = props.description {
         labels = labels.child(
             text(TextProps {
@@ -90,12 +94,18 @@ pub fn disclosure(props: DisclosureProps) -> Node {
     .child(
         Node::new(
             "span",
-            ChevronWidget::new(CHEVRON_LARGE_DOWN, colors::TEXT_SUBTLE, props.open),
+            ChevronWidget::new(
+                CHEVRON_LARGE_DOWN,
+                colors::TEXT_SUBTLE,
+                props.open,
+            ),
         )
         .class(classes_disclosure::CHEVRON),
     );
 
-    let mut root = div().class(classes_disclosure::ROOT).child(header);
+    let mut root = div()
+        .class(classes_disclosure::ROOT)
+        .child(header);
     if props.open {
         root = root.child(
             div()

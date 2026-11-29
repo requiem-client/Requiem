@@ -1,34 +1,40 @@
-use std::rc;
-use std::time::Duration;
-
-use requiem_ui::colors;
-use requiem_ui::components::{
-    AvatarProps,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::{
-    AvatarShape,
-    ImageWidget,
+use std::{
+    rc,
+    time::Duration,
 };
 
-use crate::models::marker;
-use crate::rest::endpoints::invites::{
-    self,
-    InvitePreview,
+use requiem_ui::{
+    colors,
+    components::{
+        AvatarProps,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    widget::primitives::{
+        AvatarShape,
+        ImageWidget,
+    },
 };
-use crate::ui::channel_sidebar;
-use crate::ui::classes::invite_embed as cls;
-use crate::ui::context_menus::MenuEnv;
-use crate::utils::time;
+
 use crate::{
     models,
+    models::marker,
+    rest::endpoints::invites::{
+        self,
+        InvitePreview,
+    },
     ui,
+    ui::{
+        channel_sidebar,
+        classes::invite_embed as cls,
+        context_menus::MenuEnv,
+    },
+    utils::time,
 };
 
 pub fn cards(
@@ -52,18 +58,28 @@ fn card(
 ) -> Option<Node> {
     let http = env.http.clone()?;
     let fetch_code = code.to_string();
-    let result = env.queries.query::<InvitePreview, _, String>(
-        &format!("invite:{code}"),
-        Duration::from_secs(300),
-        move || async move { invites::fetch_preview(&http, &fetch_code).await },
-    );
+    let result =
+        env.queries
+            .query::<InvitePreview, _, String>(
+                &format!("invite:{code}"),
+                Duration::from_secs(300),
+                move || async move {
+                    invites::fetch_preview(&http, &fetch_code).await
+                },
+            );
     let preview = result.data?;
 
     let mut banner = div().class(cls::INVITE_BANNER);
-    if let Some(image) = preview.banner.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.guild_banner_url(preview.guild_id, hash))
-    }) {
+    if let Some(image) = preview
+        .banner
+        .as_deref()
+        .and_then(|hash| {
+            env.images.get_or_decode_image(
+                &env.backend
+                    .guild_banner_url(preview.guild_id, hash),
+            )
+        })
+    {
         banner = Node::new(
             "div",
             ImageWidget::new(Some(image))
@@ -82,19 +98,29 @@ fn card(
         .fallback_initial(acronym)
         .fallback_background(colors::SURFACE_HIGH)
         .shape(AvatarShape::RoundedSquare(0.25));
-    if let Some(image) = preview.icon.as_deref().and_then(|hash| {
-        env.images
-            .get_or_decode_image(&env.backend.guild_icon_url(preview.guild_id, hash))
-    }) {
+    if let Some(image) = preview
+        .icon
+        .as_deref()
+        .and_then(|hash| {
+            env.images.get_or_decode_image(
+                &env.backend
+                    .guild_icon_url(preview.guild_id, hash),
+            )
+        })
+    {
         icon = icon.image(image);
     }
-    let avatar_row = div().class(cls::INVITE_AVATAR_ROW).child(
-        div().class(cls::INVITE_AVATAR_RING).child(
-            icon.typeface(fonts.typeface.clone())
-                .build()
-                .class(cls::INVITE_AVATAR),
-        ),
-    );
+    let avatar_row = div()
+        .class(cls::INVITE_AVATAR_ROW)
+        .child(
+            div()
+                .class(cls::INVITE_AVATAR_RING)
+                .child(
+                    icon.typeface(fonts.typeface.clone())
+                        .build()
+                        .class(cls::INVITE_AVATAR),
+                ),
+        );
 
     let mut name_row = div().class(cls::INVITE_NAME_ROW).child(
         TextProps::styled(preview.name.clone(), TextVariant::TEXT_MD_SEMIBOLD)
@@ -127,7 +153,8 @@ fn card(
     if let Some(members) = preview.members {
         stats = stats.child(stat(
             cls::INVITE_DOT_TOTAL,
-            requiem_i18n::t!("invite-embed-members", count = members).to_string(),
+            requiem_i18n::t!("invite-embed-members", count = members)
+                .to_string(),
         ));
     }
     let established = TextProps::styled(
@@ -148,7 +175,11 @@ fn card(
         .state
         .guilds
         .list
-        .with_untracked(|guilds| guilds.iter().any(|guild| guild.id == preview.guild_id));
+        .with_untracked(|guilds| {
+            guilds
+                .iter()
+                .any(|guild| guild.id == preview.guild_id)
+        });
     let button = if is_member {
         let (open_guild, guild_id) = (open_guild.clone(), preview.guild_id);
         ButtonProps::default()
@@ -181,10 +212,14 @@ fn card(
             })
             .build()
     };
-    Some(div().class(cls::INVITE_CARD).children([
-        banner,
-        avatar_row,
-        header,
-        div().class(cls::INVITE_BUTTON_ROW).child(button),
-    ]))
+    Some(
+        div().class(cls::INVITE_CARD).children([
+            banner,
+            avatar_row,
+            header,
+            div()
+                .class(cls::INVITE_BUTTON_ROW)
+                .child(button),
+        ]),
+    )
 }

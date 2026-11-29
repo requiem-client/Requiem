@@ -1,9 +1,13 @@
 use serde_json::Value;
 
 use super::super::HttpClient;
-use crate::models::Id;
-use crate::models::id::marker::GuildMarker;
-use crate::state::wire::UserGuildSettingsEntry;
+use crate::{
+    models::{
+        Id,
+        id::marker::GuildMarker,
+    },
+    state::wire::UserGuildSettingsEntry,
+};
 
 pub async fn update(
     http: &HttpClient,
@@ -19,5 +23,8 @@ pub async fn update(
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    response.json().await.map_err(|e| e.to_string())
+    response
+        .json()
+        .await
+        .map_err(|e| e.to_string())
 }

@@ -1,18 +1,20 @@
-use std::fs::{
-    self,
-    File,
+use std::{
+    fs::{
+        self,
+        File,
+    },
+    io::{
+        self,
+        Read,
+        Write,
+    },
+    path::{
+        Component,
+        Path,
+        PathBuf,
+    },
+    time::Duration,
 };
-use std::io::{
-    self,
-    Read,
-    Write,
-};
-use std::path::{
-    Component,
-    Path,
-    PathBuf,
-};
-use std::time::Duration;
 
 use anyhow::{
     Context,
@@ -33,7 +35,8 @@ use crate::util::{
 };
 
 const SDK_URL: &str = "https://download.steinberg.net/sdk_downloads/ASIO-SDK_2.3.4_2025-10-15.zip";
-const SDK_SHA256: &str = "d5ebf0c20dd2c5f43771fd0c1418f4b361bf52434ee670097cfa6b3a335e2eca";
+const SDK_SHA256: &str =
+    "d5ebf0c20dd2c5f43771fd0c1418f4b361bf52434ee670097cfa6b3a335e2eca";
 const SDK_LABEL: &str = "Steinberg ASIO SDK 2.3.4";
 
 const REQUIRED: &[&str] = &[
@@ -43,9 +46,11 @@ const REQUIRED: &[&str] = &[
 ];
 
 pub fn present(root: &Path) -> bool {
-    REQUIRED
-        .iter()
-        .all(|rel| root.join("vendor/ASIOSDK").join(rel).is_file())
+    REQUIRED.iter().all(|rel| {
+        root.join("vendor/ASIOSDK")
+            .join(rel)
+            .is_file()
+    })
 }
 
 pub async fn ensure(root: &Path) -> Result<()> {
@@ -126,8 +131,10 @@ async fn download(zip_path: &Path) -> Result<()> {
         bail!("ASIO SDK zip hash is {hash}, expected {SDK_SHA256}");
     }
     let partial = zip_path.with_extension("partial");
-    fs::write(&partial, &bytes).with_context(|| format!("writing {}", partial.display()))?;
-    fs::rename(&partial, zip_path).with_context(|| format!("writing {}", zip_path.display()))?;
+    fs::write(&partial, &bytes)
+        .with_context(|| format!("writing {}", partial.display()))?;
+    fs::rename(&partial, zip_path)
+        .with_context(|| format!("writing {}", zip_path.display()))?;
     ok(&format!(
         "downloaded {} ({})",
         zip_path.display(),
@@ -174,8 +181,10 @@ fn extract(
     zip_path: &Path,
     dest: &Path,
 ) -> Result<()> {
-    let mut archive = zip::ZipArchive::new(File::open(zip_path).context("opening ASIO SDK zip")?)
-        .context("ASIO SDK zip is not a zip")?;
+    let mut archive = zip::ZipArchive::new(
+        File::open(zip_path).context("opening ASIO SDK zip")?,
+    )
+    .context("ASIO SDK zip is not a zip")?;
     if archive.len() > 2_000 {
         bail!("ASIO SDK zip has {} entries", archive.len());
     }
@@ -189,11 +198,12 @@ fn extract(
         if entry.is_symlink() {
             bail!("ASIO SDK zip contains a symlink ({})", entry.name());
         }
-        let name = entry
-            .enclosed_name()
-            .with_context(|| format!("zip entry `{}` escapes the archive", entry.name()))?;
-        let parts = safe_components(&name)
-            .with_context(|| format!("zip entry `{}` is not a safe path", entry.name()))?;
+        let name = entry.enclosed_name().with_context(|| {
+            format!("zip entry `{}` escapes the archive", entry.name())
+        })?;
+        let parts = safe_components(&name).with_context(|| {
+            format!("zip entry `{}` is not a safe path", entry.name())
+        })?;
         total = total.saturating_add(entry.size());
         if total > 40 * 1024 * 1024 {
             bail!("ASIO SDK zip unpacks to more than 40 MiB");
@@ -257,10 +267,13 @@ fn safe_components(path: &Path) -> Option<Vec<String>> {
 fn find_sdk_root(extracted: &Path) -> Result<PathBuf> {
     let mut stack = vec![extracted.to_path_buf()];
     while let Some(dir) = stack.pop() {
-        if dir.join("common/asio.h").is_file() && dir.join("host/asiodrivers.h").is_file() {
+        if dir.join("common/asio.h").is_file()
+            && dir.join("host/asiodrivers.h").is_file()
+        {
             return Ok(dir);
         }
-        let entries = fs::read_dir(&dir).with_context(|| format!("reading {}", dir.display()))?;
+        let entries = fs::read_dir(&dir)
+            .with_context(|| format!("reading {}", dir.display()))?;
         for entry in entries {
             let entry = entry?;
             if entry.file_type()?.is_dir() {
@@ -281,15 +294,18 @@ fn install(
     if dest.exists() {
         let stale = dest.with_extension("old");
         let _ = fs::remove_dir_all(&stale);
-        fs::rename(dest, &stale).with_context(|| format!("replacing {}", dest.display()))?;
+        fs::rename(dest, &stale)
+            .with_context(|| format!("replacing {}", dest.display()))?;
         if let Err(err) = fs::rename(&partial, dest) {
             let _ = fs::rename(&stale, dest);
-            return Err(err).with_context(|| format!("installing {}", dest.display()));
+            return Err(err)
+                .with_context(|| format!("installing {}", dest.display()));
         }
         let _ = fs::remove_dir_all(&stale);
     } else if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent)?;
-        fs::rename(&partial, dest).with_context(|| format!("installing {}", dest.display()))?;
+        fs::rename(&partial, dest)
+            .with_context(|| format!("installing {}", dest.display()))?;
     }
     Ok(())
 }

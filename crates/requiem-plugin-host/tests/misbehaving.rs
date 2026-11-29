@@ -1,13 +1,13 @@
-use std::path::PathBuf;
-use std::sync::{
-    Arc,
-    Mutex,
-};
-use std::time::Instant;
 use std::{
     env,
     fs,
+    path::PathBuf,
     process,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Instant,
 };
 
 use requiem_plugin_host::{
@@ -37,7 +37,10 @@ impl HostServices for Services {
         _level: LogLevel,
         message: &str,
     ) {
-        self.logs.lock().unwrap().push(message.to_string());
+        self.logs
+            .lock()
+            .unwrap()
+            .push(message.to_string());
     }
     fn overlay(
         &self,
@@ -80,12 +83,16 @@ fn item(message: MessageData) -> IncomingItem {
 const ID: &str = "dev.requiem.misbehaving";
 
 fn host(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
-    let root = env::temp_dir().join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
+    let root = env::temp_dir()
+        .join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     let services = Arc::new(Services::default());
     let host = PluginHost::new(&root, services.clone()).unwrap();
-    host.install_dir(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/misbehaving"))
-        .unwrap();
+    host.install_dir(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/misbehaving"),
+    )
+    .unwrap();
     host.set_permission(ID, "messages.intercept-incoming", true)
         .unwrap();
     host.set_permission(ID, "messages.intercept-outgoing", true)
@@ -138,7 +145,10 @@ fn an_endless_loop_is_cut_off_at_the_budget() {
 #[test]
 fn running_out_of_memory_is_contained() {
     let (host, _services, root) = host("oom");
-    assert!(host.render_view(ID, "settings", "{}").is_err());
+    assert!(
+        host.render_view(ID, "settings", "{}")
+            .is_err()
+    );
     let _ = fs::remove_dir_all(root);
 }
 

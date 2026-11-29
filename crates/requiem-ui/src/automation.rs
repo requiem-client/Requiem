@@ -1,46 +1,48 @@
-use std::collections::HashMap;
-use std::io::{
-    BufRead,
-    BufReader,
-    Write,
-};
-use std::net::{
-    TcpListener,
-    TcpStream,
-};
-use std::sync::mpsc::{
-    self,
-    Receiver,
-    Sender,
-};
 use std::{
+    collections::HashMap,
     env,
+    io::{
+        BufRead,
+        BufReader,
+        Write,
+    },
+    net::{
+        TcpListener,
+        TcpStream,
+    },
+    sync::mpsc::{
+        self,
+        Receiver,
+        Sender,
+    },
     thread,
 };
 
-use base64::Engine;
-use base64::engine::general_purpose;
+use base64::{
+    Engine,
+    engine::general_purpose,
+};
 use serde_json::{
     Value,
     json,
 };
 use slotmap::Key;
 
-use crate::app::FileDrop;
-use crate::event::{
-    MouseButton,
-    NamedKey,
-    UiEvent,
-};
-use crate::keymap::Chord;
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     app,
+    app::FileDrop,
+    event::{
+        MouseButton,
+        NamedKey,
+        UiEvent,
+    },
+    keymap::Chord,
     paint,
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub const DEFAULT_PORT: u16 = 9231;
@@ -132,7 +134,9 @@ fn handle_connection(
                     Err(_) => return,
                 }
             }
-            Err(err) => json!({"ok": false, "error": format!("invalid JSON: {err}")}),
+            Err(err) => {
+                json!({"ok": false, "error": format!("invalid JSON: {err}")})
+            }
         };
         if writeln!(writer, "{response}").is_err() {
             return;
@@ -141,7 +145,10 @@ fn handle_connection(
 }
 
 fn parse_button(value: &Value) -> MouseButton {
-    match value.get("button").and_then(Value::as_str) {
+    match value
+        .get("button")
+        .and_then(Value::as_str)
+    {
         Some("right") => MouseButton::Right,
         Some("middle") => MouseButton::Middle,
         _ => MouseButton::Left,
@@ -190,7 +197,10 @@ fn dump_node(
     rects: &HashMap<WidgetId, AbsoluteRect>,
 ) -> Value {
     let node = &tree.nodes[id];
-    let rect = rects.get(&id).copied().unwrap_or_default();
+    let rect = rects
+        .get(&id)
+        .copied()
+        .unwrap_or_default();
     json!({
         "id": id.data().as_ffi(),
         "tag": node.tag,
@@ -202,7 +212,8 @@ fn dump_node(
     })
 }
 
-pub type MouseDownHook = Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>;
+pub type MouseDownHook =
+    Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>;
 
 fn press(
     tree: &mut WidgetTree,
@@ -231,7 +242,10 @@ fn execute(
     mouse_down: &mut MouseDownHook,
     cmd: &Value,
 ) -> Value {
-    let name = cmd.get("cmd").and_then(Value::as_str).unwrap_or("");
+    let name = cmd
+        .get("cmd")
+        .and_then(Value::as_str)
+        .unwrap_or("");
     match name {
         "mouse_move" => {
             let Some((x, y)) = parse_xy(cmd) else {
@@ -244,7 +258,10 @@ fn execute(
             let Some((x, y)) = parse_xy(cmd) else {
                 return bad_args();
             };
-            let shift = cmd.get("shift").and_then(Value::as_bool).unwrap_or(false);
+            let shift = cmd
+                .get("shift")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             press(tree, mouse_down, x, y, parse_button(cmd), shift);
             json!({"ok": true})
         }
@@ -269,7 +286,10 @@ fn execute(
                 return bad_args();
             };
             let button = parse_button(cmd);
-            let shift = cmd.get("shift").and_then(Value::as_bool).unwrap_or(false);
+            let shift = cmd
+                .get("shift")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             paint::dispatch_event(tree, &UiEvent::MouseMoved { x, y });
             press(tree, mouse_down, x, y, button, shift);
             paint::dispatch_event(tree, &UiEvent::MouseUp { x, y, button });
@@ -280,10 +300,19 @@ fn execute(
             let Some((x, y)) = parse_xy(cmd) else {
                 return bad_args();
             };
-            let delta_x = cmd.get("delta_x").and_then(Value::as_f64).unwrap_or(0.0) as f32;
-            let delta_y = cmd.get("delta_y").and_then(Value::as_f64).unwrap_or(0.0) as f32;
+            let delta_x = cmd
+                .get("delta_x")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0) as f32;
+            let delta_y = cmd
+                .get("delta_y")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0) as f32;
 
-            let precise = !cmd.get("notch").and_then(Value::as_bool).unwrap_or(false);
+            let precise = !cmd
+                .get("notch")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             paint::dispatch_event(
                 tree,
                 &UiEvent::Scroll {
@@ -310,7 +339,11 @@ fn execute(
         }
 
         "modifiers" => {
-            app::set_shift(cmd.get("shift").and_then(Value::as_bool).unwrap_or(false));
+            app::set_shift(
+                cmd.get("shift")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+            );
             json!({"ok": true})
         }
         "key" => {
@@ -320,11 +353,17 @@ fn execute(
             let Some(key) = parse_named_key(key_name) else {
                 return json!({"ok": false, "error": format!("unknown key: {key_name}")});
             };
-            let shift = cmd.get("shift").and_then(Value::as_bool).unwrap_or(false);
+            let shift = cmd
+                .get("shift")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             if key == NamedKey::Tab {
                 paint::dispatch_tab(tree, shift);
             } else if !app::run_named_key_hook(tree, key) {
-                paint::dispatch_key_event(tree, &UiEvent::KeyDown { key, shift });
+                paint::dispatch_key_event(
+                    tree,
+                    &UiEvent::KeyDown { key, shift },
+                );
             }
             json!({"ok": true})
         }
@@ -341,12 +380,22 @@ fn execute(
         }
 
         "file_drop" => {
-            let shift = cmd.get("shift").and_then(Value::as_bool).unwrap_or(false);
-            match cmd.get("phase").and_then(Value::as_str).unwrap_or("drop") {
+            let shift = cmd
+                .get("shift")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            match cmd
+                .get("phase")
+                .and_then(Value::as_str)
+                .unwrap_or("drop")
+            {
                 "hover" => app::run_file_drop_hook(tree, FileDrop::Hovered),
                 "cancel" => app::run_file_drop_hook(tree, FileDrop::Cancelled),
                 _ => {
-                    let Some(paths) = cmd.get("paths").and_then(Value::as_array) else {
+                    let Some(paths) = cmd
+                        .get("paths")
+                        .and_then(Value::as_array)
+                    else {
                         return json!({"ok": false, "error": "missing \"paths\""});
                     };
                     for path in paths.iter().filter_map(Value::as_str) {

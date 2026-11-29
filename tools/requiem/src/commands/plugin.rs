@@ -1,13 +1,13 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::process::Stdio;
-use std::sync::Arc;
 use std::{
     env,
     fs,
+    path::{
+        Path,
+        PathBuf,
+    },
     process,
+    process::Stdio,
+    sync::Arc,
 };
 
 use anyhow::{
@@ -23,12 +23,14 @@ use requiem_plugin_host::{
 use serde_json::Value;
 use tokio::process::Command;
 
-use crate::env::BuildEnv;
-use crate::util::{
-    hint,
-    ok,
-    step,
-    warn,
+use crate::{
+    env::BuildEnv,
+    util::{
+        hint,
+        ok,
+        step,
+        warn,
+    },
 };
 
 const TARGET: &str = "wasm32-wasip2";
@@ -64,7 +66,10 @@ pub async fn build(
     for (name, value) in BuildEnv::discover().vars() {
         command.env(name, value);
     }
-    let output = command.output().await.context("starting cargo")?;
+    let output = command
+        .output()
+        .await
+        .context("starting cargo")?;
     if !output.status.success() {
         bail!("cargo build failed");
     }
@@ -81,7 +86,9 @@ pub async fn build(
             m["reason"] == "compiler-artifact"
                 && m["manifest_path"]
                     .as_str()
-                    .is_some_and(|path| same_file(Path::new(path), &crate_manifest))
+                    .is_some_and(|path| {
+                        same_file(Path::new(path), &crate_manifest)
+                    })
         })
         .and_then(|m| m["package_id"].as_str())
         .context("cargo reported nothing for the plugin crate")?;
@@ -111,10 +118,15 @@ pub async fn build(
 
     let target_dir = wasm
         .ancestors()
-        .find(|p| p.file_name().is_some_and(|n| n == "target"))
+        .find(|p| {
+            p.file_name()
+                .is_some_and(|n| n == "target")
+        })
         .map(Path::to_path_buf)
         .unwrap_or_else(|| dir.join("target"));
-    let package = target_dir.join("drplugin").join(&manifest.id);
+    let package = target_dir
+        .join("drplugin")
+        .join(&manifest.id);
     let _ = fs::remove_dir_all(&package);
     fs::create_dir_all(&package)?;
     fs::copy(dir.join("plugin.toml"), package.join("plugin.toml"))?;
@@ -187,7 +199,8 @@ fn check(
             Ok(())
         }
     }
-    let scratch = env::temp_dir().join(format!("requiem-plugin-check-{}", process::id()));
+    let scratch =
+        env::temp_dir().join(format!("requiem-plugin-check-{}", process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let result = (|| -> Result<()> {
         let host = PluginHost::new(&scratch, Arc::new(Quiet))?;
@@ -241,7 +254,9 @@ pub fn new(
         bail!("the name needs at least one letter or digit");
     }
     let id = id.unwrap_or_else(|| format!("dev.example.{slug}"));
-    let target = dir.unwrap_or_else(|| PathBuf::from(".")).join(&slug);
+    let target = dir
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(&slug);
     if target.exists() {
         bail!("{} already exists", target.display());
     }
@@ -254,8 +269,9 @@ pub fn new(
         .to_string_lossy()
         .replace('\\', "/");
     let crate_name = slug.replace('-', "_");
-    let in_sdk_workspace =
-        target_abs.starts_with(fs::canonicalize(sdk.join("examples")).unwrap_or_default());
+    let in_sdk_workspace = target_abs.starts_with(
+        fs::canonicalize(sdk.join("examples")).unwrap_or_default(),
+    );
 
     let files: Vec<(&str, String)> = vec![
         (

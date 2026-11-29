@@ -62,7 +62,10 @@ fn name_hash(name: &str) -> u32 {
     let len = chars.len() * 2;
     let read32 = |at: usize| chars[at] | (chars[at + 1] << 16);
     let read64 = |at: usize| {
-        chars[at] | (chars[at + 1] << 16) | (chars[at + 2] << 32) | (chars[at + 3] << 48)
+        chars[at]
+            | (chars[at + 1] << 16)
+            | (chars[at + 2] << 32)
+            | (chars[at + 3] << 48)
     };
 
     let mut seed = RAPID_SEED;
@@ -86,9 +89,18 @@ fn name_hash(name: &str) -> u32 {
         if i > 48 {
             let (mut see1, mut see2) = (seed, seed);
             loop {
-                seed = rapid_mix(read64(p) ^ RAPID_SECRET[0], read64(p + 4) ^ seed);
-                see1 = rapid_mix(read64(p + 8) ^ RAPID_SECRET[1], read64(p + 12) ^ see1);
-                see2 = rapid_mix(read64(p + 16) ^ RAPID_SECRET[2], read64(p + 20) ^ see2);
+                seed = rapid_mix(
+                    read64(p) ^ RAPID_SECRET[0],
+                    read64(p + 4) ^ seed,
+                );
+                see1 = rapid_mix(
+                    read64(p + 8) ^ RAPID_SECRET[1],
+                    read64(p + 12) ^ see1,
+                );
+                see2 = rapid_mix(
+                    read64(p + 16) ^ RAPID_SECRET[2],
+                    read64(p + 20) ^ see2,
+                );
                 p += 24;
                 i -= 48;
                 if i < 48 {
@@ -103,7 +115,10 @@ fn name_hash(name: &str) -> u32 {
                 read64(p + 4) ^ seed ^ RAPID_SECRET[1],
             );
             if i > 32 {
-                seed = rapid_mix(read64(p + 8) ^ RAPID_SECRET[2], read64(p + 12) ^ seed);
+                seed = rapid_mix(
+                    read64(p + 8) ^ RAPID_SECRET[2],
+                    read64(p + 12) ^ seed,
+                );
             }
         }
         a = read64(p + (i - 16) / 2);
@@ -113,7 +128,8 @@ fn name_hash(name: &str) -> u32 {
     b ^= seed;
     let product = u128::from(a) * u128::from(b);
     let (a, b) = (product as u64, (product >> 64) as u64);
-    let hash = rapid_mix(a ^ RAPID_SECRET[0] ^ len as u64, b ^ RAPID_SECRET[1]) & 0x00FF_FFFF;
+    let hash = rapid_mix(a ^ RAPID_SECRET[0] ^ len as u64, b ^ RAPID_SECRET[1])
+        & 0x00FF_FFFF;
     if hash == 0 { 0x0080_0000 } else { hash as u32 }
 }
 
@@ -172,7 +188,11 @@ impl HeaderMapTable {
     }
 
     fn in_order(&self) -> Vec<String> {
-        self.slots.iter().flatten().cloned().collect()
+        self.slots
+            .iter()
+            .flatten()
+            .cloned()
+            .collect()
     }
 }
 
@@ -194,9 +214,23 @@ pub fn wire_order(
         .copied()
         .filter(|n| has(n))
         .collect();
-    insertion.extend(present.iter().map(String::as_str).filter(|n| !known(n)));
-    insertion.extend(SET_AFTER_CALLER.iter().copied().filter(|n| has(n)));
-    let present_blink: Vec<&str> = BLINK_ADDED.iter().copied().filter(|n| has(n)).collect();
+    insertion.extend(
+        present
+            .iter()
+            .map(String::as_str)
+            .filter(|n| !known(n)),
+    );
+    insertion.extend(
+        SET_AFTER_CALLER
+            .iter()
+            .copied()
+            .filter(|n| has(n)),
+    );
+    let present_blink: Vec<&str> = BLINK_ADDED
+        .iter()
+        .copied()
+        .filter(|n| has(n))
+        .collect();
     let tail: Vec<&str> = AFTER_MAP
         .iter()
         .copied()
@@ -248,15 +282,19 @@ pub fn order_for(
 
 #[cfg(test)]
 mod tests {
-    use super::super::measured_wire_orders::{
-        NAMES,
-        ORDERS,
-        TAIL,
+    use super::{
+        super::measured_wire_orders::{
+            NAMES,
+            ORDERS,
+            TAIL,
+        },
+        *,
     };
-    use super::*;
 
     fn names(list: &str) -> Vec<String> {
-        list.split(',').map(str::to_string).collect()
+        list.split(',')
+            .map(str::to_string)
+            .collect()
     }
 
     const MEASURED: [(&str, bool, &str); 6] = [
@@ -320,7 +358,8 @@ mod tests {
     #[test]
     fn reproduces_every_set_of_the_exhaustive_replay() {
         let mut checked = 0;
-        for (has_content_type, has_content_length) in [(false, false), (false, true), (true, true)]
+        for (has_content_type, has_content_length) in
+            [(false, false), (false, true), (true, true)]
         {
             for logged_in in [true, false] {
                 for bits in 0..8u8 {
@@ -330,7 +369,11 @@ mod tests {
                         &[
                             &[],
                             &["x-captcha-key"],
-                            &["x-captcha-key", "x-captcha-rqtoken", "x-captcha-session-id"],
+                            &[
+                                "x-captcha-key",
+                                "x-captcha-rqtoken",
+                                "x-captcha-session-id",
+                            ],
                         ]
                     };
                     for captcha in captcha {
@@ -366,20 +409,33 @@ mod tests {
                             "user-agent",
                             "accept",
                         ]);
-                        let present: Vec<String> = present.iter().map(|n| n.to_string()).collect();
-                        let got: Vec<String> = wire_order(&present, has_content_length)
-                            .into_iter()
-                            .filter(|n| !TAIL.contains(&n.as_str()))
+                        let present: Vec<String> = present
+                            .iter()
+                            .map(|n| n.to_string())
                             .collect();
+                        let got: Vec<String> =
+                            wire_order(&present, has_content_length)
+                                .into_iter()
+                                .filter(|n| !TAIL.contains(&n.as_str()))
+                                .collect();
                         let mask = got.iter().fold(0u32, |mask, name| {
-                            mask | 1 << NAMES.iter().position(|n| n == name).unwrap()
+                            mask | 1
+                                << NAMES
+                                    .iter()
+                                    .position(|n| n == name)
+                                    .unwrap()
                         });
                         let measured = ORDERS
                             .iter()
                             .find(|(set, _)| *set == mask)
-                            .unwrap_or_else(|| panic!("no measurement for {got:?}"))
+                            .unwrap_or_else(|| {
+                                panic!("no measurement for {got:?}")
+                            })
                             .1;
-                        let want: Vec<&str> = measured.iter().map(|i| NAMES[*i as usize]).collect();
+                        let want: Vec<&str> = measured
+                            .iter()
+                            .map(|i| NAMES[*i as usize])
+                            .collect();
                         assert_eq!(
                             got, want,
                             "content-type {has_content_type}, content-length {has_content_length}, logged in {logged_in}, bits {bits:03b}, captcha {captcha:?}"

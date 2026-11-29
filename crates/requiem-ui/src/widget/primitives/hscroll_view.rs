@@ -1,5 +1,7 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use skia_safe::{
     Canvas,
@@ -9,16 +11,18 @@ use skia_safe::{
     Rect,
 };
 
-use crate::app;
-use crate::event::{
-    EventResult,
-    UiEvent,
-};
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    ScrollChild,
-    Widget,
+use crate::{
+    app,
+    event::{
+        EventResult,
+        UiEvent,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        ScrollChild,
+        Widget,
+    },
 };
 
 const TRACK_HEIGHT: f32 = 8.0;
@@ -68,7 +72,8 @@ impl Widget for HScrollWidget {
         if self.max_offset_x <= 0.0 || self.content_width <= 0.0 {
             return;
         }
-        let thumb_width = (self.viewport_width * self.viewport_width / self.content_width)
+        let thumb_width = (self.viewport_width * self.viewport_width
+            / self.content_width)
             .max(THUMB_MIN_WIDTH)
             .min(self.viewport_width);
         let travel = self.viewport_width - thumb_width;
@@ -138,7 +143,9 @@ impl Widget for HScrollWidget {
         self.viewport_width = viewport.0;
         self.content_width = content.0;
         self.max_offset_x = (content.0 - viewport.0).max(0.0);
-        self.offset_x = self.offset_x.clamp(0.0, self.max_offset_x);
+        self.offset_x = self
+            .offset_x
+            .clamp(0.0, self.max_offset_x);
         if let Some(shared) = &self.shared_offset {
             shared.set(self.offset_x);
         }

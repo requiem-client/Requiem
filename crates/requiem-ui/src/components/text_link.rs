@@ -1,22 +1,26 @@
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use super::button::OnClick;
-use super::text::{
-    TextProps,
-    text,
+use super::{
+    button::OnClick,
+    text::{
+        TextProps,
+        text,
+    },
 };
-use crate::classes::text_link as classes_text_link;
-use crate::colors::{
-    TEXT_ANCHOR,
-    TEXT_LINK,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::widget::primitives::ButtonWidget;
 use crate::{
+    classes::text_link as classes_text_link,
+    colors::{
+        TEXT_ANCHOR,
+        TEXT_LINK,
+    },
     font_system,
+    font_system::TextFonts,
+    node::Node,
     typography,
+    widget::primitives::ButtonWidget,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -108,9 +112,15 @@ pub fn text_link(props: TextLinkProps) -> Node {
     } else {
         (16.0, Weight::MEDIUM)
     };
-    let line_height = props.inline_variant.map(|variant| variant.line_height);
+    let line_height = props
+        .inline_variant
+        .map(|variant| variant.line_height);
     let mut widget = ButtonWidget::new();
-    if let Some(on_click) = props.on_click.0.filter(|_| !props.disabled) {
+    if let Some(on_click) = props
+        .on_click
+        .0
+        .filter(|_| !props.disabled)
+    {
         widget = widget.with_on_click(on_click);
     }
     let mut node = Node::new("button", widget)

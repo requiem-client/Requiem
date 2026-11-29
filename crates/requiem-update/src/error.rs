@@ -22,7 +22,9 @@ pub enum Error {
     NoArtifact(String),
     #[error("artifact is invalid: {0}")]
     BadArtifact(String),
-    #[error("the download is larger than the {expected} bytes the feed promised")]
+    #[error(
+        "the download is larger than the {expected} bytes the feed promised"
+    )]
     TooLarge { expected: u64 },
     #[error("the download has {found} bytes, the feed promised {expected}")]
     WrongSize { expected: u64, found: u64 },

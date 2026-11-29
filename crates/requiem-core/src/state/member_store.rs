@@ -1,37 +1,45 @@
-use std::collections::HashMap;
-use std::rc::Rc;
-
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use std::{
+    collections::HashMap,
+    rc::Rc,
 };
-use requiem_ui::widget::primitives;
 
-use super::member_list::MemberList;
-use super::wire::{
-    ListOpKind,
-    MemberListUpdate,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives,
 };
+
 use super::{
     Action,
     Store,
+    member_list::MemberList,
+    wire::{
+        ListOpKind,
+        MemberListUpdate,
+    },
 };
-use crate::gateway::member_requests;
-use crate::models::id::marker::{
-    GuildMarker,
-    UserMarker,
+use crate::{
+    gateway::member_requests,
+    models::{
+        GuildMember,
+        Id,
+        id::marker::{
+            GuildMarker,
+            UserMarker,
+        },
+    },
+    presence,
 };
-use crate::models::{
-    GuildMember,
-    Id,
-};
-use crate::presence;
 
 #[derive(Clone)]
 pub struct MemberStore {
-    pub by_guild: Signal<HashMap<Id<GuildMarker>, HashMap<Id<UserMarker>, GuildMember>>>,
+    pub by_guild:
+        Signal<HashMap<Id<GuildMarker>, HashMap<Id<UserMarker>, GuildMember>>>,
 
-    pub lists: Signal<HashMap<Id<GuildMarker>, HashMap<String, Rc<MemberList>>>>,
+    pub lists:
+        Signal<HashMap<Id<GuildMarker>, HashMap<String, Rc<MemberList>>>>,
 
     active_ids: Signal<HashMap<Id<GuildMarker>, String>>,
 }
@@ -71,8 +79,12 @@ impl MemberStore {
         guild_id: Id<GuildMarker>,
         user_id: Id<UserMarker>,
     ) -> Option<String> {
-        self.by_guild
-            .with_untracked(|all| all.get(&guild_id)?.get(&user_id)?.nick.clone())
+        self.by_guild.with_untracked(|all| {
+            all.get(&guild_id)?
+                .get(&user_id)?
+                .nick
+                .clone()
+        })
     }
 
     pub fn presence_of(
@@ -122,9 +134,14 @@ impl MemberStore {
                 Rc::make_mut(slot).apply(update);
             });
             if update.is_sync()
-                && self.active_ids.with_untracked(|active| {
-                    active.get(&guild_id).map(String::as_str) != Some(list_id)
-                })
+                && self
+                    .active_ids
+                    .with_untracked(|active| {
+                        active
+                            .get(&guild_id)
+                            .map(String::as_str)
+                            != Some(list_id)
+                    })
             {
                 self.active_ids.update(|active| {
                     active.insert(guild_id, list_id.to_string());
@@ -195,9 +212,11 @@ impl Store for MemberStore {
             Action::GuildMembersChunk(chunk) => self.apply_chunk(chunk),
 
             Action::ConnectionOpen { .. } => member_requests::reset(),
-            Action::Resumed => member_requests::resend_unacknowledged(|guild, user| {
-                self.is_member(Id::new(guild), Id::new(user))
-            }),
+            Action::Resumed => {
+                member_requests::resend_unacknowledged(|guild, user| {
+                    self.is_member(Id::new(guild), Id::new(user))
+                })
+            }
             _ => {}
         }
     }

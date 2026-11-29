@@ -1,7 +1,9 @@
-use std::sync::RwLock;
-use std::sync::atomic::{
-    AtomicU64,
-    Ordering,
+use std::sync::{
+    RwLock,
+    atomic::{
+        AtomicU64,
+        Ordering,
+    },
 };
 
 use serde::{
@@ -11,7 +13,9 @@ use serde::{
 
 pub const MAX_PTT_RELEASE_DELAY: u32 = 2000;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum InputMode {
     #[default]
@@ -43,11 +47,15 @@ impl InputProfile {
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|p| p.as_str() == value)
+        Self::ALL
+            .into_iter()
+            .find(|p| p.as_str() == value)
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AudioSubsystem {
     #[default]
@@ -198,7 +206,10 @@ impl VoiceSettings {
         &self,
         sound: &str,
     ) -> bool {
-        !self.disabled_sounds.iter().any(|s| s == sound)
+        !self
+            .disabled_sounds
+            .iter()
+            .any(|s| s == sound)
     }
 
     pub fn effective(&self) -> VoiceSettings {
@@ -278,10 +289,16 @@ fn load() -> VoiceSettings {
 }
 
 pub fn get() -> VoiceSettings {
-    if let Some(settings) = SETTINGS.read().expect("voice settings poisoned").as_ref() {
+    if let Some(settings) = SETTINGS
+        .read()
+        .expect("voice settings poisoned")
+        .as_ref()
+    {
         return settings.clone();
     }
-    let mut slot = SETTINGS.write().expect("voice settings poisoned");
+    let mut slot = SETTINGS
+        .write()
+        .expect("voice settings poisoned");
     slot.get_or_insert_with(load).clone()
 }
 
@@ -295,7 +312,9 @@ pub fn version() -> u64 {
 
 pub fn update(change: impl FnOnce(&mut VoiceSettings)) {
     let saved = {
-        let mut slot = SETTINGS.write().expect("voice settings poisoned");
+        let mut slot = SETTINGS
+            .write()
+            .expect("voice settings poisoned");
         let settings = slot.get_or_insert_with(load);
         change(settings);
         settings.clone()
@@ -351,7 +370,9 @@ mod tests {
         };
         let studio = studio.effective();
         assert_eq!(studio.mode_options.threshold, -84.0);
-        assert!(!studio.mode_options.auto_threshold && !studio.noise_suppression);
+        assert!(
+            !studio.mode_options.auto_threshold && !studio.noise_suppression
+        );
         assert!(!custom.effective().echo_cancellation);
     }
 }

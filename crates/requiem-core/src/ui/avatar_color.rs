@@ -1,14 +1,16 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+};
 
 use requiem_ui::widget::primitives;
-use skia_safe::image::CachingHint;
 use skia_safe::{
     AlphaType,
     Color,
     ColorType,
     Image,
     ImageInfo,
+    image::CachingHint,
 };
 
 const PALETTE_SIZE: usize = 5;
@@ -26,7 +28,10 @@ pub fn primary_color(
         return color;
     }
     let color = dominant_color(image);
-    CACHE.with(|c| c.borrow_mut().insert(url.to_string(), color));
+    CACHE.with(|c| {
+        c.borrow_mut()
+            .insert(url.to_string(), color)
+    });
     color
 }
 
@@ -54,7 +59,11 @@ pub fn default_avatar_image(background: Color) -> Option<Image> {
 }
 
 fn render_default_avatar(background: Color) -> Option<Image> {
-    primitives::render_fallback_avatar(background, super::DEFAULT_AVATAR_ICON, 256)
+    primitives::render_fallback_avatar(
+        background,
+        super::DEFAULT_AVATAR_ICON,
+        256,
+    )
 }
 
 pub fn dominant_color(image: &Image) -> Color {
@@ -62,7 +71,9 @@ pub fn dominant_color(image: &Image) -> Color {
         return Color::BLACK;
     };
     let pixels = sample_pixels(&rgba, QUALITY);
-    match quantize(&pixels, PALETTE_SIZE).and_then(|palette| palette.first().copied()) {
+    match quantize(&pixels, PALETTE_SIZE)
+        .and_then(|palette| palette.first().copied())
+    {
         Some([r, g, b]) => Color::from_rgb(r, g, b),
         None => Color::BLACK,
     }
@@ -133,7 +144,9 @@ enum Axis {
 
 impl VBox {
     fn volume(&self) -> i64 {
-        (self.r2 - self.r1 + 1) * (self.g2 - self.g1 + 1) * (self.b2 - self.b1 + 1)
+        (self.r2 - self.r1 + 1)
+            * (self.g2 - self.g1 + 1)
+            * (self.b2 - self.b1 + 1)
     }
 
     fn count(
@@ -306,14 +319,18 @@ fn median_cut(
         total += sum;
         partialsum[i as usize] = Some(total);
     }
-    let lookaheadsum: [Option<i64>; SIDE] = partialsum.map(|d| d.map(|d| total - d));
+    let lookaheadsum: [Option<i64>; SIDE] =
+        partialsum.map(|d| d.map(|d| total - d));
 
     let truthy = |arr: &[Option<i64>; SIDE], index: i64| {
-        index >= 0 && (index as usize) < SIDE && arr[index as usize].is_some_and(|v| v != 0)
+        index >= 0
+            && (index as usize) < SIDE
+            && arr[index as usize].is_some_and(|v| v != 0)
     };
 
     for i in lo..=hi {
-        if partialsum[i as usize].is_some_and(|p| p as f64 > total as f64 / 2.0) {
+        if partialsum[i as usize].is_some_and(|p| p as f64 > total as f64 / 2.0)
+        {
             let (left, right) = ((i - lo) as f64, (hi - i) as f64);
             let mut d2: i64 = if left <= right {
                 (hi - 1).min((i as f64 + right / 2.0) as i64)
@@ -431,7 +448,8 @@ fn quantize(
         FRACT_BY_POPULATIONS * max_colors as f64,
     );
 
-    let mut by_product = PQueue::new(|v: &VBox| v.count(histo_ref) * v.volume());
+    let mut by_product =
+        PQueue::new(|v: &VBox| v.count(histo_ref) * v.volume());
     while let Some(vbox) = by_count.pop() {
         by_product.push(vbox);
     }
@@ -459,7 +477,8 @@ mod tests {
             return;
         }
         let background = ui::DEFAULT_AVATAR_COLORS[0];
-        let image = default_avatar_image(background).expect("default avatar renders");
+        let image =
+            default_avatar_image(background).expect("default avatar renders");
         let rgba = read_rgba(&image).expect("pixels read");
         let white = rgba
             .chunks_exact(4)
@@ -535,13 +554,19 @@ mod tests {
             rgba.extend_from_slice(&px);
         }
         let pixels = sample_pixels(&rgba, 1);
-        assert!(pixels.iter().all(|p| *p == [200, 40, 40]));
+        assert!(
+            pixels
+                .iter()
+                .all(|p| *p == [200, 40, 40])
+        );
     }
 
     fn lcg_pixels(seed: u32) -> Vec<[u8; 3]> {
         let mut state = seed;
         let mut rand = move || {
-            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            state = state
+                .wrapping_mul(1_664_525)
+                .wrapping_add(1_013_904_223);
             state
         };
         let n = 50 + rand() % 3000;
@@ -553,8 +578,9 @@ mod tests {
             .map(|_| {
                 let (center, spread) = clusters[(rand() % k) as usize];
                 center.map(|v| {
-                    (v as i64 + (rand() % (2 * spread + 1)) as i64 - spread as i64).clamp(0, 255)
-                        as u8
+                    (v as i64 + (rand() % (2 * spread + 1)) as i64
+                        - spread as i64)
+                        .clamp(0, 255) as u8
                 })
             })
             .collect()

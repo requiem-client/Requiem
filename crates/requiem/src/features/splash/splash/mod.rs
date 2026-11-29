@@ -1,83 +1,89 @@
-use std::cell::RefCell;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
-};
 use std::{
+    cell::RefCell,
     panic,
     process,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
-use requiem_core::assets::{
-    self,
-    AssetsConfig,
-    Progress,
-    Stage,
-};
-use requiem_core::logo_video::LogoFrames;
-use requiem_core::ui::logo::{
-    Logo,
-    LogoWidget,
-};
-use requiem_core::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
 use requiem_core::{
+    assets::{
+        self,
+        AssetsConfig,
+        Progress,
+        Stage,
+    },
     logo_video,
+    logo_video::LogoFrames,
     rest,
-};
-use requiem_ui::app::{
-    App,
-    WindowAction,
-    request_window_action,
-};
-use requiem_ui::components::{
-    Align,
-    ButtonProps,
-    ButtonVariant,
-    StackProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::control::section;
-use requiem_ui::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use requiem_ui::font_system::TextFonts;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::{
-    ComputedStyle,
-    cascade,
-};
-use requiem_ui::widget::primitives::BoxWidget;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-    WidgetTree,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        logo::{
+            Logo,
+            LogoWidget,
+        },
+    },
 };
 use requiem_ui::{
+    app::{
+        App,
+        WindowAction,
+        request_window_action,
+    },
+    components::{
+        Align,
+        ButtonProps,
+        ButtonVariant,
+        StackProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    control::section,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     font_system,
+    font_system::TextFonts,
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::{
+        ComputedStyle,
+        cascade,
+    },
     theme,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        WidgetTree,
+        primitives::BoxWidget,
+    },
 };
-use skia_safe::Canvas;
-use skia_safe::font_style::Weight;
-use tokio::runtime::Runtime;
-use tokio::task;
+use skia_safe::{
+    Canvas,
+    font_style::Weight,
+};
+use tokio::{
+    runtime::Runtime,
+    task,
+};
 use winit::event_loop::EventLoopProxy;
 
-use crate::shell;
-use crate::shell::classes::splash as cls;
+use crate::{
+    shell,
+    shell::classes::splash as cls,
+};
 
 pub const FLAG: &str = "--assets-splash";
 
@@ -196,13 +202,19 @@ fn build(
                 );
             }
             card = card.child(
-                StackProps::vertical().align(Align::Center).build().child(
-                    TextProps::styled(label.clone(), TextVariant::TEXT_SM_MEDIUM)
+                StackProps::vertical()
+                    .align(Align::Center)
+                    .build()
+                    .child(
+                        TextProps::styled(
+                            label.clone(),
+                            TextVariant::TEXT_SM_MEDIUM,
+                        )
                         .line_height(((14.0_f32) * 1.35_f32).round())
                         .color(TEXT_SECONDARY)
                         .center(true)
                         .build(),
-                ),
+                    ),
             );
             let percent = (fraction.clamp(0.0, 1.0) * 100.0).round();
             card = card.child(
@@ -220,7 +232,9 @@ fn build(
                         .class(cls::TEXT_BLOCK)
                         .child(
                             TextProps::styled(
-                                requiem_i18n::t!("splash-couldn-t-start-discord"),
+                                requiem_i18n::t!(
+                                    "splash-couldn-t-start-discord"
+                                ),
                                 TextVariant::TEXT_MD_SEMIBOLD,
                             )
                             .line_height(((16.0_f32) * 1.35_f32).round())
@@ -230,7 +244,9 @@ fn build(
                         )
                         .child(
                             TextProps::new(
-                                requiem_i18n::t!("splash-its-icons-and-fonts-couldn-t"),
+                                requiem_i18n::t!(
+                                    "splash-its-icons-and-fonts-couldn-t"
+                                ),
                                 13.0_f32,
                             )
                             .line_height(((13.0_f32) * 1.35_f32).round())
@@ -254,7 +270,10 @@ fn build(
                         .child(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Primary)
-                                .label(requiem_i18n::t!("splash-retry").to_string())
+                                .label(
+                                    requiem_i18n::t!("splash-retry")
+                                        .to_string(),
+                                )
                                 .on_click({
                                     let retry = actions.retry.clone();
                                     move || retry()
@@ -264,7 +283,9 @@ fn build(
                         .child(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Secondary)
-                                .label(requiem_i18n::t!("splash-quit").to_string())
+                                .label(
+                                    requiem_i18n::t!("splash-quit").to_string(),
+                                )
                                 .on_click({
                                     let quit = actions.quit.clone();
                                     move || quit()
@@ -288,9 +309,10 @@ async fn first_stage(
     ),
     String,
 > {
-    let (manifest, source) = requiem_asset_store::fetch_manifest(http, &config.store_config())
-        .await
-        .map_err(|e| e.to_string())?;
+    let (manifest, source) =
+        requiem_asset_store::fetch_manifest(http, &config.store_config())
+            .await
+            .map_err(|e| e.to_string())?;
     let logo = load_logo(http, config, &manifest).await;
     Ok((manifest, source, logo))
 }
@@ -314,9 +336,11 @@ async fn load_logo(
             return None;
         }
     };
-    let decoded = task::spawn_blocking(move || logo_video::decode_logo_video(&path, LOGO_PX))
-        .await
-        .ok()?;
+    let decoded = task::spawn_blocking(move || {
+        logo_video::decode_logo_video(&path, LOGO_PX)
+    })
+    .await
+    .ok()?;
     match decoded {
         Ok(logo) => Some(logo),
         Err(e) => {
@@ -390,7 +414,9 @@ pub fn run(config: AssetsConfig) -> i32 {
                     label: requiem_i18n::t!("splash-starting"),
                     fraction: 0.02,
                 },
-                logo: logo.and_then(Logo::from_frames).map(Rc::new),
+                logo: logo
+                    .and_then(Logo::from_frames)
+                    .map(Rc::new),
             },
             Some((manifest, source)),
         ),
@@ -405,11 +431,16 @@ pub fn run(config: AssetsConfig) -> i32 {
     let state = Rc::new(RefCell::new(state));
     let tick: Signal<u64> = signal(0);
 
-    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> = Arc::new(Mutex::new(None));
+    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> =
+        Arc::new(Mutex::new(None));
     let send: Arc<dyn Fn(SplashEvent) + Send + Sync> = {
         let proxy_slot = proxy_slot.clone();
         Arc::new(move |event| {
-            if let Some(proxy) = proxy_slot.lock().expect("proxy slot poisoned").as_ref() {
+            if let Some(proxy) = proxy_slot
+                .lock()
+                .expect("proxy slot poisoned")
+                .as_ref()
+            {
                 let _ = proxy.send_event(event);
             }
         })
@@ -424,15 +455,22 @@ pub fn run(config: AssetsConfig) -> i32 {
                 send.clone(),
             );
             Rc::new(move || {
-                handle.spawn(attempt(http.clone(), config.clone(), send.clone()));
+                handle.spawn(attempt(
+                    http.clone(),
+                    config.clone(),
+                    send.clone(),
+                ));
             })
         },
         quit: Rc::new(|| process::exit(EXIT_QUIT)),
     };
 
-    let mut tree = WidgetTree::new(Box::new(DragRoot), ComputedStyle::default());
+    let mut tree =
+        WidgetTree::new(Box::new(DragRoot), ComputedStyle::default());
     let root = tree.root;
-    tree.nodes[root].classes.push(cls::ROOT.to_string());
+    tree.nodes[root]
+        .classes
+        .push(cls::ROOT.to_string());
     let effect = {
         let (state, tick, actions, config) =
             (state.clone(), tick.clone(), actions.clone(), config.clone());
@@ -452,14 +490,18 @@ pub fn run(config: AssetsConfig) -> i32 {
                     SplashEvent::Logo(frames) => {
                         state.logo = Logo::from_frames(frames).map(Rc::new)
                     }
-                    SplashEvent::Progress(progress) => state.phase = progress_phase(progress),
+                    SplashEvent::Progress(progress) => {
+                        state.phase = progress_phase(progress)
+                    }
                     SplashEvent::Connecting => {
                         state.phase = Phase::Working {
                             label: requiem_i18n::t!("splash-starting"),
                             fraction: 0.02,
                         }
                     }
-                    SplashEvent::Failed(message) => state.phase = Phase::Failed { message },
+                    SplashEvent::Failed(message) => {
+                        state.phase = Phase::Failed { message }
+                    }
                     SplashEvent::Done => process::exit(EXIT_READY),
                 }
             }
@@ -469,7 +511,9 @@ pub fn run(config: AssetsConfig) -> i32 {
     let app = App::new(&requiem_i18n::t!("splash-discord"), tree, on_event)
         .with_fixed_window_size(WINDOW_SIZE.0, WINDOW_SIZE.1)
         .with_frameless_window();
-    *proxy_slot.lock().expect("proxy slot poisoned") = Some(app.proxy());
+    *proxy_slot
+        .lock()
+        .expect("proxy slot poisoned") = Some(app.proxy());
 
     if let Some((manifest, source)) = pending {
         runtime.spawn(second_stage(

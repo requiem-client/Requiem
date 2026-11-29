@@ -1,36 +1,40 @@
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
 use std::{
     collections,
+    collections::hash_map::DefaultHasher,
     env,
+    hash::{
+        Hash,
+        Hasher,
+    },
 };
 
-use requiem_ui::components::{
-    TextProps,
-    TextVariant,
-    div,
+use requiem_ui::{
+    components::{
+        TextProps,
+        TextVariant,
+        div,
+    },
+    node::Node,
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::node::Node;
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
 
 use super::classes::author_style as cls;
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models;
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models,
+    models::{
+        Id,
+        Role,
+        User,
+        id::marker::{
+            GuildMarker,
+            RoleMarker,
+        },
+    },
+    state::AppState,
 };
-use crate::models::{
-    Id,
-    Role,
-    User,
-};
-use crate::state::AppState;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum NameFill {
@@ -89,7 +93,8 @@ fn spoofed_roles(
                 role.color = 0xE91E63;
                 role.colors = models::RoleColors {
                     primary_color: 0xE91E63,
-                    secondary_color: (role.position % 2 == 0).then_some(0x3498DB),
+                    secondary_color: (role.position % 2 == 0)
+                        .then_some(0x3498DB),
                     tertiary_color: None,
                 };
                 role.unicode_emoji = Some("\u{1f525}".to_string());
@@ -114,11 +119,12 @@ pub fn role_fill(role: &Role) -> Option<NameFill> {
         return None;
     }
     let primary = rgb(primary);
-    let rest: Vec<Color> = [role.colors.secondary_color, role.colors.tertiary_color]
-        .into_iter()
-        .flatten()
-        .map(rgb)
-        .collect();
+    let rest: Vec<Color> =
+        [role.colors.secondary_color, role.colors.tertiary_color]
+            .into_iter()
+            .flatten()
+            .map(rgb)
+            .collect();
     if rest.is_empty() {
         return Some(NameFill::Solid(primary));
     }
@@ -138,14 +144,18 @@ pub fn role_icon_of(role: &Role) -> Option<RoleIcon> {
             role_id: role.id,
             hash: hash.clone(),
         }),
-        (_, Some(emoji)) if !emoji.is_empty() => Some(RoleIcon::Emoji(emoji.clone())),
+        (_, Some(emoji)) if !emoji.is_empty() => {
+            Some(RoleIcon::Emoji(emoji.clone()))
+        }
         _ => None,
     }
 }
 
 /// What `<@&id>` mentions resolve to: name and color, `None` color when the
 /// role has none so the mention keeps its normal color.
-pub fn role_mention_map(roles: &[Role]) -> collections::HashMap<u64, (String, Option<Color>)> {
+pub fn role_mention_map(
+    roles: &[Role]
+) -> collections::HashMap<u64, (String, Option<Color>)> {
     roles
         .iter()
         .map(|role| {
@@ -217,7 +227,11 @@ pub fn resolve(
     if member_roles.is_empty() {
         return style;
     }
-    let held = || roles.iter().filter(|r| member_roles.contains(&r.id));
+    let held = || {
+        roles
+            .iter()
+            .filter(|r| member_roles.contains(&r.id))
+    };
     style.fill = held()
         .filter(|r| role_has_color(r))
         .max_by_key(|r| r.position)
@@ -250,9 +264,10 @@ impl AuthorStyle {
             .and_then(|t| {
                 Some(
                     images
-                        .get_or_decode_image(
-                            &backend.guild_tag_badge_url(t.guild_id, t.badge.as_deref()?),
-                        )
+                        .get_or_decode_image(&backend.guild_tag_badge_url(
+                            t.guild_id,
+                            t.badge.as_deref()?,
+                        ))
                         .is_some(),
                 )
             })
@@ -275,7 +290,10 @@ pub fn inline_name_color(
 ) -> Color {
     match fill {
         Some(NameFill::Solid(color)) => *color,
-        Some(NameFill::Gradient(colors)) => colors.first().copied().unwrap_or(default),
+        Some(NameFill::Gradient(colors)) => colors
+            .first()
+            .copied()
+            .unwrap_or(default),
         None => default,
     }
 }
@@ -324,26 +342,34 @@ pub fn tag_chip(
             TextVariant::TEXT_XS_SEMIBOLD,
             Some(cls::TAG_BADGE_12),
         ),
-        TagPlace::List => (cls::TAG_CHIP_LIST, TextVariant::TEXT_XS_SEMIBOLD, None),
+        TagPlace::List => {
+            (cls::TAG_CHIP_LIST, TextVariant::TEXT_XS_SEMIBOLD, None)
+        }
         TagPlace::Pill => (
             cls::TAG_CHIP_PILL,
             TextVariant::TEXT_XS_NORMAL,
             Some(cls::TAG_BADGE_14),
         ),
     };
-    let mut chip = div().class(cls::TAG_CHIP).class(place_class);
+    let mut chip = div()
+        .class(cls::TAG_CHIP)
+        .class(place_class);
     let badge = tag
         .badge
         .as_deref()
         .zip(badge_class)
         .and_then(|(hash, class)| {
             Some((
-                images.get_or_decode_image(&backend.guild_tag_badge_url(tag.guild_id, hash))?,
+                images.get_or_decode_image(
+                    &backend.guild_tag_badge_url(tag.guild_id, hash),
+                )?,
                 class,
             ))
         });
     if let Some((image, class)) = badge {
-        chip = chip.child(Node::new("div", ImageWidget::new(Some(image))).class(class));
+        chip = chip.child(
+            Node::new("div", ImageWidget::new(Some(image))).class(class),
+        );
     }
     chip.child(
         TextProps::styled(tag.tag.clone(), variant)
@@ -371,7 +397,8 @@ pub fn role_icon_node(
             )
         }
         RoleIcon::Image { role_id, hash } => {
-            let image = images.get_or_decode_image(&backend.role_icon_url(*role_id, hash))?;
+            let image = images
+                .get_or_decode_image(&backend.role_icon_url(*role_id, hash))?;
             Some(Node::new("div", ImageWidget::new(Some(image))).class(class))
         }
     }

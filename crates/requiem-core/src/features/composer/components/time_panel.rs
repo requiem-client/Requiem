@@ -1,54 +1,60 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+};
 
-use requiem_ui::colors::{
-    TEXT_CRITICAL,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonVariant,
-    PopoverAlign,
-    PopoverProps,
-    PopoverSide,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::event::{
-    CursorIcon,
-    NamedKey,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ClickAreaWidget;
 use requiem_ui::{
+    colors::{
+        TEXT_CRITICAL,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonVariant,
+        PopoverAlign,
+        PopoverProps,
+        PopoverSide,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
+    event::{
+        CursorIcon,
+        NamedKey,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
     timestamp,
     widget,
+    widget::primitives::ClickAreaWidget,
 };
 
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Channel,
-    Id,
-};
-use crate::ui::classes::{
-    command_composer as cls,
-    time_panel as time_panel_cls,
-};
-use crate::ui::command_composer;
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::timestamps::{
-    self,
-    Row,
+use crate::{
+    models::{
+        Channel,
+        Id,
+        id::marker::ChannelMarker,
+    },
+    ui::{
+        classes::{
+            command_composer as cls,
+            time_panel as time_panel_cls,
+        },
+        command_composer,
+        context_menus::MenuEnv,
+        timestamps::{
+            self,
+            Row,
+        },
+    },
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -144,7 +150,8 @@ fn choose(
     row: &Row,
     focus_composer: &Signal<bool>,
 ) {
-    let (Row::Format { unix, letter, .. }, Some(input)) = (row, peek(channel)) else {
+    let (Row::Format { unix, letter, .. }, Some(input)) = (row, peek(channel))
+    else {
         return;
     };
     let text = format!(
@@ -185,11 +192,15 @@ fn key(
             true
         }
         NamedKey::ArrowUp if !picks.is_empty() => {
-            SELECTED.with(|s| s.set((selected + picks.len() - 1) % picks.len()));
+            SELECTED
+                .with(|s| s.set((selected + picks.len() - 1) % picks.len()));
             true
         }
         NamedKey::Enter | NamedKey::Tab if !shift => {
-            match picks.get(selected).and_then(|i| rows.get(*i)) {
+            match picks
+                .get(selected)
+                .and_then(|i| rows.get(*i))
+            {
                 Some(row) if parsed_now().is_some() => {
                     choose(&ctx.env, channel, row, &ctx.composer_focused)
                 }
@@ -276,7 +287,9 @@ pub fn content(
         pill = pill.class(cls::CMD_PILL_ERRORED);
     }
 
-    let pill = Node::new("div", ClickAreaWidget::new().with_cursor(CursorIcon::Text)).child(pill);
+    let pill =
+        Node::new("div", ClickAreaWidget::new().with_cursor(CursorIcon::Text))
+            .child(pill);
     let mut line = div().class(cls::CMD_CONTENT_TIME);
     if !input.prefix.is_empty() {
         line = line.child(around(&input.prefix));
@@ -307,13 +320,15 @@ pub fn bar() -> Node {
         .color(TEXT_MUTED)
         .build()
     };
-    div().class(time_panel_cls::TIME_BAR).children([
-        TextProps::styled("@time".to_string(), TextVariant::TEXT_XS_BOLD)
-            .line_height(16.0_f32)
-            .color(TEXT_STRONG)
-            .build(),
-        note,
-    ])
+    div()
+        .class(time_panel_cls::TIME_BAR)
+        .children([
+            TextProps::styled("@time".to_string(), TextVariant::TEXT_XS_BOLD)
+                .line_height(16.0_f32)
+                .color(TEXT_STRONG)
+                .build(),
+            note,
+        ])
 }
 
 pub fn panel(
@@ -338,19 +353,27 @@ pub fn panel(
         let heading = if query.trim().is_empty() {
             requiem_i18n::t!("time-panel-formats").to_string()
         } else {
-            requiem_i18n::t!("time-panel-formats-for", query = query.trim()).to_string()
+            requiem_i18n::t!("time-panel-formats-for", query = query.trim())
+                .to_string()
         };
-        let mut list = div().class(time_panel_cls::TIME_LIST).child(
-            TextProps::styled(heading.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
+        let mut list = div()
+            .class(time_panel_cls::TIME_LIST)
+            .child(
+                TextProps::styled(
+                    heading.to_uppercase(),
+                    TextVariant::TEXT_XS_SEMIBOLD,
+                )
                 .line_height(16.0_f32)
                 .color(TEXT_SUBTLE)
                 .line_clamp(1_u32)
                 .build()
                 .class(time_panel_cls::TIME_HEADING),
-        );
+            );
         for (index, row) in rows.iter().enumerate() {
             match row {
-                Row::Divider => list = list.child(div().class(time_panel_cls::TIME_DIVIDER)),
+                Row::Divider => {
+                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER))
+                }
                 Row::Format {
                     unix,
                     letter,
@@ -365,19 +388,28 @@ pub fn panel(
                     .line_height(22.0_f32)
                     .color(TEXT_DEFAULT)
                     .build();
-                    let mut children = vec![div().class(time_panel_cls::TIME_TEXT_BOX).child(text)];
+                    let mut children = vec![
+                        div()
+                            .class(time_panel_cls::TIME_TEXT_BOX)
+                            .child(text),
+                    ];
                     if let Some(key) = description {
                         children.push(
-                            TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_XS_NORMAL)
-                                .line_height(16.0_f32)
-                                .color(TEXT_SUBTLE)
-                                .build()
-                                .class(time_panel_cls::TIME_DESCRIPTION),
+                            TextProps::styled(
+                                requiem_i18n::text(key),
+                                TextVariant::TEXT_XS_NORMAL,
+                            )
+                            .line_height(16.0_f32)
+                            .color(TEXT_SUBTLE)
+                            .build()
+                            .class(time_panel_cls::TIME_DESCRIPTION),
                         );
                     }
                     let mut button = ButtonProps::default()
                         .variant(ButtonVariant::Bare)
-                        .extra_classes(vec![time_panel_cls::TIME_ROW.to_string()])
+                        .extra_classes(vec![
+                            time_panel_cls::TIME_ROW.to_string(),
+                        ])
                         .on_click(move || {
                             choose(
                                 &pick_ctx.env,
@@ -389,7 +421,8 @@ pub fn panel(
                         .build()
                         .children(children);
                     if is_selected {
-                        button = button.class(time_panel_cls::TIME_ROW_SELECTED);
+                        button =
+                            button.class(time_panel_cls::TIME_ROW_SELECTED);
                     }
                     list = list.child(button);
                 }

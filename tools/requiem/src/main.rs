@@ -328,7 +328,9 @@ async fn run() -> Result<i32> {
     let cli = match cli.command {
         Cmd::Release { command } => {
             return match command {
-                ReleaseCmd::Keygen { id, out } => release::keygen(id.as_deref(), &out),
+                ReleaseCmd::Keygen { id, out } => {
+                    release::keygen(id.as_deref(), &out)
+                }
                 ReleaseCmd::Sign {
                     zip,
                     release_version,
@@ -370,7 +372,15 @@ async fn run() -> Result<i32> {
                     base,
                     token_env,
                     part_size,
-                } => release::publish(&dir, &base, token_env.as_deref(), part_size).await,
+                } => {
+                    release::publish(
+                        &dir,
+                        &base,
+                        token_env.as_deref(),
+                        part_size,
+                    )
+                    .await
+                }
                 ReleaseCmd::KeysJson { out } => release::keys_json(&out),
                 ReleaseCmd::Verify {
                     file,
@@ -391,8 +401,12 @@ async fn run() -> Result<i32> {
             release,
             extra,
         } => cargo::build(&root, package, release, extra).await,
-        Cmd::Run { release, app_args } => cargo::run(&root, release, app_args).await,
-        Cmd::Test { package, extra } => cargo::test(&root, package, extra).await,
+        Cmd::Run { release, app_args } => {
+            cargo::run(&root, release, app_args).await
+        }
+        Cmd::Test { package, extra } => {
+            cargo::test(&root, package, extra).await
+        }
         Cmd::Desktop {
             channel,
             force,
@@ -406,15 +420,21 @@ async fn run() -> Result<i32> {
         } => fingerprint::run(&root, impersonate, echo, update).await,
         Cmd::Release { .. } => unreachable!("handled above"),
         Cmd::Plugin { command } => match command {
-            PluginCmd::New { name, id, dir } => plugin::new(&root, &name, id, dir),
-            PluginCmd::Build { dir, debug } => plugin::build(&root, dir, debug).await,
+            PluginCmd::New { name, id, dir } => {
+                plugin::new(&root, &name, id, dir)
+            }
+            PluginCmd::Build { dir, debug } => {
+                plugin::build(&root, dir, debug).await
+            }
         },
         Cmd::Emoji { command } => match command {
             EmojiCmd::Vendors => emoji::vendors().await,
             EmojiCmd::Build { vendor, out, force } => {
                 emoji::build(&root, &vendor, out, force).await
             }
-            EmojiCmd::Manifest { out, all } => emoji::manifest(&root, out, all).await,
+            EmojiCmd::Manifest { out, all } => {
+                emoji::manifest(&root, out, all).await
+            }
         },
         Cmd::Assets { command } => match command {
             AssetsCmd::Resolve {
@@ -425,11 +445,22 @@ async fn run() -> Result<i32> {
                 client,
                 refresh,
                 cache,
-            } => assets::resolve(&root, base, fresh, out, build, client, refresh, cache).await,
+            } => {
+                assets::resolve(
+                    &root, base, fresh, out, build, client, refresh, cache,
+                )
+                .await
+            }
             AssetsCmd::Show { path } => assets::show(&root, path),
-            AssetsCmd::Find { d_prefix, cache } => assets::find(&root, d_prefix, cache),
-            AssetsCmd::Inventory { section, cache } => assets::inventory(&root, cache, section),
-            AssetsCmd::Svg { export, cache } => assets::svg(&root, export, cache),
+            AssetsCmd::Find { d_prefix, cache } => {
+                assets::find(&root, d_prefix, cache)
+            }
+            AssetsCmd::Inventory { section, cache } => {
+                assets::inventory(&root, cache, section)
+            }
+            AssetsCmd::Svg { export, cache } => {
+                assets::svg(&root, export, cache)
+            }
             AssetsCmd::Check { path } => assets::check(&root, path).await,
         },
     }

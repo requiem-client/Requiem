@@ -1,9 +1,11 @@
 use std::fmt;
 
-use axum::http::StatusCode;
-use axum::response::{
-    IntoResponse,
-    Response,
+use axum::{
+    http::StatusCode,
+    response::{
+        IntoResponse,
+        Response,
+    },
 };
 
 #[derive(Debug)]
@@ -52,9 +54,10 @@ impl IntoResponse for ApiError {
         )
             .into_response();
         if status == StatusCode::UNAUTHORIZED {
-            response
-                .headers_mut()
-                .insert("www-authenticate", "Bearer".parse().expect("static header"));
+            response.headers_mut().insert(
+                "www-authenticate",
+                "Bearer".parse().expect("static header"),
+            );
         }
         response
     }

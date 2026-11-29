@@ -1,20 +1,16 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
-};
 use skia_safe::{
     Canvas,
     Color,
@@ -25,45 +21,53 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
 use super::box_paint::paint_background;
-use crate::colors::{
-    SCROLLBAR_AUTO_THUMB,
-    SCROLLBAR_THIN_THUMB,
-};
-use crate::components::TopFade;
-use crate::event::{
-    EventResult,
-    MouseButton,
-    UiEvent,
-};
-use crate::scroll_animation::{
-    SpringScroll,
-    WheelAnimation,
-    smooth_scrolling,
-};
-use crate::style::{
-    ComputedStyle,
-    ScrollbarKind,
-    ScrollbarStyle,
-};
-use crate::widget::{
-    AbsoluteRect,
-    ScrollChild,
-    Widget,
-};
 use crate::{
     colors,
+    colors::{
+        SCROLLBAR_AUTO_THUMB,
+        SCROLLBAR_THIN_THUMB,
+    },
+    components::TopFade,
+    event::{
+        EventResult,
+        MouseButton,
+        UiEvent,
+    },
     paint as crate_paint,
     scroll_animation,
+    scroll_animation::{
+        SpringScroll,
+        WheelAnimation,
+        smooth_scrolling,
+    },
+    style::{
+        ComputedStyle,
+        ScrollbarKind,
+        ScrollbarStyle,
+    },
+    widget::{
+        AbsoluteRect,
+        ScrollChild,
+        Widget,
+    },
 };
 
 const THUMB_MIN_HEIGHT: f32 = 40.0;
 
 fn scrollbar_metrics(kind: ScrollbarKind) -> Option<(f32, f32, Color)> {
     match kind {
-        ScrollbarKind::Legacy | ScrollbarKind::Thin => Some((8.0, 2.0, SCROLLBAR_THIN_THUMB)),
+        ScrollbarKind::Legacy | ScrollbarKind::Thin => {
+            Some((8.0, 2.0, SCROLLBAR_THIN_THUMB))
+        }
         ScrollbarKind::Auto => Some((16.0, 4.0, SCROLLBAR_AUTO_THUMB)),
         ScrollbarKind::None => None,
     }
@@ -91,7 +95,9 @@ struct Autoscroll {
 impl Autoscroll {
     fn velocity(&self) -> f32 {
         let distance = self.pointer_y - self.anchor.1;
-        distance.signum() * (distance.abs() - AUTOSCROLL_DEAD_ZONE).max(0.0) * AUTOSCROLL_GAIN
+        distance.signum()
+            * (distance.abs() - AUTOSCROLL_DEAD_ZONE).max(0.0)
+            * AUTOSCROLL_GAIN
     }
 }
 
@@ -196,18 +202,21 @@ impl ChatMode {
         height: f32,
         children_changed: bool,
     ) -> (f32, bool) {
-        let offset =
-            if children_changed && anchor.height > 0.0 && (height - anchor.height).abs() > 0.5 {
-                top + height - (anchor.offset_from_top + anchor.height)
-            } else {
-                top - anchor.offset_from_top
-            };
+        let offset = if children_changed
+            && anchor.height > 0.0
+            && (height - anchor.height).abs() > 0.5
+        {
+            top + height - (anchor.offset_from_top + anchor.height)
+        } else {
+            top - anchor.offset_from_top
+        };
         let updated = ScrollAnchor {
             key: anchor.key.clone(),
             offset_from_top: top - offset,
             height,
         };
-        let changed = (updated.offset_from_top - anchor.offset_from_top).abs() > 0.5
+        let changed = (updated.offset_from_top - anchor.offset_from_top).abs()
+            > 0.5
             || (updated.height - anchor.height).abs() > 0.5;
         *anchor = updated;
         (offset, changed)
@@ -462,7 +471,8 @@ impl ScrollViewWidget {
         }
         let (scrollbar, _) = self.scrollbar.get();
         let (track, _, _) = scrollbar_metrics(scrollbar.kind)?;
-        let thumb_height = (self.viewport_height * self.viewport_height / self.content_height)
+        let thumb_height = (self.viewport_height * self.viewport_height
+            / self.content_height)
             .max(THUMB_MIN_HEIGHT)
             .min(self.viewport_height);
         let travel = self.viewport_height - thumb_height;
@@ -514,15 +524,21 @@ impl Widget for ScrollViewWidget {
         style: &ComputedStyle,
     ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        self.scrollbar.set((style.scrollbar, style.is_hovered));
+        self.scrollbar
+            .set((style.scrollbar, style.is_hovered));
 
-        if self.wheel.is_some() || self.autoscroll.is_some() || self.spring.is_some() {
+        if self.wheel.is_some()
+            || self.autoscroll.is_some()
+            || self.spring.is_some()
+        {
             crate_paint::animate_region(canvas, bounds);
         }
 
         paint_background(canvas, bounds, style);
 
-        if let (Some(color), width) = (style.border_top_color, style.border_top_width) {
+        if let (Some(color), width) =
+            (style.border_top_color, style.border_top_width)
+        {
             if width > 0.0 {
                 let mut paint = Paint::default();
                 paint.set_color(color);
@@ -544,13 +560,18 @@ impl Widget for ScrollViewWidget {
             if self.offset_y > 0.0 {
                 let color = match fade {
                     TopFade::Color(color) => *color,
-                    TopFade::Token(name) => colors::token(name, Color::TRANSPARENT),
+                    TopFade::Token(name) => {
+                        colors::token(name, Color::TRANSPARENT)
+                    }
                 };
                 let opaque = Color4f::from(color);
-                let transparent = Color4f::new(opaque.r, opaque.g, opaque.b, 0.0);
+                let transparent =
+                    Color4f::new(opaque.r, opaque.g, opaque.b, 0.0);
                 let colors = [opaque, transparent];
-                let gradient_colors = Colors::new(&colors, None, TileMode::Clamp, None);
-                let gradient = Gradient::new(gradient_colors, Interpolation::default());
+                let gradient_colors =
+                    Colors::new(&colors, None, TileMode::Clamp, None);
+                let gradient =
+                    Gradient::new(gradient_colors, Interpolation::default());
                 let top = (
                     Point::new(rect.x, rect.y),
                     Point::new(rect.x, rect.y + TOP_FADE_HEIGHT),
@@ -573,7 +594,8 @@ impl Widget for ScrollViewWidget {
         }
 
         let (scrollbar, hovered) = self.scrollbar.get();
-        let Some(((track_x, track), (thumb_y, thumb_height))) = self.scrollbar_geometry(rect)
+        let Some(((track_x, track), (thumb_y, thumb_height))) =
+            self.scrollbar_geometry(rect)
         else {
             return;
         };
@@ -591,7 +613,8 @@ impl Widget for ScrollViewWidget {
         let mut paint = Paint::new(Color4f::from(color), None);
         paint.set_anti_alias(true);
 
-        let bounds = Rect::from_xywh(thumb_x, thumb_y, thumb_width, thumb_height);
+        let bounds =
+            Rect::from_xywh(thumb_x, thumb_y, thumb_width, thumb_height);
         canvas.draw_rrect(
             RRect::new_rect_xy(bounds, thumb_width / 2.0, thumb_width / 2.0),
             &paint,
@@ -635,7 +658,10 @@ impl Widget for ScrollViewWidget {
         }
         self.scrollbar_geometry(rect)
             .is_some_and(|((track_x, track), _)| {
-                *x >= track_x && *x < track_x + track && *y >= rect.y && *y < rect.y + rect.height
+                *x >= track_x
+                    && *x < track_x + track
+                    && *y >= rect.y
+                    && *y < rect.y + rect.height
             })
     }
 
@@ -651,8 +677,11 @@ impl Widget for ScrollViewWidget {
             self.spring = Some(spring);
         }
         if self.owns_offset() {
-            let parked = PARKED_OFFSETS.with(|parked| parked.borrow_mut().remove(identity));
-            if let Some((offset, _)) = parked.filter(|(_, at)| at.elapsed() < PARKED_FOR) {
+            let parked = PARKED_OFFSETS
+                .with(|parked| parked.borrow_mut().remove(identity));
+            if let Some((offset, _)) =
+                parked.filter(|(_, at)| at.elapsed() < PARKED_FOR)
+            {
                 self.offset_y = offset;
             }
         }
@@ -714,15 +743,21 @@ impl Widget for ScrollViewWidget {
             }
             UiEvent::MouseMoved { y, .. } => {
                 if let Some(grab) = self.thumb_grab {
-                    if let Some((_, (_, thumb_height))) = self.scrollbar_geometry(rect) {
-                        let travel = (self.viewport_height - thumb_height).max(1.0);
-                        self.set_offset_by_user((y - rect.y - grab) / travel * self.max_offset_y);
+                    if let Some((_, (_, thumb_height))) =
+                        self.scrollbar_geometry(rect)
+                    {
+                        let travel =
+                            (self.viewport_height - thumb_height).max(1.0);
+                        self.set_offset_by_user(
+                            (y - rect.y - grab) / travel * self.max_offset_y,
+                        );
                     }
                     return EventResult::Handled;
                 }
                 if let Some(autoscroll) = &mut self.autoscroll {
                     autoscroll.pointer_y = y;
-                    autoscroll.dragged |= (y - autoscroll.anchor.1).abs() > AUTOSCROLL_DEAD_ZONE;
+                    autoscroll.dragged |=
+                        (y - autoscroll.anchor.1).abs() > AUTOSCROLL_DEAD_ZONE;
                     return EventResult::Handled;
                 }
                 return EventResult::Ignored;
@@ -732,7 +767,11 @@ impl Widget for ScrollViewWidget {
                     return EventResult::Handled;
                 }
 
-                if button == MouseButton::Middle && self.autoscroll.is_some_and(|a| a.dragged) {
+                if button == MouseButton::Middle
+                    && self
+                        .autoscroll
+                        .is_some_and(|a| a.dragged)
+                {
                     self.autoscroll = None;
                     return EventResult::Handled;
                 }
@@ -767,7 +806,11 @@ impl Widget for ScrollViewWidget {
                     .retarget(now, glide.applied + (target - self.offset_y)),
                 _ => {
                     self.wheel = Some(WheelGlide {
-                        anim: WheelAnimation::new(0.0, target - self.offset_y, now),
+                        anim: WheelAnimation::new(
+                            0.0,
+                            target - self.offset_y,
+                            now,
+                        ),
                         applied: 0.0,
                     })
                 }
@@ -815,8 +858,12 @@ impl Widget for ScrollViewWidget {
                         .find(|(k, _, _)| *k == anchor.key)
                         .map(|(_, top, height)| (*top, *height));
                     if let Some((top, height)) = found {
-                        let (offset, changed) =
-                            ChatMode::apply_anchor(anchor, top, height, children_changed);
+                        let (offset, changed) = ChatMode::apply_anchor(
+                            anchor,
+                            top,
+                            height,
+                            children_changed,
+                        );
                         self.offset_y = offset;
                         remeasured = changed;
                     }
@@ -828,7 +875,9 @@ impl Widget for ScrollViewWidget {
             }
             chat.last_max_offset = self.max_offset_y;
         }
-        self.offset_y = self.offset_y.clamp(0.0, self.max_offset_y);
+        self.offset_y = self
+            .offset_y
+            .clamp(0.0, self.max_offset_y);
 
         self.tick_wheel();
         self.tick_spring();
@@ -884,9 +933,11 @@ impl ScrollViewWidget {
 
 #[cfg(test)]
 mod wheel_tests {
-    use std::sync::Mutex;
-    use std::thread;
-    use std::time::Duration;
+    use std::{
+        sync::Mutex,
+        thread,
+        time::Duration,
+    };
 
     use skia_safe::surfaces;
 
@@ -926,7 +977,9 @@ mod wheel_tests {
 
     #[test]
     fn a_wheel_notch_glides_to_100px_and_a_precise_delta_jumps() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         notch(&mut v, -100.0, false);
         assert_eq!(
@@ -957,7 +1010,9 @@ mod wheel_tests {
 
     #[test]
     fn a_wheel_glide_damages_only_its_viewport() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let _ = crate_paint::take_animation();
         let mut v = view();
         notch(&mut v, -100.0, false);
@@ -983,7 +1038,9 @@ mod wheel_tests {
 
     #[test]
     fn notches_accumulate_while_gliding_and_stop_at_the_end() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         notch(&mut v, -100.0, false);
         notch(&mut v, -100.0, false);
@@ -1002,7 +1059,9 @@ mod wheel_tests {
 
     #[test]
     fn a_glide_carries_on_in_a_rebuilt_view_even_around_a_different_origin() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1029,7 +1088,9 @@ mod wheel_tests {
 
     #[test]
     fn a_notch_during_a_carried_glide_extends_it() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1042,7 +1103,9 @@ mod wheel_tests {
 
     #[test]
     fn any_rebuilt_scroller_picks_up_its_glide_by_identity_without_a_carry() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut first = view();
         first.identify("test-list-scroller");
         notch(&mut first, -100.0, false);
@@ -1231,7 +1294,9 @@ mod wheel_tests {
 
     #[test]
     fn a_stale_glide_is_not_adopted_by_a_much_later_view() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut first = view();
         first.identify("stale-scroller");
         notch(&mut first, -100.0, false);
@@ -1247,7 +1312,9 @@ mod wheel_tests {
 
     #[test]
     fn smooth_scrolling_can_be_switched_off() {
-        let _turn = SWITCH.lock().unwrap_or_else(|e| e.into_inner());
+        let _turn = SWITCH
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let mut v = view();
         scroll_animation::set_smooth_scrolling(false);
         notch(&mut v, -100.0, false);
@@ -1265,21 +1332,24 @@ mod scrollbar_tests {
     };
 
     use super::*;
-    use crate::components::div;
-    use crate::node::Node;
-    use crate::style::{
-        cascade,
-        parser,
-    };
-    use crate::widget::WidgetTree;
-    use crate::widget::primitives::BoxWidget;
     use crate::{
+        components::div,
         layout,
+        node::Node,
         paint as crate_paint,
+        style::{
+            cascade,
+            parser,
+        },
+        widget::{
+            WidgetTree,
+            primitives::BoxWidget,
+        },
     };
 
     fn content_width(scroller_css: &str) -> f32 {
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let scroller = tree.mount(
             tree.root,
             Node::new("div", ScrollViewWidget::new())
@@ -1316,12 +1386,16 @@ mod scrollbar_tests {
     #[test]
     fn scrollbar_properties_cascade() {
         let sheet = |css: &str| {
-            let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+            let mut tree =
+                WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
             let id = tree.mount(
                 tree.root,
                 Node::new("div", ScrollViewWidget::new()).class("s"),
             );
-            cascade::apply_stylesheet(&mut tree, &parser::parse_stylesheet(css));
+            cascade::apply_stylesheet(
+                &mut tree,
+                &parser::parse_stylesheet(css),
+            );
             tree.nodes[id].style.scrollbar
         };
         assert_eq!(

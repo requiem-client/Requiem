@@ -1,26 +1,28 @@
-use std::sync::atomic::{
-    AtomicBool,
-    Ordering,
-};
-use std::sync::{
-    Mutex,
-    Once,
-};
-use std::thread::Builder;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
     mem,
+    sync::{
+        Mutex,
+        Once,
+        atomic::{
+            AtomicBool,
+            Ordering,
+        },
+    },
     thread,
+    thread::Builder,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use crate::sounds;
-use crate::sounds::Sound;
-use crate::utils::voice_settings::{
-    self,
-    InputMode,
+use crate::{
+    sounds,
+    sounds::Sound,
+    utils::voice_settings::{
+        self,
+        InputMode,
+    },
 };
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
@@ -45,12 +47,16 @@ pub(super) fn set_in_call(on: bool) {
 }
 
 pub fn start_recording() {
-    *RECORDING.lock().expect("ptt recording poisoned") = Some(Recording::default());
+    *RECORDING
+        .lock()
+        .expect("ptt recording poisoned") = Some(Recording::default());
     ensure_thread();
 }
 
 pub fn stop_recording() {
-    *RECORDING.lock().expect("ptt recording poisoned") = None;
+    *RECORDING
+        .lock()
+        .expect("ptt recording poisoned") = None;
 }
 
 pub fn is_recording() -> bool {
@@ -71,7 +77,9 @@ pub fn recording_keys() -> Vec<u32> {
 }
 
 pub fn take_recorded() -> Option<Vec<u32>> {
-    let mut slot = RECORDING.lock().expect("ptt recording poisoned");
+    let mut slot = RECORDING
+        .lock()
+        .expect("ptt recording poisoned");
     let done = slot.as_mut()?.done.take()?;
     *slot = None;
     Some(done)
@@ -79,7 +87,9 @@ pub fn take_recorded() -> Option<Vec<u32>> {
 
 fn ensure_thread() {
     START.call_once(|| {
-        let _ = Builder::new().name("voice-ptt".into()).spawn(run);
+        let _ = Builder::new()
+            .name("voice-ptt".into())
+            .spawn(run);
     });
 }
 
@@ -99,10 +109,15 @@ fn run() {
         }
         let settings = voice_settings::effective();
         let wanted = settings.mode == InputMode::PushToTalk
-            && !settings.mode_options.shortcut.is_empty()
+            && !settings
+                .mode_options
+                .shortcut
+                .is_empty()
             && super::engine::measuring();
         if !wanted {
-            if ACTIVE.swap(false, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+            if ACTIVE.swap(false, Ordering::Relaxed)
+                && IN_CALL.load(Ordering::Relaxed)
+            {
                 sounds::play(Sound::PttStop);
             }
             held = false;
@@ -118,7 +133,9 @@ fn run() {
         if down && !held {
             held = true;
             released_at = None;
-            if !ACTIVE.swap(true, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+            if !ACTIVE.swap(true, Ordering::Relaxed)
+                && IN_CALL.load(Ordering::Relaxed)
+            {
                 sounds::play(Sound::PttStart);
             }
         } else if !down && held {
@@ -126,9 +143,13 @@ fn run() {
             released_at = Some(Instant::now());
         }
         if let Some(at) = released_at {
-            if at.elapsed() >= Duration::from_millis(u64::from(settings.mode_options.delay)) {
+            if at.elapsed()
+                >= Duration::from_millis(u64::from(settings.mode_options.delay))
+            {
                 released_at = None;
-                if ACTIVE.swap(false, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+                if ACTIVE.swap(false, Ordering::Relaxed)
+                    && IN_CALL.load(Ordering::Relaxed)
+                {
                     sounds::play(Sound::PttStop);
                 }
             }
@@ -139,7 +160,9 @@ fn run() {
 
 fn record_step() {
     let down = keys::pressed();
-    let mut slot = RECORDING.lock().expect("ptt recording poisoned");
+    let mut slot = RECORDING
+        .lock()
+        .expect("ptt recording poisoned");
     let Some(recording) = slot.as_mut() else {
         return;
     };
@@ -205,9 +228,13 @@ mod keys {
 
             let extended = matches!(vk, 0x21..=0x2E | 0x6F | 0x90) as i32;
             let mut buffer = [0u16; 64];
-            let len = GetKeyNameTextW(((scan as i32) << 16) | (extended << 24), &mut buffer);
+            let len = GetKeyNameTextW(
+                ((scan as i32) << 16) | (extended << 24),
+                &mut buffer,
+            );
             if len > 0 {
-                return String::from_utf16_lossy(&buffer[..len as usize]).to_uppercase();
+                return String::from_utf16_lossy(&buffer[..len as usize])
+                    .to_uppercase();
             }
         }
         format!("KEY {vk}")

@@ -1,37 +1,43 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::signal::{
-    Signal,
-    signal,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer,
 };
-use requiem_ui::timer;
 
 use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    Guild,
-    Id,
+use crate::{
+    models::{
+        Guild,
+        Id,
+        id::marker::GuildMarker,
+    },
+    rest::endpoints::user_settings::{
+        self,
+        GuildFolderSettings,
+    },
+    state::wire::LegacyFolderWire,
 };
-use crate::rest::endpoints::user_settings::{
-    self,
-    GuildFolderSettings,
-};
-use crate::state::wire::LegacyFolderWire;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GuildFolder {
@@ -91,7 +97,8 @@ fn tween(
         if motion.generation.get() != generation {
             return;
         }
-        let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32()).min(1.0);
+        let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32())
+            .min(1.0);
         let progress = from + (to - from) * t;
         motion.progress.set(progress);
         motion
@@ -140,7 +147,9 @@ impl GuildFolderStore {
         id: i64,
         rows: usize,
     ) -> (Signal<bool>, Signal<String>) {
-        let open = self.expanded.with_untracked(|set| set.contains(&id));
+        let open = self
+            .expanded
+            .with_untracked(|set| set.contains(&id));
         let motion = self
             .motion
             .borrow_mut()
@@ -168,7 +177,9 @@ impl GuildFolderStore {
         &self,
         id: i64,
     ) {
-        let open = !self.expanded.with_untracked(|set| set.contains(&id));
+        let open = !self
+            .expanded
+            .with_untracked(|set| set.contains(&id));
         self.set_open(id, open);
     }
 
@@ -213,7 +224,8 @@ impl GuildFolderStore {
         &self,
         id: i64,
     ) -> bool {
-        self.expanded.with(|open| open.contains(&id))
+        self.expanded
+            .with(|open| open.contains(&id))
     }
 
     /// The folder holding `guild`, if the user filed it.
@@ -275,8 +287,13 @@ impl GuildFolderStore {
                 })
                 .collect(),
         );
-        self.positions
-            .set(settings.positions.iter().map(id).collect());
+        self.positions.set(
+            settings
+                .positions
+                .iter()
+                .map(id)
+                .collect(),
+        );
     }
 }
 
@@ -287,7 +304,12 @@ fn arrange(
 ) -> Vec<RailEntry> {
     let mut placed: HashSet<Id<GuildMarker>> = HashSet::new();
     let mut out = Vec::new();
-    let find = |id: &Id<GuildMarker>| guilds.iter().find(|g| g.id == *id).cloned();
+    let find = |id: &Id<GuildMarker>| {
+        guilds
+            .iter()
+            .find(|g| g.id == *id)
+            .cloned()
+    };
 
     for folder in folders {
         let members: Vec<Guild> = folder
@@ -305,7 +327,11 @@ fn arrange(
                 folder: folder.clone(),
                 guilds: members,
             }),
-            None => out.extend(members.into_iter().map(RailEntry::Guild)),
+            None => out.extend(
+                members
+                    .into_iter()
+                    .map(RailEntry::Guild),
+            ),
         }
     }
 
@@ -315,7 +341,10 @@ fn arrange(
             out.push(RailEntry::Guild(guild));
         }
     }
-    for guild in guilds.iter().filter(|g| !placed.contains(&g.id)) {
+    for guild in guilds
+        .iter()
+        .filter(|g| !placed.contains(&g.id))
+    {
         out.push(RailEntry::Guild(guild.clone()));
     }
     out
@@ -335,13 +364,19 @@ impl Store for GuildFolderStore {
                 user_settings_proto.as_deref(),
                 ready.legacy_folders.as_deref(),
             ),
-            Action::UserSettingsProtoUpdate { proto } => (Some(proto.as_str()), None),
-            Action::GuildFoldersUpdate(folders) => (None, Some(folders.as_slice())),
+            Action::UserSettingsProtoUpdate { proto } => {
+                (Some(proto.as_str()), None)
+            }
+            Action::GuildFoldersUpdate(folders) => {
+                (None, Some(folders.as_slice()))
+            }
             _ => return,
         };
         // An update that doesn't touch the folders leaves them as they were. The settings
         // blob wins; servers that only send the older JSON settings are read as a fallback.
-        if let Some(settings) = blob.and_then(user_settings::guild_folders_from_base64) {
+        if let Some(settings) =
+            blob.and_then(user_settings::guild_folders_from_base64)
+        {
             self.apply(settings);
         } else if let Some(folders) = legacy {
             self.apply_legacy(folders);
@@ -378,7 +413,10 @@ mod tests {
             id,
             name: None,
             color: None,
-            guild_ids: ids.iter().map(|i| Id::new(*i)).collect(),
+            guild_ids: ids
+                .iter()
+                .map(|i| Id::new(*i))
+                .collect(),
         }
     }
 
@@ -421,7 +459,10 @@ mod tests {
     fn opening_a_folder_grows_its_list_linearly_over_150ms() {
         let store = GuildFolderStore::new();
         let (open, style) = store.motion(7, 2);
-        assert_eq!((open.get(), style.get().as_str()), (false, "display: none"));
+        assert_eq!(
+            (open.get(), style.get().as_str()),
+            (false, "display: none")
+        );
 
         store.toggle(7);
         assert!(
@@ -449,7 +490,9 @@ mod tests {
         assert_eq!(heights.last(), Some(&96.0), "{heights:?}");
         assert!(heights.windows(2).all(|w| w[0] <= w[1]), "{heights:?}");
         assert!(
-            heights.iter().any(|h| *h > 0.0 && *h < 96.0),
+            heights
+                .iter()
+                .any(|h| *h > 0.0 && *h < 96.0),
             "it passes through in-between sizes: {heights:?}"
         );
         assert!(
@@ -460,7 +503,9 @@ mod tests {
         store.toggle(7);
         assert!(!open.get());
         let started = Instant::now();
-        while started.elapsed() < Duration::from_millis(400) && style.get() != "display: none" {
+        while started.elapsed() < Duration::from_millis(400)
+            && style.get() != "display: none"
+        {
             timer::run_due();
             thread::sleep(Duration::from_millis(4));
         }

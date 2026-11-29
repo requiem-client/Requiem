@@ -3,9 +3,13 @@ use serde::{
     Deserializer,
 };
 
-use super::User;
-use super::id::Id;
-use super::id::marker::RoleMarker;
+use super::{
+    User,
+    id::{
+        Id,
+        marker::RoleMarker,
+    },
+};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct GuildMember {
@@ -43,7 +47,8 @@ mod tests {
 
     #[test]
     fn timeouts_parse_and_expire() {
-        let until = parse_timeout_until("2026-10-13T12:00:00.000000+00:00").unwrap();
+        let until =
+            parse_timeout_until("2026-10-13T12:00:00.000000+00:00").unwrap();
         assert!(is_timed_out(Some(until), until - 1));
         assert!(!is_timed_out(Some(until), until));
         assert!(!is_timed_out(None, 0));

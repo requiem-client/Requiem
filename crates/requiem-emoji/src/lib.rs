@@ -1,7 +1,9 @@
-use std::collections::HashMap;
-use std::io::{
-    self,
-    Read,
+use std::{
+    collections::HashMap,
+    io::{
+        self,
+        Read,
+    },
 };
 
 pub const MAGIC: &[u8; 4] = b"EMP1";
@@ -12,8 +14,12 @@ pub fn write(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
         .enumerate()
         .map(|(n, (emoji, _))| format!("{emoji}\t{n}\n"))
         .collect();
-    let tiles: usize = entries.iter().map(|(_, tile)| tile.len()).sum();
-    let mut out = Vec::with_capacity(12 + index.len() + (entries.len() + 1) * 4 + tiles);
+    let tiles: usize = entries
+        .iter()
+        .map(|(_, tile)| tile.len())
+        .sum();
+    let mut out =
+        Vec::with_capacity(12 + index.len() + (entries.len() + 1) * 4 + tiles);
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
     out.extend_from_slice(&(index.len() as u32).to_le_bytes());
@@ -39,7 +45,9 @@ pub struct Header {
 
 impl Header {
     pub fn read(reader: &mut impl Read) -> io::Result<Header> {
-        let bad = |what: &str| io::Error::new(io::ErrorKind::InvalidData, what.to_string());
+        let bad = |what: &str| {
+            io::Error::new(io::ErrorKind::InvalidData, what.to_string())
+        };
         let mut word = [0u8; 4];
         reader.read_exact(&mut word)?;
         if &word != MAGIC {
@@ -56,7 +64,8 @@ impl Header {
         }
         let mut raw = vec![0u8; index_len];
         reader.read_exact(&mut raw)?;
-        let text = String::from_utf8(raw).map_err(|_| bad("index is not UTF-8"))?;
+        let text =
+            String::from_utf8(raw).map_err(|_| bad("index is not UTF-8"))?;
         let index = text
             .lines()
             .filter_map(|line| line.rsplit_once('\t'))
@@ -87,11 +96,16 @@ impl Header {
         if let Some(n) = self.index.get(emoji) {
             return Some(*n);
         }
-        let bare: String = emoji.chars().filter(|c| *c != '\u{FE0F}').collect();
+        let bare: String = emoji
+            .chars()
+            .filter(|c| *c != '\u{FE0F}')
+            .collect();
         if bare != emoji {
             return self.index.get(&bare).copied();
         }
-        self.index.get(&format!("{emoji}\u{FE0F}")).copied()
+        self.index
+            .get(&format!("{emoji}\u{FE0F}"))
+            .copied()
     }
 
     pub fn tile(
@@ -102,7 +116,10 @@ impl Header {
             *self.offsets.get(n as usize)?,
             *self.offsets.get(n as usize + 1)?,
         );
-        (end > start).then_some((self.tiles_start + start as u64, (end - start) as usize))
+        (end > start).then_some((
+            self.tiles_start + start as u64,
+            (end - start) as usize,
+        ))
     }
 }
 

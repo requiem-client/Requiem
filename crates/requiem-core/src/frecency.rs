@@ -76,7 +76,8 @@ impl Item {
         if score == 0 || self.recent_uses.is_empty() {
             return 0;
         }
-        (u64::from(self.total_uses) * score).div_ceil(self.recent_uses.len() as u64)
+        (u64::from(self.total_uses) * score)
+            .div_ceil(self.recent_uses.len() as u64)
     }
 }
 
@@ -116,7 +117,11 @@ impl Frecency {
         key: &str,
         now_ms: u64,
     ) {
-        match self.items.iter_mut().find(|(k, _)| k == key) {
+        match self
+            .items
+            .iter_mut()
+            .find(|(k, _)| k == key)
+        {
             Some((_, item)) => {
                 item.total_uses += 1;
                 item.recent_uses.push(now_ms);
@@ -199,7 +204,9 @@ mod tests {
         let mut recent = Frecency::default();
         recent.track("a", NOW);
         recent.track("a", NOW);
-        assert!(recent.items()[0].1.frecency(NOW) > old.items()[0].1.frecency(NOW));
+        assert!(
+            recent.items()[0].1.frecency(NOW) > old.items()[0].1.frecency(NOW)
+        );
         assert_eq!(old.items()[0].1.frecency(NOW), 2);
         assert_eq!(recent.items()[0].1.frecency(NOW), 200);
     }

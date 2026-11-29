@@ -1,9 +1,11 @@
-use std::cell::RefCell;
-use std::collections::{
-    HashMap,
-    HashSet,
+use std::{
+    cell::RefCell,
+    collections::{
+        HashMap,
+        HashSet,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use requiem_ui::signal::{
     Signal,
@@ -14,21 +16,23 @@ use super::{
     Action,
     Store,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::message::message_type;
-use crate::models::{
-    Id,
-    Message,
-    Reaction,
-    ReactionEmoji,
-};
-use crate::rest::endpoints::messages::{
-    INITIAL_PAGE_SIZE,
-    OLDER_PAGE_SIZE,
+use crate::{
+    models::{
+        Id,
+        Message,
+        Reaction,
+        ReactionEmoji,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+            UserMarker,
+        },
+        message::message_type,
+    },
+    rest::endpoints::messages::{
+        INITIAL_PAGE_SIZE,
+        OLDER_PAGE_SIZE,
+    },
 };
 
 pub const MAX_LOADED_MESSAGES: usize = 200;
@@ -88,10 +92,15 @@ impl MessageStore {
                 return snapshot.clone();
             }
         }
-        let snapshot =
-            Rc::new(self.by_channel.with_untracked(|by_channel| {
-                by_channel.get(&channel_id).cloned().unwrap_or_default()
-            }));
+        let snapshot = Rc::new(
+            self.by_channel
+                .with_untracked(|by_channel| {
+                    by_channel
+                        .get(&channel_id)
+                        .cloned()
+                        .unwrap_or_default()
+                }),
+        );
         self.snapshots
             .borrow_mut()
             .insert(channel_id, (revision, snapshot.clone()));
@@ -117,16 +126,22 @@ impl MessageStore {
         {
             return;
         }
-        if self.by_channel.with_untracked(|by_channel| {
-            by_channel
-                .get(&message.channel_id)
-                .is_some_and(|list| list.iter().any(|m| m.id == message.id))
-        }) {
+        if self
+            .by_channel
+            .with_untracked(|by_channel| {
+                by_channel
+                    .get(&message.channel_id)
+                    .is_some_and(|list| list.iter().any(|m| m.id == message.id))
+            })
+        {
             return;
         }
         let channel_id = message.channel_id;
         self.by_channel.update(|by_channel| {
-            by_channel.entry(channel_id).or_default().push(message);
+            by_channel
+                .entry(channel_id)
+                .or_default()
+                .push(message);
         });
         self.bump(channel_id);
     }
@@ -146,7 +161,10 @@ impl MessageStore {
         channel_id: Id<ChannelMarker>,
         mut messages: Vec<Message>,
     ) {
-        if self.detached.with_untracked(|d| d.contains(&channel_id)) {
+        if self
+            .detached
+            .with_untracked(|d| d.contains(&channel_id))
+        {
             self.detached.update(|d| {
                 d.remove(&channel_id);
             });
@@ -185,7 +203,9 @@ impl MessageStore {
         self.note_page_size(channel_id, page.len(), OLDER_PAGE_SIZE);
         let mut truncated = false;
         self.by_channel.update(|by_channel| {
-            let existing = by_channel.entry(channel_id).or_default();
+            let existing = by_channel
+                .entry(channel_id)
+                .or_default();
             let known: HashSet<_> = existing.iter().map(|m| m.id).collect();
             let mut older: Vec<Message> = page
                 .into_iter()
@@ -228,7 +248,11 @@ impl MessageStore {
         self.by_channel.update(|by_channel| {
             if let Some(existing) = by_channel
                 .get_mut(&message.channel_id)
-                .and_then(|messages| messages.iter_mut().find(|m| m.id == message.id))
+                .and_then(|messages| {
+                    messages
+                        .iter_mut()
+                        .find(|m| m.id == message.id)
+                })
             {
                 *existing = message.clone();
             }
@@ -261,18 +285,19 @@ impl MessageStore {
         emoji: ReactionEmoji,
     ) {
         let mine = self.me.peek() == Some(user_id);
-        self.change_reactions(channel_id, id, move |reactions| {
-            match reactions.iter_mut().find(|r| r.emoji.same_as(&emoji)) {
-                Some(existing) => {
-                    existing.count += 1;
-                    existing.me |= mine;
-                }
-                None => reactions.push(Reaction {
-                    count: 1,
-                    me: mine,
-                    emoji,
-                }),
+        self.change_reactions(channel_id, id, move |reactions| match reactions
+            .iter_mut()
+            .find(|r| r.emoji.same_as(&emoji))
+        {
+            Some(existing) => {
+                existing.count += 1;
+                existing.me |= mine;
             }
+            None => reactions.push(Reaction {
+                count: 1,
+                me: mine,
+                emoji,
+            }),
         });
     }
 
@@ -285,7 +310,10 @@ impl MessageStore {
     ) {
         let mine = self.me.peek() == Some(user_id);
         self.change_reactions(channel_id, id, move |reactions| {
-            if let Some(existing) = reactions.iter_mut().find(|r| r.emoji.same_as(&emoji)) {
+            if let Some(existing) = reactions
+                .iter_mut()
+                .find(|r| r.emoji.same_as(&emoji))
+            {
                 existing.count = existing.count.saturating_sub(1);
                 if mine {
                     existing.me = false;
@@ -316,7 +344,11 @@ impl MessageStore {
     ) {
         let mut changed = false;
         self.by_channel.update(|by_channel| {
-            for message in by_channel.get_mut(&channel_id).into_iter().flatten() {
+            for message in by_channel
+                .get_mut(&channel_id)
+                .into_iter()
+                .flatten()
+            {
                 let now = if pinned.contains(&message.id) {
                     true
                 } else if unpinned.contains(&message.id) || complete {
@@ -362,14 +394,21 @@ impl Store for MessageStore {
                         .as_ref()
                         .and_then(|r| r.message_id)
                     {
-                        self.set_pinned(message.channel_id, &[pinned], &[], false);
+                        self.set_pinned(
+                            message.channel_id,
+                            &[pinned],
+                            &[],
+                            false,
+                        );
                     }
                 }
                 self.insert(message.clone());
             }
 
             Action::MessageUpdate(message) => self.replace(message),
-            Action::MessageDelete { id, channel_id } => self.remove(*channel_id, *id),
+            Action::MessageDelete { id, channel_id } => {
+                self.remove(*channel_id, *id)
+            }
             Action::ConnectionOpen { user, .. } => self.me.set(Some(user.id)),
             Action::ReactionAdd {
                 channel_id,
@@ -382,7 +421,9 @@ impl Store for MessageStore {
                 message_id,
                 user_id,
                 emoji,
-            } => self.unreact(*channel_id, *message_id, *user_id, emoji.clone()),
+            } => {
+                self.unreact(*channel_id, *message_id, *user_id, emoji.clone())
+            }
             Action::ReactionRemoveAll {
                 channel_id,
                 message_id,
@@ -400,7 +441,12 @@ impl Store for MessageStore {
 
     fn reset(&self) {
         self.by_channel.set(HashMap::new());
-        let watched: Vec<_> = self.revisions.borrow().keys().copied().collect();
+        let watched: Vec<_> = self
+            .revisions
+            .borrow()
+            .keys()
+            .copied()
+            .collect();
         for channel_id in watched {
             self.bump(channel_id);
         }

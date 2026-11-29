@@ -1,5 +1,7 @@
-use std::rc::Rc;
-use std::sync::OnceLock;
+use std::{
+    rc::Rc,
+    sync::OnceLock,
+};
 
 use chrono::{
     DateTime,
@@ -7,80 +9,84 @@ use chrono::{
     Local,
     TimeZone,
 };
-use requiem_ui::colors::TEXT_MUTED;
-use requiem_ui::components::{
-    Align,
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    ModalProps,
-    ModalSize,
-    Padding,
-    SelectOption,
-    SelectProps,
-    StackProps,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    avatar_with_status,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    colors::TEXT_MUTED,
+    components::{
+        Align,
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        ModalProps,
+        ModalSize,
+        Padding,
+        SelectOption,
+        SelectProps,
+        StackProps,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        avatar_with_status,
+        div,
+        icon,
+        message_text,
+    },
+    icons::{
+        CIRCLE_PLUS,
+        IconPath,
+        PENCIL,
+        TRASH,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        anim::ToggleState,
+        primitives,
+        primitives::{
+            ImageWidget,
+            MarkdownFeatures,
+            MessageTextWidget,
+            PresenceStatus,
+            TopLayerWidget,
+        },
+    },
 };
-use requiem_ui::icons::{
-    CIRCLE_PLUS,
-    IconPath,
-    PENCIL,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::primitives;
-use requiem_ui::widget::primitives::{
-    ImageWidget,
-    MarkdownFeatures,
-    MessageTextWidget,
-    PresenceStatus,
-    TopLayerWidget,
-};
-use skia_safe::font_style::Weight;
 use skia_safe::{
     Color,
     Image,
+    font_style::Weight,
     surfaces,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::presence::{
-    CustomStatus,
-    StatusEmoji,
-};
-use crate::ui::classes::custom_status as cls;
-use crate::ui::emoji_button_icon::EmojiButtonIconWidget;
-use crate::ui::emoji_picker::{
-    self,
-    EmojiPickerSignals,
-};
-use crate::ui::{
-    Fonts,
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    emoji_button_icon,
-    profile_popout,
-    twemoji,
-};
-use crate::utils::time;
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
     models,
+    presence::{
+        CustomStatus,
+        StatusEmoji,
+    },
     ui,
+    ui::{
+        Fonts,
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        classes::custom_status as cls,
+        emoji_button_icon,
+        emoji_button_icon::EmojiButtonIconWidget,
+        emoji_picker::{
+            self,
+            EmojiPickerSignals,
+        },
+        profile_popout,
+        twemoji,
+    },
+    utils::time,
 };
 
 pub const PROMPTS: [&str; 32] = [
@@ -153,7 +159,9 @@ impl ClearAfter {
     }
 
     fn from_key(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|c| c.key() == key)
+        Self::ALL
+            .into_iter()
+            .find(|c| c.key() == key)
     }
 
     fn duration(self) -> Option<ChronoDuration> {
@@ -189,10 +197,17 @@ impl ClearAfter {
             ClearAfter::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
             ClearAfter::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
             ClearAfter::Hour1 => requiem_i18n::t!("custom-status-1-hour"),
-            ClearAfter::Minutes30 => requiem_i18n::t!("custom-status-30-minutes"),
-            ClearAfter::Never => return requiem_i18n::t!("custom-status-don-t-clear").to_string(),
+            ClearAfter::Minutes30 => {
+                requiem_i18n::t!("custom-status-30-minutes")
+            }
+            ClearAfter::Never => {
+                return requiem_i18n::t!("custom-status-don-t-clear")
+                    .to_string();
+            }
         };
-        let at = self.lands_at(now).expect("timed options land somewhere");
+        let at = self
+            .lands_at(now)
+            .expect("timed options land somewhere");
         if at.date_naive() == now.date_naive() {
             requiem_i18n::t!(
                 "custom-status-clear-option",
@@ -215,10 +230,16 @@ impl ClearAfter {
         match self.lands_at(now) {
             None => requiem_i18n::t!("custom-status-don-t-clear").to_string(),
             Some(at) if at.date_naive() == now.date_naive() => {
-                requiem_i18n::t!("custom-status-clear-at", time = time::clock(&at))
+                requiem_i18n::t!(
+                    "custom-status-clear-at",
+                    time = time::clock(&at)
+                )
             }
             Some(at) => {
-                requiem_i18n::t!("custom-status-clear-tomorrow-at", time = time::clock(&at))
+                requiem_i18n::t!(
+                    "custom-status-clear-tomorrow-at",
+                    time = time::clock(&at)
+                )
             }
         }
     }
@@ -275,16 +296,21 @@ impl CustomStatusModalState {
         &self,
         current: Option<&CustomStatus>,
     ) {
-        self.draft_text
-            .set(current.map(|c| c.text.clone()).unwrap_or_default());
-        self.draft_emoji.set(current.and_then(|c| c.emoji.clone()));
+        self.draft_text.set(
+            current
+                .map(|c| c.text.clone())
+                .unwrap_or_default(),
+        );
+        self.draft_emoji
+            .set(current.and_then(|c| c.emoji.clone()));
 
-        self.clear_after
-            .set(if current.is_some_and(|c| c.expires_at_ms.is_none()) {
+        self.clear_after.set(
+            if current.is_some_and(|c| c.expires_at_ms.is_none()) {
                 ClearAfter::Never
             } else {
                 ClearAfter::Hours24
-            });
+            },
+        );
         self.select_open.set(false);
         self.emoji_open.set(false);
         self.prompt.set(random_prompt());
@@ -324,9 +350,16 @@ impl CustomStatusModalState {
 
     fn draft_status(&self) -> Option<CustomStatus> {
         let status = CustomStatus {
-            text: self.draft_text.peek().trim().to_string(),
+            text: self
+                .draft_text
+                .peek()
+                .trim()
+                .to_string(),
             emoji: self.draft_emoji.peek(),
-            expires_at_ms: self.clear_after.peek().expires_at_ms(Local::now()),
+            expires_at_ms: self
+                .clear_after
+                .peek()
+                .expires_at_ms(Local::now()),
         };
         (!status.is_empty()).then_some(status)
     }
@@ -359,14 +392,18 @@ fn add_icon_tile(
         .map(|i| (i.clone(), (0.0, 0.0, 48.0, 48.0)))
 }
 
-fn prompt_provider_muted(grapheme: &str) -> Option<(Image, (f32, f32, f32, f32))> {
+fn prompt_provider_muted(
+    grapheme: &str
+) -> Option<(Image, (f32, f32, f32, f32))> {
     if grapheme == ADD_ICON_GLYPH {
         return add_icon_tile(&ADD_ICON_MUTED, TEXT_MUTED);
     }
     twemoji::tile(grapheme)
 }
 
-fn prompt_provider_default(grapheme: &str) -> Option<(Image, (f32, f32, f32, f32))> {
+fn prompt_provider_default(
+    grapheme: &str
+) -> Option<(Image, (f32, f32, f32, f32))> {
     if grapheme == ADD_ICON_GLYPH {
         return add_icon_tile(&ADD_ICON_DEFAULT, TEXT_DEFAULT);
     }
@@ -412,7 +449,11 @@ pub fn inline_status_widget(
     color: Color,
     fonts: &Fonts,
 ) -> Option<MessageTextWidget> {
-    let content = match status.emoji.as_ref().filter(|e| e.id.is_none()) {
+    let content = match status
+        .emoji
+        .as_ref()
+        .filter(|e| e.id.is_none())
+    {
         Some(e) if status.text.trim().is_empty() => e.name.clone(),
         emoji => inline_text(&status.text, emoji),
     };
@@ -466,7 +507,8 @@ fn bubble_content(
 ) -> Node {
     match content {
         BubbleContent::Prompt(prompt) => {
-            let text = format!("{ADD_ICON_GLYPH} *{}*", requiem_i18n::text(prompt));
+            let text =
+                format!("{ADD_ICON_GLYPH} *{}*", requiem_i18n::text(prompt));
             div()
                 .class(cls::CONTENT)
                 .child(
@@ -620,10 +662,11 @@ fn preview_bubble(
     )
     .class(cls::CLAMP)
     .bind_text(state.preview_text.clone());
-    let mut text =
-        div()
-            .class(cls::CONTENT)
-            .bind_class(state.show_text.clone(), cls::SHOWN, cls::HIDDEN);
+    let mut text = div().class(cls::CONTENT).bind_class(
+        state.show_text.clone(),
+        cls::SHOWN,
+        cls::HIDDEN,
+    );
     if let Some(image) = emoji
         .as_ref()
         .filter(|e| e.id.is_some())
@@ -682,9 +725,12 @@ pub fn build_modal(
 
     let banner_image = profile
         .and_then(|p| p.user.banner.as_deref())
-        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(user.id, hash)));
+        .and_then(|hash| {
+            images.get_or_decode_image(&backend.banner_url(user.id, hash))
+        });
     let banner = match banner_image {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::PREVIEW_BANNER),
+        Some(image) => Node::new("div", ImageWidget::new(Some(image)))
+            .class(cls::PREVIEW_BANNER),
         None => {
             let color = profile_popout::banner_color(
                 user.id,
@@ -694,25 +740,31 @@ pub fn build_modal(
                 images,
                 backend,
             );
-            Node::new("div", profile_popout::ColorBoxWidget { color }).class(cls::PREVIEW_BANNER)
+            Node::new("div", profile_popout::ColorBoxWidget { color })
+                .class(cls::PREVIEW_BANNER)
         }
     };
     let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
-    if let Some(image) = user
-        .avatar
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-    {
+    if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+    }) {
         avatar = avatar.image(image);
     }
-    let avatar = avatar_with_status(avatar, AvatarStatusSize::Px80, Some(PresenceStatus::Online))
-        .class(cls::PREVIEW_AVATAR);
+    let avatar = avatar_with_status(
+        avatar,
+        AvatarStatusSize::Px80,
+        Some(PresenceStatus::Online),
+    )
+    .class(cls::PREVIEW_AVATAR);
     let header = div()
         .class(cls::PREVIEW_HEADER)
         .child(banner)
         .child(div().class(cls::PREVIEW_AVATAR_RING))
         .child(avatar)
-        .child(preview_bubble(state, images, backend).class(cls::PREVIEW_BUBBLE_SLOT));
+        .child(
+            preview_bubble(state, images, backend)
+                .class(cls::PREVIEW_BUBBLE_SLOT),
+        );
     let display_name = user
         .global_name
         .clone()
@@ -721,17 +773,27 @@ pub fn build_modal(
         .color(TEXT_DEFAULT)
         .line_clamp(1_u32)
         .build();
-    let username = TextProps::styled(user.username.clone(), TextVariant::TEXT_SM_NORMAL)
-        .color(TEXT_STRONG)
-        .build();
-    let mut username_row = div().class(cls::PREVIEW_USERNAME_ROW).child(username);
-    if let Some(badges) = profile.and_then(|p| profile_popout::badges_row(p, images, backend)) {
+    let username =
+        TextProps::styled(user.username.clone(), TextVariant::TEXT_SM_NORMAL)
+            .color(TEXT_STRONG)
+            .build();
+    let mut username_row = div()
+        .class(cls::PREVIEW_USERNAME_ROW)
+        .child(username);
+    if let Some(badges) =
+        profile.and_then(|p| profile_popout::badges_row(p, images, backend))
+    {
         username_row = username_row.child(badges);
     }
     let names = StackProps::vertical()
         .gap(0)
         .full_width(false)
-        .padding(Padding::top(8).with_right(16).with_bottom(16).with_left(16))
+        .padding(
+            Padding::top(8)
+                .with_right(16)
+                .with_bottom(16)
+                .with_left(16),
+        )
         .build()
         .child(
             StackProps::horizontal()
@@ -742,13 +804,20 @@ pub fn build_modal(
                 .child(name),
         )
         .child(username_row);
-    let card = div().class(cls::PREVIEW_CARD).child(header).child(names);
+    let card = div()
+        .class(cls::PREVIEW_CARD)
+        .child(header)
+        .child(names);
     let preview = div().class(cls::PREVIEW).child(card);
 
     let emoji = state.draft_emoji.get();
-    let emoji_glyph = match emoji.as_ref().and_then(|e| emoji_image(e, images, backend)) {
+    let emoji_glyph = match emoji
+        .as_ref()
+        .and_then(|e| emoji_image(e, images, backend))
+    {
         Some(image) => image.class(cls::FIELD_EMOJI),
-        None => Node::new("span", EmojiButtonIconWidget::new()).class(cls::FIELD_EMOJI),
+        None => Node::new("span", EmojiButtonIconWidget::new())
+            .class(cls::FIELD_EMOJI),
     };
     let emoji_button = {
         let (open, hovered) = (state.emoji_open.clone(), state.emoji.clone());
@@ -788,7 +857,9 @@ pub fn build_modal(
     )
     .color(TEXT_DEFAULT)
     .build();
-    let mut field_wrap = div().class(cls::FIELD_WRAP).child(field);
+    let mut field_wrap = div()
+        .class(cls::FIELD_WRAP)
+        .child(field);
     if state.emoji_open.get() {
         let on_pick = {
             let state = state.clone();
@@ -802,14 +873,18 @@ pub fn build_modal(
                 state.refresh_preview();
             }) as Rc<dyn Fn(String, bool)>
         };
-        let picker = emoji_picker::build_emoji_only(&state.emoji, on_pick, None);
+        let picker =
+            emoji_picker::build_emoji_only(&state.emoji, on_pick, None);
         field_wrap = field_wrap.child(
             Node::new("div", TopLayerWidget)
                 .class(cls::PICKER_LAYER)
                 .child(picker),
         );
     }
-    let form = div().class(cls::FORM).child(label).child(field_wrap);
+    let form = div()
+        .class(cls::FORM)
+        .child(label)
+        .child(field_wrap);
 
     let now = Local::now();
     let options: Vec<SelectOption> = ClearAfter::ALL
@@ -836,7 +911,13 @@ pub fn build_modal(
             },
         )
         .options(options)
-        .selected(state.clear_after.get().key().to_string())
+        .selected(
+            state
+                .clear_after
+                .get()
+                .key()
+                .to_string(),
+        )
         .open(state.select_open.get())
         .text_only(true)
         .panel_above(true)
@@ -877,7 +958,9 @@ pub fn build_modal(
 }
 
 pub fn local_time(ms: u64) -> Option<DateTime<Local>> {
-    Local.timestamp_millis_opt(ms as i64).single()
+    Local
+        .timestamp_millis_opt(ms as i64)
+        .single()
 }
 
 #[cfg(test)]
@@ -888,7 +971,9 @@ mod tests {
 
     #[test]
     fn clear_after_labels_match_discord() {
-        let now = Local.with_ymd_and_hms(2026, 9, 27, 22, 42, 0).unwrap();
+        let now = Local
+            .with_ymd_and_hms(2026, 9, 27, 22, 42, 0)
+            .unwrap();
         assert_eq!(
             ClearAfter::Hours24.option_label(now),
             "24 hours (tomorrow at 10:42 PM)"

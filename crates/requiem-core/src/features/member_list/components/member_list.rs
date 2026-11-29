@@ -1,58 +1,66 @@
-use std::cell::Cell;
-use std::rc::Rc;
-use std::time::Duration;
-
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    ScrollViewProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    div,
-    icon,
-    line_clamp_class,
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::Duration,
 };
-use requiem_ui::icons::CROWN;
-use requiem_ui::node::Node;
-use requiem_ui::signal::Signal;
-use requiem_ui::widget::primitives::PresenceStatus;
+
 use requiem_ui::{
     app,
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        ScrollViewProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        div,
+        icon,
+        line_clamp_class,
+    },
+    icons::CROWN,
+    node::Node,
     signal,
+    signal::Signal,
     timer,
     widget,
+    widget::primitives::PresenceStatus,
 };
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::config::BackendConfig;
-use crate::gateway::guild_subscriptions;
-use crate::images::ImageCache;
-use crate::models::id::marker::GuildMarker;
-use crate::models::{
-    Id,
-    Role,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::state::AppState;
-use crate::state::member_list::{
-    ListedMember,
-    MemberListRow,
-};
-use crate::state::wire::GroupId;
-use crate::ui;
-use crate::ui::author_style::TagPlace;
-use crate::ui::classes::member_list as cls;
-use crate::ui::{
-    Fonts,
-    author_style,
-    context_menu,
-    context_menus,
-    custom_status,
-    profile_popout,
+use crate::{
+    config::BackendConfig,
+    gateway::guild_subscriptions,
+    images::ImageCache,
+    models::{
+        Id,
+        Role,
+        id::marker::GuildMarker,
+    },
+    query::QueryClient,
+    rest::HttpClient,
+    state::{
+        AppState,
+        member_list::{
+            ListedMember,
+            MemberListRow,
+        },
+        wire::GroupId,
+    },
+    ui,
+    ui::{
+        Fonts,
+        author_style,
+        author_style::TagPlace,
+        classes::member_list as cls,
+        context_menu,
+        context_menus,
+        custom_status,
+        profile_popout,
+    },
 };
 
 #[derive(Clone)]
@@ -127,10 +135,15 @@ pub fn build(
         state: state.clone(),
     };
 
-    let rows: &[Option<MemberListRow>] = list.as_ref().map_or(&[], |l| l.rows.as_slice());
+    let rows: &[Option<MemberListRow>] = list
+        .as_ref()
+        .map_or(&[], |l| l.rows.as_slice());
     let heights: Vec<f32> = rows
         .iter()
-        .map(|row| row.as_ref().map_or(PLACEHOLDER_HEIGHT, row_height))
+        .map(|row| {
+            row.as_ref()
+                .map_or(PLACEHOLDER_HEIGHT, row_height)
+        })
         .collect();
     let total: f32 = heights.iter().sum();
     let (_, window_height) = app::current_window_size();
@@ -160,7 +173,9 @@ pub fn build(
         if first_y.is_none() {
             first_y = Some(top);
             if top > 0.0 {
-                column = column.child(div().style(format!("height: {top}px; flex-shrink: 0")));
+                column = column.child(
+                    div().style(format!("height: {top}px; flex-shrink: 0")),
+                );
             }
         }
         built_end = bottom;
@@ -189,7 +204,10 @@ pub fn build(
     }
     if built_end < total {
         column =
-            column.child(div().style(format!("height: {}px; flex-shrink: 0", total - built_end)));
+            column.child(div().style(format!(
+                "height: {}px; flex-shrink: 0",
+                total - built_end
+            )));
     }
 
     let built_start = first_y.unwrap_or(0.0);
@@ -203,8 +221,10 @@ pub fn build(
         .on_scroll(move |offset_y, _max| {
             scroll_write.set(offset_y);
             ranges_changed(offset_y, viewport);
-            let near_top = built_start > 0.0 && offset_y < built_start + MEMBER_EDGE_PX;
-            let near_bottom = built_end < total && offset_y + viewport > built_end - MEMBER_EDGE_PX;
+            let near_top =
+                built_start > 0.0 && offset_y < built_start + MEMBER_EDGE_PX;
+            let near_bottom = built_end < total
+                && offset_y + viewport > built_end - MEMBER_EDGE_PX;
             if (near_top || near_bottom) && !rebuild_requested.replace(true) {
                 window_tick.update(|n| *n += 1);
             }
@@ -252,9 +272,15 @@ fn row_height(row: &MemberListRow) -> f32 {
     match row {
         MemberListRow::Group { .. } => 42.0,
         MemberListRow::Member(member) => {
-            let shows_status = member.custom_status.as_ref().is_some_and(|c| {
-                !c.text.is_empty() || c.emoji.as_ref().is_some_and(|e| e.id.is_none())
-            });
+            let shows_status = member
+                .custom_status
+                .as_ref()
+                .is_some_and(|c| {
+                    !c.text.is_empty()
+                        || c.emoji
+                            .as_ref()
+                            .is_some_and(|e| e.id.is_none())
+                });
             if shows_status { 44.0 } else { 42.0 }
         }
     }
@@ -274,7 +300,11 @@ fn group_header(
             .map_or_else(|| role_id.to_string(), |r| r.name.clone()),
     };
     let label = TextProps::styled(
-        requiem_i18n::t!("member-list-group-header", name = name, count = count),
+        requiem_i18n::t!(
+            "member-list-group-header",
+            name = name,
+            count = count
+        ),
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(ui::TEXT_SUBTLE)
@@ -291,7 +321,8 @@ fn role_fill(
     let role = roles
         .iter()
         .filter(|r| {
-            (r.color != 0 || r.colors.primary_color != 0) && member.member.roles.contains(&r.id)
+            (r.color != 0 || r.colors.primary_color != 0)
+                && member.member.roles.contains(&r.id)
         })
         .max_by_key(|r| r.position)?;
     author_style::role_fill(role)
@@ -313,11 +344,9 @@ fn member_row(
     let offline = member.status == PresenceStatus::Offline;
 
     let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
-    if let Some(image) = user
-        .avatar
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-    {
+    if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+    }) {
         avatar = avatar.image(image);
     }
 
@@ -368,20 +397,24 @@ fn member_row(
         );
     }
     if is_owner {
-        name_row = name_row.child(icon(CROWN, Color::WHITE).class(cls::OWNER_ICON));
+        name_row =
+            name_row.child(icon(CROWN, Color::WHITE).class(cls::OWNER_ICON));
     }
 
-    let status_line = member.custom_status.as_ref().and_then(|c| {
-        custom_status::inline_status_widget(
-            c,
-            12.0,
-            16.0,
-            14.0,
-            Weight::MEDIUM,
-            ui::TEXT_SUBTLE,
-            fonts,
-        )
-    });
+    let status_line = member
+        .custom_status
+        .as_ref()
+        .and_then(|c| {
+            custom_status::inline_status_widget(
+                c,
+                12.0,
+                16.0,
+                14.0,
+                Weight::MEDIUM,
+                ui::TEXT_SUBTLE,
+                fonts,
+            )
+        });
     let mut names = div().class(cls::NAMES).child(name_row);
     let has_status = status_line.is_some();
     if let Some(line) = status_line {
@@ -391,17 +424,27 @@ fn member_row(
                 .class(line_clamp_class(1)),
         );
     }
-    let inner = div().class(cls::ROW_INNER).child(avatar_wrap).child(names);
+    let inner = div()
+        .class(cls::ROW_INNER)
+        .child(avatar_wrap)
+        .child(names);
 
     let user_id = user.id;
     let status = member.status;
-    let (target, on_open) = (ui.popout_target.clone(), ui.on_popout_open.clone());
-    let selected = ui.popout_target.get().is_some_and(|t| t.user_id == user_id);
+    let (target, on_open) =
+        (ui.popout_target.clone(), ui.on_popout_open.clone());
+    let selected = ui
+        .popout_target
+        .get()
+        .is_some_and(|t| t.user_id == user_id);
     let mut row = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::ROW.to_string()])
         .on_click_at(move |rect: widget::AbsoluteRect| {
-            if target.peek().is_some_and(|t| t.user_id == user_id) {
+            if target
+                .peek()
+                .is_some_and(|t| t.user_id == user_id)
+            {
                 target.set(None);
                 return;
             }
@@ -426,7 +469,9 @@ fn member_row(
     );
     row = row.on_context_menu(move |x, y| {
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || context_menus::user_items(&env, &target));
+        context_menu::open(x, y, move || {
+            context_menus::user_items(&env, &target)
+        });
     });
     if selected {
         row = row.class(cls::ROW_SELECTED);

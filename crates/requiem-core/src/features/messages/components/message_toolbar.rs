@@ -1,60 +1,66 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
 
-use requiem_ui::app;
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TooltipPosition,
-    TooltipProps,
-    div,
-    icon,
-    tooltip,
+use requiem_ui::{
+    app,
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TooltipPosition,
+        TooltipProps,
+        div,
+        icon,
+        tooltip,
+    },
+    icons::{
+        ARROW_ANGLE_LEFT_UP,
+        ARROW_ANGLE_RIGHT_UP,
+        CHAT_MARK_UNREAD,
+        EMOJI_SLIGHTLY_SMILING_FACE,
+        ID,
+        Icon,
+        LINK,
+        MORE_HORIZONTAL,
+        PENCIL,
+        PIN,
+        TRASH,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::AbsoluteRect,
 };
-use requiem_ui::icons::{
-    ARROW_ANGLE_LEFT_UP,
-    ARROW_ANGLE_RIGHT_UP,
-    CHAT_MARK_UNREAD,
-    EMOJI_SLIGHTLY_SMILING_FACE,
-    ID,
-    Icon,
-    LINK,
-    MORE_HORIZONTAL,
-    PENCIL,
-    PIN,
-    TRASH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
 
-use crate::models::Permissions;
-use crate::rest::endpoints::reactions as endpoints_reactions;
-use crate::ui;
-use crate::ui::classes::{
-    message_list,
-    message_list as cls,
+use crate::{
+    models::Permissions,
+    rest::endpoints::reactions as endpoints_reactions,
+    ui,
+    ui::{
+        classes::{
+            message_list,
+            message_list as cls,
+        },
+        context_menu as menu,
+        context_menus,
+        context_menus::{
+            MenuEnv,
+            MessageTarget,
+            message_items,
+        },
+        message_edit,
+        pins,
+        reactions,
+    },
+    utils::prefs,
 };
-use crate::ui::context_menus::{
-    MenuEnv,
-    MessageTarget,
-    message_items,
-};
-use crate::ui::{
-    context_menu as menu,
-    context_menus,
-    message_edit,
-    pins,
-    reactions,
-};
-use crate::utils::prefs;
 
 thread_local! {
 
@@ -120,7 +126,8 @@ fn build(
     target: &Rc<MessageTarget>,
 ) -> Node {
     let own = env.own_user_id == Some(target.author_id);
-    let permissions = context_menus::message_permissions(&env.state, target.channel_id);
+    let permissions =
+        context_menus::message_permissions(&env.state, target.channel_id);
 
     let expanded = app::shift_down() && !reactions::picker_open();
     let can_reply = permissions.contains(Permissions::SEND_MESSAGES);
@@ -128,22 +135,25 @@ fn build(
         || permissions.contains(Permissions::PIN_MESSAGES);
     let can_delete = own || permissions.contains(Permissions::MANAGE_MESSAGES);
 
-    let button = |label: &str, content: Node, on_click: Option<Rc<dyn Fn()>>| {
-        let mut props = ButtonProps::default()
-            .variant(ButtonVariant::Bare)
-            .extra_classes(vec![cls::MESSAGE_TOOLBAR_BTN.to_string()]);
-        if let Some(on_click) = on_click {
-            props = props.on_click(move || on_click());
-        }
-        let node = props.build().child(content);
-        tooltip(
-            node,
-            TooltipProps::default()
-                .text(label.to_string())
-                .position(TooltipPosition::Top),
-        )
+    let button =
+        |label: &str, content: Node, on_click: Option<Rc<dyn Fn()>>| {
+            let mut props = ButtonProps::default()
+                .variant(ButtonVariant::Bare)
+                .extra_classes(vec![cls::MESSAGE_TOOLBAR_BTN.to_string()]);
+            if let Some(on_click) = on_click {
+                props = props.on_click(move || on_click());
+            }
+            let node = props.build().child(content);
+            tooltip(
+                node,
+                TooltipProps::default()
+                    .text(label.to_string())
+                    .position(TooltipPosition::Top),
+            )
+        };
+    let glyph = |path: Icon| {
+        icon(path, ui::TEXT_SECONDARY).class(cls::MESSAGE_TOOLBAR_ICON)
     };
-    let glyph = |path: Icon| icon(path, ui::TEXT_SECONDARY).class(cls::MESSAGE_TOOLBAR_ICON);
 
     let mut bar = div().class(cls::MESSAGE_TOOLBAR_BOX);
     if expanded {
@@ -153,7 +163,10 @@ fn build(
                 &requiem_i18n::t!("message-toolbar-copy-message-id"),
                 glyph(ID),
                 Some(Rc::new(move || {
-                    menu::copy_with_toast(id.clone(), &requiem_i18n::t!("context-menus-id-copied"))
+                    menu::copy_with_toast(
+                        id.clone(),
+                        &requiem_i18n::t!("context-menus-id-copied"),
+                    )
                 })),
             ));
         }
@@ -162,7 +175,10 @@ fn build(
             &requiem_i18n::t!("message-toolbar-copy-link"),
             glyph(LINK),
             Some(Rc::new(move || {
-                menu::copy_with_toast(link.clone(), &requiem_i18n::t!("context-menus-link-copied"))
+                menu::copy_with_toast(
+                    link.clone(),
+                    &requiem_i18n::t!("context-menus-link-copied"),
+                )
             })),
         ));
 
@@ -187,7 +203,12 @@ fn build(
                 &label,
                 glyph(PIN),
                 Some(Rc::new(move || {
-                    pins::pin_action(channel_id, message_id, pinned, app::shift_held())
+                    pins::pin_action(
+                        channel_id,
+                        message_id,
+                        pinned,
+                        app::shift_held(),
+                    )
                 })),
             ));
         }
@@ -208,12 +229,21 @@ fn build(
         Vec::new()
     };
     for emoji in quick {
-        let mine = target.my_reactions.iter().any(|e| e.same_as(&emoji));
+        let mine = target
+            .my_reactions
+            .iter()
+            .any(|e| e.same_as(&emoji));
         let name = reactions::emoji_label(&emoji);
         let label = if mine {
-            requiem_i18n::t!("message-toolbar-remove-reaction", name = name.as_str())
+            requiem_i18n::t!(
+                "message-toolbar-remove-reaction",
+                name = name.as_str()
+            )
         } else {
-            requiem_i18n::t!("message-toolbar-add-reaction-named", name = name.as_str())
+            requiem_i18n::t!(
+                "message-toolbar-add-reaction-named",
+                name = name.as_str()
+            )
         };
         let content = reactions::emoji_node(
             &emoji,
@@ -221,7 +251,8 @@ fn build(
             &env.images,
             &env.backend,
         );
-        let (react_env, channel_id, message_id) = (env.clone(), target.channel_id, target.id);
+        let (react_env, channel_id, message_id) =
+            (env.clone(), target.channel_id, target.id);
         let on_click: Rc<dyn Fn()> = Rc::new(move || {
             reactions::react(
                 &react_env,
@@ -238,7 +269,8 @@ fn build(
         bar = bar.child(div().class(cls::MESSAGE_TOOLBAR_DIVIDER));
     }
 
-    let (channel_id, message_id, guild_id) = (target.channel_id, target.id, target.guild_id);
+    let (channel_id, message_id, guild_id) =
+        (target.channel_id, target.id, target.guild_id);
     let add = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::MESSAGE_TOOLBAR_BTN.to_string()])
@@ -251,7 +283,10 @@ fn build(
         bar = bar.child(tooltip(
             add,
             TooltipProps::default()
-                .text(requiem_i18n::t!("message-toolbar-add-reaction").to_string())
+                .text(
+                    requiem_i18n::t!("message-toolbar-add-reaction")
+                        .to_string(),
+                )
                 .position(TooltipPosition::Top),
         ));
     }
@@ -281,7 +316,8 @@ fn build(
     ));
 
     if expanded && can_delete {
-        let (delete_env, channel_id, message_id) = (env.clone(), target.channel_id, target.id);
+        let (delete_env, channel_id, message_id) =
+            (env.clone(), target.channel_id, target.id);
         let danger = icon(TRASH, ui::TEXT_SECONDARY)
             .class(cls::MESSAGE_TOOLBAR_ICON)
             .class(cls::MESSAGE_TOOLBAR_ICON_DANGER);
@@ -298,7 +334,9 @@ fn build(
                 )
             })),
         ));
-        return div().class(cls::MESSAGE_TOOLBAR).child(bar);
+        return div()
+            .class(cls::MESSAGE_TOOLBAR)
+            .child(bar);
     }
 
     let (env, target) = (env.clone(), target.clone());
@@ -321,5 +359,7 @@ fn build(
             .position(TooltipPosition::Top),
     ));
 
-    div().class(cls::MESSAGE_TOOLBAR).child(bar)
+    div()
+        .class(cls::MESSAGE_TOOLBAR)
+        .child(bar)
 }

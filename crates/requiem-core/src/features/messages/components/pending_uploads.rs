@@ -1,64 +1,70 @@
-use requiem_ui::colors::{
-    TEXT_ANCHOR,
-    TEXT_DEFAULT,
-    TEXT_MUTED,
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_ANCHOR,
+        TEXT_DEFAULT,
+        TEXT_MUTED,
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+    },
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        MessageTextProps,
+        ProgressBarProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        image,
+        message_text,
+    },
+    icons::{
+        CHECKMARK_SMALL_BOLD,
+        EYE,
+        X_SMALL,
+    },
+    node::Node,
 };
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    MessageTextProps,
-    ProgressBarProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    image,
-    message_text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::icons::{
-    CHECKMARK_SMALL_BOLD,
-    EYE,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker::{
-    ChannelMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::{
-    Id,
-    User,
-};
-use crate::ui;
-use crate::ui::attachments::{
-    AttachmentsState,
-    FailureNotice,
-    FileKind,
-    PendingUpload,
-    card_icon,
-};
-use crate::ui::classes::{
-    message_embed as card,
-    message_list as rows,
-    pending_uploads,
-    pending_uploads as css,
-};
-use crate::ui::{
-    Fonts,
-    twemoji,
-};
-use crate::utils::{
-    format,
-    time,
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Id,
+        User,
+        id::marker::{
+            ChannelMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
+    ui,
+    ui::{
+        Fonts,
+        attachments::{
+            AttachmentsState,
+            FailureNotice,
+            FileKind,
+            PendingUpload,
+            card_icon,
+        },
+        classes::{
+            message_embed as card,
+            message_list as rows,
+            pending_uploads,
+            pending_uploads as css,
+        },
+        twemoji,
+    },
+    utils::{
+        format,
+        time,
+    },
 };
 
 const GROUP_INTERVAL_MS: i64 = 7 * 60 * 1000;
@@ -104,11 +110,18 @@ pub fn build_bottom(
             let user_id = ctx.user.as_ref().map(|u| u.id);
             let starts_group = match (previous, user_id) {
                 (Some((author, at)), Some(me)) => {
-                    author != me || (upload.created_ms - at).abs() > GROUP_INTERVAL_MS
+                    author != me
+                        || (upload.created_ms - at).abs() > GROUP_INTERVAL_MS
                 }
                 _ => true,
             };
-            column = column.child(pending_row(&state, upload, starts_group, &ctx, &fonts));
+            column = column.child(pending_row(
+                &state,
+                upload,
+                starts_group,
+                &ctx,
+                &fonts,
+            ));
             previous = user_id.map(|me| (me, upload.created_ms));
         }
         column
@@ -142,10 +155,15 @@ fn pending_row(
 ) -> Node {
     let mut row = div().class(rows::MESSAGE_ROW);
     let mut body = div().class(rows::MESSAGE_BODY);
-    match ctx.user.as_ref().filter(|_| starts_group) {
+    match ctx
+        .user
+        .as_ref()
+        .filter(|_| starts_group)
+    {
         Some(user) => {
             row = row.class(rows::MESSAGE_ROW_START);
-            let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
+            let mut avatar =
+                ui::user_avatar_props(user.id, &user.discriminator, fonts);
             if let Some(image) = user.avatar.as_deref().and_then(|hash| {
                 ctx.images
                     .get_or_decode_image(&ctx.backend.avatar_url(user.id, hash))
@@ -155,22 +173,33 @@ fn pending_row(
             row = row.child(
                 div()
                     .class(rows::MESSAGE_AVATAR_BTN)
-                    .child(avatar.build().class(rows::MESSAGE_AVATAR)),
+                    .child(
+                        avatar
+                            .build()
+                            .class(rows::MESSAGE_AVATAR),
+                    ),
             );
-            let name = TextProps::styled(user.username.clone(), TextVariant::TEXT_MD_MEDIUM)
-                .line_height(22.0_f32)
-                .color(TEXT_STRONG)
-                .build();
-            let time = chrono::DateTime::from_timestamp_millis(upload.created_ms)
-                .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
-                .unwrap_or_default();
+            let name = TextProps::styled(
+                user.username.clone(),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .line_height(22.0_f32)
+            .color(TEXT_STRONG)
+            .build();
+            let time =
+                chrono::DateTime::from_timestamp_millis(upload.created_ms)
+                    .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
+                    .unwrap_or_default();
             body = body.child(
-                div().class(rows::MESSAGE_HEADER).child(name).child(
-                    TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
-                        .line_height(22.0_f32)
-                        .color(TEXT_SUBTLE)
-                        .build(),
-                ),
+                div()
+                    .class(rows::MESSAGE_HEADER)
+                    .child(name)
+                    .child(
+                        TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)
+                            .line_height(22.0_f32)
+                            .color(TEXT_SUBTLE)
+                            .build(),
+                    ),
             );
         }
         None => row = row.child(div().class(rows::MESSAGE_AVATAR_SPACER)),
@@ -185,7 +214,11 @@ fn pending_row(
             line_height: Some(22.0),
             ..Default::default()
         });
-        body = body.child(div().class(css::PENDING_CONTENT).child(text));
+        body = body.child(
+            div()
+                .class(css::PENDING_CONTENT)
+                .child(text),
+        );
     }
     body = body.child(upload_card(state, upload));
     row.child(body)
@@ -198,7 +231,10 @@ fn upload_card(
     let (title, kind) = match upload.files.as_slice() {
         [only] => (only.filename.clone(), only.kind),
         files => (
-            requiem_i18n::t!("pending-uploads-uploading-files", count = files.len()),
+            requiem_i18n::t!(
+                "pending-uploads-uploading-files",
+                count = files.len()
+            ),
             FileKind::Unknown,
         ),
     };
@@ -210,7 +246,11 @@ fn upload_card(
             .class(css::UPLOAD_NAME),
     );
     if upload.sent > 0 {
-        let size: u64 = upload.files.iter().map(|f| f.size).sum();
+        let size: u64 = upload
+            .files
+            .iter()
+            .map(|f| f.size)
+            .sum();
         name_row = name_row.child(
             TextProps::styled(
                 format!("— {}", format::file_size(size)),
@@ -231,7 +271,11 @@ fn upload_card(
     let inner = div()
         .class(css::UPLOAD_INNER)
         .child(name_row)
-        .child(div().class(css::UPLOAD_PROGRESS).child(track));
+        .child(
+            div()
+                .class(css::UPLOAD_PROGRESS)
+                .child(track),
+        );
     let cancel = {
         let (backend, nonce) = (state.backend.clone(), upload.nonce);
         ButtonProps::default()
@@ -258,11 +302,13 @@ fn notice_row(
     notice: &FailureNotice,
 ) -> Node {
     let avatar = CLYDE_AVATAR.with(Clone::clone);
-    let avatar = div().class(rows::MESSAGE_AVATAR_BTN).child(
-        image(avatar, 40.0, 40.0)
-            .class(rows::MESSAGE_AVATAR)
-            .class(css::NOTICE_AVATAR),
-    );
+    let avatar = div()
+        .class(rows::MESSAGE_AVATAR_BTN)
+        .child(
+            image(avatar, 40.0, 40.0)
+                .class(rows::MESSAGE_AVATAR)
+                .class(css::NOTICE_AVATAR),
+        );
     let name = TextProps::styled(
         requiem_i18n::t!("pending-uploads-clyde").to_string(),
         TextVariant::TEXT_MD_MEDIUM,
@@ -272,7 +318,9 @@ fn notice_row(
     .build();
     let app_tag = div()
         .class(css::APP_TAG)
-        .child(icon(CHECKMARK_SMALL_BOLD, Color::WHITE).class(css::APP_TAG_ICON))
+        .child(
+            icon(CHECKMARK_SMALL_BOLD, Color::WHITE).class(css::APP_TAG_ICON),
+        )
         .child(
             TextProps::new(requiem_i18n::t!("common-app-tag"), 12.8_f32)
                 .line_height(15.0_f32)
@@ -318,7 +366,8 @@ fn notice_row(
         .child(icon(EYE, TEXT_MUTED).class(css::NOTICE_FOOTER_ICON))
         .child(
             TextProps::styled(
-                requiem_i18n::t!("pending-uploads-only-you-can-see-this").to_string(),
+                requiem_i18n::t!("pending-uploads-only-you-can-see-this")
+                    .to_string(),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_MUTED)

@@ -1,21 +1,29 @@
-use std::cell::RefCell;
-use std::time::Duration;
+use std::{
+    cell::RefCell,
+    time::Duration,
+};
 
-use crate::frecency::Frecency;
-use crate::models::Id;
-use crate::models::id::marker::GuildMarker;
-use crate::rest::RestError;
-use crate::rest::endpoints::{
-    emoji_frecency,
-    top_emojis,
+use crate::{
+    frecency::Frecency,
+    models::{
+        Id,
+        id::marker::GuildMarker,
+    },
+    rest::{
+        RestError,
+        endpoints::{
+            emoji_frecency,
+            top_emojis,
+        },
+    },
+    ui::{
+        context_menus::MenuEnv,
+        emoji_names,
+        emoji_skin,
+        reactions,
+    },
+    utils::time,
 };
-use crate::ui::context_menus::MenuEnv;
-use crate::ui::{
-    emoji_names,
-    emoji_skin,
-    reactions,
-};
-use crate::utils::time;
 
 const USED_KEY: &str = "emoji-frecency";
 const TOP_TTL: Duration = Duration::from_secs(300);
@@ -34,9 +42,12 @@ fn used(env: &MenuEnv) -> Frecency {
     if let Some(http) = env.http.clone() {
         let loaded = env
             .queries
-            .query_default::<Frecency, _, RestError>(USED_KEY, move || async move {
-                emoji_frecency::get_used_frecency(&http).await
-            });
+            .query_default::<Frecency, _, RestError>(
+                USED_KEY,
+                move || async move {
+                    emoji_frecency::get_used_frecency(&http).await
+                },
+            );
         if let Some(loaded) = loaded.data {
             let list = if loaded.is_empty() {
                 Frecency::default_used(time::now_ms())
@@ -61,7 +72,8 @@ fn key_of(picked: &str) -> Option<String> {
     match reactions::parse_custom_markup(picked) {
         Some(custom) => custom.id.map(|id| id.to_string()),
 
-        None => emoji_names::primary_name(&emoji_skin::plain(picked)).map(str::to_string),
+        None => emoji_names::primary_name(&emoji_skin::plain(picked))
+            .map(str::to_string),
     }
 }
 
@@ -73,11 +85,14 @@ pub fn track(
     let mut list = used(env);
     list.track(&key, time::now_ms());
     WORKING.with(|w| *w.borrow_mut() = Some(list.clone()));
-    env.queries.set_data(USED_KEY, list.clone());
+    env.queries
+        .set_data(USED_KEY, list.clone());
     if let Some(http) = env.http.clone() {
-        env.queries.mutate(Vec::new(), move || async move {
-            emoji_frecency::set_used_frecency(&http, &list, time::now_ms()).await
-        });
+        env.queries
+            .mutate(Vec::new(), move || async move {
+                emoji_frecency::set_used_frecency(&http, &list, time::now_ms())
+                    .await
+            });
     }
 }
 
@@ -88,12 +103,19 @@ pub fn top_emoji_ids(
     let Some(http) = env.http.clone() else {
         return Vec::new();
     };
-    let loaded = env.queries.query::<Vec<u64>, _, RestError>(
-        &format!("top-emojis:{guild_id}"),
-        TOP_TTL,
-        move || async move { top_emojis::get_top_emojis(&http, guild_id).await },
-    );
-    loaded.data.map(|ids| (*ids).clone()).unwrap_or_default()
+    let loaded =
+        env.queries
+            .query::<Vec<u64>, _, RestError>(
+                &format!("top-emojis:{guild_id}"),
+                TOP_TTL,
+                move || async move {
+                    top_emojis::get_top_emojis(&http, guild_id).await
+                },
+            );
+    loaded
+        .data
+        .map(|ids| (*ids).clone())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

@@ -1,42 +1,44 @@
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+};
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ButtonProps,
-    ButtonVariant,
-    TextProps,
-    TextVariant,
-    TooltipProps,
-    div,
-    icon,
-};
-use requiem_ui::icons::{
-    APPS,
-    CHEVRON_SMALL_DOWN,
-    FULLSCREEN_ENTER,
-    GROUP_PLUS,
-    Icon,
-    MICROPHONE_SLASH,
-    MORE_HORIZONTAL,
-    WINDOW_LAUNCH,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::style::ComputedStyle;
-use requiem_ui::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use requiem_ui::{
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
+    components::{
+        ButtonProps,
+        ButtonVariant,
+        TextProps,
+        TextVariant,
+        TooltipProps,
+        div,
+        icon,
+    },
+    icons::{
+        APPS,
+        CHEVRON_SMALL_DOWN,
+        FULLSCREEN_ENTER,
+        GROUP_PLUS,
+        Icon,
+        MICROPHONE_SLASH,
+        MORE_HORIZONTAL,
+        WINDOW_LAUNCH,
+    },
+    node::Node,
     paint as requiem_ui_paint,
+    signal::{
+        Signal,
+        signal,
+    },
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 #[cfg(feature = "voice")]
 use skia_safe::images;
@@ -48,33 +50,35 @@ use skia_safe::{
     Rect,
 };
 
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::models::id::marker;
-use crate::models::id::marker::{
-    GuildMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Id,
-    User,
-};
-use crate::state::{
-    AppState,
-    RtcState,
-    VoiceState,
-};
-use crate::ui::classes::call_view as cls;
-use crate::ui::{
-    context_menu,
-    context_menus,
-    invite_modal,
-    lottie_icon,
-    voice_users,
-};
 use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    models::{
+        Channel,
+        Id,
+        User,
+        id::{
+            marker,
+            marker::{
+                GuildMarker,
+                UserMarker,
+            },
+        },
+    },
+    state::{
+        AppState,
+        RtcState,
+        VoiceState,
+    },
     ui,
+    ui::{
+        classes::call_view as cls,
+        context_menu,
+        context_menus,
+        invite_modal,
+        lottie_icon,
+        voice_users,
+    },
     voice_control,
 };
 
@@ -108,7 +112,8 @@ pub fn build(
     let (state, channel, env) = (state.clone(), channel.clone(), env.clone());
     Node::reactive(move || {
         let rtc = state.voice.rtc.get();
-        let in_call = rtc.channel_id == Some(channel.id) && rtc.state != RtcState::Disconnected;
+        let in_call = rtc.channel_id == Some(channel.id)
+            && rtc.state != RtcState::Disconnected;
         if in_call {
             call(&state, guild_id, &channel, &env)
         } else {
@@ -129,11 +134,14 @@ fn avatar(
         .unwrap_or_else(|| "0".into());
     let mut props = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user.and_then(|u| u.avatar.clone()) {
-        let (images, url) = (env.images.clone(), env.backend.avatar_url(user_id, &hash));
+        let (images, url) =
+            (env.images.clone(), env.backend.avatar_url(user_id, &hash));
         if let Some(image) = images.get_or_decode_image(&url) {
             props = props.image(image);
         }
-        props = props.bind_image(env.tick.clone(), move || images.get_or_decode_image(&url));
+        props = props.bind_image(env.tick.clone(), move || {
+            images.get_or_decode_image(&url)
+        });
     }
     props.build().class(class)
 }
@@ -161,8 +169,13 @@ fn prejoin(
         .collect();
     let subtitle = match names.as_slice() {
         [] => requiem_i18n::t!("voice-nobody-in-voice").to_string(),
-        [a] => requiem_i18n::t!("voice-one-in-voice", a = a.clone()).to_string(),
-        [a, b] => requiem_i18n::t!("voice-two-in-voice", a = a.clone(), b = b.clone()).to_string(),
+        [a] => {
+            requiem_i18n::t!("voice-one-in-voice", a = a.clone()).to_string()
+        }
+        [a, b] => {
+            requiem_i18n::t!("voice-two-in-voice", a = a.clone(), b = b.clone())
+                .to_string()
+        }
         [a, rest @ ..] => requiem_i18n::t!(
             "voice-two-in-voice",
             a = a.clone(),
@@ -174,18 +187,25 @@ fn prejoin(
     if !members.is_empty() {
         let tiles = members.iter().take(5).map(|m| {
             let (_, user) = voice_users::display_of(state, guild_id, m);
-            let mut tile = div().class(cls::CALL_PREJOIN_TILE).child(avatar(
-                m.user_id,
-                user.as_ref(),
-                env,
-                cls::CALL_PREJOIN_AVATAR,
-            ));
+            let mut tile = div()
+                .class(cls::CALL_PREJOIN_TILE)
+                .child(avatar(
+                    m.user_id,
+                    user.as_ref(),
+                    env,
+                    cls::CALL_PREJOIN_AVATAR,
+                ));
             if let Some(color) = tile_color(m.user_id, user.as_ref()) {
-                tile = tile.style(format!("background-color: {}", css_color(color)));
+                tile = tile
+                    .style(format!("background-color: {}", css_color(color)));
             }
             tile
         });
-        page = page.child(div().class(cls::CALL_PREJOIN_TILES).children(tiles));
+        page = page.child(
+            div()
+                .class(cls::CALL_PREJOIN_TILES)
+                .children(tiles),
+        );
     }
     let name = channel.name.clone().unwrap_or_default();
     page = page.child(
@@ -240,7 +260,10 @@ fn call(
             let members = state.voice.in_channel(channel_id);
             let speaking = state.voice.speaking.get();
             let video = state.voice.video.get();
-            let me = state.users.current.with(|u| u.as_ref().map(|u| u.id));
+            let me = state
+                .users
+                .current
+                .with(|u| u.as_ref().map(|u| u.id));
             let size = stage_size.get();
             let alone = members.len() <= 1;
             let count = members.len() + usize::from(alone);
@@ -254,10 +277,12 @@ fn call(
             let mut nodes: Vec<Node> = ordered
                 .into_iter()
                 .map(|m| {
-                    let (name, user) = voice_users::display_of(&state, guild_id, m);
+                    let (name, user) =
+                        voice_users::display_of(&state, guild_id, m);
 
-                    let camera =
-                        m.self_video && (Some(m.user_id) == me || video.contains(&m.user_id));
+                    let camera = m.self_video
+                        && (Some(m.user_id) == me
+                            || video.contains(&m.user_id));
                     tile(
                         guild_id,
                         m,
@@ -279,10 +304,17 @@ fn call(
                 rows.push(
                     div()
                         .class(cls::CALL_TILE_ROW)
-                        .children(nodes.by_ref().take(cols).collect::<Vec<_>>()),
+                        .children(
+                            nodes
+                                .by_ref()
+                                .take(cols)
+                                .collect::<Vec<_>>(),
+                        ),
                 );
             }
-            div().class(cls::CALL_TILES).children(rows)
+            div()
+                .class(cls::CALL_TILES)
+                .children(rows)
         })
     };
     let stage = div()
@@ -333,7 +365,10 @@ fn tile(
 
     let mut pill = div().class(cls::CALL_TILE_NAME);
     if voice.is_muted() {
-        pill = pill.child(icon(MICROPHONE_SLASH, Color::WHITE).class(cls::CALL_TILE_NAME_ICON));
+        pill = pill.child(
+            icon(MICROPHONE_SLASH, Color::WHITE)
+                .class(cls::CALL_TILE_NAME_ICON),
+        );
     }
     pill = pill.child(
         TextProps::styled(name.to_string(), TextVariant::TEXT_SM_MEDIUM)
@@ -363,9 +398,14 @@ fn tile(
         let button = ButtonProps::default()
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::CALL_TILE_OPTIONS.to_string()])
-            .on_click_at(move |rect: AbsoluteRect| open_menu(rect.x, rect.y + rect.height + 8.0))
+            .on_click_at(move |rect: AbsoluteRect| {
+                open_menu(rect.x, rect.y + rect.height + 8.0)
+            })
             .build()
-            .child(icon(MORE_HORIZONTAL, Color::WHITE).class(cls::CALL_TILE_OPTIONS_ICON));
+            .child(
+                icon(MORE_HORIZONTAL, Color::WHITE)
+                    .class(cls::CALL_TILE_OPTIONS_ICON),
+            );
         TooltipProps::default()
             .text(requiem_i18n::t!("voice-options").to_string())
             .build(button)
@@ -417,10 +457,18 @@ fn controls(
 ) -> Node {
     let channel_id = channel.id;
     let mine = state.voice.mine();
-    let camera_on = mine.as_ref().is_some_and(|s| s.self_video);
-    let streaming = mine.as_ref().is_some_and(|s| s.self_stream);
+    let camera_on = mine
+        .as_ref()
+        .is_some_and(|s| s.self_video);
+    let streaming = mine
+        .as_ref()
+        .is_some_and(|s| s.self_stream);
 
-    let tip = |node: Node, label: String| TooltipProps::default().text(label).build(node);
+    let tip = |node: Node, label: String| {
+        TooltipProps::default()
+            .text(label)
+            .build(node)
+    };
     let edge_icon = |glyph, label: String, on_click: Rc<dyn Fn()>| {
         tip(
             ButtonProps::default()
@@ -431,11 +479,13 @@ fn controls(
             label,
         )
     };
-    let left = div().class(cls::CALL_EDGE).child(edge_icon(
-        GROUP_PLUS,
-        requiem_i18n::t!("voice-invite").to_string(),
-        Rc::new(move || invite_modal::open_channel(guild_id, channel_id)),
-    ));
+    let left = div()
+        .class(cls::CALL_EDGE)
+        .child(edge_icon(
+            GROUP_PLUS,
+            requiem_i18n::t!("voice-invite").to_string(),
+            Rc::new(move || invite_modal::open_channel(guild_id, channel_id)),
+        ));
     let right = div()
         .class(cls::CALL_EDGE)
         .class(cls::CALL_EDGE_END)
@@ -444,31 +494,33 @@ fn controls(
             edge_icon(FULLSCREEN_ENTER, String::new(), Rc::new(|| {})),
         ]);
 
-    let button =
-        |glyph: Node, label: String, extra: Option<&'static str>, on_click: Rc<dyn Fn()>| {
-            let mut classes = vec![cls::CALL_BUTTON.to_string()];
-            if let Some(extra) = extra {
-                classes.push(extra.to_string());
-            }
-            tip(
-                ButtonProps::default()
-                    .variant(ButtonVariant::Bare)
-                    .extra_classes(classes)
-                    .on_click(move || on_click())
-                    .build()
-                    .child(glyph.class(cls::CALL_GLYPH)),
-                label,
-            )
-        };
+    let button = |glyph: Node,
+                  label: String,
+                  extra: Option<&'static str>,
+                  on_click: Rc<dyn Fn()>| {
+        let mut classes = vec![cls::CALL_BUTTON.to_string()];
+        if let Some(extra) = extra {
+            classes.push(extra.to_string());
+        }
+        tip(
+            ButtonProps::default()
+                .variant(ButtonVariant::Bare)
+                .extra_classes(classes)
+                .on_click(move || on_click())
+                .build()
+                .child(glyph.class(cls::CALL_GLYPH)),
+            label,
+        )
+    };
     let still = |glyph: Icon| {
         div()
             .class(cls::CALL_GLYPH_CENTER)
             .child(icon(glyph, Color::WHITE).class(cls::CALL_BUTTON_ICON))
     };
     let caret = || {
-        div()
-            .class(cls::CALL_CARET)
-            .child(icon(CHEVRON_SMALL_DOWN, Color::WHITE).class(cls::CALL_CARET_ICON))
+        div().class(cls::CALL_CARET).child(
+            icon(CHEVRON_SMALL_DOWN, Color::WHITE).class(cls::CALL_CARET_ICON),
+        )
     };
 
     let mic_color = if env.muted {
@@ -519,35 +571,46 @@ fn controls(
             Rc::new(move || voice_control::set_camera(!camera_on)),
         ))
         .child(caret());
-    let first = div().class(cls::CALL_SECTION).children([mic, camera]);
-    let second = div().class(cls::CALL_SECTION).children([
-        button(
-            lottie_icon::toggle(
-                "call-screen",
-                lottie_icon::SCREENSHARE,
-                streaming,
-                Color::WHITE,
-                Color::WHITE,
-                20.0,
+    let first = div()
+        .class(cls::CALL_SECTION)
+        .children([mic, camera]);
+    let second = div()
+        .class(cls::CALL_SECTION)
+        .children([
+            button(
+                lottie_icon::toggle(
+                    "call-screen",
+                    lottie_icon::SCREENSHARE,
+                    streaming,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                ),
+                requiem_i18n::t!("voice-share-screen").to_string(),
+                None,
+                Rc::new(move || {
+                    voice_control::toggle_stream(guild_id, channel_id)
+                }),
             ),
-            requiem_i18n::t!("voice-share-screen").to_string(),
-            None,
-            Rc::new(move || voice_control::toggle_stream(guild_id, channel_id)),
-        ),
-        button(
-            still(APPS),
-            requiem_i18n::t!("voice-start-activity").to_string(),
-            None,
-            Rc::new(|| {}),
-        ),
-        button(
-            lottie_icon::hover(lottie_icon::SOUNDBOARD, Color::WHITE, Color::WHITE, 20.0),
-            requiem_i18n::t!("voice-open-soundboard").to_string(),
-            None,
-            Rc::new(|| {}),
-        ),
-        button(still(MORE_HORIZONTAL), String::new(), None, Rc::new(|| {})),
-    ]);
+            button(
+                still(APPS),
+                requiem_i18n::t!("voice-start-activity").to_string(),
+                None,
+                Rc::new(|| {}),
+            ),
+            button(
+                lottie_icon::hover(
+                    lottie_icon::SOUNDBOARD,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                ),
+                requiem_i18n::t!("voice-open-soundboard").to_string(),
+                None,
+                Rc::new(|| {}),
+            ),
+            button(still(MORE_HORIZONTAL), String::new(), None, Rc::new(|| {})),
+        ]);
     let hangup = tip(
         ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -555,8 +618,13 @@ fn controls(
             .on_click(voice_control::disconnect)
             .build()
             .child(
-                lottie_icon::hover(lottie_icon::END_CALL, Color::WHITE, Color::WHITE, 20.0)
-                    .class(cls::CALL_GLYPH),
+                lottie_icon::hover(
+                    lottie_icon::END_CALL,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                )
+                .class(cls::CALL_GLYPH),
             ),
         requiem_i18n::t!("voice-disconnect").to_string(),
     );
@@ -593,15 +661,20 @@ impl Widget for VideoTile {
                     None,
                 );
                 let data = skia_safe::Data::new_copy(&frame.rgba);
-                *cached = images::raster_from_data(&info, data, frame.width as usize * 4)
-                    .map(|image| (id, image));
+                *cached = images::raster_from_data(
+                    &info,
+                    data,
+                    frame.width as usize * 4,
+                )
+                .map(|image| (id, image));
             }
         }
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         if let Some((_, image)) = self.image.borrow().as_ref() {
-            let scale =
-                (rect.width / image.width() as f32).max(rect.height / image.height() as f32);
-            let (w, h) = (image.width() as f32 * scale, image.height() as f32 * scale);
+            let scale = (rect.width / image.width() as f32)
+                .max(rect.height / image.height() as f32);
+            let (w, h) =
+                (image.width() as f32 * scale, image.height() as f32 * scale);
             let dst = Rect::from_xywh(
                 rect.x + (rect.width - w) / 2.0,
                 rect.y + (rect.height - h) / 2.0,

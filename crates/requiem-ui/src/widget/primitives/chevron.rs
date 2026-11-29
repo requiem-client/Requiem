@@ -1,10 +1,12 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::f32::consts;
-use std::rc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    f32::consts,
+    rc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use skia_safe::{
@@ -12,16 +14,16 @@ use skia_safe::{
     Color,
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::anim::ease_out;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
-};
 use crate::{
     colors,
     icon_handle,
+    style::ComputedStyle,
     svg_icon,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::ease_out,
+    },
 };
 
 pub struct ChevronWidget {
@@ -91,11 +93,13 @@ impl Widget for ChevronWidget {
         self.identity = Some(identity.to_string());
         FLIPS.with(|flips| {
             let mut flips = flips.borrow_mut();
-            let flip = flips.entry(identity.to_string()).or_insert(Flip {
-                opened_at: self.opened_at,
-                alive: 0,
-                gone_at: None,
-            });
+            let flip = flips
+                .entry(identity.to_string())
+                .or_insert(Flip {
+                    opened_at: self.opened_at,
+                    alive: 0,
+                    gone_at: None,
+                });
             let continuing = flip.alive > 0
                 || flip
                     .gone_at
@@ -117,7 +121,10 @@ impl Widget for ChevronWidget {
         style: &ComputedStyle,
     ) {
         let scale_y = if self.open {
-            let t = ease_out((self.opened_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0));
+            let t = ease_out(
+                (self.opened_at.elapsed().as_secs_f32() / DURATION_SECS)
+                    .min(1.0),
+            );
             (consts::PI * t).cos()
         } else {
             1.0

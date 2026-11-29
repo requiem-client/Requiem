@@ -1,32 +1,39 @@
-use requiem_ui::components::{
-    Anchor,
-    ButtonProps,
-    ButtonSize,
-    ButtonVariant,
-    PopoverAlign,
-    PopoverProps,
-    TextProps,
-    TextVariant,
-    div,
-    popover_backdrop,
+use requiem_ui::{
+    components::{
+        Anchor,
+        ButtonProps,
+        ButtonSize,
+        ButtonVariant,
+        PopoverAlign,
+        PopoverProps,
+        TextProps,
+        TextVariant,
+        div,
+        popover_backdrop,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::AbsoluteRect,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
 
-use super::TEXT_DEFAULT;
-use super::author_style::RoleIcon;
-use super::classes::role_popout as cls;
-use crate::config::BackendConfig;
-use crate::images::ImageCache;
-use crate::utils::link;
+use super::{
+    TEXT_DEFAULT,
+    author_style::RoleIcon,
+    classes::role_popout as cls,
+};
+use crate::{
+    config::BackendConfig,
+    images::ImageCache,
+    utils::link,
+};
 
 const GAP: f32 = 8.0;
 
-const LEARN_MORE_URL: &str = "https://support.discord.com/hc/en-us/articles/360028038352";
+const LEARN_MORE_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/360028038352";
 
 #[derive(Clone)]
 struct Open {
@@ -65,21 +72,32 @@ pub fn build(
     let Some(open) = OPEN.with(Signal::get) else {
         return layer;
     };
-    let icon = super::author_style::role_icon_node(&open.icon, cls::ICON, images, backend)
-        .unwrap_or_else(|| div().class(cls::ICON));
+    let icon = super::author_style::role_icon_node(
+        &open.icon,
+        cls::ICON,
+        images,
+        backend,
+    )
+    .unwrap_or_else(|| div().class(cls::ICON));
     let text = div()
         .class(cls::TEXT)
         .child(
-            TextProps::styled(open.role_name.clone(), TextVariant::HEADING_MD_SEMIBOLD)
-                .line_height(20.0_f32)
-                .color(TEXT_DEFAULT)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                open.role_name.clone(),
+                TextVariant::HEADING_MD_SEMIBOLD,
+            )
+            .line_height(20.0_f32)
+            .color(TEXT_DEFAULT)
+            .line_clamp(1_u32)
+            .build(),
         )
         .child(
             TextProps::styled(
-                requiem_i18n::t!("role-popout-description", role = open.role_name.clone())
-                    .to_string(),
+                requiem_i18n::t!(
+                    "role-popout-description",
+                    role = open.role_name.clone()
+                )
+                .to_string(),
                 TextVariant::TEXT_SM_NORMAL,
             )
             .line_height(18.0_f32)
@@ -104,7 +122,10 @@ pub fn build(
         .build()
         .class(cls::POPOUT)
         .children([
-            div().class(cls::ROW).child(icon).child(text),
+            div()
+                .class(cls::ROW)
+                .child(icon)
+                .child(text),
             div().class(cls::CTA).child(learn_more),
         ]);
     layer

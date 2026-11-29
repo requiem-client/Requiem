@@ -1,50 +1,56 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    AvatarStatusSize,
-    ButtonProps,
-    ButtonVariant,
-    ModalProps,
-    ModalSize,
-    TextInputProps,
-    TextProps,
-    TextVariant,
-    avatar_with_status,
-    checkbox_indicator,
-    div,
-    scroll_view,
-};
-use requiem_ui::control::section;
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::anim::ToggleState;
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
+use requiem_ui::{
+    components::{
+        AvatarStatusSize,
+        ButtonProps,
+        ButtonVariant,
+        ModalProps,
+        ModalSize,
+        TextInputProps,
+        TextProps,
+        TextVariant,
+        avatar_with_status,
+        checkbox_indicator,
+        div,
+        scroll_view,
+    },
+    control::section,
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        anim::ToggleState,
+    },
 };
 
-use crate::models::Id;
-use crate::models::id::marker::UserMarker;
-use crate::rest::RestError;
-use crate::rest::endpoints::channels;
-use crate::state::NavEvent;
-use crate::ui::classes::new_message as cls;
-use crate::ui::dialog::Dialog;
-use crate::ui::home::{
-    HomeEnv,
-    user_name,
-};
-use crate::ui::{
-    TEXT_STRONG,
-    TEXT_SUBTLE,
-};
 use crate::{
     models,
+    models::{
+        Id,
+        id::marker::UserMarker,
+    },
+    rest::{
+        RestError,
+        endpoints::channels,
+    },
+    state::NavEvent,
     ui,
+    ui::{
+        TEXT_STRONG,
+        TEXT_SUBTLE,
+        classes::new_message as cls,
+        dialog::Dialog,
+        home::{
+            HomeEnv,
+            user_name,
+        },
+    },
 };
 
 const MAX_OTHERS: usize = 24;
@@ -95,20 +101,31 @@ fn create(env: &HomeEnv) {
         }
     }
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
-    env.queries.mutate(Vec::new(), move || async move {
-        let channel = match picked[..] {
-            [only] => channels::create_dm(&http, only, Some("New Group DM")).await?,
-            _ => channels::create_group_dm(&http, &picked, Some("New Group DM")).await?,
-        };
-        inbox
-            .lock()
-            .expect("nav inbox poisoned")
-            .push(NavEvent::DmOpened {
-                channel_id: channel.id,
-                recipients: picked,
-            });
-        Ok::<(), RestError>(())
-    });
+    env.queries
+        .mutate(Vec::new(), move || async move {
+            let channel = match picked[..] {
+                [only] => {
+                    channels::create_dm(&http, only, Some("New Group DM"))
+                        .await?
+                }
+                _ => {
+                    channels::create_group_dm(
+                        &http,
+                        &picked,
+                        Some("New Group DM"),
+                    )
+                    .await?
+                }
+            };
+            inbox
+                .lock()
+                .expect("nav inbox poisoned")
+                .push(NavEvent::DmOpened {
+                    channel_id: channel.id,
+                    recipients: picked,
+                });
+            Ok::<(), RestError>(())
+        });
 }
 
 fn dialog(env: &HomeEnv) -> Node {
@@ -124,8 +141,11 @@ fn dialog(env: &HomeEnv) -> Node {
         .build();
 
     let list_env = env.clone();
-    let list = Node::reactive(move || friend_list(&list_env)).class(cls::LIST_SLOT);
-    let body = div().class(cls::BODY).children([field, list]);
+    let list =
+        Node::reactive(move || friend_list(&list_env)).class(cls::LIST_SLOT);
+    let body = div()
+        .class(cls::BODY)
+        .children([field, list]);
 
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
@@ -148,7 +168,10 @@ fn dialog(env: &HomeEnv) -> Node {
     ModalProps::default()
         .size(ModalSize::Medium)
         .heading(requiem_i18n::t!("new-message-new-message"))
-        .subtitle(requiem_i18n::t!("new-message-group-dms-can-have-up-to").to_string())
+        .subtitle(
+            requiem_i18n::t!("new-message-group-dms-can-have-up-to")
+                .to_string(),
+        )
         .dismissable(true)
         .on_dismiss(close)
         .open(toggle_state)
@@ -160,7 +183,10 @@ fn dialog(env: &HomeEnv) -> Node {
 
 fn friend_list(env: &HomeEnv) -> Node {
     let _ = env.tick.get();
-    let query = QUERY.with(Signal::get).trim().to_lowercase();
+    let query = QUERY
+        .with(Signal::get)
+        .trim()
+        .to_lowercase();
     let picked = PICKED.with(Signal::get);
     let fonts = &env.fonts;
 
@@ -175,7 +201,10 @@ fn friend_list(env: &HomeEnv) -> Node {
         .filter(|(user, name)| {
             query.is_empty()
                 || name.to_lowercase().contains(&query)
-                || user.username.to_lowercase().contains(&query)
+                || user
+                    .username
+                    .to_lowercase()
+                    .contains(&query)
         })
         .collect();
     friends.sort_by_key(|(_, name)| name.to_lowercase());
@@ -191,16 +220,20 @@ fn friend_list(env: &HomeEnv) -> Node {
         }) {
             props = props.image(image);
         }
-        let avatar = avatar_with_status(props, AvatarStatusSize::Px32, None).class(cls::AVATAR);
+        let avatar = avatar_with_status(props, AvatarStatusSize::Px32, None)
+            .class(cls::AVATAR);
         let texts = div().class(cls::TEXTS).children([
             TextProps::styled(name, TextVariant::TEXT_MD_SEMIBOLD)
                 .color(TEXT_STRONG)
                 .line_clamp(1_u32)
                 .build(),
-            TextProps::styled(user.username.clone(), TextVariant::TEXT_XS_NORMAL)
-                .color(TEXT_SUBTLE)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                user.username.clone(),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .color(TEXT_SUBTLE)
+            .line_clamp(1_u32)
+            .build(),
         ]);
         let mut row = ButtonProps::default()
             .variant(ButtonVariant::Bare)

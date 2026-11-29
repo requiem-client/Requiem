@@ -3,8 +3,10 @@ use serde::{
     Serialize,
 };
 use serde_json::Value;
-use wreq::header;
-use wreq::header::HeaderValue;
+use wreq::{
+    header,
+    header::HeaderValue,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -62,7 +64,8 @@ impl CaptchaChallenge {
         };
         Some(Self {
             service: CaptchaService::from_wire(
-                body.get("captcha_service").and_then(Value::as_str),
+                body.get("captcha_service")
+                    .and_then(Value::as_str),
             )?,
             sitekey: text("captcha_sitekey"),
             rqdata: text("captcha_rqdata"),
@@ -172,7 +175,9 @@ mod tests {
             )
             .is_none()
         );
-        assert!(CaptchaChallenge::from_body(&json!({"message": "nope"})).is_none());
+        assert!(
+            CaptchaChallenge::from_body(&json!({"message": "nope"})).is_none()
+        );
     }
 
     #[test]

@@ -1,12 +1,16 @@
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::{
+    cell::RefCell,
+    rc::Rc,
+};
 
-use cosmic_text::FontSystem;
-use cosmic_text::fontdb::Weight;
+use cosmic_text::{
+    FontSystem,
+    fontdb::Weight,
+};
 
-use crate::glyph_cache::GlyphCache;
 use crate::{
     fonts,
+    glyph_cache::GlyphCache,
     perf,
 };
 
@@ -58,7 +62,10 @@ pub const GG_SANS_MONO_FAMILY: &str = "gg sans mono";
 pub fn make_font_system() -> FontSystem {
     let mut system = FontSystem::new();
     let db = system.db_mut();
-    for bytes in fonts::gg_sans().iter().chain(fonts::gg_sans_mono()) {
+    for bytes in fonts::gg_sans()
+        .iter()
+        .chain(fonts::gg_sans_mono())
+    {
         db.load_font_data(bytes.clone());
     }
     system

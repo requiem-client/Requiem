@@ -1,50 +1,56 @@
-use requiem_ui::colors::{
-    TEXT_DEFAULT,
-    TEXT_SECONDARY,
-    TEXT_SUBTLE,
+use requiem_ui::{
+    colors::{
+        TEXT_DEFAULT,
+        TEXT_SECONDARY,
+        TEXT_SUBTLE,
+    },
+    components::{
+        Align,
+        StackProps,
+        TextLinkProps,
+        TextLinkVariant,
+        TextProps,
+        div,
+        icon,
+        scroll_view,
+        search_bar,
+        text,
+    },
+    control::section,
+    icons::{
+        CHEVRON_SMALL_RIGHT,
+        COPY,
+        SETTINGS,
+        X_SMALL,
+    },
+    node::Node,
+    signal::{
+        Effect,
+        Signal,
+        signal,
+    },
+    widget::{
+        WidgetId,
+        WidgetTree,
+        primitives::{
+            ButtonWidget,
+            ClickAreaWidget,
+        },
+    },
 };
-use requiem_ui::components::{
-    Align,
-    StackProps,
-    TextLinkProps,
-    TextLinkVariant,
-    TextProps,
-    div,
-    icon,
-    scroll_view,
-    search_bar,
-    text,
+use skia_safe::{
+    Color,
+    font_style::Weight,
 };
-use requiem_ui::control::section;
-use requiem_ui::icons::{
-    CHEVRON_SMALL_RIGHT,
-    COPY,
-    SETTINGS,
-    X_SMALL,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Effect,
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::{
-    ButtonWidget,
-    ClickAreaWidget,
-};
-use requiem_ui::widget::{
-    WidgetId,
-    WidgetTree,
-};
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
 
 use super::playground_stories::{
     self as stories,
     Story,
 };
-use crate::ui::TEXT_STRONG;
-use crate::ui::classes::playground as css;
+use crate::ui::{
+    TEXT_STRONG,
+    classes::playground as css,
+};
 
 pub struct Playground {
     pub name: &'static str,
@@ -128,7 +134,10 @@ thread_local! {
 }
 
 pub fn open(name: &str) {
-    let Some(playground) = PLAYGROUNDS.iter().find(|p| p.name == name) else {
+    let Some(playground) = PLAYGROUNDS
+        .iter()
+        .find(|p| p.name == name)
+    else {
         return;
     };
     STORY.with(|s| s.set(None));
@@ -218,8 +227,11 @@ fn header(current: &'static str) -> Node {
         if let Some(story) = STORY.with(Signal::get) {
             crumbs = crumbs
                 .child(
-                    icon(CHEVRON_SMALL_RIGHT, Color::from_argb(255, 0x96, 0x97, 0x9E))
-                        .class(css::CRUMB_CHEVRON),
+                    icon(
+                        CHEVRON_SMALL_RIGHT,
+                        Color::from_argb(255, 0x96, 0x97, 0x9E),
+                    )
+                    .class(css::CRUMB_CHEVRON),
                 )
                 .child(heading(story))
                 .child(div().class(css::CRUMB_DOT))
@@ -246,7 +258,10 @@ fn header(current: &'static str) -> Node {
             )
             .child(icon(X_SMALL, TEXT_SECONDARY).class(css::HEADER_ICON)),
         );
-    div().class(css::HEADER).child(crumbs).child(icons)
+    div()
+        .class(css::HEADER)
+        .child(crumbs)
+        .child(icons)
 }
 
 fn page(current: &'static str) -> Node {
@@ -258,7 +273,10 @@ fn page(current: &'static str) -> Node {
         }))
         .child(nav(current));
     let main = Node::reactive(main_view).class(css::MAIN_HOST);
-    div().class(css::PAGE).child(sidebar).child(main)
+    div()
+        .class(css::PAGE)
+        .child(sidebar)
+        .child(main)
 }
 
 fn nav(current: &'static str) -> Node {
@@ -274,7 +292,9 @@ fn nav(current: &'static str) -> Node {
             let matching: Vec<&Story> = section
                 .stories
                 .iter()
-                .filter(|s| query.is_empty() || s.name.to_lowercase().contains(&query))
+                .filter(|s| {
+                    query.is_empty() || s.name.to_lowercase().contains(&query)
+                })
                 .collect();
             if matching.is_empty() {
                 continue;
@@ -288,14 +308,18 @@ fn nav(current: &'static str) -> Node {
                 css::NAV_HEADER
             };
             first = false;
-            nav = nav.child(div().class(header_class).child(text(TextProps {
-                content: section.title.to_uppercase(),
-                size: 12.0,
-                weight: Weight::BOLD.into(),
-                color: TEXT_SUBTLE,
+            nav = nav.child(
+                div()
+                    .class(header_class)
+                    .child(text(TextProps {
+                        content: section.title.to_uppercase(),
+                        size: 12.0,
+                        weight: Weight::BOLD.into(),
+                        color: TEXT_SUBTLE,
 
-                ..Default::default()
-            })));
+                        ..Default::default()
+                    })),
+            );
             for story in matching {
                 let selected = chosen == Some(story.name);
                 let name = story.name;
@@ -315,7 +339,9 @@ fn nav(current: &'static str) -> Node {
                     "button",
                     ButtonWidget::new()
                         .with_focusable(false)
-                        .with_on_click(move || STORY.with(|s| s.set(Some(name)))),
+                        .with_on_click(move || {
+                            STORY.with(|s| s.set(Some(name)))
+                        }),
                 )
                 .class(css::NAV_ITEM)
                 .child(label);
@@ -340,7 +366,8 @@ fn main_view() -> Node {
         Some(view) => (view.canvas, view.controls),
         None => (
             text(TextProps {
-                content: "This story isn't available in this client yet.".to_string(),
+                content: "This story isn't available in this client yet."
+                    .to_string(),
                 size: 14.0,
                 color: TEXT_SUBTLE,
 
@@ -366,12 +393,17 @@ fn main_view() -> Node {
                 ),
             ),
     );
-    let controls = scroll_view().class(css::CONTROLS).child(
-        StackProps::vertical()
-            .gap(16)
-            .full_width(false)
-            .build()
-            .children(controls),
-    );
-    div().class(css::MAIN).child(canvas).child(controls)
+    let controls = scroll_view()
+        .class(css::CONTROLS)
+        .child(
+            StackProps::vertical()
+                .gap(16)
+                .full_width(false)
+                .build()
+                .children(controls),
+        );
+    div()
+        .class(css::MAIN)
+        .child(canvas)
+        .child(controls)
 }

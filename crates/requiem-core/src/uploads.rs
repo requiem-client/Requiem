@@ -1,31 +1,35 @@
-use std::collections::HashMap;
-use std::path::PathBuf;
-use std::slice;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    slice,
+    sync::{
+        Arc,
+        Mutex,
+    },
 };
 
 use futures_util::future;
 use tokio::time;
 
-use crate::models::id::marker::ChannelMarker;
-use crate::models::{
-    Id,
-    Message,
+use crate::{
+    models::{
+        Id,
+        Message,
+        id::marker::ChannelMarker,
+    },
+    rest::{
+        HttpClient,
+        RestError,
+        UploadStatus,
+        endpoints::attachments::{
+            self,
+            MessageAttachmentRef,
+            UploadFileRequest,
+        },
+    },
+    ui::reply,
+    utils::backoff::Backoff,
 };
-use crate::rest::endpoints::attachments::{
-    self,
-    MessageAttachmentRef,
-    UploadFileRequest,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
-    UploadStatus,
-};
-use crate::ui::reply;
-use crate::utils::backoff::Backoff;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct UploadFile {
@@ -64,11 +68,18 @@ pub fn describe_error(error: &RestError) -> String {
                 });
             match (message, status.as_u16()) {
                 (Some(message), _) => message,
-                (None, 413) => requiem_i18n::t!("uploads-the-file-is-too-large").to_string(),
-                (None, code) => requiem_i18n::t!("uploads-server-rejected", code = code),
+                (None, 413) => {
+                    requiem_i18n::t!("uploads-the-file-is-too-large")
+                        .to_string()
+                }
+                (None, code) => {
+                    requiem_i18n::t!("uploads-server-rejected", code = code)
+                }
             }
         }
-        RestError::Io(err) => requiem_i18n::t!("uploads-read-failed", error = err.to_string()),
+        RestError::Io(err) => {
+            requiem_i18n::t!("uploads-read-failed", error = err.to_string())
+        }
         RestError::Request(err) => {
             requiem_i18n::t!("uploads-network-error", error = err.to_string())
         }
@@ -77,7 +88,10 @@ pub fn describe_error(error: &RestError) -> String {
 }
 
 pub fn content_type_for(filename: &str) -> Option<&'static str> {
-    let ext = filename.rsplit_once('.')?.1.to_ascii_lowercase();
+    let ext = filename
+        .rsplit_once('.')?
+        .1
+        .to_ascii_lowercase();
     Some(match ext.as_str() {
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
@@ -126,27 +140,37 @@ async fn upload_one(
         filename: file.filename.clone(),
         file_size: file.size,
         is_clip: false,
-        original_content_type: content_type_for(&file.filename).map(str::to_string),
+        original_content_type: content_type_for(&file.filename)
+            .map(str::to_string),
     };
-    let slot = attachments::create_upload_urls(http, channel_id, slice::from_ref(&request))
-        .await?
-        .into_iter()
-        .next()
-        .ok_or_else(|| RestError::Status {
-            method: wreq::Method::POST,
-            url: format!("/channels/{channel_id}/attachments"),
-            status: wreq::StatusCode::BAD_GATEWAY,
-            body: String::new(),
-        })?;
+    let slot = attachments::create_upload_urls(
+        http,
+        channel_id,
+        slice::from_ref(&request),
+    )
+    .await?
+    .into_iter()
+    .next()
+    .ok_or_else(|| RestError::Status {
+        method: wreq::Method::POST,
+        url: format!("/channels/{channel_id}/attachments"),
+        status: wreq::StatusCode::BAD_GATEWAY,
+        body: String::new(),
+    })?;
     on_sent(0);
     let mut backoff = Backoff::new();
     let mut from = 0;
     let mut last_error = None;
     for attempt in 1..=MAX_UPLOAD_ATTEMPTS {
         if attempt > 1 {
-            match http.upload_status(&slot.upload_url).await {
+            match http
+                .upload_status(&slot.upload_url)
+                .await
+            {
                 Ok(UploadStatus::Complete) => return Ok(slot.upload_filename),
-                Ok(UploadStatus::ResumeFrom(received)) => from = received.min(file.size),
+                Ok(UploadStatus::ResumeFrom(received)) => {
+                    from = received.min(file.size)
+                }
                 Err(err) => {
                     log::warn!(
                         "couldn't ask how much of {} was stored: {err}",
@@ -160,9 +184,13 @@ async fn upload_one(
         }
         let progress = on_sent.clone();
         match http
-            .put_file(&slot.upload_url, &file.path, file.size, from, move |sent| {
-                progress(sent)
-            })
+            .put_file(
+                &slot.upload_url,
+                &file.path,
+                file.size,
+                from,
+                move |sent| progress(sent),
+            )
             .await
         {
             Ok(()) => return Ok(slot.upload_filename),
@@ -201,7 +229,11 @@ pub async fn upload_and_send(
     let uploaded: Arc<Mutex<Vec<(u64, String)>>> = Arc::new(Mutex::new(
         files
             .iter()
-            .filter_map(|f| f.uploaded_filename.clone().map(|n| (f.local_id, n)))
+            .filter_map(|f| {
+                f.uploaded_filename
+                    .clone()
+                    .map(|n| (f.local_id, n))
+            })
             .collect(),
     ));
 
@@ -215,7 +247,9 @@ pub async fn upload_and_send(
                     (sent_per_file.clone(), on_progress.clone(), file.local_id);
                 Arc::new(move |sent| {
                     let sent = {
-                        let mut map = sent_per_file.lock().expect("progress map poisoned");
+                        let mut map = sent_per_file
+                            .lock()
+                            .expect("progress map poisoned");
                         map.insert(local_id, sent);
                         map.values().sum()
                     };
@@ -224,7 +258,8 @@ pub async fn upload_and_send(
             };
             let uploaded = uploaded.clone();
             async move {
-                let name = upload_one(http, channel_id, index, file, on_sent).await?;
+                let name =
+                    upload_one(http, channel_id, index, file, on_sent).await?;
                 uploaded
                     .lock()
                     .expect("uploaded list poisoned")
@@ -234,7 +269,10 @@ pub async fn upload_and_send(
         });
     let fail = |error: &RestError| UploadError {
         reason: describe_error(error),
-        uploaded: uploaded.lock().expect("uploaded list poisoned").clone(),
+        uploaded: uploaded
+            .lock()
+            .expect("uploaded list poisoned")
+            .clone(),
     };
     if let Err(error) = future::try_join_all(uploads).await {
         return Err(fail(&error));
@@ -252,10 +290,17 @@ pub async fn upload_and_send(
         .map(|(i, f)| MessageAttachmentRef {
             id: i.to_string(),
             filename: f.filename.clone(),
-            uploaded_filename: names.get(&f.local_id).cloned().unwrap_or_default(),
+            uploaded_filename: names
+                .get(&f.local_id)
+                .cloned()
+                .unwrap_or_default(),
             is_spoiler: f.spoiler,
-            description: f.description.clone().filter(|d| !d.trim().is_empty()),
-            original_content_type: content_type_for(&f.filename).map(str::to_string),
+            description: f
+                .description
+                .clone()
+                .filter(|d| !d.trim().is_empty()),
+            original_content_type: content_type_for(&f.filename)
+                .map(str::to_string),
         })
         .collect();
     let reply = reply::take_outgoing(channel_id);
@@ -273,28 +318,32 @@ pub async fn upload_and_send(
 
 #[cfg(test)]
 mod tests {
-    use std::io::{
-        Error,
-        ErrorKind,
-    };
-    use std::sync::Mutex;
     use std::{
         env,
         fs,
+        io::{
+            Error,
+            ErrorKind,
+        },
         process,
+        sync::Mutex,
     };
 
-    use tokio::io::{
-        AsyncReadExt,
-        AsyncWriteExt,
+    use tokio::{
+        io::{
+            AsyncReadExt,
+            AsyncWriteExt,
+        },
+        net::TcpListener,
+        task,
     };
-    use tokio::net::TcpListener;
-    use tokio::task;
 
     use super::*;
-    use crate::auth::AuthCoordinator;
-    use crate::config::BackendConfig;
-    use crate::instances::Instance;
+    use crate::{
+        auth::AuthCoordinator,
+        config::BackendConfig,
+        instances::Instance,
+    };
 
     fn offline_client() -> HttpClient {
         let backend = BackendConfig {
@@ -312,8 +361,11 @@ mod tests {
     async fn one_shot_server(
         status_line: &'static str
     ) -> (String, task::JoinHandle<(String, Vec<u8>)>) {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!("http://{}/upload?sig=abc", listener.local_addr().unwrap());
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap();
+        let url =
+            format!("http://{}/upload?sig=abc", listener.local_addr().unwrap());
         let handle = tokio::spawn(async move {
             let (mut socket, _) = listener.accept().await.unwrap();
             let mut received = Vec::new();
@@ -321,8 +373,12 @@ mod tests {
             let (head_end, length) = loop {
                 let n = socket.read(&mut buffer).await.unwrap();
                 received.extend_from_slice(&buffer[..n]);
-                if let Some(pos) = received.windows(4).position(|w| w == b"\r\n\r\n") {
-                    let head = String::from_utf8_lossy(&received[..pos]).to_lowercase();
+                if let Some(pos) = received
+                    .windows(4)
+                    .position(|w| w == b"\r\n\r\n")
+                {
+                    let head = String::from_utf8_lossy(&received[..pos])
+                        .to_lowercase();
                     let length = head
                         .lines()
                         .find_map(|l| l.strip_prefix("content-length: "))
@@ -353,9 +409,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn put_file_streams_the_whole_file_with_progress_and_no_auth_header() {
-        let path = env::temp_dir().join(format!("upload-test-{}.bin", process::id()));
-        let data: Vec<u8> = (0..200_000u32).map(|i| (i % 251) as u8).collect();
+    async fn put_file_streams_the_whole_file_with_progress_and_no_auth_header()
+    {
+        let path =
+            env::temp_dir().join(format!("upload-test-{}.bin", process::id()));
+        let data: Vec<u8> = (0..200_000u32)
+            .map(|i| (i % 251) as u8)
+            .collect();
         fs::write(&path, &data).unwrap();
 
         let (url, server) = one_shot_server("200 OK").await;
@@ -387,8 +447,11 @@ mod tests {
 
     #[tokio::test]
     async fn a_resumed_put_sends_the_rest_with_a_content_range() {
-        let path = env::temp_dir().join(format!("upload-test-resume-{}.bin", process::id()));
-        let data: Vec<u8> = (0..1000u32).map(|i| (i % 251) as u8).collect();
+        let path = env::temp_dir()
+            .join(format!("upload-test-resume-{}.bin", process::id()));
+        let data: Vec<u8> = (0..1000u32)
+            .map(|i| (i % 251) as u8)
+            .collect();
         fs::write(&path, &data).unwrap();
         let (url, server) = one_shot_server("200 OK").await;
         offline_client()
@@ -408,14 +471,19 @@ mod tests {
 
     #[tokio::test]
     async fn the_status_probe_is_a_bodyless_put_that_reads_the_range_header() {
-        let (url, server) = one_shot_server("308 Resume Incomplete\r\nrange: bytes=0-99").await;
-        let status = offline_client().upload_status(&url).await.unwrap();
+        let (url, server) =
+            one_shot_server("308 Resume Incomplete\r\nrange: bytes=0-99").await;
+        let status = offline_client()
+            .upload_status(&url)
+            .await
+            .unwrap();
         let (head, body) = server.await.unwrap();
         assert_eq!(status, UploadStatus::ResumeFrom(100));
         assert!(body.is_empty());
         assert!(head.starts_with("put "), "{head}");
         assert!(
-            head.contains("content-range: bytes */*") && head.contains("content-length: 0"),
+            head.contains("content-range: bytes */*")
+                && head.contains("content-length: 0"),
             "{head}"
         );
         assert!(
@@ -425,14 +493,20 @@ mod tests {
 
         let (url, server) = one_shot_server("308 Resume Incomplete").await;
         assert_eq!(
-            offline_client().upload_status(&url).await.unwrap(),
+            offline_client()
+                .upload_status(&url)
+                .await
+                .unwrap(),
             UploadStatus::ResumeFrom(0),
             "no Range header: nothing is stored"
         );
         server.await.unwrap();
         let (url, server) = one_shot_server("201 Created").await;
         assert_eq!(
-            offline_client().upload_status(&url).await.unwrap(),
+            offline_client()
+                .upload_status(&url)
+                .await
+                .unwrap(),
             UploadStatus::Complete
         );
         server.await.unwrap();
@@ -440,7 +514,8 @@ mod tests {
 
     #[tokio::test]
     async fn put_file_reports_a_rejected_upload() {
-        let path = env::temp_dir().join(format!("upload-test-rejected-{}.bin", process::id()));
+        let path = env::temp_dir()
+            .join(format!("upload-test-rejected-{}.bin", process::id()));
         fs::write(&path, b"tiny").unwrap();
         let (url, server) = one_shot_server("403 Forbidden").await;
         let error = offline_client()
@@ -479,23 +554,33 @@ mod tests {
         assert_eq!(describe_error(&too_big), "The file is too large.");
         assert!(describe_error(&body("not json")).contains("400"));
         assert!(
-            describe_error(&RestError::Io(Error::new(ErrorKind::NotFound, "gone")))
-                .contains("gone")
+            describe_error(&RestError::Io(Error::new(
+                ErrorKind::NotFound,
+                "gone"
+            )))
+            .contains("gone")
         );
     }
 
     #[tokio::test]
     #[ignore]
     async fn live_upload_and_send_round_trip() {
-        let backend = Instance::official().backend().expect("official");
+        let backend = Instance::official()
+            .backend()
+            .expect("official");
         let token = env::var("REQUIEM_TEST_TOKEN").expect("REQUIEM_TEST_TOKEN");
         let channel: u64 = env::var("REQUIEM_TEST_CHANNEL")
             .expect("REQUIEM_TEST_CHANNEL")
             .parse()
             .unwrap();
-        let http = HttpClient::new(backend.clone(), AuthCoordinator::new(backend, token)).unwrap();
+        let http = HttpClient::new(
+            backend.clone(),
+            AuthCoordinator::new(backend, token),
+        )
+        .unwrap();
         let path = env::temp_dir().join("live-upload.txt");
-        fs::write(&path, b"uploaded by the client's own upload code\n").unwrap();
+        fs::write(&path, b"uploaded by the client's own upload code\n")
+            .unwrap();
         let file = UploadFile {
             local_id: 1,
             path: path.clone(),

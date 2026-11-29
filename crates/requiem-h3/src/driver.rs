@@ -1,10 +1,10 @@
-use std::io::ErrorKind;
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::time::Instant;
 use std::{
     future,
     io,
+    io::ErrorKind,
+    net::SocketAddr,
+    sync::Arc,
+    time::Instant,
 };
 
 use bytes::BytesMut;
@@ -18,9 +18,11 @@ use quinn_proto::{
     Event,
     TransportConfig,
 };
-use tokio::net::UdpSocket;
-use tokio::time;
-use tokio::time::Instant as TimeInstant;
+use tokio::{
+    net::UdpSocket,
+    time,
+    time::Instant as TimeInstant,
+};
 
 use crate::crypto;
 
@@ -66,7 +68,8 @@ impl Driver {
         endpoint_config.cid_generator(move || {
             Box::new(quinn_proto::RandomConnectionIdGenerator::new(cid_len))
         });
-        let mut endpoint = Endpoint::new(Arc::new(endpoint_config), None, false, None);
+        let mut endpoint =
+            Endpoint::new(Arc::new(endpoint_config), None, false, None);
         let mut config = ClientConfig::new(crypto);
         config.transport_config(Arc::new(transport));
 
@@ -75,7 +78,8 @@ impl Driver {
             rand::fill(&mut id);
             quinn_proto::ConnectionId::new(&id)
         }));
-        let (handle, conn) = endpoint.connect(Instant::now(), config, remote, server_name)?;
+        let (handle, conn) =
+            endpoint.connect(Instant::now(), config, remote, server_name)?;
         let mut driver = Self {
             socket,
             remote,
@@ -92,7 +96,10 @@ impl Driver {
     pub async fn flush(&mut self) -> Result<(), Error> {
         loop {
             while let Some(event) = self.conn.poll_endpoint_events() {
-                if let Some(back) = self.endpoint.handle_event(self.handle, event) {
+                if let Some(back) = self
+                    .endpoint
+                    .handle_event(self.handle, event)
+                {
                     self.conn.handle_event(back);
                 }
             }
@@ -103,7 +110,10 @@ impl Driver {
             {
                 Some(transmit) => {
                     self.socket
-                        .send_to(&self.scratch[..transmit.size], transmit.destination)
+                        .send_to(
+                            &self.scratch[..transmit.size],
+                            transmit.destination,
+                        )
                         .await?;
                 }
                 None => return Ok(()),
@@ -126,7 +136,10 @@ impl Driver {
 
     pub fn process(&mut self) -> Result<Vec<Event>, Error> {
         loop {
-            match self.socket.try_recv_from(&mut self.recv_buf) {
+            match self
+                .socket
+                .try_recv_from(&mut self.recv_buf)
+            {
                 Ok((len, from)) => {
                     let mut response = Vec::new();
                     if let Some(event) = self.endpoint.handle(
@@ -144,9 +157,10 @@ impl Driver {
                                 self.conn.handle_event(event)
                             }
                             DatagramEvent::Response(transmit) => {
-                                let _ = self
-                                    .socket
-                                    .try_send_to(&response[..transmit.size], self.remote);
+                                let _ = self.socket.try_send_to(
+                                    &response[..transmit.size],
+                                    self.remote,
+                                );
                             }
                             _ => {}
                         }

@@ -54,10 +54,9 @@ impl SvgIcon {
                 "cannot be written as a whole SVG: {issue}"
             )));
         }
-        let root = self
-            .root
-            .as_ref()
-            .ok_or_else(|| Error::Unresolved("no markup was captured".into()))?;
+        let root = self.root.as_ref().ok_or_else(|| {
+            Error::Unresolved("no markup was captured".into())
+        })?;
         let mut out = String::new();
         write_element(root, &mut out, true);
         Ok(out)
@@ -94,7 +93,11 @@ fn write_element(
     for child in &element.children {
         match child {
             SvgNode::Element(inner) => write_element(inner, out, false),
-            SvgNode::Text(text) => out.push_str(&text.replace('&', "&amp;").replace('<', "&lt;")),
+            SvgNode::Text(text) => out.push_str(
+                &text
+                    .replace('&', "&amp;")
+                    .replace('<', "&lt;"),
+            ),
         }
     }
     out.push_str("</");
@@ -114,10 +117,12 @@ fn read_defaults(
             return;
         };
         for prop in &object.properties {
-            let BindingPattern::AssignmentPattern(with_default) = &prop.value else {
+            let BindingPattern::AssignmentPattern(with_default) = &prop.value
+            else {
                 continue;
             };
-            let BindingPattern::BindingIdentifier(local) = &with_default.left else {
+            let BindingPattern::BindingIdentifier(local) = &with_default.left
+            else {
                 continue;
             };
             let default = match with_default.right.without_parentheses() {
@@ -158,7 +163,9 @@ pub fn summarize(source: &str) -> Result<SvgIcon, Error> {
     collector.finish()
 }
 
-pub(crate) fn summarize_function(function: &Function<'_>) -> Result<SvgIcon, Error> {
+pub(crate) fn summarize_function(
+    function: &Function<'_>
+) -> Result<SvgIcon, Error> {
     let mut collector = Collector::default();
     read_defaults(function, &mut collector.defaults);
     if let Some(body) = &function.body {
@@ -181,11 +188,13 @@ struct Collector {
 impl Collector {
     fn finish(self) -> Result<SvgIcon, Error> {
         if self.dynamic_path {
-            return Err(Error::Unresolved("a <path> has a non-literal `d`".into()));
+            return Err(Error::Unresolved(
+                "a <path> has a non-literal `d`".into(),
+            ));
         }
-        let view_box = self
-            .view_box
-            .ok_or_else(|| Error::Unresolved("no <svg> with a literal viewBox".into()))?;
+        let view_box = self.view_box.ok_or_else(|| {
+            Error::Unresolved("no <svg> with a literal viewBox".into())
+        })?;
 
         if self.paths.is_empty()
             && self
@@ -207,7 +216,9 @@ impl Collector {
 fn is_jsx_callee(callee: &Expression<'_>) -> bool {
     let name = match callee.without_parentheses() {
         Expression::SequenceExpression(seq) => match seq.expressions.last() {
-            Some(Expression::StaticMemberExpression(m)) => m.property.name.as_str(),
+            Some(Expression::StaticMemberExpression(m)) => {
+                m.property.name.as_str()
+            }
             Some(Expression::Identifier(id)) => id.name.as_str(),
             _ => return false,
         },
@@ -231,7 +242,11 @@ impl<'a> Visit<'a> for Collector {
         &mut self,
         switch: &SwitchStatement<'a>,
     ) {
-        let Some(default) = switch.cases.iter().find(|case| case.test.is_none()) else {
+        let Some(default) = switch
+            .cases
+            .iter()
+            .find(|case| case.test.is_none())
+        else {
             walk::walk_switch_statement(self, switch);
             return;
         };
@@ -245,12 +260,19 @@ impl<'a> Visit<'a> for Collector {
         call: &CallExpression<'a>,
     ) {
         if is_jsx_callee(&call.callee) {
-            if let (Some(Argument::StringLiteral(tag)), Some(Argument::ObjectExpression(props))) =
-                (call.arguments.first(), call.arguments.get(1))
+            if let (
+                Some(Argument::StringLiteral(tag)),
+                Some(Argument::ObjectExpression(props)),
+            ) = (call.arguments.first(), call.arguments.get(1))
             {
                 self.element(tag.value.as_str(), props);
                 if tag.value == "svg" && self.root.is_none() {
-                    self.root = Some(build_element(call, true, &self.defaults, &mut self.issues));
+                    self.root = Some(build_element(
+                        call,
+                        true,
+                        &self.defaults,
+                        &mut self.issues,
+                    ));
                 }
             }
         }
@@ -265,15 +287,22 @@ impl Collector {
         props: &ObjectExpression<'_>,
     ) {
         let literal = |wanted: &str| -> Option<Option<String>> {
-            props.properties.iter().find_map(|p| match p {
-                ObjectPropertyKind::ObjectProperty(p) if prop_name(&p.key) == Some(wanted) => {
-                    Some(match &p.value {
-                        Expression::StringLiteral(s) => Some(s.value.to_string()),
-                        _ => None,
-                    })
-                }
-                _ => None,
-            })
+            props
+                .properties
+                .iter()
+                .find_map(|p| match p {
+                    ObjectPropertyKind::ObjectProperty(p)
+                        if prop_name(&p.key) == Some(wanted) =>
+                    {
+                        Some(match &p.value {
+                            Expression::StringLiteral(s) => {
+                                Some(s.value.to_string())
+                            }
+                            _ => None,
+                        })
+                    }
+                    _ => None,
+                })
         };
         match tag {
             "svg" => {
@@ -401,22 +430,33 @@ fn build_element(
             continue;
         };
         if name == "children" {
-            collect_children(&property.value, &mut element.children, defaults, issues);
+            collect_children(
+                &property.value,
+                &mut element.children,
+                defaults,
+                issues,
+            );
             continue;
         }
-        if PLUMBING_ATTRS.contains(&name) || (root && matches!(name, "width" | "height")) {
+        if PLUMBING_ATTRS.contains(&name)
+            || (root && matches!(name, "width" | "height"))
+        {
             continue;
         }
         let attr = svg_attr_name(name);
         let value = match property.value.without_parentheses() {
             Expression::StringLiteral(s) => s.value.to_string(),
             Expression::NumericLiteral(n) => number_text(n.value),
-            Expression::BooleanLiteral(_) | Expression::NullLiteral(_) => continue,
+            Expression::BooleanLiteral(_) | Expression::NullLiteral(_) => {
+                continue;
+            }
             Expression::Identifier(id) if id.name == "undefined" => continue,
 
             expression
-                if matches!(attr.as_str(), "fill" | "stroke" | "color" | "stop-color")
-                    && is_color_param(expression) =>
+                if matches!(
+                    attr.as_str(),
+                    "fill" | "stroke" | "color" | "stop-color"
+                ) && is_color_param(expression) =>
             {
                 param_name(expression)
                     .and_then(|name| defaults.get(name))
@@ -437,9 +477,13 @@ fn build_element(
 fn is_color_param(expression: &Expression<'_>) -> bool {
     match expression.without_parentheses() {
         Expression::Identifier(_) => true,
-        Expression::StaticMemberExpression(member) => is_color_param(&member.object),
+        Expression::StaticMemberExpression(member) => {
+            is_color_param(&member.object)
+        }
         Expression::ConditionalExpression(c) => {
-            is_typeof_test(&c.test) && is_color_param(&c.consequent) && is_color_param(&c.alternate)
+            is_typeof_test(&c.test)
+                && is_color_param(&c.consequent)
+                && is_color_param(&c.alternate)
         }
         Expression::LogicalExpression(l) => {
             is_color_param(&l.left)
@@ -453,7 +497,9 @@ fn is_color_param(expression: &Expression<'_>) -> bool {
 fn param_name<'a>(expression: &'a Expression<'_>) -> Option<&'a str> {
     match expression.without_parentheses() {
         Expression::Identifier(id) => Some(id.name.as_str()),
-        Expression::StaticMemberExpression(member) => param_name(&member.object),
+        Expression::StaticMemberExpression(member) => {
+            param_name(&member.object)
+        }
         Expression::ConditionalExpression(c) => param_name(&c.consequent),
         Expression::LogicalExpression(l) => param_name(&l.left),
         _ => None,
@@ -465,9 +511,11 @@ fn is_typeof_test(test: &Expression<'_>) -> bool {
         return false;
     };
     let is_typeof = |e: &Expression<'_>| matches!(e.without_parentheses(), Expression::UnaryExpression(u) if u.operator == UnaryOperator::Typeof);
-    let is_string =
-        |e: &Expression<'_>| matches!(e.without_parentheses(), Expression::StringLiteral(_));
-    (is_typeof(&b.left) && is_string(&b.right)) || (is_string(&b.left) && is_typeof(&b.right))
+    let is_string = |e: &Expression<'_>| {
+        matches!(e.without_parentheses(), Expression::StringLiteral(_))
+    };
+    (is_typeof(&b.left) && is_string(&b.right))
+        || (is_string(&b.left) && is_typeof(&b.right))
 }
 
 fn collect_children(
@@ -477,18 +525,22 @@ fn collect_children(
     issues: &mut Vec<String>,
 ) {
     match expression.without_parentheses() {
-        Expression::CallExpression(call) if is_jsx_callee(&call.callee) => out.push(
-            SvgNode::Element(build_element(call, false, defaults, issues)),
-        ),
+        Expression::CallExpression(call) if is_jsx_callee(&call.callee) => out
+            .push(SvgNode::Element(build_element(
+                call, false, defaults, issues,
+            ))),
         Expression::ArrayExpression(array) => {
             for item in &array.elements {
                 match item.as_expression() {
                     Some(item) => collect_children(item, out, defaults, issues),
-                    None => issues.push("a spread or hole among the children".into()),
+                    None => issues
+                        .push("a spread or hole among the children".into()),
                 }
             }
         }
-        Expression::StringLiteral(text) => out.push(SvgNode::Text(text.value.to_string())),
+        Expression::StringLiteral(text) => {
+            out.push(SvgNode::Text(text.value.to_string()))
+        }
         Expression::NullLiteral(_) | Expression::BooleanLiteral(_) => {}
         _ => issues.push("a child that is not a literal element".into()),
     }
@@ -502,10 +554,12 @@ pub fn decode_string_literal(literal: &str) -> Result<String, Error> {
         return Err(Error::Parse("unrecoverable syntax error".into()));
     }
     match parsed.program.body.first() {
-        Some(Statement::ExpressionStatement(s)) => match s.expression.without_parentheses() {
-            Expression::StringLiteral(lit) => Ok(lit.value.to_string()),
-            _ => Err(Error::Parse("not a string literal".into())),
-        },
+        Some(Statement::ExpressionStatement(s)) => {
+            match s.expression.without_parentheses() {
+                Expression::StringLiteral(lit) => Ok(lit.value.to_string()),
+                _ => Err(Error::Parse("not a string literal".into())),
+            }
+        }
         _ => Err(Error::Parse("not a string literal".into())),
     }
 }

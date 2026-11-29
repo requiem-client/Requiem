@@ -1,20 +1,24 @@
-use std::borrow::Cow;
-use std::ops;
-use std::rc::Rc;
+use std::{
+    borrow::Cow,
+    ops,
+    rc::Rc,
+};
 
-use skia_safe::Color;
-use skia_safe::font_style::Weight;
+use skia_safe::{
+    Color,
+    font_style::Weight,
+};
 
-use crate::classes::text as classes_text;
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::text_cache::MeasureCache;
-use crate::typography::TextVariant;
-use crate::widget::primitives::TextWidget;
 use crate::{
+    classes::text as classes_text,
     colors,
     emoji_display,
     font_system,
+    font_system::TextFonts,
+    node::Node,
+    text_cache::MeasureCache,
+    typography::TextVariant,
+    widget::primitives::TextWidget,
 };
 
 #[derive(Clone, Copy)]
@@ -138,7 +142,9 @@ impl TextProps {
     }
 }
 
-pub fn bold_markup(content: &str) -> (String, Vec<(ops::Range<usize>, Weight)>) {
+pub fn bold_markup(
+    content: &str
+) -> (String, Vec<(ops::Range<usize>, Weight)>) {
     let mut out = String::with_capacity(content.len());
     let mut spans = Vec::new();
     let mut rest = content;

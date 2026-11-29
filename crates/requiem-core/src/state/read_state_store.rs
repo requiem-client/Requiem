@@ -1,20 +1,24 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    cmp,
+    collections::HashMap,
+    rc::Rc,
+    time::Duration,
 };
-use std::cmp;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::time::Duration;
 
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_timeout,
+use requiem_ui::{
+    signal::{
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_timeout,
+    },
 };
 
 use super::{
@@ -29,24 +33,26 @@ use super::{
     Store,
     UserStore,
 };
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::{
-    Channel,
-    Guild,
-    Id,
-    Message,
-    Permissions,
-};
-use crate::rest::endpoints::relationships::BLOCKED;
-use crate::utils::time::{
-    now_ms,
-    snowflake_at,
+use crate::{
+    models::{
+        Channel,
+        Guild,
+        Id,
+        Message,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            RoleMarker,
+            UserMarker,
+        },
+    },
+    rest::endpoints::relationships::BLOCKED,
+    utils::time::{
+        now_ms,
+        snowflake_at,
+    },
 };
 
 type ChannelId = Id<ChannelMarker>;
@@ -123,7 +129,11 @@ impl ReadState {
         fallback_ack: u64,
     ) -> bool {
         self.last_message_id
-            .is_some_and(|last| last > self.ack_message_id.unwrap_or(fallback_ack))
+            .is_some_and(|last| {
+                last > self
+                    .ack_message_id
+                    .unwrap_or(fallback_ack)
+            })
     }
 
     fn ack_local(
@@ -236,7 +246,12 @@ impl ReadStateStore {
         &self,
         channel_id: ChannelId,
     ) -> Signal<ChannelBadge> {
-        if let Some(existing) = self.inner.badges.borrow().get(&channel_id) {
+        if let Some(existing) = self
+            .inner
+            .badges
+            .borrow()
+            .get(&channel_id)
+        {
             return existing.clone();
         }
         let signal = signal(self.compute_badge(channel_id));
@@ -251,7 +266,12 @@ impl ReadStateStore {
         &self,
         guild_id: GuildId,
     ) -> Signal<GuildBadge> {
-        if let Some(existing) = self.inner.guild_badges.borrow().get(&guild_id) {
+        if let Some(existing) = self
+            .inner
+            .guild_badges
+            .borrow()
+            .get(&guild_id)
+        {
             return existing.clone();
         }
         let signal = signal(self.compute_guild_badge(guild_id));
@@ -266,10 +286,18 @@ impl ReadStateStore {
         &self,
         guild_id: GuildId,
     ) -> Signal<bool> {
-        if let Some(existing) = self.inner.guild_unread.borrow().get(&guild_id) {
+        if let Some(existing) = self
+            .inner
+            .guild_unread
+            .borrow()
+            .get(&guild_id)
+        {
             return existing.clone();
         }
-        let signal = signal(self.compute_guild_badge(guild_id).unread);
+        let signal = signal(
+            self.compute_guild_badge(guild_id)
+                .unread,
+        );
         self.inner
             .guild_unread
             .borrow_mut()
@@ -330,11 +358,12 @@ impl ReadStateStore {
     ) -> Option<NewMarker> {
         let states = self.inner.states.borrow();
         let rs = states.get(&channel_id)?;
-        let unread_at_open = rs
-            .ack_at_select
-            .is_some_and(|ack| rs.last_message_id.is_some_and(|last| last > ack));
-        (rs.oldest_unread.is_some() || (rs.unread_count > 0) || unread_at_open).then_some(
-            NewMarker {
+        let unread_at_open = rs.ack_at_select.is_some_and(|ack| {
+            rs.last_message_id
+                .is_some_and(|last| last > ack)
+        });
+        (rs.oldest_unread.is_some() || (rs.unread_count > 0) || unread_at_open)
+            .then_some(NewMarker {
                 first_unread: rs.oldest_unread,
                 count: rs.unread_count,
                 estimated: rs.estimated,
@@ -342,8 +371,7 @@ impl ReadStateStore {
                     .ack_at_select
                     .or(rs.ack_message_id)
                     .unwrap_or_else(|| self.fallback_ack(channel_id)),
-            },
-        )
+            })
     }
 
     pub fn acked_through(
@@ -373,7 +401,13 @@ impl ReadStateStore {
         self.inner
             .viewing
             .get()
-            .and_then(|channel| self.inner.guild_of.borrow().get(&channel).copied())
+            .and_then(|channel| {
+                self.inner
+                    .guild_of
+                    .borrow()
+                    .get(&channel)
+                    .copied()
+            })
     }
 
     pub fn live_mentions(&self) -> Vec<Message> {
@@ -401,16 +435,20 @@ impl ReadStateStore {
         let states = self.inner.states.borrow();
         states
             .iter()
-            .filter(|(id, rs)| rs.mention_count > 0 || rs.has_unread(self.fallback_ack(**id)))
+            .filter(|(id, rs)| {
+                rs.mention_count > 0 || rs.has_unread(self.fallback_ack(**id))
+            })
             .map(|(id, _)| *id)
             .collect()
     }
 
     pub fn has_unread_channels(&self) -> bool {
-        self.candidate_unread_channels().into_iter().any(|id| {
-            let badge = self.compute_badge(id);
-            badge.unread || badge.mentions > 0
-        })
+        self.candidate_unread_channels()
+            .into_iter()
+            .any(|id| {
+                let badge = self.compute_badge(id);
+                badge.unread || badge.mentions > 0
+            })
     }
 
     pub fn unread_channels(&self) -> Vec<ChannelId> {
@@ -433,7 +471,10 @@ impl ReadStateStore {
             })
             .collect();
         unread.sort_by_key(|(last, _)| cmp::Reverse(*last));
-        unread.into_iter().map(|(_, id)| id).collect()
+        unread
+            .into_iter()
+            .map(|(_, id)| id)
+            .collect()
     }
 
     pub fn set_ack_sender(
@@ -456,7 +497,12 @@ impl ReadStateStore {
         let previous = self.inner.viewing.replace(channel_id);
         let mut touched = Vec::new();
         if let Some(previous) = previous {
-            if let Some(rs) = self.inner.states.borrow_mut().get_mut(&previous) {
+            if let Some(rs) = self
+                .inner
+                .states
+                .borrow_mut()
+                .get_mut(&previous)
+            {
                 rs.is_manual_ack = false;
                 rs.oldest_unread = None;
                 rs.ack_at_select = None;
@@ -470,7 +516,9 @@ impl ReadStateStore {
             rs.ack_at_select = Some(rs.ack_message_id.unwrap_or(fallback));
             touched.push(channel_id);
         }
-        touched.into_iter().for_each(|id| self.publish_channel(id));
+        touched
+            .into_iter()
+            .for_each(|id| self.publish_channel(id));
         self.bump_markers();
         if let Some(channel_id) = channel_id {
             self.try_auto_ack(channel_id);
@@ -504,10 +552,16 @@ impl ReadStateStore {
         channel_id: ChannelId,
     ) {
         let fallback = self.fallback_ack(channel_id);
-        let loaded = self.messages.by_channel.with_untracked(|all| {
-            all.get(&channel_id)
-                .map(|list| list.iter().map(|m| m.id.get()).collect::<Vec<u64>>())
-        });
+        let loaded = self
+            .messages
+            .by_channel
+            .with_untracked(|all| {
+                all.get(&channel_id).map(|list| {
+                    list.iter()
+                        .map(|m| m.id.get())
+                        .collect::<Vec<u64>>()
+                })
+            });
         let Some(ids) = loaded else { return };
         {
             let mut states = self.inner.states.borrow_mut();
@@ -515,12 +569,19 @@ impl ReadStateStore {
             rs.loaded = true;
 
             if let Some(newest) = ids.iter().copied().max() {
-                if rs.last_message_id.is_none_or(|last| newest > last) {
+                if rs
+                    .last_message_id
+                    .is_none_or(|last| newest > last)
+                {
                     rs.last_message_id = Some(newest);
                 }
             }
             let ack = rs.ack_message_id.unwrap_or(fallback);
-            let unread: Vec<u64> = ids.iter().copied().filter(|id| *id > ack).collect();
+            let unread: Vec<u64> = ids
+                .iter()
+                .copied()
+                .filter(|id| *id > ack)
+                .collect();
             rs.oldest_unread = rs
                 .oldest_unread
                 .filter(|oldest| *oldest > ack)
@@ -528,7 +589,8 @@ impl ReadStateStore {
             if rs.has_unread(fallback) {
                 rs.unread_count = unread.len() as u32;
 
-                rs.estimated = ids.iter().all(|id| *id > ack) && !ids.is_empty();
+                rs.estimated =
+                    ids.iter().all(|id| *id > ack) && !ids.is_empty();
             } else {
                 rs.unread_count = 0;
                 rs.estimated = false;
@@ -552,11 +614,17 @@ impl ReadStateStore {
         let fallback = self.fallback_ack(channel_id);
         let can_ack = {
             let states = self.inner.states.borrow();
-            states.get(&channel_id).is_some_and(|rs| {
-                rs.loaded && !rs.is_manual_ack && (rs.has_unread(fallback) || rs.mention_count > 0)
-            })
+            states
+                .get(&channel_id)
+                .is_some_and(|rs| {
+                    rs.loaded
+                        && !rs.is_manual_ack
+                        && (rs.has_unread(fallback) || rs.mention_count > 0)
+                })
         };
-        can_ack && self.can_track(channel_id) && self.ack(channel_id, None, false)
+        can_ack
+            && self.can_track(channel_id)
+            && self.ack(channel_id, None, false)
     }
 
     pub fn mark_channel_read(
@@ -570,16 +638,19 @@ impl ReadStateStore {
         &self,
         guild_id: GuildId,
     ) {
-        let ids: Vec<ChannelId> = self.channels.by_guild.with_untracked(|all| {
-            all.get(&guild_id)
-                .map(|list| {
-                    list.iter()
-                        .filter(|c| is_readable_kind(c.kind))
-                        .map(|c| c.id)
-                        .collect()
-                })
-                .unwrap_or_default()
-        });
+        let ids: Vec<ChannelId> =
+            self.channels
+                .by_guild
+                .with_untracked(|all| {
+                    all.get(&guild_id)
+                        .map(|list| {
+                            list.iter()
+                                .filter(|c| is_readable_kind(c.kind))
+                                .map(|c| c.id)
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                });
         self.ack_many(ids);
     }
 
@@ -611,7 +682,12 @@ impl ReadStateStore {
                 rs.outgoing_ack = None;
                 last
             };
-            if let Some((handle, _)) = self.inner.timers.borrow_mut().remove(&id) {
+            if let Some((handle, _)) = self
+                .inner
+                .timers
+                .borrow_mut()
+                .remove(&id)
+            {
                 clear_timeout(handle);
             }
             self.publish_channel(id);
@@ -670,7 +746,9 @@ impl ReadStateStore {
         let immediate = delay.is_zero();
         {
             let timers = self.inner.timers.borrow();
-            if let Some((handle, pending_immediate)) = timers.get(&channel_id).copied() {
+            if let Some((handle, pending_immediate)) =
+                timers.get(&channel_id).copied()
+            {
                 if pending_immediate || !immediate {
                     return;
                 }
@@ -689,7 +767,10 @@ impl ReadStateStore {
         &self,
         channel_id: ChannelId,
     ) {
-        self.inner.timers.borrow_mut().remove(&channel_id);
+        self.inner
+            .timers
+            .borrow_mut()
+            .remove(&channel_id);
         let message = self
             .inner
             .states
@@ -697,7 +778,12 @@ impl ReadStateStore {
             .get_mut(&channel_id)
             .and_then(|rs| rs.outgoing_ack.take());
         let Some(message) = message else { return };
-        let wanted = u8::from(self.inner.guild_of.borrow().contains_key(&channel_id));
+        let wanted = u8::from(
+            self.inner
+                .guild_of
+                .borrow()
+                .contains_key(&channel_id),
+        );
 
         let flags = self
             .inner
@@ -712,7 +798,8 @@ impl ReadStateStore {
         self.send(AckRequest::Message {
             channel_id,
             message_id: Id::new(message),
-            last_viewed: ((now_ms() as i64 - DISCORD_EPOCH_MS) / 86_400_000).max(0) as u32,
+            last_viewed: ((now_ms() as i64 - DISCORD_EPOCH_MS) / 86_400_000)
+                .max(0) as u32,
             flags,
         });
     }
@@ -724,7 +811,9 @@ impl ReadStateStore {
         let sender = self.inner.sender.borrow().clone();
         match sender {
             Some(sender) => sender(request),
-            None => log::debug!("read state: no ack sender installed, dropping {request:?}"),
+            None => log::debug!(
+                "read state: no ack sender installed, dropping {request:?}"
+            ),
         }
     }
 
@@ -737,7 +826,13 @@ impl ReadStateStore {
             .guild_of
             .borrow()
             .get(&channel_id)
-            .and_then(|guild| self.inner.joined_at.borrow().get(guild).copied());
+            .and_then(|guild| {
+                self.inner
+                    .joined_at
+                    .borrow()
+                    .get(guild)
+                    .copied()
+            });
         joined.map_or(channel_id.get(), snowflake_at)
     }
 
@@ -745,15 +840,29 @@ impl ReadStateStore {
         &self,
         channel_id: ChannelId,
     ) -> bool {
-        let Some(guild_id) = self.inner.guild_of.borrow().get(&channel_id).copied() else {
+        let Some(guild_id) = self
+            .inner
+            .guild_of
+            .borrow()
+            .get(&channel_id)
+            .copied()
+        else {
             return true;
         };
-        let channel = self.channels.by_guild.with_untracked(|all| {
-            all.get(&guild_id)
-                .and_then(|list| list.iter().find(|c| c.id == channel_id).cloned())
-        });
+        let channel = self
+            .channels
+            .by_guild
+            .with_untracked(|all| {
+                all.get(&guild_id).and_then(|list| {
+                    list.iter()
+                        .find(|c| c.id == channel_id)
+                        .cloned()
+                })
+            });
         match channel {
-            Some(channel) => self.can_view(&channel, self.guilds.find(guild_id).as_ref()),
+            Some(channel) => {
+                self.can_view(&channel, self.guilds.find(guild_id).as_ref())
+            }
             None => true,
         }
     }
@@ -772,17 +881,29 @@ impl ReadStateStore {
         &self,
         channel_id: ChannelId,
     ) -> ChannelBadge {
-        let guild_id = self.inner.guild_of.borrow().get(&channel_id).copied();
+        let guild_id = self
+            .inner
+            .guild_of
+            .borrow()
+            .get(&channel_id)
+            .copied();
         let channel = guild_id.and_then(|g| {
-            self.channels.by_guild.with_untracked(|all| {
-                all.get(&g)
-                    .and_then(|list| list.iter().find(|c| c.id == channel_id).cloned())
-            })
+            self.channels
+                .by_guild
+                .with_untracked(|all| {
+                    all.get(&g).and_then(|list| {
+                        list.iter()
+                            .find(|c| c.id == channel_id)
+                            .cloned()
+                    })
+                })
         });
         self.badge_of(
             channel_id,
             channel.as_ref(),
-            guild_id.and_then(|g| self.guilds.find(g)).as_ref(),
+            guild_id
+                .and_then(|g| self.guilds.find(g))
+                .as_ref(),
         )
     }
 
@@ -797,14 +918,17 @@ impl ReadStateStore {
             return ChannelBadge::default();
         };
         if let Some(channel) = channel {
-            if !is_readable_kind(channel.kind) || !self.can_view(channel, guild) {
+            if !is_readable_kind(channel.kind) || !self.can_view(channel, guild)
+            {
                 return ChannelBadge::default();
             }
         }
         let parent = channel.and_then(|c| c.parent_id);
-        let muted = self
-            .settings
-            .is_channel_muted(guild.map(|g| g.id), channel_id, parent);
+        let muted = self.settings.is_channel_muted(
+            guild.map(|g| g.id),
+            channel_id,
+            parent,
+        );
         let important_unreads = self.settings.unreads_are_important(
             guild.map(|g| g.id),
             channel_id,
@@ -828,10 +952,15 @@ impl ReadStateStore {
         let channels = self
             .channels
             .by_guild
-            .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default());
+            .with_untracked(|all| {
+                all.get(&guild_id)
+                    .cloned()
+                    .unwrap_or_default()
+            });
         let mut badge = GuildBadge::default();
         for channel in &channels {
-            let channel_badge = self.badge_of(channel.id, Some(channel), guild.as_ref());
+            let channel_badge =
+                self.badge_of(channel.id, Some(channel), guild.as_ref());
             badge.unread |= channel_badge.unread;
             badge.mentions += channel_badge.mentions;
         }
@@ -849,7 +978,10 @@ impl ReadStateStore {
             .map(|id| self.badge_of(id, None, None))
             .collect();
         (
-            badges.iter().map(|badge| badge.mentions).sum(),
+            badges
+                .iter()
+                .map(|badge| badge.mentions)
+                .sum(),
             badges.iter().any(|badge| badge.unread),
         )
     }
@@ -869,11 +1001,21 @@ impl ReadStateStore {
         guild_id: GuildId,
     ) {
         let badge = self.compute_guild_badge(guild_id);
-        let signal = self.inner.guild_badges.borrow().get(&guild_id).cloned();
+        let signal = self
+            .inner
+            .guild_badges
+            .borrow()
+            .get(&guild_id)
+            .cloned();
         if let Some(signal) = signal {
             Self::set_if_changed(&signal, badge);
         }
-        let flag = self.inner.guild_unread.borrow().get(&guild_id).cloned();
+        let flag = self
+            .inner
+            .guild_unread
+            .borrow()
+            .get(&guild_id)
+            .cloned();
         if let Some(flag) = flag {
             Self::set_if_changed(&flag, badge.unread);
         }
@@ -891,8 +1033,13 @@ impl ReadStateStore {
     }
 
     fn bump_markers(&self) {
-        self.inner.marker_version.update(|version| *version += 1);
-        Self::set_if_changed(&self.inner.any_unread, self.has_unread_channels());
+        self.inner
+            .marker_version
+            .update(|version| *version += 1);
+        Self::set_if_changed(
+            &self.inner.any_unread,
+            self.has_unread_channels(),
+        );
     }
 
     fn publish_channel(
@@ -901,14 +1048,22 @@ impl ReadStateStore {
     ) {
         self.bump_channel_marker(channel_id);
         let badge = self.compute_badge(channel_id);
-        let existing = self.inner.badges.borrow().get(&channel_id).cloned();
+        let existing = self
+            .inner
+            .badges
+            .borrow()
+            .get(&channel_id)
+            .cloned();
         if let Some(signal) = existing {
             if Self::set_if_changed(&signal, badge) && badge.unread {
                 log::debug!(
                     "unread badge: channel={channel_id} important={} mentions={} guild={:?}",
                     badge.important,
                     badge.mentions,
-                    self.inner.guild_of.borrow().get(&channel_id)
+                    self.inner
+                        .guild_of
+                        .borrow()
+                        .get(&channel_id)
                 );
             }
         }
@@ -920,7 +1075,13 @@ impl ReadStateStore {
             .insert(channel_id, badge.mentions)
             .unwrap_or(0);
         let mentions_changed = previous != badge.mentions;
-        match self.inner.guild_of.borrow().get(&channel_id).copied() {
+        match self
+            .inner
+            .guild_of
+            .borrow()
+            .get(&channel_id)
+            .copied()
+        {
             Some(guild_id) => self.publish_guild(guild_id),
             None => self.publish_dms(),
         }
@@ -992,7 +1153,10 @@ impl ReadStateStore {
                 .borrow_mut()
                 .insert(channel.id, guild_id);
         }
-        if let Some(last) = channel.last_message_id.map(|id| id.get()) {
+        if let Some(last) = channel
+            .last_message_id
+            .map(|id| id.get())
+        {
             self.raise_last_message(channel.id, last);
         }
     }
@@ -1004,7 +1168,10 @@ impl ReadStateStore {
     ) {
         let mut states = self.inner.states.borrow_mut();
         let rs = states.entry(channel_id).or_default();
-        if rs.last_message_id.is_none_or(|known| last > known) {
+        if rs
+            .last_message_id
+            .is_none_or(|known| last > known)
+        {
             rs.last_message_id = Some(last);
         }
     }
@@ -1014,11 +1181,17 @@ impl ReadStateStore {
         guilds: &[super::GuildData],
         ready: &super::wire::ReadyExtras,
     ) {
-        let partial = ready.read_state.as_ref().is_some_and(|state| state.partial);
+        let partial = ready
+            .read_state
+            .as_ref()
+            .is_some_and(|state| state.partial);
         if !partial {
             self.inner.states.borrow_mut().clear();
             self.inner.guild_of.borrow_mut().clear();
-            self.inner.joined_at.borrow_mut().clear();
+            self.inner
+                .joined_at
+                .borrow_mut()
+                .clear();
         }
         for data in guilds {
             if let Some(joined) = data.joined_at_ms {
@@ -1029,7 +1202,9 @@ impl ReadStateStore {
             }
             data.channels
                 .iter()
-                .for_each(|channel| self.remember_channel(channel, Some(data.guild.id)));
+                .for_each(|channel| {
+                    self.remember_channel(channel, Some(data.guild.id))
+                });
         }
         for dm in &ready.private_channels {
             if let Some(last) = dm.last_message_id {
@@ -1071,17 +1246,30 @@ impl ReadStateStore {
         guild_id: Option<GuildId>,
     ) -> bool {
         let Some(me) = self.me() else { return false };
-        if message.mentions.iter().any(|user| user.id == me) {
+        if message
+            .mentions
+            .iter()
+            .any(|user| user.id == me)
+        {
             return true;
         }
-        if message.mention_everyone && !self.settings.suppresses_everyone(guild_id) {
+        if message.mention_everyone
+            && !self
+                .settings
+                .suppresses_everyone(guild_id)
+        {
             return true;
         }
-        if !message.mention_roles.is_empty() && !self.settings.suppresses_roles(guild_id) {
+        if !message.mention_roles.is_empty()
+            && !self.settings.suppresses_roles(guild_id)
+        {
             let mine: Vec<Id<RoleMarker>> = guild_id
                 .map(|guild| self.permissions.my_role_ids(guild))
                 .unwrap_or_default();
-            return message.mention_roles.iter().any(|role| mine.contains(role));
+            return message
+                .mention_roles
+                .iter()
+                .any(|role| mine.contains(role));
         }
         false
     }
@@ -1092,7 +1280,12 @@ impl ReadStateStore {
     ) {
         let channel_id = message.channel_id;
         let message_id = message.id.get();
-        let guild_id = self.inner.guild_of.borrow().get(&channel_id).copied();
+        let guild_id = self
+            .inner
+            .guild_of
+            .borrow()
+            .get(&channel_id)
+            .copied();
         let is_dm = guild_id.is_none();
 
         let previous_last = self
@@ -1109,7 +1302,12 @@ impl ReadStateStore {
         }
 
         if self.me() == Some(message.author.id) {
-            if let Some(rs) = self.inner.states.borrow_mut().get_mut(&channel_id) {
+            if let Some(rs) = self
+                .inner
+                .states
+                .borrow_mut()
+                .get_mut(&channel_id)
+            {
                 rs.outgoing_ack = None;
                 rs.ack_local(message_id);
             }
@@ -1118,13 +1316,18 @@ impl ReadStateStore {
             return;
         }
 
-        if self.relationships.kind_of(message.author.id) != Some(BLOCKED)
+        if self
+            .relationships
+            .kind_of(message.author.id)
+            != Some(BLOCKED)
             && self.pings_me(message, guild_id)
         {
             let mut kept = self.inner.live_mentions.borrow_mut();
             if !kept.iter().any(|m| m.id == message.id) {
                 kept.push(message.clone());
-                let extra = kept.len().saturating_sub(LIVE_MENTIONS_KEPT);
+                let extra = kept
+                    .len()
+                    .saturating_sub(LIVE_MENTIONS_KEPT);
                 kept.drain(..extra);
             }
         }
@@ -1150,10 +1353,16 @@ impl ReadStateStore {
             }
         }
 
-        let silent = self.relationships.kind_of(message.author.id) == Some(BLOCKED);
+        let silent = self
+            .relationships
+            .kind_of(message.author.id)
+            == Some(BLOCKED);
         let pings = !silent
             && (self.pings_me(message, guild_id)
-                || (is_dm && !self.settings.is_channel_muted(None, channel_id, None)));
+                || (is_dm
+                    && !self
+                        .settings
+                        .is_channel_muted(None, channel_id, None)));
         {
             let mut states = self.inner.states.borrow_mut();
             let rs = states.entry(channel_id).or_default();
@@ -1174,14 +1383,17 @@ impl ReadStateStore {
         channel_id: ChannelId,
         message_id: u64,
     ) {
-        let newest_remaining = self.messages.by_channel.with_untracked(|all| {
-            all.get(&channel_id).and_then(|list| {
-                list.iter()
-                    .map(|m| m.id.get())
-                    .filter(|id| *id != message_id)
-                    .max()
-            })
-        });
+        let newest_remaining = self
+            .messages
+            .by_channel
+            .with_untracked(|all| {
+                all.get(&channel_id).and_then(|list| {
+                    list.iter()
+                        .map(|m| m.id.get())
+                        .filter(|id| *id != message_id)
+                        .max()
+                })
+            });
         {
             let mut states = self.inner.states.borrow_mut();
             let Some(rs) = states.get_mut(&channel_id) else {
@@ -1205,19 +1417,33 @@ impl ReadStateStore {
         mention_count: Option<u32>,
         manual: bool,
     ) {
-        let loaded: Vec<u64> = self.messages.by_channel.with_untracked(|all| {
-            all.get(&channel_id)
-                .map(|list| list.iter().map(|m| m.id.get()).collect())
-                .unwrap_or_default()
-        });
+        let loaded: Vec<u64> = self
+            .messages
+            .by_channel
+            .with_untracked(|all| {
+                all.get(&channel_id)
+                    .map(|list| {
+                        list.iter()
+                            .map(|m| m.id.get())
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            });
         {
             let mut states = self.inner.states.borrow_mut();
             let rs = states.entry(channel_id).or_default();
             if manual {
                 rs.ack_message_id = Some(message_id);
                 rs.is_manual_ack = true;
-                rs.oldest_unread = loaded.iter().copied().filter(|id| *id > message_id).min();
-                rs.unread_count = loaded.iter().filter(|id| **id > message_id).count() as u32;
+                rs.oldest_unread = loaded
+                    .iter()
+                    .copied()
+                    .filter(|id| *id > message_id)
+                    .min();
+                rs.unread_count = loaded
+                    .iter()
+                    .filter(|id| **id > message_id)
+                    .count() as u32;
                 rs.estimated = false;
                 rs.mention_count = mention_count.unwrap_or(0);
             } else if rs.ack_message_id != Some(message_id) {
@@ -1227,7 +1453,12 @@ impl ReadStateStore {
 
             rs.outgoing_ack = None;
         }
-        if let Some((handle, _)) = self.inner.timers.borrow_mut().remove(&channel_id) {
+        if let Some((handle, _)) = self
+            .inner
+            .timers
+            .borrow_mut()
+            .remove(&channel_id)
+        {
             clear_timeout(handle);
         }
         self.publish_channel(channel_id);
@@ -1241,7 +1472,9 @@ impl Store for ReadStateStore {
         action: &Action,
     ) {
         match action {
-            Action::ConnectionOpen { guilds, ready, .. } => self.on_connection_open(guilds, ready),
+            Action::ConnectionOpen { guilds, ready, .. } => {
+                self.on_connection_open(guilds, ready)
+            }
             Action::GuildCreate(data) => {
                 if let Some(joined) = data.joined_at_ms {
                     self.inner
@@ -1251,7 +1484,9 @@ impl Store for ReadStateStore {
                 }
                 data.channels
                     .iter()
-                    .for_each(|channel| self.remember_channel(channel, Some(data.guild.id)));
+                    .for_each(|channel| {
+                        self.remember_channel(channel, Some(data.guild.id))
+                    });
                 self.publish_all();
             }
             Action::GuildDelete(guild_id) => {
@@ -1264,19 +1499,32 @@ impl Store for ReadStateStore {
                     .map(|(channel, _)| *channel)
                     .collect();
                 for channel in gone {
-                    self.inner.states.borrow_mut().remove(&channel);
-                    self.inner.guild_of.borrow_mut().remove(&channel);
+                    self.inner
+                        .states
+                        .borrow_mut()
+                        .remove(&channel);
+                    self.inner
+                        .guild_of
+                        .borrow_mut()
+                        .remove(&channel);
                     self.inner
                         .badges
                         .borrow()
                         .get(&channel)
-                        .map(|signal| Self::set_if_changed(signal, ChannelBadge::default()));
+                        .map(|signal| {
+                            Self::set_if_changed(
+                                signal,
+                                ChannelBadge::default(),
+                            )
+                        });
                 }
                 self.inner
                     .guild_badges
                     .borrow()
                     .get(guild_id)
-                    .map(|signal| Self::set_if_changed(signal, GuildBadge::default()));
+                    .map(|signal| {
+                        Self::set_if_changed(signal, GuildBadge::default())
+                    });
                 self.inner
                     .guild_unread
                     .borrow()
@@ -1286,11 +1534,20 @@ impl Store for ReadStateStore {
             }
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
                 let channel = data.channel();
-                let new = !self.inner.states.borrow().contains_key(&channel.id);
+                let new = !self
+                    .inner
+                    .states
+                    .borrow()
+                    .contains_key(&channel.id);
                 self.remember_channel(&channel, None);
 
                 if new && matches!(action, Action::ChannelCreate(_)) {
-                    if let Some(rs) = self.inner.states.borrow_mut().get_mut(&channel.id) {
+                    if let Some(rs) = self
+                        .inner
+                        .states
+                        .borrow_mut()
+                        .get_mut(&channel.id)
+                    {
                         rs.ack_message_id = rs.last_message_id;
                     }
                 }
@@ -1305,8 +1562,15 @@ impl Store for ReadStateStore {
             }
             Action::ChannelDelete(data) => {
                 let id = data.id;
-                self.inner.states.borrow_mut().remove(&id);
-                let guild = self.inner.guild_of.borrow_mut().remove(&id);
+                self.inner
+                    .states
+                    .borrow_mut()
+                    .remove(&id);
+                let guild = self
+                    .inner
+                    .guild_of
+                    .borrow_mut()
+                    .remove(&id);
                 if let Some(signal) = self.inner.badges.borrow().get(&id) {
                     Self::set_if_changed(signal, ChannelBadge::default());
                 }
@@ -1317,7 +1581,10 @@ impl Store for ReadStateStore {
             }
             Action::ChannelUnreadUpdate(data) => {
                 for update in &data.channel_unread_updates {
-                    self.raise_last_message(update.id, update.last_message_id.get());
+                    self.raise_last_message(
+                        update.id,
+                        update.last_message_id.get(),
+                    );
                     self.publish_channel(update.id);
                 }
             }
@@ -1330,7 +1597,12 @@ impl Store for ReadStateStore {
                 message_id,
                 mention_count,
                 manual,
-            } => self.on_message_ack(*channel_id, message_id.get(), *mention_count, *manual),
+            } => self.on_message_ack(
+                *channel_id,
+                message_id.get(),
+                *mention_count,
+                *manual,
+            ),
 
             Action::UserGuildSettingsUpdate(_)
             | Action::NotificationSettingsUpdate(_)
@@ -1350,13 +1622,19 @@ impl Store for ReadStateStore {
     fn reset(&self) {
         self.inner.states.borrow_mut().clear();
         self.inner.guild_of.borrow_mut().clear();
-        self.inner.joined_at.borrow_mut().clear();
+        self.inner
+            .joined_at
+            .borrow_mut()
+            .clear();
         for (_, (handle, _)) in self.inner.timers.borrow_mut().drain() {
             clear_timeout(handle);
         }
         self.inner.viewing.set(None);
         self.inner.at_bottom.set(true);
-        self.inner.published_mentions.borrow_mut().clear();
+        self.inner
+            .published_mentions
+            .borrow_mut()
+            .clear();
         self.inner
             .badges
             .borrow()
@@ -1398,8 +1676,10 @@ mod tests {
     };
 
     use super::*;
-    use crate::gateway::events::GatewayEvent;
-    use crate::state::AppState;
+    use crate::{
+        gateway::events::GatewayEvent,
+        state::AppState,
+    };
 
     const JOINED: &str = "2026-01-01T00:00:00+00:00";
     fn joined_ms() -> i64 {
@@ -1457,7 +1737,9 @@ mod tests {
         let sink = sent.clone();
         state
             .read_states
-            .set_ack_sender(Rc::new(move |request| sink.borrow_mut().push(request)));
+            .set_ack_sender(Rc::new(move |request| {
+                sink.borrow_mut().push(request)
+            }));
         let entries = ack.map(|ack| vec![json!({ "id": "11", "last_message_id": ack.to_string(), "mention_count": mentions, "last_viewed": 1 })]).unwrap_or_default();
         state.apply_event(&event(
             "READY",
@@ -1483,14 +1765,21 @@ mod tests {
         s: &Setup,
         channel: u64,
     ) -> ChannelBadge {
-        s.state.read_states.badge(Id::new(channel)).peek()
+        s.state
+            .read_states
+            .badge(Id::new(channel))
+            .peek()
     }
     fn guild(s: &Setup) -> GuildBadge {
-        s.state.read_states.guild_badge(Id::new(10)).peek()
+        s.state
+            .read_states
+            .guild_badge(Id::new(10))
+            .peek()
     }
 
     #[test]
-    fn newer_than_what_was_acknowledged_is_unread_and_the_servers_ping_count_shows() {
+    fn newer_than_what_was_acknowledged_is_unread_and_the_servers_ping_count_shows()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 2);
         assert_eq!(
             badge(&s, 11),
@@ -1507,8 +1796,18 @@ mod tests {
                 mentions: 2
             }
         );
-        assert_eq!(s.state.read_states.total_mentions().peek(), 2);
-        assert_eq!(badge(&s, 12), ChannelBadge::default(), "no messages at all");
+        assert_eq!(
+            s.state
+                .read_states
+                .total_mentions()
+                .peek(),
+            2
+        );
+        assert_eq!(
+            badge(&s, 12),
+            ChannelBadge::default(),
+            "no messages at all"
+        );
     }
 
     #[test]
@@ -1532,8 +1831,10 @@ mod tests {
     #[test]
     fn a_message_from_someone_else_is_unread_and_pings_when_it_mentions_you() {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(5), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(5), 11, 2),
+        ));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge {
@@ -1545,7 +1846,8 @@ mod tests {
 
         let mut ping = message(after_join(6), 11, 2);
         ping["mentions"] = json!([user(1)]);
-        s.state.apply_event(&event("MESSAGE_CREATE", ping));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", ping));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge {
@@ -1555,14 +1857,23 @@ mod tests {
             }
         );
         assert_eq!(guild(&s).mentions, 1);
-        assert_eq!(s.state.read_states.total_mentions().peek(), 1);
+        assert_eq!(
+            s.state
+                .read_states
+                .total_mentions()
+                .peek(),
+            1
+        );
     }
 
     #[test]
-    fn messages_that_ping_you_are_kept_newest_first_for_the_mentions_tab_even_while_you_read() {
+    fn messages_that_ping_you_are_kept_newest_first_for_the_mentions_tab_even_while_you_read()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(4), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(4), 11, 2),
+        ));
         let ids = |s: &Setup| {
             s.state
                 .read_states
@@ -1576,13 +1887,15 @@ mod tests {
         for at in [5, 6] {
             let mut ping = message(after_join(at), 11, 2);
             ping["mentions"] = json!([user(1)]);
-            s.state.apply_event(&event("MESSAGE_CREATE", ping));
+            s.state
+                .apply_event(&event("MESSAGE_CREATE", ping));
         }
         assert_eq!(ids(&s), vec![after_join(6), after_join(5)]);
 
         let mut again = message(after_join(6), 11, 2);
         again["mentions"] = json!([user(1)]);
-        s.state.apply_event(&event("MESSAGE_CREATE", again));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", again));
         assert_eq!(ids(&s).len(), 2);
     }
 
@@ -1597,13 +1910,16 @@ mod tests {
 
         let mut everyone = message(after_join(1), 11, 2);
         everyone["mention_everyone"] = json!(true);
-        s.state.apply_event(&event("MESSAGE_CREATE", everyone));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", everyone));
         let mut role = message(after_join(2), 11, 2);
         role["mention_roles"] = json!(["500"]);
-        s.state.apply_event(&event("MESSAGE_CREATE", role));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", role));
         let mut other_role = message(after_join(3), 11, 2);
         other_role["mention_roles"] = json!(["501"]);
-        s.state.apply_event(&event("MESSAGE_CREATE", other_role));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", other_role));
         assert_eq!(
             badge(&s, 11).mentions,
             2,
@@ -1617,15 +1933,19 @@ mod tests {
         let mut again = message(after_join(4), 11, 2);
         again["mention_everyone"] = json!(true);
         again["mention_roles"] = json!(["500"]);
-        s.state.apply_event(&event("MESSAGE_CREATE", again));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", again));
         assert_eq!(badge(&s, 11).mentions, 2, "suppressed");
     }
 
     #[test]
-    fn every_dm_message_pings_unless_the_dm_is_muted_and_blocked_people_never_do() {
+    fn every_dm_message_pings_unless_the_dm_is_muted_and_blocked_people_never_do()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(1), 50, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(1), 50, 2),
+        ));
         assert_eq!(
             badge(&s, 50),
             ChannelBadge {
@@ -1637,8 +1957,10 @@ mod tests {
         assert_eq!(s.state.read_states.dm_mentions().peek(), 1);
 
         s.state.apply_event(&event("USER_GUILD_SETTINGS_UPDATE", json!({ "guild_id": null, "channel_overrides": [{ "channel_id": "50", "muted": true }] })));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(2), 50, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(2), 50, 2),
+        ));
         assert_eq!(badge(&s, 50).mentions, 1, "a muted DM no longer pings");
         assert!(!badge(&s, 50).unread, "and shows no dot");
 
@@ -1650,8 +1972,10 @@ mod tests {
             "USER_GUILD_SETTINGS_UPDATE",
             json!({ "guild_id": null, "channel_overrides": [] }),
         ));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(3), 50, 3)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(3), 50, 3),
+        ));
         assert_eq!(
             badge(&s, 50).mentions,
             1,
@@ -1662,11 +1986,15 @@ mod tests {
     #[test]
     fn your_own_message_acknowledges_the_channel() {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(1), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(1), 11, 2),
+        ));
         assert!(badge(&s, 11).unread);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(2), 11, 1)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(2), 11, 1),
+        ));
         assert_eq!(badge(&s, 11), ChannelBadge::default());
         assert!(
             s.sent.borrow().is_empty(),
@@ -1679,10 +2007,14 @@ mod tests {
         let s = setup(after_join(0), Some(after_join(0)), 0);
         let mut ping = message(after_join(5), 11, 2);
         ping["mentions"] = json!([user(1)]);
-        s.state.apply_event(&event("MESSAGE_CREATE", ping.clone()));
-        s.state.apply_event(&event("MESSAGE_CREATE", ping));
         s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(3), 11, 2)));
+            .apply_event(&event("MESSAGE_CREATE", ping.clone()));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", ping));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(3), 11, 2),
+        ));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge {
@@ -1695,7 +2027,8 @@ mod tests {
     }
 
     #[test]
-    fn a_muted_channel_has_no_dot_but_keeps_its_pings_and_a_muted_server_has_no_dot_at_all() {
+    fn a_muted_channel_has_no_dot_but_keeps_its_pings_and_a_muted_server_has_no_dot_at_all()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 3);
         s.state.apply_event(&event("USER_GUILD_SETTINGS_UPDATE", json!({ "guild_id": "10", "muted": false, "channel_overrides": [{ "channel_id": "11", "muted": true }] })));
         assert_eq!(
@@ -1751,7 +2084,10 @@ mod tests {
             Some(1),
             "the guild parsed"
         );
-        let guild = state.guilds.find(Id::new(10)).expect("guild");
+        let guild = state
+            .guilds
+            .find(Id::new(10))
+            .expect("guild");
         let hidden = &channels[&Id::new(10)][0];
         assert!(
             !state
@@ -1761,11 +2097,17 @@ mod tests {
             "the permission store hides it: {hidden:?}"
         );
         assert_eq!(
-            state.read_states.badge(Id::new(11)).peek(),
+            state
+                .read_states
+                .badge(Id::new(11))
+                .peek(),
             ChannelBadge::default()
         );
         assert_eq!(
-            state.read_states.guild_badge(Id::new(10)).peek(),
+            state
+                .read_states
+                .guild_badge(Id::new(10))
+                .peek(),
             GuildBadge::default()
         );
     }
@@ -1794,14 +2136,18 @@ mod tests {
         );
 
         rs.set_at_bottom(false);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(11), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(11), 11, 2),
+        ));
         assert!(badge(&s, 11).unread);
         rs.set_at_bottom(true);
         assert!(!badge(&s, 11).unread, "reaching the bottom reads it");
         rs.set_window_focused(false);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(12), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(12), 11, 2),
+        ));
         assert!(
             badge(&s, 11).unread,
             "not while the window is in the background"
@@ -1811,7 +2157,8 @@ mod tests {
     }
 
     #[test]
-    fn a_message_arriving_while_you_read_is_acknowledged_and_goes_to_the_server_after_the_pause() {
+    fn a_message_arriving_while_you_read_is_acknowledged_and_goes_to_the_server_after_the_pause()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
         let rs = &s.state.read_states;
         let channel = Id::new(11);
@@ -1820,7 +2167,8 @@ mod tests {
             .set_history(channel, vec![parsed(after_join(0), 11, 2)]);
         let mut ping = message(after_join(1), 11, 2);
         ping["mentions"] = json!([user(1)]);
-        s.state.apply_event(&event("MESSAGE_CREATE", ping));
+        s.state
+            .apply_event(&event("MESSAGE_CREATE", ping));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge::default(),
@@ -1850,7 +2198,8 @@ mod tests {
     }
 
     #[test]
-    fn another_session_reading_clears_it_here_and_an_explicit_unread_sets_the_servers_count() {
+    fn another_session_reading_clears_it_here_and_an_explicit_unread_sets_the_servers_count()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 2);
         s.state.apply_event(&event("MESSAGE_ACK", json!({ "channel_id": "11", "message_id": after_join(10).to_string(), "mention_count": 0, "manual": false })));
         assert_eq!(badge(&s, 11), ChannelBadge::default());
@@ -1864,19 +2213,26 @@ mod tests {
             }
         );
 
-        s.state.read_states.select_channel(Some(Id::new(11)));
+        s.state
+            .read_states
+            .select_channel(Some(Id::new(11)));
         s.state
             .set_history(Id::new(11), vec![parsed(after_join(10), 11, 2)]);
         assert!(badge(&s, 11).unread);
     }
 
     #[test]
-    fn mark_as_read_acknowledges_a_server_in_one_request_and_everything_for_mark_all() {
+    fn mark_as_read_acknowledges_a_server_in_one_request_and_everything_for_mark_all()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 1);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(20), 50, 2)));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(21), 12, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(20), 50, 2),
+        ));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(21), 12, 2),
+        ));
         let rs = &s.state.read_states;
         rs.mark_guild_read(Id::new(10));
         assert_eq!(guild(&s), GuildBadge::default());
@@ -1886,7 +2242,10 @@ mod tests {
         let AckRequest::Bulk(channels) = &sent[0] else {
             panic!("expected a bulk request")
         };
-        let mut ids: Vec<u64> = channels.iter().map(|(channel, _)| channel.get()).collect();
+        let mut ids: Vec<u64> = channels
+            .iter()
+            .map(|(channel, _)| channel.get())
+            .collect();
         ids.sort_unstable();
         assert_eq!(ids, [11, 12]);
 
@@ -1928,7 +2287,11 @@ mod tests {
             Id::new(11),
             vec![parsed(after_join(30), 11, 2), parsed(after_join(20), 11, 2)],
         );
-        let marker = s.state.read_states.new_marker(Id::new(11)).unwrap();
+        let marker = s
+            .state
+            .read_states
+            .new_marker(Id::new(11))
+            .unwrap();
         assert_eq!((marker.count, marker.estimated), (2, true));
     }
 
@@ -1938,6 +2301,12 @@ mod tests {
         let _ = badge(&s, 11);
         s.state.reset();
         assert_eq!(badge(&s, 11), ChannelBadge::default());
-        assert_eq!(s.state.read_states.total_mentions().peek(), 0);
+        assert_eq!(
+            s.state
+                .read_states
+                .total_mentions()
+                .peek(),
+            0
+        );
     }
 }

@@ -1,25 +1,27 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::OnceLock;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cell::RefCell,
     cmp,
+    collections::HashMap,
     env,
+    rc::Rc,
+    sync::OnceLock,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
-use requiem_ui::signal::{
-    KeyedSignal,
-    Signal,
-    signal,
-};
-use requiem_ui::timer::{
-    TimeoutHandle,
-    clear_timeout,
-    set_deadline,
+use requiem_ui::{
+    signal::{
+        KeyedSignal,
+        Signal,
+        signal,
+    },
+    timer::{
+        TimeoutHandle,
+        clear_timeout,
+        set_deadline,
+    },
 };
 
 use super::{
@@ -27,26 +29,26 @@ use super::{
     GuildData,
     Store,
 };
-use crate::models::id::marker::{
-    GuildMarker,
-    RoleMarker,
-    UserMarker,
-};
-use crate::models::member::is_timed_out;
-use crate::models::permissions::{
-    MemberContext,
-    compute_base,
-    compute_channel,
-    compute_channel_of_kind,
-    everyone_can,
-    is_thread_kind,
-};
 use crate::models::{
     Channel,
     Guild,
     Id,
     Permissions,
     Role,
+    id::marker::{
+        GuildMarker,
+        RoleMarker,
+        UserMarker,
+    },
+    member::is_timed_out,
+    permissions::{
+        MemberContext,
+        compute_base,
+        compute_channel,
+        compute_channel_of_kind,
+        everyone_can,
+        is_thread_kind,
+    },
 };
 
 #[derive(Clone)]
@@ -61,7 +63,11 @@ pub struct PermissionStore {
 
     expiry_timers: Rc<RefCell<HashMap<Id<GuildMarker>, TimeoutHandle>>>,
 
-    bits_cache: Rc<RefCell<HashMap<Id<GuildMarker>, Rc<HashMap<Id<RoleMarker>, Permissions>>>>>,
+    bits_cache: Rc<
+        RefCell<
+            HashMap<Id<GuildMarker>, Rc<HashMap<Id<RoleMarker>, Permissions>>>,
+        >,
+    >,
 }
 
 fn spoofed() -> bool {
@@ -93,8 +99,11 @@ impl PermissionStore {
         guild_id: Id<GuildMarker>,
     ) -> Vec<Id<RoleMarker>> {
         self.my_roles.watch(&guild_id);
-        self.my_roles
-            .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default())
+        self.my_roles.with_untracked(|all| {
+            all.get(&guild_id)
+                .cloned()
+                .unwrap_or_default()
+        })
     }
 
     pub fn guild_roles(
@@ -117,8 +126,10 @@ impl PermissionStore {
         &self,
         role_id: Id<RoleMarker>,
     ) -> Option<Role> {
-        self.roles
-            .with_untracked(|all| all.values().find_map(|roles| roles.get(&role_id).cloned()))
+        self.roles.with_untracked(|all| {
+            all.values()
+                .find_map(|roles| roles.get(&role_id).cloned())
+        })
     }
 
     pub fn role_in(
@@ -127,8 +138,11 @@ impl PermissionStore {
         role_id: Id<RoleMarker>,
     ) -> Option<Role> {
         self.roles.watch(&guild_id);
-        self.roles
-            .with_untracked(|all| all.get(&guild_id)?.get(&role_id).cloned())
+        self.roles.with_untracked(|all| {
+            all.get(&guild_id)?
+                .get(&role_id)
+                .cloned()
+        })
     }
 
     fn bits(
@@ -139,17 +153,20 @@ impl PermissionStore {
         if let Some(cached) = self.bits_cache.borrow().get(&guild_id) {
             return cached.clone();
         }
-        let bits: Rc<HashMap<_, _>> = Rc::new(self.roles.with_untracked(|all| {
-            all.get(&guild_id)
-                .map(|roles| {
-                    roles
-                        .iter()
-                        .map(|(id, role)| (*id, role.permissions))
-                        .collect()
-                })
-                .unwrap_or_default()
-        }));
-        self.bits_cache.borrow_mut().insert(guild_id, bits.clone());
+        let bits: Rc<HashMap<_, _>> =
+            Rc::new(self.roles.with_untracked(|all| {
+                all.get(&guild_id)
+                    .map(|roles| {
+                        roles
+                            .iter()
+                            .map(|(id, role)| (*id, role.permissions))
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            }));
+        self.bits_cache
+            .borrow_mut()
+            .insert(guild_id, bits.clone());
         bits
     }
 
@@ -157,7 +174,9 @@ impl PermissionStore {
         &self,
         guild_id: Id<GuildMarker>,
     ) {
-        self.bits_cache.borrow_mut().remove(&guild_id);
+        self.bits_cache
+            .borrow_mut()
+            .remove(&guild_id);
     }
 
     fn with_context<R>(
@@ -169,9 +188,11 @@ impl PermissionStore {
         let user_id = self.me.get()?;
         let roles = self.bits(guild_id);
         self.my_roles.watch(&guild_id);
-        let member_roles = self
-            .my_roles
-            .with_untracked(|all| all.get(&guild_id).cloned().unwrap_or_default());
+        let member_roles = self.my_roles.with_untracked(|all| {
+            all.get(&guild_id)
+                .cloned()
+                .unwrap_or_default()
+        });
         let timed_out = self.is_timed_out(guild_id);
         Some(f(&MemberContext {
             guild_id,
@@ -214,28 +235,36 @@ impl PermissionStore {
             .with_untracked(|all| all.get(&guild_id).copied())
             != until
         {
-            self.timeouts.update_key(&guild_id, |all| match until {
-                Some(until) => {
-                    all.insert(guild_id, until);
-                }
-                None => {
-                    all.remove(&guild_id);
-                }
-            });
+            self.timeouts
+                .update_key(&guild_id, |all| match until {
+                    Some(until) => {
+                        all.insert(guild_id, until);
+                    }
+                    None => {
+                        all.remove(&guild_id);
+                    }
+                });
         }
-        if let Some(handle) = self.expiry_timers.borrow_mut().remove(&guild_id) {
+        if let Some(handle) = self
+            .expiry_timers
+            .borrow_mut()
+            .remove(&guild_id)
+        {
             clear_timeout(handle);
         }
 
         let now = chrono::Utc::now().timestamp_millis();
         if let Some(until) = until.filter(|until| *until > now) {
             let delay = Duration::from_millis((until - now) as u64 + 50);
-            let (tick, timers) = (self.timeout_tick.clone(), self.expiry_timers.clone());
+            let (tick, timers) =
+                (self.timeout_tick.clone(), self.expiry_timers.clone());
             let handle = set_deadline(Instant::now() + delay, move || {
                 timers.borrow_mut().remove(&guild_id);
                 tick.update(|n| *n += 1);
             });
-            self.expiry_timers.borrow_mut().insert(guild_id, handle);
+            self.expiry_timers
+                .borrow_mut()
+                .insert(guild_id, handle);
         }
     }
 
@@ -266,7 +295,11 @@ impl PermissionStore {
             return Permissions::NONE;
         }
         self.with_context(guild.id, guild.owner_id, |ctx| {
-            compute_channel_of_kind(ctx, &channel.permission_overwrites, channel.kind)
+            compute_channel_of_kind(
+                ctx,
+                &channel.permission_overwrites,
+                channel.kind,
+            )
         })
         .unwrap_or(Permissions::ALL)
     }
@@ -297,7 +330,11 @@ impl PermissionStore {
             return Permissions::NONE;
         }
         self.with_context(guild_id, owner_id, |ctx| {
-            compute_channel_of_kind(ctx, &source.permission_overwrites, channel.kind)
+            compute_channel_of_kind(
+                ctx,
+                &source.permission_overwrites,
+                channel.kind,
+            )
         })
         .unwrap_or(Permissions::ALL)
     }
@@ -311,8 +348,14 @@ impl PermissionStore {
             return false;
         }
         let roles = self.bits(guild_id);
-        let everyone =
-            |permission| everyone_can(&roles, guild_id, &channel.permission_overwrites, permission);
+        let everyone = |permission| {
+            everyone_can(
+                &roles,
+                guild_id,
+                &channel.permission_overwrites,
+                permission,
+            )
+        };
         (matches!(channel.kind, 2 | 13) && !everyone(Permissions::CONNECT))
             || !everyone(Permissions::VIEW_CHANNEL)
     }
@@ -350,9 +393,11 @@ impl PermissionStore {
         }
         self.my_roles.watch(&guild.id);
         self.roles.watch(&guild.id);
-        let mine = self
-            .my_roles
-            .with_untracked(|all| all.get(&guild.id).cloned().unwrap_or_default());
+        let mine = self.my_roles.with_untracked(|all| {
+            all.get(&guild.id)
+                .cloned()
+                .unwrap_or_default()
+        });
         self.roles.with_untracked(|all| {
             all.get(&guild.id).map_or(0, |roles| {
                 mine.iter()
@@ -378,7 +423,8 @@ impl PermissionStore {
         {
             return false;
         }
-        role.id.get() != guild.id.get() && self.highest_role_position(guild) > role.position
+        role.id.get() != guild.id.get()
+            && self.highest_role_position(guild) > role.position
             || self.me.get() == guild.owner_id && guild.owner_id.is_some()
     }
 
@@ -403,7 +449,10 @@ impl PermissionStore {
         self.roles.update_key(&guild_id, |all| {
             all.insert(
                 guild_id,
-                roles.iter().map(|role| (role.id, role.clone())).collect(),
+                roles
+                    .iter()
+                    .map(|role| (role.id, role.clone()))
+                    .collect(),
             );
         });
         self.invalidate_bits(guild_id);
@@ -414,9 +463,10 @@ impl PermissionStore {
         guild_id: Id<GuildMarker>,
         roles: Vec<Id<RoleMarker>>,
     ) {
-        self.my_roles.update_key(&guild_id, |all| {
-            all.insert(guild_id, roles);
-        });
+        self.my_roles
+            .update_key(&guild_id, |all| {
+                all.insert(guild_id, roles);
+            });
     }
 
     fn ingest_guild(
@@ -425,9 +475,16 @@ impl PermissionStore {
     ) {
         self.set_roles(data.guild.id, &data.roles);
         if let Some(me) = self.me.peek() {
-            if let Some(member) = data.members.iter().find(|m| m.user.id == me) {
+            if let Some(member) = data
+                .members
+                .iter()
+                .find(|m| m.user.id == me)
+            {
                 self.set_my_roles(data.guild.id, member.roles.clone());
-                self.set_timeout_until(data.guild.id, member.communication_disabled_until);
+                self.set_timeout_until(
+                    data.guild.id,
+                    member.communication_disabled_until,
+                );
             }
         }
     }
@@ -446,12 +503,19 @@ impl Store for PermissionStore {
                 ..
             } => {
                 self.me.set(Some(user.id));
-                guilds.iter().for_each(|g| self.ingest_guild(g));
+                guilds
+                    .iter()
+                    .for_each(|g| self.ingest_guild(g));
 
                 for entry in ready.merged_members.iter().flatten() {
-                    if let (Some(guild_id), Some(roles)) = (entry.guild_id, &entry.roles) {
+                    if let (Some(guild_id), Some(roles)) =
+                        (entry.guild_id, &entry.roles)
+                    {
                         self.set_my_roles(guild_id, roles.clone());
-                        self.set_timeout_until(guild_id, entry.communication_disabled_until);
+                        self.set_timeout_until(
+                            guild_id,
+                            entry.communication_disabled_until,
+                        );
                     }
                 }
             }
@@ -486,7 +550,10 @@ impl Store for PermissionStore {
                 if self.me.peek() == Some(member.user.id) =>
             {
                 self.set_my_roles(*guild_id, member.roles.clone());
-                self.set_timeout_until(*guild_id, member.communication_disabled_until);
+                self.set_timeout_until(
+                    *guild_id,
+                    member.communication_disabled_until,
+                );
             }
             _ => {}
         }
@@ -564,7 +631,10 @@ mod tests {
         store.set_roles(
             Id::new(100),
             &[
-                role(100, Permissions::VIEW_CHANNEL | Permissions::SEND_MESSAGES),
+                role(
+                    100,
+                    Permissions::VIEW_CHANNEL | Permissions::SEND_MESSAGES,
+                ),
                 role(200, Permissions::NONE),
             ],
         );

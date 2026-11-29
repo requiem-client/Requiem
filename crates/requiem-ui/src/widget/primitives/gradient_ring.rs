@@ -1,9 +1,3 @@
-use skia_safe::gradient::shaders::linear_gradient;
-use skia_safe::gradient::{
-    Colors,
-    Gradient,
-    Interpolation,
-};
 use skia_safe::{
     Canvas,
     Color,
@@ -14,12 +8,20 @@ use skia_safe::{
     RRect,
     Rect,
     TileMode,
+    gradient::{
+        Colors,
+        Gradient,
+        Interpolation,
+        shaders::linear_gradient,
+    },
 };
 
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct GradientRingWidget {
@@ -47,12 +49,15 @@ impl Widget for GradientRingWidget {
         style: &ComputedStyle,
     ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        let radius = style.corner_radius.min(rect.height / 2.0);
+        let radius = style
+            .corner_radius
+            .min(rect.height / 2.0);
         if let Some(bg) = style.background {
             let mut paint = Paint::default();
             paint.set_color(bg);
             paint.set_anti_alias(true);
-            canvas.draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
+            canvas
+                .draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
         }
 
         let theta = self.angle.to_radians();
@@ -76,7 +81,11 @@ impl Widget for GradientRingWidget {
         paint.set_stroke_width(1.0);
         let inset = bounds.with_inset((0.5, 0.5));
         canvas.draw_rrect(
-            RRect::new_rect_xy(inset, (radius - 0.5).max(0.0), (radius - 0.5).max(0.0)),
+            RRect::new_rect_xy(
+                inset,
+                (radius - 0.5).max(0.0),
+                (radius - 0.5).max(0.0),
+            ),
             &paint,
         );
     }

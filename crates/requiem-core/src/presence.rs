@@ -4,9 +4,11 @@ use serde_json::{
     json,
 };
 
-use crate::gateway::opcodes;
-use crate::state::wire;
-use crate::utils::time;
+use crate::{
+    gateway::opcodes,
+    state::wire,
+    utils::time,
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OwnStatus {
@@ -35,7 +37,9 @@ impl OwnStatus {
     }
 
     pub fn from_str(value: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|s| s.as_str() == value)
+        Self::ALL
+            .into_iter()
+            .find(|s| s.as_str() == value)
     }
 
     pub fn label(self) -> String {
@@ -52,7 +56,9 @@ impl OwnStatus {
             OwnStatus::Dnd => Some(requiem_i18n::t!(
                 "presence-you-will-not-receive-desktop-notificatio"
             )),
-            OwnStatus::Invisible => Some(requiem_i18n::t!("presence-you-will-appear-offline")),
+            OwnStatus::Invisible => {
+                Some(requiem_i18n::t!("presence-you-will-appear-offline"))
+            }
             _ => None,
         }
     }
@@ -90,12 +96,18 @@ impl CustomStatus {
         &self,
         now_ms: u64,
     ) -> bool {
-        self.expires_at_ms.is_some_and(|at| at <= now_ms)
+        self.expires_at_ms
+            .is_some_and(|at| at <= now_ms)
     }
 
     pub fn from_activities(activities: &[wire::Activity]) -> Option<Self> {
-        let activity = activities.iter().find(|a| a.kind == 4)?;
-        let text = activity.state.clone().unwrap_or_default();
+        let activity = activities
+            .iter()
+            .find(|a| a.kind == 4)?;
+        let text = activity
+            .state
+            .clone()
+            .unwrap_or_default();
         let emoji = activity.emoji.as_ref().and_then(|e| {
             Some(StatusEmoji {
                 id: e.id.map(|id| id.get()),
@@ -165,8 +177,10 @@ mod tests {
             }),
             expires_at_ms: None,
         };
-        let activities =
-            |value: Value| serde_json::from_str::<Vec<wire::Activity>>(&value.to_string()).unwrap();
+        let activities = |value: Value| {
+            serde_json::from_str::<Vec<wire::Activity>>(&value.to_string())
+                .unwrap()
+        };
         let parsed = CustomStatus::from_activities(&activities(
             json!([{ "type": 0, "name": "Game" }, status.to_activity()]),
         ))
@@ -196,7 +210,8 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            update_payload(OwnStatus::Idle, Some(&live))["d"]["activities"][0]["state"],
+            update_payload(OwnStatus::Idle, Some(&live))["d"]["activities"][0]
+                ["state"],
             json!("x")
         );
     }

@@ -7,20 +7,22 @@ use skia_safe::{
     Rect,
 };
 
-use crate::colors::{
-    BACKGROUND_MOD_SUBTLE,
-    BRAND,
-};
-use crate::icon_handle::Icon;
-use crate::style::ComputedStyle;
-use crate::widget::anim::{
-    ToggleState,
-    keyframe,
-    lerp_color,
-};
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    colors::{
+        BACKGROUND_MOD_SUBTLE,
+        BRAND,
+    },
+    icon_handle::Icon,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+        anim::{
+            ToggleState,
+            keyframe,
+            lerp_color,
+        },
+    },
 };
 
 pub struct SwitchWidget {
@@ -78,7 +80,13 @@ impl Widget for SwitchWidget {
         rect: AbsoluteRect,
         _style: &ComputedStyle,
     ) {
-        let t = (self.state.changed_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0);
+        let t = (self
+            .state
+            .changed_at
+            .elapsed()
+            .as_secs_f32()
+            / DURATION_SECS)
+            .min(1.0);
 
         let (bg_from, bg_to, border_from, border_to) = if self.state.on {
             (OFF_BG, BRAND, OFF_BORDER, BACKGROUND_MOD_SUBTLE)
@@ -87,7 +95,8 @@ impl Widget for SwitchWidget {
         };
         let color_t = keyframe(t, &N_BREAKS, &COLOR_RAMP);
 
-        let track_bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
+        let track_bounds =
+            Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let track_radius = rect.height / 2.0;
 
         let mut bg_paint = Paint::default();
@@ -147,8 +156,12 @@ impl Widget for SwitchWidget {
         let mut thumb_paint = Paint::default();
         thumb_paint.set_color(THUMB);
         thumb_paint.set_anti_alias(true);
-        let thumb_bounds =
-            Rect::from_xywh(rect.x + box_left + local_x, rect.y + local_y, width, height);
+        let thumb_bounds = Rect::from_xywh(
+            rect.x + box_left + local_x,
+            rect.y + local_y,
+            width,
+            height,
+        );
         canvas.draw_rrect(
             RRect::new_rect_xy(thumb_bounds, corner_radius, corner_radius),
             &thumb_paint,
@@ -168,7 +181,10 @@ impl Widget for SwitchWidget {
 
             let unit = box_size / 24.0;
             canvas.save();
-            canvas.translate((rect.x + box_left + 4.0 * unit, rect.y + 4.0 * unit));
+            canvas.translate((
+                rect.x + box_left + 4.0 * unit,
+                rect.y + 4.0 * unit,
+            ));
             canvas.scale((unit, unit));
             let mut icon_paint = Paint::default();
             icon_paint.set_color(color);

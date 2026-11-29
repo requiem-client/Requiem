@@ -1,8 +1,8 @@
-use std::path::Path;
-use std::process::Command;
 use std::{
     env,
     fs,
+    path::Path,
+    process::Command,
 };
 
 use anyhow::{
@@ -11,11 +11,11 @@ use anyhow::{
     bail,
 };
 use base64::engine::general_purpose;
-use requiem_core::properties::SuperProperties;
-use requiem_core::rest::RequestExtras;
 use requiem_core::{
     properties,
+    properties::SuperProperties,
     rest,
+    rest::RequestExtras,
 };
 use serde_json::{
     Map,
@@ -116,13 +116,16 @@ pub async fn run(
                 "install",
                 "-q",
                 "-r",
-                &checkout.join("requirements.txt").to_string_lossy(),
+                &checkout
+                    .join("requirements.txt")
+                    .to_string_lossy(),
             ],
             None,
         )?;
     }
     let sha =
-        capture("git", &["rev-parse", "--short", "HEAD"], Some(&checkout)).unwrap_or_default();
+        capture("git", &["rev-parse", "--short", "HEAD"], Some(&checkout))
+            .unwrap_or_default();
     ok(&format!("discord.py-self {}", sha.trim()));
 
     step("Ours: sending through build_client + api_headers");
@@ -138,7 +141,9 @@ pub async fn run(
         })
         .filter(|m| !m.is_empty())
     {
-        env::set_var("FINGERPRINT_CHROME_MAJOR", major);
+        unsafe {
+            env::set_var("FINGERPRINT_CHROME_MAJOR", major);
+        };
     }
     capture_ours(&ours_path, &format!("{echo}/all")).await?;
 
@@ -164,16 +169,25 @@ pub async fn run(
     let theirs: Value = serde_json::from_slice(&fs::read(&theirs_path)?)?;
     println!(
         "  {DIM}ours: {} ({}) · reference: curl_cffi {} impersonating {}{RESET}",
-        ours["tls_profile"].as_str().unwrap_or("?"),
-        ours["chrome_version"].as_str().unwrap_or("?"),
-        theirs["curl_cffi"].as_str().unwrap_or("?"),
-        theirs["impersonate"].as_str().unwrap_or("?")
+        ours["tls_profile"]
+            .as_str()
+            .unwrap_or("?"),
+        ours["chrome_version"]
+            .as_str()
+            .unwrap_or("?"),
+        theirs["curl_cffi"]
+            .as_str()
+            .unwrap_or("?"),
+        theirs["impersonate"]
+            .as_str()
+            .unwrap_or("?")
     );
 
     let mut failures = 0;
     for request in ["get", "post_json"] {
         step(&format!("Comparing {request}"));
-        failures += compare(&ours["captures"][request], &theirs["captures"][request]);
+        failures +=
+            compare(&ours["captures"][request], &theirs["captures"][request]);
     }
     println!();
     if failures == 0 {
@@ -224,7 +238,9 @@ async fn capture_ours(
     let xsp = SuperProperties::desktop_like();
     let token = ["A".repeat(24), "B".repeat(6), "C".repeat(27)].join(".");
     let mut captures = Map::new();
-    let json = || Some(serde_json::json!({"content": "x", "nonce": "1", "tts": false}));
+    let json = || {
+        Some(serde_json::json!({"content": "x", "nonce": "1", "tts": false}))
+    };
     for (name, method, body) in [
         ("get", wreq::Method::GET, None),
         ("post_json", wreq::Method::POST, json()),
@@ -242,7 +258,12 @@ async fn capture_ours(
             &RequestExtras::default(),
         );
         if let Ok(cookie) = env::var("FINGERPRINT_COOKIE") {
-            headers.insert(header::COOKIE, cookie.parse().context("cookie header")?);
+            headers.insert(
+                header::COOKIE,
+                cookie
+                    .parse()
+                    .context("cookie header")?,
+            );
         }
         let mut request = client
             .request(method, url)
@@ -331,11 +352,13 @@ fn clean(
     key: &str,
 ) -> Value {
     match value {
-        Value::Object(map) if key == "shared_keys" || key == "data" => Value::Object(
-            map.iter()
-                .map(|(k, _)| (grease(k), Value::String(String::new())))
-                .collect(),
-        ),
+        Value::Object(map) if key == "shared_keys" || key == "data" => {
+            Value::Object(
+                map.iter()
+                    .map(|(k, _)| (grease(k), Value::String(String::new())))
+                    .collect(),
+            )
+        }
         Value::Object(map) => Value::Object(
             map.iter()
                 .filter(|(k, _)| !VOLATILE.contains(&k.as_str()))
@@ -343,7 +366,9 @@ fn clean(
                 .collect(),
         ),
 
-        Value::String(s) if key == "data" => Value::String(format!("{} hex chars", s.len())),
+        Value::String(s) if key == "data" => {
+            Value::String(format!("{} hex chars", s.len()))
+        }
         Value::Array(items) => {
             let mut items: Vec<Value> = items
                 .iter()
@@ -370,7 +395,9 @@ fn clean(
             }
             Value::Array(items)
         }
-        Value::String(s) if s.contains("GREASE") => Value::String("GREASE".into()),
+        Value::String(s) if s.contains("GREASE") => {
+            Value::String("GREASE".into())
+        }
         other => other.clone(),
     }
 }
@@ -401,8 +428,12 @@ fn compare(
         bad("headers differ (ours, then reference), in wire order");
         for i in 0..oh.len().max(th.len()) {
             let (o, t) = (
-                oh.get(i).map(String::as_str).unwrap_or("-"),
-                th.get(i).map(String::as_str).unwrap_or("-"),
+                oh.get(i)
+                    .map(String::as_str)
+                    .unwrap_or("-"),
+                th.get(i)
+                    .map(String::as_str)
+                    .unwrap_or("-"),
             );
             if o != t {
                 println!("      {BOLD}{i:>2}{RESET} {o}\n         {t}");
@@ -432,7 +463,10 @@ fn header_lines(value: &Value) -> Vec<String> {
         .as_array()
         .into_iter()
         .flatten()
-        .find_map(|f| f.get("headers").and_then(|h| h.as_array()))
+        .find_map(|f| {
+            f.get("headers")
+                .and_then(|h| h.as_array())
+        })
         .map(|h| {
             h.iter()
                 .filter_map(|l| l.as_str().map(String::from))
@@ -449,7 +483,10 @@ fn diff(
 ) {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
-            for key in x.keys().chain(y.keys().filter(|k| !x.contains_key(*k))) {
+            for key in x
+                .keys()
+                .chain(y.keys().filter(|k| !x.contains_key(*k)))
+            {
                 let p = if path.is_empty() {
                     key.clone()
                 } else {
@@ -480,8 +517,12 @@ fn side(
 ) {
     match (ours, theirs) {
         (Some(l), Some(r)) => diff(path, l, r, out),
-        (Some(l), None) => out.push(format!("{path}: only ours = {}", short(l))),
-        (None, Some(r)) => out.push(format!("{path}: only reference = {}", short(r))),
+        (Some(l), None) => {
+            out.push(format!("{path}: only ours = {}", short(l)))
+        }
+        (None, Some(r)) => {
+            out.push(format!("{path}: only reference = {}", short(r)))
+        }
         (None, None) => {}
     }
 }

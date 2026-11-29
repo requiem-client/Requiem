@@ -1,57 +1,61 @@
-use std::cmp::Reverse;
-use std::ffi::CString;
-use std::num::NonZeroU32;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
-};
 use std::{
+    cmp::Reverse,
     env,
+    ffi::CString,
+    num::NonZeroU32,
     ptr,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use gl::types;
-use glutin::config::{
-    ConfigTemplateBuilder,
-    GlConfig,
-};
-use glutin::context::{
-    ContextApi,
-    ContextAttributesBuilder,
-    NotCurrentGlContext,
-    PossiblyCurrentContext,
-    PossiblyCurrentGlContext,
-};
-use glutin::display::{
-    GetGlDisplay,
-    GlDisplay,
-};
-use glutin::prelude::GlSurface;
-use glutin::surface::{
-    Surface as GlutinSurface,
-    SurfaceAttributesBuilder,
-    SwapInterval,
-    WindowSurface,
+use glutin::{
+    config::{
+        ConfigTemplateBuilder,
+        GlConfig,
+    },
+    context::{
+        ContextApi,
+        ContextAttributesBuilder,
+        NotCurrentGlContext,
+        PossiblyCurrentContext,
+        PossiblyCurrentGlContext,
+    },
+    display::{
+        GetGlDisplay,
+        GlDisplay,
+    },
+    prelude::GlSurface,
+    surface::{
+        Surface as GlutinSurface,
+        SurfaceAttributesBuilder,
+        SwapInterval,
+        WindowSurface,
+    },
 };
 use glutin_winit::DisplayBuilder;
 use raw_window_handle::HasWindowHandle;
-use skia_safe::gpu::gl::FramebufferInfo;
-use skia_safe::gpu::{
-    self,
-    DirectContext,
-    SurfaceOrigin,
-    backend_render_targets,
-    direct_contexts,
-};
 use skia_safe::{
     ColorType,
     Surface as SkSurface,
+    gpu::{
+        self,
+        DirectContext,
+        SurfaceOrigin,
+        backend_render_targets,
+        direct_contexts,
+        gl::FramebufferInfo,
+    },
 };
-use winit::event_loop::ActiveEventLoop;
-use winit::window::{
-    Window,
-    WindowAttributes,
+use winit::{
+    event_loop::ActiveEventLoop,
+    window::{
+        Window,
+        WindowAttributes,
+    },
 };
 
 pub struct GlWindow {
@@ -73,15 +77,22 @@ impl GlWindow {
             .with_alpha_size(8)
             .with_transparency(true);
 
-        let display_builder = DisplayBuilder::new().with_window_attributes(Some(attrs));
+        let display_builder =
+            DisplayBuilder::new().with_window_attributes(Some(attrs));
         let (window, gl_config) = display_builder
             .build(event_loop, template, |configs| {
                 configs
                     .reduce(|accum, config| {
-                        let transparency_check = config.supports_transparency().unwrap_or(false)
-                            & !accum.supports_transparency().unwrap_or(false);
+                        let transparency_check = config
+                            .supports_transparency()
+                            .unwrap_or(false)
+                            & !accum
+                                .supports_transparency()
+                                .unwrap_or(false);
 
-                        if transparency_check || config.num_samples() < accum.num_samples() {
+                        if transparency_check
+                            || config.num_samples() < accum.num_samples()
+                        {
                             config
                         } else {
                             accum
@@ -91,13 +102,15 @@ impl GlWindow {
             })
             .expect("failed to build GL display/config");
 
-        let window = window.expect("could not create window with OpenGL context");
+        let window =
+            window.expect("could not create window with OpenGL context");
         let raw_window_handle = window
             .window_handle()
             .expect("failed to retrieve window handle")
             .as_raw();
 
-        let context_attributes = ContextAttributesBuilder::new().build(Some(raw_window_handle));
+        let context_attributes =
+            ContextAttributesBuilder::new().build(Some(raw_window_handle));
         let fallback_context_attributes = ContextAttributesBuilder::new()
             .with_context_api(ContextApi::Gles(None))
             .build(Some(raw_window_handle));
@@ -111,17 +124,21 @@ impl GlWindow {
                 .unwrap_or_else(|_| {
                     gl_config
                         .display()
-                        .create_context(&gl_config, &fallback_context_attributes)
+                        .create_context(
+                            &gl_config,
+                            &fallback_context_attributes,
+                        )
                         .expect("failed to create GL context")
                 })
         };
 
         let (width, height): (u32, u32) = window.inner_size().into();
-        let surface_attrs = SurfaceAttributesBuilder::<WindowSurface>::new().build(
-            raw_window_handle,
-            NonZeroU32::new(width.max(1)).unwrap(),
-            NonZeroU32::new(height.max(1)).unwrap(),
-        );
+        let surface_attrs = SurfaceAttributesBuilder::<WindowSurface>::new()
+            .build(
+                raw_window_handle,
+                NonZeroU32::new(width.max(1)).unwrap(),
+                NonZeroU32::new(height.max(1)).unwrap(),
+            );
 
         // SAFETY: `raw_window_handle` belongs to the `window` that is kept alive for the lifetime
         // of the surface, as glutin requires.
@@ -136,8 +153,11 @@ impl GlWindow {
             .make_current(&gl_surface)
             .expect("could not make GL context current");
 
-        let swap_interval = SwapInterval::Wait(NonZeroU32::new(1).expect("1 is non-zero"));
-        let vsync = match gl_surface.set_swap_interval(&gl_context, swap_interval) {
+        let swap_interval =
+            SwapInterval::Wait(NonZeroU32::new(1).expect("1 is non-zero"));
+        let vsync = match gl_surface
+            .set_swap_interval(&gl_context, swap_interval)
+        {
             Ok(()) => true,
             Err(err) => {
                 log::warn!(
@@ -200,7 +220,9 @@ impl GlWindow {
     }
 
     pub fn make_current(&self) {
-        let _ = self.gl_context.make_current(&self.gl_surface);
+        let _ = self
+            .gl_context
+            .make_current(&self.gl_surface);
     }
 
     pub fn swap_buffers(&self) {
@@ -227,7 +249,8 @@ impl Drop for SkiaGl {
     fn drop(&mut self) {
         self.gl.make_current();
         self.frame_cache = None;
-        self.gr_context.release_resources_and_abandon();
+        self.gr_context
+            .release_resources_and_abandon();
     }
 }
 
@@ -310,11 +333,19 @@ impl SkiaGl {
     ) -> SkSurface {
         let size = window.inner_size();
         let size = (
-            size.width.try_into().expect("could not convert width"),
-            size.height.try_into().expect("could not convert height"),
+            size.width
+                .try_into()
+                .expect("could not convert width"),
+            size.height
+                .try_into()
+                .expect("could not convert height"),
         );
-        let backend_render_target =
-            backend_render_targets::make_gl(size, num_samples, stencil_size, fb_info);
+        let backend_render_target = backend_render_targets::make_gl(
+            size,
+            num_samples,
+            stencil_size,
+            fb_info,
+        );
 
         gpu::surfaces::wrap_backend_render_target(
             gr_context,
@@ -357,7 +388,9 @@ impl SkiaGl {
         let stale = self
             .frame_cache
             .as_ref()
-            .is_none_or(|cache| cache.width() != width || cache.height() != height);
+            .is_none_or(|cache| {
+                cache.width() != width || cache.height() != height
+            });
         if stale {
             let info = skia_safe::ImageInfo::new(
                 (width, height),
@@ -418,11 +451,22 @@ impl SkiaGl {
                     continue;
                 }
                 gl::BindTexture(gl::TEXTURE_2D, id);
-                let (mut bytes, mut levels, mut w0, mut h0, mut fmt) = (0usize, 0, 0, 0, 0);
+                let (mut bytes, mut levels, mut w0, mut h0, mut fmt) =
+                    (0usize, 0, 0, 0, 0);
                 for level in 0..16 {
                     let (mut w, mut h): (types::GLint, types::GLint) = (0, 0);
-                    gl::GetTexLevelParameteriv(gl::TEXTURE_2D, level, gl::TEXTURE_WIDTH, &mut w);
-                    gl::GetTexLevelParameteriv(gl::TEXTURE_2D, level, gl::TEXTURE_HEIGHT, &mut h);
+                    gl::GetTexLevelParameteriv(
+                        gl::TEXTURE_2D,
+                        level,
+                        gl::TEXTURE_WIDTH,
+                        &mut w,
+                    );
+                    gl::GetTexLevelParameteriv(
+                        gl::TEXTURE_2D,
+                        level,
+                        gl::TEXTURE_HEIGHT,
+                        &mut h,
+                    );
                     if w <= 0 || h <= 0 {
                         break;
                     }
@@ -442,7 +486,10 @@ impl SkiaGl {
                 if bytes > 0 {
                     total += bytes;
                     count += 1;
-                    found.push((bytes, format!("{w0}x{h0} fmt {fmt:#x} {levels} lvl")));
+                    found.push((
+                        bytes,
+                        format!("{w0}x{h0} fmt {fmt:#x} {levels} lvl"),
+                    ));
                 }
             }
             gl::BindTexture(gl::TEXTURE_2D, prev as u32);
@@ -462,7 +509,8 @@ impl SkiaGl {
     }
 
     pub fn gpu_cache_purgeable(&self) -> usize {
-        self.gr_context.resource_cache_purgeable_bytes()
+        self.gr_context
+            .resource_cache_purgeable_bytes()
     }
 
     const IDLE_CLEANUP: Duration = Duration::from_secs(10);

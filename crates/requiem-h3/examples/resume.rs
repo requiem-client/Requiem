@@ -1,17 +1,21 @@
 #![allow(clippy::print_stdout)]
 
-use std::env;
-use std::sync::Arc;
-use std::time::{
-    Duration,
-    Instant,
+use std::{
+    env,
+    sync::Arc,
+    time::{
+        Duration,
+        Instant,
+    },
 };
 
 use futures_util::StreamExt;
-use requiem_h3::SessionStore;
-use requiem_h3::connection::{
-    RequestBody,
-    RequestHead,
+use requiem_h3::{
+    SessionStore,
+    connection::{
+        RequestBody,
+        RequestHead,
+    },
 };
 use tokio::{
     net,
@@ -23,8 +27,13 @@ use wreq::IntoEmulation;
 async fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let insecure = args.iter().any(|a| a == "--insecure");
-    let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
-    let host = positional.first().map_or("discord.com", |s| s.as_str());
+    let positional: Vec<&String> = args
+        .iter()
+        .filter(|a| !a.starts_with("--"))
+        .collect();
+    let host = positional
+        .first()
+        .map_or("discord.com", |s| s.as_str());
     let remote = match positional.get(1) {
         Some(addr) => addr.parse().expect("ip:port"),
         None => net::lookup_host((host, 443))
@@ -39,7 +48,10 @@ async fn main() {
         .headers(false)
         .build()
         .into_emulation();
-    let tls = emulation.tls_options.clone().expect("tls options");
+    let tls = emulation
+        .tls_options
+        .clone()
+        .expect("tls options");
     let sessions = Arc::new(SessionStore::default());
     for round in 1..=3 {
         let started = Instant::now();

@@ -1,113 +1,117 @@
-use std::fmt::Display;
-use std::future::Future;
-use std::rc::Rc;
-use std::sync::{
-    Arc,
-    Mutex,
+use std::{
+    fmt::Display,
+    future::Future,
+    rc::Rc,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    time::Duration,
 };
-use std::time::Duration;
 
-use requiem_ui::classes::context_menu as classes_context_menu;
-use requiem_ui::components::{
-    ContextItem,
-    IconPosition,
-    SliderProps,
-    TextProps,
-    TextVariant,
-    div,
-};
-use requiem_ui::icons::{
-    APPS,
-    BELL,
-    BOOST_GEM,
-    CALENDAR_PLUS,
-    CIRCLE_PLUS,
-    DOOR_EXIT,
-    FOLDER_PLUS,
-    GROUP_PLUS,
-    Icon,
-    SETTINGS,
-    SHIELD,
-};
 use requiem_ui::{
     app,
+    classes::context_menu as classes_context_menu,
+    components::{
+        ContextItem,
+        IconPosition,
+        SliderProps,
+        TextProps,
+        TextVariant,
+        div,
+    },
     icons,
+    icons::{
+        APPS,
+        BELL,
+        BOOST_GEM,
+        CALENDAR_PLUS,
+        CIRCLE_PLUS,
+        DOOR_EXIT,
+        FOLDER_PLUS,
+        GROUP_PLUS,
+        Icon,
+        SETTINGS,
+        SHIELD,
+    },
     node,
     timer,
     widget,
 };
 
-use crate::config::BackendConfig;
-use crate::models::id::marker::{
-    ChannelMarker,
-    GuildMarker,
-    MessageMarker,
-    UserMarker,
-};
-use crate::models::{
-    Attachment,
-    Channel,
-    Id,
-    Permissions,
-};
-use crate::query::QueryClient;
-use crate::rest::HttpClient;
-use crate::rest::endpoints::messages::{
-    AttachmentPatch,
-    edit_message_attachments,
-};
-use crate::rest::endpoints::relationships::{
-    self,
-    BLOCKED,
-    FRIEND,
-    PENDING_OUTGOING,
-};
-use crate::rest::endpoints::{
-    guilds,
-    messages,
-};
-use crate::ui::classes::voice_users as classes_voice_users;
-use crate::ui::context_menu::{
-    self as menu,
-    ConfirmRequest,
-    EditorCommand,
-};
-use crate::ui::invite_modal::location;
-use crate::ui::profile_popout::relationship_kind;
-use crate::ui::{
-    attachments,
-    create_channel,
-    emoji_skin,
-    guild_settings,
-    invite_modal,
-    media_viewer,
-    message_confirm,
-    message_edit,
-    message_embed,
-    notification_settings,
-    pins,
-    playground,
-    plugin_view,
-    reactions,
-    reply,
-    threads,
-    voice_users,
-};
-use crate::utils::voice_settings::{
-    slider_to_volume,
-    volume_to_slider,
-};
-use crate::utils::{
-    link,
-    prefs,
-};
 use crate::{
+    config::BackendConfig,
     images,
     models,
+    models::{
+        Attachment,
+        Channel,
+        Id,
+        Permissions,
+        id::marker::{
+            ChannelMarker,
+            GuildMarker,
+            MessageMarker,
+            UserMarker,
+        },
+    },
     plugins,
+    query::QueryClient,
     rest,
+    rest::{
+        HttpClient,
+        endpoints::{
+            guilds,
+            messages,
+            messages::{
+                AttachmentPatch,
+                edit_message_attachments,
+            },
+            relationships::{
+                self,
+                BLOCKED,
+                FRIEND,
+                PENDING_OUTGOING,
+            },
+        },
+    },
     state,
     ui,
+    ui::{
+        attachments,
+        classes::voice_users as classes_voice_users,
+        context_menu::{
+            self as menu,
+            ConfirmRequest,
+            EditorCommand,
+        },
+        create_channel,
+        emoji_skin,
+        guild_settings,
+        invite_modal,
+        invite_modal::location,
+        media_viewer,
+        message_confirm,
+        message_edit,
+        message_embed,
+        notification_settings,
+        pins,
+        playground,
+        plugin_view,
+        profile_popout::relationship_kind,
+        reactions,
+        reply,
+        threads,
+        voice_users,
+    },
+    utils::{
+        link,
+        prefs,
+        voice_settings::{
+            slider_to_volume,
+            volume_to_slider,
+        },
+    },
     voice_control,
 };
 
@@ -138,7 +142,9 @@ pub fn run_with_toast<E, Fut>(
     let slot = outcome.clone();
     queries.mutate(invalidates, move || async move {
         let result = work().await;
-        *slot.lock().expect("outcome mutex poisoned") = Some(result.is_ok());
+        *slot
+            .lock()
+            .expect("outcome mutex poisoned") = Some(result.is_ok());
         result
     });
     poll_outcome(outcome, success, failure, 0);
@@ -151,12 +157,17 @@ fn poll_outcome(
     attempt: u32,
 ) {
     timer::set_timeout(Duration::from_millis(100), move || {
-        let done = outcome.lock().expect("outcome mutex poisoned").take();
+        let done = outcome
+            .lock()
+            .expect("outcome mutex poisoned")
+            .take();
         match done {
             Some(true) if success.is_empty() => {}
             Some(true) => menu::notify(&success),
             Some(false) => menu::notify_failure(&failure),
-            None if attempt < 200 => poll_outcome(outcome, success, failure, attempt + 1),
+            None if attempt < 200 => {
+                poll_outcome(outcome, success, failure, attempt + 1)
+            }
             None => {}
         }
     });
@@ -189,7 +200,9 @@ pub fn message_link(
     env: &MenuEnv,
     target: &MessageTarget,
 ) -> String {
-    let guild = target.guild_id.map_or("@me".to_string(), |g| g.to_string());
+    let guild = target
+        .guild_id
+        .map_or("@me".to_string(), |g| g.to_string());
     format!(
         "{}/channels/{guild}/{}/{}",
         env.backend.web_base_url(),
@@ -202,9 +215,10 @@ pub fn message_permissions(
     state: &state::AppState,
     channel_id: Id<ChannelMarker>,
 ) -> Permissions {
-    ui::find_channel(state, channel_id).map_or(Permissions::ALL, |(_, channel)| {
-        state.channel_permissions(&channel)
-    })
+    ui::find_channel(state, channel_id)
+        .map_or(Permissions::ALL, |(_, channel)| {
+            state.channel_permissions(&channel)
+        })
 }
 
 pub fn message_items(
@@ -214,7 +228,8 @@ pub fn message_items(
     let own = env.own_user_id == Some(target.author_id);
     let permissions = message_permissions(&env.state, target.channel_id);
     let mut items = Vec::new();
-    let (channel_id, message_id, guild_id) = (target.channel_id, target.id, target.guild_id);
+    let (channel_id, message_id, guild_id) =
+        (target.channel_id, target.id, target.guild_id);
 
     if permissions.contains(Permissions::ADD_REACTIONS) {
         items.push(ContextItem::Custom(reactions::menu_row(
@@ -224,20 +239,23 @@ pub fn message_items(
             target.id,
         )));
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-add-reaction"), move || {
-                let (x, y) = menu::origin().unwrap_or((0.0, 0.0));
-                reactions::open_picker(
-                    channel_id,
-                    guild_id,
-                    message_id,
-                    widget::AbsoluteRect {
-                        x,
-                        y,
-                        width: 221.0,
-                        height: 0.0,
-                    },
-                );
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-add-reaction"),
+                move || {
+                    let (x, y) = menu::origin().unwrap_or((0.0, 0.0));
+                    reactions::open_picker(
+                        channel_id,
+                        guild_id,
+                        message_id,
+                        widget::AbsoluteRect {
+                            x,
+                            y,
+                            width: 221.0,
+                            height: 0.0,
+                        },
+                    );
+                },
+            )
             .icon_position(IconPosition::Leading)
             .icon(icons::EMOJI_SLIGHTLY_SMILING_FACE)
             .caret(),
@@ -248,9 +266,10 @@ pub fn message_items(
         let (channel_id, message_id, content) =
             (target.channel_id, target.id, target.content.clone());
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-edit-message"), move || {
-                message_edit::start(channel_id, message_id, &content)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-edit-message"),
+                move || message_edit::start(channel_id, message_id, &content),
+            )
             .icon_position(IconPosition::Leading)
             .icon(icons::PENCIL),
         );
@@ -266,9 +285,10 @@ pub fn message_items(
     });
     if permissions.contains(Permissions::SEND_MESSAGES) {
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-reply"), move || {
-                start_reply(&reply_target)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-reply"),
+                move || start_reply(&reply_target),
+            )
             .icon_position(IconPosition::Leading)
             .icon(icons::ARROW_ANGLE_LEFT_UP),
         );
@@ -280,9 +300,12 @@ pub fn message_items(
     );
     if let Some(guild_id) = guild_id {
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-create-thread"), move || {
-                threads::open_create(guild_id, channel_id, Some(message_id))
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-create-thread"),
+                move || {
+                    threads::open_create(guild_id, channel_id, Some(message_id))
+                },
+            )
             .icon_position(IconPosition::Leading)
             .icon(icons::THREAD),
         );
@@ -292,12 +315,15 @@ pub fn message_items(
     if !target.content.is_empty() {
         let content = target.content.clone();
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-copy-text"), move || {
-                menu::copy_with_toast(
-                    content.clone(),
-                    &requiem_i18n::t!("context-menus-text-copied"),
-                )
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-copy-text"),
+                move || {
+                    menu::copy_with_toast(
+                        content.clone(),
+                        &requiem_i18n::t!("context-menus-text-copied"),
+                    )
+                },
+            )
             .icon_position(IconPosition::Leading)
             .icon(icons::COPY),
         );
@@ -313,15 +339,34 @@ pub fn message_items(
             .is_pinned(channel_id, message_id)
             .unwrap_or(false)
         {
-            ContextItem::action(requiem_i18n::t!("pins-unpin-message"), move || {
-                pins::pin_action(channel_id, message_id, true, app::shift_held())
-            })
+            ContextItem::action(
+                requiem_i18n::t!("pins-unpin-message"),
+                move || {
+                    pins::pin_action(
+                        channel_id,
+                        message_id,
+                        true,
+                        app::shift_held(),
+                    )
+                },
+            )
         } else {
-            ContextItem::action(requiem_i18n::t!("context-menus-pin-message"), move || {
-                pins::pin_action(channel_id, message_id, false, app::shift_held())
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-pin-message"),
+                move || {
+                    pins::pin_action(
+                        channel_id,
+                        message_id,
+                        false,
+                        app::shift_held(),
+                    )
+                },
+            )
         };
-        items.push(item.icon_position(IconPosition::Leading).icon(icons::PIN));
+        items.push(
+            item.icon_position(IconPosition::Leading)
+                .icon(icons::PIN),
+        );
     }
     items.push(
         ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-unread"))
@@ -333,16 +378,21 @@ pub fn message_items(
         ContextItem::action(
             requiem_i18n::t!("context-menus-copy-message-link"),
             move || {
-                menu::copy_with_toast(link.clone(), &requiem_i18n::t!("context-menus-link-copied"))
+                menu::copy_with_toast(
+                    link.clone(),
+                    &requiem_i18n::t!("context-menus-link-copied"),
+                )
             },
         )
         .icon_position(IconPosition::Leading)
         .icon(icons::LINK),
     );
     items.push(
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-speak-message"))
-            .icon_position(IconPosition::Leading)
-            .icon(icons::CHAT_SPEAK),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-speak-message"
+        ))
+        .icon_position(IconPosition::Leading)
+        .icon(icons::CHAT_SPEAK),
     );
     if prefs::developer_mode() {
         items.push(copy_id_item(
@@ -354,10 +404,12 @@ pub fn message_items(
 
     if !own {
         items.push(
-            ContextItem::unavailable(requiem_i18n::t!("context-menus-report-message"))
-                .icon_position(IconPosition::Leading)
-                .icon(icons::FLAG)
-                .danger(),
+            ContextItem::unavailable(requiem_i18n::t!(
+                "context-menus-report-message"
+            ))
+            .icon_position(IconPosition::Leading)
+            .icon(icons::FLAG)
+            .danger(),
         );
     }
     if own || permissions.contains(Permissions::MANAGE_MESSAGES) {
@@ -370,7 +422,8 @@ fn delete_item(
     env: &MenuEnv,
     target: &MessageTarget,
 ) -> ContextItem {
-    let (env, channel_id, message_id) = (env.clone(), target.channel_id, target.id);
+    let (env, channel_id, message_id) =
+        (env.clone(), target.channel_id, target.id);
 
     ContextItem::action(
         requiem_i18n::t!("context-menus-delete-message"),
@@ -406,7 +459,9 @@ pub fn delete_now(
         Vec::new(),
         requiem_i18n::t!("context-menus-message-deleted"),
         requiem_i18n::t!("context-menus-unable-to-delete-message"),
-        move || async move { messages::delete_message(&http, channel_id, message_id).await },
+        move || async move {
+            messages::delete_message(&http, channel_id, message_id).await
+        },
     );
 }
 
@@ -419,7 +474,8 @@ pub fn confirm_delete(
     let env = env.clone();
     menu::confirm(ConfirmRequest {
         title: requiem_i18n::t!("context-menus-delete-message").to_string(),
-        body: requiem_i18n::t!("context-menus-are-you-sure-you-want-to").to_string(),
+        body: requiem_i18n::t!("context-menus-are-you-sure-you-want-to")
+            .to_string(),
         confirm_label: requiem_i18n::t!("context-menus-delete").to_string(),
         on_confirm: Rc::new(move || delete_now(&env, channel_id, message_id)),
         critical: true,
@@ -458,7 +514,10 @@ pub fn save_edit(
         String::new(),
         requiem_i18n::t!("context-menus-unable-to-edit-message"),
         move || async move {
-            messages::edit_message_content(&http, channel_id, message_id, &original, &content).await
+            messages::edit_message_content(
+                &http, channel_id, message_id, &original, &content,
+            )
+            .await
         },
     );
 }
@@ -482,9 +541,13 @@ pub fn attachment_items(
                     .get_or_decode_image(&image_url)
                     .is_some_and(|image| media_viewer::copy_image(&image))
                 {
-                    menu::notify(&requiem_i18n::t!("context-menus-image-copied"));
+                    menu::notify(&requiem_i18n::t!(
+                        "context-menus-image-copied"
+                    ));
                 } else {
-                    menu::notify_failure(&requiem_i18n::t!("context-menus-unable-to-copy-image"));
+                    menu::notify_failure(&requiem_i18n::t!(
+                        "context-menus-unable-to-copy-image"
+                    ));
                 }
             },
         ));
@@ -505,7 +568,12 @@ pub fn attachment_items(
     let link = attachment.url.clone();
     items.push(ContextItem::action(
         requiem_i18n::t!("context-menus-copy-link"),
-        move || menu::copy_with_toast(link.clone(), &requiem_i18n::t!("context-menus-link-copied")),
+        move || {
+            menu::copy_with_toast(
+                link.clone(),
+                &requiem_i18n::t!("context-menus-link-copied"),
+            )
+        },
     ));
     let link = attachment.url.clone();
     items.push(ContextItem::action(
@@ -523,8 +591,9 @@ pub fn file_actions(
     attachments: Option<&attachments::AttachmentsState>,
 ) -> message_embed::FileActions {
     let (images, on_save) = (env.images.clone(), env.on_save.clone());
-    let download: Rc<dyn Fn(&Attachment)> =
-        Rc::new(move |a| message_embed::download_attachment(&images, on_save.clone(), a));
+    let download: Rc<dyn Fn(&Attachment)> = Rc::new(move |a| {
+        message_embed::download_attachment(&images, on_save.clone(), a)
+    });
     let Some(state) = attachments else {
         return message_embed::FileActions {
             download,
@@ -576,9 +645,14 @@ pub fn file_actions(
                         &queries,
                         Vec::new(),
                         requiem_i18n::t!("context-menus-attachment-updated"),
-                        requiem_i18n::t!("context-menus-unable-to-edit-attachment"),
+                        requiem_i18n::t!(
+                            "context-menus-unable-to-edit-attachment"
+                        ),
                         move || async move {
-                            edit_message_attachments(&http, channel_id, message_id, &patches).await
+                            edit_message_attachments(
+                                &http, channel_id, message_id, &patches,
+                            )
+                            .await
                         },
                     );
                 }),
@@ -587,7 +661,8 @@ pub fn file_actions(
     };
 
     let delete: Rc<dyn Fn(&Attachment)> = {
-        let (queries, http, message) = (env.queries.clone(), env.http.clone(), message.clone());
+        let (queries, http, message) =
+            (env.queries.clone(), env.http.clone(), message.clone());
         Rc::new(move |attachment| {
             let (queries, http, message, id) = (
                 queries.clone(),
@@ -596,9 +671,14 @@ pub fn file_actions(
                 attachment.id,
             );
             menu::confirm(ConfirmRequest {
-                title: requiem_i18n::t!("context-menus-delete-attachment").to_string(),
-                body: requiem_i18n::t!("context-menus-are-you-sure-you-want-to-2").to_string(),
-                confirm_label: requiem_i18n::t!("context-menus-delete").to_string(),
+                title: requiem_i18n::t!("context-menus-delete-attachment")
+                    .to_string(),
+                body: requiem_i18n::t!(
+                    "context-menus-are-you-sure-you-want-to-2"
+                )
+                .to_string(),
+                confirm_label: requiem_i18n::t!("context-menus-delete")
+                    .to_string(),
                 on_confirm: Rc::new(move || {
                     let Some(http) = http.clone() else { return };
                     let remaining: Vec<AttachmentPatch> = message
@@ -611,10 +691,14 @@ pub fn file_actions(
                         &queries,
                         Vec::new(),
                         requiem_i18n::t!("context-menus-attachment-deleted"),
-                        requiem_i18n::t!("context-menus-unable-to-delete-attachment"),
+                        requiem_i18n::t!(
+                            "context-menus-unable-to-delete-attachment"
+                        ),
                         move || async move {
-                            edit_message_attachments(&http, channel_id, message_id, &remaining)
-                                .await
+                            edit_message_attachments(
+                                &http, channel_id, message_id, &remaining,
+                            )
+                            .await
                         },
                     );
                 }),
@@ -653,14 +737,19 @@ pub fn voice_user_items(
 ) -> Vec<ContextItem> {
     let mut items = user_items(env, target);
     let user_id = target.user_id;
-    if env.own_user_id == Some(user_id) || !voice_users::in_my_call(&env.state, user_id) {
+    if env.own_user_id == Some(user_id)
+        || !voice_users::in_my_call(&env.state, user_id)
+    {
         return items;
     }
     let volume = SliderProps::default()
         .value(volume_to_slider(voice_control::user_volume(user_id)))
         .max(200.0_f32)
         .on_change(move |value: f32| {
-            voice_control::set_user_volume(user_id, slider_to_volume(value, 200.0))
+            voice_control::set_user_volume(
+                user_id,
+                slider_to_volume(value, 200.0),
+            )
         })
         .build();
     let volume_row = div()
@@ -711,9 +800,10 @@ pub fn user_items(
     let is_self = env.own_user_id == Some(target.user_id);
     let (user_id, guild_id) = (target.user_id, target.guild_id);
     let mut items = vec![
-        ContextItem::action(requiem_i18n::t!("context-menus-profile"), move || {
-            (menu::actions().open_profile)(user_id, guild_id, false)
-        }),
+        ContextItem::action(
+            requiem_i18n::t!("context-menus-profile"),
+            move || (menu::actions().open_profile)(user_id, guild_id, false),
+        ),
         ContextItem::unavailable(requiem_i18n::t!("context-menus-mention")),
     ];
 
@@ -722,7 +812,10 @@ pub fn user_items(
         items.push(ContextItem::unavailable(requiem_i18n::t!(
             "context-menus-change-nickname"
         )));
-        items.push(ContextItem::unavailable(requiem_i18n::t!("context-menus-apps")).caret());
+        items.push(
+            ContextItem::unavailable(requiem_i18n::t!("context-menus-apps"))
+                .caret(),
+        );
     } else {
         items.push(ContextItem::unavailable(requiem_i18n::t!(
             "context-menus-message"
@@ -731,21 +824,28 @@ pub fn user_items(
             "context-menus-start-a-call"
         )));
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-add-note"), move || {
-                (menu::actions().open_profile)(user_id, guild_id, true)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-add-note"),
+                move || (menu::actions().open_profile)(user_id, guild_id, true),
+            )
             .subtitle(requiem_i18n::t!("context-menus-only-visible-to-you")),
         );
         items.push(ContextItem::unavailable(requiem_i18n::t!(
             "context-menus-add-friend-nickname"
         )));
         items.push(ContextItem::Separator);
-        items.push(ContextItem::unavailable(requiem_i18n::t!("context-menus-apps")).caret());
+        items.push(
+            ContextItem::unavailable(requiem_i18n::t!("context-menus-apps"))
+                .caret(),
+        );
         items.extend(relationship_items(env, target));
     }
     if target.guild_id.is_some() {
         items.push(ContextItem::Separator);
-        items.push(ContextItem::unavailable(requiem_i18n::t!("context-menus-roles")).caret());
+        items.push(
+            ContextItem::unavailable(requiem_i18n::t!("context-menus-roles"))
+                .caret(),
+        );
     }
     if prefs::developer_mode() {
         items.push(ContextItem::Separator);
@@ -762,7 +862,10 @@ fn copy_id_item(
     label: String,
 ) -> ContextItem {
     ContextItem::action(label, move || {
-        menu::copy_with_toast(id.clone(), &requiem_i18n::t!("context-menus-id-copied"))
+        menu::copy_with_toast(
+            id.clone(),
+            &requiem_i18n::t!("context-menus-id-copied"),
+        )
     })
     .icon_position(IconPosition::Leading)
     .icon(icons::ID)
@@ -791,7 +894,12 @@ async fn apply_relation(
             .await
         }
         Relation::Remove => {
-            relationships::remove(&http, user_id, relationships::location::CONTEXT_MENU).await
+            relationships::remove(
+                &http,
+                user_id,
+                relationships::location::CONTEXT_MENU,
+            )
+            .await
         }
         Relation::Ignore => relationships::ignore(&http, user_id, menu).await,
     }
@@ -880,9 +988,16 @@ fn relationship_items(
         ));
         let name = target.display_name.clone();
         items.push(
-            ContextItem::action(requiem_i18n::t!("context-menus-block"), move || {
-                (menu::actions().confirm_block)(user_id, name.clone(), menu_name)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-block"),
+                move || {
+                    (menu::actions().confirm_block)(
+                        user_id,
+                        name.clone(),
+                        menu_name,
+                    )
+                },
+            )
             .danger(),
         );
     }
@@ -891,7 +1006,9 @@ fn relationship_items(
 
 pub fn composer_items() -> Vec<ContextItem> {
     let command = |label: &str, command: EditorCommand| {
-        ContextItem::action(label, move || (menu::actions().editor_command)(command))
+        ContextItem::action(label, move || {
+            (menu::actions().editor_command)(command)
+        })
     };
     vec![
         command(&requiem_i18n::t!("context-menus-undo"), EditorCommand::Undo),
@@ -921,9 +1038,14 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     };
     vec![
         {
-            ContextItem::action(requiem_i18n::t!("settings-modal-profiles"), || {
-                (menu::actions().open_settings)(requiem_i18n::key!("settings-modal-profiles"))
-            })
+            ContextItem::action(
+                requiem_i18n::t!("settings-modal-profiles"),
+                || {
+                    (menu::actions().open_settings)(requiem_i18n::key!(
+                        "settings-modal-profiles"
+                    ))
+                },
+            )
             .leading(avatar.class(classes_context_menu::LEADING_AVATAR))
         },
         ContextItem::Separator,
@@ -987,10 +1109,18 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
         .icon_position(IconPosition::Leading)
         .danger(),
         ContextItem::Separator,
-        ContextItem::action(requiem_i18n::t!("context-menus-playgrounds"), || {}).submenu(|| {
+        ContextItem::action(
+            requiem_i18n::t!("context-menus-playgrounds"),
+            || {},
+        )
+        .submenu(|| {
             playground::PLAYGROUNDS
                 .iter()
-                .map(|p| ContextItem::action(p.name, move || playground::open(p.name)))
+                .map(|p| {
+                    ContextItem::action(p.name, move || {
+                        playground::open(p.name)
+                    })
+                })
                 .collect()
         }),
     ]
@@ -1019,32 +1149,55 @@ pub fn channel_items(
         .map(|channel| threads::menu_items(state, &channel))
         .unwrap_or_default();
     let notifications = guild_id
-        .map(|guild_id| notification_settings::channel_items(state, guild_id, channel_id))
+        .map(|guild_id| {
+            notification_settings::channel_items(state, guild_id, channel_id)
+        })
         .unwrap_or_default();
     let mut items = vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-as-read")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-mark-as-read"
+        )),
         ContextItem::Separator,
         match guild_id {
             Some(guild_id) => ContextItem::action(
                 requiem_i18n::t!("context-menus-invite-to-channel"),
                 move || invite_modal::open_channel(guild_id, channel_id),
             ),
-            None => ContextItem::unavailable(requiem_i18n::t!("context-menus-invite-to-channel")),
+            None => ContextItem::unavailable(requiem_i18n::t!(
+                "context-menus-invite-to-channel"
+            )),
         },
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-pin-channel-to-top")),
-        ContextItem::action(requiem_i18n::t!("context-menus-copy-link"), move || {
-            menu::copy_with_toast(link.clone(), &requiem_i18n::t!("context-menus-link-copied"))
-        }),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-pin-channel-to-top"
+        )),
+        ContextItem::action(
+            requiem_i18n::t!("context-menus-copy-link"),
+            move || {
+                menu::copy_with_toast(
+                    link.clone(),
+                    &requiem_i18n::t!("context-menus-link-copied"),
+                )
+            },
+        ),
         ContextItem::Separator,
     ];
     items.extend(notifications);
     items.extend(thread_items);
     items.extend([
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-edit-channel")),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-duplicate-channel")),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-create-text-channel")),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-delete-channel")).danger(),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-edit-channel"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-duplicate-channel"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-create-text-channel"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-delete-channel"
+        ))
+        .danger(),
     ]);
     items
 }
@@ -1055,11 +1208,17 @@ pub fn category_items(
     category_id: Id<ChannelMarker>,
 ) -> Vec<ContextItem> {
     let mut items = vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-as-read")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-mark-as-read"
+        )),
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-collapse-category"))
-            .checkbox(false),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-collapse-all-categories")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-collapse-category"
+        ))
+        .checkbox(false),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-collapse-all-categories"
+        )),
         ContextItem::Separator,
     ];
     items.extend(notification_settings::channel_items(
@@ -1069,8 +1228,13 @@ pub fn category_items(
     ));
     items.extend([
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-edit-category")),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-delete-category")).danger(),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-edit-category"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-delete-category"
+        ))
+        .danger(),
     ]);
     items
 }
@@ -1080,9 +1244,13 @@ fn plugin_guild_items(
     guild_id: Id<GuildMarker>,
     header: bool,
 ) -> Vec<ContextItem> {
-    let registrations = state.plugins.registrations.with_untracked(|r| r.clone());
+    let registrations = state
+        .plugins
+        .registrations
+        .with_untracked(|r| r.clone());
 
-    let context = serde_json::json!({ "guild-id": guild_id.get().to_string() }).to_string();
+    let context = serde_json::json!({ "guild-id": guild_id.get().to_string() })
+        .to_string();
     let guild_filter = format!("guild:{guild_id}");
     let mut items = Vec::new();
     for (plugin, registered) in registrations.iter() {
@@ -1094,16 +1262,27 @@ fn plugin_guild_items(
             }
         };
         if header {
-            for item in registered.slot_items.values().filter(|i| {
-                i.slot == "guild-header.menu"
-                    && !i.hidden
-                    && (i.visible_in.is_empty() || i.visible_in.contains(&guild_filter))
-            }) {
-                let (plugin, slot, id) = (plugin.clone(), item.slot.clone(), item.id.clone());
+            for item in registered
+                .slot_items
+                .values()
+                .filter(|i| {
+                    i.slot == "guild-header.menu"
+                        && !i.hidden
+                        && (i.visible_in.is_empty()
+                            || i.visible_in.contains(&guild_filter))
+                })
+            {
+                let (plugin, slot, id) =
+                    (plugin.clone(), item.slot.clone(), item.id.clone());
                 let mut entry = ContextItem::action(
                     item.label.clone(),
                     pick(Box::new(move |context| {
-                        plugins::slot_click(&plugin, &slot, &id, context.to_string())
+                        plugins::slot_click(
+                            &plugin,
+                            &slot,
+                            &id,
+                            context.to_string(),
+                        )
                     })),
                 )
                 .icon_position(IconPosition::Trailing);
@@ -1123,13 +1302,20 @@ fn plugin_guild_items(
             for item in registered
                 .menu_items
                 .iter()
-                .filter(|i| i.menu == "guild" && i.parent.is_none() && !i.dynamic)
+                .filter(|i| {
+                    i.menu == "guild" && i.parent.is_none() && !i.dynamic
+                })
             {
                 let (plugin, id) = (plugin.clone(), item.id.clone());
                 let mut entry = ContextItem::action(
                     item.label.clone(),
                     pick(Box::new(move |context| {
-                        plugins::menu_item_click(&plugin, "guild", &id, context.to_string())
+                        plugins::menu_item_click(
+                            &plugin,
+                            "guild",
+                            &id,
+                            context.to_string(),
+                        )
                     })),
                 );
                 if let Some(icon) = &item.icon {
@@ -1152,9 +1338,12 @@ pub fn folder_items(
     state: &state::AppState,
     guilds: &[Id<GuildMarker>],
 ) -> Vec<ContextItem> {
-    let unread = guilds
-        .iter()
-        .any(|id| state.read_states.guild_unread(*id).with_untracked(|u| *u));
+    let unread = guilds.iter().any(|id| {
+        state
+            .read_states
+            .guild_unread(*id)
+            .with_untracked(|u| *u)
+    });
     let mark_read = requiem_i18n::t!("context-menus-mark-folder-as-read");
     let mark_read = if unread {
         let (state, guilds) = (state.clone(), guilds.to_vec());
@@ -1170,7 +1359,9 @@ pub fn folder_items(
     vec![
         mark_read,
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-folder-settings")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-folder-settings"
+        )),
         ContextItem::action(
             requiem_i18n::t!("context-menus-close-all-folders"),
             move || folders.collapse_all(),
@@ -1182,14 +1373,19 @@ pub fn guild_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
 ) -> Vec<ContextItem> {
-    let can_manage = state.guilds.find(guild_id).is_some_and(|guild| {
-        state
-            .permissions
-            .guild_permissions(&guild)
-            .contains(Permissions::MANAGE_CHANNELS)
-    });
+    let can_manage = state
+        .guilds
+        .find(guild_id)
+        .is_some_and(|guild| {
+            state
+                .permissions
+                .guild_permissions(&guild)
+                .contains(Permissions::MANAGE_CHANNELS)
+        });
     let mut items = vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-mark-as-read")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-mark-as-read"
+        )),
         ContextItem::Separator,
         ContextItem::action(
             requiem_i18n::t!("context-menus-invite-to-server"),
@@ -1199,18 +1395,34 @@ pub fn guild_items(
     ];
     items.extend(notification_settings::guild_items(state, guild_id));
     items.extend([
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-hide-muted-channels"))
-            .checkbox(false),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-show-all-channels"))
-            .checkbox(true),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-hide-muted-channels"
+        ))
+        .checkbox(false),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-show-all-channels"
+        ))
+        .checkbox(true),
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-server-settings")).caret(),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-privacy-settings")),
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-edit-per-server-profile")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-server-settings"
+        ))
+        .caret(),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-privacy-settings"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-edit-per-server-profile"
+        )),
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-create-event")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-create-event"
+        )),
         ContextItem::Separator,
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-leave-server")).danger(),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-leave-server"
+        ))
+        .danger(),
     ]);
 
     if can_manage {
@@ -1248,8 +1460,10 @@ pub fn channel_list_items(
         return Vec::new();
     };
     let mut items = vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-hide-muted-channels"))
-            .checkbox(false),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-hide-muted-channels"
+        ))
+        .checkbox(false),
         ContextItem::Separator,
     ];
     if state
@@ -1282,14 +1496,20 @@ pub fn guild_header_items(
     let Some(guild) = state.guilds.find(guild_id) else {
         return Vec::new();
     };
-    let bits = state.permissions.guild_permissions(&guild);
+    let bits = state
+        .permissions
+        .guild_permissions(&guild);
     let has = |flag: Permissions| bits.contains(flag);
-    let lead =
-        |item: ContextItem, icon: Icon| item.icon_position(IconPosition::Trailing).icon(icon);
+    let lead = |item: ContextItem, icon: Icon| {
+        item.icon_position(IconPosition::Trailing)
+            .icon(icon)
+    };
 
     let mut groups: Vec<Vec<ContextItem>> = Vec::new();
     groups.push(vec![lead(
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-server-boost")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-server-boost"
+        )),
         BOOST_GEM,
     )]);
 
@@ -1306,7 +1526,13 @@ pub fn guild_header_items(
         manage.push(lead(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-server-settings"),
-                move || guild_settings::open(&state, guild_id, guild_settings::SERVER_PROFILE_PAGE),
+                move || {
+                    guild_settings::open(
+                        &state,
+                        guild_id,
+                        guild_settings::SERVER_PROFILE_PAGE,
+                    )
+                },
             ),
             SETTINGS,
         ));
@@ -1329,21 +1555,27 @@ pub fn guild_header_items(
     }
     if has(Permissions::CREATE_EVENTS) || has(Permissions::MANAGE_EVENTS) {
         manage.push(lead(
-            ContextItem::unavailable(requiem_i18n::t!("context-menus-create-event")),
+            ContextItem::unavailable(requiem_i18n::t!(
+                "context-menus-create-event"
+            )),
             CALENDAR_PLUS,
         ));
     }
     if has(Permissions::MANAGE_GUILD) {
         manage.push(lead(
-            ContextItem::unavailable(requiem_i18n::t!("context-menus-app-directory")),
+            ContextItem::unavailable(requiem_i18n::t!(
+                "context-menus-app-directory"
+            )),
             APPS,
         ));
     }
     groups.push(manage);
 
     groups.push(vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-show-all-channels"))
-            .checkbox(false),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-show-all-channels"
+        ))
+        .checkbox(false),
         lead(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-notification-settings"),
@@ -1352,13 +1584,17 @@ pub fn guild_header_items(
             BELL,
         ),
         lead(
-            ContextItem::unavailable(requiem_i18n::t!("context-menus-privacy-settings")),
+            ContextItem::unavailable(requiem_i18n::t!(
+                "context-menus-privacy-settings"
+            )),
             SHIELD,
         ),
     ]);
     groups.push(vec![
-        ContextItem::unavailable(requiem_i18n::t!("context-menus-hide-muted-channels"))
-            .checkbox(false),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "context-menus-hide-muted-channels"
+        ))
+        .checkbox(false),
     ]);
     groups.push(plugin_guild_items(state, guild_id, true));
 
@@ -1368,18 +1604,23 @@ pub fn guild_header_items(
         .with_untracked(|u| u.as_ref().map(|u| u.id))
         != guild.owner_id
     {
-        let (queries, http, name) = (queries.clone(), http.clone(), guild.name.clone());
+        let (queries, http, name) =
+            (queries.clone(), http.clone(), guild.name.clone());
         groups.push(vec![lead(
-            ContextItem::action(requiem_i18n::t!("context-menus-leave-server"), move || {
-                confirm_leave(&queries, &http, guild_id, &name)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("context-menus-leave-server"),
+                move || confirm_leave(&queries, &http, guild_id, &name),
+            )
             .danger(),
             DOOR_EXIT,
         )]);
     }
 
     let mut items = Vec::new();
-    for group in groups.into_iter().filter(|g| !g.is_empty()) {
+    for group in groups
+        .into_iter()
+        .filter(|g| !g.is_empty())
+    {
         if !items.is_empty() {
             items.push(ContextItem::Separator);
         }
@@ -1396,9 +1637,13 @@ fn confirm_leave(
 ) {
     let (queries, http) = (queries.clone(), http.clone());
     menu::confirm(ConfirmRequest {
-        title: requiem_i18n::t!("context-menus-leave-server-title", name = name),
+        title: requiem_i18n::t!(
+            "context-menus-leave-server-title",
+            name = name
+        ),
         body: requiem_i18n::t!("context-menus-leave-server-body", name = name),
-        confirm_label: requiem_i18n::t!("context-menus-leave-server").to_string(),
+        confirm_label: requiem_i18n::t!("context-menus-leave-server")
+            .to_string(),
         on_confirm: Rc::new(move || {
             let http = http.clone();
             run_with_toast(

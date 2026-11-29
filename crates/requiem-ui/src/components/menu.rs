@@ -6,14 +6,18 @@ use super::{
     TextProps,
     text,
 };
-use crate::classes::menu as cls;
-use crate::font_system;
-use crate::node::Node;
-use crate::widget::anim::ToggleState;
-use crate::widget::primitives::{
-    ButtonWidget,
-    PopoverPanelWidget,
-    RadioWidget,
+use crate::{
+    classes::menu as cls,
+    font_system,
+    node::Node,
+    widget::{
+        anim::ToggleState,
+        primitives::{
+            ButtonWidget,
+            PopoverPanelWidget,
+            RadioWidget,
+        },
+    },
 };
 
 pub enum MenuItem {
@@ -97,7 +101,8 @@ impl MenuItem {
 
 pub fn menu(items: Vec<MenuItem>) -> Node {
     let fonts = &font_system::resolve(None);
-    let mut panel = Node::new("div", PopoverPanelWidget::new()).class(cls::PANEL);
+    let mut panel =
+        Node::new("div", PopoverPanelWidget::new()).class(cls::PANEL);
     for item in items {
         panel = panel.child(match item {
             MenuItem::Separator => super::div().class(cls::SEPARATOR),
@@ -116,8 +121,11 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                 })
                 .class(cls::LABEL)
                 .class(cls::LABEL_FILL);
-                let indicator = Node::new("div", RadioWidget::new(ToggleState::new(selected)))
-                    .class(cls::RADIO_INDICATOR);
+                let indicator = Node::new(
+                    "div",
+                    RadioWidget::new(ToggleState::new(selected)),
+                )
+                .class(cls::RADIO_INDICATOR);
                 Node::new(
                     "button",
                     ButtonWidget::new().with_on_click(move || on_click()),
@@ -165,7 +173,11 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                 )
                 .class(cls::ITEM);
                 if let Some(leading) = leading {
-                    row = row.child(super::div().class(cls::LEADING).child(leading));
+                    row = row.child(
+                        super::div()
+                            .class(cls::LEADING)
+                            .child(leading),
+                    );
                 }
                 let mut row = row.child(label);
                 if danger {

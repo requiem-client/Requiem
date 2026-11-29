@@ -1,39 +1,43 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    collections::HashMap,
+    rc::Rc,
 };
-use std::collections::HashMap;
-use std::rc::Rc;
 
-use requiem_ui::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use requiem_ui::components::{
-    ControlItemProps,
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-};
-use requiem_ui::icons::{
-    CHEVRON_LARGE_RIGHT,
-    Icon,
-};
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::AbsoluteRect;
-use requiem_ui::widget::anim::{
-    ToggleMemo,
-    ToggleState,
-};
 use requiem_ui::{
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     components,
+    components::{
+        ControlItemProps,
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+    },
+    icons::{
+        CHEVRON_LARGE_RIGHT,
+        Icon,
+    },
+    node::Node,
     scroll_animation,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::{
+        AbsoluteRect,
+        anim::{
+            ToggleMemo,
+            ToggleState,
+        },
+    },
 };
 
 use crate::shell::classes::settings_page as cls;
@@ -90,7 +94,11 @@ pub fn fieldset(
 ) -> Node {
     div()
         .class(cls::FIELDSET)
-        .child(div().class(cls::LEGEND).children(legend))
+        .child(
+            div()
+                .class(cls::LEGEND)
+                .children(legend),
+        )
         .children(rows)
 }
 
@@ -106,7 +114,9 @@ pub fn related(
     let row = ControlItemProps::new(title)
         .subtitle(subtitle)
         .leading(leading)
-        .trailing(icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(cls::NAV_CHEVRON))
+        .trailing(
+            icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(cls::NAV_CHEVRON),
+        )
         .on_click(on_click)
         .build();
     div().class(cls::RELATED).children([
@@ -128,7 +138,9 @@ pub fn panel(categories: Vec<Node>) -> Node {
         }
         children.push(category);
     }
-    div().class(cls::CATEGORIES).children(children)
+    div()
+        .class(cls::CATEGORIES)
+        .children(children)
 }
 
 pub fn page_container(content: Node) -> Node {
@@ -177,7 +189,9 @@ impl Anchors {
     pub fn leak(count: usize) -> &'static Anchors {
         Box::leak(Box::new(Anchors {
             container: signal(Default::default()),
-            categories: (0..count).map(|_| signal(Default::default())).collect(),
+            categories: (0..count)
+                .map(|_| signal(Default::default()))
+                .collect(),
             offset: Cell::new(0.0),
             active: signal(0),
             snapshot: RefCell::new(None),
@@ -223,11 +237,17 @@ impl Anchors {
 
     fn refresh_snapshot(&self) {
         let container = self.container.peek();
-        let rects: Vec<AbsoluteRect> = self.categories.iter().map(|c| c.peek()).collect();
+        let rects: Vec<AbsoluteRect> = self
+            .categories
+            .iter()
+            .map(|c| c.peek())
+            .collect();
         let mut snapshot = self.snapshot.borrow_mut();
         if snapshot
             .as_ref()
-            .is_none_or(|(old, old_container, _)| *old != rects || *old_container != container)
+            .is_none_or(|(old, old_container, _)| {
+                *old != rects || *old_container != container
+            })
         {
             *snapshot = Some((rects, container, self.offset.get()));
         }
@@ -265,7 +285,9 @@ impl Anchors {
             .iter()
             .enumerate()
             .filter(|(_, (top, height))| {
-                *height > 0.0 && *top - offset >= -0.5 && *top - offset + *height <= view + 0.5
+                *height > 0.0
+                    && *top - offset >= -0.5
+                    && *top - offset + *height <= view + 0.5
             })
             .map(|(i, _)| i)
             .collect();
@@ -289,7 +311,10 @@ impl Anchors {
     ) -> Node {
         components::ScrollViewProps {
             initial_offset_y: self.offset.get(),
-            on_scroll: (move |offset: f32, max: f32| self.note_scroll(offset, max)).into(),
+            on_scroll: (move |offset: f32, max: f32| {
+                self.note_scroll(offset, max)
+            })
+            .into(),
             ..Default::default()
         }
         .build()

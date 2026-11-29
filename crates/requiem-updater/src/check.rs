@@ -1,5 +1,7 @@
-use std::time;
-use std::time::SystemTime;
+use std::{
+    time,
+    time::SystemTime,
+};
 
 use requiem_update::{
     Artifact,
@@ -70,8 +72,13 @@ pub async fn check_at(
     let mut best: Option<Offer> = None;
     let mut any_valid = false;
     for source in sources {
-        let Some(payload) =
-            sources::fetch_one(client, source, &path, requiem_update::KIND_UPDATE).await
+        let Some(payload) = sources::fetch_one(
+            client,
+            source,
+            &path,
+            requiem_update::KIND_UPDATE,
+        )
+        .await
         else {
             continue;
         };
@@ -97,10 +104,16 @@ pub async fn check_at(
             Ok(decision) => {
                 any_valid = true;
                 if manifest.serial > last_serial {
-                    let _ = db.set_meta(&serial_key(&source.base), &manifest.serial.to_string());
+                    let _ = db.set_meta(
+                        &serial_key(&source.base),
+                        &manifest.serial.to_string(),
+                    );
                 }
                 if let Decision::Update { version, artifact } = decision {
-                    if best.as_ref().is_none_or(|b| version > b.version) {
+                    if best
+                        .as_ref()
+                        .is_none_or(|b| version > b.version)
+                    {
                         best = Some(Offer {
                             version,
                             artifact: artifact.clone(),
@@ -110,7 +123,9 @@ pub async fn check_at(
                     }
                 }
             }
-            Err(err) => log::warn!("{}: update feed rejected: {err}", source.base),
+            Err(err) => {
+                log::warn!("{}: update feed rejected: {err}", source.base)
+            }
         }
     }
     match best {

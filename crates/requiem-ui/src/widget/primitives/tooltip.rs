@@ -6,11 +6,13 @@ use skia_safe::{
     Point,
 };
 
-use crate::components::tooltip::TooltipState;
-use crate::style::ComputedStyle;
-use crate::widget::{
-    AbsoluteRect,
-    Widget,
+use crate::{
+    components::tooltip::TooltipState,
+    style::ComputedStyle,
+    widget::{
+        AbsoluteRect,
+        Widget,
+    },
 };
 
 pub struct TooltipAnchorWidget {
@@ -83,7 +85,8 @@ impl Widget for TooltipPointerWidget {
             PointerEdge::Left => 90.0,
             PointerEdge::Right => -90.0,
         };
-        let (center_x, center_y) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
+        let (center_x, center_y) =
+            (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
         canvas.save();
         canvas.translate((center_x, center_y));
         canvas.rotate(degrees, None);

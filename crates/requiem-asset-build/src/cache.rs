@@ -1,26 +1,28 @@
-use std::path::{
-    Path,
-    PathBuf,
-};
-use std::sync::Arc;
 use std::{
     fs,
     io,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::Arc,
 };
 
 use reqwest::Client;
-use tokio::fs as tokio_fs;
-use tokio::sync::Semaphore;
-use tokio::task::JoinSet;
-
-use crate::discord::{
-    self,
-    BuildInfo,
-    ChunkFile,
+use tokio::{
+    fs as tokio_fs,
+    sync::Semaphore,
+    task::JoinSet,
 };
+
 use crate::{
     Error,
     Result,
+    discord::{
+        self,
+        BuildInfo,
+        ChunkFile,
+    },
 };
 
 pub const DISCORD_ORIGIN: &str = "https://discord.com";
@@ -71,7 +73,9 @@ impl Cache {
     ) -> PathBuf {
         let safe: String = name
             .chars()
-            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+            .filter(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')
+            })
             .collect();
         self.root.join("files").join(safe)
     }
@@ -142,7 +146,10 @@ impl Cache {
         for name in todo {
             let (cache, permits) = (self.clone(), permits.clone());
             set.spawn(async move {
-                let _permit = permits.acquire_owned().await.expect("semaphore open");
+                let _permit = permits
+                    .acquire_owned()
+                    .await
+                    .expect("semaphore open");
                 let result = cache
                     .ensure(&name)
                     .await
@@ -158,7 +165,9 @@ impl Cache {
             match joined {
                 Ok((name, Err(reason))) => missing.push((name, reason)),
                 Ok(_) => {}
-                Err(join_error) => missing.push(("(task)".to_string(), join_error.to_string())),
+                Err(join_error) => {
+                    missing.push(("(task)".to_string(), join_error.to_string()))
+                }
             }
         }
         DownloadReport {
@@ -209,8 +218,9 @@ impl Cache {
             .root
             .join("builds")
             .join(format!("{}.json", sanitize(build_id)));
-        let bytes = fs::read(&path)
-            .map_err(|_| Error::NotFound(format!("build `{build_id}` has not been fetched")))?;
+        let bytes = fs::read(&path).map_err(|_| {
+            Error::NotFound(format!("build `{build_id}` has not been fetched"))
+        })?;
         Ok(serde_json::from_slice(&bytes)?)
     }
 }

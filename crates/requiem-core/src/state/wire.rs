@@ -3,22 +3,14 @@ use std::{
     fmt as std_fmt,
 };
 
-use serde::de::DeserializeOwned;
 use serde::{
     Deserialize,
     Deserializer,
+    de::DeserializeOwned,
 };
 use serde_json::value::RawValue;
 
 use super::dm_store::DmChannel;
-use crate::models::id::marker::{
-    ChannelMarker,
-    EmojiMarker,
-    GuildMarker,
-    MessageMarker,
-    RoleMarker,
-    UserMarker,
-};
 use crate::models::{
     Channel,
     GuildMember,
@@ -26,6 +18,14 @@ use crate::models::{
     PermissionOverwrite,
     User,
     channel as models_channel,
+    id::marker::{
+        ChannelMarker,
+        EmojiMarker,
+        GuildMarker,
+        MessageMarker,
+        RoleMarker,
+        UserMarker,
+    },
 };
 
 pub fn nullable<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(
@@ -43,7 +43,9 @@ fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
 pub struct Lenient<T>(pub Option<T>);
 
 impl<'de, T: DeserializeOwned> Deserialize<'de> for Lenient<T> {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D
+    ) -> Result<Self, D::Error> {
         let raw = Box::<RawValue>::deserialize(deserializer)?;
         Ok(Self(match serde_json::from_str(raw.get()) {
             Ok(value) => Some(value),
@@ -51,7 +53,10 @@ impl<'de, T: DeserializeOwned> Deserialize<'de> for Lenient<T> {
                 let shown: String = raw.get().chars().take(300).collect();
                 log::warn!(
                     "gateway: skipped a {} that didn't parse: {err}; json: {shown}",
-                    any::type_name::<T>().rsplit("::").next().unwrap_or("item"),
+                    any::type_name::<T>()
+                        .rsplit("::")
+                        .next()
+                        .unwrap_or("item"),
                 );
                 None
             }
@@ -331,11 +336,15 @@ pub struct MemberListUpdate {
 
 impl MemberListUpdate {
     pub fn is_sync(&self) -> bool {
-        self.ops.iter().any(|op| op.op == ListOpKind::Sync)
+        self.ops
+            .iter()
+            .any(|op| op.op == ListOpKind::Sync)
     }
 
     pub fn members(&self) -> impl Iterator<Item = &MemberItem> {
-        self.ops.iter().flat_map(ListOp::members)
+        self.ops
+            .iter()
+            .flat_map(ListOp::members)
     }
 }
 
@@ -390,7 +399,10 @@ impl ChannelWire {
             name: self.name.clone(),
             position: self.position,
             parent_id: self.parent_id,
-            permission_overwrites: self.permission_overwrites.clone().unwrap_or_default(),
+            permission_overwrites: self
+                .permission_overwrites
+                .clone()
+                .unwrap_or_default(),
             flags: self.flags,
             nsfw: self.nsfw,
             last_message_id: self.last_message_id,
@@ -410,7 +422,11 @@ impl ChannelWire {
         }
         let recipients = match &self.recipient_ids {
             Some(ids) => ids.clone(),
-            None => self.recipients.iter().map(|user| user.id).collect(),
+            None => self
+                .recipients
+                .iter()
+                .map(|user| user.id)
+                .collect(),
         };
         Some(DmChannel {
             id: self.id,
@@ -482,7 +498,9 @@ pub struct MuteConfigWire {
     pub selected_time_window: Option<i64>,
 }
 
-fn lenient_seconds<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
+fn lenient_seconds<'de, D: Deserializer<'de>>(
+    deserializer: D
+) -> Result<Option<i64>, D::Error> {
     let value = Option::<serde_json::Value>::deserialize(deserializer)?;
     Ok(value.and_then(|v| {
         v.as_i64()

@@ -1,15 +1,17 @@
 use std::str;
 
-use crate::Error;
-use crate::manifest::{
-    Entry,
-    EntryKind,
-    Manifest,
-};
-use crate::resolve::sha256_hex;
-use crate::svg::{
-    self,
-    SvgIcon,
+use crate::{
+    Error,
+    manifest::{
+        Entry,
+        EntryKind,
+        Manifest,
+    },
+    resolve::sha256_hex,
+    svg::{
+        self,
+        SvgIcon,
+    },
 };
 
 pub struct VerifiedChunk<'a> {
@@ -72,7 +74,8 @@ fn checked_slice<'a>(
 
 pub fn chunk_of(entry: &Entry) -> Option<u32> {
     match &entry.kind {
-        EntryKind::SvgComponent { chunk, .. } | EntryKind::Text { chunk, .. } => Some(*chunk),
+        EntryKind::SvgComponent { chunk, .. }
+        | EntryKind::Text { chunk, .. } => Some(*chunk),
         EntryKind::File { .. } => None,
     }
 }
@@ -139,5 +142,11 @@ pub fn extract_text(
             entry.name
         )));
     };
-    svg::decode_string_literal(checked_slice(manifest, *chunk, chunk_bytes, *start, *end)?)
+    svg::decode_string_literal(checked_slice(
+        manifest,
+        *chunk,
+        chunk_bytes,
+        *start,
+        *end,
+    )?)
 }

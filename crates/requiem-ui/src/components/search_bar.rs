@@ -2,16 +2,16 @@ use super::{
     div,
     icon,
 };
-use crate::classes::search_bar as cls;
-use crate::colors::{
-    INPUT_PLACEHOLDER,
-    TEXT_DEFAULT,
-};
-use crate::node::Node;
-use crate::widget::primitives::TextInputWidget;
 use crate::{
+    classes::search_bar as cls,
+    colors::{
+        INPUT_PLACEHOLDER,
+        TEXT_DEFAULT,
+    },
     font_system,
     icons,
+    node::Node,
+    widget::primitives::TextInputWidget,
 };
 
 pub fn search_bar(
@@ -108,9 +108,10 @@ impl SearchBarProps {
             .class(cls::BAR)
             .focus_ring_host()
             .child(
-                div()
-                    .class(cls::GLYPH)
-                    .child(icon(icons::MAGNIFYING_GLASS, TEXT_DEFAULT).class(cls::GLYPH_ICON)),
+                div().class(cls::GLYPH).child(
+                    icon(icons::MAGNIFYING_GLASS, TEXT_DEFAULT)
+                        .class(cls::GLYPH_ICON),
+                ),
             )
             .child(input)
     }

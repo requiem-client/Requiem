@@ -10,7 +10,8 @@ pub mod system_idle;
 pub mod uninstall_entry;
 pub mod updater;
 
-const EMBEDDED_ASSET_MANIFEST: &str = include_str!("../../../assets/manifest.json");
+const EMBEDDED_ASSET_MANIFEST: &str =
+    include_str!("../../../assets/manifest.json");
 
 pub fn assets_config() -> AssetsConfig {
     AssetsConfig::from_env(env!("CARGO_PKG_VERSION"), EMBEDDED_ASSET_MANIFEST)

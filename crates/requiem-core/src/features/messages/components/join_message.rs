@@ -1,25 +1,29 @@
 use std::rc::Rc;
 
-use requiem_ui::components::{
-    MessageTextProps,
-    TextProps,
-    TextVariant,
-    div,
-    icon,
-    message_text,
+use requiem_ui::{
+    components::{
+        MessageTextProps,
+        TextProps,
+        TextVariant,
+        div,
+        icon,
+        message_text,
+    },
+    icons::ARROW_SMALL_RIGHT,
+    node::Node,
+    widget::AbsoluteRect,
 };
-use requiem_ui::icons::ARROW_SMALL_RIGHT;
-use requiem_ui::node::Node;
-use requiem_ui::widget::AbsoluteRect;
 use skia_safe::Color;
 
-use crate::models::Message;
-use crate::ui::author_style::NameFill;
-use crate::ui::classes::pins as cls;
-use crate::ui::{
-    TEXT_STRONG,
-    author_style,
-    profile_popout,
+use crate::{
+    models::Message,
+    ui::{
+        TEXT_STRONG,
+        author_style,
+        author_style::NameFill,
+        classes::pins as cls,
+        profile_popout,
+    },
 };
 
 const JOIN_GREEN: Color = Color::from_rgb(0x3D, 0x9E, 0x60);
@@ -50,16 +54,19 @@ pub fn system_body(
     const USER: &str = "https://join.invalid/user";
     let escaped = name.replace(['[', ']', '*', '_', '`', '~', '|', '\\'], "");
     let content = welcome(
-        message.timestamp_millis().unwrap_or_default(),
+        message
+            .timestamp_millis()
+            .unwrap_or_default(),
         &format!("[{escaped}]({USER})"),
     );
     let (row_id, author) = (message.id, message.author.id);
     let popout = profile_popout.clone();
-    let on_link: Rc<dyn Fn(&str, AbsoluteRect)> = Rc::new(move |url: &str, link: AbsoluteRect| {
-        if url == USER {
-            profile_popout::toggle_for(row_id, Some(author), link, &popout);
-        }
-    });
+    let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
+        Rc::new(move |url: &str, link: AbsoluteRect| {
+            if url == USER {
+                profile_popout::toggle_for(row_id, Some(author), link, &popout);
+            }
+        });
     let name_color = author_style::inline_name_color(fill, TEXT_STRONG);
     let text = message_text(MessageTextProps {
         content,
@@ -70,7 +77,9 @@ pub fn system_body(
         on_link: Some(on_link),
         ..Default::default()
     });
-    let mut body = div().class(cls::SYSTEM_BODY).child(text);
+    let mut body = div()
+        .class(cls::SYSTEM_BODY)
+        .child(text);
     if let Some(time) = message.format_header_timestamp() {
         body = body.child(
             TextProps::styled(time, TextVariant::TEXT_XS_MEDIUM)

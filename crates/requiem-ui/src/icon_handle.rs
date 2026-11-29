@@ -1,7 +1,7 @@
-use std::sync::OnceLock;
 use std::{
     fmt as std_fmt,
     rc,
+    sync::OnceLock,
 };
 
 use crate::svg_icon;
@@ -21,7 +21,9 @@ static SVG_RESOLVER: OnceLock<Resolver> = OnceLock::new();
 pub fn install_svg_resolver(
     resolver: impl Fn(&str) -> Option<&'static str> + Send + Sync + 'static
 ) -> bool {
-    SVG_RESOLVER.set(Box::new(resolver)).is_ok()
+    SVG_RESOLVER
+        .set(Box::new(resolver))
+        .is_ok()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -47,7 +49,9 @@ impl Icon {
     pub fn svg(&self) -> Option<&'static str> {
         match self {
             Icon::Local(_) => None,
-            Icon::Named(name) => SVG_RESOLVER.get().and_then(|resolve| resolve(name)),
+            Icon::Named(name) => SVG_RESOLVER
+                .get()
+                .and_then(|resolve| resolve(name)),
         }
     }
 }

@@ -1,5 +1,7 @@
-use std::collections::HashMap;
-use std::num::NonZeroU16;
+use std::{
+    collections::HashMap,
+    num::NonZeroU16,
+};
 
 use davey::{
     DaveSession,
@@ -45,7 +47,11 @@ impl Dave {
     }
 
     pub fn ready(&self) -> bool {
-        self.protocol_version != 0 && self.session.as_ref().is_some_and(DaveSession::is_ready)
+        self.protocol_version != 0
+            && self
+                .session
+                .as_ref()
+                .is_some_and(DaveSession::is_ready)
     }
 
     pub fn can_passthrough(
@@ -74,7 +80,9 @@ impl Dave {
         self.downgraded = false;
 
         if protocol_version == 0 {
-            tracing::info!("dave disabled for this call; media stays transport-encrypted only");
+            tracing::info!(
+                "dave disabled for this call; media stays transport-encrypted only"
+            );
             if let Some(session) = &mut self.session {
                 let _ = session.reset();
                 session.set_passthrough_mode(true, Some(10));
@@ -85,7 +93,8 @@ impl Dave {
         let version = NonZeroU16::new(protocol_version)?;
 
         if let Some(session) = &mut self.session {
-            if let Err(err) = session.reinit(version, user_id, channel_id, None) {
+            if let Err(err) = session.reinit(version, user_id, channel_id, None)
+            {
                 tracing::error!(%err, "dave reinit failed");
                 return None;
             }
@@ -105,7 +114,10 @@ impl Dave {
             .and_then(|s| s.create_key_package().ok())
         {
             Some(package) => {
-                tracing::debug!(bytes = package.len(), "dave key package created");
+                tracing::debug!(
+                    bytes = package.len(),
+                    "dave key package created"
+                );
                 Some(package)
             }
             None => {
@@ -121,7 +133,9 @@ impl Dave {
     ) {
         tracing::debug!(bytes = data.len(), "dave external sender");
         let Some(session) = &mut self.session else {
-            tracing::warn!("dave external sender arrived before the session existed");
+            tracing::warn!(
+                "dave external sender arrived before the session existed"
+            );
             return;
         };
         if let Err(err) = session.set_external_sender(data) {
@@ -142,11 +156,11 @@ impl Dave {
             "dave proposals"
         );
         let proposals = &payload[1..];
-        let commit = match self.session.as_mut()?.process_proposals(
-            op_type,
-            proposals,
-            Some(recognized_user_ids),
-        ) {
+        let commit = match self
+            .session
+            .as_mut()?
+            .process_proposals(op_type, proposals, Some(recognized_user_ids))
+        {
             Ok(commit) => commit,
             Err(err) => {
                 tracing::error!(%err, "dave process_proposals failed");
@@ -167,14 +181,20 @@ impl Dave {
         transition_id: u16,
     ) -> Result<Option<DaveAction>, ()> {
         tracing::debug!(transition_id, bytes = commit.len(), "dave commit");
-        if let Err(err) = self.session.as_mut().ok_or(())?.process_commit(commit) {
+        if let Err(err) = self
+            .session
+            .as_mut()
+            .ok_or(())?
+            .process_commit(commit)
+        {
             tracing::error!(%err, transition_id, "dave process_commit failed");
             return Err(());
         }
         self.pending
             .entry(transition_id)
             .or_insert(self.protocol_version);
-        Ok((transition_id != 0).then_some(DaveAction::TransitionReady(transition_id)))
+        Ok((transition_id != 0)
+            .then_some(DaveAction::TransitionReady(transition_id)))
     }
 
     pub fn on_welcome(
@@ -183,14 +203,20 @@ impl Dave {
         transition_id: u16,
     ) -> Result<Option<DaveAction>, ()> {
         tracing::debug!(transition_id, bytes = welcome.len(), "dave welcome");
-        if let Err(err) = self.session.as_mut().ok_or(())?.process_welcome(welcome) {
+        if let Err(err) = self
+            .session
+            .as_mut()
+            .ok_or(())?
+            .process_welcome(welcome)
+        {
             tracing::error!(%err, transition_id, "dave process_welcome failed");
             return Err(());
         }
         self.pending
             .entry(transition_id)
             .or_insert(self.protocol_version);
-        Ok((transition_id != 0).then_some(DaveAction::TransitionReady(transition_id)))
+        Ok((transition_id != 0)
+            .then_some(DaveAction::TransitionReady(transition_id)))
     }
 
     pub fn on_prepare_transition(
@@ -198,7 +224,8 @@ impl Dave {
         transition_id: u16,
         protocol_version: u16,
     ) -> DaveAction {
-        self.pending.insert(transition_id, protocol_version);
+        self.pending
+            .insert(transition_id, protocol_version);
 
         if transition_id == 0 {
             self.execute_transition(transition_id);
@@ -274,7 +301,11 @@ impl Dave {
             );
             return None;
         }
-        match self.session.as_mut()?.encrypt_opus(frame) {
+        match self
+            .session
+            .as_mut()?
+            .encrypt_opus(frame)
+        {
             Ok(frame) => Some(frame.into_owned()),
             Err(err) => {
                 tracing::warn!(%err, "dave opus encrypt failed; sending transport-only frame");
@@ -290,11 +321,11 @@ impl Dave {
         if !self.ready() {
             return None;
         }
-        match self
-            .session
-            .as_mut()?
-            .encrypt(MediaType::VIDEO, davey::Codec::VP8, frame)
-        {
+        match self.session.as_mut()?.encrypt(
+            MediaType::VIDEO,
+            davey::Codec::VP8,
+            frame,
+        ) {
             Ok(frame) => Some(frame.into_owned()),
             Err(err) => {
                 tracing::warn!(%err, "dave video encrypt failed; sending transport-only frame");
@@ -335,8 +366,12 @@ impl Default for Dave {
 
 fn davey_op_type(byte: u8) -> Option<davey::ProposalsOperationType> {
     match opcodes::ProposalsOperationType::from_byte(byte)? {
-        opcodes::ProposalsOperationType::Append => Some(davey::ProposalsOperationType::APPEND),
-        opcodes::ProposalsOperationType::Revoke => Some(davey::ProposalsOperationType::REVOKE),
+        opcodes::ProposalsOperationType::Append => {
+            Some(davey::ProposalsOperationType::APPEND)
+        }
+        opcodes::ProposalsOperationType::Revoke => {
+            Some(davey::ProposalsOperationType::REVOKE)
+        }
     }
 }
 

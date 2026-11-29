@@ -1,44 +1,48 @@
-use std::cell::Cell;
-use std::rc::Rc;
+use std::{
+    cell::Cell,
+    rc::Rc,
+};
 
 use emojis::SkinTone;
-use requiem_ui::app;
-use requiem_ui::components::base_popover::fit;
-use requiem_ui::components::{
-    BasePopoverProps,
-    ButtonProps,
-    ButtonVariant,
-    FormItemProps,
-    PopoverAlign,
-    PopoverSide,
-    SelectOption,
-    SelectProps,
-    SelectSearch,
-    TextProps,
-    div,
-    text,
+use requiem_ui::{
+    app,
+    components::{
+        BasePopoverProps,
+        ButtonProps,
+        ButtonVariant,
+        FormItemProps,
+        PopoverAlign,
+        PopoverSide,
+        SelectOption,
+        SelectProps,
+        SelectSearch,
+        TextProps,
+        base_popover::fit,
+        div,
+        text,
+    },
+    node::Node,
+    signal::{
+        Signal,
+        signal,
+    },
+    widget::primitives::ImageWidget,
 };
-use requiem_ui::node::Node;
-use requiem_ui::signal::{
-    Signal,
-    signal,
-};
-use requiem_ui::widget::primitives::ImageWidget;
 use skia_safe::Color;
 
-use crate::ui::classes::{
-    emoji_style_menu,
-    emoji_style_menu as cls,
-};
-use crate::ui::requiem_emoji::{
-    self,
-    EmojiPack,
-    PackStatus,
-};
 use crate::ui::{
     TEXT_SECONDARY,
+    classes::{
+        emoji_style_menu,
+        emoji_style_menu as cls,
+    },
     emoji_picker,
     emoji_skin,
+    requiem_emoji::{
+        self,
+        EmojiPack,
+        PackStatus,
+    },
 };
 
 pub const PANEL_DOM_ID: &str = "emoji-style-menu";
@@ -91,13 +95,19 @@ fn close_select() {
 fn pack_preview(pack: EmojiPack) -> Node {
     let class = emoji_style_menu::PREVIEW;
     match requiem_emoji::preview(pack) {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(class),
-        None if pack == EmojiPack::NATIVE => div().class(class).child(text(TextProps {
-            content: "\u{1F600}".to_string(),
-            size: 16.0,
-            color: Color::WHITE,
-            ..Default::default()
-        })),
+        Some(image) => {
+            Node::new("div", ImageWidget::new(Some(image))).class(class)
+        }
+        None if pack == EmojiPack::NATIVE => {
+            div()
+                .class(class)
+                .child(text(TextProps {
+                    content: "\u{1F600}".to_string(),
+                    size: 16.0,
+                    color: Color::WHITE,
+                    ..Default::default()
+                }))
+        }
         None => div().class(class),
     }
 }
@@ -107,14 +117,21 @@ fn status(
     status: PackStatus,
 ) -> Node {
     let content = match status {
-        PackStatus::NotDownloaded => requiem_i18n::t!("requiem-emoji-status-not-downloaded"),
+        PackStatus::NotDownloaded => {
+            requiem_i18n::t!("requiem-emoji-status-not-downloaded")
+        }
         PackStatus::Downloading { percent } => {
-            requiem_i18n::t!("requiem-emoji-status-downloading", percent = percent)
+            requiem_i18n::t!(
+                "requiem-emoji-status-downloading",
+                percent = percent
+            )
         }
         PackStatus::Failed => requiem_i18n::t!("requiem-emoji-status-failed"),
 
         PackStatus::Ready if !pack.is_remote() => String::new(),
-        PackStatus::Ready => requiem_i18n::t!("requiem-emoji-status-downloaded"),
+        PackStatus::Ready => {
+            requiem_i18n::t!("requiem-emoji-status-downloaded")
+        }
     };
     text(TextProps {
         content,
@@ -185,9 +202,9 @@ pub fn build() -> Node {
         if open {
             let tones = FormItemProps::new(
                 requiem_i18n::t!("emoji-style-menu-skin-tone"),
-                div()
-                    .class(cls::TONES)
-                    .children(emoji_skin::TONES.map(|t| tone_item(t, t == tone))),
+                div().class(cls::TONES).children(
+                    emoji_skin::TONES.map(|t| tone_item(t, t == tone)),
+                ),
             )
             .build();
 
@@ -206,7 +223,9 @@ pub fn build() -> Node {
                     SELECT_QUERY.with(|query| query.set(Some(typed)));
                     SELECT_ACTIVE.with(|active| active.set(0));
                 }),
-                on_active: Rc::new(|row| SELECT_ACTIVE.with(|active| active.set(row))),
+                on_active: Rc::new(|row| {
+                    SELECT_ACTIVE.with(|active| active.set(row))
+                }),
             };
             let select = SelectProps::new(
                 || {
@@ -230,8 +249,11 @@ pub fn build() -> Node {
             .selected(picked.key().to_string())
             .open(SELECT_OPEN.with(Signal::get))
             .build();
-            let style =
-                FormItemProps::new(requiem_i18n::t!("emoji-style-menu-style"), select).build();
+            let style = FormItemProps::new(
+                requiem_i18n::t!("emoji-style-menu-style"),
+                select,
+            )
+            .build();
 
             let (side, shift) = PLACEMENT.with(Cell::get);
             let popover = BasePopoverProps::new(vec![tones, style])

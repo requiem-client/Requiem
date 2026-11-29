@@ -1,45 +1,49 @@
-use std::cell::{
-    Cell,
-    RefCell,
+use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
+    rc::Rc,
 };
-use std::rc::Rc;
 
 use skia_safe::Color;
 
-use super::container::div;
-use super::text::{
-    TextProps,
-    text,
-};
-use crate::classes::text_input as classes_text_input;
-use crate::colors::{
-    TEXT_SECONDARY,
-    TEXT_STRONG,
-};
-use crate::font_system::TextFonts;
-use crate::node::Node;
-use crate::signal::Signal;
-use crate::widget::primitives::{
-    AutocompleteTrigger,
-    ButtonWidget,
-    DynamicAutocomplete,
-    EmojiProvider,
-    MarkdownFeatures,
-    TextInputWidget,
-    TextWidget,
-};
-use crate::widget::{
-    Widget,
-    primitives,
+use super::{
+    container::div,
+    text::{
+        TextProps,
+        text,
+    },
 };
 use crate::{
+    classes::text_input as classes_text_input,
     colors,
+    colors::{
+        TEXT_SECONDARY,
+        TEXT_STRONG,
+    },
     event,
     font_system,
+    font_system::TextFonts,
     icon_handle,
+    node::Node,
     paint as crate_paint,
+    signal::Signal,
     style,
     widget,
+    widget::{
+        Widget,
+        primitives,
+        primitives::{
+            AutocompleteTrigger,
+            ButtonWidget,
+            DynamicAutocomplete,
+            EmojiProvider,
+            MarkdownFeatures,
+            TextInputWidget,
+            TextWidget,
+        },
+    },
 };
 
 #[derive(Default)]
@@ -74,9 +78,13 @@ impl<F: FnMut(bool) + 'static> From<F> for OnFocusChange {
 
 #[derive(Default)]
 /// Key, Shift, current text. Return `true` to consume the key.
-pub struct KeyHook(pub Option<Box<dyn FnMut(event::NamedKey, bool, &str) -> bool>>);
+pub struct KeyHook(
+    pub Option<Box<dyn FnMut(event::NamedKey, bool, &str) -> bool>>,
+);
 
-impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F> for KeyHook {
+impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F>
+    for KeyHook
+{
     fn from(f: F) -> Self {
         KeyHook(Some(Box::new(f)))
     }
@@ -436,7 +444,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             if trailing.is_some() { 0.0 } else { 12.0 },
         ));
         let widget = widget.with_insets(left, right);
-        let mut inner = Node::new("div", widget).class(classes_text_input::INPUT_INNER);
+        let mut inner =
+            Node::new("div", widget).class(classes_text_input::INPUT_INNER);
         if autofocus {
             inner = inner.wants_focus();
         }
@@ -445,11 +454,15 @@ pub fn text_input(props: TextInputProps) -> Node {
             .class(classes_text_input::INPUT_ROW)
             .focus_ring_host();
         if let Some(leading) = leading {
-            row = row.class(classes_text_input::HAS_LEADING).child(leading);
+            row = row
+                .class(classes_text_input::HAS_LEADING)
+                .child(leading);
         }
         row = row.child(inner);
         if let Some(trailing) = trailing {
-            row = row.class(classes_text_input::HAS_TRAILING).child(trailing);
+            row = row
+                .class(classes_text_input::HAS_TRAILING)
+                .child(trailing);
         }
         state_classes(row)
     } else {
@@ -466,7 +479,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             node = node.wants_focus();
         }
         if multiline {
-            node = node.style(format!("height: {}px", 26 + 21 * rows.unwrap_or(3)));
+            node = node
+                .style(format!("height: {}px", 26 + 21 * rows.unwrap_or(3)));
         }
         node
     };
@@ -478,11 +492,17 @@ pub fn text_input(props: TextInputProps) -> Node {
             CharCountWidget::new(count, max_length.unwrap_or(0), &fonts),
         )
     });
-    if error.is_none() && helper_text.is_none() && counter.is_none() && !has_error {
+    if error.is_none()
+        && helper_text.is_none()
+        && counter.is_none()
+        && !has_error
+    {
         return input_box;
     }
 
-    let mut field = div().class(classes_text_input::FIELD).child(input_box);
+    let mut field = div()
+        .class(classes_text_input::FIELD)
+        .child(input_box);
     if error.is_some() || helper_text.is_some() || counter.is_some() {
         let mut helper_row = div().class(classes_text_input::HELPER_ROW);
         let mut left = div().class(classes_text_input::HELPER_TEXT);
@@ -502,7 +522,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             helper_row = helper_row.child(counter);
         }
         if disabled {
-            helper_row = helper_row.class(classes_text_input::INPUT_BOX_DISABLED);
+            helper_row =
+                helper_row.class(classes_text_input::INPUT_BOX_DISABLED);
         }
         field = field.child(helper_row);
     }
@@ -515,13 +536,19 @@ pub fn input_accessory(
 ) -> Node {
     Node::new("button", ButtonWidget::new().with_on_click(on_click))
         .class(classes_text_input::ACCESSORY)
-        .child(super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::ACCESSORY_ICON))
+        .child(
+            super::icon::icon(icon_path, TEXT_STRONG)
+                .class(classes_text_input::ACCESSORY_ICON),
+        )
 }
 
 pub fn input_leading_icon(icon_path: impl icon_handle::IconPath) -> Node {
-    div().class(classes_text_input::LEADING_ICON).child(
-        super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::LEADING_ICON_GLYPH),
-    )
+    div()
+        .class(classes_text_input::LEADING_ICON)
+        .child(
+            super::icon::icon(icon_path, TEXT_STRONG)
+                .class(classes_text_input::LEADING_ICON_GLYPH),
+        )
 }
 
 struct CharCountWidget {
@@ -581,7 +608,9 @@ impl Widget for CharCountWidget {
                 .borrow_mut()
                 .set_text(format!("{n}/ {}", self.max));
         }
-        self.label.borrow().paint(canvas, rect, style);
+        self.label
+            .borrow()
+            .paint(canvas, rect, style);
     }
 }
 

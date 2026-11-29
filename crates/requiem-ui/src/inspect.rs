@@ -1,16 +1,16 @@
-use std::cell::{
-    Cell,
-    RefCell,
-};
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{
-    Hash,
-    Hasher,
-};
-use std::rc::Rc;
 use std::{
+    cell::{
+        Cell,
+        RefCell,
+    },
     collections,
+    collections::hash_map::DefaultHasher,
+    hash::{
+        Hash,
+        Hasher,
+    },
     mem,
+    rc::Rc,
 };
 
 use skia_safe::{
@@ -26,22 +26,22 @@ use slotmap::{
     KeyData,
 };
 
-use crate::signal::{
-    Signal,
-    signal,
-};
-use crate::style::cascade::{
-    self,
-    MatchedRule,
-};
-use crate::widget::{
-    AbsoluteRect,
-    WidgetId,
-    WidgetTree,
-};
 use crate::{
     paint,
+    signal::{
+        Signal,
+        signal,
+    },
     style,
+    style::cascade::{
+        self,
+        MatchedRule,
+    },
+    widget::{
+        AbsoluteRect,
+        WidgetId,
+        WidgetTree,
+    },
 };
 
 pub const EXCLUDED_DOM_ID: &str = "devtools-panel";
@@ -266,7 +266,9 @@ pub fn service(tree: &WidgetTree) -> bool {
     if want_snapshot {
         let next = take_snapshot(tree);
 
-        if SNAPSHOT.with(|s| s.with_untracked(|prev| prev.as_deref() != Some(&next))) {
+        if SNAPSHOT
+            .with(|s| s.with_untracked(|prev| prev.as_deref() != Some(&next)))
+        {
             SNAPSHOT.with(|s| s.set(Some(Rc::new(next))));
             published = true;
         }
@@ -296,7 +298,12 @@ fn short(text: &str) -> String {
         .map(|c| if c == '\n' { ' ' } else { c })
         .collect();
     if flat.chars().count() > 60 {
-        format!("{}…", flat.chars().take(60).collect::<String>())
+        format!(
+            "{}…",
+            flat.chars()
+                .take(60)
+                .collect::<String>()
+        )
     } else {
         flat
     }
@@ -340,7 +347,8 @@ fn take_snapshot(tree: &WidgetTree) -> Snapshot {
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return;
         }
-        out.nodes.push(entry_of(tree, id, depth));
+        out.nodes
+            .push(entry_of(tree, id, depth));
         out.total += 1;
         for &child in &tree.nodes[id].children {
             walk(tree, child, depth + 1, out);
@@ -488,7 +496,10 @@ fn node_details(
 ) -> Option<Details> {
     let node = tree.nodes.get(id)?;
     let rects = paint::all_absolute_rects(tree);
-    let rect = rects.get(&id).copied().unwrap_or_default();
+    let rect = rects
+        .get(&id)
+        .copied()
+        .unwrap_or_default();
     let layout = &node.layout;
     let box_model = BoxModel {
         width: layout.size.width,
@@ -537,12 +548,16 @@ fn node_details(
     push(
         &mut props,
         "hovered",
-        tree.hovered_path.contains(&id).to_string(),
+        tree.hovered_path
+            .contains(&id)
+            .to_string(),
     );
     push(
         &mut props,
         "active",
-        tree.active_path.contains(&id).to_string(),
+        tree.active_path
+            .contains(&id)
+            .to_string(),
     );
     push(
         &mut props,
@@ -552,7 +567,9 @@ fn node_details(
     push(
         &mut props,
         "text input",
-        node.widget.wants_text_input().to_string(),
+        node.widget
+            .wants_text_input()
+            .to_string(),
     );
     push(
         &mut props,
@@ -620,7 +637,8 @@ pub fn pick_hover(
     x: f32,
     y: f32,
 ) {
-    let hit = paint::hit_test_all(tree, x, y).filter(|&id| !inside_panel(tree, id));
+    let hit =
+        paint::hit_test_all(tree, x, y).filter(|&id| !inside_panel(tree, id));
     set_highlight(hit.map(raw));
 }
 
@@ -774,7 +792,11 @@ fn paint_outlines(
         }
         if let Some(rect) = rects.get(&id) {
             if rect.width > 0.0 && rect.height > 0.0 {
-                let hsv = skia_safe::HSV::from(((depth * 47 % 360) as f32, 0.65, 1.0));
+                let hsv = skia_safe::HSV::from((
+                    (depth * 47 % 360) as f32,
+                    0.65,
+                    1.0,
+                ));
                 let c = hsv.to_color(150);
                 paint.set_color(c);
                 canvas.draw_rect(

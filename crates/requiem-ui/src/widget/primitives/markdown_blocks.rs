@@ -52,11 +52,17 @@ fn parse_blocks(
     let mut pos = 0usize;
 
     while pos < text.len() {
-        let line_end = text[pos..].find('\n').map_or(text.len(), |rel| pos + rel);
-        let line_start_char = text[pos..].trim_start_matches(' ').chars().next();
+        let line_end = text[pos..]
+            .find('\n')
+            .map_or(text.len(), |rel| pos + rel);
+        let line_start_char = text[pos..]
+            .trim_start_matches(' ')
+            .chars()
+            .next();
         let found = match line_start_char {
             Some('#') if allow_heading => match_heading(text, pos),
-            Some('-') => match_subtext(text, pos).or_else(|| match_list(text, pos, level, quotes)),
+            Some('-') => match_subtext(text, pos)
+                .or_else(|| match_list(text, pos, level, quotes)),
             Some('*') | Some('0'..='9') => match_list(text, pos, level, quotes),
             Some('>') if quotes => match_quote(text, pos),
             _ => None,
@@ -102,7 +108,9 @@ fn match_quote(
     let mut lines: Vec<&str> = Vec::new();
     let mut end = pos;
     while end < text.len() {
-        let line_end = text[end..].find('\n').map_or(text.len(), |rel| end + rel);
+        let line_end = text[end..]
+            .find('\n')
+            .map_or(text.len(), |rel| end + rel);
         let line = text[end..line_end].trim_start_matches(' ');
         match line.strip_prefix("> ") {
             Some(rest) if !line.starts_with(">>> ") => lines.push(rest),
@@ -122,21 +130,34 @@ fn match_heading(
     while bytes.get(i) == Some(&b' ') {
         i += 1;
     }
-    let hashes = bytes[i..].iter().take_while(|b| **b == b'#').count();
+    let hashes = bytes[i..]
+        .iter()
+        .take_while(|b| **b == b'#')
+        .count();
     if !(1..=3).contains(&hashes) {
         return None;
     }
     i += hashes;
 
     let after_hashes = i;
-    while text[i..].chars().next().is_some_and(char::is_whitespace) {
-        i += text[i..].chars().next().map_or(1, char::len_utf8);
+    while text[i..]
+        .chars()
+        .next()
+        .is_some_and(char::is_whitespace)
+    {
+        i += text[i..]
+            .chars()
+            .next()
+            .map_or(1, char::len_utf8);
     }
     if i == after_hashes || i >= text.len() {
         return None;
     }
 
-    let more_hashes = bytes[i..].iter().take_while(|b| **b == b'#').count();
+    let more_hashes = bytes[i..]
+        .iter()
+        .take_while(|b| **b == b'#')
+        .count();
     if (1..=3).contains(&more_hashes)
         && text[i + more_hashes..]
             .chars()
@@ -145,20 +166,32 @@ fn match_heading(
     {
         return None;
     }
-    let line_end = text[i..].find('\n').map_or(text.len(), |rel| i + rel);
+    let line_end = text[i..]
+        .find('\n')
+        .map_or(text.len(), |rel| i + rel);
 
     let line = &text[i..line_end];
     let mut content = line.trim_end().trim_end_matches('#');
     if content.is_empty() {
-        content = &line[..line.chars().next().map_or(0, char::len_utf8)];
+        content = &line[..line
+            .chars()
+            .next()
+            .map_or(0, char::len_utf8)];
     }
 
     let end = if line_end >= text.len() {
         text.len()
     } else {
         let mut j = line_end;
-        while text[j..].chars().next().is_some_and(char::is_whitespace) {
-            j += text[j..].chars().next().map_or(1, char::len_utf8);
+        while text[j..]
+            .chars()
+            .next()
+            .is_some_and(char::is_whitespace)
+        {
+            j += text[j..]
+                .chars()
+                .next()
+                .map_or(1, char::len_utf8);
         }
         if j >= text.len() {
             text.len()
@@ -191,11 +224,16 @@ fn match_subtext(
         return None;
     }
     i += 2;
-    let spaces = bytes[i..].iter().take_while(|b| **b == b' ').count();
+    let spaces = bytes[i..]
+        .iter()
+        .take_while(|b| **b == b' ')
+        .count();
     if spaces == 0 {
         return None;
     }
-    let line_end = text[i..].find('\n').map_or(text.len(), |rel| i + rel);
+    let line_end = text[i..]
+        .find('\n')
+        .map_or(text.len(), |rel| i + rel);
 
     let mut content_start = i + spaces;
     if content_start >= line_end {
@@ -215,7 +253,11 @@ fn match_subtext(
         line_end
     };
     Some((
-        Block::Subtext(text[content_start..line_end].trim().to_string()),
+        Block::Subtext(
+            text[content_start..line_end]
+                .trim()
+                .to_string(),
+        ),
         end,
     ))
 }
@@ -225,7 +267,10 @@ fn marker_len(s: &str) -> Option<usize> {
     match bytes.first()? {
         b'*' | b'-' => Some(1),
         b'0'..=b'9' => {
-            let digits = bytes.iter().take_while(|b| b.is_ascii_digit()).count();
+            let digits = bytes
+                .iter()
+                .take_while(|b| b.is_ascii_digit())
+                .count();
             (bytes.get(digits) == Some(&b'.')).then_some(digits + 1)
         }
         _ => None,
@@ -236,7 +281,10 @@ fn starts_item(
     line: &str,
     indent: usize,
 ) -> bool {
-    let spaces = line.bytes().take_while(|b| *b == b' ').count();
+    let spaces = line
+        .bytes()
+        .take_while(|b| *b == b' ')
+        .count();
     (indent..=indent + 1).contains(&spaces)
         && marker_len(&line[spaces..])
             .is_some_and(|m| line.as_bytes().get(spaces + m) == Some(&b' '))
@@ -252,7 +300,10 @@ fn match_list(
         return None;
     }
     let rest = &text[pos..];
-    let indent = rest.bytes().take_while(|b| *b == b' ').count();
+    let indent = rest
+        .bytes()
+        .take_while(|b| *b == b' ')
+        .count();
     let marker = marker_len(&rest[indent..])?;
     if rest.as_bytes().get(indent + marker) != Some(&b' ') {
         return None;
@@ -276,7 +327,11 @@ fn match_list(
         let continues = tail.starts_with(' ')
             || (tail.starts_with(indent_str)
                 && starts_item(tail, indent)
-                && tail.bytes().take_while(|b| *b == b' ').count() == indent);
+                && tail
+                    .bytes()
+                    .take_while(|b| *b == b' ')
+                    .count()
+                    == indent);
         if !continues {
             break next;
         }
@@ -303,16 +358,25 @@ fn match_list(
 
     let mut raw_items: Vec<String> = Vec::new();
     for line in list_text.split_inclusive('\n') {
-        if raw_items.is_empty() || starts_item(line.trim_end_matches('\n'), indent) {
+        if raw_items.is_empty()
+            || starts_item(line.trim_end_matches('\n'), indent)
+        {
             raw_items.push(String::new());
         }
-        raw_items.last_mut().expect("just pushed").push_str(line);
+        raw_items
+            .last_mut()
+            .expect("just pushed")
+            .push_str(line);
     }
     let items = raw_items
         .iter()
         .map(|raw| {
-            let spaces = raw.bytes().take_while(|b| *b == b' ').count();
-            let after_marker = marker_len(&raw[spaces..]).map_or(spaces, |m| spaces + m);
+            let spaces = raw
+                .bytes()
+                .take_while(|b| *b == b' ')
+                .count();
+            let after_marker =
+                marker_len(&raw[spaces..]).map_or(spaces, |m| spaces + m);
             let content_start = after_marker
                 + raw[after_marker..]
                     .bytes()

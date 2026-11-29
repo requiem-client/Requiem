@@ -1,12 +1,18 @@
-use std::cell::RefCell;
-use std::collections::HashSet;
+use std::{
+    cell::RefCell,
+    collections::HashSet,
+};
 
 thread_local! {
     static REQUESTED: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
 }
 
 pub fn request(key: &str) {
-    REQUESTED.with(|requested| requested.borrow_mut().insert(key.to_string()));
+    REQUESTED.with(|requested| {
+        requested
+            .borrow_mut()
+            .insert(key.to_string())
+    });
 }
 
 pub(crate) fn take(key: &str) -> bool {

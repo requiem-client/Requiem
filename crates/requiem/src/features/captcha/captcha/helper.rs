@@ -1,35 +1,37 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
-use std::io::{
-    BufRead,
-    Write,
-};
-use std::time::Duration;
 use std::{
     io,
+    io::{
+        BufRead,
+        Write,
+    },
     process,
     thread,
+    time::Duration,
 };
 
 use requiem_core::utils::prefs;
 use serde::Deserialize;
-use tao::dpi::{
-    LogicalPosition,
-    LogicalSize,
-};
-use tao::event::{
-    Event,
-    WindowEvent,
-};
-use tao::event_loop::{
-    ControlFlow,
-    EventLoopBuilder,
-};
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use tao::platform::unix::WindowExtUnix;
-use tao::window::{
-    Theme,
-    WindowBuilder,
+use tao::{
+    dpi::{
+        LogicalPosition,
+        LogicalSize,
+    },
+    event::{
+        Event,
+        WindowEvent,
+    },
+    event_loop::{
+        ControlFlow,
+        EventLoopBuilder,
+    },
+    window::{
+        Theme,
+        WindowBuilder,
+    },
 };
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 use wry::WebViewBuilderExtUnix;
@@ -91,21 +93,32 @@ pub fn run() -> i32 {
         let proxy = proxy.clone();
         thread::spawn(move || {
             let mut sink = String::new();
-            while stdin.lock().read_line(&mut sink).is_ok_and(|read| read > 0) {
+            while stdin
+                .lock()
+                .read_line(&mut sink)
+                .is_ok_and(|read| read > 0)
+            {
                 sink.clear();
             }
             let _ = proxy.send_event(Msg::ParentGone);
         });
     }
 
-    let (width, height) = event_loop.primary_monitor().map_or(WINDOW_SIZE, |monitor| {
-        let scale = monitor.scale_factor();
-        let screen = monitor.size();
-        (
-            WINDOW_SIZE.0.min(screen.width as f64 / scale - 48.0),
-            WINDOW_SIZE.1.min(screen.height as f64 / scale - 96.0),
-        )
-    });
+    let (width, height) =
+        event_loop
+            .primary_monitor()
+            .map_or(WINDOW_SIZE, |monitor| {
+                let scale = monitor.scale_factor();
+                let screen = monitor.size();
+                (
+                    WINDOW_SIZE
+                        .0
+                        .min(screen.width as f64 / scale - 48.0),
+                    WINDOW_SIZE
+                        .1
+                        .min(screen.height as f64 / scale - 96.0),
+                )
+            });
     let mut window = WindowBuilder::new()
         .with_title(requiem_i18n::t!("captcha-title"))
         .with_inner_size(LogicalSize::new(width, height))
@@ -128,8 +141,11 @@ pub fn run() -> i32 {
         Err(err) => return unavailable(format!("no window: {err}")),
     };
 
-    let mut context = WebContext::new(prefs::config_dir().map(|dir| dir.join("captcha-webview")));
-    let origin_url = format!("{}/robots.txt", request.origin.trim_end_matches('/'));
+    let mut context = WebContext::new(
+        prefs::config_dir().map(|dir| dir.join("captcha-webview")),
+    );
+    let origin_url =
+        format!("{}/robots.txt", request.origin.trim_end_matches('/'));
     let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_background_color(BACKGROUND)
         .with_url(origin_url.clone())
@@ -150,7 +166,13 @@ pub fn run() -> i32 {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     let webview = builder.build(&window);
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let webview = { builder.build_gtk(window.default_vbox().expect("tao windows have a vbox")) };
+    let webview = {
+        builder.build_gtk(
+            window
+                .default_vbox()
+                .expect("tao windows have a vbox"),
+        )
+    };
     let webview = match webview {
         Ok(webview) => webview,
         Err(err) => return unavailable(format!("no webview: {err}")),
@@ -237,7 +259,8 @@ fn unavailable(reason: String) -> i32 {
     eprintln!("captcha: {reason}");
     println!(
         "{}",
-        serde_json::to_string(&Response::Unavailable { reason }).expect("a response serializes")
+        serde_json::to_string(&Response::Unavailable { reason })
+            .expect("a response serializes")
     );
     EXIT_UNAVAILABLE
 }

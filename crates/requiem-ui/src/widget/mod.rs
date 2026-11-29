@@ -2,15 +2,15 @@ pub mod anchor;
 pub mod anim;
 pub mod primitives;
 
-use std::any::Any;
-use std::collections::{
-    HashMap,
-    HashSet,
-};
-use std::rc::Rc;
 use std::{
     any,
+    any::Any,
+    collections::{
+        HashMap,
+        HashSet,
+    },
     path,
+    rc::Rc,
 };
 
 use skia_safe::Canvas;
@@ -20,34 +20,34 @@ use slotmap::{
 };
 use taffy::prelude::*;
 
-use crate::event::{
-    CursorIcon,
-    EventResult,
-    UiEvent,
-};
-use crate::node::{
-    ClassBinding,
-    ImageBinding,
-    Node,
-    Retain,
-};
-use crate::signal::{
-    Effect,
-    Signal,
-};
-use crate::style::{
-    ComputedStyle,
-    animation,
-    cascade,
-    parser,
-    transition,
-};
 use crate::{
     control,
+    event::{
+        CursorIcon,
+        EventResult,
+        UiEvent,
+    },
     node,
+    node::{
+        ClassBinding,
+        ImageBinding,
+        Node,
+        Retain,
+    },
     perf,
     signal,
+    signal::{
+        Effect,
+        Signal,
+    },
     style,
+    style::{
+        ComputedStyle,
+        animation,
+        cascade,
+        parser,
+        transition,
+    },
 };
 
 new_key_type! { pub struct WidgetId; }
@@ -72,7 +72,10 @@ impl AbsoluteRect {
         x: f32,
         y: f32,
     ) -> bool {
-        x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
+        x >= self.x
+            && x < self.x + self.width
+            && y >= self.y
+            && y < self.y + self.height
     }
 }
 
@@ -452,7 +455,12 @@ impl WidgetTree {
         root_style: ComputedStyle,
     ) -> Self {
         let mut nodes = SlotMap::with_key();
-        let root = nodes.insert(WidgetNode::new(root_widget, root_style, "root", None));
+        let root = nodes.insert(WidgetNode::new(
+            root_widget,
+            root_style,
+            "root",
+            None,
+        ));
 
         Self {
             nodes,
@@ -544,9 +552,12 @@ impl WidgetTree {
         widget: Box<dyn Widget>,
         style: ComputedStyle,
     ) -> WidgetId {
-        let child = self
-            .nodes
-            .insert(WidgetNode::new(widget, style, tag, Some(parent)));
+        let child = self.nodes.insert(WidgetNode::new(
+            widget,
+            style,
+            tag,
+            Some(parent),
+        ));
         self.nodes[parent].children.push(child);
         self.mark_dirty(parent);
         child
@@ -570,14 +581,21 @@ impl WidgetTree {
         child: Node,
     ) -> WidgetId {
         if let Some(Retain::Reuse(key, version)) = child.retain {
-            if let Some(existing) = self.retained_pool.remove(&(key, version)) {
+            if let Some(existing) = self
+                .retained_pool
+                .remove(&(key, version))
+            {
                 self.nodes[existing].parent = Some(parent);
-                self.nodes[parent].children.push(existing);
+                self.nodes[parent]
+                    .children
+                    .push(existing);
 
                 self.mark_dirty(parent);
                 return existing;
             }
-            log::warn!("a reused row ({key}, {version}) was not in the pool: it is shown empty");
+            log::warn!(
+                "a reused row ({key}, {version}) was not in the pool: it is shown empty"
+            );
         }
         self.mount(parent, child)
     }
@@ -631,7 +649,9 @@ impl WidgetTree {
         }
         for (id, tag) in lifted {
             if let Some(parent) = self.nodes[id].parent.take() {
-                self.nodes[parent].children.retain(|&c| c != id);
+                self.nodes[parent]
+                    .children
+                    .retain(|&c| c != id);
             }
             self.retained_pool.insert(tag, id);
         }
@@ -641,7 +661,11 @@ impl WidgetTree {
         if self.retained_pool.is_empty() {
             return;
         }
-        let leftovers: Vec<WidgetId> = self.retained_pool.drain().map(|(_, id)| id).collect();
+        let leftovers: Vec<WidgetId> = self
+            .retained_pool
+            .drain()
+            .map(|(_, id)| id)
+            .collect();
         for id in leftovers {
             self.unmount(id);
         }
@@ -652,13 +676,19 @@ impl WidgetTree {
         parent: WidgetId,
         node: Node,
     ) -> WidgetId {
-        let id = self.add_child(parent, node.tag, node.widget, ComputedStyle::default());
+        let id = self.add_child(
+            parent,
+            node.tag,
+            node.widget,
+            ComputedStyle::default(),
+        );
         self.nodes[id].classes = node.classes;
         self.nodes[id].dom_id = node.dom_id;
         self.identify_widget(id);
         self.nodes[id].context_menu = node.context_menu;
         if let Some(css) = node.inline_style {
-            self.nodes[id].inline_style = parser::parse_inline_declarations(&css);
+            self.nodes[id].inline_style =
+                parser::parse_inline_declarations(&css);
             self.nodes[id].inline_style_source = Some(css);
         }
 
@@ -741,8 +771,9 @@ impl WidgetTree {
             move |tree| {
                 let value = signal.get();
                 if let Some(node) = tree.nodes.get_mut(id) {
-                    node.classes
-                        .retain(|c| c != &class_if_true && c != &class_if_false);
+                    node.classes.retain(|c| {
+                        c != &class_if_true && c != &class_if_false
+                    });
                     node.classes.push(if value {
                         class_if_true.clone()
                     } else {
@@ -797,16 +828,16 @@ impl WidgetTree {
 
                 if let Some(node) = tree.nodes.get_mut(id) {
                     if let Some(widget) = (&mut *node.widget as &mut dyn Any)
-                        .downcast_mut::<primitives::MessageTextWidget>()
-                    {
+                        .downcast_mut::<primitives::MessageTextWidget>(
+                    ) {
                         if widget.refresh_custom_emoji() {
                             tree.mark_dirty(id);
                         }
                         return;
                     }
                     if let Some(widget) = (&mut *node.widget as &mut dyn Any)
-                        .downcast_mut::<primitives::TextInputWidget>()
-                    {
+                        .downcast_mut::<primitives::TextInputWidget>(
+                    ) {
                         if widget.refresh_custom_emoji() {
                             tree.mark_dirty(id);
                         }
@@ -817,14 +848,14 @@ impl WidgetTree {
                 let swapped = match tree.nodes.get_mut(id) {
                     Some(node) => {
                         let widget = &mut *node.widget;
-                        if let Some(widget) =
-                            (widget as &mut dyn Any).downcast_mut::<primitives::ImageWidget>()
-                        {
+                        if let Some(widget) = (widget as &mut dyn Any)
+                            .downcast_mut::<primitives::ImageWidget>(
+                        ) {
                             widget.set_image(image);
                             true
-                        } else if let Some(widget) =
-                            (widget as &mut dyn Any).downcast_mut::<primitives::AvatarWidget>()
-                        {
+                        } else if let Some(widget) = (widget as &mut dyn Any)
+                            .downcast_mut::<primitives::AvatarWidget>(
+                        ) {
                             widget.set_image(image);
                             true
                         } else {
@@ -854,10 +885,13 @@ impl WidgetTree {
                 let value = text.get();
                 if let Some(node) = tree.nodes.get_mut(id) {
                     let any = &mut *node.widget as &mut dyn Any;
-                    if let Some(widget) = any.downcast_mut::<primitives::TextWidget>() {
+                    if let Some(widget) =
+                        any.downcast_mut::<primitives::TextWidget>()
+                    {
                         widget.set_text(value);
                         tree.mark_dirty(id);
-                    } else if let Some(widget) = any.downcast_mut::<primitives::MessageTextWidget>()
+                    } else if let Some(widget) =
+                        any.downcast_mut::<primitives::MessageTextWidget>()
                     {
                         widget.set_text(value);
                         tree.mark_dirty(id);
@@ -879,11 +913,16 @@ impl WidgetTree {
         widget: Box<dyn Widget>,
         style: ComputedStyle,
     ) -> WidgetId {
-        let child = self
-            .nodes
-            .insert(WidgetNode::new(widget, style, tag, Some(parent)));
+        let child = self.nodes.insert(WidgetNode::new(
+            widget,
+            style,
+            tag,
+            Some(parent),
+        ));
         let index = index.min(self.nodes[parent].children.len());
-        self.nodes[parent].children.insert(index, child);
+        self.nodes[parent]
+            .children
+            .insert(index, child);
         self.mark_dirty(parent);
         child
     }
@@ -906,7 +945,8 @@ impl WidgetTree {
         self.identify_widget(id);
         self.nodes[id].context_menu = node.context_menu;
         if let Some(css) = node.inline_style {
-            self.nodes[id].inline_style = parser::parse_inline_declarations(&css);
+            self.nodes[id].inline_style =
+                parser::parse_inline_declarations(&css);
             self.nodes[id].inline_style_source = Some(css);
         }
 
@@ -968,7 +1008,12 @@ impl WidgetTree {
         root: WidgetId,
     ) -> Option<TextFocusMemo> {
         let focused = self.focused?;
-        if !self.nodes.get(focused)?.widget.wants_text_input() {
+        if !self
+            .nodes
+            .get(focused)?
+            .widget
+            .wants_text_input()
+        {
             return None;
         }
         let mut path = Vec::new();
@@ -998,19 +1043,28 @@ impl WidgetTree {
     ) {
         let mut current = root;
         for index in &memo.path {
-            let Some(&next) = self.nodes.get(current).and_then(|n| n.children.get(*index)) else {
+            let Some(&next) = self
+                .nodes
+                .get(current)
+                .and_then(|n| n.children.get(*index))
+            else {
                 return;
             };
             current = next;
         }
-        if self.focused.is_some_and(|f| self.nodes.contains_key(f)) {
+        if self
+            .focused
+            .is_some_and(|f| self.nodes.contains_key(f))
+        {
             // The rebuilt input took focus as it mounted (a composer built focused), which
             // would otherwise leave its caret at the default end of the text.
             if self.focused == Some(current) {
-                if let (Some(caret), Some(node)) = (memo.caret, self.nodes.get_mut(current)) {
+                if let (Some(caret), Some(node)) =
+                    (memo.caret, self.nodes.get_mut(current))
+                {
                     if let Some(widget) = (&mut *node.widget as &mut dyn Any)
-                        .downcast_mut::<primitives::TextInputWidget>()
-                    {
+                        .downcast_mut::<primitives::TextInputWidget>(
+                    ) {
                         widget.set_caret_state(caret);
                         self.mark_dirty(current);
                     }
@@ -1027,7 +1081,8 @@ impl WidgetTree {
         node.widget.on_focus_change(true);
         if let (Some(caret), Some(widget)) = (
             memo.caret,
-            (&mut *node.widget as &mut dyn Any).downcast_mut::<primitives::TextInputWidget>(),
+            (&mut *node.widget as &mut dyn Any)
+                .downcast_mut::<primitives::TextInputWidget>(),
         ) {
             widget.set_caret_state(caret);
         }
@@ -1045,7 +1100,9 @@ impl WidgetTree {
         }
 
         if let Some(parent) = self.nodes[id].parent {
-            self.nodes[parent].children.retain(|&c| c != id);
+            self.nodes[parent]
+                .children
+                .retain(|&c| c != id);
             self.mark_dirty(parent);
         }
         self.nodes.remove(id);
@@ -1077,8 +1134,18 @@ mod tests {
     fn unmount_removes_node_and_descendants() {
         let mut tree = test_tree();
         let root = tree.root;
-        let parent = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
-        let child = tree.add_child(parent, "div", Box::new(BoxWidget), ComputedStyle::default());
+        let parent = tree.add_child(
+            root,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
+        let child = tree.add_child(
+            parent,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
         tree.unmount(parent);
 
         assert!(!tree.nodes.contains_key(parent));
@@ -1090,7 +1157,12 @@ mod tests {
     fn unmount_clears_dangling_interaction_state() {
         let mut tree = test_tree();
         let root = tree.root;
-        let id = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
+        let id = tree.add_child(
+            root,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
         tree.focused = Some(id);
         tree.focus_scope = Some(id);
         tree.pointer_capture = Some(id);
@@ -1110,8 +1182,18 @@ mod tests {
     fn add_child_at_inserts_in_order() {
         let mut tree = test_tree();
         let root = tree.root;
-        let a = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
-        let c = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
+        let a = tree.add_child(
+            root,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
+        let c = tree.add_child(
+            root,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
         let b = tree.add_child_at(
             root,
             1,
@@ -1127,6 +1209,9 @@ mod tests {
     fn widget_trait_object_upcasts_to_any_for_downcasting() {
         let mut boxed: Box<dyn Widget> = Box::new(BoxWidget);
         let any: &mut dyn Any = &mut *boxed;
-        assert!(any.downcast_mut::<BoxWidget>().is_some());
+        assert!(
+            any.downcast_mut::<BoxWidget>()
+                .is_some()
+        );
     }
 }

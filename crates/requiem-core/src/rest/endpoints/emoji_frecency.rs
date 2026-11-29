@@ -1,25 +1,31 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
+use base64::{
+    Engine,
+    engine::general_purpose::STANDARD,
+};
 use serde_json::json;
 
-use super::favorite_gifs::{
-    FRECENCY_SETTINGS_TYPE,
-    SettingsResponse,
+use super::{
+    favorite_gifs::{
+        FRECENCY_SETTINGS_TYPE,
+        SettingsResponse,
+    },
+    protobuf::{
+        Field,
+        Reader,
+        put_bytes,
+        put_uint,
+        put_varint,
+    },
 };
-use super::protobuf::{
-    Field,
-    Reader,
-    put_bytes,
-    put_uint,
-    put_varint,
-};
-use crate::frecency::{
-    Frecency,
-    Item,
-};
-use crate::rest::{
-    HttpClient,
-    RestError,
+use crate::{
+    frecency::{
+        Frecency,
+        Item,
+    },
+    rest::{
+        HttpClient,
+        RestError,
+    },
 };
 
 const FIELD_EMOJI_REACTION_FRECENCY: u64 = 13;
@@ -27,11 +33,15 @@ const FIELD_EMOJI_FRECENCY: u64 = 6;
 
 const SYNCED_KEYS: usize = 100;
 
-pub async fn get_reaction_frecency(http: &HttpClient) -> Result<Frecency, RestError> {
+pub async fn get_reaction_frecency(
+    http: &HttpClient
+) -> Result<Frecency, RestError> {
     get_frecency(http, FIELD_EMOJI_REACTION_FRECENCY).await
 }
 
-pub async fn get_used_frecency(http: &HttpClient) -> Result<Frecency, RestError> {
+pub async fn get_used_frecency(
+    http: &HttpClient
+) -> Result<Frecency, RestError> {
     get_frecency(http, FIELD_EMOJI_FRECENCY).await
 }
 
@@ -48,7 +58,9 @@ async fn get_frecency(
         )
         .await?;
     let parsed: SettingsResponse = response.json().await?;
-    let bytes = STANDARD.decode(parsed.settings.trim()).unwrap_or_default();
+    let bytes = STANDARD
+        .decode(parsed.settings.trim())
+        .unwrap_or_default();
     Ok(decode_frecency(field, &bytes))
 }
 
@@ -156,7 +168,9 @@ fn decode_entry(entry: &[u8]) -> Option<(String, Item)> {
     let mut r = Reader::new(entry);
     while let Some((field, value)) = r.next() {
         match (field, value) {
-            (1, Field::Bytes(b)) => key = Some(String::from_utf8_lossy(b).into_owned()),
+            (1, Field::Bytes(b)) => {
+                key = Some(String::from_utf8_lossy(b).into_owned())
+            }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);
                 while let Some((field, value)) = v.next() {
@@ -194,7 +208,8 @@ mod tests {
         frecency.track("thumbsup", NOW - 5);
         frecency.track("thumbsup", NOW);
         frecency.track("1234567890", NOW);
-        let decoded = decode_reaction_frecency(&encode_reaction_frecency(&frecency, NOW));
+        let decoded =
+            decode_reaction_frecency(&encode_reaction_frecency(&frecency, NOW));
         assert_eq!(decoded, frecency);
     }
 
