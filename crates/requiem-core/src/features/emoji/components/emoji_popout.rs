@@ -80,7 +80,7 @@ pub fn open(
             kind: click.kind,
             anchor: click.rect,
             guild_id,
-        }))
+        }));
     });
 }
 

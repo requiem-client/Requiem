@@ -152,7 +152,7 @@ fn open(
         open.set(Some(Open {
             channel_id,
             context,
-        }))
+        }));
     });
     if context == Context::Modal {
         MODAL.with(Dialog::open);
@@ -166,7 +166,7 @@ pub fn close() {
             ..
         }) => {
             MODAL.with(|modal| {
-                modal.close_then(|| OPEN.with(|open| open.set(None)))
+                modal.close_then(|| OPEN.with(|open| open.set(None)));
             });
         }
         _ => OPEN.with(|open| open.set(None)),
@@ -431,7 +431,7 @@ fn load_archived(
                         }
                         Err(_) => a.has_more = false,
                     }
-                })
+                });
             });
         },
     );
@@ -469,7 +469,7 @@ fn absorb(
             for message in &page.most_recent_messages {
                 recent.insert(message.channel_id, message.clone());
             }
-        })
+        });
     });
     page.threads
         .iter()

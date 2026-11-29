@@ -171,7 +171,7 @@ async fn upload_one(
             {
                 Ok(UploadStatus::Complete) => return Ok(slot.upload_filename),
                 Ok(UploadStatus::ResumeFrom(received)) => {
-                    from = received.min(file.size)
+                    from = received.min(file.size);
                 }
                 Err(err) => {
                     log::warn!(
@@ -425,7 +425,7 @@ mod tests {
         let sink = progress.clone();
         offline_client()
             .put_file(&url, &path, data.len() as u64, 0, move |sent| {
-                sink.lock().unwrap().push(sent)
+                sink.lock().unwrap().push(sent);
             })
             .await
             .unwrap();

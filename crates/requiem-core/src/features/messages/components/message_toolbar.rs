@@ -168,7 +168,7 @@ fn build(
                     menu::copy_with_toast(
                         id.clone(),
                         &requiem_i18n::t!("context-menus-id-copied"),
-                    )
+                    );
                 })),
             ));
         }
@@ -180,7 +180,7 @@ fn build(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             })),
         ));
 
@@ -210,7 +210,7 @@ fn build(
                         message_id,
                         pinned,
                         app::shift_held(),
-                    )
+                    );
                 })),
             ));
         }
@@ -263,7 +263,7 @@ fn build(
                 &emoji,
                 mine,
                 endpoints_reactions::LOCATION_HOVER_BAR,
-            )
+            );
         });
         bar = bar.child(button(&label, content, Some(on_click)));
     }
@@ -277,7 +277,7 @@ fn build(
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::MESSAGE_TOOLBAR_BTN.to_string()])
         .on_click_at(move |rect: AbsoluteRect| {
-            reactions::open_picker(channel_id, guild_id, message_id, rect)
+            reactions::open_picker(channel_id, guild_id, message_id, rect);
         })
         .build()
         .child(glyph(EMOJI_SLIGHTLY_SMILING_FACE));
@@ -300,7 +300,7 @@ fn build(
             &requiem_i18n::t!("message-toolbar-edit"),
             glyph(PENCIL),
             Some(Rc::new(move || {
-                message_edit::start(channel_id, message_id, &content)
+                message_edit::start(channel_id, message_id, &content);
             })),
         ));
     } else if can_reply {
@@ -333,7 +333,7 @@ fn build(
                     message_id,
                     app::shift_held(),
                     false,
-                )
+                );
             })),
         ));
         return div()

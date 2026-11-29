@@ -361,10 +361,10 @@ impl VoiceStateStore {
                     } else {
                         Sound::UserJoin
                     },
-                )
+                );
             }
             RtcState::Disconnected if before.0 != RtcState::Disconnected => {
-                sounds::play(Sound::Disconnect)
+                sounds::play(Sound::Disconnect);
             }
             _ => {}
         }
@@ -377,7 +377,7 @@ impl VoiceStateStore {
             }
             match state {
                 RtcState::RtcConnected if was != RtcState::RtcConnected => {
-                    rtc.connected_at = Some(Instant::now())
+                    rtc.connected_at = Some(Instant::now());
                 }
                 RtcState::RtcConnected => {}
                 RtcState::Disconnected => *rtc = Rtc::default(),
@@ -478,7 +478,7 @@ impl VoiceStateStore {
                             entry.voice_start_time = start;
                         }
                     }
-                })
+                });
             }
             Action::RtcConnectionState {
                 state,
@@ -499,7 +499,7 @@ impl VoiceStateStore {
                     } else {
                         s.remove(user_id);
                     }
-                })
+                });
             }
             Action::VoiceVideo { user_id, active } => self.video.update(|v| {
                 if *active {

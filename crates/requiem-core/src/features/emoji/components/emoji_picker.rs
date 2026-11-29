@@ -411,7 +411,7 @@ impl CustomEmojiSource {
             backend: env.backend.clone(),
             image_tick: image_tick.clone(),
             on_pick_used: Some(Rc::new(move |picked| {
-                emoji_usage::track(&used_env, picked)
+                emoji_usage::track(&used_env, picked);
             })),
             data: Rc::new(LazyEmoji {
                 build: Box::new(build),
@@ -1350,7 +1350,7 @@ fn build_grid(
             let inner = on_pick;
             Rc::new(move |text, keep_open| {
                 used(&text);
-                inner(text, keep_open)
+                inner(text, keep_open);
             })
         }
         None => on_pick,
@@ -1834,7 +1834,7 @@ fn build_tile(
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![emoji_picker::PICKER_TILE.to_string()])
         .on_click_shift(move |shift: bool| {
-            on_pick(emoji.as_str().to_string(), shift)
+            on_pick(emoji.as_str().to_string(), shift);
         })
         .on_hover_change(move |now_hovered: bool| {
             if now_hovered {

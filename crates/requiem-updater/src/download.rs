@@ -69,7 +69,7 @@ pub async fn download(
                 return Ok(finished);
             }
             Err(Attempt::Retryable(reason)) => {
-                reasons.push(format!("{url}: {reason}"))
+                reasons.push(format!("{url}: {reason}"));
             }
 
             Err(Attempt::Corrupt(reason)) => {

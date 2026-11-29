@@ -491,7 +491,7 @@ impl runtime::Runtime for QosRuntime {
         &self,
         future: pin::Pin<Box<dyn future::Future<Output = ()> + '_>>,
     ) {
-        self.0.block_on(future)
+        self.0.block_on(future);
     }
 
     fn yield_now(

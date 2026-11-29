@@ -193,7 +193,7 @@ fn pick_image(
     };
     match prepare_upload(&path, target, keep_animation) {
         Ok(upload) => {
-            open_dialog(settings_ui, ProfileDialog::Image { target, upload })
+            open_dialog(settings_ui, ProfileDialog::Image { target, upload });
         }
         Err(err) => log::warn!("couldn't use {}: {err}", path.display()),
     }
@@ -210,7 +210,7 @@ fn catalog_button(
         .size(ButtonSize::Small)
         .label(text.to_string())
         .on_click(move || {
-            open_dialog(&settings_ui, ProfileDialog::Catalog(kind))
+            open_dialog(&settings_ui, ProfileDialog::Catalog(kind));
         })
         .build()
 }
@@ -266,7 +266,7 @@ fn apply_color(
                 d.theme_colors
                     .unwrap_or(ProfileDraft::DEFAULT_THEME)
                     .1,
-            ))
+            ));
         }
         ColorTarget::ThemeAccent => {
             d.theme_colors = Some((
@@ -274,13 +274,13 @@ fn apply_color(
                     .unwrap_or(ProfileDraft::DEFAULT_THEME)
                     .0,
                 rgb,
-            ))
+            ));
         }
         ColorTarget::PreviewPrimary => {
-            d.preview_theme = Some((rgb, d.preview_colors().1))
+            d.preview_theme = Some((rgb, d.preview_colors().1));
         }
         ColorTarget::PreviewAccent => {
-            d.preview_theme = Some((d.preview_colors().0, rgb))
+            d.preview_theme = Some((d.preview_colors().0, rgb));
         }
     });
 }
@@ -310,7 +310,7 @@ fn color_field(
                 } else {
                     Some(target)
                 }
-            })
+            });
         }
     };
     let swatch = ButtonProps::default()
@@ -454,7 +454,7 @@ fn build_bio(
             let dismiss = open.clone();
             div().children([
                 components::anchored_popover_backdrop(move || {
-                    dismiss.set(false)
+                    dismiss.set(false);
                 }),
                 Node::new("div", PopoverPanelWidget::new()).child(panel),
             ])
@@ -604,7 +604,7 @@ pub fn build_page(
                             ProfileTab::PerServer
                         };
                         ui.profile_server_select_open = false;
-                    })
+                    });
                 }) as Rc<dyn Fn(String)>
             }),
     );
@@ -701,7 +701,7 @@ fn build_main_tab(
                     ButtonVariant::Primary,
                     requiem_i18n::t!("profile-settings-change-avatar"),
                     move || {
-                        pick_image(&settings_ui, ImageTarget::Avatar, nitro)
+                        pick_image(&settings_ui, ImageTarget::Avatar, nitro);
                     },
                 )
                 .size(ButtonSize::Small)
@@ -716,7 +716,7 @@ fn build_main_tab(
                         ButtonVariant::Secondary,
                         requiem_i18n::t!("profile-settings-remove-avatar"),
                         move || {
-                            draft.update(|d| d.avatar = PendingImage::Removed)
+                            draft.update(|d| d.avatar = PendingImage::Removed);
                         },
                     )
                     .size(ButtonSize::Small)
@@ -824,7 +824,7 @@ fn build_main_tab(
                         ButtonVariant::Primary,
                         requiem_i18n::t!("profile-settings-change-banner"),
                         move || {
-                            pick_image(&settings_ui, ImageTarget::Banner, true)
+                            pick_image(&settings_ui, ImageTarget::Banner, true);
                         },
                     )
                     .size(ButtonSize::Small)
@@ -840,8 +840,8 @@ fn build_main_tab(
                             requiem_i18n::t!("profile-settings-remove-banner"),
                             move || {
                                 draft.update(|d| {
-                                    d.banner = PendingImage::Removed
-                                })
+                                    d.banner = PendingImage::Removed;
+                                });
                             },
                         )
                         .size(ButtonSize::Small)
@@ -1177,8 +1177,8 @@ fn build_upsell(
         ButtonProps::new(ButtonVariant::Primary, text, move || {
             settings_ui.update(|ui| {
                 ui.category =
-                    requiem_i18n::key!("settings-modal-nitro").to_string()
-            })
+                    requiem_i18n::key!("settings-modal-nitro").to_string();
+            });
         })
         .size(ButtonSize::Small)
         .build()
@@ -1264,7 +1264,7 @@ fn build_upsell(
             draft.update(|d| {
                 d.preview_preset = (d.preview_preset + 1) % PRESETS.len();
                 d.preview_theme = None;
-            })
+            });
         }
     };
     let preset_row = live(draft, {
@@ -1342,8 +1342,8 @@ fn build_server_tab(
             move || {
                 settings_ui.update(|ui| {
                     ui.profile_server_select_open =
-                        !ui.profile_server_select_open
-                })
+                        !ui.profile_server_select_open;
+                });
             }
         },
         {
@@ -1521,7 +1521,7 @@ pub fn build_bottom_bar(
                             .to_string(),
                     )
                     .on_click(move || {
-                        save(&draft, &state, &queries, http.as_ref())
+                        save(&draft, &state, &queries, http.as_ref());
                     })
                     .build()
             };
@@ -1539,8 +1539,8 @@ pub fn build_bottom_bar(
                 move || {
                     settings_ui.update(|ui| {
                         ui.category = requiem_i18n::key!("settings-modal-nitro")
-                            .to_string()
-                    })
+                            .to_string();
+                    });
                 }
             };
             let message = StackProps::horizontal()

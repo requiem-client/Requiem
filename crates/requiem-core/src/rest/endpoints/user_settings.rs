@@ -99,19 +99,19 @@ fn folder_from_message(message: &[u8]) -> FolderSetting {
             2 => {
                 folder.id = wrapped(&field)
                     .and_then(|f| f.value)
-                    .map(|v| v as i64)
+                    .map(|v| v as i64);
             }
             3 => {
                 folder.name = wrapped(&field)
                     .and_then(|f| f.payload)
                     .and_then(|p| str::from_utf8(p).ok())
                     .map(str::to_string)
-                    .filter(|name| !name.is_empty())
+                    .filter(|name| !name.is_empty());
             }
             4 => {
                 folder.color = wrapped(&field)
                     .and_then(|f| f.value)
-                    .map(|v| v as u32)
+                    .map(|v| v as u32);
             }
             _ => {}
         }
@@ -178,7 +178,7 @@ fn custom_status_from_settings(settings: &[u8]) -> Option<CustomStatus> {
                     .payload
                     .and_then(|p| str::from_utf8(p).ok())
                     .unwrap_or_default()
-                    .to_string()
+                    .to_string();
             }
             2 => emoji_id = fixed64(&field).unwrap_or(0),
             3 => {
@@ -186,7 +186,7 @@ fn custom_status_from_settings(settings: &[u8]) -> Option<CustomStatus> {
                     .payload
                     .and_then(|p| str::from_utf8(p).ok())
                     .unwrap_or_default()
-                    .to_string()
+                    .to_string();
             }
             4 => status.expires_at_ms = fixed64(&field).filter(|&ms| ms != 0),
             _ => {}

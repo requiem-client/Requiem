@@ -166,7 +166,7 @@ fn poll_outcome(
             Some(true) => menu::notify(&success),
             Some(false) => menu::notify_failure(&failure),
             None if attempt < 200 => {
-                poll_outcome(outcome, success, failure, attempt + 1)
+                poll_outcome(outcome, success, failure, attempt + 1);
             }
             None => {}
         }
@@ -306,7 +306,7 @@ pub fn message_items(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-create-thread"),
                 move || {
-                    threads::open_create(guild_id, channel_id, Some(message_id))
+                    threads::open_create(guild_id, channel_id, Some(message_id));
                 },
             )
             .icon_position(IconPosition::Leading)
@@ -324,7 +324,7 @@ pub fn message_items(
                     menu::copy_with_toast(
                         content.clone(),
                         &requiem_i18n::t!("context-menus-text-copied"),
-                    )
+                    );
                 },
             )
             .icon_position(IconPosition::Leading)
@@ -350,7 +350,7 @@ pub fn message_items(
                         message_id,
                         true,
                         app::shift_held(),
-                    )
+                    );
                 },
             )
         } else {
@@ -362,7 +362,7 @@ pub fn message_items(
                         message_id,
                         false,
                         app::shift_held(),
-                    )
+                    );
                 },
             )
         };
@@ -384,7 +384,7 @@ pub fn message_items(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             },
         )
         .icon_position(IconPosition::Leading)
@@ -576,7 +576,7 @@ pub fn attachment_items(
             menu::copy_with_toast(
                 link.clone(),
                 &requiem_i18n::t!("context-menus-link-copied"),
-            )
+            );
         },
     ));
     let link = attachment.url.clone();
@@ -596,7 +596,7 @@ pub fn file_actions(
 ) -> message_embed::FileActions {
     let (images, on_save) = (env.images.clone(), env.on_save.clone());
     let download: Rc<dyn Fn(&Attachment)> = Rc::new(move |a| {
-        message_embed::download_attachment(&images, on_save.clone(), a)
+        message_embed::download_attachment(&images, on_save.clone(), a);
     });
     let Some(state) = attachments else {
         return message_embed::FileActions {
@@ -754,7 +754,7 @@ pub fn voice_user_items(
             voice_control::set_user_volume(
                 user_id,
                 slider_to_volume(value, 200.0),
-            )
+            );
         })
         .build();
     let volume_row = div()
@@ -770,7 +770,7 @@ pub fn voice_user_items(
         .child(volume);
     let muted = voice_control::is_locally_muted(user_id);
     let mute = ContextItem::action(requiem_i18n::t!("voice-mute"), move || {
-        voice_control::set_locally_muted(user_id, !muted)
+        voice_control::set_locally_muted(user_id, !muted);
     })
     .checkbox(muted);
     let at = items
@@ -871,7 +871,7 @@ fn copy_id_item(
         menu::copy_with_toast(
             id.clone(),
             &requiem_i18n::t!("context-menus-id-copied"),
-        )
+        );
     })
     .icon_position(IconPosition::Leading)
     .icon(icons::ID)
@@ -1001,7 +1001,7 @@ fn relationship_items(
                         user_id,
                         name.clone(),
                         menu_name,
-                    )
+                    );
                 },
             )
             .danger(),
@@ -1014,7 +1014,7 @@ fn relationship_items(
 pub fn composer_items() -> Vec<ContextItem> {
     let command = |label: &str, command: EditorCommand| {
         ContextItem::action(label, move || {
-            (menu::actions().editor_command)(command)
+            (menu::actions().editor_command)(command);
         })
     };
     vec![
@@ -1039,7 +1039,7 @@ pub fn composer_items() -> Vec<ContextItem> {
 pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     let page = |key: &'static str, icon: Icon| {
         ContextItem::action(requiem_i18n::text(key), move || {
-            (menu::actions().open_settings)(key)
+            (menu::actions().open_settings)(key);
         })
         .icon(icon)
         .icon_position(IconPosition::Leading)
@@ -1051,7 +1051,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
                 || {
                     (menu::actions().open_settings)(requiem_i18n::key!(
                         "settings-modal-profiles"
-                    ))
+                    ));
                 },
             )
             .leading(avatar.class(classes_context_menu::LEADING_AVATAR))
@@ -1111,7 +1111,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
         page(requiem_i18n::key!("context-menus-connected-apps"), APPS),
         ContextItem::Separator,
         ContextItem::action(requiem_i18n::t!("context-menus-log-out"), || {
-            (menu::actions().log_out)()
+            (menu::actions().log_out)();
         })
         .icon(DOOR_EXIT)
         .icon_position(IconPosition::Leading)
@@ -1126,7 +1126,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
                 .iter()
                 .map(|p| {
                     ContextItem::action(p.name, move || {
-                        playground::open(p.name)
+                        playground::open(p.name);
                     })
                 })
                 .collect()
@@ -1186,7 +1186,7 @@ pub fn channel_items(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             },
         ),
         ContextItem::Separator,
@@ -1293,7 +1293,7 @@ fn plugin_guild_items(
                             &slot,
                             &id,
                             context.to_string(),
-                        )
+                        );
                     })),
                 )
                 .icon_position(IconPosition::Trailing);
@@ -1326,7 +1326,7 @@ fn plugin_guild_items(
                             "guild",
                             &id,
                             context.to_string(),
-                        )
+                        );
                     })),
                 );
                 if let Some(icon) = &item.icon {
@@ -1362,7 +1362,7 @@ pub fn folder_items(
         ContextItem::action(mark_read, move || {
             guilds
                 .iter()
-                .for_each(|id| state.read_states.mark_guild_read(*id))
+                .for_each(|id| state.read_states.mark_guild_read(*id));
         })
     } else {
         ContextItem::unavailable(mark_read)
@@ -1546,7 +1546,7 @@ pub fn guild_header_items(
                         &state,
                         guild_id,
                         guild_settings::SERVER_PROFILE_PAGE,
-                    )
+                    );
                 },
             ),
             SETTINGS,

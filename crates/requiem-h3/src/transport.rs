@@ -249,7 +249,7 @@ impl Transport {
                 )
                 .await
                 .map_err(|e| {
-                    tracing::debug!("QUIC to {host}:{port} failed: {e}")
+                    tracing::debug!("QUIC to {host}:{port} failed: {e}");
                 })
                 .ok()
             };

@@ -161,7 +161,7 @@ impl Store for PinStore {
     ) {
         match action {
             Action::ChannelPinsUpdate { channel_id, .. } => {
-                self.mark_stale(*channel_id)
+                self.mark_stale(*channel_id);
             }
             Action::MessageUpdate(message) => {
                 let found = self.by_channel.with_untracked(|all| {

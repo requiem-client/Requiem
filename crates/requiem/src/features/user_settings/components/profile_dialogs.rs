@@ -92,10 +92,10 @@ pub fn build(
                         let upload = upload.clone();
                         draft.update(|d| match target {
                             ImageTarget::Avatar => {
-                                d.avatar = PendingImage::Set(upload)
+                                d.avatar = PendingImage::Set(upload);
                             }
                             ImageTarget::Banner => {
-                                d.banner = PendingImage::Set(upload)
+                                d.banner = PendingImage::Set(upload);
                             }
                         });
                         close();

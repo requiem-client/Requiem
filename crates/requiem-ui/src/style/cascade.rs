@@ -148,11 +148,11 @@ impl StyleIndex {
                 for component in selector.iter() {
                     match component {
                         Component::Class(name) => {
-                            class = class.or(Some(name.0.clone()))
+                            class = class.or(Some(name.0.clone()));
                         }
                         Component::ID(name) => id = id.or(Some(name.0.clone())),
                         Component::LocalName(local) => {
-                            tag = tag.or(Some(local.name.0.clone()))
+                            tag = tag.or(Some(local.name.0.clone()));
                         }
                         _ => {}
                     }
@@ -190,10 +190,10 @@ impl StyleIndex {
                         .or_default()
                         .push(key),
                     (None, Some(id), _) => {
-                        by_id.entry(id).or_default().push(key)
+                        by_id.entry(id).or_default().push(key);
                     }
                     (None, None, Some(tag)) => {
-                        by_tag.entry(tag).or_default().push(key)
+                        by_tag.entry(tag).or_default().push(key);
                     }
                     (None, None, None) => universal.push(key),
                 }
@@ -659,7 +659,7 @@ pub(super) fn apply_declaration(
             let parts: Vec<&str> = super::calc::split_tokens(value);
             match parts.as_slice() {
                 [single] if single.trim() == "50%" => {
-                    computed.corner_ellipse = true
+                    computed.corner_ellipse = true;
                 }
                 [single] => {
                     computed.corner_ellipse = false;
@@ -699,10 +699,10 @@ pub(super) fn apply_declaration(
             "row" => computed.layout.flex_direction = FlexDirection::Row,
             "column" => computed.layout.flex_direction = FlexDirection::Column,
             "row-reverse" => {
-                computed.layout.flex_direction = FlexDirection::RowReverse
+                computed.layout.flex_direction = FlexDirection::RowReverse;
             }
             "column-reverse" => {
-                computed.layout.flex_direction = FlexDirection::ColumnReverse
+                computed.layout.flex_direction = FlexDirection::ColumnReverse;
             }
             _ => {}
         },

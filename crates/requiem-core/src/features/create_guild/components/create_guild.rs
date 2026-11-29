@@ -214,12 +214,12 @@ pub fn open(step: Step) {
     SLOT_STYLES.with(|styles| {
         styles
             .iter()
-            .for_each(|s| s.set(translate_style(0.0)))
+            .for_each(|s| s.set(translate_style(0.0)));
     });
     SIZES.with(|sizes| {
         sizes
             .iter()
-            .for_each(|s| s.set((0.0, 0.0)))
+            .for_each(|s| s.set((0.0, 0.0)));
     });
     TARGET_SLOT.with(|t| t.set(0));
     HOST_HEIGHT.with(|h| h.set(0.0));
@@ -266,7 +266,7 @@ fn go_to(step: Step) {
             pos: 0.0,
             vel: 0.0,
             last: Instant::now(),
-        })
+        });
     });
     timer::request_animation_frame(tick);
 }
@@ -768,7 +768,7 @@ fn intent_step() -> Node {
     let back = div()
         .class(cls::INTENT_BACK)
         .child(text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Templates)
+            go_to(Step::Templates);
         }));
     div()
         .class(cls::STEP)
@@ -814,7 +814,7 @@ fn customize_step(env: &HomeEnv) -> Node {
             match prepare_upload(&path, ImageTarget::Avatar, false) {
                 Ok(upload) => ICON.with(|i| i.set(Some(upload))),
                 Err(err) => {
-                    log::warn!("couldn't use {}: {err}", path.display())
+                    log::warn!("couldn't use {}: {err}", path.display());
                 }
             }
         });
@@ -891,7 +891,7 @@ fn customize_step(env: &HomeEnv) -> Node {
     });
     let footer = div().class(cls::FOOTER_ROW).children([
         text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Intent)
+            go_to(Step::Intent);
         }),
         create_button,
     ]);
@@ -1017,7 +1017,7 @@ fn join_step(env: &HomeEnv) -> Node {
     });
     let footer = div().class(cls::FOOTER_ROW).children([
         text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Templates)
+            go_to(Step::Templates);
         }),
         join_button,
     ]);

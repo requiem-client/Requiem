@@ -269,7 +269,7 @@ pub fn record_dispatch(
             if log.len() > LOG_LIMIT {
                 log.remove(0);
             }
-        })
+        });
     });
 }
 
@@ -705,7 +705,7 @@ fn select(id: u64) {
                         .get(&parent)
                         .and_then(|n| n.parent);
                 }
-            })
+            });
         });
     }
 }
@@ -735,7 +735,7 @@ fn elements_tab() -> Node {
         }
     });
     let filter = search_bar("Filter by tag, class, id or text", |query| {
-        FILTER.with(|f| f.set(query.to_string()))
+        FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let count = Node::reactive(move || {
@@ -854,7 +854,7 @@ fn tree_view() -> Node {
         EXPANDED.with(|e| {
             e.update(|set| {
                 set.insert(root);
-            })
+            });
         });
     }
     let rows = visible_rows(&snapshot, &expanded, &filter);
@@ -960,7 +960,7 @@ fn tree_row(
                         if !set.remove(&id) {
                             set.insert(id);
                         }
-                    })
+                    });
                 });
             })
             .build()
@@ -1395,7 +1395,7 @@ fn layout_view(details: &Rc<Details>) -> Node {
 
 fn stores_tab(ctx: &DevtoolsContext) -> Node {
     let filter = search_bar("Filter stores", |query| {
-        STORE_FILTER.with(|f| f.set(query.to_string()))
+        STORE_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1535,7 +1535,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
             .class(css::ELEMENTS_TOOLBAR)
             .children([
                 pill(if paused { "Resume" } else { "Pause" }, || {
-                    LOG_PAUSED.with(|p| p.set(!p.peek()))
+                    LOG_PAUSED.with(|p| p.set(!p.peek()));
                 }),
                 pill("Clear", || {
                     LOG.with(|l| l.set(Vec::new()));
@@ -1575,8 +1575,8 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let name_color = if entry.handled {
                 TEXT_STRONG
@@ -1651,7 +1651,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                         state.apply_event(&GatewayEvent::new(
                             name.clone(),
                             value.clone(),
-                        ))
+                        ));
                     }));
                 }
                 item = item
@@ -1781,7 +1781,7 @@ const fn status_color(entry: &NetEntry) -> Color {
 
 fn network_tab() -> Node {
     let filter = search_bar("Filter by path or method", |query| {
-        NET_FILTER.with(|f| f.set(query.to_string()))
+        NET_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1827,8 +1827,8 @@ fn network_tab() -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let status = entry
                 .status
@@ -1950,7 +1950,7 @@ fn performance_tab() -> Node {
 
 fn colors_tab() -> Node {
     let filter = search_bar("Filter tokens", |query| {
-        COLOR_FILTER.with(|f| f.set(query.to_string()))
+        COLOR_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -2055,12 +2055,12 @@ fn triggers_tab() -> Node {
             pill("Success toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a success toast.", ToastKind::Success)
+                    .show("This is a success toast.", ToastKind::Success);
             }),
             pill("Failure toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a failure toast.", ToastKind::Failure)
+                    .show("This is a failure toast.", ToastKind::Failure);
             }),
         ],
     );

@@ -142,7 +142,7 @@ pub fn open_create(
             guild_id,
             channel_id,
             message_id,
-        })
+        });
     });
     NAME.with(|name| name.set(String::new()));
     MESSAGE.with(|message| message.set(String::new()));
@@ -313,7 +313,7 @@ fn create_sidebar() -> Node {
         .multiline(true)
         .max_length(2000usize)
         .on_change(|text: &str| {
-            MESSAGE.with(|message| message.set(text.to_string()))
+            MESSAGE.with(|message| message.set(text.to_string()));
         })
         .build()
         .class(cls::FIRST_MESSAGE);
@@ -400,7 +400,7 @@ fn patch(
         move |result| match result {
             Ok(thread) => state.channels.upsert(thread, false),
             Err(_) => {
-                menu::notify_failure(&requiem_i18n::t!("threads-update-failed"))
+                menu::notify_failure(&requiem_i18n::t!("threads-update-failed"));
             }
         },
     );
@@ -479,7 +479,7 @@ pub fn menu_items(
             menu::copy_with_toast(
                 copied.clone(),
                 &requiem_i18n::t!("context-menus-id-copied"),
-            )
+            );
         },
     ));
     let _ = locked;
@@ -580,7 +580,7 @@ pub fn system_body(
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
         Rc::new(move |url: &str, link: AbsoluteRect| match url {
             USER => {
-                profile_popout::toggle_for(row_id, Some(author), link, &popout)
+                profile_popout::toggle_for(row_id, Some(author), link, &popout);
             }
             THREAD => {
                 if let (Some(thread_id), Some(env)) = (thread_id, env()) {

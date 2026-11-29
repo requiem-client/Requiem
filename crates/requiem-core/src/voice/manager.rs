@@ -701,7 +701,7 @@ fn handle_dave_binary(
 ) {
     match opcode {
         opcodes::recv::DAVE_MLS_EXTERNAL_SENDER => {
-            dave.set_external_sender(payload)
+            dave.set_external_sender(payload);
         }
         opcodes::recv::DAVE_MLS_PROPOSALS => {
             if let Some(DaveAction::CommitWelcome(bytes)) =
@@ -717,7 +717,7 @@ fn handle_dave_binary(
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_commit(&payload[2..], transition_id) {
                 Ok(Some(DaveAction::TransitionReady(id))) => {
-                    gw.dave_transition_ready(id)
+                    gw.dave_transition_ready(id);
                 }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),
@@ -730,7 +730,7 @@ fn handle_dave_binary(
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_welcome(&payload[2..], transition_id) {
                 Ok(Some(DaveAction::TransitionReady(id))) => {
-                    gw.dave_transition_ready(id)
+                    gw.dave_transition_ready(id);
                 }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),

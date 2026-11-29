@@ -86,7 +86,7 @@ pub fn build(
                         action,
                         value,
                         PLUGIN_MODAL_CONTEXT,
-                    )
+                    );
                 });
             plugin_view::render(&surface.plugin, tree, on_action, Some(env))
         }

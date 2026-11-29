@@ -95,7 +95,7 @@ impl TypingStore {
             });
         let store = self.clone();
         set_timeout(TYPING_TIMEOUT + Duration::from_millis(50), move || {
-            store.expire(channel)
+            store.expire(channel);
         });
     }
 
@@ -155,11 +155,11 @@ impl Store for TypingStore {
                 self.channels.set(Default::default());
             }
             Action::TypingStart(typing) => {
-                self.start(typing.channel_id, typing.user_id)
+                self.start(typing.channel_id, typing.user_id);
             }
             // Sending a message ends the typing that led to it.
             Action::MessageCreate(message) => {
-                self.stop(message.channel_id, message.author.id)
+                self.stop(message.channel_id, message.author.id);
             }
             _ => {}
         }

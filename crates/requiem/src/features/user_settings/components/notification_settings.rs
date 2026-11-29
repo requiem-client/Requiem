@@ -98,7 +98,7 @@ fn toggle(
 ) -> Node {
     let mut props =
         SwitchProps::new(switch_state(key, on), move |next: bool| {
-            change(|s| set(s, next))
+            change(|s| set(s, next));
         })
         .label(label)
         .disabled(disabled);
@@ -117,7 +117,7 @@ fn select(
         move || {
             page()
                 .open_select
-                .update(|o| *o = if *o == Some(id) { None } else { Some(id) })
+                .update(|o| *o = if *o == Some(id) { None } else { Some(id) });
         },
         move |value: String| {
             page().open_select.set(None);
@@ -136,7 +136,7 @@ fn overview_category(settings: &NotificationSettings) -> Node {
                   on: bool,
                   set: fn(&mut NotificationSettings, bool)| {
         SwitchProps::new(switch_state(key, on), move |next: bool| {
-            change(|s| set(s, next))
+            change(|s| set(s, next));
         })
         .label(label)
         .build()
@@ -170,7 +170,7 @@ fn overview_category(settings: &NotificationSettings) -> Node {
                     "disabled" => Reactions::Never,
                     _ => Reactions::All,
                 }
-            })
+            });
         },
     );
     let notify_me = settings_page::fieldset(
@@ -334,8 +334,8 @@ fn sounds_category(
         move || {
             settings_ui.update(|ui| {
                 ui.category =
-                    requiem_i18n::key!("settings-modal-voice-video").to_string()
-            })
+                    requiem_i18n::key!("settings-modal-voice-video").to_string();
+            });
         },
     ));
     category(
@@ -398,8 +398,8 @@ fn advanced_category(
     let to_accessibility: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| {
         settings_ui.update(|ui| {
             ui.category =
-                requiem_i18n::key!("settings-modal-accessibility").to_string()
-        })
+                requiem_i18n::key!("settings-modal-accessibility").to_string();
+        });
     });
     let tts_description = Some(rich(
         requiem_i18n::t!(
@@ -440,7 +440,7 @@ fn advanced_category(
                 "SELECTED_CHANNEL" => TtsMessages::SelectedChannel,
                 _ => TtsMessages::Never,
             }
-        })
+        });
     })
     .options(options)
     .build();
@@ -474,7 +474,7 @@ fn advanced_category(
         on_toggle: Rc::new(|| {
             page()
                 .advanced_open
-                .update(|o| *o = !*o)
+                .update(|o| *o = !*o);
         }),
         content,
     }

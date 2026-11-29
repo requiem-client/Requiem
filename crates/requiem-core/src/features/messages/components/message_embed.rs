@@ -455,7 +455,7 @@ pub(super) fn viewable_row(
             "div",
             ClickAreaWidget::new().with_on_click(move || {
                 link.state
-                    .open(link.items.to_vec(), index)
+                    .open(link.items.to_vec(), index);
             }),
         )
         .child(img),
@@ -749,7 +749,7 @@ pub(super) fn mosaic(
                         "div",
                         ClickAreaWidget::new().with_on_click(move || {
                             link.state
-                                .open(link.items.to_vec(), index)
+                                .open(link.items.to_vec(), index);
                         }),
                     )
                     .child(picture)
@@ -975,7 +975,7 @@ pub fn download_attachment(
             Some(bytes) => on_save(bytes.to_vec(), filename),
             None if attempt < 600 => {
                 timer::set_timeout(Duration::from_millis(100), move || {
-                    poll(images, on_save, url, filename, attempt + 1)
+                    poll(images, on_save, url, filename, attempt + 1);
                 });
             }
             None => context_menu::notify_failure(&requiem_i18n::t!(

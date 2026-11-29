@@ -497,7 +497,7 @@ impl AttachmentsState {
             self.pending.update(|all| {
                 all.entry(channel)
                     .or_default()
-                    .extend(added)
+                    .extend(added);
             });
         }
         result
@@ -690,7 +690,7 @@ impl AttachmentsState {
                 sent: 0,
                 total,
                 created_ms,
-            })
+            });
         });
         Some((nonce, uploads))
     }
@@ -1481,17 +1481,17 @@ mod tests {
             send: Rc::new(move |_, nonce, content, files| {
                 sends
                     .borrow_mut()
-                    .push(format!("send {nonce} {content:?} {}", files.len()))
+                    .push(format!("send {nonce} {content:?} {}", files.len()));
             }),
             cancel: Rc::new(move |nonce| {
                 cancels
                     .borrow_mut()
-                    .push(format!("cancel {nonce}"))
+                    .push(format!("cancel {nonce}"));
             }),
             delete_upload: Rc::new(move |name| {
                 deletes
                     .borrow_mut()
-                    .push(format!("delete {name}"))
+                    .push(format!("delete {name}"));
             }),
         };
         (AttachmentsState::new(backend), log)

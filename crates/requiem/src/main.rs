@@ -443,7 +443,7 @@ fn load_assets(runtime: &Runtime) -> Result<bool, RunError> {
             SplashOutcome::Unavailable(why) => {
                 log::warn!(
                     "the splash screen could not run ({why}); loading assets without it"
-                )
+                );
             }
         }
     }
@@ -988,7 +988,7 @@ fn notify_incoming_message(
                         });
                     }
                     (avatar, _, _) => {
-                        toasts::show(&notification, avatar.as_ref())
+                        toasts::show(&notification, avatar.as_ref());
                     }
                 }
             }
@@ -1155,7 +1155,7 @@ async fn send_composed_messages(
         .await
         {
             Err(err @ rest::RestError::CancelledByPlugin { .. }) => {
-                log::info!("{err}")
+                log::info!("{err}");
             }
             Err(err) => log::warn!(
                 "failed to send message to channel {channel_id}: {err}"
@@ -1325,7 +1325,7 @@ async fn handle_channel_selection(
             Err(err) => {
                 log::warn!(
                     "failed to fetch channel history for channel {channel_id}: {err}"
-                )
+                );
             }
         }
     }
@@ -1346,7 +1346,7 @@ async fn handle_gif_queries(
                             proxy.send_event(AppEvent::GifTrending(trending));
                     }
                     Err(err) => {
-                        log::warn!("failed to fetch trending GIFs: {err}")
+                        log::warn!("failed to fetch trending GIFs: {err}");
                     }
                 }
             }
@@ -1359,7 +1359,7 @@ async fn handle_gif_queries(
                             proxy.send_event(AppEvent::GifFavorites(favorites));
                     }
                     Err(err) => {
-                        log::warn!("failed to load favorite GIFs: {err}")
+                        log::warn!("failed to load favorite GIFs: {err}");
                     }
                 }
             }
@@ -1383,7 +1383,7 @@ async fn handle_gif_queries(
                             .send_event(AppEvent::GifSearchResults(results));
                     }
                     Err(err) => {
-                        log::warn!("failed to search GIFs for {query:?}: {err}")
+                        log::warn!("failed to search GIFs for {query:?}: {err}");
                     }
                 }
             }

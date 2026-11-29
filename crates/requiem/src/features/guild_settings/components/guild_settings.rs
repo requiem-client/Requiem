@@ -620,7 +620,7 @@ fn profile_page(
         input_props(d.name.clone())
             .max_length(100_usize)
             .on_change(move |text: &str| {
-                draft.update(|d| d.name = text.to_string())
+                draft.update(|d| d.name = text.to_string());
             })
             .build()
     };
@@ -708,7 +708,7 @@ fn profile_page(
             .max_length(24_usize)
             .leading(emoji)
             .on_change(move |text: &str| {
-                draft.update(|d| d.traits[index] = text.to_string())
+                draft.update(|d| d.traits[index] = text.to_string());
             })
             .build();
             grid = grid.child(div().class(c::TRAIT_CELL).child(input));
@@ -733,7 +733,7 @@ fn profile_page(
                 .max_length(300_usize)
                 .rows(3_u32)
                 .on_change(move |text: &str| {
-                    draft.update(|d| d.description = text.to_string())
+                    draft.update(|d| d.description = text.to_string());
                 }),
         );
         FormItemProps::new(requiem_i18n::t!("guild-settings-description"), area)
@@ -770,7 +770,7 @@ fn profile_page(
             let switch = {
                 let draft = draft.clone();
                 SwitchProps::new(state, move |on: bool| {
-                    draft.update(|d| d.private = on)
+                    draft.update(|d| d.private = on);
                 })
                 .label(
                     requiem_i18n::t!("guild-settings-private-profile")
@@ -1099,7 +1099,7 @@ fn roles_page(
             .variant(ButtonVariant::Primary)
             .label(requiem_i18n::t!("guild-settings-create-role").to_string())
             .on_click(move || {
-                gs::create_role(&queries, &http, &state, guild_id)
+                gs::create_role(&queries, &http, &state, guild_id);
             })
             .build()
     };
@@ -1228,7 +1228,7 @@ fn role_row(
                 );
                 menu::open(rect.x, rect.y + rect.height, move || {
                     role_menu(&env, &guild, &role)
-                })
+                });
             })
             .build()
             .child(
@@ -1271,7 +1271,7 @@ fn role_menu(
             menu::copy_with_toast(
                 id.clone(),
                 &requiem_i18n::t!("guild-settings-copied"),
-            )
+            );
         },
     )];
     if env
@@ -1345,7 +1345,7 @@ fn confirm_delete_role(
         body: requiem_i18n::t!("guild-settings-delete-role-body", name = name),
         confirm_label: requiem_i18n::t!("guild-settings-delete").to_string(),
         on_confirm: Rc::new(move || {
-            gs::delete_role(&queries, &http, guild_id, role_id)
+            gs::delete_role(&queries, &http, guild_id, role_id);
         }),
         critical: true,
         content: None,
@@ -1501,7 +1501,7 @@ fn role_editor(
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![c::ICON_BUTTON_ICON.to_string()])
             .on_click(move || {
-                gs::create_role(&queries, &http, &state, guild_id)
+                gs::create_role(&queries, &http, &state, guild_id);
             })
             .build()
             .child(icon(PLUS_LARGE, TEXT_SECONDARY).class(c::ICON_BUTTON_ICON))
@@ -1579,7 +1579,7 @@ fn role_editor(
                 "permissions" => RoleTab::Permissions,
                 "links" => RoleTab::Links,
                 _ => RoleTab::Members,
-            })
+            });
         }) as Rc<dyn Fn(String)>)
         .roomy(true)
         .build();
@@ -1618,7 +1618,7 @@ fn role_editor(
                     );
                     menu::open(rect.x, rect.y + rect.height, move || {
                         role_header_menu(&env, &guild, &role)
-                    })
+                    });
                 })
                 .build()
                 .child(
@@ -1644,10 +1644,10 @@ fn role_editor(
                 div()
                     .class(c::EDIT_SEARCH_PERMISSIONS)
                     .child(permissions_search()),
-            )
+            );
         }
         RoleTab::Members => {
-            head = head.child(members_search(guild, &role, locked))
+            head = head.child(members_search(guild, &role, locked));
         }
         _ => {}
     }
@@ -1722,7 +1722,7 @@ fn role_color_control(locked: bool) -> Node {
                     if let Some(d) = d {
                         d.current.color = rgb;
                     }
-                })
+                });
             }
         };
         let is_preset = PRESETS
@@ -1989,7 +1989,7 @@ fn role_style(
                         d.current.secondary = secondary;
                         d.current.tertiary = tertiary;
                     }
-                })
+                });
             });
         }
         let mut button = props.build();
@@ -2271,7 +2271,7 @@ fn display_tab(
                     if let Some(d) = d {
                         set(d, on);
                     }
-                })
+                });
             })
             .label(title.clone())
             .disabled(locked);
@@ -2363,7 +2363,7 @@ fn permissions_tab(
                         if let Some(d) = d {
                             d.current.permissions = Permissions::NONE;
                         }
-                    })
+                    });
                 })
                 .build()
         })
@@ -2430,7 +2430,7 @@ fn permissions_tab(
                                         d.current.permissions.without(flag)
                                     };
                                 }
-                            })
+                            });
                         })
                         .label(requiem_i18n::text(title))
                         .description(requiem_i18n::text(desc))
@@ -2667,7 +2667,7 @@ fn member_row(
             .extra_classes(vec![c::MEMBER_REMOVE.to_string()]);
         if !locked {
             button = button.on_click(move || {
-                gs::remove_member(&queries, &http, guild_id, role_id, user_id)
+                gs::remove_member(&queries, &http, guild_id, role_id, user_id);
             });
         }
         button.build().child(
@@ -2761,9 +2761,9 @@ fn save_bar(
                 )
                 .on_click(move || {
                     if on_roles {
-                        gs::save_role(&queries, &http, guild_id)
+                        gs::save_role(&queries, &http, guild_id);
                     } else {
-                        gs::save_profile(&queries, &http, guild_id)
+                        gs::save_profile(&queries, &http, guild_id);
                     }
                 })
                 .build()
@@ -2870,7 +2870,7 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                                         } else {
                                             p.push(id);
                                         }
-                                    })
+                                    });
                                 })
                                 .build()
                                 .children([

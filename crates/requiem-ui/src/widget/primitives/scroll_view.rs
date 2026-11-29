@@ -805,7 +805,7 @@ impl Widget for ScrollViewWidget {
                             now,
                         ),
                         applied: 0.0,
-                    })
+                    });
                 }
             }
             self.sync_carry();

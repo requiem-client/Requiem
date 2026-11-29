@@ -236,7 +236,7 @@ fn open_with(
             (true, _) => Mode::Create,
             (false, Some(_)) => Mode::Vanity,
             (false, None) => Mode::Denied,
-        })
+        });
     });
     VANITY.with(|v| *v.borrow_mut() = vanity);
     GUILD.with(|g| g.set(Some(guild_id)));
@@ -707,7 +707,7 @@ fn row_node(
             Row::Group(dm) => Target::Channel(dm.id),
         };
         ButtonProps::new(ButtonVariant::Secondary, label, move || {
-            send_invite(&env, key, target)
+            send_invite(&env, key, target);
         })
         .size(ButtonSize::Small)
         .loading(state == Some(Send::Sending))
@@ -743,7 +743,7 @@ fn send_invite(
     SENDS.with(|s| {
         s.update(|m| {
             m.insert(key, Send::Sending);
-        })
+        });
     });
     let known_dm = match target {
         Target::User(user) => env
@@ -788,8 +788,8 @@ fn send_invite(
                     Err(_) => {
                         m.remove(&key);
                     }
-                })
-            })
+                });
+            });
         },
     );
 }

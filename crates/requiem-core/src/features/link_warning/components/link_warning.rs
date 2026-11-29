@@ -178,7 +178,7 @@ fn content(
             ),
         ]);
         CheckboxProps::new(TRUST.with(Signal::get), |on: bool| {
-            TRUST.with(|trust| trust.set(ToggleState::new(on)))
+            TRUST.with(|trust| trust.set(ToggleState::new(on)));
         })
         .content(label)
         .build()

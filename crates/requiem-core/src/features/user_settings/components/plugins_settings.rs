@@ -249,7 +249,7 @@ fn plugin_card(
                 let id = id.clone();
                 tabs.update(|tabs| {
                     tabs.insert(id, tab);
-                })
+                });
             }) as Rc<dyn Fn(String)>)
             .build()
     };
@@ -364,7 +364,7 @@ fn settings_tab(
             let plugin_id = id.to_string();
             let on_action: plugin_view::OnAction =
                 Rc::new(move |action, value, rerender| {
-                    plugins::send_ui_action(&plugin_id, action, value, rerender)
+                    plugins::send_ui_action(&plugin_id, action, value, rerender);
                 });
             plugin_view::render(id, tree, on_action, None)
         }

@@ -177,7 +177,7 @@ pub fn register_mem_probe(probe: impl Fn() -> String + 'static) {
     MEM_PROBES.with(|probes| {
         probes
             .borrow_mut()
-            .push(Box::new(probe))
+            .push(Box::new(probe));
     });
 }
 

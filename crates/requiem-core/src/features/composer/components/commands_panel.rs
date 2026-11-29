@@ -488,7 +488,7 @@ pub fn panel(
                     .variant(ButtonVariant::Bare)
                     .extra_classes(vec![cls::CMD_ROW.to_string()])
                     .on_click(move || {
-                        choose(&pick_env, &pick_channel, &pick_row)
+                        choose(&pick_env, &pick_channel, &pick_row);
                     })
                     .build()
                     .children([info, source]);
@@ -521,7 +521,7 @@ pub fn panel(
         let scroller = ScrollViewProps::default()
             .initial_offset_y(scroll)
             .on_scroll(|offset: f32, _max: f32| {
-                SCROLL_NOW.with(|s| s.set(offset))
+                SCROLL_NOW.with(|s| s.set(offset));
             })
             .build()
             .class(cls::CMD_SCROLLER)

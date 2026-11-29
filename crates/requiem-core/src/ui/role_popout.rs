@@ -56,7 +56,7 @@ pub fn open(
             role_name,
             icon,
             anchor,
-        }))
+        }));
     });
 }
 

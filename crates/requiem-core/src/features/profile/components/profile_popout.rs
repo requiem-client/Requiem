@@ -707,7 +707,7 @@ pub fn build(
     let panel = PopoverProps::default()
         .anchor(anchor)
         .on_hover_change(move |inside| {
-            hover_overlays.set_popout_hovered(inside)
+            hover_overlays.set_popout_hovered(inside);
         })
         .dom_id(PANEL_DOM_ID)
         .build()
@@ -864,7 +864,7 @@ pub fn build(
                         profile_popout::MUTUAL_LINK.to_string(),
                     ])
                     .on_click(move || {
-                        open(false, FullProfileTab::MutualFriends)
+                        open(false, FullProfileTab::MutualFriends);
                     })
                     .build()
                     .child(friend_section),
@@ -895,7 +895,7 @@ pub fn build(
                         profile_popout::MUTUAL_LINK.to_string(),
                     ])
                     .on_click(move || {
-                        open(false, FullProfileTab::MutualServers)
+                        open(false, FullProfileTab::MutualServers);
                     })
                     .build()
                     .child(section),
@@ -1254,7 +1254,7 @@ pub fn build_webhook(
     let panel = PopoverProps::default()
         .anchor(anchor)
         .on_hover_change(move |inside| {
-            hover_overlays.set_popout_hovered(inside)
+            hover_overlays.set_popout_hovered(inside);
         })
         .dom_id(PANEL_DOM_ID)
         .build()

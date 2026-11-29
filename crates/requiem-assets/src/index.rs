@@ -267,7 +267,7 @@ fn scan_module_body(
                 }
             }
             Statement::ExpressionStatement(s) => {
-                scan_expression(&s.expression, module)
+                scan_expression(&s.expression, module);
             }
             _ => {}
         }

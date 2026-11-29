@@ -116,13 +116,13 @@ impl ResolvedKeyframes {
                     match decl.name.as_str() {
                         "opacity" => {
                             values.opacity =
-                                Some(scratch.opacity.unwrap_or(1.0))
+                                Some(scratch.opacity.unwrap_or(1.0));
                         }
                         "background-color" | "background" => {
-                            values.background = scratch.background
+                            values.background = scratch.background;
                         }
                         "border-color" => {
-                            values.border_color = scratch.border_color
+                            values.border_color = scratch.border_color;
                         }
                         "color" => values.text_color = scratch.text_color,
                         "transform" => {
@@ -130,7 +130,7 @@ impl ResolvedKeyframes {
                                 scratch
                                     .transform
                                     .unwrap_or(Transform::IDENTITY),
-                            )
+                            );
                         }
                         _ => {}
                     }
@@ -318,13 +318,13 @@ pub fn apply_longhand(
                 }
             }
             "animation-duration" => {
-                spec.duration = parse_time(value).unwrap_or(spec.duration)
+                spec.duration = parse_time(value).unwrap_or(spec.duration);
             }
             "animation-delay" => {
-                spec.delay = parse_time(value).unwrap_or(spec.delay)
+                spec.delay = parse_time(value).unwrap_or(spec.delay);
             }
             "animation-timing-function" => {
-                spec.easing = Easing::parse(value).unwrap_or(spec.easing)
+                spec.easing = Easing::parse(value).unwrap_or(spec.easing);
             }
             "animation-iteration-count" => {
                 spec.iterations = if value == "infinite" {
@@ -338,10 +338,10 @@ pub fn apply_longhand(
             }
             "animation-direction" => {
                 spec.direction =
-                    parse_direction(value).unwrap_or(spec.direction)
+                    parse_direction(value).unwrap_or(spec.direction);
             }
             "animation-fill-mode" => {
-                spec.fill = parse_fill(value).unwrap_or(spec.fill)
+                spec.fill = parse_fill(value).unwrap_or(spec.fill);
             }
             "animation-play-state" => spec.paused = value == "paused",
             _ => {}

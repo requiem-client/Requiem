@@ -662,11 +662,11 @@ fn handle_key(
                 .cloned();
             match picked {
                 Some((action, kind)) if search.popout_open.peek() => {
-                    env.run(action, kind)
+                    env.run(action, kind);
                 }
 
                 _ if !search.query().is_empty() => {
-                    env.run(ItemAction::Submit, None)
+                    env.run(ItemAction::Submit, None);
                 }
                 _ => {}
             }
@@ -739,7 +739,7 @@ fn build_popout(
                     label: date,
                 }),
                 None,
-            )
+            );
         });
         return calendar_panel(search, pick, classes_search::CALENDAR_IN_BAR);
     }

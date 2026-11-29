@@ -537,7 +537,7 @@ fn collect_children(
             }
         }
         Expression::StringLiteral(text) => {
-            out.push(SvgNode::Text(text.value.to_string()))
+            out.push(SvgNode::Text(text.value.to_string()));
         }
         Expression::NullLiteral(_) | Expression::BooleanLiteral(_) => {}
         _ => issues.push("a child that is not a literal element".into()),

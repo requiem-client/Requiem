@@ -894,7 +894,7 @@ impl TextWidget {
             if let Some(image) = &image {
                 cache.insert(key, image.clone());
                 TEXT_LAYER_BYTES.with(|b| {
-                    b.set(b.get() + size.0 as usize * size.1 as usize * 4)
+                    b.set(b.get() + size.0 as usize * size.1 as usize * 4);
                 });
             }
             image

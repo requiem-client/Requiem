@@ -755,7 +755,7 @@ pub fn build(
                         props = props.image(image.clone());
                     }
                     context_menus::settings_items(props.build())
-                })
+                });
             }
         })
         .child(settings_glyph);

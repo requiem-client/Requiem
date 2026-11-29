@@ -260,7 +260,7 @@ pub fn build_filters_modal(
             search,
             move |value| {
                 s.filters_draft
-                    .update(|d| toggle(&mut d.has, value))
+                    .update(|d| toggle(&mut d.has, value));
             },
         )
     };
@@ -297,7 +297,7 @@ pub fn build_filters_modal(
             search,
             move |value| {
                 s.filters_draft
-                    .update(|d| toggle(&mut d.author_types, value))
+                    .update(|d| toggle(&mut d.author_types, value));
             },
         )
     };

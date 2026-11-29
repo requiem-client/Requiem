@@ -171,7 +171,7 @@ fn decode_entry(entry: &[u8]) -> Option<(String, Item)> {
     while let Some((field, value)) = r.next() {
         match (field, value) {
             (1, Field::Bytes(b)) => {
-                key = Some(String::from_utf8_lossy(b).into_owned())
+                key = Some(String::from_utf8_lossy(b).into_owned());
             }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);

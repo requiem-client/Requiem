@@ -804,7 +804,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] outgoing hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] outgoing hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -866,7 +866,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] presence hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] presence hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -930,7 +930,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] notification hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] notification hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -1170,7 +1170,7 @@ impl PluginHost {
             match result {
                 Ok(out) if out.len() == len => frame = out,
                 Ok(_) => {
-                    log::debug!(target: "plugin", "[{}] process-audio returned the wrong length", entry.id())
+                    log::debug!(target: "plugin", "[{}] process-audio returned the wrong length", entry.id());
                 }
                 Err(_) => {}
             }
@@ -1392,7 +1392,7 @@ impl PluginHost {
                         .map(|s| (entry.id().to_string(), s)),
                 ),
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] context-menu skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] context-menu skipped: {err}", entry.id());
                 }
             }
         }

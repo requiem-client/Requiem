@@ -26,7 +26,7 @@ pub fn register(
             is_open: Rc::new(is_open),
             close: Rc::new(close),
             was_open: false,
-        })
+        });
     });
 }
 
@@ -50,7 +50,7 @@ pub fn close_open() -> bool {
         REGISTRY.with(|r| {
             r.borrow_mut()
                 .iter_mut()
-                .for_each(|p| p.was_open = false)
+                .for_each(|p| p.was_open = false);
         });
     }
     closed

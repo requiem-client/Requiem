@@ -143,7 +143,7 @@ pub fn animate_region_at(
         ANIMATION.with(|a| {
             a.borrow_mut()
                 .regions
-                .push((device, at))
+                .push((device, at));
         });
     }
 }
@@ -853,7 +853,7 @@ fn paint_node(
                 width: style.outline_width,
                 corner_radius: style.corner_radius,
                 from_host: false,
-            }))
+            }));
         });
     }
 
@@ -2258,7 +2258,7 @@ mod dismiss_backdrop_tests {
             root,
             "div",
             Box::new(DismissBackdropWidget::new(Rc::new(move || {
-                counter.set(counter.get() + 1)
+                counter.set(counter.get() + 1);
             }))),
             style(300.0, 300.0),
         );

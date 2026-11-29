@@ -65,8 +65,8 @@ fn items(kind: Kind) -> Vec<ContextItem> {
                                 profile_label(profile),
                                 move || {
                                     voice_settings::update(|s| {
-                                        s.active_input_profile = Some(profile)
-                                    })
+                                        s.active_input_profile = Some(profile);
+                                    });
                                 },
                             )
                             .radio(profile == active)
@@ -100,7 +100,7 @@ fn items(kind: Kind) -> Vec<ContextItem> {
                             } else {
                                 InputMode::PushToTalk
                             }
-                        })
+                        });
                     },
                 )
                 .checkbox(ptt);
@@ -127,7 +127,7 @@ fn items(kind: Kind) -> Vec<ContextItem> {
         || {
             (menu::actions().open_settings)(requiem_i18n::key!(
                 "settings-modal-voice-video"
-            ))
+            ));
         },
     ));
     items
@@ -173,9 +173,9 @@ fn device_submenu(
             let set = move |device: Option<String>| {
                 voice_settings::update(|s| {
                     if input {
-                        s.input_device = device
+                        s.input_device = device;
                     } else {
-                        s.output_device = device
+                        s.output_device = device;
                     }
                 });
             };
@@ -208,7 +208,7 @@ fn volume_row(
         .value(volume_to_slider(volume))
         .max(max)
         .on_change(move |value: f32| {
-            voice_settings::update(|s| set(s, slider_to_volume(value, max)))
+            voice_settings::update(|s| set(s, slider_to_volume(value, max)));
         })
         .build();
     div()

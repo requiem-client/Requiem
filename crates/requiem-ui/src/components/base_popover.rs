@@ -236,16 +236,16 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
 
     match (horizontal, align) {
         (true, PopoverAlign::Center) => {
-            style.push_str(&format!("; margin-left: {}px", shift - width / 2.0))
+            style.push_str(&format!("; margin-left: {}px", shift - width / 2.0));
         }
         (true, PopoverAlign::Start) => {
-            style.push_str(&format!("; margin-left: {shift}px"))
+            style.push_str(&format!("; margin-left: {shift}px"));
         }
         (true, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-right: {}px", -shift))
+            style.push_str(&format!("; margin-right: {}px", -shift));
         }
         (false, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-bottom: {}px", -shift))
+            style.push_str(&format!("; margin-bottom: {}px", -shift));
         }
         (false, _) => style.push_str(&format!("; margin-top: {shift}px")),
     }

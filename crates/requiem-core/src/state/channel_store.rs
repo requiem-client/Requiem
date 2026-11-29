@@ -114,7 +114,7 @@ impl Store for ChannelStore {
                 self.by_guild
                     .update_key(id, |by_guild| {
                         by_guild.remove(id);
-                    })
+                    });
             }
 
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
@@ -124,7 +124,7 @@ impl Store for ChannelStore {
                 }
             }
             Action::ThreadCreate(channel) | Action::ThreadUpdate(channel) => {
-                self.upsert((**channel).clone(), false)
+                self.upsert((**channel).clone(), false);
             }
             Action::ThreadMemberUpdate(data) => {
                 let member = data.member.clone();

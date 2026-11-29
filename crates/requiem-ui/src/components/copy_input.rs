@@ -136,7 +136,7 @@ pub fn copy_input(props: CopyInputProps) -> Node {
                 }
                 let reset = copied.clone();
                 timer.set(Some(set_timeout(COPIED_FOR, move || {
-                    reset.set(false)
+                    reset.set(false);
                 })));
                 if let Some(hook) = &copy_hook {
                     hook(&copy_value);

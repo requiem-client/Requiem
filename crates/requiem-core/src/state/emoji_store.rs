@@ -85,7 +85,7 @@ impl Store for EmojiStore {
                 .for_each(|g| self.set_from(g)),
             Action::GuildCreate(data) => self.set_from(data),
             Action::GuildEmojisUpdate { guild_id, emojis } => {
-                self.set(*guild_id, emojis.clone())
+                self.set(*guild_id, emojis.clone());
             }
             _ => {}
         }

@@ -544,7 +544,7 @@ mod tests {
             move |_tree| {
                 seen_write
                     .borrow_mut()
-                    .push(count_read.get())
+                    .push(count_read.get());
             },
             &mut tree,
         );

@@ -738,7 +738,7 @@ mod tests {
         let open = edited(ready(), |v| {
             v["guilds"] = json!([guild_with_emojis(
                 json!([{ "id": "500", "name": "happy", "animated": false }, { "id": "501", "name": "wiggle", "animated": true, "available": false }])
-            )])
+            )]);
         });
         state.apply_event(&open);
         let listed = state

@@ -400,7 +400,7 @@ fn tile(
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::CALL_TILE_OPTIONS.to_string()])
             .on_click_at(move |rect: AbsoluteRect| {
-                open_menu(rect.x, rect.y + rect.height + 8.0)
+                open_menu(rect.x, rect.y + rect.height + 8.0);
             })
             .build()
             .child(
@@ -590,7 +590,7 @@ fn controls(
                 requiem_i18n::t!("voice-share-screen").to_string(),
                 None,
                 Rc::new(move || {
-                    voice_control::toggle_stream(guild_id, channel_id)
+                    voice_control::toggle_stream(guild_id, channel_id);
                 }),
             ),
             button(

@@ -168,7 +168,7 @@ impl Cache {
                 Ok((name, Err(reason))) => missing.push((name, reason)),
                 Ok(_) => {}
                 Err(join_error) => {
-                    missing.push(("(task)".to_string(), join_error.to_string()))
+                    missing.push(("(task)".to_string(), join_error.to_string()));
                 }
             }
         }

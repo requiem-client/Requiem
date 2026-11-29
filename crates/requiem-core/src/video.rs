@@ -229,7 +229,7 @@ impl VideoPlayer {
                     audio_shared,
                     audio_cmd_rx,
                     loop_playback,
-                )
+                );
             });
             decode_thread(path, thread_shared, cmd_rx, loop_playback);
         });
@@ -633,7 +633,7 @@ fn audio_thread(
             out_rate,
         )
         .inspect_err(|err| {
-            log::warn!("failed to build audio resampler: {err} — video will play silently")
+            log::warn!("failed to build audio resampler: {err} — video will play silently");
         })
         .ok()
     };
@@ -803,7 +803,7 @@ fn audio_thread(
                 }
                 Ok(Command::Pause) => continue,
                 Ok(Command::Seek(secs)) => {
-                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs)
+                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs);
                 }
                 Err(_) => break,
             }
@@ -842,7 +842,7 @@ fn audio_thread(
                     pause(&shared);
                 }
                 Ok(Command::Seek(secs)) => {
-                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs)
+                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs);
                 }
                 Ok(Command::Play) | Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
@@ -1259,7 +1259,7 @@ fn decode_loop(
                             Err(err) => {
                                 log::warn!(
                                     "failed to decode preview frame after seek: {err}"
-                                )
+                                );
                             }
                         }
                     }

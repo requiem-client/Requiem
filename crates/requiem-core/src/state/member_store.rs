@@ -221,7 +221,7 @@ impl Store for MemberStore {
             Action::Resumed => {
                 member_requests::resend_unacknowledged(|guild, user| {
                     self.is_member(Id::new(guild), Id::new(user))
-                })
+                });
             }
             _ => {}
         }

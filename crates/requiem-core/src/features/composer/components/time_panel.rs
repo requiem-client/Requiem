@@ -105,7 +105,7 @@ pub fn begin(
                     suffix: String::new(),
                 },
             );
-        })
+        });
     });
     command_composer::reseed();
 }
@@ -119,7 +119,7 @@ fn finish(
     MODE.with(|m| {
         m.update(|m| {
             m.remove(&channel);
-        })
+        });
     });
     QUERY.with(|q| q.set(String::new()));
     env.state.drafts.set(channel, text);
@@ -203,7 +203,7 @@ fn key(
                 .and_then(|i| rows.get(*i))
             {
                 Some(row) if parsed_now().is_some() => {
-                    choose(&ctx.env, channel, row, &ctx.composer_focused)
+                    choose(&ctx.env, channel, row, &ctx.composer_focused);
                 }
                 _ => FAILED.with(|f| f.set(true)),
             }
@@ -374,7 +374,7 @@ pub fn panel(
         for (index, row) in rows.iter().enumerate() {
             match row {
                 Row::Divider => {
-                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER))
+                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER));
                 }
                 Row::Format {
                     unix,
@@ -418,7 +418,7 @@ pub fn panel(
                                 pick_ctx.channel.id,
                                 &pick_row,
                                 &pick_ctx.composer_focused,
-                            )
+                            );
                         })
                         .build()
                         .children(children);

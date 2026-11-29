@@ -399,7 +399,7 @@ pub fn open_picker(
             guild_id,
             message_id,
             anchor,
-        }))
+        }));
     });
 }
 

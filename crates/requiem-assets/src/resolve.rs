@@ -973,7 +973,7 @@ fn parse_font_faces(css: &str) -> Vec<FontRule> {
             let value = value.trim();
             match prop.trim() {
                 "font-family" => {
-                    family = Some(value.trim_matches('"').to_string())
+                    family = Some(value.trim_matches('"').to_string());
                 }
                 "font-weight" => weight = Some(value.to_string()),
                 "font-style" => italic = value == "italic",

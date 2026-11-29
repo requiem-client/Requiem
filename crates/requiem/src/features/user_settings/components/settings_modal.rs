@@ -284,7 +284,7 @@ pub fn build_logout_confirm(
     let settings_ui = settings_ui.clone();
     let close = move || {
         settings_ui
-            .update(|ui| ui.logout_confirm = ui.logout_confirm.set(false))
+            .update(|ui| ui.logout_confirm = ui.logout_confirm.set(false));
     };
     ConfirmModalProps::new(
         requiem_i18n::t!("settings-modal-log-out"),
@@ -852,7 +852,7 @@ fn build_devices_row(
         let settings_ui = settings_ui.clone();
         Rc::new(move || {
             settings_ui.update(|ui| {
-                ui.sub_page = Some(SettingsSubPage::LoggedInDevices)
+                ui.sub_page = Some(SettingsSubPage::LoggedInDevices);
             });
         })
     };
@@ -1734,7 +1734,7 @@ fn build_nav_item(
         move || {
             if is_action_row {
                 settings_ui.update(|ui| {
-                    ui.logout_confirm = ui.logout_confirm.set(true)
+                    ui.logout_confirm = ui.logout_confirm.set(true);
                 });
                 return;
             }
@@ -1777,7 +1777,7 @@ fn build_nav_item(
         let subnav = Node::reactive(move || {
             let settings_ui = settings_ui.clone();
             let on_pick: Rc<dyn Fn(usize)> = Rc::new(move |index| {
-                voice_settings::jump_to(index, || settings_ui.update(|_| {}))
+                voice_settings::jump_to(index, || settings_ui.update(|_| {}));
             });
             build_subnav(
                 &voice_settings::SUBNAV,
@@ -1796,8 +1796,8 @@ fn build_nav_item(
             let settings_ui = settings_ui.clone();
             let on_pick: Rc<dyn Fn(usize)> = Rc::new(move |index| {
                 super::notification_settings::jump_to(index, || {
-                    settings_ui.update(|_| {})
-                })
+                    settings_ui.update(|_| {});
+                });
             });
             build_subnav(
                 &super::notification_settings::SUBNAV,

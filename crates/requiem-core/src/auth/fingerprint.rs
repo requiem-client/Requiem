@@ -77,7 +77,7 @@ pub async fn ensure(
             }
         }
         Ok(response) => {
-            log::warn!("GET /experiments answered {}", response.status())
+            log::warn!("GET /experiments answered {}", response.status());
         }
         Err(err) => log::warn!("GET /experiments failed: {err}"),
     }

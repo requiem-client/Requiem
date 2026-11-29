@@ -168,7 +168,7 @@ impl Updater {
                 version: version.clone(),
                 done,
                 total,
-            })
+            });
         };
         progress(0, offer.artifact.size);
         let zip = match download::download(

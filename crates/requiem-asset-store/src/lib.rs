@@ -239,7 +239,7 @@ impl AssetStore {
                                 .push((entry.name.clone(), e.to_string())),
                         },
                         Err(e) => {
-                            problems.push((entry.name.clone(), e.to_string()))
+                            problems.push((entry.name.clone(), e.to_string()));
                         }
                     }
                 }
@@ -249,7 +249,7 @@ impl AssetStore {
                             texts.insert(entry.name.clone(), Arc::from(text));
                         }
                         Err(e) => {
-                            problems.push((entry.name.clone(), e.to_string()))
+                            problems.push((entry.name.clone(), e.to_string()));
                         }
                     }
                 }

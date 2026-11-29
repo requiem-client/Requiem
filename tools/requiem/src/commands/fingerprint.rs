@@ -517,10 +517,10 @@ fn side(
     match (ours, theirs) {
         (Some(l), Some(r)) => diff(path, l, r, out),
         (Some(l), None) => {
-            out.push(format!("{path}: only ours = {}", short(l)))
+            out.push(format!("{path}: only ours = {}", short(l)));
         }
         (None, Some(r)) => {
-            out.push(format!("{path}: only reference = {}", short(r)))
+            out.push(format!("{path}: only reference = {}", short(r)));
         }
         (None, None) => {}
     }

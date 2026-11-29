@@ -931,7 +931,7 @@ pub(crate) fn build_app(
         frame_waker,
     } = env;
     App::<AppEvent>::new("Requiem", tree, move |event, tree| {
-        handler.handle(event, tree)
+        handler.handle(event, tree);
     })
     .with_animation_settle(Duration::from_millis(1250))
     .with_frame_waker((*frame_waker).clone())

@@ -359,7 +359,7 @@ async fn second_stage(
 ) {
     let progress = send.clone();
     match assets::prefetch(&http, &config, manifest, source, move |p| {
-        progress(SplashEvent::Progress(p))
+        progress(SplashEvent::Progress(p));
     })
     .await
     {
@@ -488,10 +488,10 @@ pub fn run(config: AssetsConfig) -> i32 {
                 let mut state = state.borrow_mut();
                 match event {
                     SplashEvent::Logo(frames) => {
-                        state.logo = Logo::from_frames(frames).map(Rc::new)
+                        state.logo = Logo::from_frames(frames).map(Rc::new);
                     }
                     SplashEvent::Progress(progress) => {
-                        state.phase = progress_phase(progress)
+                        state.phase = progress_phase(progress);
                     }
                     SplashEvent::Connecting => {
                         state.phase = Phase::Working {

@@ -213,7 +213,7 @@ pub fn build(
                 focus_note: true,
                 tab: FullProfileTab::First,
                 server_guild_id: None,
-            })
+            });
         })
         .build()
         .child(
@@ -301,7 +301,7 @@ pub fn build(
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build(),
     );
@@ -520,7 +520,7 @@ fn build_group(
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build()
             .child(inner);

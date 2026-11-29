@@ -361,7 +361,7 @@ impl Encoder {
             match line {
                 Line::Raw(raw) => body.extend_from_slice(&raw),
                 Line::Dynamic(abs) => {
-                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs)
+                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs);
                 }
             }
         }

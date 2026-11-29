@@ -113,10 +113,10 @@ fn close_frame_error(
                 (Some(code), Some(reason)) => {
                     log::info!(
                         "gateway closed by server: code {code} reason {reason:?}"
-                    )
+                    );
                 }
                 (Some(code), None) => {
-                    log::info!("gateway closed by server: code {code}")
+                    log::info!("gateway closed by server: code {code}");
                 }
                 (None, _) => log::info!(
                     "gateway connection dropped without a close frame"

@@ -529,7 +529,7 @@ async fn the_newest_release_among_several_sources_wins() {
         .await
     {
         Checked::Available(offer) => {
-            assert_eq!(offer.version.to_string(), "1.3.0")
+            assert_eq!(offer.version.to_string(), "1.3.0");
         }
         other => panic!("{other:?}"),
     }

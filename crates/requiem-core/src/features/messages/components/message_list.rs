@@ -1265,7 +1265,7 @@ fn append_header(
                         classes_author_style::ROLE_ICON_BUTTON.to_string(),
                     ])
                     .on_click_at(move |rect| {
-                        role_popout::open(name.clone(), icon.clone(), rect)
+                        role_popout::open(name.clone(), icon.clone(), rect);
                     })
                     .build()
                     .child(node),
@@ -1349,7 +1349,7 @@ fn append_content(
             Rc::new(move |content| {
                 context_menus::save_edit(
                     &save_env, channel_id, message_id, &original, content,
-                )
+                );
             }),
         ));
     } else if !content.is_empty()
@@ -1608,7 +1608,7 @@ fn append_reactions(
                     emoji,
                     remove,
                     endpoints_reactions::LOCATION_INLINE_BUTTON,
-                )
+                );
             }),
             add: {
                 let (channel_id, guild_id, message_id) =
@@ -1616,7 +1616,7 @@ fn append_reactions(
                 Rc::new(move |anchor| {
                     reactions::open_picker(
                         channel_id, guild_id, message_id, anchor,
-                    )
+                    );
                 })
             },
             can_add: can_add_reactions,
@@ -1935,7 +1935,7 @@ fn resolve_pending_jump(
                         queries.remove(&key);
                     }
                     None if window.is_hard_error() => {
-                        virtualization::PENDING_JUMP.with(|j| j.set(None))
+                        virtualization::PENDING_JUMP.with(|j| j.set(None));
                     }
                     None => {
                         let _ = images_ready.get();
@@ -1977,7 +1977,7 @@ fn resolve_pending_present(
                         jump_to_present(message_scroll, channel_id);
                     }
                     None if latest.is_hard_error() => {
-                        virtualization::PENDING_PRESENT.with(|p| p.set(None))
+                        virtualization::PENDING_PRESENT.with(|p| p.set(None));
                     }
                     None => {
                         let _ = images_ready.get();
@@ -2156,7 +2156,7 @@ fn schedule_follow_up(deferred_rows: usize) {
         if follow_ups <= virtualization::MAX_FOLLOW_UPS {
             timer::request_animation_frame(|| {
                 virtualization::WINDOW_TICK
-                    .with(|tick| tick.update(|n| *n += 1))
+                    .with(|tick| tick.update(|n| *n += 1));
             });
         }
     } else {
@@ -2239,7 +2239,7 @@ fn mount_new_messages_bar(
         .on_click(move || {
             read_state
                 .read_states
-                .mark_channel_read(channel_id)
+                .mark_channel_read(channel_id);
         })
         .build()
         .child(
@@ -3008,7 +3008,7 @@ pub fn build(
     );
     REBUILD_PARTS_MS.with(|parts| {
         parts
-            .set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1))
+            .set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1));
     });
     schedule_follow_up(deferred_rows);
 
@@ -3100,7 +3100,7 @@ pub fn build(
         parts.set((
             parts.get().0,
             composer_started.elapsed().as_secs_f64() * 1000.0,
-        ))
+        ));
     });
 
     if let Some((author_id, webhook_author)) = popout_target {
@@ -3158,7 +3158,7 @@ fn plugin_note(
         let plugins = state.plugins.clone();
         parts.push(
             TextLinkProps::new(label, move || {
-                plugins.toggle_original(message_id)
+                plugins.toggle_original(message_id);
             })
             .small(true)
             .build(),
@@ -3380,7 +3380,7 @@ fn ephemeral_footer(
             state.apply_event(&GatewayEvent::new(
                 "MESSAGE_DELETE",
                 serde_json::json!({ "id": id.to_string(), "channel_id": channel_id.to_string() }),
-            ))
+            ));
         })
         .build()
         .child(
@@ -3798,7 +3798,7 @@ pub fn autocomplete_triggers(
             ),
             section: 1,
             on_select: Some(Rc::new(move || {
-                time_panel::begin(&time_env, channel_id)
+                time_panel::begin(&time_env, channel_id);
             })),
             ..Default::default()
         });
@@ -4121,7 +4121,7 @@ fn build_composer(
             .dom_id("composer-input")
             .bind_image(images_ready.clone(), || None)
             .on_context_menu(|x, y| {
-                context_menu::open(x, y, context_menus::composer_items)
+                context_menu::open(x, y, context_menus::composer_items);
             })
             .class(composer_class);
 
@@ -4450,7 +4450,7 @@ pub fn attach_menu(
         let close_state = state.clone();
         div()
             .child(components::anchored_popover_backdrop(move || {
-                close_state.menu_open.set(false)
+                close_state.menu_open.set(false);
             }))
             .child(menu)
     });

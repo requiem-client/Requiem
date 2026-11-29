@@ -320,7 +320,7 @@ impl Anchors {
         components::ScrollViewProps {
             initial_offset_y: self.offset.get(),
             on_scroll: (move |offset: f32, max: f32| {
-                self.note_scroll(offset, max)
+                self.note_scroll(offset, max);
             })
             .into(),
             ..Default::default()

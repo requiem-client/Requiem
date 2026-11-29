@@ -235,7 +235,7 @@ fn restore(
             None => {
                 all.remove(&channel);
             }
-        })
+        });
     });
     env.state.drafts.clear(channel);
     commands_panel::set_text(channel, "");
@@ -260,7 +260,7 @@ pub fn undo(
             .entry(channel)
             .or_default()
             .redo
-            .push(current)
+            .push(current);
     });
     restore(env, channel, snapshot);
     true
@@ -284,7 +284,7 @@ pub fn redo(
             .entry(channel)
             .or_default()
             .undo
-            .push(current)
+            .push(current);
     });
     restore(env, channel, snapshot);
     true
@@ -353,7 +353,7 @@ fn update(
             if let Some(active) = all.get_mut(&channel) {
                 change(active);
             }
-        })
+        });
     });
 
     if let (Some(before), Some(after)) = (before, peek(channel))
@@ -390,7 +390,7 @@ pub fn begin(
     ACTIVE.with(|all| {
         all.update(|all| {
             all.insert(channel, active);
-        })
+        });
     });
 }
 
@@ -402,12 +402,12 @@ pub fn cancel(channel: Id<ChannelMarker>) {
         h.borrow_mut()
             .entry(channel)
             .or_default()
-            .seed = None
+            .seed = None;
     });
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
-        })
+        });
     });
 }
 
@@ -418,7 +418,7 @@ fn finish(channel: Id<ChannelMarker>) {
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
-        })
+        });
     });
 }
 
@@ -430,7 +430,7 @@ fn seed_plain(
         h.borrow_mut()
             .entry(channel)
             .or_default()
-            .seed = Some(text.to_string())
+            .seed = Some(text.to_string());
     });
 }
 
@@ -1091,7 +1091,7 @@ fn live_pill(
     let input = base
         .autocomplete(triggers)
         .on_change(|text: &str| {
-            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string())
+            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string());
         })
         .key_hook({
             let (history_env, unedited) = (env.clone(), initial_text);
@@ -1294,7 +1294,7 @@ fn value_triggers(
                     json: json.clone(),
                     mention,
                 },
-            )
+            );
         }))
     };
     let options_label =

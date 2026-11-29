@@ -202,13 +202,13 @@ pub fn text_key(
     let target = ui_message_list::message_target(&message, channel);
     match text {
         "e" | "E" if own && editable(&message) => {
-            message_edit::start(channel.id, id, &message.content)
+            message_edit::start(channel.id, id, &message.content);
         }
         "r" | "R"
             if permissions.contains(Permissions::SEND_MESSAGES)
                 && editable(&message) =>
         {
-            context_menus::start_reply(&target)
+            context_menus::start_reply(&target);
         }
         "+" | "=" if permissions.contains(Permissions::ADD_REACTIONS) => {
             let Some((row, _)) = focused_row(tree) else {

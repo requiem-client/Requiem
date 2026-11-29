@@ -91,7 +91,7 @@ pub fn start(target: ReplyTarget) {
     REPLYING.with(|r| {
         r.update(|replies| {
             replies.insert(target.channel_id, target);
-        })
+        });
     });
 }
 
@@ -100,7 +100,7 @@ pub fn cancel(channel: Id<ChannelMarker>) {
         REPLYING.with(|r| {
             r.update(|replies| {
                 replies.remove(&channel);
-            })
+            });
         });
     }
 }
@@ -138,7 +138,7 @@ pub fn take_for_send(channel: Id<ChannelMarker>) {
     REPLYING.with(|r| {
         r.update(|replies| {
             replies.remove(&channel);
-        })
+        });
     });
 }
 
@@ -192,10 +192,10 @@ pub fn bar(
                     REPLYING.with(|r| {
                         r.update(|replies| {
                             if let Some(t) = replies.get_mut(&channel) {
-                                t.pings = !t.pings
+                                t.pings = !t.pings;
                             }
-                        })
-                    })
+                        });
+                    });
                 })
                 .build()
                 .child(icon(AT, color).class(cls::REPLY_TOGGLE_ICON))

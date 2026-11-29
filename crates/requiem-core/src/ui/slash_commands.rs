@@ -143,7 +143,7 @@ pub fn candidates(
                         channel_id,
                         begin_entry.clone(),
                         begin_app.clone(),
-                    )
+                    );
                 })),
                 subtitle: Some(entry.description.clone()),
                 avatar_color: Some(super::default_avatar_color(

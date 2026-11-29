@@ -89,7 +89,7 @@ impl<F: Fn(&str) + Send + Sync> Progress for F {
         &self,
         message: &str,
     ) {
-        self(message)
+        self(message);
     }
 }
 

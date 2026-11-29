@@ -414,7 +414,7 @@ fn item_node(
         Trailing::Caret => {
             row = row.child(div().class(cls::ICON).child(
                 icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH),
-            ))
+            ));
         }
         Trailing::Check(checked) => {
             let mut boxed = div().class(cls::CHECKBOX);
@@ -463,7 +463,7 @@ fn item_node(
                         active,
                         run: None,
                         submenu: Some(open),
-                    })
+                    });
                 });
             }
             node
@@ -475,7 +475,7 @@ fn item_node(
                         active,
                         run: run_on_choose,
                         submenu: None,
-                    })
+                    });
                 });
             }
             row

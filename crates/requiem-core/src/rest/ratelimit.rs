@@ -124,7 +124,7 @@ impl RateLimiter {
                 }
                 Gate::WaitUntil(at) => {
                     time::sleep(at.saturating_duration_since(Instant::now()))
-                        .await
+                        .await;
                 }
                 Gate::WaitForProbe => time::sleep(PROBE_POLL).await,
             }

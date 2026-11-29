@@ -410,7 +410,7 @@ impl Store for MessageStore {
 
             Action::MessageUpdate(message) => self.replace(message),
             Action::MessageDelete { id, channel_id } => {
-                self.remove(*channel_id, *id)
+                self.remove(*channel_id, *id);
             }
             Action::ConnectionOpen { user, .. } => self.me.set(Some(user.id)),
             Action::ReactionAdd {
@@ -425,7 +425,7 @@ impl Store for MessageStore {
                 user_id,
                 emoji,
             } => {
-                self.unreact(*channel_id, *message_id, *user_id, emoji.clone())
+                self.unreact(*channel_id, *message_id, *user_id, emoji.clone());
             }
             Action::ReactionRemoveAll {
                 channel_id,
@@ -436,7 +436,7 @@ impl Store for MessageStore {
                 message_id,
                 emoji,
             } => self.change_reactions(*channel_id, *message_id, |reactions| {
-                reactions.retain(|r| !r.emoji.same_as(emoji))
+                reactions.retain(|r| !r.emoji.same_as(emoji));
             }),
             _ => {}
         }

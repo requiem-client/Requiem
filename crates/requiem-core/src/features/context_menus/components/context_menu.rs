@@ -128,7 +128,7 @@ pub fn open(
             y,
             above: false,
             items: Box::new(items),
-        })))
+        })));
     });
 }
 
@@ -143,7 +143,7 @@ pub fn open_above(
             y,
             above: true,
             items: Box::new(items),
-        })))
+        })));
     });
 }
 

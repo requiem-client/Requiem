@@ -94,7 +94,7 @@ pub fn editor(
         .autofocus(true)
         .wrap(true)
         .on_change(|text: &str| {
-            DRAFT.with(|d| *d.borrow_mut() = text.to_string())
+            DRAFT.with(|d| *d.borrow_mut() = text.to_string());
         })
         .on_submit(move |content: String| save_from_input(content))
         .build()

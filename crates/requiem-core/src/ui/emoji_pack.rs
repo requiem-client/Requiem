@@ -294,7 +294,7 @@ pub fn init(image_cache: Option<ImageCache>) {
                     }
                 })
                 .collect(),
-        )
+        );
     });
 }
 

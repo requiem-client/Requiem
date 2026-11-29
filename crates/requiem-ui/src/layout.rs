@@ -341,7 +341,7 @@ impl CacheTree for WidgetTree {
     ) {
         self.nodes[widget_id(node)]
             .layout_cache
-            .store(input, output)
+            .store(input, output);
     }
 
     fn cache_clear(

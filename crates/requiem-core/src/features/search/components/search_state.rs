@@ -275,7 +275,7 @@ impl Query {
                     .author_types
                     .push(answer.value.clone()),
                 FilterKind::Pinned => {
-                    params.pinned = Some(answer.value == "true")
+                    params.pinned = Some(answer.value == "true");
                 }
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
                     let Some((start, end)) = day_bounds_ms(&answer.value)
@@ -284,10 +284,10 @@ impl Query {
                     };
                     match token.kind {
                         FilterKind::Before => {
-                            params.max_id = Some(snowflake_at(start))
+                            params.max_id = Some(snowflake_at(start));
                         }
                         FilterKind::After => {
-                            params.min_id = Some(snowflake_at(end))
+                            params.min_id = Some(snowflake_at(end));
                         }
                         _ => {
                             params.min_id = Some(snowflake_at(start));
@@ -1017,10 +1017,10 @@ impl FiltersDraft {
                     .author_types
                     .push(answer.value.clone()),
                 FilterKind::Pinned => {
-                    draft.pinned = Some(answer.value == "true")
+                    draft.pinned = Some(answer.value == "true");
                 }
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
-                    dates.push((*kind, answer.value.clone()))
+                    dates.push((*kind, answer.value.clone()));
                 }
             }
         }
@@ -1038,7 +1038,7 @@ impl FiltersDraft {
             out.push(Segment::Filter(Token {
                 kind,
                 answer: Some(answer),
-            }))
+            }));
         };
         for a in &self.from {
             push(FilterKind::From, a.clone());

@@ -156,7 +156,7 @@ pub fn build(
                             .await
                     });
                 }),
-            ))
+            ));
         }
         None => {
             actions = actions.child(button(
@@ -172,7 +172,7 @@ pub fn build(
                         .await
                     });
                 }),
-            ))
+            ));
         }
         _ => {}
     }
@@ -186,7 +186,7 @@ pub fn build(
                     user_id,
                     name.clone(),
                     rels::location::DM_CHANNEL,
-                )
+                );
             }),
         ));
     }

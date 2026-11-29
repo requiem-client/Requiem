@@ -550,7 +550,7 @@ fn dialog(env: &HomeEnv) -> Node {
                 h.set(
                     !text.trim().is_empty()
                         && !entries(&change_env, text).is_empty(),
-                )
+                );
             });
             QUERY.with(|q| q.set(text.to_string()));
             INDEX.with(|i| i.set(0));
@@ -665,7 +665,7 @@ fn results_list(env: &HomeEnv) -> Node {
     let mut list = ScrollViewProps::default()
         .initial_offset_y(offset_for(selected, has_header))
         .on_scroll(|offset: f32, _max: f32| {
-            SCROLL_OFFSET.with(|o| o.set(offset))
+            SCROLL_OFFSET.with(|o| o.set(offset));
         })
         .build()
         .class(cls::RESULTS);

@@ -123,7 +123,7 @@ pub async fn check_at(
                     }
             }
             Err(err) => {
-                log::warn!("{}: update feed rejected: {err}", source.base)
+                log::warn!("{}: update feed rejected: {err}", source.base);
             }
         }
     }

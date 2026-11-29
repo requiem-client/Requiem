@@ -3716,7 +3716,7 @@ impl wit::ui::HostViewBuilder for State {
                     node.props.insert(name, value);
                 }
                 Err(_) => {
-                    log::debug!(target: "plugin", "[{plugin}] prop `{name}` isn't JSON: {json_value}")
+                    log::debug!(target: "plugin", "[{plugin}] prop `{name}` isn't JSON: {json_value}");
                 }
             }
         }

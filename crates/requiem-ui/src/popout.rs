@@ -324,7 +324,7 @@ impl PopoutWindow {
                 self.touch();
             }
             WindowEvent::ModifiersChanged(mods) => {
-                self.modifiers = mods.state()
+                self.modifiers = mods.state();
             }
             WindowEvent::KeyboardInput {
                 event: key_event, ..

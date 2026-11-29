@@ -642,7 +642,7 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         let skia = SkiaGl::new(event_loop, attrs);
         match self.fixed_window_size {
             Some((width, height)) => {
-                size_and_center_logical(&skia.gl.window, width, height)
+                size_and_center_logical(&skia.gl.window, width, height);
             }
             None => size_and_center_on_primary_monitor(&skia.gl.window),
         }
@@ -1376,7 +1376,7 @@ impl<T: 'static> AppHandler<T> {
             }
             WindowAction::Minimize => window.set_minimized(true),
             WindowAction::ToggleMaximize => {
-                window.set_maximized(!window.is_maximized())
+                window.set_maximized(!window.is_maximized());
             }
             WindowAction::Close => {
                 self.closing = true;
@@ -1809,7 +1809,7 @@ impl<T: 'static> AppHandler<T> {
             c.set((
                 size.width as f32 / scale_factor,
                 available_height_px / scale_factor,
-            ))
+            ));
         });
 
         if values::set_viewport(
@@ -1832,7 +1832,7 @@ impl<T: 'static> AppHandler<T> {
             ),
         };
         perf::time(Phase::Layout, || {
-            layout::compute_layout(&mut self.tree, layout_space)
+            layout::compute_layout(&mut self.tree, layout_space);
         });
 
         // Rebuilds, scrolling and relayout move content under a pointer that isn't moving, and
@@ -1848,7 +1848,7 @@ impl<T: 'static> AppHandler<T> {
                 self.force_full_repaint = true;
                 cascade::recompute_if_dirty(&mut self.tree);
                 perf::time(Phase::Layout, || {
-                    layout::compute_layout(&mut self.tree, layout_space)
+                    layout::compute_layout(&mut self.tree, layout_space);
                 });
             }
         }
@@ -1861,7 +1861,7 @@ impl<T: 'static> AppHandler<T> {
             self.force_full_repaint = true;
             cascade::recompute_if_dirty(&mut self.tree);
             perf::time(Phase::Layout, || {
-                layout::compute_layout(&mut self.tree, layout_space)
+                layout::compute_layout(&mut self.tree, layout_space);
             });
         }
 
@@ -1913,7 +1913,7 @@ impl<T: 'static> AppHandler<T> {
         canvas.scale((scale_factor, scale_factor));
         perf::time(Phase::Paint, || {
             paint::clear_hidden_focus(&mut self.tree);
-            paint::paint(&mut self.tree, canvas)
+            paint::paint(&mut self.tree, canvas);
         });
         canvas.restore();
         canvas.restore();

@@ -704,7 +704,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                         tab: FullProfileTab::First,
                         server_guild_id: target.guild_id,
                         ..target
-                    })
+                    });
                 },
             )
             .with_subtitle(requiem_i18n::t!("full-profile-aka", aka = aka)),
@@ -727,7 +727,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                         focus_note: false,
                         tab: FullProfileTab::First,
                         ..target
-                    })
+                    });
                 },
             )
             .with_subtitle(requiem_i18n::t!("full-profile-aka", aka = aka)),
@@ -1874,7 +1874,7 @@ fn mutual_friends(ctx: &Ctx<'_>) -> Node {
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build()
             .child(avatar)
@@ -2055,7 +2055,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
                 TAB_SERVERS
             } else {
                 TAB_BIO
-            })
+            });
         }) as Rc<dyn Fn(String)>)
         .build();
     let content = if selected == TAB_SERVERS {

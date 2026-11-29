@@ -1216,7 +1216,7 @@ impl ReadStateStore {
             data.channels
                 .iter()
                 .for_each(|channel| {
-                    self.remember_channel(channel, Some(data.guild.id))
+                    self.remember_channel(channel, Some(data.guild.id));
                 });
         }
         for dm in &ready.private_channels {
@@ -1486,7 +1486,7 @@ impl Store for ReadStateStore {
     ) {
         match action {
             Action::ConnectionOpen { guilds, ready, .. } => {
-                self.on_connection_open(guilds, ready)
+                self.on_connection_open(guilds, ready);
             }
             Action::GuildCreate(data) => {
                 if let Some(joined) = data.joined_at_ms {
@@ -1498,7 +1498,7 @@ impl Store for ReadStateStore {
                 data.channels
                     .iter()
                     .for_each(|channel| {
-                        self.remember_channel(channel, Some(data.guild.id))
+                        self.remember_channel(channel, Some(data.guild.id));
                     });
                 self.publish_all();
             }
@@ -1602,7 +1602,7 @@ impl Store for ReadStateStore {
             }
             Action::MessageCreate(message) => self.on_message_create(message),
             Action::MessageDelete { id, channel_id } => {
-                self.on_message_delete(*channel_id, id.get())
+                self.on_message_delete(*channel_id, id.get());
             }
             Action::MessageAck {
                 channel_id,
@@ -1750,7 +1750,7 @@ mod tests {
         state
             .read_states
             .set_ack_sender(Rc::new(move |request| {
-                sink.borrow_mut().push(request)
+                sink.borrow_mut().push(request);
             }));
         let entries = ack.map(|ack| vec![json!({ "id": "11", "last_message_id": ack.to_string(), "mention_count": mentions, "last_viewed": 1 })]).unwrap_or_default();
         state.apply_event(&event(

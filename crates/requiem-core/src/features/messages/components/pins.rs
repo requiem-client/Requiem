@@ -366,7 +366,7 @@ fn card(
                 } else if h.peek() == Some(message_id) {
                     h.set(None);
                 }
-            })
+            });
         }),
     )
     .class(cls::CARD)
@@ -399,9 +399,9 @@ fn card(
                 .icon(X_SMALL)
                 .on_click_shift(move |shift: bool| {
                     if shift {
-                        unpin_now(channel_id, message_id)
+                        unpin_now(channel_id, message_id);
                     } else {
-                        confirm_unpin(channel_id, message_id)
+                        confirm_unpin(channel_id, message_id);
                     }
                 })
                 .build();
@@ -553,7 +553,7 @@ pub fn pin_now(
             Ok(()) => {
                 state
                     .messages
-                    .set_pinned(channel_id, &[message_id], &[], false)
+                    .set_pinned(channel_id, &[message_id], &[], false);
             }
             Err(message) => menu::notify_failure(&format!(
                 "{} {message}",
@@ -591,7 +591,7 @@ pub fn unpin_now(
                     .remove(channel_id, message_id);
             }
             Err(_) => {
-                menu::notify_failure(&requiem_i18n::t!("pins-unpin-failed"))
+                menu::notify_failure(&requiem_i18n::t!("pins-unpin-failed"));
             }
         },
     );
@@ -637,7 +637,7 @@ pub fn system_body(
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
         Rc::new(move |url: &str, link: AbsoluteRect| match url {
             USER => {
-                profile_popout::toggle_for(row_id, Some(author), link, &popout)
+                profile_popout::toggle_for(row_id, Some(author), link, &popout);
             }
             MESSAGE => {
                 if let Some(pinned) = pinned {

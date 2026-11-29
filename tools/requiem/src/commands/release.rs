@@ -334,9 +334,9 @@ fn files_under(
     {
         let path = entry?.path();
         if path.is_dir() {
-            files_under(&path, out)?
+            files_under(&path, out)?;
         } else {
-            out.push(path)
+            out.push(path);
         }
     }
     Ok(())

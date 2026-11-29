@@ -149,7 +149,7 @@ impl AccountPopoutState {
             let hovered = self.hovered.clone();
             self.hover_timer
                 .set(Some(set_timeout(HOVER_LINGER, move || {
-                    hovered.set(false)
+                    hovered.set(false);
                 })));
         }
     }

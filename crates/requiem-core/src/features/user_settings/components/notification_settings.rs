@@ -161,7 +161,7 @@ fn save_override(
                 .overrides
                 .entry(channel_id)
                 .or_default(),
-        )
+        );
     });
 }
 
@@ -199,7 +199,7 @@ pub fn mute_guild(
 
 pub fn unmute_guild(guild_id: Id<GuildMarker>) {
     save(guild_id, json!({ "muted": false }), |s| {
-        s.muted = Mute::default()
+        s.muted = Mute::default();
     });
 }
 
@@ -219,7 +219,7 @@ fn set_suppress_everyone(
     on: bool,
 ) {
     save(guild_id, json!({ "suppress_everyone": on }), move |s| {
-        s.suppress_everyone = on
+        s.suppress_everyone = on;
     });
 }
 
@@ -228,7 +228,7 @@ fn set_suppress_roles(
     on: bool,
 ) {
     save(guild_id, json!({ "suppress_roles": on }), move |s| {
-        s.suppress_roles = on
+        s.suppress_roles = on;
     });
 }
 
@@ -242,7 +242,7 @@ fn set_suppress_highlights(
         HIGHLIGHTS_ENABLED
     };
     save(guild_id, json!({ "notify_highlights": value }), move |s| {
-        s.notify_highlights = value
+        s.notify_highlights = value;
     });
 }
 
@@ -251,7 +251,7 @@ fn set_mute_events(
     on: bool,
 ) {
     save(guild_id, json!({ "mute_scheduled_events": on }), move |s| {
-        s.mute_scheduled_events = on
+        s.mute_scheduled_events = on;
     });
 }
 
@@ -260,7 +260,7 @@ fn set_mobile_push(
     on: bool,
 ) {
     save(guild_id, json!({ "mobile_push": on }), move |s| {
-        s.mobile_push = on
+        s.mobile_push = on;
     });
 }
 
@@ -273,7 +273,7 @@ pub fn mute_channel(
         Some(seconds) => {
             let (fields, mute) = timed_mute(seconds);
             save_override(guild_id, channel_id, fields, move |o| {
-                o.muted = mute
+                o.muted = mute;
             });
         }
         None => {
@@ -282,7 +282,7 @@ pub fn mute_channel(
                     muted: true,
                     ..Mute::default()
                 }
-            })
+            });
         }
     }
 }
@@ -292,7 +292,7 @@ pub fn unmute_channel(
     channel_id: Id<ChannelMarker>,
 ) {
     save_override(guild_id, channel_id, json!({ "muted": false }), |o| {
-        o.muted = Mute::default()
+        o.muted = Mute::default();
     });
 }
 
@@ -558,7 +558,7 @@ fn channel_items_now(
                 requiem_i18n::t!("notification-settings-unmute-channel")
             };
             let item = ContextItem::action(label, move || {
-                unmute_channel(guild_id, channel_id)
+                unmute_channel(guild_id, channel_id);
             });
             match mute.until_ms.and_then(muted_until) {
                 Some(until) => item.subtitle(until),
@@ -572,11 +572,11 @@ fn channel_items_now(
                 requiem_i18n::t!("notification-settings-mute-channel")
             };
             ContextItem::action(label, move || {
-                mute_channel(guild_id, channel_id, None)
+                mute_channel(guild_id, channel_id, None);
             })
             .submenu(move || {
                 duration_items(move |seconds| {
-                    mute_channel(guild_id, channel_id, Some(seconds))
+                    mute_channel(guild_id, channel_id, Some(seconds));
                 })
             })
             .parent_action()
@@ -624,7 +624,7 @@ fn channel_notification_items(
         );
     let radio = |label: String, value: u8| {
         ContextItem::action(label, move || {
-            set_channel_level(guild_id, channel_id, value)
+            set_channel_level(guild_id, channel_id, value);
         })
         .radio(own == value)
         .keep_open()
@@ -744,9 +744,9 @@ fn dialog(env: &HomeEnv) -> Node {
             false,
             move |on| {
                 if on {
-                    mute_guild(guild_id, None)
+                    mute_guild(guild_id, None);
                 } else {
-                    unmute_guild(guild_id)
+                    unmute_guild(guild_id);
                 }
             },
         ));
@@ -1186,7 +1186,7 @@ fn override_row(
     boxes = boxes.child(check(
         muted,
         Box::new(move || {
-            set_override_mute(guild_id, channel_id, level, !muted)
+            set_override_mute(guild_id, channel_id, level, !muted);
         }),
         true,
     ));

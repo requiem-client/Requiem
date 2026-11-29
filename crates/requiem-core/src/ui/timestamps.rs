@@ -260,7 +260,7 @@ fn duration(words: &[String]) -> Option<(Vec<(f64, Unit)>, i32)> {
             }
             "later" | "hence" => i += 1,
             "from" if words.get(i + 1).map(String::as_str) == Some("now") => {
-                i += 2
+                i += 2;
             }
 
             "a" if words.get(i + 1).map(String::as_str) == Some("half")
@@ -737,26 +737,26 @@ fn read_calendar(
                 let end = word == "end";
                 match (next, end) {
                     (Some("month"), true) => {
-                        date = last_day_of_month(today.year(), today.month())
+                        date = last_day_of_month(today.year(), today.month());
                     }
                     (Some("month"), false) => {
                         date = NaiveDate::from_ymd_opt(
                             today.year(),
                             today.month(),
                             1,
-                        )
+                        );
                     }
                     (Some("week"), true) => {
-                        date = Some(start_of_week(today) + Duration::days(5))
+                        date = Some(start_of_week(today) + Duration::days(5));
                     }
                     (Some("week"), false) => {
-                        date = Some(start_of_week(today) + Duration::days(1))
+                        date = Some(start_of_week(today) + Duration::days(1));
                     }
                     (Some("year"), true) => {
-                        date = NaiveDate::from_ymd_opt(today.year(), 12, 31)
+                        date = NaiveDate::from_ymd_opt(today.year(), 12, 31);
                     }
                     (Some("year"), false) => {
-                        date = NaiveDate::from_ymd_opt(today.year(), 1, 1)
+                        date = NaiveDate::from_ymd_opt(today.year(), 1, 1);
                     }
                     _ => {
                         date.get_or_insert(today);

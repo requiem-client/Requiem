@@ -83,7 +83,7 @@ fn toggle(id: Id<UserMarker>) {
             } else if list.len() < MAX_OTHERS {
                 list.push(id);
             }
-        })
+        });
     });
 }
 

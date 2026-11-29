@@ -228,7 +228,7 @@ fn toggle_fold(channel: u64) {
                 ids.remove(at);
             }
             None => ids.push(channel),
-        })
+        });
     });
     timer::request_animation_frame(fold_tick);
 }
@@ -460,7 +460,7 @@ fn tab_action(
                 .size(ButtonSize::Small)
                 .icon(icons::CHECKMARK_LARGE)
                 .on_click(|| {
-                    CONFIRM.with(|c| c.set(ToggleState::new(false).set(true)))
+                    CONFIRM.with(|c| c.set(ToggleState::new(false).set(true)));
                 })
                 .build();
             tooltip(
@@ -480,7 +480,7 @@ fn tab_action(
                         rect.x + rect.width - 220.0,
                         rect.y + rect.height + 4.0,
                         filter_items,
-                    )
+                    );
                 })
                 .build();
             tooltip(
@@ -961,7 +961,7 @@ fn unread_card(
                 .on_click(move || {
                     state
                         .read_states
-                        .mark_channel_read(channel_id)
+                        .mark_channel_read(channel_id);
                 })
                 .build(),
             TooltipProps::default()
@@ -1285,7 +1285,7 @@ fn mentions(env: &ResultsEnv) -> Node {
                     if pages.peek().last().copied() != Some(Some(cursor)) {
                         pages.update(|pages| pages.push(Some(cursor)));
                     }
-                })
+                });
             }) as Box<dyn Fn()>
         });
     scroller(&keys, MENTION_HEIGHT, near_end).child(list)

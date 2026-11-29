@@ -123,7 +123,7 @@ pub async fn run(
                 warn(&format!(
                     "{key}: cordapi is on host {} (manifest {}); not comparing",
                     api.host_version, manifest.host_version
-                ))
+                ));
             }
             Some(api)
                 if api.electron_version != electron_version
@@ -132,7 +132,7 @@ pub async fn run(
                 warn(&format!(
                     "{key}: cordapi disagrees: Electron {} / Chromium {}",
                     api.electron_version, api.chrome_version
-                ))
+                ));
             }
             Some(_) => ok(&format!("{key}: cordapi agrees")),
             None => warn(&format!(

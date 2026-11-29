@@ -308,7 +308,7 @@ pub fn draw_image_filtered(
                                 + made.width() as usize
                                     * made.height() as usize
                                     * 4,
-                        )
+                        );
                     });
                 }
                 made

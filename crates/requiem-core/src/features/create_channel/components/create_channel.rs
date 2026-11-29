@@ -365,7 +365,7 @@ fn info_slide(env: &HomeEnv) -> Node {
     let mut fields = Vec::new();
     if !category {
         let channel_type = RadioGroupProps::new(move |value: String| {
-            KIND.with(|k| k.set(value.parse::<u8>().unwrap_or(KIND_TEXT)))
+            KIND.with(|k| k.set(value.parse::<u8>().unwrap_or(KIND_TEXT)));
         })
         .options(vec![
             option(
@@ -418,7 +418,7 @@ fn info_slide(env: &HomeEnv) -> Node {
     };
     let create_button =
         ButtonProps::new(ButtonVariant::Primary, submit_label, move || {
-            submit_name(&submit_env, name_text())
+            submit_name(&submit_env, name_text());
         })
         .disabled(!ready || BUSY.with(|b| b.peek()))
         .build();
@@ -702,7 +702,7 @@ fn tag(
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::TAG.to_string()])
             .on_click(move || {
-                PICKED.with(|p| p.update(|list| list.retain(|x| *x != pick)))
+                PICKED.with(|p| p.update(|list| list.retain(|x| *x != pick)));
             })
             .build()
             .children([
@@ -750,7 +750,7 @@ fn picker_key(
             PICKED.with(|p| {
                 p.update(|list| {
                     list.pop();
-                })
+                });
             });
             true
         }
@@ -795,7 +795,7 @@ fn choose(pick: Pick) {
             } else {
                 list.push(pick);
             }
-        })
+        });
     });
 }
 
@@ -1002,7 +1002,7 @@ fn picker_results(env: &HomeEnv) -> Node {
         *rows.borrow_mut() = order
             .iter()
             .map(|pick| (*pick, signal(false)))
-            .collect()
+            .collect();
     });
     if SELECTED
         .with(Cell::get)

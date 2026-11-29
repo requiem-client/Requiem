@@ -288,7 +288,7 @@ impl Session {
         // SAFETY: `self.raw()` is the live SSL owned by this session and the out-pointers are valid
         // locals.
         unsafe {
-            btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len)
+            btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len);
         };
         (!data.is_null() && len > 0).then(|| {
             // SAFETY: when `data` is non-null BoringSSL returns `len` bytes owned by the SSL, valid
@@ -440,7 +440,7 @@ impl crypto::Session for Session {
                 self.raw(),
                 &mut data,
                 &mut len,
-            )
+            );
         };
         if data.is_null() || len == 0 {
             return Ok(self.remembered);

@@ -356,7 +356,7 @@ fn wire_profile_overlays(
         .on_open_custom_status = {
         let account = signals.account_popout.clone();
         Rc::new(move |current: Option<CustomStatus>| {
-            account.open_custom_status(current.as_ref())
+            account.open_custom_status(current.as_ref());
         })
     };
     signals
@@ -429,7 +429,7 @@ fn install_context_menu(
         confirm_block: {
             let overlays = overlays.clone();
             Rc::new(move |user_id, name, location| {
-                overlays.confirm_block(user_id, name, location)
+                overlays.confirm_block(user_id, name, location);
             })
         },
         dm_channel: {
@@ -475,15 +475,15 @@ fn install_context_menu(
                         zoom_only: true,
                     }],
                     0,
-                )
+                );
             })
         },
         log_out: {
             let settings_ui = settings_ui.clone();
             Rc::new(move || {
                 settings_ui.update(|ui| {
-                    ui.logout_confirm = ui.logout_confirm.set(true)
-                })
+                    ui.logout_confirm = ui.logout_confirm.set(true);
+                });
             })
         },
         editor_command: {

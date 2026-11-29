@@ -83,7 +83,7 @@ impl ApiError {
                 }
                 None => {
                     error.message =
-                        Some(requiem_i18n::t!("auth-captcha-unsupported"))
+                        Some(requiem_i18n::t!("auth-captcha-unsupported"));
                 }
             }
             return error;

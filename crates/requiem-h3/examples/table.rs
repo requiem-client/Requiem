@@ -37,7 +37,7 @@ async fn main() {
             .await;
         match response {
             Ok(r) => {
-                println!("round {round}: {:?} {}", r.version(), r.status())
+                println!("round {round}: {:?} {}", r.version(), r.status());
             }
             Err(e) => println!("round {round}: error {e:?}"),
         }

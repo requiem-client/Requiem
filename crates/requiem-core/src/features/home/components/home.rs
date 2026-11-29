@@ -274,7 +274,7 @@ fn person_menu(
     items.extend([
         ContextItem::unavailable(requiem_i18n::t!("home-start-a-call")),
         ContextItem::action(requiem_i18n::t!("home-edit-note"), move || {
-            (menu::actions().open_profile)(user_id, None, true)
+            (menu::actions().open_profile)(user_id, None, true);
         })
         .subtitle(requiem_i18n::t!("home-only-visible-to-you")),
         ContextItem::unavailable(requiem_i18n::t!("home-add-friend-nickname")),
@@ -315,7 +315,7 @@ fn person_menu(
                 user_id,
                 block_name.clone(),
                 menu_location,
-            )
+            );
         })
         .danger(),
     );
@@ -657,10 +657,10 @@ fn friends_header(env: &HomeEnv) -> Node {
         let selected = tab == current;
         match (tab, selected) {
             (FriendsTab::AddFriend, true) => {
-                classes.push(cls::TAB_ADD_SELECTED.to_string())
+                classes.push(cls::TAB_ADD_SELECTED.to_string());
             }
             (FriendsTab::AddFriend, false) => {
-                classes.push(cls::TAB_ADD.to_string())
+                classes.push(cls::TAB_ADD.to_string());
             }
             (_, true) => classes.push(cls::TAB_SELECTED.to_string()),
             _ => {}

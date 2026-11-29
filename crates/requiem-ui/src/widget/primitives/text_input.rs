@@ -3553,7 +3553,7 @@ fn word_segments(
                         )
                         && last.end == range.start =>
                 {
-                    last.end = range.end
+                    last.end = range.end;
                 }
                 _ => segments.push((range, class)),
             }
@@ -5032,7 +5032,7 @@ mod selection_tests {
         let mut composer = plain_widget()
             .with_wrap()
             .with_on_submit(move |text: String| {
-                *sink.borrow_mut() = Some(text)
+                *sink.borrow_mut() = Some(text);
             });
         composer.insert("send me");
         composer.handle_event(
@@ -6096,7 +6096,7 @@ mod layout_invariant_tests {
         let blocks = markdown::composer_code_blocks(&widget.text);
         assert_eq!(blocks[0].lang.as_deref(), Some("rust"));
         widget.with_layout(|layout| {
-            assert_eq!(layout.full.layout_runs().count(), 5)
+            assert_eq!(layout.full.layout_runs().count(), 5);
         });
     }
 

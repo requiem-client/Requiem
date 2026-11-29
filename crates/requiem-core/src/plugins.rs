@@ -1171,10 +1171,10 @@ pub fn install_dir(
     in_background(move |host, shared| {
         match host.install_dir_with(&dir, &optional, true) {
             Ok(id) => {
-                log::info!("plugins: installed {id} from {}", dir.display())
+                log::info!("plugins: installed {id} from {}", dir.display());
             }
             Err(err) => {
-                shared.push(PluginEvent::InstallFailed(err.to_string()))
+                shared.push(PluginEvent::InstallFailed(err.to_string()));
             }
         }
         shared.push(PluginEvent::StatusChanged);

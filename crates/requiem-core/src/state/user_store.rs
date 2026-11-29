@@ -324,10 +324,10 @@ impl Store for UserStore {
                     .filter_map(|friend| friend.user.as_ref()),
             ),
             Action::RelationshipAdd(data) => {
-                self.observe_all(data.user.as_ref())
+                self.observe_all(data.user.as_ref());
             }
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
-                self.observe_all(&data.recipients)
+                self.observe_all(&data.recipients);
             }
             Action::UserUpdate(user) => {
                 self.observe_authoritative(user);
@@ -371,7 +371,7 @@ impl Store for UserStore {
                 }
             }
             Action::MessageCreate(message) | Action::MessageUpdate(message) => {
-                self.observe_messages([message])
+                self.observe_messages([message]);
             }
             Action::MemberListUpdate(update) => self.observe_all(
                 update
