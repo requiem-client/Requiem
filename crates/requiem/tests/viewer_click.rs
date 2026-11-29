@@ -289,7 +289,8 @@ fn boot(messages: Vec<Message>) -> App {
     };
 
     app::set_window_size(1400.0, 900.0);
-    let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+    let mut tree =
+        WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
     let effects = shell::mount_root(&mut tree, &state, &ctx, &signals);
     let theme = shell::load_theme();
     let mut app = App {
@@ -450,7 +451,10 @@ fn the_release_of_the_opening_click_does_not_zoom() {
     settle(&mut app);
     assert!(app.viewer.is_open());
 
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 700.0, y: 450.0 });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 700.0, y: 450.0 },
+    );
     paint::dispatch_event(
         &mut app.tree,
         &UiEvent::MouseUp {
@@ -505,8 +509,7 @@ fn clicking_an_image_link_embed_opens_the_viewer() {
 #[test]
 fn clicking_a_rich_embed_image_opens_the_viewer() {
     let author = user(100, "alex");
-    let embed =
-        serde_json::json!({ "type": "rich", "title": "t", "image": media("https://x.test/a.png") });
+    let embed = serde_json::json!({ "type": "rich", "title": "t", "image": media("https://x.test/a.png") });
     let (open, cursor) = open_by_clicking_class(
         message(1000, &author, serde_json::json!({ "embeds": [embed] })),
         ui::classes::message_embed::EMBED_IMAGE,
@@ -596,7 +599,10 @@ fn only_the_image_itself_is_clickable() {
         !app.viewer.is_open(),
         "clicking beside the image does nothing"
     );
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: x + 300.0, y });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: x + 300.0, y },
+    );
     app.layout();
     assert_ne!(
         paint::cursor_at(&app.tree, x + 300.0, y),
@@ -677,8 +683,14 @@ fn viewer_cursors_panning_and_view_details_flip() {
         );
     };
     down(&mut app, 700.0, 450.0);
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 640.0, y: 430.0 });
-    paint::dispatch_event(&mut app.tree, &UiEvent::MouseMoved { x: 700.0, y: 450.0 });
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 640.0, y: 430.0 },
+    );
+    paint::dispatch_event(
+        &mut app.tree,
+        &UiEvent::MouseMoved { x: 700.0, y: 450.0 },
+    );
     assert_eq!(
         paint::cursor_at(&app.tree, 700.0, 450.0),
         CursorIcon::Grabbing

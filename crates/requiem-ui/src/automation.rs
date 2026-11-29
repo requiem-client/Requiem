@@ -134,7 +134,9 @@ fn handle_connection(
                     Err(_) => return,
                 }
             }
-            Err(err) => json!({"ok": false, "error": format!("invalid JSON: {err}")}),
+            Err(err) => {
+                json!({"ok": false, "error": format!("invalid JSON: {err}")})
+            }
         };
         if writeln!(writer, "{response}").is_err() {
             return;
@@ -210,7 +212,8 @@ fn dump_node(
     })
 }
 
-pub type MouseDownHook = Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>;
+pub type MouseDownHook =
+    Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>;
 
 fn press(
     tree: &mut WidgetTree,
@@ -357,7 +360,10 @@ fn execute(
             if key == NamedKey::Tab {
                 paint::dispatch_tab(tree, shift);
             } else if !app::run_named_key_hook(tree, key) {
-                paint::dispatch_key_event(tree, &UiEvent::KeyDown { key, shift });
+                paint::dispatch_key_event(
+                    tree,
+                    &UiEvent::KeyDown { key, shift },
+                );
             }
             json!({"ok": true})
         }

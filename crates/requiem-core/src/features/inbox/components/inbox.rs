@@ -252,7 +252,9 @@ fn fold_tick() {
                 running = true;
                 continue;
             };
-            let t = (started.elapsed().as_secs_f32() / FOLD_DURATION.as_secs_f32()).min(1.0);
+            let t = (started.elapsed().as_secs_f32()
+                / FOLD_DURATION.as_secs_f32())
+            .min(1.0);
             if t >= 1.0 {
                 fold.style.set(if anim.expanding {
                     String::new()
@@ -332,7 +334,8 @@ pub fn build(
     let mut layer = div().class(cls::LAYER);
     let open = OPEN.with(Signal::get);
     let confirm = CONFIRM.with(Signal::get);
-    let closing = !confirm.on && confirm.changed_at.elapsed() < Duration::from_millis(350);
+    let closing = !confirm.on
+        && confirm.changed_at.elapsed() < Duration::from_millis(350);
 
     if open {
         layer = layer
@@ -412,8 +415,14 @@ fn header(
     let tabs = tab_bar(
         TabBarProps::default()
             .items(vec![
-                TabItem::new(Tab::Unreads.id(), requiem_i18n::t!("inbox-unreads")),
-                TabItem::new(Tab::Mentions.id(), requiem_i18n::t!("inbox-mentions")),
+                TabItem::new(
+                    Tab::Unreads.id(),
+                    requiem_i18n::t!("inbox-unreads"),
+                ),
+                TabItem::new(
+                    Tab::Mentions.id(),
+                    requiem_i18n::t!("inbox-mentions"),
+                ),
             ])
             .selected(tab.id().to_string())
             .on_select(Rc::new(|id: String| {
@@ -450,7 +459,9 @@ fn tab_action(
                 .variant(ButtonVariant::Secondary)
                 .size(ButtonSize::Small)
                 .icon(icons::CHECKMARK_LARGE)
-                .on_click(|| CONFIRM.with(|c| c.set(ToggleState::new(false).set(true))))
+                .on_click(|| {
+                    CONFIRM.with(|c| c.set(ToggleState::new(false).set(true)))
+                })
                 .build();
             tooltip(
                 button,
@@ -625,8 +636,11 @@ fn list_window(
             .unwrap_or(fallback)
     };
     let start_at = (offset - WINDOW_OVERSCAN).max(0.0);
-    let end_at = offset + panel_max_height(app::current_window_size().1) + WINDOW_OVERSCAN;
-    let (mut y, mut start, mut end, mut lead) = (0.0f32, 0usize, keys.len(), 0.0f32);
+    let end_at = offset
+        + panel_max_height(app::current_window_size().1)
+        + WINDOW_OVERSCAN;
+    let (mut y, mut start, mut end, mut lead) =
+        (0.0f32, 0usize, keys.len(), 0.0f32);
     for (index, key) in keys.iter().copied().enumerate() {
         let row = height(key);
         let bottom = y + row;
@@ -712,7 +726,9 @@ fn unreads(env: &ResultsEnv) -> Node {
         .skip(start)
         .take(end - start)
     {
-        if let Some(card) = unread_card(env, channel_id, index < start + EAGER_CARDS) {
+        if let Some(card) =
+            unread_card(env, channel_id, index < start + EAGER_CARDS)
+        {
             let (size, watcher) = remember_height(channel_id.get());
             list = list.child(card.observe_size(size).child(watcher));
         }
@@ -779,13 +795,17 @@ fn card_icon(
                 .guild_icon_url(guild.id, hash),
         )
     }) {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::CARD_ICON),
+        Some(image) => Node::new("div", ImageWidget::new(Some(image)))
+            .class(cls::CARD_ICON),
         None => div().class(cls::CARD_ICON).child(
-            TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_XS_MEDIUM)
-                .color(TEXT_DEFAULT)
-                .center(true)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                guild::acronym(&guild.name),
+                TextVariant::TEXT_XS_MEDIUM,
+            )
+            .color(TEXT_DEFAULT)
+            .center(true)
+            .line_clamp(1_u32)
+            .build(),
         ),
     }
 }
@@ -820,13 +840,17 @@ fn card_header(
         None => server_icon,
     });
     if place.guild.is_some() {
-        link = link.child(icon(icons::CHEVRON_SMALL_RIGHT, TEXT_SUBTLE).class(cls::CARD_CHEVRON));
+        link = link.child(
+            icon(icons::CHEVRON_SMALL_RIGHT, TEXT_SUBTLE)
+                .class(cls::CARD_CHEVRON),
+        );
     }
 
     let mut title = div().class(cls::CARD_TITLE);
     if place.guild.is_some() {
         title = title.child(
-            icon(ui::channel_icon(env.state, &place.channel), TEXT_SUBTLE).class(cls::CARD_HASH),
+            icon(ui::channel_icon(env.state, &place.channel), TEXT_SUBTLE)
+                .class(cls::CARD_HASH),
         );
     }
     title = title.child(
@@ -890,12 +914,19 @@ fn unread_card(
         .acked_through(channel_id);
     let key = format!("inbox:unread:{channel_id}:{acked}");
     let (http, queries) = (env.http.cloned(), env.queries.clone());
-    let result: Option<query::QueryResult<Vec<Message>>> = (fetch && show_messages)
+    let result: Option<query::QueryResult<Vec<Message>>> = (fetch
+        && show_messages)
         .then_some(http)
         .flatten()
         .map(|http| {
             queries.query(&key, STALE, move || async move {
-                get_channel_messages_after(&http, channel_id, Id::new(acked), CARD_MESSAGES).await
+                get_channel_messages_after(
+                    &http,
+                    channel_id,
+                    Id::new(acked),
+                    CARD_MESSAGES,
+                )
+                .await
             })
         });
     let messages = result
@@ -1005,7 +1036,8 @@ fn unread_card(
             .observe_messages([message]);
 
         let compact = !message.is_reply()
-            && previous.is_some_and(|before| !message.starts_group_after(before));
+            && previous
+                .is_some_and(|before| !message.starts_group_after(before));
         previous = Some(message);
 
         let (jump, message_id) = (env.search.on_jump.clone(), message.id);
@@ -1018,11 +1050,14 @@ fn unread_card(
             })
             .build()
             .child(
-                TextProps::styled(requiem_i18n::t!("search-jump"), TextVariant::TEXT_XS_MEDIUM)
-                    .line_height(16.0_f32)
-                    .color(TEXT_DEFAULT)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    requiem_i18n::t!("search-jump"),
+                    TextVariant::TEXT_XS_MEDIUM,
+                )
+                .line_height(16.0_f32)
+                .color(TEXT_DEFAULT)
+                .line_clamp(1_u32)
+                .build(),
             );
         let mut row = div().class(cls::MESSAGE);
         if !compact {
@@ -1083,7 +1118,8 @@ fn mentions(env: &ResultsEnv) -> Node {
             Some(messages) => {
                 all.extend(messages.iter().cloned());
                 cursor = messages.last().map(|m| m.id).or(cursor);
-                more = index + 1 == pages.len() && messages.len() >= MENTIONS_PAGE as usize;
+                more = index + 1 == pages.len()
+                    && messages.len() >= MENTIONS_PAGE as usize;
             }
             None => {
                 if page.error.is_some() {
@@ -1188,7 +1224,8 @@ fn mentions(env: &ResultsEnv) -> Node {
                     .size(ButtonSize::Small)
                     .icon(icons::CHECKMARK_LARGE)
                     .on_click(move || {
-                        DISMISSED.with(|d| d.borrow_mut().insert(message_id.get()));
+                        DISMISSED
+                            .with(|d| d.borrow_mut().insert(message_id.get()));
 
                         PAGES.with(|pages| pages.update(|_| {}));
                     })
@@ -1198,7 +1235,8 @@ fn mentions(env: &ResultsEnv) -> Node {
                     .position(TooltipPosition::Top),
             ),
         ];
-        let header = card_header(env, &place, 0, false, move || jump_to(), actions);
+        let header =
+            card_header(env, &place, 0, false, move || jump_to(), actions);
         let body = div()
             .class(cls::MENTION)
             .child(search::message_body(
@@ -1242,15 +1280,16 @@ fn mentions(env: &ResultsEnv) -> Node {
                 .class(cls::LOAD_MORE),
         );
     }
-    let near_end: Option<Box<dyn Fn()>> = cursor.filter(|_| more).map(|cursor| {
-        Box::new(move || {
-            PAGES.with(|pages| {
-                if pages.peek().last().copied() != Some(Some(cursor)) {
-                    pages.update(|pages| pages.push(Some(cursor)));
-                }
-            })
-        }) as Box<dyn Fn()>
-    });
+    let near_end: Option<Box<dyn Fn()>> =
+        cursor.filter(|_| more).map(|cursor| {
+            Box::new(move || {
+                PAGES.with(|pages| {
+                    if pages.peek().last().copied() != Some(Some(cursor)) {
+                        pages.update(|pages| pages.push(Some(cursor)));
+                    }
+                })
+            }) as Box<dyn Fn()>
+        });
     scroller(&keys, MENTION_HEIGHT, near_end).child(list)
 }
 
@@ -1267,11 +1306,14 @@ fn empty_state(
                 .child(icon(glyph, TEXT_DEFAULT).class(cls::EMPTY_GLYPH)),
         )
         .child(
-            TextProps::styled(heading.to_string(), TextVariant::HEADING_XL_SEMIBOLD)
-                .color(TEXT_STRONG)
-                .center(true)
-                .build()
-                .class(cls::EMPTY_HEADING),
+            TextProps::styled(
+                heading.to_string(),
+                TextVariant::HEADING_XL_SEMIBOLD,
+            )
+            .color(TEXT_STRONG)
+            .center(true)
+            .build()
+            .class(cls::EMPTY_HEADING),
         )
         .child(
             div()
@@ -1285,9 +1327,12 @@ fn empty_state(
                     .build(),
                 )
                 .child(
-                    TextProps::styled(tip.to_string(), TextVariant::TEXT_XS_NORMAL)
-                        .color(TEXT_DEFAULT)
-                        .build(),
+                    TextProps::styled(
+                        tip.to_string(),
+                        TextVariant::TEXT_XS_NORMAL,
+                    )
+                    .color(TEXT_DEFAULT)
+                    .build(),
                 ),
         )
 }

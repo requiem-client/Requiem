@@ -261,7 +261,8 @@ pub fn win_heap_bytes() -> Option<usize> {
         // whose size is stored in `cb`.
         unsafe {
             let mut heaps = [ptr::null_mut(); 256];
-            let n = GetProcessHeaps(heaps.len() as u32, heaps.as_mut_ptr()) as usize;
+            let n = GetProcessHeaps(heaps.len() as u32, heaps.as_mut_ptr())
+                as usize;
             let mut total = 0usize;
             for &heap in heaps.iter().take(n.min(heaps.len())) {
                 let mut summary: HEAP_SUMMARY = mem::zeroed();
@@ -304,7 +305,8 @@ pub fn committed_by_type() -> Option<(usize, usize, usize)> {
                         _ => {}
                     }
                 }
-                let next = (info.BaseAddress as usize).wrapping_add(info.RegionSize);
+                let next =
+                    (info.BaseAddress as usize).wrapping_add(info.RegionSize);
                 if next <= address {
                     break;
                 }
@@ -346,21 +348,26 @@ pub fn working_set_breakdown() -> Option<String> {
                     let mut start = 0usize;
                     while start < pages {
                         let n = (pages - start).min(4096);
-                        let mut entries: Vec<PSAPI_WORKING_SET_EX_INFORMATION> = (0..n)
-                            .map(|i| PSAPI_WORKING_SET_EX_INFORMATION {
-                                VirtualAddress: (base + (start + i) * PAGE) as *mut _,
-                                VirtualAttributes: mem::zeroed(),
-                            })
-                            .collect();
+                        let mut entries: Vec<PSAPI_WORKING_SET_EX_INFORMATION> =
+                            (0..n)
+                                .map(|i| PSAPI_WORKING_SET_EX_INFORMATION {
+                                    VirtualAddress: (base + (start + i) * PAGE)
+                                        as *mut _,
+                                    VirtualAttributes: mem::zeroed(),
+                                })
+                                .collect();
                         if K32QueryWorkingSetEx(
                             process,
                             entries.as_mut_ptr().cast(),
-                            (n * size_of::<PSAPI_WORKING_SET_EX_INFORMATION>()) as u32,
+                            (n * size_of::<PSAPI_WORKING_SET_EX_INFORMATION>())
+                                as u32,
                         ) != 0
                         {
                             resident += entries
                                 .iter()
-                                .filter(|e| (e.VirtualAttributes.Flags & 1) != 0)
+                                .filter(|e| {
+                                    (e.VirtualAttributes.Flags & 1) != 0
+                                })
                                 .count()
                                 * PAGE;
                         }
@@ -377,7 +384,8 @@ pub fn working_set_breakdown() -> Option<String> {
                         _ => {}
                     }
                 }
-                let next = (info.BaseAddress as usize).wrapping_add(info.RegionSize);
+                let next =
+                    (info.BaseAddress as usize).wrapping_add(info.RegionSize);
                 if next <= address {
                     break;
                 }
@@ -387,7 +395,9 @@ pub fn working_set_breakdown() -> Option<String> {
                 .into_iter()
                 .map(|(base, bytes)| {
                     let mut buf = [0u16; 260];
-                    let len = GetModuleFileNameW(base as _, buf.as_mut_ptr(), 260) as usize;
+                    let len =
+                        GetModuleFileNameW(base as _, buf.as_mut_ptr(), 260)
+                            as usize;
                     let name = String::from_utf16_lossy(&buf[..len]);
                     (
                         bytes,
@@ -466,7 +476,9 @@ pub fn take_widget_paint_report() -> Option<String> {
         let signals = signals
             .iter()
             .take(12)
-            .map(|(k, _, n)| format!("{} x{n}", k.trim_start_matches("SIGNAL-SET ")));
+            .map(|(k, _, n)| {
+                format!("{} x{n}", k.trim_start_matches("SIGNAL-SET "))
+            });
         Some(format!(
             "{} || signals set: {}",
             plain.collect::<Vec<_>>().join(" | "),

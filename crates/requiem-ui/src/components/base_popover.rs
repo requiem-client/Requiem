@@ -62,7 +62,9 @@ pub fn fit(
     let (w, h) = panel;
     let fits = |side: PopoverSide| match side {
         PopoverSide::Top => anchor.y - h - GUTTER >= 0.0,
-        PopoverSide::Bottom => anchor.y + anchor.height + GUTTER + h <= window.1,
+        PopoverSide::Bottom => {
+            anchor.y + anchor.height + GUTTER + h <= window.1
+        }
         PopoverSide::Left => anchor.x - w - GUTTER >= 0.0,
         PopoverSide::Right => anchor.x + anchor.width + GUTTER + w <= window.0,
     };
@@ -192,10 +194,18 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
     } = props;
     let horizontal = side.horizontal();
     let (place_class, caret_class, caret_edge) = match side {
-        PopoverSide::Top => (cls::PLACE_TOP, cls::CARET_BOTTOM, PointerEdge::Bottom),
-        PopoverSide::Bottom => (cls::PLACE_BOTTOM, cls::CARET_TOP, PointerEdge::Top),
-        PopoverSide::Left => (cls::PLACE_LEFT, cls::CARET_RIGHT, PointerEdge::Right),
-        PopoverSide::Right => (cls::PLACE_RIGHT, cls::CARET_LEFT, PointerEdge::Left),
+        PopoverSide::Top => {
+            (cls::PLACE_TOP, cls::CARET_BOTTOM, PointerEdge::Bottom)
+        }
+        PopoverSide::Bottom => {
+            (cls::PLACE_BOTTOM, cls::CARET_TOP, PointerEdge::Top)
+        }
+        PopoverSide::Left => {
+            (cls::PLACE_LEFT, cls::CARET_RIGHT, PointerEdge::Right)
+        }
+        PopoverSide::Right => {
+            (cls::PLACE_RIGHT, cls::CARET_LEFT, PointerEdge::Left)
+        }
     };
 
     let align = if horizontal {
@@ -218,9 +228,15 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
         (true, PopoverAlign::Center) => {
             style.push_str(&format!("; margin-left: {}px", shift - width / 2.0))
         }
-        (true, PopoverAlign::Start) => style.push_str(&format!("; margin-left: {shift}px")),
-        (true, PopoverAlign::End) => style.push_str(&format!("; margin-right: {}px", -shift)),
-        (false, PopoverAlign::End) => style.push_str(&format!("; margin-bottom: {}px", -shift)),
+        (true, PopoverAlign::Start) => {
+            style.push_str(&format!("; margin-left: {shift}px"))
+        }
+        (true, PopoverAlign::End) => {
+            style.push_str(&format!("; margin-right: {}px", -shift))
+        }
+        (false, PopoverAlign::End) => {
+            style.push_str(&format!("; margin-bottom: {}px", -shift))
+        }
         (false, _) => style.push_str(&format!("; margin-top: {shift}px")),
     }
     let mut panel = Node::new("div", PopoverPanelWidget::new())
@@ -236,12 +252,19 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
         let offset = caret_offset.unwrap_or(CARET_EDGE_OFFSET);
 
         let caret_style = match (horizontal, align) {
-            (true, PopoverAlign::Start) => format!("left: {}px", offset - shift),
+            (true, PopoverAlign::Start) => {
+                format!("left: {}px", offset - shift)
+            }
             (true, PopoverAlign::End) => format!("right: {}px", offset + shift),
             (true, PopoverAlign::Center) => {
-                format!("left: 50%; margin-left: {}px", -CARET_LONG / 2.0 - shift)
+                format!(
+                    "left: 50%; margin-left: {}px",
+                    -CARET_LONG / 2.0 - shift
+                )
             }
-            (false, PopoverAlign::End) => format!("bottom: {}px", offset + shift),
+            (false, PopoverAlign::End) => {
+                format!("bottom: {}px", offset + shift)
+            }
             (false, _) => format!("top: {}px", offset - shift),
         };
 

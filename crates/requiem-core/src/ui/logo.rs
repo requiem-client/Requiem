@@ -51,14 +51,16 @@ pub struct Logo {
 impl Logo {
     #[cfg(feature = "video")]
     pub fn from_frames(frames: logo_video::LogoFrames) -> Option<Logo> {
-        let (frame_width, frame_height) = (frames.width as usize, frames.height as usize);
+        let (frame_width, frame_height) =
+            (frames.width as usize, frames.height as usize);
         let frame_count = frames.frames.len();
         if frame_width == 0 || frame_height == 0 || frame_count == 0 {
             return None;
         }
         let columns = (frame_count as f64).sqrt().ceil() as usize;
         let rows = frame_count.div_ceil(columns);
-        let (atlas_width, atlas_height) = (frame_width * columns, frame_height * rows);
+        let (atlas_width, atlas_height) =
+            (frame_width * columns, frame_height * rows);
         let frame_bytes = frame_width * frame_height * 4;
         let mut pixels = vec![0u8; atlas_width * atlas_height * 4];
         for (index, rgba) in frames.frames.iter().enumerate() {
@@ -68,7 +70,9 @@ impl Logo {
             let (column, row) = (index % columns, index / columns);
             for y in 0..frame_height {
                 let src = y * frame_width * 4;
-                let dst = ((row * frame_height + y) * atlas_width + column * frame_width) * 4;
+                let dst = ((row * frame_height + y) * atlas_width
+                    + column * frame_width)
+                    * 4;
                 pixels[dst..dst + frame_width * 4]
                     .copy_from_slice(&rgba[src..src + frame_width * 4]);
             }
@@ -79,7 +83,11 @@ impl Logo {
             AlphaType::Unpremul,
             None,
         );
-        let atlas = images::raster_from_data(&info, Data::new_copy(&pixels), atlas_width * 4)?;
+        let atlas = images::raster_from_data(
+            &info,
+            Data::new_copy(&pixels),
+            atlas_width * 4,
+        )?;
         Some(Logo {
             atlas,
             frame_width: frame_width as i32,
@@ -118,11 +126,13 @@ impl Widget for LogoWidget {
     ) {
         let Some(logo) = &self.logo else { return };
         let dst = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        let elapsed_frames = logo.started.elapsed().as_secs_f64() * f64::from(logo.fps);
+        let elapsed_frames =
+            logo.started.elapsed().as_secs_f64() * f64::from(logo.fps);
         let frame = elapsed_frames.floor() as usize % logo.frame_count;
 
         let next_frame = elapsed_frames.floor() + 1.0;
-        let next_at = logo.started + Duration::from_secs_f64(next_frame / f64::from(logo.fps));
+        let next_at = logo.started
+            + Duration::from_secs_f64(next_frame / f64::from(logo.fps));
         requiem_ui_paint::animate_region_at(canvas, dst, next_at);
 
         let column = frame % logo.columns;

@@ -91,7 +91,9 @@ impl HostServices for Client {
             id,
             name: "Black Mesa Research".to_string(),
             icon_url: Some("https://cdn.example/icons/1/icon.png".to_string()),
-            banner_url: Some("https://cdn.example/banners/1/banner.png".to_string()),
+            banner_url: Some(
+                "https://cdn.example/banners/1/banner.png".to_string(),
+            ),
             owner_id: UserId::new(OWNER),
             member_count: Some(1204),
             online_count: Some(312),
@@ -103,7 +105,9 @@ impl HostServices for Client {
             description: Some("Science, mostly.".to_string()),
             boost_tier: 2,
             boost_count: 14,
-            splash_url: Some("https://cdn.example/splashes/1/splash.png".to_string()),
+            splash_url: Some(
+                "https://cdn.example/splashes/1/splash.png".to_string(),
+            ),
             discovery_splash_url: None,
             emojis: vec![
                 (
@@ -141,18 +145,19 @@ impl HostServices for Client {
         &self,
         guild_id: GuildId,
     ) -> Vec<RoleData> {
-        let role = |id, name: &str, position, color, permissions: &[&str]| RoleData {
-            id: RoleId::new(id),
-            guild_id,
-            name: name.to_string(),
-            position,
-            color,
-            permissions: permissions
-                .iter()
-                .map(|p| p.to_string())
-                .collect(),
-            ..Default::default()
-        };
+        let role =
+            |id, name: &str, position, color, permissions: &[&str]| RoleData {
+                id: RoleId::new(id),
+                guild_id,
+                name: name.to_string(),
+                position,
+                color,
+                permissions: permissions
+                    .iter()
+                    .map(|p| p.to_string())
+                    .collect(),
+                ..Default::default()
+            };
 
         vec![
             role(
@@ -308,7 +313,8 @@ fn host(
     name: &str,
     optional: &[&str],
 ) -> (Arc<PluginHost>, Arc<Client>, PathBuf) {
-    let root = env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
+    let root = env::temp_dir()
+        .join(format!("requiem-plugin-host-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     let client = Arc::new(Client::default());
     let host = PluginHost::new(&root, client.clone()).unwrap();
@@ -424,11 +430,11 @@ fn clickable_with_text(
     tree: &ViewTree,
     text: &str,
 ) -> u32 {
-    let mut node = tree
-        .nodes
-        .iter()
-        .position(|n| n.text.as_deref() == Some(text))
-        .unwrap_or_else(|| panic!("no node says {text:?}")) as u32;
+    let mut node =
+        tree.nodes
+            .iter()
+            .position(|n| n.text.as_deref() == Some(text))
+            .unwrap_or_else(|| panic!("no node says {text:?}")) as u32;
     loop {
         if tree.action(node, "click").is_some() {
             return node;
@@ -559,7 +565,9 @@ fn the_view_is_the_full_profile_with_its_tabs() {
 
     let in_tab = |mut node: usize| loop {
         match tree.nodes[node].parent {
-            Some(parent) if tree.nodes[parent as usize].tag == "mana:tab" => break true,
+            Some(parent) if tree.nodes[parent as usize].tag == "mana:tab" => {
+                break true;
+            }
             Some(parent) => node = parent as usize,
             None => break false,
         }
@@ -813,7 +821,8 @@ fn required_permissions_alone_give_the_profile_without_the_extras() {
     assert!(
         empty
             .iter()
-            .any(|t| t.starts_with("Allow \"See your friends and blocked users\"")),
+            .any(|t| t
+                .starts_with("Allow \"See your friends and blocked users\"")),
         "{empty:?}"
     );
     assert!(
@@ -833,7 +842,8 @@ fn required_permissions_alone_give_the_profile_without_the_extras() {
 }
 
 #[test]
-fn with_the_optional_permissions_it_finds_your_friends_and_blocked_users_in_the_server() {
+fn with_the_optional_permissions_it_finds_your_friends_and_blocked_users_in_the_server()
+ {
     let (host, client, root) = host(
         "full",
         &[
@@ -854,7 +864,8 @@ fn with_the_optional_permissions_it_finds_your_friends_and_blocked_users_in_the_
     let tree = render(&host);
     let friends = tab_texts(&tree, "friends");
     assert!(
-        friends.iter().any(|t| t == "Alice") && friends.iter().any(|t| t == "Bob"),
+        friends.iter().any(|t| t == "Alice")
+            && friends.iter().any(|t| t == "Bob"),
         "{friends:?}"
     );
     assert!(
@@ -869,7 +880,8 @@ fn with_the_optional_permissions_it_finds_your_friends_and_blocked_users_in_the_
     );
     let blocked = tab_texts(&tree, "blocked");
     assert!(
-        blocked.iter().any(|t| t == "Dave") && !blocked.iter().any(|t| t == "Erin"),
+        blocked.iter().any(|t| t == "Dave")
+            && !blocked.iter().any(|t| t == "Erin"),
         "{blocked:?}"
     );
     let mut looked_up = client

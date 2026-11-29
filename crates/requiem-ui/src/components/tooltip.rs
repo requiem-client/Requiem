@@ -143,7 +143,10 @@ impl TooltipState {
     fn refresh(&self) {
         let s = &self.0;
         let shown = s.forced.get()
-            || (s.hovered.get() && !s.dismissed.get() && s.delay_elapsed.get() && !s.copied.get());
+            || (s.hovered.get()
+                && !s.dismissed.get()
+                && s.delay_elapsed.get()
+                && !s.copied.get());
         if s.visible.peek() != shown {
             s.visible.set(shown);
         }
@@ -340,10 +343,18 @@ pub(crate) fn bubble(
     fonts: TextFonts,
 ) -> Node {
     let (bubble_class, pointer_class, edge) = match position {
-        TooltipPosition::Top => (cls::BUBBLE_TOP, cls::POINTER_TOP, PointerEdge::Bottom),
-        TooltipPosition::Bottom => (cls::BUBBLE_BOTTOM, cls::POINTER_BOTTOM, PointerEdge::Top),
-        TooltipPosition::Left => (cls::BUBBLE_LEFT, cls::POINTER_LEFT, PointerEdge::Right),
-        TooltipPosition::Right => (cls::BUBBLE_RIGHT, cls::POINTER_RIGHT, PointerEdge::Left),
+        TooltipPosition::Top => {
+            (cls::BUBBLE_TOP, cls::POINTER_TOP, PointerEdge::Bottom)
+        }
+        TooltipPosition::Bottom => {
+            (cls::BUBBLE_BOTTOM, cls::POINTER_BOTTOM, PointerEdge::Top)
+        }
+        TooltipPosition::Left => {
+            (cls::BUBBLE_LEFT, cls::POINTER_LEFT, PointerEdge::Right)
+        }
+        TooltipPosition::Right => {
+            (cls::BUBBLE_RIGHT, cls::POINTER_RIGHT, PointerEdge::Left)
+        }
     };
     let label = text(TextProps {
         content: state.0.text.peek(),

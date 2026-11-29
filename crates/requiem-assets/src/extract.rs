@@ -74,7 +74,8 @@ fn checked_slice<'a>(
 
 pub fn chunk_of(entry: &Entry) -> Option<u32> {
     match &entry.kind {
-        EntryKind::SvgComponent { chunk, .. } | EntryKind::Text { chunk, .. } => Some(*chunk),
+        EntryKind::SvgComponent { chunk, .. }
+        | EntryKind::Text { chunk, .. } => Some(*chunk),
         EntryKind::File { .. } => None,
     }
 }
@@ -141,5 +142,11 @@ pub fn extract_text(
             entry.name
         )));
     };
-    svg::decode_string_literal(checked_slice(manifest, *chunk, chunk_bytes, *start, *end)?)
+    svg::decode_string_literal(checked_slice(
+        manifest,
+        *chunk,
+        chunk_bytes,
+        *start,
+        *end,
+    )?)
 }

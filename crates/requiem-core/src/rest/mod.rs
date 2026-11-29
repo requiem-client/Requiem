@@ -217,7 +217,9 @@ fn assemble_headers(
                 .expect("an authorization token is a valid header value"),
         );
     }
-    if let Some(fingerprint) = fingerprint.and_then(|f| HeaderValue::from_str(f).ok()) {
+    if let Some(fingerprint) =
+        fingerprint.and_then(|f| HeaderValue::from_str(f).ok())
+    {
         headers.insert(HeaderName::from_static("x-fingerprint"), fingerprint);
     }
     if json_body {
@@ -333,8 +335,11 @@ fn http3_transport() -> Arc<dyn wreq::Http3Transport> {
             let tls = emulation_with_weight(220)
                 .tls_options
                 .expect("the Chromium emulation has TLS options");
-            let transport =
-                Transport::with_store(tls, true, Some(requiem_db::Db::shared().clone()));
+            let transport = Transport::with_store(
+                tls,
+                true,
+                Some(requiem_db::Db::shared().clone()),
+            );
             Arc::new(if env::var_os("REQUIEM_NO_H3").is_some() {
                 transport.disabled()
             } else {
@@ -503,7 +508,10 @@ impl HttpClient {
                         buffer.truncate(n);
                         let sent = sent + n as u64;
                         on_progress(sent);
-                        Some((Ok::<_, io::Error>(buffer), (file, sent, on_progress)))
+                        Some((
+                            Ok::<_, io::Error>(buffer),
+                            (file, sent, on_progress),
+                        ))
                     }
                     Err(err) => Some((Err(err), (file, sent, on_progress))),
                 }
@@ -515,7 +523,8 @@ impl HttpClient {
         } else {
             UploadShape::Full
         };
-        let (headers, order) = net_profile::headers_for_upload(url, Resource::Upload, shape);
+        let (headers, order) =
+            net_profile::headers_for_upload(url, Resource::Upload, shape);
         let response = self
             .client
             .put(url)
@@ -549,8 +558,11 @@ impl HttpClient {
         &self,
         url: &str,
     ) -> Result<UploadStatus, RestError> {
-        let (headers, order) =
-            net_profile::headers_for_upload(url, Resource::Upload, UploadShape::Probe);
+        let (headers, order) = net_profile::headers_for_upload(
+            url,
+            Resource::Upload,
+            UploadShape::Probe,
+        );
         let response = self
             .client
             .put(url)
@@ -560,7 +572,8 @@ impl HttpClient {
             .send()
             .await?;
         let status = response.status();
-        if status == wreq::StatusCode::OK || status == wreq::StatusCode::CREATED {
+        if status == wreq::StatusCode::OK || status == wreq::StatusCode::CREATED
+        {
             return Ok(UploadStatus::Complete);
         }
         if status.as_u16() == 308 {
@@ -612,7 +625,9 @@ impl HttpClient {
                 None,
                 response.content_length(),
             ),
-            Err(RestError::Status { status, .. }) => (Some(status.as_u16()), None, None),
+            Err(RestError::Status { status, .. }) => {
+                (Some(status.as_u16()), None, None)
+            }
             Err(err) => (None, Some(err.to_string()), None),
         };
         netlog::record(netlog::NetEntry {
@@ -687,7 +702,9 @@ impl HttpClient {
                     drop(permit);
                     retries_left -= 1;
                     retried += 1;
-                    log::warn!("REST {route} failed ({err}), retrying ({retried})");
+                    log::warn!(
+                        "REST {route} failed ({err}), retrying ({retried})"
+                    );
                     time::sleep(backoff.fail(None)).await;
                     continue;
                 }
@@ -708,15 +725,18 @@ impl HttpClient {
                     .text()
                     .await
                     .unwrap_or_default();
-                let from_body = serde_json::from_str::<serde_json::Value>(&text)
-                    .ok()
-                    .and_then(|v| v.get("retry_after")?.as_f64());
+                let from_body =
+                    serde_json::from_str::<serde_json::Value>(&text)
+                        .ok()
+                        .and_then(|v| v.get("retry_after")?.as_f64());
                 let wait = ratelimit::block_url(&url_key, header.or(from_body));
                 if extras.requeue_on_429 && requeues < MAX_REQUEUES {
                     requeues += 1;
                     retried = 0;
                     retries_left = extras.retries;
-                    log::warn!("REST {route} got 429, sending again in {wait:?}");
+                    log::warn!(
+                        "REST {route} got 429, sending again in {wait:?}"
+                    );
                     continue;
                 }
                 return Err(RestError::Status {
@@ -736,7 +756,9 @@ impl HttpClient {
             }
 
             if status == wreq::StatusCode::UNAUTHORIZED && !reauthenticated {
-                log::warn!("REST request got 401 (token likely revoked) — recovering");
+                log::warn!(
+                    "REST request got 401 (token likely revoked) — recovering"
+                );
                 token_used = match self
                     .auth
                     .recover_from(&token_used)
@@ -809,7 +831,8 @@ mod tests {
             &extras,
         );
         assert_eq!(
-            headers["x-context-properties"], "eyJsb2NhdGlvbiI6ImNoYXRfaW5wdXQifQ==",
+            headers["x-context-properties"],
+            "eyJsb2NhdGlvbiI6ImNoYXRfaW5wdXQifQ==",
             "the real client's value for chat_input"
         );
         assert_eq!(headers["x-audit-log-reason"], "spam%20%26%20%C3%BCn%C3%AF");
@@ -883,7 +906,10 @@ mod tests {
     #[ignore = "needs network"]
     async fn fingerprint_looks_like_chromium() {
         let client = build_client().unwrap();
-        let headers = api_headers("https://discord.com", &SuperProperties::desktop_like());
+        let headers = api_headers(
+            "https://discord.com",
+            &SuperProperties::desktop_like(),
+        );
         let body = client
             .get("https://tls.peet.ws/api/all")
             .headers(headers)

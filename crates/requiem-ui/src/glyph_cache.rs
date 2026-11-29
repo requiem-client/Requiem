@@ -174,7 +174,11 @@ fn build_skia_image(glyph: &RasterizedGlyphData) -> Option<skia_safe::Image> {
             AlphaType::Premul,
             None,
         );
-        images::raster_from_data(&info, Data::new_copy(&glyph.data), glyph.width as usize * 4)
+        images::raster_from_data(
+            &info,
+            Data::new_copy(&glyph.data),
+            glyph.width as usize * 4,
+        )
     } else {
         let info = ImageInfo::new(
             ISize::new(glyph.width as i32, glyph.height as i32),
@@ -182,7 +186,11 @@ fn build_skia_image(glyph: &RasterizedGlyphData) -> Option<skia_safe::Image> {
             AlphaType::Premul,
             None,
         );
-        images::raster_from_data(&info, Data::new_copy(&glyph.data), glyph.width as usize)
+        images::raster_from_data(
+            &info,
+            Data::new_copy(&glyph.data),
+            glyph.width as usize,
+        )
     }
 }
 
@@ -199,7 +207,9 @@ pub fn paint_glyph(
     color: CosmicColor,
     origin: (f32, f32),
 ) {
-    let Some(glyph) = glyph_cache.get_or_build_image(font_system, physical_glyph.cache_key) else {
+    let Some(glyph) =
+        glyph_cache.get_or_build_image(font_system, physical_glyph.cache_key)
+    else {
         return;
     };
 

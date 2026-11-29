@@ -77,7 +77,8 @@ pub fn feature_tag(tag: FeatureTag) -> Node {
                 .fonts(fonts.clone()),
         ),
         FeatureTag::Premium => {
-            icon(icons::NITRO_WHEEL, Color::from_rgb(0xC9, 0xCD, 0xFB)).class(cls::TAG_ICON)
+            icon(icons::NITRO_WHEEL, Color::from_rgb(0xC9, 0xCD, 0xFB))
+                .class(cls::TAG_ICON)
         }
     }
 }

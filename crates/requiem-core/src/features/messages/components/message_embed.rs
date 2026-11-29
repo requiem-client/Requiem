@@ -157,7 +157,8 @@ pub(super) fn embed_markdown(
         emoji_provider: Some(twemoji::tile),
         custom_emoji: Some(emoji_text::resolver(images, backend)),
         markdown: Some(MarkdownFeatures::EMBED),
-        image_tick: (text.contains("<:") || text.contains("<a:")).then(|| tick.clone()),
+        image_tick: (text.contains("<:") || text.contains("<a:"))
+            .then(|| tick.clone()),
         ..Default::default()
     })
 }
@@ -366,7 +367,8 @@ impl Widget for EmbedCardWidget {
         _style: &ComputedStyle,
     ) {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
-        let rrect = RRect::new_rect_xy(bounds, EMBED_CARD_RADIUS, EMBED_CARD_RADIUS);
+        let rrect =
+            RRect::new_rect_xy(bounds, EMBED_CARD_RADIUS, EMBED_CARD_RADIUS);
 
         canvas.save();
         canvas.clip_rrect(rrect, None, true);
@@ -469,7 +471,8 @@ fn spoiler_cover(
     media: Node,
     id: &str,
 ) -> Node {
-    let revealed = signal::signal(REVEALED_SPOILERS.with(|r| r.borrow().contains(id)));
+    let revealed =
+        signal::signal(REVEALED_SPOILERS.with(|r| r.borrow().contains(id)));
     let (click_revealed, key) = (revealed.clone(), id.to_string());
     let pill = TextProps::new(requiem_i18n::t!("common-spoiler"), 15.0_f32)
         .line_height(20.0_f32)
@@ -574,8 +577,9 @@ pub fn attachment_images(
         .map(MosaicItem::of)
         .collect();
     let use_mosaic = in_mosaic.len() >= 2;
-    let mosaic_node =
-        use_mosaic.then(|| mosaic(&in_mosaic, cap_width(MOSAIC_WIDTH), images, tick, viewer));
+    let mosaic_node = use_mosaic.then(|| {
+        mosaic(&in_mosaic, cap_width(MOSAIC_WIDTH), images, tick, viewer)
+    });
     let mosaic_ids: Vec<_> = if use_mosaic {
         in_mosaic
             .iter()
@@ -601,7 +605,12 @@ pub fn attachment_images(
                 tick,
             )?;
             let bar = media_actions(a, viewer, false);
-            let row = viewable_row(ViewerLink::menu_on(viewer, node, a), url, viewer, bar);
+            let row = viewable_row(
+                ViewerLink::menu_on(viewer, node, a),
+                url,
+                viewer,
+                bar,
+            );
             Some(if a.is_spoiler() {
                 spoiler_cover(row, &a.id.to_string())
             } else {
@@ -623,7 +632,8 @@ pub fn attachment_images(
                 .placeholder
                 .as_deref()
                 .and_then(|hash| images.get_or_decode_placeholder(hash));
-            let poster = Poster::new(images, Some(video_still_url(url)), placeholder);
+            let poster =
+                Poster::new(images, Some(video_still_url(url)), placeholder);
             let node = video_player::attachment_video_node(
                 url,
                 poster,
@@ -764,7 +774,8 @@ pub(super) fn mosaic(
     let mut next = 0;
     let pair = |rows: &mut Vec<Node>, next: &mut usize| {
         let (a, b) = (*next, *next + 1);
-        let height = (half / ((aspect(a) + aspect(b)) / 2.0)).clamp(140.0, 280.0);
+        let height =
+            (half / ((aspect(a) + aspect(b)) / 2.0)).clamp(140.0, 280.0);
         rows.push(row(vec![cell(a, half, height), cell(b, half, height)]));
         *next += 2;
     };
@@ -812,7 +823,8 @@ pub fn file_cards(
     viewer: Option<&ViewerLink>,
     measure_cache: Option<&Rc<MeasureCache>>,
 ) -> Vec<Node> {
-    let playable_video = |a: &Attachment| cfg!(feature = "video") && a.is_video();
+    let playable_video =
+        |a: &Attachment| cfg!(feature = "video") && a.is_video();
     attachments
         .iter()
         .filter(|a| !a.is_image() && !playable_video(a))
@@ -864,7 +876,12 @@ pub fn file_cards(
                 card = card.class(css::FILE_CARD_FIRST);
             }
             if let Some(actions) = viewer.and_then(|v| v.file_actions.clone()) {
-                card = card.child(action_bar(a, &actions, true, css::FILE_CARD_ACTIONS));
+                card = card.child(action_bar(
+                    a,
+                    &actions,
+                    true,
+                    css::FILE_CARD_ACTIONS,
+                ));
             }
             ViewerLink::menu_on(viewer, card, a)
         })
@@ -894,7 +911,10 @@ fn action_bar(
     download: bool,
     bar_class: &'static str,
 ) -> Node {
-    let button = |label: &str, path: Icon, color: Color, on_click: Rc<dyn Fn(&Attachment)>| {
+    let button = |label: &str,
+                  path: Icon,
+                  color: Color,
+                  on_click: Rc<dyn Fn(&Attachment)>| {
         let attachment = attachment.clone();
         let node = ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -969,9 +989,9 @@ pub fn download_attachment(
             attachment.filename.clone(),
             0,
         ),
-        None => {
-            context_menu::notify_failure(&requiem_i18n::t!("message-embed-unable-to-save-file"))
-        }
+        None => context_menu::notify_failure(&requiem_i18n::t!(
+            "message-embed-unable-to-save-file"
+        )),
     }
 }
 
@@ -992,7 +1012,10 @@ fn is_bare_media(embed: &Embed) -> bool {
             .iter()
             .any(|gif| host == *gif || host.ends_with(&format!(".{gif}")))
     });
-    gif_host && (embed.video.is_some() || embed.image.is_some() || embed.thumbnail.is_some())
+    gif_host
+        && (embed.video.is_some()
+            || embed.image.is_some()
+            || embed.thumbnail.is_some())
 }
 
 pub fn should_hide_content(
@@ -1028,7 +1051,9 @@ pub fn embed_cards(
                     .or(embed.image.as_ref());
 
                 #[cfg(feature = "video")]
-                if let (Some(video), Some(ctx)) = (embed.video.as_ref(), video_ctx.as_ref()) {
+                if let (Some(video), Some(ctx)) =
+                    (embed.video.as_ref(), video_ctx.as_ref())
+                {
                     let url = video
                         .proxy_url
                         .as_deref()
@@ -1106,7 +1131,8 @@ fn embed_card(
     };
 
     let mut card = capped_width(
-        Node::new("div", EmbedCardWidget { accent }).class(message_embed::EMBED_CARD),
+        Node::new("div", EmbedCardWidget { accent })
+            .class(message_embed::EMBED_CARD),
         false,
     );
 
@@ -1239,7 +1265,8 @@ fn embed_card(
         for (index, field) in fields.iter().enumerate() {
             if field.inline {
                 row.push(
-                    field_node(field, index.try_into().unwrap()).class(cls::EMBED_FIELD_INLINE),
+                    field_node(field, index.try_into().unwrap())
+                        .class(cls::EMBED_FIELD_INLINE),
                 );
                 if row.len() == 3 {
                     card = flush(card, &mut row);
@@ -1466,14 +1493,23 @@ mod viewer_tests {
             interaction: None,
         };
         let runtime = Runtime::new().unwrap();
-        let images = ImageCache::new(runtime.handle().clone(), wreq::Client::new(), || {});
+        let images = ImageCache::new(
+            runtime.handle().clone(),
+            wreq::Client::new(),
+            || {},
+        );
         let backend = config::BackendConfig {
             rest_base_url: String::new(),
             gateway_url: String::new(),
             cdn_base_url: String::new(),
         };
         let state = MediaViewerState::inert();
-        let link = ViewerLink::for_message(&state, &message, &backend, Some("3:29 PM".into()));
+        let link = ViewerLink::for_message(
+            &state,
+            &message,
+            &backend,
+            Some("3:29 PM".into()),
+        );
         assert_eq!(link.items.len(), 2, "non-images aren't in the carousel");
 
         let fonts = Fonts {
@@ -1482,8 +1518,15 @@ mod viewer_tests {
         };
         font_system::install_ambient(fonts.text_fonts.clone());
         let tick = signal::signal(0u64);
-        let nodes = attachment_images(&message.attachments, &images, &tick, None, Some(&link));
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let nodes = attachment_images(
+            &message.attachments,
+            &images,
+            &tick,
+            None,
+            Some(&link),
+        );
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -1505,7 +1548,10 @@ mod viewer_tests {
         );
 
         let (x, y) = (550.0 / 2.0 + 2.0 + 60.0, 70.0);
-        requiem_ui_paint::dispatch_event(&mut tree, &UiEvent::MouseMoved { x, y });
+        requiem_ui_paint::dispatch_event(
+            &mut tree,
+            &UiEvent::MouseMoved { x, y },
+        );
         assert_eq!(
             requiem_ui_paint::cursor_at(&tree, x, y),
             CursorIcon::Pointer,

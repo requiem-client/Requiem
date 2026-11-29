@@ -230,7 +230,8 @@ mod tests {
         TextFonts::install_new(1024 * 1024);
         app::set_window_size(1400.0, 900.0);
         let state = ToastState::new();
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -250,7 +251,8 @@ mod tests {
             cascade::apply_stylesheet(tree, &theme);
             layout::compute_layout(tree, size);
             if let Ok(dir) = env::var("TOAST_PREVIEW_DIR") {
-                let mut surface = surfaces::raster_n32_premul((1400, 300)).unwrap();
+                let mut surface =
+                    surfaces::raster_n32_premul((1400, 300)).unwrap();
                 paint::paint(tree, surface.canvas());
                 let png = surface
                     .image_snapshot()

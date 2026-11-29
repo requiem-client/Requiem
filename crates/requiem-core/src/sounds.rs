@@ -146,14 +146,17 @@ fn convert(
         return Vec::new();
     }
     let frames_in = pcm.samples.len() / pcm.channels;
-    let frames_out = (frames_in as u64 * rate as u64 / pcm.rate.max(1) as u64) as usize;
+    let frames_out =
+        (frames_in as u64 * rate as u64 / pcm.rate.max(1) as u64) as usize;
 
     let sample = |frame: usize, out_channel: usize| -> f32 {
         let frame = frame.min(frames_in - 1);
         let at = |c: usize| pcm.samples[frame * pcm.channels + c];
         match (pcm.channels, channels) {
             (1, _) => at(0),
-            (_, 1) => (0..pcm.channels).map(at).sum::<f32>() / pcm.channels as f32,
+            (_, 1) => {
+                (0..pcm.channels).map(at).sum::<f32>() / pcm.channels as f32
+            }
             (_, _) if out_channel < pcm.channels.min(2) => at(out_channel),
             _ => 0.0,
         }
@@ -221,8 +224,8 @@ mod player {
     const GAIN: f32 = 0.6;
 
     pub fn play(sound: Sound) {
-        let Some(bytes) =
-            requiem_asset_store::get().and_then(|store| store.file_bytes(sound.asset()))
+        let Some(bytes) = requiem_asset_store::get()
+            .and_then(|store| store.file_bytes(sound.asset()))
         else {
             log::debug!("sound {}: asset not available", sound.asset());
             return;
@@ -235,13 +238,18 @@ mod player {
                 }
             });
         if let Err(err) = spawned {
-            log::warn!("sound {}: could not start a thread: {err}", sound.asset());
+            log::warn!(
+                "sound {}: could not start a thread: {err}",
+                sound.asset()
+            );
         }
     }
 
     pub(super) fn decode(bytes: &[u8]) -> Result<Pcm, String> {
-        let source =
-            MediaSourceStream::new(Box::new(Cursor::new(bytes.to_vec())), Default::default());
+        let source = MediaSourceStream::new(
+            Box::new(Cursor::new(bytes.to_vec())),
+            Default::default(),
+        );
         let mut hint = Hint::new();
         hint.with_extension("mp3");
         let probed = default::get_probe()
@@ -268,7 +276,9 @@ mod player {
         loop {
             let packet = match format.next_packet() {
                 Ok(packet) => packet,
-                Err(SymphoniaError::IoError(e)) if e.kind() == ErrorKind::UnexpectedEof => {
+                Err(SymphoniaError::IoError(e))
+                    if e.kind() == ErrorKind::UnexpectedEof =>
+                {
                     break;
                 }
                 Err(SymphoniaError::ResetRequired) => break,
@@ -282,7 +292,10 @@ mod player {
                     let spec = *buffer.spec();
                     pcm.rate = spec.rate;
                     pcm.channels = spec.channels.count();
-                    let mut samples = SampleBuffer::<f32>::new(buffer.capacity() as u64, spec);
+                    let mut samples = SampleBuffer::<f32>::new(
+                        buffer.capacity() as u64,
+                        spec,
+                    );
                     samples.copy_interleaved_ref(buffer);
                     pcm.samples
                         .extend_from_slice(samples.samples());
@@ -315,10 +328,11 @@ mod player {
             .map_err(|e| format!("no output config: {e}"))?;
         let format = supported.sample_format();
         let config: cpal::StreamConfig = supported.into();
-        let samples: Arc<[f32]> = convert(&pcm, config.sample_rate.0, config.channels as usize)
-            .into_iter()
-            .map(|s| s * GAIN)
-            .collect();
+        let samples: Arc<[f32]> =
+            convert(&pcm, config.sample_rate.0, config.channels as usize)
+                .into_iter()
+                .map(|s| s * GAIN)
+                .collect();
         if samples.is_empty() {
             return Err("nothing to play".into());
         }
@@ -330,7 +344,8 @@ mod player {
 
         macro_rules! output {
             ($sample:ty, $convert:expr) => {{
-                let (samples, position, done) = (samples.clone(), position.clone(), done.clone());
+                let (samples, position, done) =
+                    (samples.clone(), position.clone(), done.clone());
                 device.build_output_stream(
                     &config,
                     move |data: &mut [$sample], _| {
@@ -356,9 +371,14 @@ mod player {
         let stream = match format {
             cpal::SampleFormat::F32 => output!(f32, |v: f32| v),
             cpal::SampleFormat::I16 => {
-                output!(i16, |v: f32| (v.clamp(-1.0, 1.0) * i16::MAX as f32) as i16)
+                output!(i16, |v: f32| (v.clamp(-1.0, 1.0) * i16::MAX as f32)
+                    as i16)
             }
-            other => return Err(format!("unsupported output sample format {other:?}")),
+            other => {
+                return Err(format!(
+                    "unsupported output sample format {other:?}"
+                ));
+            }
         }
         .map_err(|e| format!("could not open the output: {e}"))?;
         stream
@@ -366,7 +386,8 @@ mod player {
             .map_err(|e| format!("could not start the output: {e}"))?;
 
         let length = Duration::from_secs_f64(
-            samples.len() as f64 / (config.sample_rate.0 as f64 * config.channels as f64),
+            samples.len() as f64
+                / (config.sample_rate.0 as f64 * config.channels as f64),
         );
         let deadline = Instant::now() + length + Duration::from_secs(2);
         while !done.load(Ordering::Acquire) && Instant::now() < deadline {
@@ -420,14 +441,17 @@ mod tests {
         let Some(path) = env::var_os("REQUIEM_TEST_MP3") else {
             return;
         };
-        let pcm = player::decode(&fs::read(path).expect("readable")).expect("decodes");
+        let pcm = player::decode(&fs::read(path).expect("readable"))
+            .expect("decodes");
         assert!(pcm.rate >= 8000 && pcm.channels >= 1);
-        let seconds = pcm.samples.len() as f32 / (pcm.rate as f32 * pcm.channels as f32);
+        let seconds =
+            pcm.samples.len() as f32 / (pcm.rate as f32 * pcm.channels as f32);
         eprintln!("{} Hz, {} ch, {seconds:.2}s", pcm.rate, pcm.channels);
         assert!(seconds > 0.05 && seconds < 10.0, "{seconds}s");
 
         match player::play_bytes(
-            &fs::read(env::var_os("REQUIEM_TEST_MP3").expect("set")).expect("readable"),
+            &fs::read(env::var_os("REQUIEM_TEST_MP3").expect("set"))
+                .expect("readable"),
         ) {
             Ok(()) => eprintln!("played"),
             Err(why) => eprintln!("could not play: {why}"),

@@ -106,7 +106,8 @@ pub fn cancel(channel: Id<ChannelMarker>) {
 }
 
 pub fn is_active(channel: Id<ChannelMarker>) -> bool {
-    REPLYING.with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
+    REPLYING
+        .with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
 }
 
 pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
@@ -114,8 +115,8 @@ pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
 }
 
 pub fn take_for_send(channel: Id<ChannelMarker>) {
-    let Some(target) =
-        REPLYING.with(|r| r.with_untracked(|replies| replies.get(&channel).cloned()))
+    let Some(target) = REPLYING
+        .with(|r| r.with_untracked(|replies| replies.get(&channel).cloned()))
     else {
         return;
     };
@@ -209,7 +210,9 @@ pub fn bar(
             .extra_classes(vec![cls::REPLY_CLOSE.to_string()])
             .on_click(move || cancel(channel))
             .build()
-            .child(icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::REPLY_CLOSE_ICON));
+            .child(
+                icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::REPLY_CLOSE_ICON),
+            );
         bar.child(close)
     })
 }
@@ -325,9 +328,12 @@ pub fn preview(
             .child(snippet),
     );
     match jump {
-        Some(jump) => Node::new("div", ClickAreaWidget::new().with_on_click(move || jump()))
-            .class(cls::REPLY_JUMP)
-            .child(line),
+        Some(jump) => Node::new(
+            "div",
+            ClickAreaWidget::new().with_on_click(move || jump()),
+        )
+        .class(cls::REPLY_JUMP)
+        .child(line),
         None => line,
     }
 }
@@ -363,8 +369,10 @@ pub fn used_line(
 pub fn command_chip(name: &str) -> Node {
     let mut chip = div().class(cls::USED_CHIP);
     if let Some(image) = ui::asset_svg("image/application_command", 28, 28) {
-        chip =
-            chip.child(Node::new("div", ImageWidget::new(Some(image))).class(cls::USED_CHIP_ICON));
+        chip = chip.child(
+            Node::new("div", ImageWidget::new(Some(image)))
+                .class(cls::USED_CHIP_ICON),
+        );
     }
     chip.child(
         TextProps::styled(name.to_string(), TextVariant::TEXT_SM_NORMAL)
@@ -430,7 +438,8 @@ mod tests {
 
     fn chat_frame_width(snippet: Snippet) -> (f32, f32) {
         TextFonts::install_new(1024 * 1024);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -497,7 +506,8 @@ mod tests {
 
     #[test]
     fn a_long_reply_snippet_does_not_widen_the_chat() {
-        let (short, short_bottom) = chat_frame_width(Snippet::Text("hello".to_string()));
+        let (short, short_bottom) =
+            chat_frame_width(Snippet::Text("hello".to_string()));
         for (name, text) in [
             ("plain text", "word ".repeat(400)),
             (
@@ -509,7 +519,10 @@ mod tests {
         ] {
             let (width, bottom) = chat_frame_width(Snippet::Text(text));
             assert_eq!(width, short, "{name} widens the chat");
-            assert_eq!(bottom, short_bottom, "{name} wraps to more than one line");
+            assert_eq!(
+                bottom, short_bottom,
+                "{name} wraps to more than one line"
+            );
         }
     }
 }

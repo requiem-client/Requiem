@@ -41,7 +41,8 @@ use crate::{
     utils::prefs,
 };
 
-static VENDORS_JSON: &str = include_str!("../../assets/emoji-packs/vendors.json");
+static VENDORS_JSON: &str =
+    include_str!("../../assets/emoji-packs/vendors.json");
 
 const DEFAULT_PACK_SOURCE: &str = "https://raw.githubusercontent.com/NurMarvin/discord-skia/mistress/crates/requiem-core/assets/requiem-emojis";
 
@@ -63,7 +64,8 @@ struct Vendor {
 fn vendors() -> &'static [Vendor] {
     static VENDORS: OnceLock<Vec<Vendor>> = OnceLock::new();
     VENDORS.get_or_init(|| {
-        let list: Vec<serde_json::Value> = serde_json::from_str(VENDORS_JSON).unwrap_or_default();
+        let list: Vec<serde_json::Value> =
+            serde_json::from_str(VENDORS_JSON).unwrap_or_default();
         list.iter()
             .filter_map(|v| {
                 Some(Vendor {
@@ -139,8 +141,12 @@ impl EmojiPack {
     pub fn label(self) -> String {
         match self.0 {
             0 => requiem_i18n::t!("requiem-emoji-twemoji"),
-            1 if cfg!(target_os = "macos") => requiem_i18n::t!("requiem-emoji-native-apple"),
-            1 if cfg!(windows) => requiem_i18n::t!("requiem-emoji-native-windows"),
+            1 if cfg!(target_os = "macos") => {
+                requiem_i18n::t!("requiem-emoji-native-apple")
+            }
+            1 if cfg!(windows) => {
+                requiem_i18n::t!("requiem-emoji-native-windows")
+            }
             1 => requiem_i18n::t!("requiem-emoji-native-other"),
             _ => self
                 .vendor()
@@ -190,7 +196,8 @@ struct PackFile {
 impl PackFile {
     fn open(pack: EmojiPack) -> Option<PackFile> {
         let mut file = File::open(pack.pack_path()?).ok()?;
-        let header = requiem_emoji::Header::read(&mut BufReader::new(&mut file)).ok()?;
+        let header =
+            requiem_emoji::Header::read(&mut BufReader::new(&mut file)).ok()?;
         Some(PackFile {
             header,
             file: RefCell::new(file),
@@ -410,9 +417,12 @@ fn download(pack: EmojiPack) {
         let bytes = get(&http, &source, &task, 0, 100).await;
 
         let usable = bytes.filter(|bytes| {
-            requiem_emoji::Header::read(&mut &bytes[..]).is_ok_and(|header| !header.is_empty())
+            requiem_emoji::Header::read(&mut &bytes[..])
+                .is_ok_and(|header| !header.is_empty())
         });
-        if let (Some(bytes), false) = (usable, task.cancelled.load(Ordering::Relaxed)) {
+        if let (Some(bytes), false) =
+            (usable, task.cancelled.load(Ordering::Relaxed))
+        {
             if tokio_fs::create_dir_all(&folder)
                 .await
                 .is_ok()
@@ -546,11 +556,15 @@ fn preview_path(pack: EmojiPack) -> Option<PathBuf> {
 pub fn preview(pack: EmojiPack) -> Option<Image> {
     const SMILE: &str = "\u{1F600}";
     match pack {
-        EmojiPack::TWEMOJI => super::twemoji::bundled_tile(SMILE).map(|(image, _)| image),
+        EmojiPack::TWEMOJI => {
+            super::twemoji::bundled_tile(SMILE).map(|(image, _)| image)
+        }
         EmojiPack::NATIVE => None,
         _ if pack.is_downloaded() => pack_image(pack, SMILE),
         _ => {
-            if let Some(known) = PREVIEWS.with(|previews| previews.borrow().get(&pack).cloned()) {
+            if let Some(known) =
+                PREVIEWS.with(|previews| previews.borrow().get(&pack).cloned())
+            {
                 if known.is_some() {
                     return known;
                 }
@@ -679,11 +693,14 @@ mod tests {
             .join("emoji-packs");
         let mut checked = 0;
         for vendor in vendors() {
-            let Ok(mut file) = File::open(dir.join(format!("{}.pack", vendor.slug))) else {
+            let Ok(mut file) =
+                File::open(dir.join(format!("{}.pack", vendor.slug)))
+            else {
                 continue;
             };
-            let header = requiem_emoji::Header::read(&mut BufReader::new(&mut file))
-                .unwrap_or_else(|e| panic!("{}: {e}", vendor.slug));
+            let header =
+                requiem_emoji::Header::read(&mut BufReader::new(&mut file))
+                    .unwrap_or_else(|e| panic!("{}: {e}", vendor.slug));
             assert!(header.len() > 50, "{}: {}", vendor.slug, header.len());
             if let Some((at, len)) = header
                 .find("\u{1F600}")
@@ -692,7 +709,11 @@ mod tests {
                 let mut bytes = vec![0u8; len];
                 file.seek(SeekFrom::Start(at)).unwrap();
                 file.read_exact(&mut bytes).unwrap();
-                assert!(bytes.starts_with(b"RIFF"), "{}: a WebP tile", vendor.slug);
+                assert!(
+                    bytes.starts_with(b"RIFF"),
+                    "{}: a WebP tile",
+                    vendor.slug
+                );
             }
             checked += 1;
         }

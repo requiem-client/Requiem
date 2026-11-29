@@ -215,7 +215,9 @@ async fn write(
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
-        .ok_or_else(|| ApiError::Unauthorized("a bearer token is required".into()))?
+        .ok_or_else(|| {
+            ApiError::Unauthorized("a bearer token is required".into())
+        })?
         .to_string();
     let who = state
         .0
@@ -236,15 +238,19 @@ async fn write(
         .collect();
     let outcome = match segments.as_slice() {
         ["v1", "releases", version, name] => {
-            publish::put_release(state, version, name, content_length, body).await?
+            publish::put_release(state, version, name, content_length, body)
+                .await?
         }
         ["v1", "releases", version, name, "parts", index] => {
-            publish::put_part(state, version, name, index, content_length, body).await?
+            publish::put_part(state, version, name, index, content_length, body)
+                .await?
         }
         ["v1", "releases", version, name, "complete"] => {
             publish::complete_parts(state, version, name, body).await?
         }
-        ["v1", "channels", channel, file] => publish::put_feed(state, channel, file, body).await?,
+        ["v1", "channels", channel, file] => {
+            publish::put_feed(state, channel, file, body).await?
+        }
         ["v1", "identity.json"] => publish::put_identity(state, body).await?,
         _ => return Err(ApiError::NotFound),
     };

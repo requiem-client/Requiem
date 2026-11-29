@@ -58,7 +58,8 @@ pub struct MessageTextProps {
     /// `@everyone`, `@here`, and role-less mentions highlight when set.
     pub special_mentions: bool,
 
-    pub on_mention: Option<Rc<dyn Fn(primitives::MentionTarget, widget::AbsoluteRect)>>,
+    pub on_mention:
+        Option<Rc<dyn Fn(primitives::MentionTarget, widget::AbsoluteRect)>>,
 
     /// Reuses a previous wrap measurement for `cache_key`.
     pub measure_cache: Option<Rc<MeasureCache>>,
@@ -277,7 +278,11 @@ impl Shared {
             } else {
                 top.max(previous_bottom)
             };
-            let node = self.block(block, level, level == 0 && index + 1 == blocks.len());
+            let node = self.block(
+                block,
+                level,
+                level == 0 && index + 1 == blocks.len(),
+            );
             column = column.child(if gap > 0.0 {
                 node.style(format!("margin-top: {gap}px"))
             } else {
@@ -286,7 +291,8 @@ impl Shared {
             previous_bottom = bottom;
         }
         if previous_bottom > 0.0 {
-            column = column.style(format!("padding-bottom: {previous_bottom}px"));
+            column =
+                column.style(format!("padding-bottom: {previous_bottom}px"));
         }
         column
     }
@@ -392,11 +398,16 @@ impl Shared {
         let mut rows = boxed().style("display: flex; flex-direction: column");
         for (index, item) in list.items.iter().enumerate() {
             let marker = if list.ordered {
-                TextProps::new(format!("{}.", list.start + index as u64), props.size)
-                    .color(props.color)
-                    .line_height(line_height)
-                    .build()
-                    .style(format!("white-space: nowrap; margin-right: {NUMBER_GAP}px"))
+                TextProps::new(
+                    format!("{}.", list.start + index as u64),
+                    props.size,
+                )
+                .color(props.color)
+                .line_height(line_height)
+                .build()
+                .style(format!(
+                    "white-space: nowrap; margin-right: {NUMBER_GAP}px"
+                ))
             } else {
                 let look = if level == 0 {
                     format!("background-color: {}", hex(props.color))

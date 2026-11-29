@@ -234,29 +234,33 @@ impl AppState {
         channel_id: Id<ChannelMarker>,
         messages: &[Message],
     ) {
-        let Some(guild_id) = self
-            .channels
-            .by_guild
-            .with_untracked(|by_guild| {
-                by_guild
-                    .iter()
-                    .find(|(_, channels)| {
-                        channels
-                            .iter()
-                            .any(|c| c.id == channel_id)
-                    })
-                    .map(|(guild, _)| *guild)
-            })
+        let Some(guild_id) =
+            self.channels
+                .by_guild
+                .with_untracked(|by_guild| {
+                    by_guild
+                        .iter()
+                        .find(|(_, channels)| {
+                            channels
+                                .iter()
+                                .any(|c| c.id == channel_id)
+                        })
+                        .map(|(guild, _)| *guild)
+                })
         else {
             return;
         };
-        let users = messages
-            .iter()
-            .flat_map(|m| iter::once(m.author.id).chain(m.mentions.iter().map(|u| u.id)));
-        member_requests::request(guild_id.get(), users.map(|u| u.get()), |user| {
-            self.members
-                .is_member(guild_id, Id::new(user))
+        let users = messages.iter().flat_map(|m| {
+            iter::once(m.author.id).chain(m.mentions.iter().map(|u| u.id))
         });
+        member_requests::request(
+            guild_id.get(),
+            users.map(|u| u.get()),
+            |user| {
+                self.members
+                    .is_member(guild_id, Id::new(user))
+            },
+        );
     }
 
     pub fn set_history(
@@ -341,8 +345,12 @@ impl AppState {
                     })
                 })
         });
-        self.permissions
-            .channel_permissions_in(guild_id, owner, channel, parent.as_ref())
+        self.permissions.channel_permissions_in(
+            guild_id,
+            owner,
+            channel,
+            parent.as_ref(),
+        )
     }
 
     pub fn can(
@@ -454,7 +462,13 @@ mod tests {
                     .unwrap()
                     .reactions
                     .iter()
-                    .map(|r| (r.emoji.name.clone().unwrap_or_default(), r.count, r.me))
+                    .map(|r| {
+                        (
+                            r.emoji.name.clone().unwrap_or_default(),
+                            r.count,
+                            r.me,
+                        )
+                    })
                     .collect()
             })
     }
@@ -539,10 +553,12 @@ mod tests {
     }
 
     #[test]
-    fn threads_inherit_the_parents_overwrites_and_send_with_send_messages_in_threads() {
+    fn threads_inherit_the_parents_overwrites_and_send_with_send_messages_in_threads()
+     {
         let state = AppState::new();
         state.apply_event(&ready());
-        let view_send = (P::VIEW_CHANNEL | P::SEND_MESSAGES | P::ATTACH_FILES).0;
+        let view_send =
+            (P::VIEW_CHANNEL | P::SEND_MESSAGES | P::ATTACH_FILES).0;
         state.apply_event(&permission_guild(
             view_send,
             json!([
@@ -564,8 +580,7 @@ mod tests {
         assert!(!state.can(&stored_channel(&state, 30, 31), P::SEND_MESSAGES));
         assert!(state.can(&thread, P::SEND_MESSAGES | P::ATTACH_FILES));
 
-        let hidden =
-            json!([{ "id": "30", "type": 0, "allow": "0", "deny": P::VIEW_CHANNEL.0.to_string() }]);
+        let hidden = json!([{ "id": "30", "type": 0, "allow": "0", "deny": P::VIEW_CHANNEL.0.to_string() }]);
         state.apply_event(&event("CHANNEL_UPDATE", json!({ "id": "31", "guild_id": "30", "type": 0, "name": "general", "permission_overwrites": hidden })));
         assert_eq!(state.channel_permissions(&thread), P::NONE);
     }
@@ -585,9 +600,12 @@ mod tests {
             stored_channel(&state, 30, 31),
             stored_channel(&state, 30, 33),
         );
-        assert!(state.can(&text, P::SEND_MESSAGES) && state.can(&voice, P::CONNECT));
+        assert!(
+            state.can(&text, P::SEND_MESSAGES) && state.can(&voice, P::CONNECT)
+        );
 
-        let until = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
+        let until =
+            (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
         state.apply_event(&event("GUILD_MEMBER_UPDATE", json!({ "guild_id": "30", "user": user(1, "me"), "roles": [], "communication_disabled_until": until })));
         assert_eq!(
             state.channel_permissions(&text),
@@ -606,7 +624,8 @@ mod tests {
             P::VIEW_CHANNEL | P::READ_MESSAGE_HISTORY
         );
 
-        let past = (chrono::Utc::now() - chrono::Duration::minutes(1)).to_rfc3339();
+        let past =
+            (chrono::Utc::now() - chrono::Duration::minutes(1)).to_rfc3339();
         state.apply_event(&event("GUILD_MEMBER_UPDATE", json!({ "guild_id": "30", "user": user(1, "me"), "roles": [], "communication_disabled_until": past })));
         assert!(state.can(&text, P::SEND_MESSAGES));
         state.apply_event(&event("GUILD_MEMBER_UPDATE", json!({ "guild_id": "30", "user": user(1, "me"), "roles": [], "communication_disabled_until": until })));
@@ -621,7 +640,8 @@ mod tests {
     #[test]
     fn a_timeout_in_readys_merged_members_is_read() {
         let state = AppState::new();
-        let until = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
+        let until =
+            (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
         state.apply_event(&edited(ready(), |v| v["merged_members"] = json!([[{ "guild_id": "10", "user_id": "1", "roles": [], "communication_disabled_until": until }]])));
         assert!(
             state
@@ -670,8 +690,15 @@ mod tests {
         );
 
         state.apply_event(&reaction_event("MESSAGE_REACTION_REMOVE", 2, "up"));
-        state.apply_event(&reaction_event("MESSAGE_REACTION_REMOVE", 2, "laugh"));
-        assert_eq!(reactions_of(&state, 11, 100), [("up".to_string(), 1, true)]);
+        state.apply_event(&reaction_event(
+            "MESSAGE_REACTION_REMOVE",
+            2,
+            "laugh",
+        ));
+        assert_eq!(
+            reactions_of(&state, 11, 100),
+            [("up".to_string(), 1, true)]
+        );
 
         state.apply_event(&reaction_event("MESSAGE_REACTION_REMOVE", 1, "up"));
         assert!(reactions_of(&state, 11, 100).is_empty());
@@ -686,7 +713,10 @@ mod tests {
         state.apply_event(&reaction_event("MESSAGE_REACTION_ADD", 2, "b"));
 
         state.apply_event(&event("MESSAGE_REACTION_REMOVE_EMOJI", json!({ "channel_id": "11", "message_id": "100", "emoji": { "id": null, "name": "a" } })));
-        assert_eq!(reactions_of(&state, 11, 100), [("b".to_string(), 1, false)]);
+        assert_eq!(
+            reactions_of(&state, 11, 100),
+            [("b".to_string(), 1, false)]
+        );
 
         state.apply_event(&event(
             "MESSAGE_REACTION_REMOVE_ALL",
@@ -766,7 +796,8 @@ mod tests {
     #[test]
     fn user_update_refreshes_the_signed_in_user_and_keeps_caller_only_fields() {
         let state = AppState::new();
-        let me = edited(ready(), |v| v["user"]["email"] = json!("me@example.com"));
+        let me =
+            edited(ready(), |v| v["user"]["email"] = json!("me@example.com"));
         state.apply_event(&me);
         state.apply_event(&event("USER_UPDATE", json!({ "id": "1", "username": "me", "discriminator": "0", "global_name": "Mia", "avatar": "abc" })));
         let current = state
@@ -847,7 +878,8 @@ mod tests {
     }
 
     #[test]
-    fn a_resumed_connection_is_ready_again_without_a_new_ready_and_keeps_what_it_had() {
+    fn a_resumed_connection_is_ready_again_without_a_new_ready_and_keeps_what_it_had()
+     {
         let state = AppState::new();
         state.apply_event(&ready());
         state.connection.ready.set(false);
@@ -859,11 +891,15 @@ mod tests {
     #[test]
     fn a_channels_revision_moves_only_for_its_own_messages() {
         let state = AppState::new();
-        let (open, other): (Id<ChannelMarker>, Id<ChannelMarker>) = (Id::new(11), Id::new(12));
+        let (open, other): (Id<ChannelMarker>, Id<ChannelMarker>) =
+            (Id::new(11), Id::new(12));
         let revision = state.messages.channel_revision(open);
         state.apply_event(&event("MESSAGE_CREATE", message(100, 11, "hi")));
         assert_eq!(revision.peek(), 1);
-        state.apply_event(&event("MESSAGE_CREATE", message(200, 12, "elsewhere")));
+        state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(200, 12, "elsewhere"),
+        ));
         state.apply_event(&event(
             "MESSAGE_UPDATE",
             message(200, 12, "edited elsewhere"),
@@ -912,7 +948,9 @@ mod tests {
     fn history_is_flipped_oldest_first_and_short_pages_mark_exhausted() {
         let state = AppState::new();
         let channel: Id<ChannelMarker> = Id::new(11);
-        let parse = |id, text| serde_json::from_value::<Message>(message(id, 11, text)).unwrap();
+        let parse = |id, text| {
+            serde_json::from_value::<Message>(message(id, 11, text)).unwrap()
+        };
         state
             .messages
             .set_history(channel, vec![parse(103, "c"), parse(102, "b")]);
@@ -945,10 +983,13 @@ mod tests {
     }
 
     #[test]
-    fn loading_too_much_history_cuts_the_newest_end_back_and_detaches_the_channel() {
+    fn loading_too_much_history_cuts_the_newest_end_back_and_detaches_the_channel()
+     {
         let state = AppState::new();
         let channel: Id<ChannelMarker> = Id::new(11);
-        let parse = |id: u64| serde_json::from_value::<Message>(message(id, 11, "m")).unwrap();
+        let parse = |id: u64| {
+            serde_json::from_value::<Message>(message(id, 11, "m")).unwrap()
+        };
         let page = |from: u64| {
             (from..from + 50)
                 .rev()

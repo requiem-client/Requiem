@@ -96,7 +96,10 @@ pub async fn search(
     let query = match query {
         ThreadSearchQuery::Name(name) => format!(
             "name={}&tag_setting=match_some",
-            percent_encoding::utf8_percent_encode(name, percent_encoding::NON_ALPHANUMERIC)
+            percent_encoding::utf8_percent_encode(
+                name,
+                percent_encoding::NON_ALPHANUMERIC
+            )
         ),
         ThreadSearchQuery::Archived { offset } => format!(
             "archived=true&sort_by=last_message_time&sort_order=desc&limit={ARCHIVED_PAGE_SIZE}&tag_setting=match_some&offset={offset}"

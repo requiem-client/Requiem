@@ -121,7 +121,10 @@ impl Widget for ChevronWidget {
         style: &ComputedStyle,
     ) {
         let scale_y = if self.open {
-            let t = ease_out((self.opened_at.elapsed().as_secs_f32() / DURATION_SECS).min(1.0));
+            let t = ease_out(
+                (self.opened_at.elapsed().as_secs_f32() / DURATION_SECS)
+                    .min(1.0),
+            );
             (consts::PI * t).cos()
         } else {
             1.0

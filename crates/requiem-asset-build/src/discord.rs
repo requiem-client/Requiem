@@ -49,10 +49,12 @@ pub struct PageInfo {
 }
 
 pub fn parse_page(html: &str) -> Result<PageInfo, ParseError> {
-    let build_id =
-        string_after(html, "\"VERSION_HASH\":\"").ok_or(ParseError::MissingEnv("VERSION_HASH"))?;
-    let build_number = string_after(html, "\"BUILD_NUMBER\":\"").and_then(|s| s.parse().ok());
-    let channel = string_after(html, "\"RELEASE_CHANNEL\":\"").unwrap_or_else(|| "stable".into());
+    let build_id = string_after(html, "\"VERSION_HASH\":\"")
+        .ok_or(ParseError::MissingEnv("VERSION_HASH"))?;
+    let build_number =
+        string_after(html, "\"BUILD_NUMBER\":\"").and_then(|s| s.parse().ok());
+    let channel = string_after(html, "\"RELEASE_CHANNEL\":\"")
+        .unwrap_or_else(|| "stable".into());
     let linked = asset_names(html, &["js", "css"]);
     let entry_script = linked
         .iter()
@@ -213,7 +215,9 @@ fn asset_names(
     for part in text.split("/assets/").skip(1) {
         let len = part
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+            .take_while(|b| {
+                b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_')
+            })
             .count();
         let name = &part[..len];
         if exts

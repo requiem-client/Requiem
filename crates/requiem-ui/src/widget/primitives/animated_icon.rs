@@ -90,12 +90,14 @@ impl Widget for AnimatedIconWidget {
         let frame = start_frame + progress;
         let dst = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         if looping || elapsed < span {
-            let next_at = started + Duration::from_secs_f64((elapsed.floor() + 1.0) / self.fps);
+            let next_at = started
+                + Duration::from_secs_f64((elapsed.floor() + 1.0) / self.fps);
             crate_paint::animate_region_at(canvas, dst, next_at);
         }
         let matrix = canvas.local_to_device_as_3x3();
-        let axis_aligned =
-            matrix.skew_x() == 0.0 && matrix.skew_y() == 0.0 && !matrix.has_perspective();
+        let axis_aligned = matrix.skew_x() == 0.0
+            && matrix.skew_y() == 0.0
+            && !matrix.has_perspective();
         let (px_w, px_h) = (
             (rect.width * matrix.scale_x().abs()).round() as i32,
             (rect.height * matrix.scale_y().abs()).round() as i32,
@@ -109,13 +111,17 @@ impl Widget for AnimatedIconWidget {
             .last_render
             .borrow()
             .as_ref()
-            .filter(|(f, w, h, _)| *f == frame.to_bits() && *w == px_w && *h == px_h)
+            .filter(|(f, w, h, _)| {
+                *f == frame.to_bits() && *w == px_w && *h == px_h
+            })
             .map(|(_, _, _, image)| image.clone());
         let image = match cached {
             Some(image) => image,
             None => {
                 self.animation.seek_frame(frame);
-                let Some(mut surface) = surfaces::raster_n32_premul((px_w, px_h)) else {
+                let Some(mut surface) =
+                    surfaces::raster_n32_premul((px_w, px_h))
+                else {
                     self.animation.render(canvas, dst);
                     return;
                 };
@@ -125,7 +131,8 @@ impl Widget for AnimatedIconWidget {
                 self.animation
                     .render(surface.canvas(), Rect::from_iwh(px_w, px_h));
                 let image = surface.image_snapshot();
-                *self.last_render.borrow_mut() = Some((frame.to_bits(), px_w, px_h, image.clone()));
+                *self.last_render.borrow_mut() =
+                    Some((frame.to_bits(), px_w, px_h, image.clone()));
                 image
             }
         };

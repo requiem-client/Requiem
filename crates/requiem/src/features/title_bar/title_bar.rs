@@ -266,7 +266,8 @@ pub fn build(
     devtools: &devtools::DevtoolsContext,
 ) {
     let guilds = state.guilds.list.get();
-    let guild = selected_guild_id.and_then(|id| guilds.iter().find(|g| g.id == id));
+    let guild =
+        selected_guild_id.and_then(|id| guilds.iter().find(|g| g.id == id));
     let nav = NAVIGATION.with(Signal::get);
 
     let bar = tree.mount(
@@ -321,7 +322,8 @@ pub fn build(
         );
     }
 
-    let (back_select, forward_select) = (on_select_channel.clone(), on_select_channel.clone());
+    let (back_select, forward_select) =
+        (on_select_channel.clone(), on_select_channel.clone());
     let leading = StackProps::horizontal()
         .align(Align::Center)
         .gap(12)

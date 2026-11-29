@@ -102,9 +102,13 @@ pub fn index_for(
     let http = env.http.clone()?;
     let (guild_id, channel_id) = (channel.guild_id, channel.id);
     env.queries
-        .query::<CommandIndex, _, String>(&key, Duration::from_secs(300), move || async move {
-            commands::fetch_index(&http, guild_id, channel_id).await
-        })
+        .query::<CommandIndex, _, String>(
+            &key,
+            Duration::from_secs(300),
+            move || async move {
+                commands::fetch_index(&http, guild_id, channel_id).await
+            },
+        )
         .data
 }
 
@@ -140,7 +144,10 @@ pub fn candidates(
                     )
                 })),
                 subtitle: Some(entry.description.clone()),
-                avatar_color: Some(super::default_avatar_color(Id::new(app_id.max(1)), "0")),
+                avatar_color: Some(super::default_avatar_color(
+                    Id::new(app_id.max(1)),
+                    "0",
+                )),
                 avatar,
                 show_trigger: true,
                 display,
@@ -220,7 +227,11 @@ pub fn parse(
         && entry.options.len() == 1
     {
         let option = &entry.options[0];
-        values.push((option.kind, option.name.clone(), coerce(option, rest_text)?));
+        values.push((
+            option.kind,
+            option.name.clone(),
+            coerce(option, rest_text)?,
+        ));
     }
     for (i, (_, value_start, option)) in marks.iter().enumerate() {
         let end = marks
@@ -272,11 +283,10 @@ pub fn coerce(
         expected,
     };
 
-    if let Some(choice) = option
-        .choices
-        .iter()
-        .find(|c| c.name.eq_ignore_ascii_case(raw) || c.value.to_string().trim_matches('"') == raw)
-    {
+    if let Some(choice) = option.choices.iter().find(|c| {
+        c.name.eq_ignore_ascii_case(raw)
+            || c.value.to_string().trim_matches('"') == raw
+    }) {
         return Ok(choice.value.clone());
     }
     if !option.choices.is_empty() {
@@ -299,11 +309,12 @@ pub fn coerce(
             "false" | "no" | "off" => Ok(Value::Bool(false)),
             _ => Err(invalid("true or false")),
         },
-        option_type::USER | option_type::CHANNEL | option_type::ROLE | option_type::MENTIONABLE => {
-            mention_id(raw)
-                .map(Value::String)
-                .ok_or_else(|| invalid("a mention"))
-        }
+        option_type::USER
+        | option_type::CHANNEL
+        | option_type::ROLE
+        | option_type::MENTIONABLE => mention_id(raw)
+            .map(Value::String)
+            .ok_or_else(|| invalid("a mention")),
         _ => Err(invalid("a value this client can send")),
     }
 }
@@ -321,7 +332,8 @@ pub fn interaction_body(
         .map(|(kind, name, value)| json!({ "type": kind, "name": name, "value": value }))
         .collect();
     for (kind, name) in invocation.entry.path.iter().rev() {
-        options = vec![json!({ "type": kind, "name": name, "options": options })];
+        options =
+            vec![json!({ "type": kind, "name": name, "options": options })];
     }
     let command = &invocation.entry.command;
     let mut body = json!({
@@ -392,7 +404,8 @@ pub fn dispatch(
         super::built_in_commands::run(env, channel, invocation);
         return true;
     }
-    let nonce = time::snowflake_at(chrono::Utc::now().timestamp_millis()).to_string();
+    let nonce =
+        time::snowflake_at(chrono::Utc::now().timestamp_millis()).to_string();
     let body = interaction_body(
         invocation,
         channel.guild_id,
@@ -460,7 +473,9 @@ fn spoof_messages(
             "type": kind, "flags": 0, "timestamp": chrono::Utc::now().to_rfc3339(), "content": content, "author": author.clone(),
             "attachments": [], "embeds": [], "mentions": [], "mention_roles": [], "mention_everyone": false, "pinned": false,
         });
-        if let (Some(target), Some(extra)) = (event.as_object_mut(), extra.as_object()) {
+        if let (Some(target), Some(extra)) =
+            (event.as_object_mut(), extra.as_object())
+        {
             target.extend(extra.clone());
         }
         env.state
@@ -548,7 +563,9 @@ mod tests {
 
     #[test]
     fn the_longest_command_wins_and_nests_its_path() {
-        let found = parse("/permissions user get user:<@5> channel:<#9>", &entries()).unwrap();
+        let found =
+            parse("/permissions user get user:<@5> channel:<#9>", &entries())
+                .unwrap();
         assert_eq!(found.entry.display(), "permissions user get");
         let body = interaction_body(
             &found,

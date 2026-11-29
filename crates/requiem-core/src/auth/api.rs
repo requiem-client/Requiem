@@ -50,7 +50,9 @@ impl std_fmt::Display for ApiError {
         match (&self.message, self.fields.iter().next()) {
             (_, Some((field, msg))) => write!(f, "{field}: {msg}"),
             (Some(message), None) => f.write_str(message),
-            (None, None) => write!(f, "request failed with status {}", self.status),
+            (None, None) => {
+                write!(f, "request failed with status {}", self.status)
+            }
         }
     }
 }
@@ -65,18 +67,24 @@ impl ApiError {
             ..Default::default()
         };
         let Ok(json) = serde_json::from_str::<Value>(body) else {
-            error.message = (!body.trim().is_empty()).then(|| body.trim().to_string());
+            error.message =
+                (!body.trim().is_empty()).then(|| body.trim().to_string());
             return error;
         };
 
         if json.get("captcha_key").is_some() {
-            match CaptchaChallenge::from_body(&json).filter(|challenge| challenge.sitekey.is_some())
+            match CaptchaChallenge::from_body(&json)
+                .filter(|challenge| challenge.sitekey.is_some())
             {
                 Some(challenge) => {
-                    error.message = Some(requiem_i18n::t!("auth-captcha-failed"));
+                    error.message =
+                        Some(requiem_i18n::t!("auth-captcha-failed"));
                     error.captcha = Some(challenge);
                 }
-                None => error.message = Some(requiem_i18n::t!("auth-captcha-unsupported")),
+                None => {
+                    error.message =
+                        Some(requiem_i18n::t!("auth-captcha-unsupported"))
+                }
             }
             return error;
         }
@@ -328,8 +336,7 @@ mod tests {
 
     #[test]
     fn parses_nested_field_errors() {
-        let body =
-            r#"{"errors":{"date_of_birth":{"year":{"_errors":[{"message":"Too young."}]}}}}"#;
+        let body = r#"{"errors":{"date_of_birth":{"year":{"_errors":[{"message":"Too young."}]}}}}"#;
         assert_eq!(
             ApiError::parse(400, body)
                 .field("date_of_birth")
@@ -367,7 +374,8 @@ mod tests {
                 .unwrap()
                 .contains("captcha")
         );
-        let error = ApiError::parse(400, r#"{"captcha_key":["captcha-required"]}"#);
+        let error =
+            ApiError::parse(400, r#"{"captcha_key":["captcha-required"]}"#);
         assert!(error.captcha.is_none(), "no sitekey, nothing to render");
         assert!(error.fields.is_empty());
     }

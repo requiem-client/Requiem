@@ -124,7 +124,8 @@ pub async fn run(
         )?;
     }
     let sha =
-        capture("git", &["rev-parse", "--short", "HEAD"], Some(&checkout)).unwrap_or_default();
+        capture("git", &["rev-parse", "--short", "HEAD"], Some(&checkout))
+            .unwrap_or_default();
     ok(&format!("discord.py-self {}", sha.trim()));
 
     step("Ours: sending through build_client + api_headers");
@@ -185,7 +186,8 @@ pub async fn run(
     let mut failures = 0;
     for request in ["get", "post_json"] {
         step(&format!("Comparing {request}"));
-        failures += compare(&ours["captures"][request], &theirs["captures"][request]);
+        failures +=
+            compare(&ours["captures"][request], &theirs["captures"][request]);
     }
     println!();
     if failures == 0 {
@@ -236,7 +238,9 @@ async fn capture_ours(
     let xsp = SuperProperties::desktop_like();
     let token = ["A".repeat(24), "B".repeat(6), "C".repeat(27)].join(".");
     let mut captures = Map::new();
-    let json = || Some(serde_json::json!({"content": "x", "nonce": "1", "tts": false}));
+    let json = || {
+        Some(serde_json::json!({"content": "x", "nonce": "1", "tts": false}))
+    };
     for (name, method, body) in [
         ("get", wreq::Method::GET, None),
         ("post_json", wreq::Method::POST, json()),
@@ -348,11 +352,13 @@ fn clean(
     key: &str,
 ) -> Value {
     match value {
-        Value::Object(map) if key == "shared_keys" || key == "data" => Value::Object(
-            map.iter()
-                .map(|(k, _)| (grease(k), Value::String(String::new())))
-                .collect(),
-        ),
+        Value::Object(map) if key == "shared_keys" || key == "data" => {
+            Value::Object(
+                map.iter()
+                    .map(|(k, _)| (grease(k), Value::String(String::new())))
+                    .collect(),
+            )
+        }
         Value::Object(map) => Value::Object(
             map.iter()
                 .filter(|(k, _)| !VOLATILE.contains(&k.as_str()))
@@ -360,7 +366,9 @@ fn clean(
                 .collect(),
         ),
 
-        Value::String(s) if key == "data" => Value::String(format!("{} hex chars", s.len())),
+        Value::String(s) if key == "data" => {
+            Value::String(format!("{} hex chars", s.len()))
+        }
         Value::Array(items) => {
             let mut items: Vec<Value> = items
                 .iter()
@@ -387,7 +395,9 @@ fn clean(
             }
             Value::Array(items)
         }
-        Value::String(s) if s.contains("GREASE") => Value::String("GREASE".into()),
+        Value::String(s) if s.contains("GREASE") => {
+            Value::String("GREASE".into())
+        }
         other => other.clone(),
     }
 }
@@ -507,8 +517,12 @@ fn side(
 ) {
     match (ours, theirs) {
         (Some(l), Some(r)) => diff(path, l, r, out),
-        (Some(l), None) => out.push(format!("{path}: only ours = {}", short(l))),
-        (None, Some(r)) => out.push(format!("{path}: only reference = {}", short(r))),
+        (Some(l), None) => {
+            out.push(format!("{path}: only ours = {}", short(l)))
+        }
+        (None, Some(r)) => {
+            out.push(format!("{path}: only reference = {}", short(r)))
+        }
         (None, None) => {}
     }
 }

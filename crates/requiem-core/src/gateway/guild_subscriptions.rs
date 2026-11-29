@@ -38,8 +38,9 @@ pub fn ranges_for_dimensions(
     height: f32,
     row_height: f32,
 ) -> Ranges {
-    let to_index =
-        |n: f32, buffer: i64| -> i64 { ((n / row_height).ceil() as i64 + buffer).max(0) };
+    let to_index = |n: f32, buffer: i64| -> i64 {
+        ((n / row_height).ceil() as i64 + buffer).max(0)
+    };
     let mut ranges = Ranges::new();
     let mut push_range = |start: i64| -> i64 {
         let end = start + i64::from(MINIMUM_RANGE) - 1;

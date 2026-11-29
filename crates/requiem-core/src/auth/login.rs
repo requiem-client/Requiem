@@ -102,8 +102,14 @@ pub async fn login(
             super::fingerprint::forget();
             Ok(token)
         }
-        LoginResponse::Mfa { mfa: true, ticket } => Err(LoginError::MfaRequired { ticket }),
-        LoginResponse::Mfa { ticket, .. } => Err(LoginError::MfaRequired { ticket }),
-        LoginResponse::Error(value) => Err(LoginError::Rejected(value.to_string())),
+        LoginResponse::Mfa { mfa: true, ticket } => {
+            Err(LoginError::MfaRequired { ticket })
+        }
+        LoginResponse::Mfa { ticket, .. } => {
+            Err(LoginError::MfaRequired { ticket })
+        }
+        LoginResponse::Error(value) => {
+            Err(LoginError::Rejected(value.to_string()))
+        }
     }
 }

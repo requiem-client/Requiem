@@ -438,7 +438,9 @@ impl VideoWidget {
             return Some(existing);
         }
         let player = match &self.mode {
-            Mode::Attachment { videos, .. } => videos.get_or_open(&self.url, false),
+            Mode::Attachment { videos, .. } => {
+                videos.get_or_open(&self.url, false)
+            }
             Mode::Gifv { videos } => videos.get_or_open(&self.url, true),
             Mode::Fullscreen { .. } => return None,
         };
@@ -528,14 +530,15 @@ impl VideoWidget {
         rect: AbsoluteRect,
     ) -> Layout {
         let (left, right) = (rect.x, rect.x + rect.width);
-        let bar_top =
-            rect.y + rect.height - BAR_VISIBLE_H + self.view().controls_hidden.get() * BAR_TOTAL_H;
+        let bar_top = rect.y + rect.height - BAR_VISIBLE_H
+            + self.view().controls_hidden.get() * BAR_TOTAL_H;
         let bar = Rect::from_xywh(left, bar_top, rect.width, BAR_TOTAL_H);
         let play_btn = Rect::from_xywh(left, bar_top, BUTTON, BUTTON);
         let mut x = play_btn.right + BUTTON_GAP;
 
         let time_origin = if rect.width > MIN_WIDTH_FOR_TIME {
-            let origin = (x + TIME_MARGIN, bar_top + (BUTTON - TIME_FONT_SIZE) / 2.0);
+            let origin =
+                (x + TIME_MARGIN, bar_top + (BUTTON - TIME_FONT_SIZE) / 2.0);
             let (current, total) = time_strings(0.0, self.duration());
             let font = time_font();
             let w = font.measure_str(&current, None).0
@@ -548,11 +551,22 @@ impl VideoWidget {
             None
         };
 
-        let fullscreen_btn = Rect::from_xywh(right - BUTTON_GAP - BUTTON, bar_top, BUTTON, BUTTON);
-        let volume_btn = Rect::from_xywh(fullscreen_btn.left - BUTTON, bar_top, BUTTON, BUTTON);
+        let fullscreen_btn = Rect::from_xywh(
+            right - BUTTON_GAP - BUTTON,
+            bar_top,
+            BUTTON,
+            BUTTON,
+        );
+        let volume_btn = Rect::from_xywh(
+            fullscreen_btn.left - BUTTON,
+            bar_top,
+            BUTTON,
+            BUTTON,
+        );
         let seek_left = x + SEEK_INSET;
         let seek_right = (volume_btn.left - SEEK_INSET).max(seek_left + 1.0);
-        let seek_hit = Rect::from_ltrb(seek_left, bar_top, seek_right, bar_top + BUTTON);
+        let seek_hit =
+            Rect::from_ltrb(seek_left, bar_top, seek_right, bar_top + BUTTON);
         let track = Rect::from_xywh(
             seek_left,
             bar_top + (BUTTON - TRACK_H) / 2.0,
@@ -612,7 +626,8 @@ impl VideoWidget {
     ) {
         let over = point.is_some_and(|p| {
             self.controls_interactive()
-                && (layout.volume_btn.contains(p) || layout.volume_hover.contains(p))
+                && (layout.volume_btn.contains(p)
+                    || layout.volume_hover.contains(p))
         });
         if over != self.volume_hovered.get() {
             self.volume_hovered.set(over);
@@ -626,7 +641,9 @@ impl VideoWidget {
         y: f32,
         layout: &Layout,
     ) {
-        let p = ((layout.volume_track.bottom - y) / layout.volume_track.height()).clamp(0.0, 1.0);
+        let p = ((layout.volume_track.bottom - y)
+            / layout.volume_track.height())
+        .clamp(0.0, 1.0);
         VOLUME.with(|v| v.set(p));
         let muted = p == 0.0;
         if muted != self.ui.muted.get() {
@@ -737,9 +754,10 @@ impl VideoWidget {
         rect: Rect,
         image: Option<&skia_safe::Image>,
     ) -> Rect {
-        let (iw, ih) = image.map_or((self.intrinsic_w as f32, self.intrinsic_h as f32), |i| {
-            (i.width() as f32, i.height() as f32)
-        });
+        let (iw, ih) = image
+            .map_or((self.intrinsic_w as f32, self.intrinsic_h as f32), |i| {
+                (i.width() as f32, i.height() as f32)
+            });
         let (iw, ih) = (iw.max(1.0), ih.max(1.0));
         let scale = (rect.width() / iw).min(rect.height() / ih);
         let (w, h) = (iw * scale, ih * scale);
@@ -798,11 +816,15 @@ impl VideoWidget {
         let seek_hover = self.drag.get() == Drag::Seek
             || layout_hint
                 .zip(pointer)
-                .is_some_and(|(l, p)| self.controls_interactive() && l.seek_hit.contains(p));
+                .is_some_and(|(l, p)| {
+                    self.controls_interactive() && l.seek_hit.contains(p)
+                });
         let volume_hover = self.drag.get() == Drag::Volume
             || layout_hint
                 .zip(pointer)
-                .is_some_and(|(l, p)| self.volume_slider_visible(now) && l.volume_pill.contains(p));
+                .is_some_and(|(l, p)| {
+                    self.volume_slider_visible(now) && l.volume_pill.contains(p)
+                });
         for (cell, on) in [
             (&self.seek_grabber_scale, seek_hover),
             (&self.volume_grabber_scale, volume_hover),
@@ -879,7 +901,8 @@ impl VideoWidget {
     ) {
         let hovered = self.pointer.get().is_some();
         let dy = if self.pressed.get() { 1.0 } else { 0.0 };
-        let center = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0 + dy);
+        let center =
+            (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0 + dy);
         canvas.save_layer_alpha_f(None, if hovered { 0.8 } else { 0.6 });
         fill_circle(canvas, center, CENTER_BUTTON_D / 2.0, Color::BLACK);
 
@@ -907,8 +930,10 @@ impl VideoWidget {
             .pointer
             .get()
             .map(|(x, y)| Point::new(x, y));
-        let over =
-            |r: Rect| pointer.is_some_and(|p| r.contains(p)) && self.drag.get() == Drag::None;
+        let over = |r: Rect| {
+            pointer.is_some_and(|p| r.contains(p))
+                && self.drag.get() == Drag::None
+        };
         let pressed_on = |r: Rect| self.pressed.get() && over(r);
 
         let mut bg = Paint::default();
@@ -948,8 +973,9 @@ impl VideoWidget {
             let font = time_font();
             let (current, total) = time_strings(position, duration);
             let (_, metrics) = font.metrics();
-            let baseline =
-                top + (TIME_FONT_SIZE - (metrics.descent - metrics.ascent)) / 2.0 - metrics.ascent;
+            let baseline = top
+                + (TIME_FONT_SIZE - (metrics.descent - metrics.ascent)) / 2.0
+                - metrics.ascent;
             let mut paint = Paint::default();
             paint.set_anti_alias(true);
             paint.set_color(Color::WHITE);
@@ -1014,7 +1040,11 @@ impl VideoWidget {
             0.0
         };
         let hover_fraction = pointer
-            .filter(|p| !dragging && self.controls_interactive() && layout.seek_hit.contains(*p))
+            .filter(|p| {
+                !dragging
+                    && self.controls_interactive()
+                    && layout.seek_hit.contains(*p)
+            })
             .map(|p| Self::seek_fraction_at(p.x, layout));
 
         let edge = |w: f32| {
@@ -1033,7 +1063,8 @@ impl VideoWidget {
 
         let scale = self.seek_grabber_scale.get();
         if scale > 0.0 {
-            let color = if scale >= 1.0 || dragging || hover_fraction.is_some() {
+            let color = if scale >= 1.0 || dragging || hover_fraction.is_some()
+            {
                 BRAND_560
             } else {
                 BRAND
@@ -1078,10 +1109,16 @@ impl VideoWidget {
             paint.set_color(Color::BLACK);
             canvas.draw_path(&arrow, &paint);
             let (_, metrics) = font.metrics();
-            let baseline =
-                bubble.top + (BUBBLE_H - (metrics.descent - metrics.ascent)) / 2.0 - metrics.ascent;
+            let baseline = bubble.top
+                + (BUBBLE_H - (metrics.descent - metrics.ascent)) / 2.0
+                - metrics.ascent;
             paint.set_color(TEXT_STRONG);
-            canvas.draw_str(&text, (bubble.left + BUBBLE_PAD_X, baseline), &font, &paint);
+            canvas.draw_str(
+                &text,
+                (bubble.left + BUBBLE_PAD_X, baseline),
+                &font,
+                &paint,
+            );
         }
     }
 
@@ -1163,7 +1200,11 @@ impl Widget for VideoWidget {
         canvas.save();
         if !self.is_fullscreen() && style.corner_radius > 0.0 {
             canvas.clip_rrect(
-                RRect::new_rect_xy(bounds, style.corner_radius, style.corner_radius),
+                RRect::new_rect_xy(
+                    bounds,
+                    style.corner_radius,
+                    style.corner_radius,
+                ),
                 None,
                 true,
             );
@@ -1182,8 +1223,14 @@ impl Widget for VideoWidget {
                 let mut paint = Paint::default();
                 paint.set_anti_alias(true);
 
-                let sampling = primitives::sampling_for(canvas, image.width() as f32, dst.width());
-                canvas.draw_image_rect_with_sampling_options(image, None, dst, sampling, &paint);
+                let sampling = primitives::sampling_for(
+                    canvas,
+                    image.width() as f32,
+                    dst.width(),
+                );
+                canvas.draw_image_rect_with_sampling_options(
+                    image, None, dst, sampling, &paint,
+                );
             }
             None if !self.is_fullscreen() => {
                 let mut bg = Paint::default();
@@ -1260,7 +1307,8 @@ impl Widget for VideoWidget {
                     .set(Some(Instant::now()));
                 self.update_volume_hover(&layout, Some(Point::new(x, y)));
                 match self.drag.get() {
-                    Drag::Seek => self.seek_to_fraction(Self::seek_fraction_at(x, &layout)),
+                    Drag::Seek => self
+                        .seek_to_fraction(Self::seek_fraction_at(x, &layout)),
                     Drag::Volume => self.apply_volume_from_y(y, &layout),
                     Drag::None => {}
                 }
@@ -1308,11 +1356,14 @@ impl Widget for VideoWidget {
                         self.drag.set(Drag::Seek);
                         self.last_seek_fraction.set(-1.0);
                         if self.ui.wants_playing.get() {
-                            if let Some(player) = self.player.borrow().as_ref() {
+                            if let Some(player) = self.player.borrow().as_ref()
+                            {
                                 player.pause();
                             }
                         }
-                        self.seek_to_fraction(Self::seek_fraction_at(x, &layout));
+                        self.seek_to_fraction(Self::seek_fraction_at(
+                            x, &layout,
+                        ));
                     } else if layout.volume_btn.contains(point) {
                         let muted = !self.ui.muted.get();
                         self.ui.muted.set(muted);
@@ -1461,5 +1512,8 @@ pub fn fullscreen_overlay_node(
         .set(Some(Instant::now()));
     div()
         .class(video_player::VIDEO_FULLSCREEN_OVERLAY)
-        .child(Node::new("div", widget).class(video_player::VIDEO_FULLSCREEN_VIDEO))
+        .child(
+            Node::new("div", widget)
+                .class(video_player::VIDEO_FULLSCREEN_VIDEO),
+        )
 }

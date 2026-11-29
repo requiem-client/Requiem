@@ -146,9 +146,11 @@ pub fn radio_group(props: RadioGroupProps) -> Node {
         let disabled = props.disabled || option.disabled;
         let value = option.value.clone();
         let on_change = props.on_change.0.clone();
-        let btn = ButtonWidget::new().with_on_click(move || on_change(value.clone()));
+        let btn =
+            ButtonWidget::new().with_on_click(move || on_change(value.clone()));
 
-        let ring = Node::new("div", RadioWidget::new(option.state)).class(radio::RING);
+        let ring =
+            Node::new("div", RadioWidget::new(option.state)).class(radio::RING);
         let has_icon = option.icon.is_some();
 
         let mut row = Node::new("label", btn)
@@ -158,7 +160,9 @@ pub fn radio_group(props: RadioGroupProps) -> Node {
             row = row.class(radio::ROW_ICON);
         }
         if let Some(path) = option.icon {
-            row = row.child(super::icon::icon(&path, TEXT_STRONG).class(radio::ITEM_ICON));
+            row = row.child(
+                super::icon::icon(&path, TEXT_STRONG).class(radio::ITEM_ICON),
+            );
         }
         let mut label = TextProps {
             content: option.label,

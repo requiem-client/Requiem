@@ -97,7 +97,8 @@ fn tween(
         if motion.generation.get() != generation {
             return;
         }
-        let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32()).min(1.0);
+        let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32())
+            .min(1.0);
         let progress = from + (to - from) * t;
         motion.progress.set(progress);
         motion
@@ -363,13 +364,19 @@ impl Store for GuildFolderStore {
                 user_settings_proto.as_deref(),
                 ready.legacy_folders.as_deref(),
             ),
-            Action::UserSettingsProtoUpdate { proto } => (Some(proto.as_str()), None),
-            Action::GuildFoldersUpdate(folders) => (None, Some(folders.as_slice())),
+            Action::UserSettingsProtoUpdate { proto } => {
+                (Some(proto.as_str()), None)
+            }
+            Action::GuildFoldersUpdate(folders) => {
+                (None, Some(folders.as_slice()))
+            }
             _ => return,
         };
         // An update that doesn't touch the folders leaves them as they were. The settings
         // blob wins; servers that only send the older JSON settings are read as a fallback.
-        if let Some(settings) = blob.and_then(user_settings::guild_folders_from_base64) {
+        if let Some(settings) =
+            blob.and_then(user_settings::guild_folders_from_base64)
+        {
             self.apply(settings);
         } else if let Some(folders) = legacy {
             self.apply_legacy(folders);
@@ -452,7 +459,10 @@ mod tests {
     fn opening_a_folder_grows_its_list_linearly_over_150ms() {
         let store = GuildFolderStore::new();
         let (open, style) = store.motion(7, 2);
-        assert_eq!((open.get(), style.get().as_str()), (false, "display: none"));
+        assert_eq!(
+            (open.get(), style.get().as_str()),
+            (false, "display: none")
+        );
 
         store.toggle(7);
         assert!(
@@ -493,7 +503,9 @@ mod tests {
         store.toggle(7);
         assert!(!open.get());
         let started = Instant::now();
-        while started.elapsed() < Duration::from_millis(400) && style.get() != "display: none" {
+        while started.elapsed() < Duration::from_millis(400)
+            && style.get() != "display: none"
+        {
             timer::run_due();
             thread::sleep(Duration::from_millis(4));
         }

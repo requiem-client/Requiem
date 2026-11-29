@@ -183,7 +183,8 @@ impl Db {
 
     pub fn prefs(&self) -> Map<String, Value> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs") else {
+        let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs")
+        else {
             return Map::new();
         };
         let rows = statement.query_map([], |row| {
@@ -253,11 +254,15 @@ impl Db {
 
     pub fn alt_svc(&self) -> Vec<(String, u64)> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT origin, expires FROM alt_svc") else {
+        let Ok(mut statement) =
+            conn.prepare("SELECT origin, expires FROM alt_svc")
+        else {
             return Vec::new();
         };
         statement
-            .query_map([], |row| Ok((row.get(0)?, row.get::<_, i64>(1)? as u64)))
+            .query_map([], |row| {
+                Ok((row.get(0)?, row.get::<_, i64>(1)? as u64))
+            })
             .map(|rows| rows.flatten().collect())
             .unwrap_or_default()
     }
@@ -280,7 +285,8 @@ impl Db {
 
     pub fn intermediates(&self) -> Vec<Vec<u8>> {
         let conn = self.lock();
-        let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates") else {
+        let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates")
+        else {
             return Vec::new();
         };
         statement
@@ -419,7 +425,8 @@ impl Db {
 }
 
 fn migrate(conn: &mut Connection) -> Result<()> {
-    let current: usize = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    let current: usize =
+        conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
     for (index, sql) in MIGRATIONS
         .iter()
         .enumerate()
@@ -444,7 +451,8 @@ mod tests {
 
     #[test]
     fn migrations_apply_once_and_a_reopened_file_keeps_its_data() {
-        let dir = env::temp_dir().join(format!("requiem-db-test-{}", process::id()));
+        let dir =
+            env::temp_dir().join(format!("requiem-db-test-{}", process::id()));
         let path = dir.join("app.db");
         let db = Db::open(&path).unwrap();
         db.set_meta("a", "1").unwrap();
@@ -452,7 +460,8 @@ mod tests {
         let db = Db::open(&path).unwrap();
         assert_eq!(db.meta("a").as_deref(), Some("1"));
         assert_eq!(
-            db.with(|c| c.pragma_query_value(None, "user_version", |r| r.get::<_, usize>(0)))
+            db.with(|c| c.pragma_query_value(None, "user_version", |r| r
+                .get::<_, usize>(0)))
                 .unwrap(),
             MIGRATIONS.len()
         );

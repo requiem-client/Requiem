@@ -156,7 +156,8 @@ pub fn parse_filter(value: &str) -> Option<super::Filter> {
                 let y = parse_length_px(parts.next()?)?;
                 let blur = parse_length_px(parts.next()?)?;
                 let color = parse_color(parts.next()?)?;
-                filter.drop_shadow = Some(super::DropShadow { x, y, blur, color });
+                filter.drop_shadow =
+                    Some(super::DropShadow { x, y, blur, color });
             }
             _ => return None,
         }
@@ -201,7 +202,8 @@ pub fn set_viewport(
     width: f32,
     height: f32,
 ) -> bool {
-    let changed = VIEWPORT.with(|v| v.replace((width, height))) != (width, height);
+    let changed =
+        VIEWPORT.with(|v| v.replace((width, height))) != (width, height);
     changed && VIEWPORT_UNITS_USED.with(Cell::get)
 }
 
@@ -246,7 +248,9 @@ pub fn parse_padding_shorthand(value: &str) -> Option<Rect<LengthPercentage>> {
 
     let (top, right, bottom, left) = match lengths.as_slice() {
         [all] => (*all, *all, *all, *all),
-        [vertical, horizontal] => (*vertical, *horizontal, *vertical, *horizontal),
+        [vertical, horizontal] => {
+            (*vertical, *horizontal, *vertical, *horizontal)
+        }
         [top, horizontal, bottom] => (*top, *horizontal, *bottom, *horizontal),
         [top, right, bottom, left] => (*top, *right, *bottom, *left),
         _ => return None,
@@ -270,7 +274,9 @@ pub fn parse_margin_token(token: &str) -> Option<LengthPercentageAuto> {
     parse_length_px(token).map(LengthPercentageAuto::length)
 }
 
-pub fn parse_margin_shorthand(value: &str) -> Option<Rect<LengthPercentageAuto>> {
+pub fn parse_margin_shorthand(
+    value: &str
+) -> Option<Rect<LengthPercentageAuto>> {
     let tokens: Vec<LengthPercentageAuto> = split_tokens(value)
         .into_iter()
         .map(parse_margin_token)
@@ -278,7 +284,9 @@ pub fn parse_margin_shorthand(value: &str) -> Option<Rect<LengthPercentageAuto>>
 
     let (top, right, bottom, left) = match tokens.as_slice() {
         [all] => (*all, *all, *all, *all),
-        [vertical, horizontal] => (*vertical, *horizontal, *vertical, *horizontal),
+        [vertical, horizontal] => {
+            (*vertical, *horizontal, *vertical, *horizontal)
+        }
         [top, horizontal, bottom] => (*top, *horizontal, *bottom, *horizontal),
         [top, right, bottom, left] => (*top, *right, *bottom, *left),
         _ => return None,
@@ -342,7 +350,8 @@ pub fn parse_flex_shorthand(value: &str) -> Option<(f32, f32, Dimension)> {
                 .and_then(|g| parse_dimension(shrink).map(|b| (g, 1.0, b))),
         },
         [grow, shrink, basis] => {
-            let (g, s) = (grow.parse::<f32>().ok()?, shrink.parse::<f32>().ok()?);
+            let (g, s) =
+                (grow.parse::<f32>().ok()?, shrink.parse::<f32>().ok()?);
             parse_dimension(basis).map(|b| (g, s, b))
         }
         _ => None,
@@ -382,10 +391,15 @@ fn parse_track_sizing_function(token: &str) -> Option<TrackSizingFunction> {
     parse_length_px(token).map(TrackSizingFunction::from_length)
 }
 
-pub fn parse_grid_template_columns(value: &str) -> Option<Vec<GridTemplateComponent<String>>> {
+pub fn parse_grid_template_columns(
+    value: &str
+) -> Option<Vec<GridTemplateComponent<String>>> {
     split_tokens(value)
         .into_iter()
-        .map(|token| parse_track_sizing_function(token).map(GridTemplateComponent::Single))
+        .map(|token| {
+            parse_track_sizing_function(token)
+                .map(GridTemplateComponent::Single)
+        })
         .collect::<Option<Vec<_>>>()
 }
 
@@ -484,18 +498,23 @@ mod margin_shorthand_tests {
 mod grid_template_columns_tests {
     use super::*;
 
-    fn tracks(cols: Vec<GridTemplateComponent<String>>) -> Vec<TrackSizingFunction> {
+    fn tracks(
+        cols: Vec<GridTemplateComponent<String>>
+    ) -> Vec<TrackSizingFunction> {
         cols.into_iter()
             .map(|c| match c {
                 GridTemplateComponent::Single(track) => track,
-                GridTemplateComponent::Repeat(_) => panic!("this parser never produces a repeat()"),
+                GridTemplateComponent::Repeat(_) => {
+                    panic!("this parser never produces a repeat()")
+                }
             })
             .collect()
     }
 
     #[test]
     fn parses_fixed_pixel_tracks() {
-        let cols = parse_grid_template_columns("289px 383px").expect("should parse");
+        let cols =
+            parse_grid_template_columns("289px 383px").expect("should parse");
         assert_eq!(
             tracks(cols),
             vec![
@@ -507,7 +526,8 @@ mod grid_template_columns_tests {
 
     #[test]
     fn parses_auto_and_fr_tracks() {
-        let cols = parse_grid_template_columns("auto 1fr").expect("should parse");
+        let cols =
+            parse_grid_template_columns("auto 1fr").expect("should parse");
         assert_eq!(
             tracks(cols),
             vec![
@@ -604,7 +624,9 @@ mod viewport_tests {
         assert_eq!(parse_length_px("100vmax"), Some(1000.0));
         assert_eq!(parse_length_px("12px"), Some(12.0));
         assert_eq!(parse_length_px("12deg"), None);
-        assert!(matches!(parse_dimension("50vh"), Some(d) if d == Dimension::length(400.0)));
+        assert!(
+            matches!(parse_dimension("50vh"), Some(d) if d == Dimension::length(400.0))
+        );
         assert!(!set_viewport(1000.0, 800.0));
         assert!(set_viewport(1000.0, 600.0));
         assert_eq!(parse_length_px("50vh"), Some(300.0));

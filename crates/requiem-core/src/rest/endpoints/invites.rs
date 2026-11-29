@@ -47,8 +47,12 @@ pub async fn resolve_invite(
         value
             .and_then(|v| v.get("id"))
             .and_then(|id| match id {
-                serde_json::Value::String(text) if !text.is_empty() => Some(text.clone()),
-                serde_json::Value::Number(n) => n.as_u64().map(|n| n.to_string()),
+                serde_json::Value::String(text) if !text.is_empty() => {
+                    Some(text.clone())
+                }
+                serde_json::Value::Number(n) => {
+                    n.as_u64().map(|n| n.to_string())
+                }
                 _ => None,
             })
     };
@@ -152,7 +156,9 @@ pub fn codes_in(content: &str) -> Vec<String> {
             rest = &rest[at + host.len()..];
             let code: String = rest
                 .chars()
-                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+                .take_while(|c| {
+                    c.is_ascii_alphanumeric() || *c == '-' || *c == '_'
+                })
                 .collect();
             if !code.is_empty() && !codes.contains(&code) {
                 codes.push(code);
@@ -347,11 +353,16 @@ mod tests {
     #[test]
     fn the_create_body_matches_the_live_modal() {
         assert_eq!(
-            create_body(InviteSettings::default(), Validate::Code(Some("CC4EeSeX"))).to_string(),
+            create_body(
+                InviteSettings::default(),
+                Validate::Code(Some("CC4EeSeX"))
+            )
+            .to_string(),
             r#"{"validate":"CC4EeSeX","max_age":604800,"max_uses":0,"target_type":null,"temporary":false,"flags":0}"#
         );
         assert_eq!(
-            create_body(InviteSettings::default(), Validate::Code(None)).to_string(),
+            create_body(InviteSettings::default(), Validate::Code(None))
+                .to_string(),
             r#"{"validate":null,"max_age":604800,"max_uses":0,"target_type":null,"temporary":false,"flags":0}"#
         );
         let settings = InviteSettings {

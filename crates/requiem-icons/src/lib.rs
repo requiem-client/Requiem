@@ -26,10 +26,12 @@ pub fn process_crate(
             .strip_prefix(&icons_dir)
             .expect("file under icons dir")
             .to_path_buf();
-        let source = fs::read_to_string(file)
-            .unwrap_or_else(|err| panic!("requiem-icons: reading {}: {err}", file.display()));
-        let path_data = parse_svg(&source)
-            .unwrap_or_else(|err| panic!("requiem-icons: {}: {err}", file.display()));
+        let source = fs::read_to_string(file).unwrap_or_else(|err| {
+            panic!("requiem-icons: reading {}: {err}", file.display())
+        });
+        let path_data = parse_svg(&source).unwrap_or_else(|err| {
+            panic!("requiem-icons: {}: {err}", file.display())
+        });
 
         let mut modules: Vec<String> = relative
             .parent()
@@ -113,8 +115,9 @@ struct Module {
 
 fn remote_stems(manifest_dir: &Path) -> Vec<String> {
     let path = manifest_dir.join("../requiem-assets/src/recipes.rs");
-    let text = fs::read_to_string(&path)
-        .unwrap_or_else(|err| panic!("requiem-icons: reading {}: {err}", path.display()));
+    let text = fs::read_to_string(&path).unwrap_or_else(|err| {
+        panic!("requiem-icons: reading {}: {err}", path.display())
+    });
     let mut stems = Vec::new();
     // rustfmt breaks a long call after its opening parenthesis and puts the key on the next line.
     let mut call_open = false;
@@ -203,8 +206,9 @@ fn remote_const_name(stem: &str) -> String {
     let chars: Vec<char> = base.chars().collect();
     let mut out = String::new();
     for (i, &c) in chars.iter().enumerate() {
-        let after_lower =
-            i > 0 && (chars[i - 1].is_ascii_lowercase() || chars[i - 1].is_ascii_digit());
+        let after_lower = i > 0
+            && (chars[i - 1].is_ascii_lowercase()
+                || chars[i - 1].is_ascii_digit());
         let starts_word = i > 0
             && chars[i - 1].is_ascii_uppercase()
             && chars
@@ -243,7 +247,8 @@ fn attributes(tag: &str) -> Vec<(String, String)> {
     while i < bytes.len() {
         let start = i;
         while i < bytes.len()
-            && (bytes[i].is_ascii_alphanumeric() || matches!(bytes[i], b'-' | b':' | b'_'))
+            && (bytes[i].is_ascii_alphanumeric()
+                || matches!(bytes[i], b'-' | b':' | b'_'))
         {
             i += 1;
         }
@@ -278,7 +283,10 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
                 .map_or("", |end| &rest[end + 3..]);
             continue;
         }
-        if rest.starts_with('?') || rest.starts_with('/') || rest.starts_with('!') {
+        if rest.starts_with('?')
+            || rest.starts_with('/')
+            || rest.starts_with('!')
+        {
             continue;
         }
         let end = rest
@@ -319,7 +327,10 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
                     .iter()
                     .any(|(k, _)| k == "transform")
                 {
-                    return Err("a <path> has a transform, which isn't supported".to_string());
+                    return Err(
+                        "a <path> has a transform, which isn't supported"
+                            .to_string(),
+                    );
                 }
                 paths.push(d);
             }
@@ -328,7 +339,8 @@ pub fn parse_svg(svg: &str) -> Result<String, String> {
                     .iter()
                     .any(|(k, _)| k == "transform")
                 {
-                    return Err("a <g> has a transform, which isn't supported".to_string());
+                    return Err("a <g> has a transform, which isn't supported"
+                        .to_string());
                 }
             }
             "title" | "desc" | "defs" => {}

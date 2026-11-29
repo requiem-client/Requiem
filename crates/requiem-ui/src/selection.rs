@@ -165,7 +165,9 @@ pub fn after_dispatch(
             });
             true
         }
-        UiEvent::MouseMoved { x, y } if STATE.with(|s| s.borrow().dragging) => drag_to(tree, x, y),
+        UiEvent::MouseMoved { x, y } if STATE.with(|s| s.borrow().dragging) => {
+            drag_to(tree, x, y)
+        }
         UiEvent::MouseUp {
             button: MouseButton::Left,
             ..
@@ -214,7 +216,9 @@ fn drag_to(
                 }
             };
             (0..all.len())
-                .min_by(|&a, &b| distance(&all[a]).total_cmp(&distance(&all[b])))
+                .min_by(|&a, &b| {
+                    distance(&all[a]).total_cmp(&distance(&all[b]))
+                })
                 .unwrap_or(0)
         });
     let Some(anchor_index) = all

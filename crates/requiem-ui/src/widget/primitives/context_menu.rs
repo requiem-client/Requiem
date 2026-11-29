@@ -168,9 +168,9 @@ impl Widget for ContextPanelWidget {
         _rect: AbsoluteRect,
     ) -> EventResult {
         match event {
-            UiEvent::MouseDown { .. } | UiEvent::MouseUp { .. } | UiEvent::Scroll { .. } => {
-                EventResult::Handled
-            }
+            UiEvent::MouseDown { .. }
+            | UiEvent::MouseUp { .. }
+            | UiEvent::Scroll { .. } => EventResult::Handled,
             _ => EventResult::Ignored,
         }
     }
@@ -291,9 +291,9 @@ impl Widget for SubmenuPanelWidget {
         _rect: AbsoluteRect,
     ) -> EventResult {
         match event {
-            UiEvent::MouseDown { .. } | UiEvent::MouseUp { .. } | UiEvent::Scroll { .. } => {
-                EventResult::Handled
-            }
+            UiEvent::MouseDown { .. }
+            | UiEvent::MouseUp { .. }
+            | UiEvent::Scroll { .. } => EventResult::Handled,
             _ => EventResult::Ignored,
         }
     }

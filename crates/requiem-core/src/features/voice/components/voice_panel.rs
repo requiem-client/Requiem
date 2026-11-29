@@ -74,7 +74,8 @@ fn panel(
     else {
         return div();
     };
-    let channel = ui::find_channel(state, channel_id).map(|(_, channel)| channel);
+    let channel =
+        ui::find_channel(state, channel_id).map(|(_, channel)| channel);
     let channel_name = channel
         .as_ref()
         .and_then(|c| c.name.clone())
@@ -101,13 +102,27 @@ fn panel(
         RtcState::RtcConnected if camera_on => {
             (requiem_i18n::t!("voice-video-connected"), TEXT_POSITIVE)
         }
-        RtcState::RtcConnected => (requiem_i18n::t!("voice-connected"), TEXT_POSITIVE),
-        RtcState::AwaitingEndpoint => (requiem_i18n::t!("voice-awaiting-endpoint"), WARNING),
-        RtcState::Authenticating => (requiem_i18n::t!("voice-authenticating"), WARNING),
-        RtcState::RtcConnecting => (requiem_i18n::t!("voice-rtc-connecting"), WARNING),
-        RtcState::NoRoute => (requiem_i18n::t!("voice-no-route"), TEXT_CRITICAL),
-        RtcState::RtcDisconnected => (requiem_i18n::t!("voice-rtc-disconnected"), TEXT_CRITICAL),
-        RtcState::Disconnected => (requiem_i18n::t!("voice-connecting"), WARNING),
+        RtcState::RtcConnected => {
+            (requiem_i18n::t!("voice-connected"), TEXT_POSITIVE)
+        }
+        RtcState::AwaitingEndpoint => {
+            (requiem_i18n::t!("voice-awaiting-endpoint"), WARNING)
+        }
+        RtcState::Authenticating => {
+            (requiem_i18n::t!("voice-authenticating"), WARNING)
+        }
+        RtcState::RtcConnecting => {
+            (requiem_i18n::t!("voice-rtc-connecting"), WARNING)
+        }
+        RtcState::NoRoute => {
+            (requiem_i18n::t!("voice-no-route"), TEXT_CRITICAL)
+        }
+        RtcState::RtcDisconnected => {
+            (requiem_i18n::t!("voice-rtc-disconnected"), TEXT_CRITICAL)
+        }
+        RtcState::Disconnected => {
+            (requiem_i18n::t!("voice-connecting"), WARNING)
+        }
     };
     let (quality_class, glyph_color) = match (rtc.state, rtc.ping) {
         (RtcState::RtcConnected, Some(ms)) if ms < 250 => {
@@ -116,8 +131,12 @@ fn panel(
         (RtcState::RtcConnected, Some(ms)) if ms < 500 => {
             (Some(cls::VOICE_PANEL_PING_AVERAGE), WARNING)
         }
-        (RtcState::RtcConnected, Some(_)) => (Some(cls::VOICE_PANEL_PING_BAD), TEXT_CRITICAL),
-        (RtcState::RtcConnected, None) => (Some(cls::VOICE_PANEL_PING_FINE), TEXT_POSITIVE),
+        (RtcState::RtcConnected, Some(_)) => {
+            (Some(cls::VOICE_PANEL_PING_BAD), TEXT_CRITICAL)
+        }
+        (RtcState::RtcConnected, None) => {
+            (Some(cls::VOICE_PANEL_PING_FINE), TEXT_POSITIVE)
+        }
         (RtcState::NoRoute | RtcState::RtcDisconnected, _) => {
             (Some(cls::VOICE_PANEL_PING_BAD), TEXT_CRITICAL)
         }
@@ -193,7 +212,12 @@ fn panel(
         },
     );
     let disconnect_btn = icon_button(
-        lottie_icon::hover(lottie_icon::END_CALL, ui::TEXT_SECONDARY, TEXT_STRONG, 20.0),
+        lottie_icon::hover(
+            lottie_icon::END_CALL,
+            ui::TEXT_SECONDARY,
+            TEXT_STRONG,
+            20.0,
+        ),
         requiem_i18n::t!("voice-disconnect").to_string(),
         voice_control::disconnect,
     );
@@ -208,7 +232,8 @@ fn panel(
         );
 
     let guild_id = rtc.guild_id;
-    let glyph_color = |active: bool| if active { ICON_ON_WHITE } else { TEXT_STRONG };
+    let glyph_color =
+        |active: bool| if active { ICON_ON_WHITE } else { TEXT_STRONG };
     let camera = action(
         lottie_icon::toggle(
             "panel-camera",
@@ -238,8 +263,10 @@ fn panel(
         ),
         requiem_i18n::t!("voice-share-screen").to_string(),
         streaming,
-        guild_id
-            .map(|g| Rc::new(move || voice_control::toggle_stream(g, channel_id)) as Rc<dyn Fn()>),
+        guild_id.map(|g| {
+            Rc::new(move || voice_control::toggle_stream(g, channel_id))
+                as Rc<dyn Fn()>
+        }),
     );
     let activity = action(
         div()
@@ -250,7 +277,12 @@ fn panel(
         None,
     );
     let soundboard = action(
-        lottie_icon::hover(lottie_icon::SOUNDBOARD, TEXT_STRONG, TEXT_STRONG, 20.0),
+        lottie_icon::hover(
+            lottie_icon::SOUNDBOARD,
+            TEXT_STRONG,
+            TEXT_STRONG,
+            20.0,
+        ),
         requiem_i18n::t!("voice-open-soundboard").to_string(),
         false,
         None,

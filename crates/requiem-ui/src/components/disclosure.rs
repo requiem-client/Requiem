@@ -94,7 +94,11 @@ pub fn disclosure(props: DisclosureProps) -> Node {
     .child(
         Node::new(
             "span",
-            ChevronWidget::new(CHEVRON_LARGE_DOWN, colors::TEXT_SUBTLE, props.open),
+            ChevronWidget::new(
+                CHEVRON_LARGE_DOWN,
+                colors::TEXT_SUBTLE,
+                props.open,
+            ),
         )
         .class(classes_disclosure::CHEVRON),
     );

@@ -15,7 +15,9 @@ impl BackendConfig {
         self.rest_base_url
             .parse::<wreq::Uri>()
             .ok()
-            .and_then(|uri| Some(format!("{}://{}", uri.scheme_str()?, uri.authority()?)))
+            .and_then(|uri| {
+                Some(format!("{}://{}", uri.scheme_str()?, uri.authority()?))
+            })
             .unwrap_or_default()
     }
 

@@ -288,7 +288,8 @@ pub fn mount(
 ) -> Vec<Effect> {
     let ctx = ctx.clone();
     vec![section(tree, parent, move || {
-        let docked = OPEN.with(Signal::get) && POPPED.with(Signal::get).is_none();
+        let docked =
+            OPEN.with(Signal::get) && POPPED.with(Signal::get).is_none();
         if !docked {
             return div();
         }
@@ -384,7 +385,8 @@ impl Widget for ResizeHandle {
             }
             UiEvent::MouseMoved { x, .. } if self.dragging => {
                 let max = (app::current_window_size().0 - 280.0).max(MIN_WIDTH);
-                let width = (self.start.1 + (self.start.0 - x)).clamp(MIN_WIDTH, max);
+                let width =
+                    (self.start.1 + (self.start.0 - x)).clamp(MIN_WIDTH, max);
                 WIDTH.with(|w| w.set(width));
                 WIDTH_STYLE.with(|s| s.set(format!("width: {width}px")));
                 EventResult::Handled
@@ -561,7 +563,10 @@ fn tab_row() -> Node {
                 start_polling();
             });
         if name == current {
-            tab = tab.extra_classes(vec![css::TAB.to_string(), css::TAB_SELECTED.to_string()]);
+            tab = tab.extra_classes(vec![
+                css::TAB.to_string(),
+                css::TAB_SELECTED.to_string(),
+            ]);
         }
         list = list.child(
             tab.build().child(
@@ -591,7 +596,10 @@ fn tab_row() -> Node {
         .extra_classes(vec![css::OVERFLOW_BUTTON.to_string()])
         .on_click(|| OVERFLOW_OPEN.with(|o| o.set(!o.peek())))
         .build()
-        .child(icon(DOUBLE_CHEVRON_SMALL_RIGHT, TEXT_SECONDARY).class(css::OVERFLOW_ICON));
+        .child(
+            icon(DOUBLE_CHEVRON_SMALL_RIGHT, TEXT_SECONDARY)
+                .class(css::OVERFLOW_ICON),
+        );
     bar.child(div().class(css::OVERFLOW).child(toggle))
 }
 
@@ -601,7 +609,8 @@ fn overflow_menu() -> Node {
         if !OVERFLOW_OPEN.with(Signal::get) {
             return div();
         }
-        let (_, hidden) = fit_tabs(TABS_WIDTH.with(Signal::get), TAB.with(Signal::get));
+        let (_, hidden) =
+            fit_tabs(TABS_WIDTH.with(Signal::get), TAB.with(Signal::get));
         if hidden.is_empty() {
             return div();
         }
@@ -625,7 +634,11 @@ fn overflow_menu() -> Node {
                     .child(menu(items)),
             ])
     })
-    .bind_class(open, css::OVERFLOW_LAYER_OPEN, css::OVERFLOW_LAYER_CLOSED)
+    .bind_class(
+        open,
+        css::OVERFLOW_LAYER_OPEN,
+        css::OVERFLOW_LAYER_CLOSED,
+    )
 }
 
 fn start_polling() {
@@ -821,16 +834,20 @@ fn tree_view() -> Node {
     let filter = FILTER.with(Signal::get);
     let Some(snapshot) = snapshot else {
         return div().class(css::EMPTY).child(
-            TextProps::styled("Reading the widget tree…", TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_SUBTLE)
-                .line_height((14.0_f32) * 1.25_f32)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                "Reading the widget tree…",
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_SUBTLE)
+            .line_height((14.0_f32) * 1.25_f32)
+            .line_clamp(1_u32)
+            .build(),
         );
     };
 
     let mut expanded = expanded;
-    if !EXPANDED_SEEDED.with(|s| s.replace(true)) && !snapshot.nodes.is_empty() {
+    if !EXPANDED_SEEDED.with(|s| s.replace(true)) && !snapshot.nodes.is_empty()
+    {
         let root = snapshot.nodes[0].id;
         expanded.insert(root);
         EXPANDED.with(|e| {
@@ -857,7 +874,10 @@ fn tree_view() -> Node {
         list = list.child(
             div().class(css::EMPTY).child(
                 TextProps::styled(
-                    format!("{} more rows, narrow the filter", rows.len() - ROW_LIMIT),
+                    format!(
+                        "{} more rows, narrow the filter",
+                        rows.len() - ROW_LIMIT
+                    ),
                     TextVariant::TEXT_XS_NORMAL,
                 )
                 .color(TEXT_SUBTLE)
@@ -1001,11 +1021,14 @@ fn tree_row(
     );
     if let Some(content) = &node.text {
         row = row.child(
-            TextProps::styled(format!("\"{content}\""), TextVariant::TEXT_XS_NORMAL)
-                .color(TEXT_SECONDARY)
-                .line_height((12.0_f32) * 1.25_f32)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                format!("\"{content}\""),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .color(TEXT_SECONDARY)
+            .line_height((12.0_f32) * 1.25_f32)
+            .line_clamp(1_u32)
+            .build(),
         );
     }
     row
@@ -1188,11 +1211,14 @@ fn styles_view(details: &Rc<Details>) -> Node {
             );
             if decl.resolved != decl.value {
                 line = line.child(
-                    TextProps::styled(format!("→ {}", decl.resolved), TextVariant::TEXT_XS_NORMAL)
-                        .color(TEXT_SUBTLE)
-                        .line_height((12.0_f32) * 1.25_f32)
-                        .line_clamp(1_u32)
-                        .build(),
+                    TextProps::styled(
+                        format!("→ {}", decl.resolved),
+                        TextVariant::TEXT_XS_NORMAL,
+                    )
+                    .color(TEXT_SUBTLE)
+                    .line_height((12.0_f32) * 1.25_f32)
+                    .line_clamp(1_u32)
+                    .build(),
                 );
             }
             if decl.overridden {
@@ -1287,7 +1313,10 @@ fn layout_view(details: &Rc<Details>) -> Node {
             .class(css::BM_TAG)
     };
 
-    let layer = |class: &'static str, name: &str, edges: inspect::Edges, inner: Node| {
+    let layer = |class: &'static str,
+                 name: &str,
+                 edges: inspect::Edges,
+                 inner: Node| {
         div()
             .class(css::BM_LAYER)
             .class(class)
@@ -1442,7 +1471,8 @@ fn stores_tab(ctx: &DevtoolsContext) -> Node {
 }
 
 fn json_pretty(value: &Value) -> String {
-    serde_json::to_string_pretty(value).unwrap_or_else(|e| format!("(not serializable: {e})"))
+    serde_json::to_string_pretty(value)
+        .unwrap_or_else(|e| format!("(not serializable: {e})"))
 }
 
 fn copy_text(text: &str) {
@@ -1510,11 +1540,14 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                     LOG.with(|l| l.set(Vec::new()));
                     LOG_EXPANDED.with(|e| e.set(HashSet::new()));
                 }),
-                TextProps::styled(format!("{count} events"), TextVariant::TEXT_XS_NORMAL)
-                    .color(TEXT_SUBTLE)
-                    .line_height((12.0_f32) * 1.25_f32)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    format!("{count} events"),
+                    TextVariant::TEXT_XS_NORMAL,
+                )
+                .color(TEXT_SUBTLE)
+                .line_height((12.0_f32) * 1.25_f32)
+                .line_clamp(1_u32)
+                .build(),
             ])
     });
 
@@ -1611,9 +1644,13 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                 let json = entry.json.clone();
                 actions = actions.child(pill("Copy", move || copy_text(&json)));
                 if let Some(value) = entry.value.clone() {
-                    let (state, name) = (list_ctx.state.clone(), entry.name.clone());
+                    let (state, name) =
+                        (list_ctx.state.clone(), entry.name.clone());
                     actions = actions.child(pill("Replay", move || {
-                        state.apply_event(&GatewayEvent::new(name.clone(), value.clone()))
+                        state.apply_event(&GatewayEvent::new(
+                            name.clone(),
+                            value.clone(),
+                        ))
                     }));
                 }
                 item = item
@@ -1683,11 +1720,14 @@ fn layers_tab() -> Node {
                             .line_height((13.0_f32) * 1.25_f32)
                             .line_clamp(1_u32)
                             .build(),
-                        TextProps::styled(node.widget, TextVariant::TEXT_XS_NORMAL)
-                            .color(TEXT_SUBTLE)
-                            .line_height((12.0_f32) * 1.25_f32)
-                            .line_clamp(1_u32)
-                            .build(),
+                        TextProps::styled(
+                            node.widget,
+                            TextVariant::TEXT_XS_NORMAL,
+                        )
+                        .color(TEXT_SUBTLE)
+                        .line_height((12.0_f32) * 1.25_f32)
+                        .line_clamp(1_u32)
+                        .build(),
                     ]),
                     div().class(css::LAYER_META).children([
                         TextProps::new(badge, 11.0_f32)
@@ -1697,7 +1737,11 @@ fn layers_tab() -> Node {
                             .line_clamp(1_u32)
                             .build(),
                         TextProps::styled(
-                            format!("{} × {}", node.width.round(), node.height.round()),
+                            format!(
+                                "{} × {}",
+                                node.width.round(),
+                                node.height.round()
+                            ),
                             TextVariant::TEXT_XS_NORMAL,
                         )
                         .color(TEXT_SECONDARY)
@@ -1790,12 +1834,15 @@ fn network_tab() -> Node {
                 .map_or("failed".to_string(), |s| s.to_string());
             let mut item = div().class(css::LOG_ITEM).child(
                 row.build().children([
-                    TextProps::styled(entry.method.clone(), TextVariant::TEXT_XS_MEDIUM)
-                        .color(TAG)
-                        .line_height((12.0_f32) * 1.25_f32)
-                        .line_clamp(1_u32)
-                        .build()
-                        .class(css::NET_METHOD),
+                    TextProps::styled(
+                        entry.method.clone(),
+                        TextVariant::TEXT_XS_MEDIUM,
+                    )
+                    .color(TAG)
+                    .line_height((12.0_f32) * 1.25_f32)
+                    .line_clamp(1_u32)
+                    .build()
+                    .class(css::NET_METHOD),
                     TextProps::new(entry.path.clone(), 13.0_f32)
                         .color(TEXT_DEFAULT)
                         .weight(Weight::NORMAL)
@@ -1852,7 +1899,9 @@ fn performance_tab() -> Node {
             .get()
             .map_or(0, |s| s.total);
         PERF_TICK.with(Signal::get);
-        let mb = |bytes: usize| format!("{:.1} MB", bytes as f32 / (1024.0 * 1024.0));
+        let mb = |bytes: usize| {
+            format!("{:.1} MB", bytes as f32 / (1024.0 * 1024.0))
+        };
         let mut rows: Vec<(String, String)> = vec![
             ("Frame rate".into(), format!("{:.0} fps", stats.fps)),
             ("Frame time".into(), format!("{:.2} ms", stats.frame_ms)),
@@ -1878,7 +1927,10 @@ fn performance_tab() -> Node {
                 mb(stats.gpu_limit)
             ),
         ));
-        rows.push(("REST requests".into(), netlog::entries().len().to_string()));
+        rows.push((
+            "REST requests".into(),
+            netlog::entries().len().to_string(),
+        ));
         for report in perf::mem_probe_reports() {
             if let Some((name, value)) = report.split_once(':') {
                 rows.push((name.trim().to_string(), value.trim().to_string()));
@@ -1944,12 +1996,15 @@ fn colors_tab() -> Node {
                         .line_height((13.0_f32) * 1.25_f32)
                         .line_clamp(1_u32)
                         .build(),
-                    TextProps::styled(value.clone(), TextVariant::TEXT_XS_NORMAL)
-                        .color(TEXT_SUBTLE)
-                        .line_height((12.0_f32) * 1.25_f32)
-                        .line_clamp(1_u32)
-                        .build()
-                        .class(css::LOG_SIZE),
+                    TextProps::styled(
+                        value.clone(),
+                        TextVariant::TEXT_XS_NORMAL,
+                    )
+                    .color(TEXT_SUBTLE)
+                    .line_height((12.0_f32) * 1.25_f32)
+                    .line_clamp(1_u32)
+                    .build()
+                    .class(css::LOG_SIZE),
                 ]),
             );
         }

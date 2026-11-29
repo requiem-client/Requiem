@@ -49,7 +49,9 @@ pub fn set_deadline(
     TimeoutHandle(id)
 }
 
-pub fn request_animation_frame(callback: impl FnOnce() + 'static) -> TimeoutHandle {
+pub fn request_animation_frame(
+    callback: impl FnOnce() + 'static
+) -> TimeoutHandle {
     set_timeout(Duration::ZERO, callback)
 }
 
@@ -99,7 +101,8 @@ mod tests {
         let h = hits.clone();
         set_timeout(Duration::ZERO, move || h.set(h.get() + 1));
         let h = hits.clone();
-        let cancelled = set_timeout(Duration::ZERO, move || h.set(h.get() + 10));
+        let cancelled =
+            set_timeout(Duration::ZERO, move || h.set(h.get() + 10));
         let h = hits.clone();
         set_timeout(Duration::from_secs(3600), move || h.set(h.get() + 100));
         clear_timeout(cancelled);

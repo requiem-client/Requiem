@@ -35,7 +35,8 @@ pub enum SortMode {
 }
 
 impl SortMode {
-    pub const ALL: [SortMode; 3] = [SortMode::Newest, SortMode::Oldest, SortMode::MostRelevant];
+    pub const ALL: [SortMode; 3] =
+        [SortMode::Newest, SortMode::Oldest, SortMode::MostRelevant];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -93,7 +94,11 @@ impl SearchParams {
         }
         let mut parts: Vec<String> = Vec::new();
         let encode = |s: &str| {
-            percent_encoding::utf8_percent_encode(s, percent_encoding::NON_ALPHANUMERIC).to_string()
+            percent_encoding::utf8_percent_encode(
+                s,
+                percent_encoding::NON_ALPHANUMERIC,
+            )
+            .to_string()
         };
         if !self.content.is_empty() {
             parts.push(format!("content={}", encode(&self.content)));
@@ -198,7 +203,9 @@ pub async fn search(
         let response = http
             .request(route, wreq::Method::GET, &path)
             .await?;
-        if response.status() != wreq::StatusCode::ACCEPTED || attempts >= MAX_INDEXING_RETRIES {
+        if response.status() != wreq::StatusCode::ACCEPTED
+            || attempts >= MAX_INDEXING_RETRIES
+        {
             return Ok(response.json().await?);
         }
         attempts += 1;

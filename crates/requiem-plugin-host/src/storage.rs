@@ -56,7 +56,9 @@ impl KvStore {
         self.db
             .kv_set(&self.plugin, &key, &value, self.quota)
             .map_err(|err| match err {
-                KvError::InvalidKey => ("invalid", format!("keys must be 1..={MAX_KEY_LEN} bytes")),
+                KvError::InvalidKey => {
+                    ("invalid", format!("keys must be 1..={MAX_KEY_LEN} bytes"))
+                }
                 KvError::Quota(used) => (
                     "quota-exceeded",
                     format!("storage would use {used} of {} bytes", self.quota),
@@ -149,7 +151,8 @@ mod tests {
 
     #[test]
     fn an_old_storage_file_is_imported_once() {
-        let dir = env::temp_dir().join(format!("plugin-kv-import-{}", process::id()));
+        let dir =
+            env::temp_dir().join(format!("plugin-kv-import-{}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("storage.bin");
         let mut file = Vec::new();

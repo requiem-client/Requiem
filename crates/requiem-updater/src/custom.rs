@@ -117,8 +117,8 @@ pub async fn fetch_keys(
 }
 
 fn parse_keys(bytes: &[u8]) -> Result<Vec<KeyEntry>, String> {
-    let document: KeysDocument =
-        serde_json::from_slice(bytes).map_err(|e| format!("not a keys document ({e})"))?;
+    let document: KeysDocument = serde_json::from_slice(bytes)
+        .map_err(|e| format!("not a keys document ({e})"))?;
     if document.schema != 1 {
         return Err(format!(
             "unsupported keys document version {}",
@@ -231,7 +231,8 @@ mod tests {
 
     #[test]
     fn keys_documents_are_checked() {
-        let good = KeyEntry::new("k", &sign_key_from_seed(&[1; 32]).verifying_key());
+        let good =
+            KeyEntry::new("k", &sign_key_from_seed(&[1; 32]).verifying_key());
         assert_eq!(
             parse_keys(&doc(slice::from_ref(&good))).unwrap(),
             vec![good.clone()]
@@ -278,7 +279,8 @@ mod tests {
 
     #[tokio::test]
     async fn keys_are_fetched_from_a_server_and_refused_when_it_misbehaves() {
-        let good = KeyEntry::new("k", &sign_key_from_seed(&[2; 32]).verifying_key());
+        let good =
+            KeyEntry::new("k", &sign_key_from_seed(&[2; 32]).verifying_key());
         let base = serve_once("200 OK", doc(slice::from_ref(&good))).await;
         assert_eq!(
             fetch_keys(&Client::new(), &base)

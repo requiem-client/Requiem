@@ -175,8 +175,10 @@ impl Worker {
                 .linker
                 .instantiate_pre(&component)
                 .map_err(|err| Error::Wasm(format!("{err:#}")))?;
-            self.pre =
-                Some(PluginPre::new(instance_pre).map_err(|err| Error::Wasm(format!("{err:#}")))?);
+            self.pre = Some(
+                PluginPre::new(instance_pre)
+                    .map_err(|err| Error::Wasm(format!("{err:#}")))?,
+            );
         }
         let pre = self.pre.as_ref().expect("set above");
         let limits = StoreLimitsBuilder::new()
@@ -262,8 +264,9 @@ impl Worker {
 
     fn load_component(&self) -> Result<Component, Error> {
         let wasm_path = self.package_dir.join("plugin.wasm");
-        let wasm = fs::read(&wasm_path)
-            .map_err(|err| Error::Io(format!("{}: {err}", wasm_path.display())))?;
+        let wasm = fs::read(&wasm_path).map_err(|err| {
+            Error::Io(format!("{}: {err}", wasm_path.display()))
+        })?;
         let mut engine_hash = DefaultHasher::new();
         self.engine
             .precompile_compatibility_hash()
@@ -278,7 +281,8 @@ impl Worker {
             // SAFETY: the cache file is only written below, from `Component::serialize` for this
             // engine, and its name embeds the wasm hash and the engine compatibility hash, so the
             // bytes are a trusted precompiled artifact for this configuration.
-            match unsafe { Component::deserialize_file(&self.engine, &cached) } {
+            match unsafe { Component::deserialize_file(&self.engine, &cached) }
+            {
                 Ok(component) => return Ok(component),
                 Err(err) => {
                     log::warn!(target: "plugin", "[{}] ignoring a bad compile cache: {err:#}", self.manifest.id)
@@ -286,8 +290,8 @@ impl Worker {
             }
         }
         let started = Instant::now();
-        let component =
-            Component::new(&self.engine, &wasm).map_err(|err| Error::Wasm(format!("{err:#}")))?;
+        let component = Component::new(&self.engine, &wasm)
+            .map_err(|err| Error::Wasm(format!("{err:#}")))?;
         log::info!(target: "plugin", "[{}] compiled in {:?}", self.manifest.id, started.elapsed());
         match component.serialize() {
             Ok(bytes) => {

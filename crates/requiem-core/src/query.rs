@@ -351,13 +351,21 @@ mod tests {
             }
         };
 
-        let first = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(calls.clone()));
+        let first = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(calls.clone()),
+        );
         assert!(first.is_loading, "first read has no data yet");
         assert!(first.data.is_none());
 
         wait_settled(&client, "k");
 
-        let second = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(calls.clone()));
+        let second = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(calls.clone()),
+        );
         assert_eq!(second.data.as_deref(), Some(&7));
         assert!(!second.is_loading);
         assert!(!second.is_fetching, "fresh data must not trigger a refetch");
@@ -375,11 +383,15 @@ mod tests {
 
         for _ in 0..25 {
             let calls = calls.clone();
-            let _ = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, move || async move {
-                time::sleep(Duration::from_millis(60)).await;
-                *calls.lock().expect("mutex") += 1;
-                Ok::<_, String>(1_u32)
-            });
+            let _ = client.query::<u32, _, String>(
+                "k",
+                DEFAULT_STALE_TIME,
+                move || async move {
+                    time::sleep(Duration::from_millis(60)).await;
+                    *calls.lock().expect("mutex") += 1;
+                    Ok::<_, String>(1_u32)
+                },
+            );
         }
         wait_settled(&client, "k");
         assert_eq!(
@@ -400,10 +412,18 @@ mod tests {
             }
         };
 
-        let _ = client.query::<u32, _, String>("k", Duration::ZERO, spawn(calls.clone()));
+        let _ = client.query::<u32, _, String>(
+            "k",
+            Duration::ZERO,
+            spawn(calls.clone()),
+        );
         wait_settled(&client, "k");
 
-        let again = client.query::<u32, _, String>("k", Duration::ZERO, spawn(calls.clone()));
+        let again = client.query::<u32, _, String>(
+            "k",
+            Duration::ZERO,
+            spawn(calls.clone()),
+        );
         assert_eq!(
             again.data.as_deref(),
             Some(&9),
@@ -429,10 +449,18 @@ mod tests {
             }
         };
 
-        let _ = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(calls.clone()));
+        let _ = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(calls.clone()),
+        );
         wait_settled(&client, "k");
 
-        let result = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(calls.clone()));
+        let result = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(calls.clone()),
+        );
         assert_eq!(result.error.as_deref(), Some("boom"));
         assert!(result.is_hard_error(), "no cached value to fall back on");
         assert!(
@@ -455,11 +483,19 @@ mod tests {
             }
         };
 
-        let _ = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(next.clone()));
+        let _ = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(next.clone()),
+        );
         wait_settled(&client, "k");
         client.invalidate("k");
 
-        let during = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(next.clone()));
+        let during = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(next.clone()),
+        );
         assert_eq!(
             during.data.as_deref(),
             Some(&1),
@@ -467,7 +503,11 @@ mod tests {
         );
         wait_settled(&client, "k");
 
-        let after = client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, spawn(next.clone()));
+        let after = client.query::<u32, _, String>(
+            "k",
+            DEFAULT_STALE_TIME,
+            spawn(next.clone()),
+        );
         assert_eq!(
             after.data.as_deref(),
             Some(&2),
@@ -478,13 +518,17 @@ mod tests {
     #[test]
     fn remove_clears_cached_data_entirely() {
         let (_rt, client) = client();
-        let _ = client
-            .query::<u32, _, String>("k", DEFAULT_STALE_TIME, || async { Ok::<_, String>(5_u32) });
+        let _ =
+            client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, || async {
+                Ok::<_, String>(5_u32)
+            });
         wait_settled(&client, "k");
         client.remove("k");
 
-        let after = client
-            .query::<u32, _, String>("k", DEFAULT_STALE_TIME, || async { Ok::<_, String>(5_u32) });
+        let after =
+            client.query::<u32, _, String>("k", DEFAULT_STALE_TIME, || async {
+                Ok::<_, String>(5_u32)
+            });
         assert!(
             after.data.is_none(),
             "remove drops the value, unlike invalidate"

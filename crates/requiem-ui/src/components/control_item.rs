@@ -68,18 +68,20 @@ impl ControlItemProps {
 pub fn control_item(props: ControlItemProps) -> Node {
     let fonts = font_system::resolve(None);
     let mut content =
-        div().class(cls::CONTENT).child(
-            div()
-                .class(cls::TITLE)
-                .child(text(TextProps {
-                    content: props.title,
-                    size: 16.0,
-                    line_height: Some(20.0),
-                    weight: Weight::MEDIUM.into(),
-                    fonts: Some(fonts.clone()),
-                    ..Default::default()
-                })),
-        );
+        div()
+            .class(cls::CONTENT)
+            .child(
+                div()
+                    .class(cls::TITLE)
+                    .child(text(TextProps {
+                        content: props.title,
+                        size: 16.0,
+                        line_height: Some(20.0),
+                        weight: Weight::MEDIUM.into(),
+                        fonts: Some(fonts.clone()),
+                        ..Default::default()
+                    })),
+            );
     if let Some(subtitle) = props.subtitle_node {
         content = content.child(subtitle);
     } else if let Some(subtitle) = props.subtitle {
@@ -107,9 +109,12 @@ pub fn control_item(props: ControlItemProps) -> Node {
         );
     }
     match props.on_click {
-        Some(on_click) => Node::new("div", ButtonWidget::new().with_on_click(move || on_click()))
-            .classes([cls::ROOT, cls::CLICKABLE])
-            .children(children),
+        Some(on_click) => Node::new(
+            "div",
+            ButtonWidget::new().with_on_click(move || on_click()),
+        )
+        .classes([cls::ROOT, cls::CLICKABLE])
+        .children(children),
         None => div()
             .class(cls::ROOT)
             .children(children),

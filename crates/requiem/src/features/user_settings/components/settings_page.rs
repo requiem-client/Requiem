@@ -114,7 +114,9 @@ pub fn related(
     let row = ControlItemProps::new(title)
         .subtitle(subtitle)
         .leading(leading)
-        .trailing(icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(cls::NAV_CHEVRON))
+        .trailing(
+            icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(cls::NAV_CHEVRON),
+        )
         .on_click(on_click)
         .build();
     div().class(cls::RELATED).children([
@@ -243,7 +245,9 @@ impl Anchors {
         let mut snapshot = self.snapshot.borrow_mut();
         if snapshot
             .as_ref()
-            .is_none_or(|(old, old_container, _)| *old != rects || *old_container != container)
+            .is_none_or(|(old, old_container, _)| {
+                *old != rects || *old_container != container
+            })
         {
             *snapshot = Some((rects, container, self.offset.get()));
         }
@@ -281,7 +285,9 @@ impl Anchors {
             .iter()
             .enumerate()
             .filter(|(_, (top, height))| {
-                *height > 0.0 && *top - offset >= -0.5 && *top - offset + *height <= view + 0.5
+                *height > 0.0
+                    && *top - offset >= -0.5
+                    && *top - offset + *height <= view + 0.5
             })
             .map(|(i, _)| i)
             .collect();
@@ -305,7 +311,10 @@ impl Anchors {
     ) -> Node {
         components::ScrollViewProps {
             initial_offset_y: self.offset.get(),
-            on_scroll: (move |offset: f32, max: f32| self.note_scroll(offset, max)).into(),
+            on_scroll: (move |offset: f32, max: f32| {
+                self.note_scroll(offset, max)
+            })
+            .into(),
             ..Default::default()
         }
         .build()

@@ -283,9 +283,12 @@ pub fn mount(
         None => div(),
     });
 
-    let confirm = section(tree, parent, move || match CONFIRM.with(Signal::get) {
-        Some(request) => build_confirm(&request, CONFIRM_OPEN.with(Signal::get)),
-        None => div(),
-    });
+    let confirm =
+        section(tree, parent, move || match CONFIRM.with(Signal::get) {
+            Some(request) => {
+                build_confirm(&request, CONFIRM_OPEN.with(Signal::get))
+            }
+            None => div(),
+        });
     vec![menu, confirm]
 }

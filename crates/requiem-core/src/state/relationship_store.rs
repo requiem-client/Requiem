@@ -99,11 +99,12 @@ impl RelationshipStore {
         &self,
         rel: Relationship,
     ) {
-        self.list
-            .update(|list| match list.iter_mut().find(|r| r.id == rel.id) {
+        self.list.update(|list| {
+            match list.iter_mut().find(|r| r.id == rel.id) {
                 Some(slot) => *slot = rel,
                 None => list.push(rel),
-            });
+            }
+        });
     }
 }
 
@@ -117,7 +118,9 @@ impl Store for RelationshipStore {
                 let list = ready
                     .relationships
                     .iter()
-                    .filter_map(|wire| Relationship::from_wire(wire, &ready.users))
+                    .filter_map(|wire| {
+                        Relationship::from_wire(wire, &ready.users)
+                    })
                     .collect();
                 self.list.set(list);
             }

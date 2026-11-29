@@ -61,7 +61,8 @@ fn parse_blocks(
             .next();
         let found = match line_start_char {
             Some('#') if allow_heading => match_heading(text, pos),
-            Some('-') => match_subtext(text, pos).or_else(|| match_list(text, pos, level, quotes)),
+            Some('-') => match_subtext(text, pos)
+                .or_else(|| match_list(text, pos, level, quotes)),
             Some('*') | Some('0'..='9') => match_list(text, pos, level, quotes),
             Some('>') if quotes => match_quote(text, pos),
             _ => None,
@@ -357,7 +358,9 @@ fn match_list(
 
     let mut raw_items: Vec<String> = Vec::new();
     for line in list_text.split_inclusive('\n') {
-        if raw_items.is_empty() || starts_item(line.trim_end_matches('\n'), indent) {
+        if raw_items.is_empty()
+            || starts_item(line.trim_end_matches('\n'), indent)
+        {
             raw_items.push(String::new());
         }
         raw_items
@@ -372,7 +375,8 @@ fn match_list(
                 .bytes()
                 .take_while(|b| *b == b' ')
                 .count();
-            let after_marker = marker_len(&raw[spaces..]).map_or(spaces, |m| spaces + m);
+            let after_marker =
+                marker_len(&raw[spaces..]).map_or(spaces, |m| spaces + m);
             let content_start = after_marker
                 + raw[after_marker..]
                     .bytes()

@@ -307,7 +307,9 @@ fn parse_cordapi(body: &Value) -> Option<(Identity, Cordapi)> {
     ))
 }
 
-async fn fetch_from_cordapi(client: &wreq::Client) -> Option<(Identity, Cordapi)> {
+async fn fetch_from_cordapi(
+    client: &wreq::Client
+) -> Option<(Identity, Cordapi)> {
     let body: Value = client
         .post(cordapi_url())
         .json(&serde_json::json!({}))
@@ -325,14 +327,19 @@ async fn fetch_from_cordapi(client: &wreq::Client) -> Option<(Identity, Cordapi)
 pub async fn refresh_identity() {
     let client = wreq::Client::new();
     let timeout = Duration::from_secs(5);
-    let (latest, cordapi) = match time::timeout(timeout, fetch_from_cordapi(&client))
-        .await
-        .ok()
-        .flatten()
+    let (latest, cordapi) = match time::timeout(
+        timeout,
+        fetch_from_cordapi(&client),
+    )
+    .await
+    .ok()
+    .flatten()
     {
         Some((identity, cordapi)) => (Some(identity), Some(cordapi)),
         None => {
-            log::info!("cordapi unavailable; trying the signed identity of the update backends");
+            log::info!(
+                "cordapi unavailable; trying the signed identity of the update backends"
+            );
             let sources = sources::configured();
             let fetch = async {
                 serde_json::from_str::<Identities>(
@@ -351,7 +358,9 @@ pub async fn refresh_identity() {
         }
     };
     let Some(latest) = latest else {
-        log::info!("couldn't fetch the latest desktop identity; keeping the current one");
+        log::info!(
+            "couldn't fetch the latest desktop identity; keeping the current one"
+        );
         return;
     };
     if latest
@@ -412,7 +421,9 @@ fn installation_id() -> String {
 pub fn system_locale() -> String {
     static LOCALE: OnceLock<String> = OnceLock::new();
     LOCALE
-        .get_or_init(|| sys_locale::get_locale().unwrap_or_else(|| "en-US".to_string()))
+        .get_or_init(|| {
+            sys_locale::get_locale().unwrap_or_else(|| "en-US".to_string())
+        })
         .clone()
 }
 
@@ -427,7 +438,8 @@ pub fn user_agent() -> String {
 }
 
 pub(crate) fn sec_ch_ua() -> String {
-    const CHARS: [&str; 11] = [" ", "(", ":", "-", ".", "/", ")", ";", "=", "?", "_"];
+    const CHARS: [&str; 11] =
+        [" ", "(", ":", "-", ".", "/", ")", ";", "=", "?", "_"];
     const VERSIONS: [&str; 3] = ["8", "99", "24"];
     let major = identity()
         .and_then(|i| i.chrome_major())
@@ -530,8 +542,8 @@ impl SuperProperties {
     }
 
     pub fn to_header_value(&self) -> String {
-        let json =
-            serde_json::to_vec(&self.with_live_state()).expect("SuperProperties always serializes");
+        let json = serde_json::to_vec(&self.with_live_state())
+            .expect("SuperProperties always serializes");
         general_purpose::STANDARD.encode(json)
     }
 
@@ -552,7 +564,10 @@ impl SuperProperties {
                 .unwrap_or_else(|| {
                     let mut extra = Map::new();
                     extra.insert("is_fast_connect".into(), false.into());
-                    extra.insert("gateway_connect_reasons".into(), "AppSkeleton".into());
+                    extra.insert(
+                        "gateway_connect_reasons".into(),
+                        "AppSkeleton".into(),
+                    );
                     extra
                 }),
         )
@@ -803,7 +818,8 @@ mod tests {
 
     #[test]
     fn desktop_properties_have_the_real_shape() {
-        let json = serde_json::to_value(SuperProperties::desktop_like()).unwrap();
+        let json =
+            serde_json::to_value(SuperProperties::desktop_like()).unwrap();
         assert_eq!(json["browser_version"], electron_version());
         assert_eq!(json["browser_user_agent"], user_agent());
         assert_eq!(json["has_client_mods"], false);

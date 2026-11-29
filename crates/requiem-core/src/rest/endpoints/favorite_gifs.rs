@@ -85,7 +85,9 @@ pub(super) struct SettingsResponse {
     pub(super) settings: String,
 }
 
-pub async fn get_favorite_gifs(http: &HttpClient) -> Result<FavoriteGifs, RestError> {
+pub async fn get_favorite_gifs(
+    http: &HttpClient
+) -> Result<FavoriteGifs, RestError> {
     let path = format!("/users/@me/settings-proto/{FRECENCY_SETTINGS_TYPE}");
     let response = http
         .request(
@@ -176,13 +178,17 @@ fn decode_entry(entry: &[u8]) -> Option<FavoriteGif> {
     let mut r = Reader::new(entry);
     while let Some((field, value)) = r.next() {
         match (field, value) {
-            (1, Field::Bytes(b)) => url = Some(String::from_utf8_lossy(b).into_owned()),
+            (1, Field::Bytes(b)) => {
+                url = Some(String::from_utf8_lossy(b).into_owned())
+            }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);
                 while let Some((field, value)) = v.next() {
                     match (field, value) {
                         (1, Field::Varint(x)) => gif.format = x,
-                        (2, Field::Bytes(b)) => gif.src = String::from_utf8_lossy(b).into_owned(),
+                        (2, Field::Bytes(b)) => {
+                            gif.src = String::from_utf8_lossy(b).into_owned()
+                        }
                         (3, Field::Varint(x)) => gif.width = x as u32,
                         (4, Field::Varint(x)) => gif.height = x as u32,
                         (5, Field::Varint(x)) => gif.order = x as u32,

@@ -13,7 +13,9 @@ use serde::{
 
 pub const MAX_PTT_RELEASE_DELAY: u32 = 2000;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum InputMode {
     #[default]
@@ -51,7 +53,9 @@ impl InputProfile {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AudioSubsystem {
     #[default]
@@ -366,7 +370,9 @@ mod tests {
         };
         let studio = studio.effective();
         assert_eq!(studio.mode_options.threshold, -84.0);
-        assert!(!studio.mode_options.auto_threshold && !studio.noise_suppression);
+        assert!(
+            !studio.mode_options.auto_threshold && !studio.noise_suppression
+        );
         assert!(!custom.effective().echo_cancellation);
     }
 }

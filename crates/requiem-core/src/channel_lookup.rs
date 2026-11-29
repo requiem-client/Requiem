@@ -52,7 +52,9 @@ pub fn revision() -> u64 {
 }
 
 pub fn install(env: Rc<dyn Fn() -> HomeEnv>) {
-    primitives::set_channel_name_resolver(Rc::new(move |id| name_of(&env(), id)));
+    primitives::set_channel_name_resolver(Rc::new(move |id| {
+        name_of(&env(), id)
+    }));
 }
 
 fn name_of(
@@ -134,7 +136,9 @@ fn fetch(
                     })
                     .map(Fetched::Name),
                 // Forbidden: it exists, this account just can't open it.
-                Err(RestError::Status { status, .. }) if status.as_u16() == 403 => {
+                Err(RestError::Status { status, .. })
+                    if status.as_u16() == 403 =>
+                {
                     Some(Fetched::NoAccess)
                 }
                 Err(err) => {

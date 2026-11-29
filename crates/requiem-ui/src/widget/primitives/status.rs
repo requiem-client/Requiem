@@ -87,8 +87,12 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Online => None,
             PresenceStatus::Idle => Some(oval(0.25, 0.25, 0.375)),
             PresenceStatus::Dnd => {
-                let bar =
-                    Rect::from_xywh(x + size * 0.125, y + size * 0.375, size * 0.75, size * 0.25);
+                let bar = Rect::from_xywh(
+                    x + size * 0.125,
+                    y + size * 0.375,
+                    size * 0.75,
+                    size * 0.25,
+                );
                 Some(Path::rrect(
                     RRect::new_rect_xy(bar, size * 0.125, size * 0.125),
                     None,

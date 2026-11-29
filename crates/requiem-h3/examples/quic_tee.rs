@@ -101,7 +101,9 @@ impl State {
             .filter_map(|line| {
                 let hex = line.split_whitespace().nth(2)?;
                 (0..hex.len() / 2)
-                    .map(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).ok())
+                    .map(|i| {
+                        u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).ok()
+                    })
                     .collect()
             })
             .collect()
@@ -124,7 +126,8 @@ impl State {
                 .iter()
                 .fold(0u64, |a, b| (a << 8) | *b as u64);
             let header = copy[..pn_offset + pn_len].to_vec();
-            let mut payload = bytes::BytesMut::from(&copy[pn_offset + pn_len..]);
+            let mut payload =
+                bytes::BytesMut::from(&copy[pn_offset + pn_len..]);
             if key
                 .decrypt(pn, &header, &mut payload)
                 .is_ok()
@@ -153,7 +156,11 @@ impl State {
                     packets.push(format!("1-RTT {}B (too short)", rest.len()));
                     break;
                 }
-                match self.unprotect("CLIENT_TRAFFIC_SECRET_0", 1 + dcid_len, &packet) {
+                match self.unprotect(
+                    "CLIENT_TRAFFIC_SECRET_0",
+                    1 + dcid_len,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => packets.push(format!(
                         "1-RTT {}B pn_len={pn_len} pn(truncated)={pn} [{}]",
                         rest.len(),
@@ -190,7 +197,9 @@ impl State {
                         self.original_dcid = Some(dcid.clone());
                     }
                     let keys = initial_keys(
-                        &ConnectionId::new(self.original_dcid.as_ref().unwrap()),
+                        &ConnectionId::new(
+                            self.original_dcid.as_ref().unwrap(),
+                        ),
                         Side::Server,
                     );
                     keys.header
@@ -201,7 +210,8 @@ impl State {
                         .iter()
                         .fold(0u64, |a, b| (a << 8) | *b as u64);
                     let header = packet[..pos + pn_len].to_vec();
-                    let mut payload = bytes::BytesMut::from(&packet[pos + pn_len..]);
+                    let mut payload =
+                        bytes::BytesMut::from(&packet[pos + pn_len..]);
                     let f = if keys
                         .packet
                         .remote
@@ -216,14 +226,22 @@ impl State {
                         "Initial dcid={dcid_len}B scid={scid_len}B token={token_len}B len={end} pn_len={pn_len} pn(truncated)={pn} [{f}]"
                     )
                 }
-                1 => match self.unprotect("CLIENT_EARLY_TRAFFIC_SECRET", pos, &packet) {
+                1 => match self.unprotect(
+                    "CLIENT_EARLY_TRAFFIC_SECRET",
+                    pos,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => format!(
                         "0-RTT len={end} pn_len={pn_len} pn(truncated)={pn} [{}]",
                         String::from_utf8_lossy(&f)
                     ),
                     None => format!("0-RTT len={end} (not unprotected)"),
                 },
-                2 => match self.unprotect("CLIENT_HANDSHAKE_TRAFFIC_SECRET", pos, &packet) {
+                2 => match self.unprotect(
+                    "CLIENT_HANDSHAKE_TRAFFIC_SECRET",
+                    pos,
+                    &packet,
+                ) {
                     Some((pn_len, pn, f)) => format!(
                         "Handshake len={end} pn_len={pn_len} pn(truncated)={pn} [{}]",
                         String::from_utf8_lossy(&f)
@@ -243,11 +261,15 @@ impl State {
         &mut self,
         datagram: &[u8],
     ) {
-        if datagram.len() > 7 && datagram[0] & 0x80 != 0 && (datagram[0] >> 4) & 3 == 0 {
+        if datagram.len() > 7
+            && datagram[0] & 0x80 != 0
+            && (datagram[0] >> 4) & 3 == 0
+        {
             let dcid_len = datagram[5] as usize;
             let scid_len = datagram[6 + dcid_len] as usize;
-            self.server_cid
-                .get_or_insert_with(|| datagram[7 + dcid_len..7 + dcid_len + scid_len].to_vec());
+            self.server_cid.get_or_insert_with(|| {
+                datagram[7 + dcid_len..7 + dcid_len + scid_len].to_vec()
+            });
         }
     }
 }

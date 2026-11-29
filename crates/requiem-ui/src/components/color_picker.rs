@@ -176,7 +176,10 @@ fn fill_rounded(
     paint: &Paint,
 ) {
     if has_any_corner_radius(style) {
-        canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), paint);
+        canvas.draw_rrect(
+            RRect::new_rect_radii(bounds, &corner_radii(style)),
+            paint,
+        );
     } else {
         canvas.draw_rect(bounds, paint);
     }
@@ -252,7 +255,10 @@ impl Widget for SaturationFieldWidget {
         }
         canvas.restore();
 
-        let center = Point::new(rect.x + s * rect.width, rect.y + (1.0 - v) * rect.height);
+        let center = Point::new(
+            rect.x + s * rect.width,
+            rect.y + (1.0 - v) * rect.height,
+        );
         let mut ring = Paint::default();
         ring.set_anti_alias(true);
         ring.set_style(PaintStyle::Stroke);
@@ -314,8 +320,9 @@ impl HueSliderWidget {
         rect: AbsoluteRect,
     ) {
         let (_, s, v) = self.shared.hsv.get();
-        let fraction =
-            ((x - rect.x - HUE_INSET) / (rect.width - 2.0 * HUE_INSET).max(1.0)).clamp(0.0, 1.0);
+        let fraction = ((x - rect.x - HUE_INSET)
+            / (rect.width - 2.0 * HUE_INSET).max(1.0))
+        .clamp(0.0, 1.0);
 
         self.shared
             .hsv
@@ -364,7 +371,10 @@ impl Widget for HueSliderWidget {
         }
 
         let (h, _, _) = self.shared.hsv.get();
-        let center_x = rect.x + HUE_INSET + h / 360.0 * (rect.width - 2.0 * HUE_INSET) + 2.0;
+        let center_x = rect.x
+            + HUE_INSET
+            + h / 360.0 * (rect.width - 2.0 * HUE_INSET)
+            + 2.0;
         let knob = Rect::from_xywh(center_x - 4.0, rect.y - 4.0, 8.0, 16.0);
         let mut halo = Paint::default();
         halo.set_anti_alias(true);
@@ -505,14 +515,15 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
                 .leading(leading)
                 .autofocus(autofocus)
                 .on_change(move |value: &str| {
-                    if let Some(rgb) =
-                        parse_hex_color(value).filter(|_| value.trim_start_matches('#').len() == 6)
+                    if let Some(rgb) = parse_hex_color(value)
+                        .filter(|_| value.trim_start_matches('#').len() == 6)
                     {
                         typed.set_rgb(rgb, false);
                     }
                 });
             if !plain {
-                input = input.trailing(input_accessory(icons::EYE_DROPPER, || {}));
+                input =
+                    input.trailing(input_accessory(icons::EYE_DROPPER, || {}));
             }
             input.build()
         }
@@ -524,7 +535,8 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
         suggested = suggested.child(
             Node::new(
                 "button",
-                ButtonWidget::new().with_on_click(move || shared.set_rgb(rgb, true)),
+                ButtonWidget::new()
+                    .with_on_click(move || shared.set_rgb(rgb, true)),
             )
             .class(cls::SUGGESTION)
             .style(format!("background-color: #{:06x}", rgb & 0xFFFFFF)),
@@ -557,7 +569,8 @@ mod tests {
     #[test]
     fn hsv_round_trips_the_live_pickers_colors() {
         for rgb in [
-            0x747C8C, 0x4EB25F, 0xB2914E, 0xB24EA1, 0x000000, 0xFFFFFF, 0x5865F2,
+            0x747C8C, 0x4EB25F, 0xB2914E, 0xB24EA1, 0x000000, 0xFFFFFF,
+            0x5865F2,
         ] {
             let back = hsv_to_rgb(rgb_to_hsv(rgb));
             for shift in [16, 8, 0] {

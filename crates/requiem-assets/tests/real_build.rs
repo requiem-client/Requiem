@@ -46,7 +46,8 @@ fn resolves_and_extracts_check_icon() {
         "https://discord.com/assets/",
     );
     assert!(res.failures.is_empty(), "{:?}", res.failures);
-    let icon = extract_svg(&res.manifest, &res.manifest.entries[0], &bytes).unwrap();
+    let icon =
+        extract_svg(&res.manifest, &res.manifest.entries[0], &bytes).unwrap();
     eprintln!("{icon:?}");
     assert!(
         icon.paths[0]
@@ -157,7 +158,8 @@ fn whole_svg_and_fingerprint_recipes() {
     assert!(
         res.failures
             .iter()
-            .any(|(n, why)| n == "icon/ambiguous" && why.contains("components match")),
+            .any(|(n, why)| n == "icon/ambiguous"
+                && why.contains("components match")),
         "{:?}",
         res.failures
     );
@@ -165,7 +167,8 @@ fn whole_svg_and_fingerprint_recipes() {
 
 #[test]
 fn font_face_recipes() {
-    let (Ok(path), Some(_)) = (env::var("ASSET_RECIPES_FONT_CSS"), load()) else {
+    let (Ok(path), Some(_)) = (env::var("ASSET_RECIPES_FONT_CSS"), load())
+    else {
         return;
     };
     let mut build = Build::default();
@@ -299,8 +302,11 @@ fn lottie_and_asset_files_from_full_build() {
         match &entry.kind {
             EntryKind::Text { chunk, .. } => {
                 let url = &res.manifest.chunks[*chunk as usize].url;
-                let text = extract::extract_text(&res.manifest, entry, &bytes_of[url]).unwrap();
-                let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+                let text =
+                    extract::extract_text(&res.manifest, entry, &bytes_of[url])
+                        .unwrap();
+                let json: serde_json::Value =
+                    serde_json::from_str(&text).unwrap();
                 eprintln!(
                     "{} -> {} bytes, nm={}, layers={}",
                     entry.name,

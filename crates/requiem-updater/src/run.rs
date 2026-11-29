@@ -118,18 +118,23 @@ impl Updater {
             return State::Idle;
         }
         on_state(State::Checking);
-        let offer = match check::check(&self.client, sources, &self.config, &self.db).await {
-            Checked::Unavailable => {
-                return end(State::Failed("no update server could be reached".into()));
-            }
-            Checked::UpToDate => {
-                return match self.staged() {
-                    Some(staged) => end(State::Ready(staged)),
-                    None => end(State::UpToDate),
-                };
-            }
-            Checked::Available(offer) => offer,
-        };
+        let offer =
+            match check::check(&self.client, sources, &self.config, &self.db)
+                .await
+            {
+                Checked::Unavailable => {
+                    return end(State::Failed(
+                        "no update server could be reached".into(),
+                    ));
+                }
+                Checked::UpToDate => {
+                    return match self.staged() {
+                        Some(staged) => end(State::Ready(staged)),
+                        None => end(State::UpToDate),
+                    };
+                }
+                Checked::Available(offer) => offer,
+            };
         let version = offer.version.to_string();
         if self.db.meta(SKIP_KEY).as_deref() == Some(version.as_str()) {
             return end(State::UpToDate);
@@ -150,7 +155,8 @@ impl Updater {
                     .file_name()
                     .to_string_lossy()
                     .to_string();
-                if name.ends_with(".part") && name != format!("{zip_name}.part") {
+                if name.ends_with(".part") && name != format!("{zip_name}.part")
+                {
                     let _ = fs::remove_file(entry.path());
                 }
             }
@@ -206,7 +212,9 @@ impl Updater {
             source: offer.source,
         };
         if let Err(e) = staged::save(&self.root, &staged) {
-            return end(State::Failed(format!("could not stage the update: {e}")));
+            return end(State::Failed(format!(
+                "could not stage the update: {e}"
+            )));
         }
         end(State::Ready(staged))
     }
@@ -280,5 +288,6 @@ fn jitter() -> Duration {
 }
 
 pub fn parse_version(text: &str) -> Version {
-    Version::parse(text.trim_start_matches('v')).unwrap_or_else(|_| Version::new(0, 0, 0))
+    Version::parse(text.trim_start_matches('v'))
+        .unwrap_or_else(|_| Version::new(0, 0, 0))
 }

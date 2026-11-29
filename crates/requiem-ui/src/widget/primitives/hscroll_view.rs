@@ -72,7 +72,8 @@ impl Widget for HScrollWidget {
         if self.max_offset_x <= 0.0 || self.content_width <= 0.0 {
             return;
         }
-        let thumb_width = (self.viewport_width * self.viewport_width / self.content_width)
+        let thumb_width = (self.viewport_width * self.viewport_width
+            / self.content_width)
             .max(THUMB_MIN_WIDTH)
             .min(self.viewport_width);
         let travel = self.viewport_width - thumb_width;

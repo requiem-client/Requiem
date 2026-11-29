@@ -125,7 +125,9 @@ fn the_official_keys_are_a_primary_and_a_spare_and_reject_other_signers() {
         ["primary-2026", "spare-2026"]
     );
 
-    let forged = Signed::sign(KIND_UPDATE, &manifest(), "primary-2026", &key(1)).unwrap();
+    let forged =
+        Signed::sign(KIND_UPDATE, &manifest(), "primary-2026", &key(1))
+            .unwrap();
     assert_eq!(
         forged.verify(&official, KIND_UPDATE),
         Err(Error::BadSignature)

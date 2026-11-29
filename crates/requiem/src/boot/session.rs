@@ -74,7 +74,9 @@ pub(crate) struct SessionEnv {
 
 /// Returns the function that starts a session on an instance: it builds the REST client, mounts
 /// the app UI and spawns the background tasks.
-pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, Instance, String)> {
+pub(crate) fn make_start_session(
+    env: SessionEnv
+) -> Rc<dyn Fn(&mut WidgetTree, Instance, String)> {
     let SessionEnv {
         state,
         signals,
@@ -97,7 +99,10 @@ pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, 
     Rc::new(
         move |tree: &mut WidgetTree, instance: Instance, token: String| {
             let Some(backend) = instance.backend() else {
-                log::error!("instance \"{}\" has no usable URLs", instance.name);
+                log::error!(
+                    "instance \"{}\" has no usable URLs",
+                    instance.name
+                );
                 return;
             };
             if current_session.borrow().is_some() {
@@ -115,10 +120,14 @@ pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, 
             context_menu::set_web_base_url(backend.web_base_url());
             plugins::set_cdn_base(backend.cdn_base_url.clone());
             requiem_notifications::set_backend(backend.clone());
-            let auth_coordinator = auth::AuthCoordinator::new(backend.clone(), token)
-                .with_token_account(instance.token_account());
+            let auth_coordinator =
+                auth::AuthCoordinator::new(backend.clone(), token)
+                    .with_token_account(instance.token_account());
 
-            let http = match HttpClient::new(backend.clone(), auth_coordinator.clone()) {
+            let http = match HttpClient::new(
+                backend.clone(),
+                auth_coordinator.clone(),
+            ) {
                 Ok(http) => http,
                 Err(err) => {
                     log::error!("failed to build the REST client: {err}");
@@ -126,12 +135,12 @@ pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, 
                 }
             };
 
-            state
-                .read_states
-                .set_ack_sender(rest::endpoints::read_states::ack_sender(
+            state.read_states.set_ack_sender(
+                rest::endpoints::read_states::ack_sender(
                     runtime.handle().clone(),
                     http.clone(),
-                ));
+                ),
+            );
             plugins::set_http(runtime.handle().clone(), http.clone());
             let ctx = RootContext {
                 fonts: fonts.clone(),
@@ -143,8 +152,10 @@ pub(crate) fn make_start_session(env: SessionEnv) -> Rc<dyn Fn(&mut WidgetTree, 
                 measure_cache: measure_cache.clone(),
                 videos: videos.clone(),
             };
-            *tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
-            *ui_effects.borrow_mut() = shell::mount_root(tree, &state, &ctx, &signals);
+            *tree =
+                WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+            *ui_effects.borrow_mut() =
+                shell::mount_root(tree, &state, &ctx, &signals);
 
             let proxy = proxy_slot
                 .lock()
@@ -210,7 +221,8 @@ pub(crate) fn make_end_session(env: LogoutEnv) -> Rc<dyn Fn(&mut WidgetTree)> {
 
         auth_state.reset_for_logout();
         *tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
-        *ui_effects.borrow_mut() = features_auth::mount(tree, &auth_state, &auth_ctx);
+        *ui_effects.borrow_mut() =
+            features_auth::mount(tree, &auth_state, &auth_ctx);
     })
 }
 
@@ -239,7 +251,9 @@ fn stop_session(
             }
         }
     });
-    if let Err(err) = auth::TokenStore::new(session.instance.token_account()).clear() {
+    if let Err(err) =
+        auth::TokenStore::new(session.instance.token_account()).clear()
+    {
         log::error!("failed to remove the stored token: {err}");
     }
 }

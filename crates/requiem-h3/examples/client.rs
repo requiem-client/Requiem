@@ -14,7 +14,8 @@ async fn main() {
         .headers(false)
         .build()
         .into_emulation();
-    let transport = Arc::new(Transport::new(emulation.tls_options.clone().unwrap(), true));
+    let transport =
+        Arc::new(Transport::new(emulation.tls_options.clone().unwrap(), true));
     let client = wreq::Client::builder()
         .emulation(emulation)
         .cookie_store(true)

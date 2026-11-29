@@ -230,7 +230,10 @@ pub fn button(props: ButtonProps) -> Node {
             ButtonVariant::IconOnly => classes_button::ICON_ONLY_ICON_MD,
             _ => classes_button::ICON,
         };
-        node = node.child(super::icon::icon(path, label_color(props.variant)).class(icon_class));
+        node = node.child(
+            super::icon::icon(path, label_color(props.variant))
+                .class(icon_class),
+        );
     }
 
     if let Some(label) = props.label {
@@ -261,7 +264,10 @@ pub fn button(props: ButtonProps) -> Node {
             .child(
                 Node::new(
                     "span",
-                    PulsingEllipsisWidget::new(label_color(props.variant), scale),
+                    PulsingEllipsisWidget::new(
+                        label_color(props.variant),
+                        scale,
+                    ),
                 )
                 .class(classes_button::SPINNER),
             );
@@ -287,7 +293,9 @@ fn variant_class(variant: ButtonVariant) -> &'static str {
         ButtonVariant::OverlaySecondary => classes_button::OVERLAY_SECONDARY,
         ButtonVariant::Expressive => classes_button::EXPRESSIVE,
         ButtonVariant::IconOnly => classes_button::ICON_ONLY_VARIANT,
-        ButtonVariant::Bare => unreachable!("Bare is filtered out before calling variant_class"),
+        ButtonVariant::Bare => {
+            unreachable!("Bare is filtered out before calling variant_class")
+        }
     }
 }
 
@@ -297,9 +305,15 @@ fn label_color(variant: ButtonVariant) -> Color {
         | ButtonVariant::CriticalPrimary
         | ButtonVariant::Active
         | ButtonVariant::OverlaySecondary => Color::WHITE,
-        ButtonVariant::OverlayPrimary | ButtonVariant::Expressive => Color::BLACK,
-        ButtonVariant::Secondary | ButtonVariant::Bare => Color::from_argb(255, 0xFB, 0xFB, 0xFB),
-        ButtonVariant::CriticalSecondary => Color::from_argb(255, 0xF8, 0x7E, 0x7A),
+        ButtonVariant::OverlayPrimary | ButtonVariant::Expressive => {
+            Color::BLACK
+        }
+        ButtonVariant::Secondary | ButtonVariant::Bare => {
+            Color::from_argb(255, 0xFB, 0xFB, 0xFB)
+        }
+        ButtonVariant::CriticalSecondary => {
+            Color::from_argb(255, 0xF8, 0x7E, 0x7A)
+        }
         ButtonVariant::IconOnly => Color::TRANSPARENT,
     }
 }

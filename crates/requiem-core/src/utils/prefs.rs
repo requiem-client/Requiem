@@ -47,7 +47,8 @@ pub struct Prefs {
 
     pub voice_settings: Option<super::voice_settings::VoiceSettings>,
 
-    pub notification_settings: Option<super::notification_settings::NotificationSettings>,
+    pub notification_settings:
+        Option<super::notification_settings::NotificationSettings>,
 }
 
 pub fn config_dir() -> Option<PathBuf> {
@@ -83,7 +84,8 @@ fn db() -> &'static requiem_db::Db {
 static DEVELOPER_MODE: OnceLock<AtomicBool> = OnceLock::new();
 
 fn developer_mode_cell() -> &'static AtomicBool {
-    DEVELOPER_MODE.get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
+    DEVELOPER_MODE
+        .get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
 }
 
 pub fn developer_mode() -> bool {
@@ -145,10 +147,11 @@ pub fn export_logs() -> Option<PathBuf> {
     Some(dest)
 }
 pub fn load() -> Prefs {
-    serde_json::from_value(serde_json::Value::Object(db().prefs())).unwrap_or_else(|err| {
-        log::warn!("ignoring unreadable preferences: {err}");
-        Prefs::default()
-    })
+    serde_json::from_value(serde_json::Value::Object(db().prefs()))
+        .unwrap_or_else(|err| {
+            log::warn!("ignoring unreadable preferences: {err}");
+            Prefs::default()
+        })
 }
 
 pub fn save(prefs: &Prefs) {

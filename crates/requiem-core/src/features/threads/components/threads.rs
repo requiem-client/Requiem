@@ -184,8 +184,14 @@ fn create() {
         &env.queries,
         move || async move {
             let mut thread = if let Some(message_id) = target.message_id {
-                threads::create_from_message(&http, target.channel_id, message_id, &name, archive)
-                    .await?
+                threads::create_from_message(
+                    &http,
+                    target.channel_id,
+                    message_id,
+                    &name,
+                    archive,
+                )
+                .await?
             } else {
                 threads::create(
                     &http,
@@ -258,7 +264,9 @@ fn create_sidebar() -> Node {
     .options(
         ARCHIVE_OPTIONS
             .iter()
-            .map(|&(minutes, key)| SelectOption::new(minutes.to_string(), requiem_i18n::t!(key)))
+            .map(|&(minutes, key)| {
+                SelectOption::new(minutes.to_string(), requiem_i18n::t!(key))
+            })
             .collect::<Vec<_>>(),
     )
     .selected(
@@ -274,9 +282,12 @@ fn create_sidebar() -> Node {
         .build()
         .children([
             FormItemProps::new(requiem_i18n::t!("threads-name"), name).build(),
-            FormItemProps::new(requiem_i18n::t!("threads-auto-archive"), archive)
-                .description(requiem_i18n::t!("threads-auto-archive-description"))
-                .build(),
+            FormItemProps::new(
+                requiem_i18n::t!("threads-auto-archive"),
+                archive,
+            )
+            .description(requiem_i18n::t!("threads-auto-archive-description"))
+            .build(),
         ]);
     if private_allowed && target.message_id.is_none() {
         let switch = SwitchProps::new(
@@ -300,7 +311,9 @@ fn create_sidebar() -> Node {
         .placeholder(requiem_i18n::t!("threads-first-message-placeholder"))
         .multiline(true)
         .max_length(2000usize)
-        .on_change(|text: &str| MESSAGE.with(|message| message.set(text.to_string())))
+        .on_change(|text: &str| {
+            MESSAGE.with(|message| message.set(text.to_string()))
+        })
         .build()
         .class(cls::FIRST_MESSAGE);
     let composer = div().class(cls::COMPOSER).children([
@@ -317,7 +330,8 @@ fn create_sidebar() -> Node {
 
     div().class(cls::SIDEBAR).children([
         div().class(cls::HEADER).children([
-            icon(THREAD, colors::TEXT_MUTED).style("width: 20px; height: 20px;"),
+            icon(THREAD, colors::TEXT_MUTED)
+                .style("width: 20px; height: 20px;"),
             TextProps::styled(
                 requiem_i18n::t!("threads-create-title"),
                 TextVariant::TEXT_MD_SEMIBOLD,
@@ -330,7 +344,10 @@ fn create_sidebar() -> Node {
                 .variant(ButtonVariant::Bare)
                 .on_click(close_create)
                 .build()
-                .child(icon(X_SMALL, colors::TEXT_MUTED).style("width: 20px; height: 20px;")),
+                .child(
+                    icon(X_SMALL, colors::TEXT_MUTED)
+                        .style("width: 20px; height: 20px;"),
+                ),
         ]),
         div()
             .class(cls::BODY)
@@ -346,7 +363,9 @@ pub fn join(thread_id: Id<ChannelMarker>) {
         move || async move { threads::join(&http, thread_id).await },
         |result| {
             if result.is_err() {
-                menu::notify_failure(&requiem_i18n::t!("threads-membership-failed"));
+                menu::notify_failure(&requiem_i18n::t!(
+                    "threads-membership-failed"
+                ));
             }
         },
     );
@@ -360,7 +379,9 @@ pub fn leave(thread_id: Id<ChannelMarker>) {
         move || async move { threads::leave(&http, thread_id).await },
         |result| {
             if result.is_err() {
-                menu::notify_failure(&requiem_i18n::t!("threads-membership-failed"));
+                menu::notify_failure(&requiem_i18n::t!(
+                    "threads-membership-failed"
+                ));
             }
         },
     );
@@ -377,7 +398,9 @@ fn patch(
         move || async move { threads::update(&http, thread_id, &fields).await },
         move |result| match result {
             Ok(thread) => state.channels.upsert(thread, false),
-            Err(_) => menu::notify_failure(&requiem_i18n::t!("threads-update-failed")),
+            Err(_) => {
+                menu::notify_failure(&requiem_i18n::t!("threads-update-failed"))
+            }
         },
     );
 }
@@ -450,7 +473,12 @@ pub fn menu_items(
     let copied = id.to_string();
     items.push(ContextItem::action(
         requiem_i18n::t!("threads-copy-id"),
-        move || menu::copy_with_toast(copied.clone(), &requiem_i18n::t!("context-menus-id-copied")),
+        move || {
+            menu::copy_with_toast(
+                copied.clone(),
+                &requiem_i18n::t!("context-menus-id-copied"),
+            )
+        },
     ));
     let _ = locked;
     items
@@ -474,9 +502,9 @@ pub fn parent_breadcrumb(
     state: &state::AppState,
     channel: &Channel,
 ) -> Option<Node> {
-    let parent = channel
-        .parent_id
-        .and_then(|parent| ui::find_channel(state, parent).map(|(_, parent)| parent))?;
+    let parent = channel.parent_id.and_then(|parent| {
+        ui::find_channel(state, parent).map(|(_, parent)| parent)
+    })?;
     let parent_id = parent.id;
     Some(
         ButtonProps::default()
@@ -525,12 +553,14 @@ pub fn system_body(
         .and_then(|thread| thread.name.clone())
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| message.content.clone());
-    let thread_label = thread_name.replace(['[', ']', '*', '_', '`', '~', '|', '\\'], "");
+    let thread_label =
+        thread_name.replace(['[', ']', '*', '_', '`', '~', '|', '\\'], "");
     let content = requiem_i18n::t!(
         "threads-system-message",
         user = format!("[{escaped}]({USER})"),
         thread = format!("[{thread_label}]({THREAD})"),
-        threads = format!("[{}]({ALL})", requiem_i18n::t!("threads-system-threads"))
+        threads =
+            format!("[{}]({ALL})", requiem_i18n::t!("threads-system-threads"))
     );
     let (row_id, author, channel_id, thread_id) = (
         message.id,
@@ -544,7 +574,9 @@ pub fn system_body(
     let popout = profile_popout.clone();
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
         Rc::new(move |url: &str, link: AbsoluteRect| match url {
-            USER => profile_popout::toggle_for(row_id, Some(author), link, &popout),
+            USER => {
+                profile_popout::toggle_for(row_id, Some(author), link, &popout)
+            }
             THREAD => {
                 if let (Some(thread_id), Some(env)) = (thread_id, env()) {
                     (env.on_select_channel)(thread_id);
@@ -638,10 +670,13 @@ pub fn thread_card(
             .class(cls::CARD_NAME),
         )
         .child(
-            TextProps::styled(message_count_label(&thread), TextVariant::TEXT_SM_SEMIBOLD)
-                .color(colors::TEXT_ANCHOR)
-                .build()
-                .class(cls::CARD_CTA),
+            TextProps::styled(
+                message_count_label(&thread),
+                TextVariant::TEXT_SM_SEMIBOLD,
+            )
+            .color(colors::TEXT_ANCHOR)
+            .build()
+            .class(cls::CARD_CTA),
         );
 
     let (state, guild_id) = (env.state.clone(), thread.guild_id);
@@ -718,11 +753,18 @@ pub fn ago(unix_ms: i64) -> String {
     let seconds = (time::now_ms() as i64 - unix_ms).max(0) / 1000;
     match seconds {
         s if s < 3_600 => {
-            requiem_i18n::t!("threads-ago-minutes", count = (s / 60).max(1)).to_string()
+            requiem_i18n::t!("threads-ago-minutes", count = (s / 60).max(1))
+                .to_string()
         }
-        s if s < 86_400 => requiem_i18n::t!("threads-ago-hours", count = s / 3_600).to_string(),
-        s if s < 2_592_000 => requiem_i18n::t!("threads-ago-days", count = s / 86_400).to_string(),
-        s if s < 31_104_000 => requiem_i18n::t!("threads-ago-months").to_string(),
+        s if s < 86_400 => {
+            requiem_i18n::t!("threads-ago-hours", count = s / 3_600).to_string()
+        }
+        s if s < 2_592_000 => {
+            requiem_i18n::t!("threads-ago-days", count = s / 86_400).to_string()
+        }
+        s if s < 31_104_000 => {
+            requiem_i18n::t!("threads-ago-months").to_string()
+        }
         _ => chrono::DateTime::from_timestamp_millis(unix_ms)
             .map(|time| time::date_long(&time.with_timezone(&chrono::Local)))
             .unwrap_or_default(),
@@ -751,10 +793,13 @@ fn card_bottom_line(
         .class(cls::CARD_TIME)
     };
     if thread.is_archived_thread() {
-        return line.child(text(requiem_i18n::t!("threads-card-no-recent").to_string()));
+        return line.child(text(
+            requiem_i18n::t!("threads-card-no-recent").to_string(),
+        ));
     }
     if thread.message_count == 0 {
-        return line.child(text(requiem_i18n::t!("threads-card-empty").to_string()));
+        return line
+            .child(text(requiem_i18n::t!("threads-card-empty").to_string()));
     }
     match env
         .state
@@ -779,7 +824,8 @@ pub fn recent_message(
     message: &models::Message,
 ) -> Node {
     let author = env.state.users.resolve(&message.author);
-    let mut avatar = ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
+    let mut avatar =
+        ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
     if let Some(image) = author
         .avatar
         .as_deref()
@@ -794,7 +840,8 @@ pub fn recent_message(
         .guild_id
         .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
         .unwrap_or_default();
-    let style = author_style::resolve(&env.state, &roles, thread.guild_id, &author);
+    let style =
+        author_style::resolve(&env.state, &roles, thread.guild_id, &author);
     let name = author_style::name_node(
         env.state.users.display_name(&author),
         TextVariant::TEXT_SM_MEDIUM,

@@ -31,9 +31,9 @@ use crate::error::ApiError;
 
 pub fn release_version(text: &str) -> Option<Version> {
     if text.len() > 64
-        || !text
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
+        || !text.bytes().all(|b| {
+            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+')
+        })
     {
         return None;
     }
@@ -47,9 +47,9 @@ pub fn release_name_ok(name: &str) -> bool {
             .bytes()
             .next()
             .is_some_and(|b| b.is_ascii_alphanumeric())
-        && name
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+        && name.bytes().all(|b| {
+            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-')
+        })
         && !name.contains("..")
 }
 
@@ -110,11 +110,14 @@ pub async fn receive(
     let mut stream = body.into_data_stream();
     let result: Result<(), ApiError> = async {
         while let Some(chunk) = stream.next().await {
-            let chunk =
-                chunk.map_err(|e| ApiError::bad(format!("the upload was interrupted: {e}")))?;
+            let chunk = chunk.map_err(|e| {
+                ApiError::bad(format!("the upload was interrupted: {e}"))
+            })?;
             size += chunk.len() as u64;
             if size > max {
-                return Err(ApiError::TooLarge(format!("more than {max} bytes")));
+                return Err(ApiError::TooLarge(format!(
+                    "more than {max} bytes"
+                )));
             }
             hasher.update(&chunk);
             file.write_all(&chunk)
@@ -147,7 +150,9 @@ pub async fn read_capped(
     let mut out = Vec::new();
     let mut stream = body.into_data_stream();
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| ApiError::bad(format!("the upload was interrupted: {e}")))?;
+        let chunk = chunk.map_err(|e| {
+            ApiError::bad(format!("the upload was interrupted: {e}"))
+        })?;
         if out.len() + chunk.len() > max {
             return Err(ApiError::TooLarge(format!("more than {max} bytes")));
         }

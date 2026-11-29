@@ -41,7 +41,10 @@ impl KeyEntry {
             .ok()
             .and_then(|b| b.try_into().ok())
             .ok_or_else(|| {
-                Error::Malformed(format!("key `{}` is not 32 bytes of base64", self.id))
+                Error::Malformed(format!(
+                    "key `{}` is not 32 bytes of base64",
+                    self.id
+                ))
             })?;
         VerifyingKey::from_bytes(&bytes)
             .map_err(|e| Error::Malformed(format!("key `{}`: {e}", self.id)))
@@ -87,7 +90,9 @@ pub fn official_keys() -> KeySet {
 }
 
 impl KeySet {
-    pub fn from_entries(entries: impl IntoIterator<Item = KeyEntry>) -> Result<Self> {
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = KeyEntry>
+    ) -> Result<Self> {
         let mut set = Self::default();
         for entry in entries {
             set.insert(&entry)?;
@@ -130,7 +135,8 @@ impl KeySet {
         &mut self,
         statement: &Signed,
     ) -> Result<()> {
-        let rotation: RotationStatement = statement.open(self, KIND_ROTATION)?;
+        let rotation: RotationStatement =
+            statement.open(self, KIND_ROTATION)?;
         rotation.new_key.verifying_key()?;
         self.keys
             .retain(|(id, _)| !rotation.retire.contains(id));

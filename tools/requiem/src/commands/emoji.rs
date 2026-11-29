@@ -67,7 +67,9 @@ async fn fetch(
 ) -> Option<Vec<u8>> {
     for _ in 0..3 {
         match client.get(url).send().await {
-            Ok(response) if response.status() == StatusCode::NOT_FOUND => return None,
+            Ok(response) if response.status() == StatusCode::NOT_FOUND => {
+                return None;
+            }
             Ok(response) if response.status().is_success() => {
                 if let Ok(bytes) = response.bytes().await {
                     return Some(bytes.to_vec());
@@ -136,7 +138,8 @@ fn make_tile(fetched: &[u8]) -> Option<Vec<u8>> {
 pub async fn vendors() -> Result<i32> {
     let client = client()?;
     for slug in vendor_slugs(&client).await? {
-        let latest = fetch_json(&client, &format!("vendors/{slug}/latest.json")).await?;
+        let latest =
+            fetch_json(&client, &format!("vendors/{slug}/latest.json")).await?;
         println!(
             "  {slug:28} {:5} emoji",
             latest
@@ -214,12 +217,15 @@ async fn build_vendor(
     client: &Client,
     slug: &str,
 ) -> Result<()> {
-    let latest = fetch_json(client, &format!("vendors/{slug}/latest.json")).await?;
+    let latest =
+        fetch_json(client, &format!("vendors/{slug}/latest.json")).await?;
     let mut images: Vec<(String, String)> = latest
         .as_object()
         .with_context(|| format!("{slug}: latest.json is not a map"))?
         .iter()
-        .filter_map(|(key, url)| Some((emoji_of(key)?, url.as_str()?.to_string())))
+        .filter_map(|(key, url)| {
+            Some((emoji_of(key)?, url.as_str()?.to_string()))
+        })
         .collect();
 
     images.sort();
@@ -266,7 +272,8 @@ async fn build_vendor(
     let bytes = requiem_emoji::write(&entries);
     fs::create_dir_all(out_dir)?;
     let path = out_dir.join(format!("{slug}.pack"));
-    fs::write(&path, &bytes).with_context(|| format!("writing {}", path.display()))?;
+    fs::write(&path, &bytes)
+        .with_context(|| format!("writing {}", path.display()))?;
     ok(&format!(
         "{} ({:.1} MB, {} emoji)",
         path.display(),
@@ -296,7 +303,9 @@ pub async fn build(
     } else if all.iter().any(|s| s == which) {
         vec![which.to_string()]
     } else {
-        bail!("unknown vendor `{which}`; `cargo requiem emoji vendors` lists them");
+        bail!(
+            "unknown vendor `{which}`; `cargo requiem emoji vendors` lists them"
+        );
     };
     let mut failed = Vec::new();
     for slug in &slugs {
@@ -326,6 +335,8 @@ pub async fn build(
         ));
         return Ok(1);
     }
-    hint("`cargo requiem emoji manifest` refreshes the list of vendors the app offers");
+    hint(
+        "`cargo requiem emoji manifest` refreshes the list of vendors the app offers",
+    );
     Ok(0)
 }

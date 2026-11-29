@@ -115,7 +115,9 @@ fn run() {
                 .is_empty()
             && super::engine::measuring();
         if !wanted {
-            if ACTIVE.swap(false, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+            if ACTIVE.swap(false, Ordering::Relaxed)
+                && IN_CALL.load(Ordering::Relaxed)
+            {
                 sounds::play(Sound::PttStop);
             }
             held = false;
@@ -131,7 +133,9 @@ fn run() {
         if down && !held {
             held = true;
             released_at = None;
-            if !ACTIVE.swap(true, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+            if !ACTIVE.swap(true, Ordering::Relaxed)
+                && IN_CALL.load(Ordering::Relaxed)
+            {
                 sounds::play(Sound::PttStart);
             }
         } else if !down && held {
@@ -139,9 +143,13 @@ fn run() {
             released_at = Some(Instant::now());
         }
         if let Some(at) = released_at {
-            if at.elapsed() >= Duration::from_millis(u64::from(settings.mode_options.delay)) {
+            if at.elapsed()
+                >= Duration::from_millis(u64::from(settings.mode_options.delay))
+            {
                 released_at = None;
-                if ACTIVE.swap(false, Ordering::Relaxed) && IN_CALL.load(Ordering::Relaxed) {
+                if ACTIVE.swap(false, Ordering::Relaxed)
+                    && IN_CALL.load(Ordering::Relaxed)
+                {
                     sounds::play(Sound::PttStop);
                 }
             }
@@ -220,9 +228,13 @@ mod keys {
 
             let extended = matches!(vk, 0x21..=0x2E | 0x6F | 0x90) as i32;
             let mut buffer = [0u16; 64];
-            let len = GetKeyNameTextW(((scan as i32) << 16) | (extended << 24), &mut buffer);
+            let len = GetKeyNameTextW(
+                ((scan as i32) << 16) | (extended << 24),
+                &mut buffer,
+            );
             if len > 0 {
-                return String::from_utf16_lossy(&buffer[..len as usize]).to_uppercase();
+                return String::from_utf16_lossy(&buffer[..len as usize])
+                    .to_uppercase();
             }
         }
         format!("KEY {vk}")

@@ -44,7 +44,8 @@ fn required(name: &str) -> String {
 }
 
 async fn healthcheck() -> ! {
-    let listen = env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
+    let listen =
+        env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
     let port = listen
         .rsplit(':')
         .next()
@@ -144,7 +145,8 @@ async fn main() {
         }
     }
     let state = AppState::new(config.clone(), keys, auth);
-    let listen = env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
+    let listen =
+        env("UPDATE_SERVER_LISTEN").unwrap_or_else(|| "0.0.0.0:8080".into());
     let listener = TcpListener::bind(&listen)
         .await
         .unwrap_or_else(|e| {

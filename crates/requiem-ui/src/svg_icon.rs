@@ -131,7 +131,9 @@ impl ParsedSvg {
                 None => b,
             });
         }
-        bounds.unwrap_or_else(|| skia_safe::Rect::from_wh(self.width, self.height))
+        bounds.unwrap_or_else(|| {
+            skia_safe::Rect::from_wh(self.width, self.height)
+        })
     }
 }
 
@@ -174,9 +176,13 @@ fn collect(
             }
             usvg::Node::Path(path) if path.is_visible() => {
                 let skia = to_skia(path.data(), path.abs_transform());
-                let fill_first = !matches!(path.paint_order(), usvg::PaintOrder::StrokeAndFill);
+                let fill_first = !matches!(
+                    path.paint_order(),
+                    usvg::PaintOrder::StrokeAndFill
+                );
                 let fill = path.fill().and_then(|fill| {
-                    let (color, opacity) = paint(fill.paint(), fill.opacity().get())?;
+                    let (color, opacity) =
+                        paint(fill.paint(), fill.opacity().get())?;
                     let mut p = skia.clone();
                     p.set_fill_type(match fill.rule() {
                         usvg::FillRule::EvenOdd => PathFillType::EvenOdd,
@@ -190,7 +196,8 @@ fn collect(
                     })
                 });
                 let stroke = path.stroke().and_then(|stroke| {
-                    let (color, opacity) = paint(stroke.paint(), stroke.opacity().get())?;
+                    let (color, opacity) =
+                        paint(stroke.paint(), stroke.opacity().get())?;
 
                     let scale = path.abs_transform().get_scale().0;
                     Some(SvgPart {

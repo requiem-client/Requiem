@@ -90,8 +90,7 @@ pub async fn create_guild_channel(
     parent: Option<Id<ChannelMarker>>,
     overwrites: &[models::PermissionOverwrite],
 ) -> Result<Channel, String> {
-    let mut body =
-        serde_json::json!({ "type": kind, "name": name, "permission_overwrites": overwrites });
+    let mut body = serde_json::json!({ "type": kind, "name": name, "permission_overwrites": overwrites });
     if let Some(parent) = parent {
         body["parent_id"] = serde_json::json!(parent.to_string());
     }

@@ -108,9 +108,10 @@ impl SearchBarProps {
             .class(cls::BAR)
             .focus_ring_host()
             .child(
-                div()
-                    .class(cls::GLYPH)
-                    .child(icon(icons::MAGNIFYING_GLASS, TEXT_DEFAULT).class(cls::GLYPH_ICON)),
+                div().class(cls::GLYPH).child(
+                    icon(icons::MAGNIFYING_GLASS, TEXT_DEFAULT)
+                        .class(cls::GLYPH_ICON),
+                ),
             )
             .child(input)
     }

@@ -113,9 +113,12 @@ pub fn channel_timer(
             let _ = second_tick().get();
             let now = (time::now_ms() / 1000) as i64;
             let elapsed = (now - started).max(0) as u64;
-            TextProps::styled(format_elapsed(elapsed), TextVariant::TEXT_XS_NORMAL)
-                .color(TEXT_POSITIVE)
-                .build()
+            TextProps::styled(
+                format_elapsed(elapsed),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .color(TEXT_POSITIVE)
+            .build()
         })
         .class(cls::VOICE_CHANNEL_TIMER),
     )
@@ -137,7 +140,9 @@ pub fn list(
 
         let unknown = members
             .iter()
-            .filter(|m| m.member.is_none() && state.users.get(m.user_id).is_none())
+            .filter(|m| {
+                m.member.is_none() && state.users.get(m.user_id).is_none()
+            })
             .map(|m| m.user_id.get());
         member_requests::request(guild_id.get(), unknown, |user| {
             state
@@ -241,11 +246,14 @@ fn row(
         .as_ref()
         .and_then(|u| u.avatar.clone())
     {
-        let (images, url) = (env.images.clone(), env.backend.avatar_url(user_id, &hash));
+        let (images, url) =
+            (env.images.clone(), env.backend.avatar_url(user_id, &hash));
         if let Some(image) = images.get_or_decode_image(&url) {
             avatar = avatar.image(image);
         }
-        avatar = avatar.bind_image(env.tick.clone(), move || images.get_or_decode_image(&url));
+        avatar = avatar.bind_image(env.tick.clone(), move || {
+            images.get_or_decode_image(&url)
+        });
     }
     let mut avatar = avatar
         .build()
@@ -254,16 +262,17 @@ fn row(
         avatar = avatar.class(cls::VOICE_USER_AVATAR_SPEAKING);
     }
 
-    let name_node = TextProps::styled(name.clone(), TextVariant::TEXT_SM_MEDIUM)
-        .color(if speaking {
-            TEXT_STRONG
-        } else {
-            CHANNELS_DEFAULT
-        })
-        .hover_color(TEXT_STRONG)
-        .line_clamp(1_u32)
-        .build()
-        .class(cls::VOICE_USER_NAME);
+    let name_node =
+        TextProps::styled(name.clone(), TextVariant::TEXT_SM_MEDIUM)
+            .color(if speaking {
+                TEXT_STRONG
+            } else {
+                CHANNELS_DEFAULT
+            })
+            .hover_color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build()
+            .class(cls::VOICE_USER_NAME);
 
     let content = div()
         .class(cls::VOICE_USER_CONTENT)
@@ -295,7 +304,9 @@ fn row(
         .child(content)
         .on_context_menu(move |x, y| {
             let (env, target) = (menu_env.clone(), target.clone());
-            context_menu::open(x, y, move || context_menus::voice_user_items(&env, &target));
+            context_menu::open(x, y, move || {
+                context_menus::voice_user_items(&env, &target)
+            });
         })
 }
 
@@ -314,7 +325,8 @@ fn state_icons(voice: &VoiceState) -> Node {
         );
     }
     if voice.self_video {
-        icons = icons.child(icon(VIDEO, CHANNELS_DEFAULT).class(cls::VOICE_USER_ICON));
+        icons = icons
+            .child(icon(VIDEO, CHANNELS_DEFAULT).class(cls::VOICE_USER_ICON));
     }
     let tip = |node: Node, label: String| {
         TooltipProps::default()

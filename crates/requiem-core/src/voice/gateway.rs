@@ -306,7 +306,9 @@ async fn run(
     mut rx: UnboundedReceiver<Outgoing>,
 ) {
     let url = format!("wss://{}/?v={VOICE_GATEWAY_VERSION}", config.endpoint);
-    if let Err(err) = run_inner(&client, &config, &url, &event_tx, &mut rx).await {
+    if let Err(err) =
+        run_inner(&client, &config, &url, &event_tx, &mut rx).await
+    {
         log::warn!("voice: gateway ended: {err}");
     }
     let _ = event_tx.send(VoiceEvent::Closed { code: None });
@@ -332,7 +334,9 @@ async fn run_inner(
                 .await
                 .ok_or(GatewayError::ClosedBeforeHello)??
             {
-                WsMessage::Close(_) => return Err(GatewayError::ClosedBeforeHello),
+                WsMessage::Close(_) => {
+                    return Err(GatewayError::ClosedBeforeHello);
+                }
                 WsMessage::Text(text) => return Ok(text.to_string()),
                 _ => continue,
             }
@@ -359,7 +363,8 @@ async fn run_inner(
         heartbeat_interval,
     });
 
-    send_json(&mut write, opcodes::op::IDENTIFY, &identify_payload(config)).await?;
+    send_json(&mut write, opcodes::op::IDENTIFY, &identify_payload(config))
+        .await?;
 
     let mut last_seq: Option<u64> = None;
     let mut beat = time::interval(Duration::from_millis(heartbeat_interval));
@@ -520,11 +525,16 @@ fn handle_text(
                     dave_protocol_version: w.dave_protocol_version.unwrap_or(0),
                 });
             } else {
-                log::warn!("voice: SESSION_DESCRIPTION didn't parse: {}", keys_of(&d));
+                log::warn!(
+                    "voice: SESSION_DESCRIPTION didn't parse: {}",
+                    keys_of(&d)
+                );
             }
         }
         opcodes::recv::SPEAKING => {
-            if let Ok(w) = serde_json::from_value::<opcodes::Speaking>(d.clone()) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::Speaking>(d.clone())
+            {
                 if let Some(user_id) = w.user_id {
                     let _ = tx.send(VoiceEvent::Speaking {
                         user_id: user_id.get(),
@@ -532,14 +542,18 @@ fn handle_text(
                         speaking: w.speaking,
                     });
                 } else {
-                    log::debug!("voice: SPEAKING without a user id (ssrc={})", w.ssrc);
+                    log::debug!(
+                        "voice: SPEAKING without a user id (ssrc={})",
+                        w.ssrc
+                    );
                 }
             } else {
                 log::warn!("voice: SPEAKING didn't parse: {}", keys_of(&d));
             }
         }
         opcodes::recv::CLIENTS_CONNECT => {
-            if let Ok(w) = serde_json::from_value::<opcodes::ClientsConnect>(d) {
+            if let Ok(w) = serde_json::from_value::<opcodes::ClientsConnect>(d)
+            {
                 let ids: Vec<u64> = w
                     .user_ids
                     .iter()
@@ -549,7 +563,9 @@ fn handle_text(
             }
         }
         opcodes::recv::CLIENT_DISCONNECT => {
-            if let Ok(w) = serde_json::from_value::<opcodes::ClientDisconnect>(d) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::ClientDisconnect>(d)
+            {
                 let _ = tx.send(VoiceEvent::ClientDisconnect(w.user_id.get()));
             }
         }
@@ -575,7 +591,9 @@ fn handle_text(
             }
         }
         opcodes::recv::VOICE_BACKEND_VERSION => {
-            if let Ok(w) = serde_json::from_value::<opcodes::VoiceBackendVersion>(d) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::VoiceBackendVersion>(d)
+            {
                 let _ = tx.send(VoiceEvent::VoiceBackendVersion {
                     voice: w.voice,
                     rtc_worker: w.rtc_worker,
@@ -595,7 +613,9 @@ fn handle_text(
             let _ = tx.send(VoiceEvent::Resumed);
         }
         opcodes::recv::DAVE_PREPARE_TRANSITION => {
-            if let Ok(w) = serde_json::from_value::<opcodes::DavePrepareTransition>(d) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::DavePrepareTransition>(d)
+            {
                 let _ = tx.send(VoiceEvent::DavePrepareTransition {
                     transition_id: w.transition_id,
                     protocol_version: w.protocol_version,
@@ -603,14 +623,18 @@ fn handle_text(
             }
         }
         opcodes::recv::DAVE_EXECUTE_TRANSITION => {
-            if let Ok(w) = serde_json::from_value::<opcodes::DaveExecuteTransition>(d) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::DaveExecuteTransition>(d)
+            {
                 let _ = tx.send(VoiceEvent::DaveExecuteTransition {
                     transition_id: w.transition_id,
                 });
             }
         }
         opcodes::recv::DAVE_PREPARE_EPOCH => {
-            if let Ok(w) = serde_json::from_value::<opcodes::DavePrepareEpoch>(d) {
+            if let Ok(w) =
+                serde_json::from_value::<opcodes::DavePrepareEpoch>(d)
+            {
                 let _ = tx.send(VoiceEvent::DavePrepareEpoch {
                     epoch: w.epoch,
                     protocol_version: w.protocol_version,
@@ -835,7 +859,11 @@ mod tests {
             &mut seq,
             &tx,
         );
-        handle_text(r#"{"op":11,"d":{"user_ids":["111","222"]}}"#, &mut seq, &tx);
+        handle_text(
+            r#"{"op":11,"d":{"user_ids":["111","222"]}}"#,
+            &mut seq,
+            &tx,
+        );
         match rx.try_recv().unwrap() {
             VoiceEvent::Speaking {
                 user_id,

@@ -178,7 +178,8 @@ fn translate_style(x: f32) -> String {
 
 fn set_host_height(step_height: f32) {
     HOST_HEIGHT.with(|h| h.set(step_height));
-    HOST_STYLE.with(|h| h.set(format!("height: {}px", step_height - BODY_PADDING)));
+    HOST_STYLE
+        .with(|h| h.set(format!("height: {}px", step_height - BODY_PADDING)));
 }
 
 fn follow_measured_height(_tree: &mut WidgetTree) {
@@ -243,7 +244,8 @@ fn go_to(step: Step) {
     let from = CURRENT.with(Cell::get);
     let from_height = HOST_HEIGHT.with(Cell::get);
     set_error(None);
-    let (leaving, entering) = (ACTIVE_SLOT.with(Cell::get), 1 - ACTIVE_SLOT.with(Cell::get));
+    let (leaving, entering) =
+        (ACTIVE_SLOT.with(Cell::get), 1 - ACTIVE_SLOT.with(Cell::get));
     let dir = if step.index() > from.index() {
         1.0
     } else {
@@ -290,10 +292,12 @@ fn tick() {
                 break;
             }
         }
-        let (leaving, entering) = (ACTIVE_SLOT.with(Cell::get), 1 - ACTIVE_SLOT.with(Cell::get));
+        let (leaving, entering) =
+            (ACTIVE_SLOT.with(Cell::get), 1 - ACTIVE_SLOT.with(Cell::get));
         SLOT_STYLES.with(|styles| {
             styles[leaving].set(translate_style(-a.dir * STEP_WIDTH * a.pos));
-            styles[entering].set(translate_style(a.dir * STEP_WIDTH * (1.0 - a.pos)));
+            styles[entering]
+                .set(translate_style(a.dir * STEP_WIDTH * (1.0 - a.pos)));
         });
         set_host_height(a.from_height + (a.to_height - a.from_height) * a.pos);
         (a.pos >= 1.0).then_some(a.to)
@@ -378,8 +382,9 @@ impl Widget for Art {
         _style: &style::ComputedStyle,
     ) {
         let mut slot = self.image.borrow_mut();
-        let image = slot
-            .get_or_insert_with(|| ui::asset_svg(self.source.name, self.source.px, self.source.px));
+        let image = slot.get_or_insert_with(|| {
+            ui::asset_svg(self.source.name, self.source.px, self.source.px)
+        });
         let Some(image) = image else { return };
         let (iw, ih) = (image.width() as f32, image.height() as f32);
         let scale = (rect.width / iw).min(rect.height / ih);
@@ -394,7 +399,13 @@ impl Widget for Art {
             skia_safe::FilterMode::Linear,
             skia_safe::MipmapMode::Linear,
         );
-        canvas.draw_image_rect_with_sampling_options(image, None, dst, sampling, &Paint::default());
+        canvas.draw_image_rect_with_sampling_options(
+            image,
+            None,
+            dst,
+            sampling,
+            &Paint::default(),
+        );
     }
 }
 
@@ -469,8 +480,9 @@ impl Widget for UploadCircle {
             }
             paint.set_style(PaintStyle::Fill);
 
-            let path =
-                |shape: &'static str| Path::from_svg(Icon::Named(shape).path()).unwrap_or_default();
+            let path = |shape: &'static str| {
+                Path::from_svg(Icon::Named(shape).path()).unwrap_or_default()
+            };
 
             canvas.draw_path(&path("shape/upload_camera_lens"), &paint);
             canvas.draw_path(&path("shape/upload_camera_body"), &paint);
@@ -482,7 +494,8 @@ impl Widget for UploadCircle {
         canvas.draw_circle((68.0, 12.0), 12.0, &badge);
         badge.set_color(Color::WHITE);
         canvas.draw_path(
-            &Path::from_svg(Icon::Named("shape/upload_plus_badge").path()).unwrap_or_default(),
+            &Path::from_svg(Icon::Named("shape/upload_plus_badge").path())
+                .unwrap_or_default(),
             &badge,
         );
         canvas.restore();
@@ -543,7 +556,8 @@ fn option_row(
                 .build()
                 .class(cls::OPTION_LABEL),
             div().class(cls::SPACER),
-            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60)).class(cls::OPTION_ARROW),
+            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60))
+                .class(cls::OPTION_ARROW),
         ])
 }
 
@@ -776,7 +790,9 @@ fn customize_step(env: &HomeEnv) -> Node {
             .center(true)
             .build(),
             TextProps::styled(
-                requiem_i18n::t!("create-guild-give-your-new-server-a-personality"),
+                requiem_i18n::t!(
+                    "create-guild-give-your-new-server-a-personality"
+                ),
                 TextVariant::TEXT_MD_NORMAL,
             )
             .color(TEXT_DEFAULT)
@@ -797,7 +813,9 @@ fn customize_step(env: &HomeEnv) -> Node {
             let Some(path) = picker() else { return };
             match prepare_upload(&path, ImageTarget::Avatar, false) {
                 Ok(upload) => ICON.with(|i| i.set(Some(upload))),
-                Err(err) => log::warn!("couldn't use {}: {err}", path.display()),
+                Err(err) => {
+                    log::warn!("couldn't use {}: {err}", path.display())
+                }
             }
         });
     let circle = Node::new("div", UploadCircle).class(cls::UPLOAD_CIRCLE);
@@ -887,13 +905,16 @@ fn join_step(env: &HomeEnv) -> Node {
         .class(cls::HEADER)
         .class(cls::HEADER_JOIN)
         .children([
-            TextProps::new(requiem_i18n::t!("create-guild-join-a-server"), 24.0_f32)
-                .weight(Weight::BOLD)
-                .color(TEXT_STRONG)
-                .line_height(line_height(24.0_f32))
-                .center(true)
-                .build()
-                .class(cls::JOIN_TITLE),
+            TextProps::new(
+                requiem_i18n::t!("create-guild-join-a-server"),
+                24.0_f32,
+            )
+            .weight(Weight::BOLD)
+            .color(TEXT_STRONG)
+            .line_height(line_height(24.0_f32))
+            .center(true)
+            .build()
+            .class(cls::JOIN_TITLE),
             TextProps::styled(
                 requiem_i18n::t!("create-guild-enter-an-invite-below-to-join"),
                 TextVariant::TEXT_SM_NORMAL,
@@ -939,7 +960,10 @@ fn join_step(env: &HomeEnv) -> Node {
                 .gap(0)
                 .full_width(false)
                 .build()
-                .children([sample("hTKzmak"), sample("https://discord.gg/hTKzmak")]),
+                .children([
+                    sample("hTKzmak"),
+                    sample("https://discord.gg/hTKzmak"),
+                ]),
             StackProps::horizontal()
                 .gap(0)
                 .full_width(false)
@@ -972,7 +996,8 @@ fn join_step(env: &HomeEnv) -> Node {
                     .line_height(line_height(12.0_f32))
                     .build(),
                 ]),
-            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60)).class(cls::OPTION_ARROW),
+            icon(CHEVRON_LARGE_RIGHT, Color::from_rgb(0x4F, 0x56, 0x60))
+                .class(cls::OPTION_ARROW),
         ]);
     let content = div()
         .class(cls::CONTENT)
@@ -1034,7 +1059,8 @@ fn create(env: &HomeEnv) {
     let name = name.trim().to_string();
     if name.chars().count() < 2 {
         set_error(Some(
-            requiem_i18n::t!("create-guild-must-be-between-2-and-100").to_string(),
+            requiem_i18n::t!("create-guild-must-be-between-2-and-100")
+                .to_string(),
         ));
         return;
     }
@@ -1047,11 +1073,17 @@ fn create(env: &HomeEnv) {
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries
         .mutate(Vec::new(), move || async move {
-            let (guild_id, error) =
-                match guilds::create_guild(&http, &name, icon.as_deref(), &template).await {
-                    Ok(id) => (Some(id), None),
-                    Err(message) => (None, Some(message)),
-                };
+            let (guild_id, error) = match guilds::create_guild(
+                &http,
+                &name,
+                icon.as_deref(),
+                &template,
+            )
+            .await
+            {
+                Ok(id) => (Some(id), None),
+                Err(message) => (None, Some(message)),
+            };
             inbox
                 .lock()
                 .expect("nav inbox poisoned")
@@ -1071,7 +1103,8 @@ fn join(env: &HomeEnv) {
     let input = INVITE.with(|i| i.borrow().clone());
     let Some(code) = invites::invite_code(&input) else {
         set_error(Some(
-            requiem_i18n::t!("create-guild-please-enter-a-valid-invite-link").to_string(),
+            requiem_i18n::t!("create-guild-please-enter-a-valid-invite-link")
+                .to_string(),
         ));
         return;
     };
@@ -1080,10 +1113,13 @@ fn join(env: &HomeEnv) {
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries
         .mutate(Vec::new(), move || async move {
-            let joined = match invites::resolve_invite(&http, &code, &input).await {
-                Ok(invite) => invites::accept_invite(&http, &code, &invite).await,
-                Err(message) => Err(message),
-            };
+            let joined =
+                match invites::resolve_invite(&http, &code, &input).await {
+                    Ok(invite) => {
+                        invites::accept_invite(&http, &code, &invite).await
+                    }
+                    Err(message) => Err(message),
+                };
             let (guild_id, error) = match joined {
                 Ok(id) => (id, None),
                 Err(message) => (None, Some(message)),
@@ -1107,9 +1143,11 @@ fn dialog(env: &HomeEnv) -> Node {
     let host = Node::reactive(move || {
         let slot_node = |index: usize| {
             let env = host_env.clone();
-            let content = Node::reactive(move || match SLOTS.with(|slots| slots[index].get()) {
-                Some(step) => render(step, &env),
-                None => div(),
+            let content = Node::reactive(move || {
+                match SLOTS.with(|slots| slots[index].get()) {
+                    Some(step) => render(step, &env),
+                    None => div(),
+                }
             });
             div()
                 .class(cls::SLOT)

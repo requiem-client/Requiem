@@ -31,12 +31,13 @@ pub fn register(
 }
 
 pub fn close_open() -> bool {
-    let entries: Vec<(Rc<dyn Fn() -> bool>, Rc<dyn Fn()>)> = REGISTRY.with(|r| {
-        r.borrow()
-            .iter()
-            .map(|p| (p.is_open.clone(), p.close.clone()))
-            .collect()
-    });
+    let entries: Vec<(Rc<dyn Fn() -> bool>, Rc<dyn Fn()>)> =
+        REGISTRY.with(|r| {
+            r.borrow()
+                .iter()
+                .map(|p| (p.is_open.clone(), p.close.clone()))
+                .collect()
+        });
     let mut closed = false;
     for (is_open, close) in entries {
         if is_open() {
@@ -59,7 +60,9 @@ pub fn reconcile() {
         REGISTRY.with(|r| {
             r.borrow()
                 .iter()
-                .map(|p| (p.name, p.is_open.clone(), p.close.clone(), p.was_open))
+                .map(|p| {
+                    (p.name, p.is_open.clone(), p.close.clone(), p.was_open)
+                })
                 .collect()
         });
     let open: Vec<bool> = entries

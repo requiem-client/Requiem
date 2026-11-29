@@ -68,7 +68,11 @@ impl<'i> QualifiedRuleParser<'i> for TopLevelParser {
         &mut self,
         input: &mut CssParser<'i, 't>,
     ) -> Result<Self::Prelude, ParseError<'i, Self::Error>> {
-        SelectorList::parse_disallow_pseudo(&WidgetSelectorParser, input, ParseRelative::No)
+        SelectorList::parse_disallow_pseudo(
+            &WidgetSelectorParser,
+            input,
+            ParseRelative::No,
+        )
     }
 
     fn parse_block<'t>(
@@ -114,10 +118,15 @@ impl<'i> AtRuleParser<'i> for TopLevelParser {
         input: &mut CssParser<'i, 't>,
     ) -> Result<Self::AtRule, ParseError<'i, Self::Error>> {
         let mut frames = Vec::new();
-        for block in StyleSheetParser::new(input, &mut KeyframesParser).filter_map(Result::ok) {
+        for block in StyleSheetParser::new(input, &mut KeyframesParser)
+            .filter_map(Result::ok)
+        {
             frames.extend(block);
         }
-        super::animation::register(&keyframes_name, super::animation::Keyframes { frames });
+        super::animation::register(
+            &keyframes_name,
+            super::animation::Keyframes { frames },
+        );
         Ok(None)
     }
 }
@@ -137,9 +146,15 @@ impl<'i> QualifiedRuleParser<'i> for KeyframesParser {
         input.parse_comma_separated(|input| {
             let location = input.current_source_location();
             match input.next()?.clone() {
-                Token::Ident(ident) if ident.eq_ignore_ascii_case("from") => Ok(0.0),
-                Token::Ident(ident) if ident.eq_ignore_ascii_case("to") => Ok(1.0),
-                Token::Percentage { unit_value, .. } if (0.0..=1.0).contains(&unit_value) => {
+                Token::Ident(ident) if ident.eq_ignore_ascii_case("from") => {
+                    Ok(0.0)
+                }
+                Token::Ident(ident) if ident.eq_ignore_ascii_case("to") => {
+                    Ok(1.0)
+                }
+                Token::Percentage { unit_value, .. }
+                    if (0.0..=1.0).contains(&unit_value) =>
+                {
                     Ok(unit_value)
                 }
                 token => Err(location.new_unexpected_token_error(token)),
@@ -154,9 +169,10 @@ impl<'i> QualifiedRuleParser<'i> for KeyframesParser {
         input: &mut CssParser<'i, 't>,
     ) -> Result<Self::QualifiedRule, ParseError<'i, Self::Error>> {
         let mut decl_parser = DeclParser;
-        let declarations: Vec<Declaration> = RuleBodyParser::new(input, &mut decl_parser)
-            .filter_map(Result::ok)
-            .collect();
+        let declarations: Vec<Declaration> =
+            RuleBodyParser::new(input, &mut decl_parser)
+                .filter_map(Result::ok)
+                .collect();
         Ok(offsets
             .into_iter()
             .map(|offset| super::animation::Frame {

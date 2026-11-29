@@ -85,7 +85,8 @@ pub(crate) struct Senders {
 
 /// Creates the channels the UI thread uses to talk to the background tasks.
 pub(crate) fn channels() -> (Senders, BackgroundReceivers) {
-    let (compose_tx, compose_rx) = mpsc::unbounded_channel::<(Id<ChannelMarker>, String)>();
+    let (compose_tx, compose_rx) =
+        mpsc::unbounded_channel::<(Id<ChannelMarker>, String)>();
     let (upload_tx, upload_rx) = mpsc::unbounded_channel::<UploadCommand>();
     let (select_tx, select_rx) = mpsc::unbounded_channel::<Id<ChannelMarker>>();
     let (gif_query_tx, gif_query_rx) = mpsc::unbounded_channel::<GifQuery>();
@@ -122,7 +123,8 @@ pub(crate) struct Services {
 
 impl Services {
     pub(crate) fn new(runtime: &Runtime) -> Self {
-        let proxy_slot: Arc<Mutex<Option<EventLoopProxy<AppEvent>>>> = Arc::new(Mutex::new(None));
+        let proxy_slot: Arc<Mutex<Option<EventLoopProxy<AppEvent>>>> =
+            Arc::new(Mutex::new(None));
         let wake = {
             let proxy_slot = proxy_slot.clone();
             move || {
@@ -135,19 +137,21 @@ impl Services {
                 }
             }
         };
-        let images: Rc<RefCell<Option<ImageCache>>> = Rc::new(RefCell::new(Some(ImageCache::new(
-            runtime.handle().clone(),
-            rest::build_image_client().expect("failed to build reqwest client"),
-            wake.clone(),
-        ))));
+        let images: Rc<RefCell<Option<ImageCache>>> =
+            Rc::new(RefCell::new(Some(ImageCache::new(
+                runtime.handle().clone(),
+                rest::build_image_client()
+                    .expect("failed to build reqwest client"),
+                wake.clone(),
+            ))));
 
         requiem_emoji::init(images.borrow().clone());
         if let Some(images) = images.borrow().as_ref() {
             images.register_mem_probe();
         }
-        let queries: Rc<RefCell<Option<QueryClient>>> = Rc::new(RefCell::new(Some(
-            QueryClient::new(runtime.handle().clone(), wake),
-        )));
+        let queries: Rc<RefCell<Option<QueryClient>>> = Rc::new(RefCell::new(
+            Some(QueryClient::new(runtime.handle().clone(), wake)),
+        ));
 
         let emoji_insert_proxy: Rc<RefCell<Option<EventLoopProxy<AppEvent>>>> =
             Rc::new(RefCell::new(None));

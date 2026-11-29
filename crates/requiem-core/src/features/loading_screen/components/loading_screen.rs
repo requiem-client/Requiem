@@ -60,7 +60,8 @@ const PROBLEMS_AFTER: Duration = Duration::from_secs(10);
 const TWITTER_SUPPORT_URL: &str = "https://twitter.com/discord_support";
 const STATUS_URL: &str = "https://discordstatus.com";
 
-const TEXT_LINK: skia_safe::Color = skia_safe::Color::from_argb(255, 0x4D, 0x96, 0xEE);
+const TEXT_LINK: skia_safe::Color =
+    skia_safe::Color::from_argb(255, 0x4D, 0x96, 0xEE);
 
 const LOGO_PX: u32 = 256;
 
@@ -80,7 +81,9 @@ fn key_label(key: &str) -> Option<String> {
         "cmd" => "cmd".to_string(),
         "alt" => if mac { "\u{2325}" } else { "alt" }.to_string(),
         "shift" => if mac { "\u{21E7}" } else { "shift" }.to_string(),
-        "return" | "enter" => if mac { "\u{23CE}" } else { "enter" }.to_string(),
+        "return" | "enter" => {
+            if mac { "\u{23CE}" } else { "enter" }.to_string()
+        }
         "esc" | "escape" => "esc".to_string(),
         "backspace" => if mac { "\u{232B}" } else { "backspace" }.to_string(),
         "up" | "down" => return None,
@@ -93,12 +96,13 @@ fn keybind(shortcut: &str) -> Node {
         .split('+')
         .map(|key| {
             let content = match key_label(key) {
-                Some(label) => {
-                    TextProps::styled(label.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
-                        .line_height(12.0_f32)
-                        .color(TEXT_STRONG)
-                        .build()
-                }
+                Some(label) => TextProps::styled(
+                    label.to_uppercase(),
+                    TextVariant::TEXT_XS_SEMIBOLD,
+                )
+                .line_height(12.0_f32)
+                .color(TEXT_STRONG)
+                .build(),
                 None => icon_rotated(
                     SCREEN_ARROW,
                     TEXT_STRONG,
@@ -142,7 +146,9 @@ fn tip_node(pieces: &[Piece]) -> Node {
                     .collect::<Vec<_>>()
                     .into_iter();
                 if glue_next && !text.starts_with(char::is_whitespace) {
-                    if let (Some(first), Some(previous)) = (words.next(), nodes.pop()) {
+                    if let (Some(first), Some(previous)) =
+                        (words.next(), nodes.pop())
+                    {
                         nodes.push(
                             StackProps::horizontal()
                                 .align(Align::Center)
@@ -188,10 +194,11 @@ fn link(
     url: &'static str,
     extra_class: Option<&'static str>,
 ) -> Node {
-    let text = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
-        .line_height(16.0_f32)
-        .color(TEXT_LINK)
-        .build();
+    let text =
+        TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
+            .line_height(16.0_f32)
+            .color(TEXT_LINK)
+            .build();
     let mut button = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![css::LOADING_LINK.to_string()])
@@ -234,7 +241,8 @@ fn build(
         .child(tip);
 
     let problems_text = TextProps::styled(
-        requiem_i18n::t!("loading-screen-connection-problems-let-us-know").to_string(),
+        requiem_i18n::t!("loading-screen-connection-problems-let-us-know")
+            .to_string(),
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -284,7 +292,8 @@ pub fn mount(
     let fading = signal(ready.peek());
     let gone = signal(ready.peek());
     let problems = signal(false);
-    let problems_timer: Rc<Cell<Option<timer::TimeoutHandle>>> = Rc::new(Cell::new(None));
+    let problems_timer: Rc<Cell<Option<timer::TimeoutHandle>>> =
+        Rc::new(Cell::new(None));
 
     let effects = vec![create_effect(
         {
@@ -317,11 +326,14 @@ pub fn mount(
                         timer::clear_timeout(handle);
                     }
                     let (ready, problems) = (ready.clone(), problems.clone());
-                    problems_timer.set(Some(timer::set_timeout(PROBLEMS_AFTER, move || {
-                        if !ready.peek() {
-                            problems.set(true);
-                        }
-                    })));
+                    problems_timer.set(Some(timer::set_timeout(
+                        PROBLEMS_AFTER,
+                        move || {
+                            if !ready.peek() {
+                                problems.set(true);
+                            }
+                        },
+                    )));
                 }
             }
         },
@@ -394,7 +406,8 @@ mod tests {
 
         let _ = test_assets::install();
         let ready = signal(false);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -406,17 +419,17 @@ mod tests {
             ui::THEME_CSS
         ));
         cascade::apply_stylesheet(&mut tree, &theme);
-        for (name, problems) in [("loading.png", false), ("loading_problems.png", true)] {
+        for (name, problems) in
+            [("loading.png", false), ("loading_problems.png", true)]
+        {
             if problems {
                 for id in tree.nodes.keys().collect::<Vec<_>>() {
-                    if tree.nodes[id]
-                        .classes
-                        .iter()
-                        .any(|c| c.contains("loading-problems") && !c.contains("text"))
-                    {
-                        tree.nodes[id]
-                            .classes
-                            .push(loading_screen::LOADING_PROBLEMS_IN.to_string());
+                    if tree.nodes[id].classes.iter().any(|c| {
+                        c.contains("loading-problems") && !c.contains("text")
+                    }) {
+                        tree.nodes[id].classes.push(
+                            loading_screen::LOADING_PROBLEMS_IN.to_string(),
+                        );
                     }
                 }
                 cascade::apply_stylesheet(&mut tree, &theme);
@@ -456,7 +469,8 @@ mod tests {
                     .any(|p| !matches!(p, Piece::Text(_)))
             })
             .collect();
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -504,7 +518,8 @@ mod tests {
     fn fades_on_ready_and_returns_when_the_connection_resets() {
         install_fonts();
         let ready = signal(false);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         let _effects = mount(&mut tree, root, &ready);
         let fading = |tree: &WidgetTree| {
@@ -528,7 +543,8 @@ mod tests {
     #[test]
     fn a_finished_loading_screen_leaves_cursors_and_hover_alone() {
         let ready = signal(true);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -581,7 +597,8 @@ mod tests {
     fn mouse_reaches_the_app_after_the_fade_finishes() {
         install_fonts();
         let ready = signal(false);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes

@@ -42,7 +42,8 @@ pub struct Keyframes {
 }
 
 fn registry() -> &'static RwLock<HashMap<String, Arc<Keyframes>>> {
-    static REGISTRY: OnceLock<RwLock<HashMap<String, Arc<Keyframes>>>> = OnceLock::new();
+    static REGISTRY: OnceLock<RwLock<HashMap<String, Arc<Keyframes>>>> =
+        OnceLock::new();
     REGISTRY.get_or_init(Default::default)
 }
 
@@ -69,7 +70,10 @@ pub(crate) fn resolve_all(
         .map(|(name, keyframes)| {
             (
                 name.clone(),
-                Rc::new(ResolvedKeyframes::resolve(keyframes, custom_properties)),
+                Rc::new(ResolvedKeyframes::resolve(
+                    keyframes,
+                    custom_properties,
+                )),
             )
         })
         .collect()
@@ -104,12 +108,22 @@ impl ResolvedKeyframes {
                     apply_declaration(
                         &mut scratch,
                         &decl.name,
-                        &values::resolve_var(&decl.raw_value, custom_properties),
+                        &values::resolve_var(
+                            &decl.raw_value,
+                            custom_properties,
+                        ),
                     );
                     match decl.name.as_str() {
-                        "opacity" => values.opacity = Some(scratch.opacity.unwrap_or(1.0)),
-                        "background-color" | "background" => values.background = scratch.background,
-                        "border-color" => values.border_color = scratch.border_color,
+                        "opacity" => {
+                            values.opacity =
+                                Some(scratch.opacity.unwrap_or(1.0))
+                        }
+                        "background-color" | "background" => {
+                            values.background = scratch.background
+                        }
+                        "border-color" => {
+                            values.border_color = scratch.border_color
+                        }
                         "color" => values.text_color = scratch.text_color,
                         "transform" => {
                             values.transform = Some(
@@ -302,8 +316,12 @@ pub fn apply_longhand(
                     value.to_string()
                 }
             }
-            "animation-duration" => spec.duration = parse_time(value).unwrap_or(spec.duration),
-            "animation-delay" => spec.delay = parse_time(value).unwrap_or(spec.delay),
+            "animation-duration" => {
+                spec.duration = parse_time(value).unwrap_or(spec.duration)
+            }
+            "animation-delay" => {
+                spec.delay = parse_time(value).unwrap_or(spec.delay)
+            }
             "animation-timing-function" => {
                 spec.easing = Easing::parse(value).unwrap_or(spec.easing)
             }
@@ -318,9 +336,12 @@ pub fn apply_longhand(
                 }
             }
             "animation-direction" => {
-                spec.direction = parse_direction(value).unwrap_or(spec.direction)
+                spec.direction =
+                    parse_direction(value).unwrap_or(spec.direction)
             }
-            "animation-fill-mode" => spec.fill = parse_fill(value).unwrap_or(spec.fill),
+            "animation-fill-mode" => {
+                spec.fill = parse_fill(value).unwrap_or(spec.fill)
+            }
             "animation-play-state" => spec.paused = value == "paused",
             _ => {}
         }
@@ -399,17 +420,24 @@ impl NodeAnimations {
         let mut live = false;
         let mut spills = false;
         self.running.retain(|running| {
-            let state = progress(&running.spec, now.saturating_duration_since(running.start));
+            let state = progress(
+                &running.spec,
+                now.saturating_duration_since(running.start),
+            );
             if matches!(state, State::Finished(_))
-                && !matches!(running.spec.fill, FillMode::Forwards | FillMode::Both)
+                && !matches!(
+                    running.spec.fill,
+                    FillMode::Forwards | FillMode::Both
+                )
             {
                 return false;
             }
             let p = match state {
-                State::Before => {
-                    (matches!(running.spec.fill, FillMode::Backwards | FillMode::Both))
-                        .then(|| start_progress(&running.spec))
-                }
+                State::Before => (matches!(
+                    running.spec.fill,
+                    FillMode::Backwards | FillMode::Both
+                ))
+                .then(|| start_progress(&running.spec)),
                 State::Running(p) => Some(p),
                 State::Finished(p) => Some(p),
             };
@@ -532,7 +560,13 @@ fn apply(
             .frames
             .iter()
             .find_map(|(_, v)| get(v));
-        if let Some(c) = keyframes.value_at(p, easing, color_base(*base, other), get, lerp_color) {
+        if let Some(c) = keyframes.value_at(
+            p,
+            easing,
+            color_base(*base, other),
+            get,
+            lerp_color,
+        ) {
             **slot = Some(c);
         }
     }
@@ -557,7 +591,9 @@ mod tests {
 
     #[test]
     fn parses_the_clients_shorthand() {
-        let list = parse("1.6s ease-in-out 0s infinite normal none running pulse__1add6");
+        let list = parse(
+            "1.6s ease-in-out 0s infinite normal none running pulse__1add6",
+        );
         assert_eq!(list.len(), 1);
         let spec = &list[0];
         assert_eq!(spec.name, "pulse__1add6");
@@ -617,14 +653,20 @@ mod tests {
         assert_eq!(at(1.0), Color::from_rgb(255, 0, 0));
         let quarter = at(0.25);
         assert!(
-            quarter.r() > 100 && quarter.r() < 160 && quarter.b() > 100 && quarter.b() < 160,
+            quarter.r() > 100
+                && quarter.r() < 160
+                && quarter.b() > 100
+                && quarter.b() < 160,
             "{quarter:?}"
         );
     }
 
     #[test]
     fn a_missing_end_frame_falls_back_to_the_elements_own_value() {
-        let kf = keyframes("test-fade", "@keyframes test-fade { 50% { opacity: 0; } }");
+        let kf = keyframes(
+            "test-fade",
+            "@keyframes test-fade { 50% { opacity: 0; } }",
+        );
         let at = |p: f32| {
             kf.value_at(
                 p,

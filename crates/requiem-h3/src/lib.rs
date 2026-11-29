@@ -39,7 +39,8 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
     options.pre_shared_key = false;
     if let Some(list) = &options.sigalgs_list {
         if !list.contains("rsa_pkcs1_sha1") {
-            options.sigalgs_list = Some(format!("{list}:rsa_pkcs1_sha1").into());
+            options.sigalgs_list =
+                Some(format!("{list}:rsa_pkcs1_sha1").into());
         }
     }
     options
@@ -48,7 +49,10 @@ pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
 #[derive(Default)]
 pub struct SessionStore {
     sessions: sync::Mutex<
-        collections::HashMap<String, collections::VecDeque<(ssl::SslSession, Vec<u8>)>>,
+        collections::HashMap<
+            String,
+            collections::VecDeque<(ssl::SslSession, Vec<u8>)>,
+        >,
     >,
 
     rtts: sync::Mutex<collections::HashMap<String, Duration>>,
@@ -131,7 +135,8 @@ pub fn quic_ssl(
 ) -> Result<(ssl::Ssl, Option<Vec<u8>>), String> {
     let store = sessions.map(|s| s as Arc<dyn tls::QuicSessionStore>);
     let (ssl, remembered) =
-        tls::quic_ssl(&quic_tls_options(base), host, verify, store).map_err(|e| e.to_string())?;
+        tls::quic_ssl(&quic_tls_options(base), host, verify, store)
+            .map_err(|e| e.to_string())?;
     if env::var_os("H3_NO_TA").is_some() {
         return Ok((ssl, remembered));
     }
@@ -250,17 +255,26 @@ pub async fn connect(
     let rtt_sink = sessions
         .clone()
         .map(|s| (s, host.to_string()));
-    let ssl: Arc<crypto::SslFactory> =
-        Arc::new(move |name: &str| quic_ssl(&tls, name, verify, sessions.clone()));
+    let ssl: Arc<crypto::SslFactory> = Arc::new(move |name: &str| {
+        quic_ssl(&tls, name, verify, sessions.clone())
+    });
     let rtt = sessions_for_rtt
         .as_ref()
         .filter(|s| s.has_ticket(host))
         .and_then(|s| s.rtt(host));
     let params: Arc<crypto::ParamsEncoder> =
-        Arc::new(move |ours: &TransportParameters| chrome_transport_parameters_resumed(ours, rtt));
+        Arc::new(move |ours: &TransportParameters| {
+            chrome_transport_parameters_resumed(ours, rtt)
+        });
     let crypto = Arc::new(crypto::ClientConfig { ssl, params });
-    let mut driver =
-        driver::Driver::connect(remote, host, crypto, chrome_transport_config(), 0).await?;
+    let mut driver = driver::Driver::connect(
+        remote,
+        host,
+        crypto,
+        chrome_transport_config(),
+        0,
+    )
+    .await?;
 
     if driver.conn.has_0rtt() {
         return connection::Connection::start(driver, rtt_sink).await;
@@ -277,6 +291,8 @@ pub async fn connect(
     };
     time::timeout(timeout, handshake)
         .await
-        .map_err(|_| driver::Error::Other("QUIC handshake timed out".into()))??;
+        .map_err(|_| {
+            driver::Error::Other("QUIC handshake timed out".into())
+        })??;
     connection::Connection::start(driver, rtt_sink).await
 }

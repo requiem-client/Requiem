@@ -316,7 +316,8 @@ mod tests {
 
     #[test]
     fn lays_out_with_gap_direction_and_padding() {
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes

@@ -44,7 +44,8 @@ fn snake_case(name: &str) -> String {
 }
 
 fn fallback_entries() -> &'static [(&'static str, &'static [&'static str])] {
-    static ENTRIES: OnceLock<Vec<(&'static str, &'static [&'static str])>> = OnceLock::new();
+    static ENTRIES: OnceLock<Vec<(&'static str, &'static [&'static str])>> =
+        OnceLock::new();
     ENTRIES.get_or_init(|| {
         let known = names_index();
         emojis::iter()
@@ -73,7 +74,8 @@ fn fallback_entries() -> &'static [(&'static str, &'static [&'static str])] {
 }
 
 fn fallback_names_index() -> &'static HashMap<String, &'static [&'static str]> {
-    static INDEX: OnceLock<HashMap<String, &'static [&'static str]>> = OnceLock::new();
+    static INDEX: OnceLock<HashMap<String, &'static [&'static str]>> =
+        OnceLock::new();
     INDEX.get_or_init(|| {
         fallback_entries()
             .iter()
@@ -83,7 +85,8 @@ fn fallback_names_index() -> &'static HashMap<String, &'static [&'static str]> {
 }
 
 fn names_index() -> &'static HashMap<String, &'static [&'static str]> {
-    static INDEX: OnceLock<HashMap<String, &'static [&'static str]>> = OnceLock::new();
+    static INDEX: OnceLock<HashMap<String, &'static [&'static str]>> =
+        OnceLock::new();
     INDEX.get_or_init(|| {
         DISCORD_EMOJI_NAMES
             .iter()
@@ -101,7 +104,8 @@ pub fn names_of(emoji: &str) -> Option<&'static [&'static str]> {
 }
 
 pub fn emoji_for_name(name: &str) -> Option<&'static str> {
-    static INDEX: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    static INDEX: OnceLock<HashMap<&'static str, &'static str>> =
+        OnceLock::new();
     let index = INDEX.get_or_init(|| {
         DISCORD_EMOJI_NAMES
             .iter()
@@ -117,7 +121,8 @@ pub fn emoji_for_name(name: &str) -> Option<&'static str> {
             .collect()
     });
     index.get(name).copied().or_else(|| {
-        static FALLBACK: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+        static FALLBACK: OnceLock<HashMap<&'static str, &'static str>> =
+            OnceLock::new();
         FALLBACK
             .get_or_init(|| {
                 fallback_entries()
@@ -249,7 +254,10 @@ mod tests {
         );
 
         assert_eq!(primary_name("\u{1F604}"), Some("smile"));
-        assert_eq!(snake_case("face with peeking eye"), "face_with_peeking_eye");
+        assert_eq!(
+            snake_case("face with peeking eye"),
+            "face_with_peeking_eye"
+        );
         assert_eq!(snake_case("piñata"), "pinata");
     }
 

@@ -80,7 +80,9 @@ impl Dave {
         self.downgraded = false;
 
         if protocol_version == 0 {
-            tracing::info!("dave disabled for this call; media stays transport-encrypted only");
+            tracing::info!(
+                "dave disabled for this call; media stays transport-encrypted only"
+            );
             if let Some(session) = &mut self.session {
                 let _ = session.reset();
                 session.set_passthrough_mode(true, Some(10));
@@ -91,7 +93,8 @@ impl Dave {
         let version = NonZeroU16::new(protocol_version)?;
 
         if let Some(session) = &mut self.session {
-            if let Err(err) = session.reinit(version, user_id, channel_id, None) {
+            if let Err(err) = session.reinit(version, user_id, channel_id, None)
+            {
                 tracing::error!(%err, "dave reinit failed");
                 return None;
             }
@@ -111,7 +114,10 @@ impl Dave {
             .and_then(|s| s.create_key_package().ok())
         {
             Some(package) => {
-                tracing::debug!(bytes = package.len(), "dave key package created");
+                tracing::debug!(
+                    bytes = package.len(),
+                    "dave key package created"
+                );
                 Some(package)
             }
             None => {
@@ -127,7 +133,9 @@ impl Dave {
     ) {
         tracing::debug!(bytes = data.len(), "dave external sender");
         let Some(session) = &mut self.session else {
-            tracing::warn!("dave external sender arrived before the session existed");
+            tracing::warn!(
+                "dave external sender arrived before the session existed"
+            );
             return;
         };
         if let Err(err) = session.set_external_sender(data) {
@@ -185,7 +193,8 @@ impl Dave {
         self.pending
             .entry(transition_id)
             .or_insert(self.protocol_version);
-        Ok((transition_id != 0).then_some(DaveAction::TransitionReady(transition_id)))
+        Ok((transition_id != 0)
+            .then_some(DaveAction::TransitionReady(transition_id)))
     }
 
     pub fn on_welcome(
@@ -206,7 +215,8 @@ impl Dave {
         self.pending
             .entry(transition_id)
             .or_insert(self.protocol_version);
-        Ok((transition_id != 0).then_some(DaveAction::TransitionReady(transition_id)))
+        Ok((transition_id != 0)
+            .then_some(DaveAction::TransitionReady(transition_id)))
     }
 
     pub fn on_prepare_transition(
@@ -311,11 +321,11 @@ impl Dave {
         if !self.ready() {
             return None;
         }
-        match self
-            .session
-            .as_mut()?
-            .encrypt(MediaType::VIDEO, davey::Codec::VP8, frame)
-        {
+        match self.session.as_mut()?.encrypt(
+            MediaType::VIDEO,
+            davey::Codec::VP8,
+            frame,
+        ) {
             Ok(frame) => Some(frame.into_owned()),
             Err(err) => {
                 tracing::warn!(%err, "dave video encrypt failed; sending transport-only frame");
@@ -356,8 +366,12 @@ impl Default for Dave {
 
 fn davey_op_type(byte: u8) -> Option<davey::ProposalsOperationType> {
     match opcodes::ProposalsOperationType::from_byte(byte)? {
-        opcodes::ProposalsOperationType::Append => Some(davey::ProposalsOperationType::APPEND),
-        opcodes::ProposalsOperationType::Revoke => Some(davey::ProposalsOperationType::REVOKE),
+        opcodes::ProposalsOperationType::Append => {
+            Some(davey::ProposalsOperationType::APPEND)
+        }
+        opcodes::ProposalsOperationType::Revoke => {
+            Some(davey::ProposalsOperationType::REVOKE)
+        }
     }
 }
 

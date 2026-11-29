@@ -86,7 +86,9 @@ pub async fn build(
             m["reason"] == "compiler-artifact"
                 && m["manifest_path"]
                     .as_str()
-                    .is_some_and(|path| same_file(Path::new(path), &crate_manifest))
+                    .is_some_and(|path| {
+                        same_file(Path::new(path), &crate_manifest)
+                    })
         })
         .and_then(|m| m["package_id"].as_str())
         .context("cargo reported nothing for the plugin crate")?;
@@ -197,7 +199,8 @@ fn check(
             Ok(())
         }
     }
-    let scratch = env::temp_dir().join(format!("requiem-plugin-check-{}", process::id()));
+    let scratch =
+        env::temp_dir().join(format!("requiem-plugin-check-{}", process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let result = (|| -> Result<()> {
         let host = PluginHost::new(&scratch, Arc::new(Quiet))?;
@@ -266,8 +269,9 @@ pub fn new(
         .to_string_lossy()
         .replace('\\', "/");
     let crate_name = slug.replace('-', "_");
-    let in_sdk_workspace =
-        target_abs.starts_with(fs::canonicalize(sdk.join("examples")).unwrap_or_default());
+    let in_sdk_workspace = target_abs.starts_with(
+        fs::canonicalize(sdk.join("examples")).unwrap_or_default(),
+    );
 
     let files: Vec<(&str, String)> = vec![
         (

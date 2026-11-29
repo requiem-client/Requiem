@@ -1,7 +1,9 @@
 use skia_safe::Color;
 
 pub fn role_color(rgb: i64) -> Option<Color> {
-    (rgb != 0).then(|| Color::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8))
+    (rgb != 0).then(|| {
+        Color::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8)
+    })
 }
 
 pub fn from_id(id: u64) -> Color {

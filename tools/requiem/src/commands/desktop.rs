@@ -78,7 +78,9 @@ pub async fn run(
                         "scanning the host package failed ({err}); trying cordapi"
                     ));
                     match cordapi(&client, "windows").await {
-                        Some(api) if api.host_version == windows.host_version => {
+                        Some(api)
+                            if api.host_version == windows.host_version =>
+                        {
                             (api.electron_version, api.chrome_version)
                         }
                         Some(api) => bail!(
@@ -86,7 +88,9 @@ pub async fn run(
                             api.host_version,
                             windows.host_version
                         ),
-                        None => bail!("package scan failed and cordapi is unavailable: {err}"),
+                        None => bail!(
+                            "package scan failed and cordapi is unavailable: {err}"
+                        ),
                     }
                 }
             }
@@ -115,10 +119,12 @@ pub async fn run(
             },
         );
         match cordapi(&client, key).await {
-            Some(api) if api.host_version != manifest.host_version => warn(&format!(
-                "{key}: cordapi is on host {} (manifest {}); not comparing",
-                api.host_version, manifest.host_version
-            )),
+            Some(api) if api.host_version != manifest.host_version => {
+                warn(&format!(
+                    "{key}: cordapi is on host {} (manifest {}); not comparing",
+                    api.host_version, manifest.host_version
+                ))
+            }
             Some(api)
                 if api.electron_version != electron_version
                     || api.chrome_version != chrome_version =>
@@ -129,7 +135,9 @@ pub async fn run(
                 ))
             }
             Some(_) => ok(&format!("{key}: cordapi agrees")),
-            None => warn(&format!("{key}: cordapi unreachable (cross-check skipped)")),
+            None => warn(&format!(
+                "{key}: cordapi unreachable (cross-check skipped)"
+            )),
         }
     }
 
@@ -138,7 +146,9 @@ pub async fn run(
         return Ok(0);
     }
     if let Some(known) = current.get("windows") {
-        if known.electron_version != electron_version || known.chrome_version != chrome_version {
+        if known.electron_version != electron_version
+            || known.chrome_version != chrome_version
+        {
             warn(&format!(
                 "Electron/Chromium moved: {} / {} -> {electron_version} / {chrome_version}",
                 known.electron_version, known.chrome_version

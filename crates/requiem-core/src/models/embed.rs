@@ -158,7 +158,8 @@ mod spacebar_tests {
     #[test]
     fn an_attachment_with_null_flags_and_placeholders_decodes() {
         let json = r#"{"id":"1","filename":"a.png","size":5,"height":8,"width":9,"content_type":"image/png","message_id":"2","channel_id":"3","description":null,"flags":null,"content_scan_version":null,"placeholder_version":null,"placeholder":null,"duration_secs":null,"waveform":null,"title":null,"clip_created_at":null,"url":"https://x/a.png","proxy_url":"https://x/a.png"}"#;
-        let attachment: Attachment = serde_json::from_str(json).expect("null flags decode");
+        let attachment: Attachment =
+            serde_json::from_str(json).expect("null flags decode");
         assert_eq!(attachment.flags, 0);
     }
 }

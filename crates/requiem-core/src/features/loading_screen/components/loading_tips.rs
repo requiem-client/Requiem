@@ -30,7 +30,9 @@ pub fn parse(text: &str) -> Vec<Piece> {
             .iter()
             .filter_map(|(open, close, make)| {
                 let start = rest.find(open)?;
-                let end = rest[start + open.len()..].find(close)? + start + open.len();
+                let end = rest[start + open.len()..].find(close)?
+                    + start
+                    + open.len();
                 Some((start, end, open.len(), close.len(), make))
             })
             .min_by_key(|t| t.0);

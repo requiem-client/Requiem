@@ -57,12 +57,14 @@ impl Widget for MicTestMeter {
         };
         let width = 8.0 * (rect.width / 8.0).round();
         let height = rect.height;
-        let filled = (8.0 * (width * progress / 100.0 / 8.0).round()).min(width);
+        let filled =
+            (8.0 * (width * progress / 100.0 / 8.0).round()).min(width);
 
         let mut frame = Paint::default();
         frame.set_anti_alias(true);
         frame.set_color(style.text_color.unwrap_or(Color::BLACK));
-        canvas.draw_rect(Rect::from_xywh(rect.x, rect.y, width, height), &frame);
+        canvas
+            .draw_rect(Rect::from_xywh(rect.x, rect.y, width, height), &frame);
 
         let empty = style
             .background
@@ -90,7 +92,8 @@ impl Widget for MicTestMeter {
         let cells = (width / 8.0) as usize;
         for cell in 0..cells {
             let x = rect.x + cell as f32 * 8.0;
-            let bounds = Rect::from_xywh(x + 2.0, rect.y + 2.0, 4.0, height - 4.0);
+            let bounds =
+                Rect::from_xywh(x + 2.0, rect.y + 2.0, 4.0, height - 4.0);
             if (cell as f32 * 8.0) < filled {
                 pill.set_shader(gradient.clone());
                 if gradient.is_none() {
@@ -185,13 +188,20 @@ impl Widget for CameraPreview {
                     None,
                 );
                 let data = skia_safe::Data::new_copy(&frame.rgba);
-                *cached = images::raster_from_data(&info, data, frame.width as usize * 4)
-                    .map(|image| (id, image));
+                *cached = images::raster_from_data(
+                    &info,
+                    data,
+                    frame.width as usize * 4,
+                )
+                .map(|image| (id, image));
             }
             if let Some((_, image)) = cached.as_ref() {
-                let scale =
-                    (rect.width / image.width() as f32).min(rect.height / image.height() as f32);
-                let (w, h) = (image.width() as f32 * scale, image.height() as f32 * scale);
+                let scale = (rect.width / image.width() as f32)
+                    .min(rect.height / image.height() as f32);
+                let (w, h) = (
+                    image.width() as f32 * scale,
+                    image.height() as f32 * scale,
+                );
                 let dst = Rect::from_xywh(
                     rect.x + (rect.width - w) / 2.0,
                     rect.y + (rect.height - h) / 2.0,

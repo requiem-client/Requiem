@@ -58,13 +58,15 @@ fn card(
 ) -> Option<Node> {
     let http = env.http.clone()?;
     let fetch_code = code.to_string();
-    let result = env
-        .queries
-        .query::<InvitePreview, _, String>(
-            &format!("invite:{code}"),
-            Duration::from_secs(300),
-            move || async move { invites::fetch_preview(&http, &fetch_code).await },
-        );
+    let result =
+        env.queries
+            .query::<InvitePreview, _, String>(
+                &format!("invite:{code}"),
+                Duration::from_secs(300),
+                move || async move {
+                    invites::fetch_preview(&http, &fetch_code).await
+                },
+            );
     let preview = result.data?;
 
     let mut banner = div().class(cls::INVITE_BANNER);
@@ -151,7 +153,8 @@ fn card(
     if let Some(members) = preview.members {
         stats = stats.child(stat(
             cls::INVITE_DOT_TOTAL,
-            requiem_i18n::t!("invite-embed-members", count = members).to_string(),
+            requiem_i18n::t!("invite-embed-members", count = members)
+                .to_string(),
         ));
     }
     let established = TextProps::styled(

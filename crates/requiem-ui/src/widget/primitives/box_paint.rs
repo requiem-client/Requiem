@@ -24,7 +24,11 @@ pub(super) fn paint_background(
     paint.set_anti_alias(true);
     if style.corner_radius > 0.0 {
         canvas.draw_rrect(
-            RRect::new_rect_xy(bounds, style.corner_radius, style.corner_radius),
+            RRect::new_rect_xy(
+                bounds,
+                style.corner_radius,
+                style.corner_radius,
+            ),
             &paint,
         );
     } else {

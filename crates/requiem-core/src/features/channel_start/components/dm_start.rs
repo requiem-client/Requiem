@@ -65,15 +65,15 @@ pub fn build(
     let user = person.and_then(|id| state.users.get(id));
     if let Some(user) = &user {
         let mut props = user_avatar_props(user.id, &user.discriminator, fonts);
-        if let Some(image) = user
-            .avatar
-            .as_deref()
-            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-        {
+        if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+            images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+        }) {
             props = props.image(image);
         }
-        root =
-            root.child(avatar_with_status(props, AvatarStatusSize::Px80, None).class(cls::AVATAR));
+        root = root.child(
+            avatar_with_status(props, AvatarStatusSize::Px80, None)
+                .class(cls::AVATAR),
+        );
     }
 
     root = root.child(
@@ -92,7 +92,8 @@ pub fn build(
                 .class(cls::USERNAME),
         );
     }
-    let description = requiem_i18n::md!("dm-start-description", name = title.clone());
+    let description =
+        requiem_i18n::md!("dm-start-description", name = title.clone());
     root = root.child(
         message_text(MessageTextProps {
             content: description,
@@ -150,7 +151,8 @@ pub fn build(
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
-                        rels::remove(&http, user_id, rels::location::DM_CHANNEL).await
+                        rels::remove(&http, user_id, rels::location::DM_CHANNEL)
+                            .await
                     });
                 }),
             ))
@@ -161,7 +163,12 @@ pub fn build(
                 Box::new(move || {
                     let Some(http) = http.clone() else { return };
                     queries.mutate(Vec::new(), move || async move {
-                        rels::send_friend_request(&http, user_id, rels::location::DM_CHANNEL).await
+                        rels::send_friend_request(
+                            &http,
+                            user_id,
+                            rels::location::DM_CHANNEL,
+                        )
+                        .await
                     });
                 }),
             ))
@@ -169,11 +176,16 @@ pub fn build(
         _ => {}
     }
     if state.relationships.kind_of(user_id) != Some(2) {
-        let (overlays, name) = (popout.overlays.clone(), state.users.display_name(&user));
+        let (overlays, name) =
+            (popout.overlays.clone(), state.users.display_name(&user));
         actions = actions.child(button(
             requiem_i18n::t!("home-block").to_string(),
             Box::new(move || {
-                overlays.confirm_block(user_id, name.clone(), rels::location::DM_CHANNEL)
+                overlays.confirm_block(
+                    user_id,
+                    name.clone(),
+                    rels::location::DM_CHANNEL,
+                )
             }),
         ));
     }

@@ -175,13 +175,21 @@ pub fn build(
             .map(GifTile::from_result)
             .collect();
         (
-            build_search_header(&state.signals.search, &state.on_search, &search),
+            build_search_header(
+                &state.signals.search,
+                &state.on_search,
+                &search,
+            ),
             result_grid(&tiles, state, &favorites, images, &on_pick),
         )
     } else {
         match view {
             GifView::Browse => (
-                build_search_header(&state.signals.search, &state.on_search, &search),
+                build_search_header(
+                    &state.signals.search,
+                    &state.on_search,
+                    &search,
+                ),
                 browse_grid(state, &favorites, images),
             ),
             GifView::Favorites => {
@@ -299,11 +307,14 @@ fn rows_of_two(
         let start = ((offset - OVERSCAN) / ROW)
             .floor()
             .max(0.0) as usize;
-        let end = (((offset + 486.0 + OVERSCAN) / ROW).ceil() as usize).clamp(start, rows_total);
+        let end = (((offset + 486.0 + OVERSCAN) / ROW).ceil() as usize)
+            .clamp(start, rows_total);
         let mut grid = div().class(cls::GIF_GRID);
         if start > 0 {
-            grid = grid
-                .child(div().style(format!("height: {}px; flex-shrink: 0", start as f32 * ROW)));
+            grid = grid.child(div().style(format!(
+                "height: {}px; flex-shrink: 0",
+                start as f32 * ROW
+            )));
         }
         for row_index in start..end {
             let first = row_index * 2;
@@ -427,7 +438,9 @@ fn thumbnail_image(
     }
     let images = images.clone();
     let src = src.to_string();
-    node.bind_image(image_tick.clone(), move || images.get_or_decode_image(&src))
+    node.bind_image(image_tick.clone(), move || {
+        images.get_or_decode_image(&src)
+    })
 }
 
 fn category_tile(
@@ -445,7 +458,10 @@ fn category_tile(
         .on_click(on_click)
         .build();
     if let Some(src) = thumbnail {
-        tile = tile.child(thumbnail_image(src, images, image_tick).class(cls::GIF_CATEGORY_IMAGE));
+        tile = tile.child(
+            thumbnail_image(src, images, image_tick)
+                .class(cls::GIF_CATEGORY_IMAGE),
+        );
     }
     let fade = if blurple {
         cls::GIF_CATEGORY_FADE_BLURPLE
@@ -454,7 +470,8 @@ fn category_tile(
     };
     let mut label_row = div().class(cls::GIF_CATEGORY_TEXT);
     if let Some(path) = icon_path {
-        label_row = label_row.child(icon(path, TEXT_STRONG).class(cls::GIF_CATEGORY_ICON));
+        label_row = label_row
+            .child(icon(path, TEXT_STRONG).class(cls::GIF_CATEGORY_ICON));
     }
     label_row = label_row.child(
         text(TextProps {
@@ -479,7 +496,8 @@ fn result_grid(
 ) -> Node {
     let count = tiles.len();
     let (tiles, favorites) = (Rc::new(tiles.to_vec()), favorites.clone());
-    let (state, images, on_pick) = (state.clone(), images.clone(), on_pick.clone());
+    let (state, images, on_pick) =
+        (state.clone(), images.clone(), on_pick.clone());
     rows_of_two(
         count,
         Rc::new(move |index| {
@@ -547,7 +565,8 @@ fn empty_hints() -> Node {
                 .class(cls::GIF_EMPTY_HINT_TEXT),
             );
         if i == 0 {
-            card = card.child(icon(STAR, TEXT_STRONG).class(cls::GIF_EMPTY_HINT_STAR));
+            card = card
+                .child(icon(STAR, TEXT_STRONG).class(cls::GIF_EMPTY_HINT_STAR));
         }
         div()
             .class(cls::GIF_EMPTY_HINT)

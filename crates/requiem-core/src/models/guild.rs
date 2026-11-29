@@ -119,7 +119,9 @@ impl CustomEmoji {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize,
+)]
 pub struct RoleColors {
     #[serde(default)]
     pub primary_color: i64,
@@ -144,7 +146,9 @@ impl RoleStyle {
         match self {
             RoleStyle::Solid => (solid, None, None),
             RoleStyle::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
-            RoleStyle::Holographic => (0xA9C9FF, Some(0xFFBBEC), Some(0xFFC3A0)),
+            RoleStyle::Holographic => {
+                (0xA9C9FF, Some(0xFFBBEC), Some(0xFFC3A0))
+            }
         }
     }
 
@@ -188,6 +192,9 @@ pub struct Role {
     #[serde(default)]
     pub mentionable: bool,
 
-    #[serde(default, deserialize_with = "super::permissions::deserialize_bits")]
+    #[serde(
+        default,
+        deserialize_with = "super::permissions::deserialize_bits"
+    )]
     pub permissions: super::Permissions,
 }

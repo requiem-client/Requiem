@@ -15,7 +15,8 @@ use tokio::task;
 
 use crate::Error;
 
-const MANIFEST: &str = "https://updates.discord.com/distributions/app/manifests/latest";
+const MANIFEST: &str =
+    "https://updates.discord.com/distributions/app/manifests/latest";
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DesktopInfo {
@@ -76,7 +77,9 @@ pub async fn manifest(
                 .join(".")
         })
         .filter(|v| v.split('.').count() == 3)
-        .ok_or_else(|| Error::Other("manifest has no full.host_version".into()))?;
+        .ok_or_else(|| {
+            Error::Other("manifest has no full.host_version".into())
+        })?;
     let package_url = manifest["full"]["url"]
         .as_str()
         .ok_or_else(|| Error::Other("manifest has no full.url".into()))?
@@ -127,10 +130,12 @@ pub fn versions_in_package(distro: &[u8]) -> Result<(String, String), Error> {
         }
         let mut exe = Vec::with_capacity(entry.size() as usize);
         entry.read_to_end(&mut exe)?;
-        let electron = version_after(&exe, b"Electron/")
-            .ok_or_else(|| Error::Other("no Electron/ version in Discord.exe".into()))?;
-        let chrome = version_after(&exe, b"Chrome/")
-            .ok_or_else(|| Error::Other("no Chrome/ version in Discord.exe".into()))?;
+        let electron = version_after(&exe, b"Electron/").ok_or_else(|| {
+            Error::Other("no Electron/ version in Discord.exe".into())
+        })?;
+        let chrome = version_after(&exe, b"Chrome/").ok_or_else(|| {
+            Error::Other("no Chrome/ version in Discord.exe".into())
+        })?;
         return Ok((electron, chrome));
     }
     Err(Error::Other("package has no files/Discord.exe".into()))

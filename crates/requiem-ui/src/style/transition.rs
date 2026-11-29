@@ -88,7 +88,9 @@ impl Easing {
                 };
                 let dbez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
-                    3.0 * inv * inv * a + 6.0 * inv * s * (b - a) + 3.0 * s * s * (1.0 - b)
+                    3.0 * inv * inv * a
+                        + 6.0 * inv * s * (b - a)
+                        + 3.0 * s * s * (1.0 - b)
                 };
                 let mut s = t;
                 for _ in 0..8 {
@@ -413,8 +415,8 @@ impl NodeTransitions {
             match a.progress(now) {
                 Some(t) => {
                     running = true;
-                    out.transform =
-                        Some(Transform::lerp(a.from, a.to, t)).filter(|t| !t.is_identity());
+                    out.transform = Some(Transform::lerp(a.from, a.to, t))
+                        .filter(|t| !t.is_identity());
                 }
                 None => self.transform = None,
             }

@@ -129,8 +129,9 @@ pub fn swap(
             }
             let old = if target.exists() {
                 let old = old_name(&target);
-                fs::rename(&target, &old)
-                    .map_err(|e| other(format!("cannot move {} aside: {e}", rel.display())))?;
+                fs::rename(&target, &old).map_err(|e| {
+                    other(format!("cannot move {} aside: {e}", rel.display()))
+                })?;
                 Some(
                     old.strip_prefix(install)
                         .expect("under install")
@@ -144,8 +145,9 @@ pub fn swap(
                 target: rel.clone(),
                 old,
             });
-            move_file(&staged.join(&rel), &target)
-                .map_err(|e| other(format!("cannot place {}: {e}", rel.display())))?;
+            move_file(&staged.join(&rel), &target).map_err(|e| {
+                other(format!("cannot place {}: {e}", rel.display()))
+            })?;
         }
         Ok(())
     })();
@@ -169,7 +171,10 @@ pub fn rollback(
         if let Some(old) = &entry.old {
             if let Err(e) = fs::rename(install.join(old), &target) {
                 first_error.get_or_insert_with(|| {
-                    other(format!("cannot restore {}: {e}", entry.target.display()))
+                    other(format!(
+                        "cannot restore {}: {e}",
+                        entry.target.display()
+                    ))
                 });
             }
         }
@@ -219,7 +224,8 @@ pub fn mark_healthy(root: &Path) {
 }
 
 pub fn take_report(root: &Path) -> Option<Report> {
-    let report = serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
+    let report =
+        serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
     let _ = fs::remove_file(root.join(REPORT));
     report
 }

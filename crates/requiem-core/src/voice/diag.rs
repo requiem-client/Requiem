@@ -113,8 +113,13 @@ impl AudioRecording {
             bytes.extend_from_slice(&sample.to_le_bytes());
         }
         match fs::write(&path, bytes) {
-            Ok(()) => log::info!("voice: diagnostic recording saved to {}", path.display()),
-            Err(err) => log::warn!("voice: could not save the diagnostic recording: {err}"),
+            Ok(()) => log::info!(
+                "voice: diagnostic recording saved to {}",
+                path.display()
+            ),
+            Err(err) => log::warn!(
+                "voice: could not save the diagnostic recording: {err}"
+            ),
         }
     }
 }

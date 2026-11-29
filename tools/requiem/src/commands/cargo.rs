@@ -45,7 +45,10 @@ pub async fn cargo(
                 sdk.version,
                 env.ffmpeg
                     .as_ref()
-                    .map_or(String::new(), |f| format!(" · FFmpeg {}", f.display()))
+                    .map_or(String::new(), |f| format!(
+                        " · FFmpeg {}",
+                        f.display()
+                    ))
             ),
             _ => warn(
                 "MSVC or the Windows SDK was not found; building may fail (run `cargo requiem doctor`)",

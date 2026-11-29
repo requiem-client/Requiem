@@ -28,10 +28,11 @@ const INVERSE_DELTA_RAMP_START_PX: f64 = 120.0;
 const INVERSE_DELTA_RAMP_END_PX: f64 = 480.0;
 const INVERSE_DELTA_MIN_DURATION: f64 = 6.0;
 const INVERSE_DELTA_MAX_DURATION: f64 = 12.0;
-const INVERSE_DELTA_SLOPE: f64 = (INVERSE_DELTA_MIN_DURATION - INVERSE_DELTA_MAX_DURATION)
+const INVERSE_DELTA_SLOPE: f64 = (INVERSE_DELTA_MIN_DURATION
+    - INVERSE_DELTA_MAX_DURATION)
     / (INVERSE_DELTA_RAMP_END_PX - INVERSE_DELTA_RAMP_START_PX);
-const INVERSE_DELTA_OFFSET: f64 =
-    INVERSE_DELTA_MAX_DURATION - INVERSE_DELTA_RAMP_START_PX * INVERSE_DELTA_SLOPE;
+const INVERSE_DELTA_OFFSET: f64 = INVERSE_DELTA_MAX_DURATION
+    - INVERSE_DELTA_RAMP_START_PX * INVERSE_DELTA_SLOPE;
 const EPSILON: f64 = 0.01;
 
 const EASE_IN_OUT: (f64, f64, f64, f64) = (0.42, 0.0, 0.58, 1.0);
@@ -254,14 +255,16 @@ impl WheelAnimation {
         }
 
         let velocity = self.velocity(t);
-        let new_duration = segment_duration(new_delta).min(velocity_bound(velocity, new_delta));
+        let new_duration = segment_duration(new_delta)
+            .min(velocity_bound(velocity, new_delta));
         if new_duration < EPSILON {
             self.target = new_target;
             self.total = t;
             return;
         }
 
-        let slope = (velocity * (new_duration / new_delta)).clamp(-1000.0, 1000.0);
+        let slope =
+            (velocity * (new_duration / new_delta)).clamp(-1000.0, 1000.0);
         let (x1, _, x2, y2) = EASE_IN_OUT;
         self.curve = Bezier {
             x1,
@@ -321,7 +324,9 @@ impl SpringScroll {
         vel: f32,
         from: f32,
     ) -> (f32, f32, f32) {
-        let accel = (-SPRING_TENSION * (from - self.target) + -SPRING_FRICTION * vel) / SPRING_MASS;
+        let accel = (-SPRING_TENSION * (from - self.target)
+            + -SPRING_FRICTION * vel)
+            / SPRING_MASS;
         let vel = vel + accel * SPRING_STEP;
         (from + vel * SPRING_STEP, vel, accel)
     }
@@ -333,8 +338,10 @@ impl SpringScroll {
         let Some(last) = self.last.replace(now) else {
             return (self.from, false);
         };
-        self.accumulator =
-            ((now.saturating_duration_since(last)).as_secs_f32() + self.accumulator).min(2.0);
+        self.accumulator = ((now.saturating_duration_since(last))
+            .as_secs_f32()
+            + self.accumulator)
+            .min(2.0);
         while self.accumulator > SPRING_STEP {
             self.accumulator -= SPRING_STEP;
             let (from, vel, accel) = self.updates(self.vel, self.from);
@@ -432,7 +439,9 @@ mod tests {
             "the symmetric curve is halfway at half the time"
         );
 
-        assert!(a.value(at(start, 50)) < 25.0 && a.value(at(start, 150)) > 75.0);
+        assert!(
+            a.value(at(start, 50)) < 25.0 && a.value(at(start, 150)) > 75.0
+        );
         assert!(!a.finished(at(start, 199)));
         assert!(a.finished(at(start, 200)));
         assert_eq!(a.value(at(start, 200)), 100.0);
@@ -456,7 +465,11 @@ mod tests {
         let down = WheelAnimation::new(0.0, 100.0, start);
         let up = WheelAnimation::new(500.0, 400.0, start);
         for ms in [20, 60, 100, 140, 180] {
-            assert!((down.value(at(start, ms)) - (500.0 - up.value(at(start, ms)))).abs() < 0.001);
+            assert!(
+                (down.value(at(start, ms)) - (500.0 - up.value(at(start, ms))))
+                    .abs()
+                    < 0.001
+            );
         }
     }
 
@@ -472,8 +485,14 @@ mod tests {
             "position is continuous across the retarget ({before} -> {after})"
         );
         assert_eq!(a.target(), 200.0);
-        assert_eq!(a.value(at(start, 5000)), 200.0, "it ends on the new target");
-        assert!(a.value(at(start, 400)) <= 200.0 && a.value(at(start, 400)) > 100.0);
+        assert_eq!(
+            a.value(at(start, 5000)),
+            200.0,
+            "it ends on the new target"
+        );
+        assert!(
+            a.value(at(start, 400)) <= 200.0 && a.value(at(start, 400)) > 100.0
+        );
     }
 
     #[test]

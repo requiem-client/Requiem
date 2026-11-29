@@ -414,7 +414,9 @@ fn run_splash_helper() -> SplashOutcome {
         Ok(status) => match status.code() {
             Some(splash::EXIT_READY) => SplashOutcome::Ready,
             Some(splash::EXIT_QUIT) => SplashOutcome::Quit,
-            other => SplashOutcome::Unavailable(format!("exit status {other:?}")),
+            other => {
+                SplashOutcome::Unavailable(format!("exit status {other:?}"))
+            }
         },
         Err(e) => SplashOutcome::Unavailable(e.to_string()),
     }
@@ -426,13 +428,16 @@ fn load_assets(runtime: &Runtime) -> Result<bool, RunError> {
     let config = requiem::assets_config();
 
     runtime.block_on(properties::refresh_identity());
-    let http = rest::build_client().map_err(|e| RunError::Assets(e.to_string()))?;
+    let http =
+        rest::build_client().map_err(|e| RunError::Assets(e.to_string()))?;
     if runtime.block_on(assets::needs_splash(&http, &config)) {
         match run_splash_helper() {
             SplashOutcome::Ready => {}
             SplashOutcome::Quit => return Ok(false),
             SplashOutcome::Unavailable(why) => {
-                log::warn!("the splash screen could not run ({why}); loading assets without it")
+                log::warn!(
+                    "the splash screen could not run ({why}); loading assets without it"
+                )
             }
         }
     }
@@ -483,7 +488,8 @@ fn run() -> Result<(), RunError> {
     }
     let initial_session = stored_session(&instances);
 
-    let plugin_wake: Arc<Mutex<Option<EventLoopProxy<AppEvent>>>> = Arc::new(Mutex::new(None));
+    let plugin_wake: Arc<Mutex<Option<EventLoopProxy<AppEvent>>>> =
+        Arc::new(Mutex::new(None));
     if let Some(dir) = plugins::default_dir() {
         let slot = plugin_wake.clone();
         plugins::init(dir, move || {
@@ -510,8 +516,10 @@ fn run() -> Result<(), RunError> {
     let (signals, arm_custom_status_expiry) =
         boot::wire_callbacks(signals, &state, &services, &senders);
 
-    let ui_effects: Rc<RefCell<Vec<requiem_ui_signal::Effect>>> = Rc::new(RefCell::new(Vec::new()));
-    let current_session: Rc<RefCell<Option<ActiveSession>>> = Rc::new(RefCell::new(None));
+    let ui_effects: Rc<RefCell<Vec<requiem_ui_signal::Effect>>> =
+        Rc::new(RefCell::new(Vec::new()));
+    let current_session: Rc<RefCell<Option<ActiveSession>>> =
+        Rc::new(RefCell::new(None));
     let runtime = Arc::new(runtime);
 
     let start_session = boot::make_start_session(SessionEnv {
@@ -544,9 +552,11 @@ fn run() -> Result<(), RunError> {
         },
     };
 
-    let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+    let mut tree =
+        WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
     if initial_session.is_none() {
-        *ui_effects.borrow_mut() = features_auth::mount(&mut tree, &auth_state, &auth_ctx);
+        *ui_effects.borrow_mut() =
+            features_auth::mount(&mut tree, &auth_state, &auth_ctx);
     }
 
     let end_session = boot::make_end_session(LogoutEnv {
@@ -655,7 +665,8 @@ fn spawn_gateway_spoof(
         let mut seen = None;
         loop {
             tokio_time::sleep(Duration::from_millis(500)).await;
-            let Ok(modified) = fs::metadata(&path).and_then(|m| m.modified()) else {
+            let Ok(modified) = fs::metadata(&path).and_then(|m| m.modified())
+            else {
                 continue;
             };
             if seen.replace(modified) == Some(modified) {
@@ -664,20 +675,22 @@ fn spawn_gateway_spoof(
             let Ok(text) = fs::read_to_string(&path) else {
                 continue;
             };
-            let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
+            let Ok(value) = serde_json::from_str::<serde_json::Value>(&text)
+            else {
                 log::warn!("spoof gateway file is not valid JSON");
                 continue;
             };
-            let (Some(name), Some(data)) = (value["t"].as_str(), value.get("d")) else {
+            let (Some(name), Some(data)) =
+                (value["t"].as_str(), value.get("d"))
+            else {
                 continue;
             };
             let Ok(raw) = RawValue::from_string(data.to_string()) else {
                 continue;
             };
-            let _ = proxy.send_event(AppEvent::Gateway(GatewayEvent::from_raw(
-                name.to_string(),
-                raw,
-            )));
+            let _ = proxy.send_event(AppEvent::Gateway(
+                GatewayEvent::from_raw(name.to_string(), raw),
+            ));
         }
     });
 }
@@ -698,7 +711,8 @@ async fn background_main(
         spawn_gateway_spoof(path.into(), proxy.clone());
     }
 
-    let (gateway_tx, mut gateway_rx) = mpsc::unbounded_channel::<serde_json::Value>();
+    let (gateway_tx, mut gateway_rx) =
+        mpsc::unbounded_channel::<serde_json::Value>();
     gateway::guild_subscriptions::set_outgoing(gateway_tx.clone());
 
     voice::init(gateway_tx.clone(), http.client().clone());
@@ -719,7 +733,11 @@ async fn background_main(
         let http = http.clone();
         spawn_tracked(&tasks, async move {
             while let Some(channel) = typing_rx.recv().await {
-                let _ = rest::endpoints::channels::send_typing(&http, Id::new(channel)).await;
+                let _ = rest::endpoints::channels::send_typing(
+                    &http,
+                    Id::new(channel),
+                )
+                .await;
             }
         });
     }
@@ -785,7 +803,9 @@ async fn background_main(
                 }
                 other => {
                     if let Err(err) = &other {
-                        log::warn!("gateway connection ended: {err}; reconnecting");
+                        log::warn!(
+                            "gateway connection ended: {err}; reconnecting"
+                        );
                     }
 
                     let wait = reconnect_backoff.fail(None);
@@ -808,8 +828,9 @@ async fn background_main(
         send_uploads(http.clone(), proxy.clone(), receivers.upload_rx.clone()),
     );
 
-    let channel_guild_index: Arc<Mutex<HashMap<Id<ChannelMarker>, Id<GuildMarker>>>> =
-        Arc::new(Mutex::new(HashMap::new()));
+    let channel_guild_index: Arc<
+        Mutex<HashMap<Id<ChannelMarker>, Id<GuildMarker>>>,
+    > = Arc::new(Mutex::new(HashMap::new()));
 
     let fetched_history: Arc<Mutex<HashSet<Id<ChannelMarker>>>> =
         Arc::new(Mutex::new(HashSet::new()));
@@ -827,7 +848,11 @@ async fn background_main(
     );
     spawn_tracked(
         &tasks,
-        handle_gif_queries(http.clone(), proxy.clone(), receivers.gif_query_rx.clone()),
+        handle_gif_queries(
+            http.clone(),
+            proxy.clone(),
+            receivers.gif_query_rx.clone(),
+        ),
     );
     spawn_tracked(
         &tasks,
@@ -868,7 +893,9 @@ async fn background_main(
                 .and_then(rest::endpoints::user_settings::status_from_base64)
                 .unwrap_or_default();
             let custom = proto
-                .and_then(rest::endpoints::user_settings::custom_status_from_base64)
+                .and_then(
+                    rest::endpoints::user_settings::custom_status_from_base64,
+                )
                 .filter(|c| !c.is_expired(time::now_ms()));
 
             presence_local::connection_open(stored, custom);
@@ -889,9 +916,10 @@ fn notify_incoming_message(
         window_focused: properties::app_focused(),
         selected_channel: selected,
     };
-    let outcome = decide::on_message_create(state, event, &context, |message| {
-        toasts::avatar_url(message)
-    });
+    let outcome =
+        decide::on_message_create(state, event, &context, |message| {
+            toasts::avatar_url(message)
+        });
     if outcome != Outcome::Nothing
         && !context.window_focused
         && notification_settings::get().taskbar_flash
@@ -922,7 +950,10 @@ fn notify_incoming_message(
                                 let discriminator = state
                                     .users
                                     .get(notification.author_id)
-                                    .map_or_else(|| "0".to_string(), |user| user.discriminator);
+                                    .map_or_else(
+                                        || "0".to_string(),
+                                        |user| user.discriminator,
+                                    );
                                 let color = ui::default_avatar_color(
                                     notification.author_id,
                                     &discriminator,
@@ -943,12 +974,16 @@ fn notify_incoming_message(
                                 })
                             });
                             let image = bytes.and_then(|bytes| {
-                                skia_safe::Image::from_encoded(skia_safe::Data::new_copy(&bytes))
+                                skia_safe::Image::from_encoded(
+                                    skia_safe::Data::new_copy(&bytes),
+                                )
                             });
                             toasts::show(&notification, image.as_ref());
                         });
                     }
-                    (avatar, _, _) => toasts::show(&notification, avatar.as_ref()),
+                    (avatar, _, _) => {
+                        toasts::show(&notification, avatar.as_ref())
+                    }
                 }
             }
         }
@@ -1042,11 +1077,15 @@ async fn handle_status_changes(
         presence_local::set(update.status, update.custom.clone());
         let saved = match update.changed {
             PresenceField::Status => {
-                rest::endpoints::user_settings::set_status(&http, update.status).await
+                rest::endpoints::user_settings::set_status(&http, update.status)
+                    .await
             }
             PresenceField::CustomStatus => {
-                rest::endpoints::user_settings::set_custom_status(&http, update.custom.as_ref())
-                    .await
+                rest::endpoints::user_settings::set_custom_status(
+                    &http,
+                    update.custom.as_ref(),
+                )
+                .await
             }
         };
         if let Err(err) = saved {
@@ -1069,7 +1108,9 @@ fn restore_composer_text(
     if text.is_empty() {
         return;
     }
-    if ui::displayed_channel(state, selected.peek()).map(|c| c.id) != Some(channel_id) {
+    if ui::displayed_channel(state, selected.peek()).map(|c| c.id)
+        != Some(channel_id)
+    {
         if state.drafts.text(channel_id).is_empty() {
             state.drafts.set(channel_id, &text);
         }
@@ -1099,11 +1140,20 @@ async fn send_composed_messages(
     let mut compose_rx = compose_rx.lock().await;
     while let Some((channel_id, content)) = compose_rx.recv().await {
         let reply = reply::take_outgoing(channel_id);
-        match rest::endpoints::messages::send_reply(&http, channel_id, &content, reply.as_ref())
-            .await
+        match rest::endpoints::messages::send_reply(
+            &http,
+            channel_id,
+            &content,
+            reply.as_ref(),
+        )
+        .await
         {
-            Err(err @ rest::RestError::CancelledByPlugin { .. }) => log::info!("{err}"),
-            Err(err) => log::warn!("failed to send message to channel {channel_id}: {err}"),
+            Err(err @ rest::RestError::CancelledByPlugin { .. }) => {
+                log::info!("{err}")
+            }
+            Err(err) => log::warn!(
+                "failed to send message to channel {channel_id}: {err}"
+            ),
             Ok(_) => {}
         }
     }
@@ -1124,7 +1174,8 @@ async fn send_uploads(
                 content,
                 files,
             } => {
-                let (http, proxy, done) = (http.clone(), proxy.clone(), running.clone());
+                let (http, proxy, done) =
+                    (http.clone(), proxy.clone(), running.clone());
                 let task = tokio::spawn(async move {
                     let last_sent = Arc::new(Mutex::new(0u64));
                     let on_progress: Arc<dyn Fn(UploadProgress) + Send + Sync> = {
@@ -1141,7 +1192,11 @@ async fn send_uploads(
                                 return;
                             }
                             *last = progress.sent.max(1);
-                            let _ = proxy.send_event(AppEvent::UploadProgress { nonce, progress });
+                            let _ =
+                                proxy.send_event(AppEvent::UploadProgress {
+                                    nonce,
+                                    progress,
+                                });
                         })
                     };
                     let event = match uploads::upload_and_send(
@@ -1193,7 +1248,10 @@ async fn send_uploads(
                 let http = http.clone();
                 tokio::spawn(async move {
                     if let Err(err) =
-                        rest::endpoints::attachments::delete_upload(&http, &name).await
+                        rest::endpoints::attachments::delete_upload(
+                            &http, &name,
+                        )
+                        .await
                     {
                         log::warn!("failed to delete upload {name}: {err}");
                     }
@@ -1208,7 +1266,9 @@ async fn handle_channel_selection(
     proxy: EventLoopProxy<AppEvent>,
     select_rx: SharedRx<Id<ChannelMarker>>,
     gateway_tx: mpsc::UnboundedSender<serde_json::Value>,
-    channel_guild_index: Arc<Mutex<HashMap<Id<ChannelMarker>, Id<GuildMarker>>>>,
+    channel_guild_index: Arc<
+        Mutex<HashMap<Id<ChannelMarker>, Id<GuildMarker>>>,
+    >,
     fetched_history: Arc<Mutex<HashSet<Id<ChannelMarker>>>>,
 ) {
     let mut select_rx = select_rx.lock().await;
@@ -1257,7 +1317,9 @@ async fn handle_channel_selection(
                 });
             }
             Err(err) => {
-                log::warn!("failed to fetch channel history for channel {channel_id}: {err}")
+                log::warn!(
+                    "failed to fetch channel history for channel {channel_id}: {err}"
+                )
             }
         }
     }
@@ -1271,23 +1333,36 @@ async fn handle_gif_queries(
     let mut gif_query_rx = gif_query_rx.lock().await;
     while let Some(query) = gif_query_rx.recv().await {
         match query {
-            GifQuery::Trending => match rest::endpoints::gifs::get_trending(&http).await {
-                Ok(trending) => {
-                    let _ = proxy.send_event(AppEvent::GifTrending(trending));
-                }
-                Err(err) => log::warn!("failed to fetch trending GIFs: {err}"),
-            },
-            GifQuery::LoadFavorites => {
-                match rest::endpoints::favorite_gifs::get_favorite_gifs(&http).await {
-                    Ok(favorites) => {
-                        let _ = proxy.send_event(AppEvent::GifFavorites(favorites));
+            GifQuery::Trending => {
+                match rest::endpoints::gifs::get_trending(&http).await {
+                    Ok(trending) => {
+                        let _ =
+                            proxy.send_event(AppEvent::GifTrending(trending));
                     }
-                    Err(err) => log::warn!("failed to load favorite GIFs: {err}"),
+                    Err(err) => {
+                        log::warn!("failed to fetch trending GIFs: {err}")
+                    }
+                }
+            }
+            GifQuery::LoadFavorites => {
+                match rest::endpoints::favorite_gifs::get_favorite_gifs(&http)
+                    .await
+                {
+                    Ok(favorites) => {
+                        let _ =
+                            proxy.send_event(AppEvent::GifFavorites(favorites));
+                    }
+                    Err(err) => {
+                        log::warn!("failed to load favorite GIFs: {err}")
+                    }
                 }
             }
             GifQuery::SaveFavorites(favorites) => {
                 if let Err(err) =
-                    rest::endpoints::favorite_gifs::set_favorite_gifs(&http, &favorites).await
+                    rest::endpoints::favorite_gifs::set_favorite_gifs(
+                        &http, &favorites,
+                    )
+                    .await
                 {
                     log::warn!("failed to save favorite GIFs: {err}");
                 }
@@ -1298,9 +1373,12 @@ async fn handle_gif_queries(
                 }
                 match rest::endpoints::gifs::search_gifs(&http, &query).await {
                     Ok(results) => {
-                        let _ = proxy.send_event(AppEvent::GifSearchResults(results));
+                        let _ = proxy
+                            .send_event(AppEvent::GifSearchResults(results));
                     }
-                    Err(err) => log::warn!("failed to search GIFs for {query:?}: {err}"),
+                    Err(err) => {
+                        log::warn!("failed to search GIFs for {query:?}: {err}")
+                    }
                 }
             }
         }
@@ -1312,7 +1390,10 @@ fn subscribe_to_member_list(
     guild_id: Id<GuildMarker>,
     channel_id: Id<ChannelMarker>,
 ) {
-    gateway::guild_subscriptions::select_channel(guild_id.get(), channel_id.get());
+    gateway::guild_subscriptions::select_channel(
+        guild_id.get(),
+        channel_id.get(),
+    );
 }
 
 fn init_log() {
@@ -1388,7 +1469,9 @@ impl io::Write for LogTee {
 fn app_log_file() -> (Option<PathBuf>, Option<fs::File>) {
     let path = env::var_os("REQUIEM_LOG_FILE")
         .map(PathBuf::from)
-        .or_else(|| prefs::config_dir().map(|dir| dir.join("logs").join("requiem.log")));
+        .or_else(|| {
+            prefs::config_dir().map(|dir| dir.join("logs").join("requiem.log"))
+        });
     let Some(path) = path else {
         return (None, None);
     };

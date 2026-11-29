@@ -22,7 +22,9 @@ fn pool() -> &'static Pool {
             jobs: Mutex::new(Vec::new()),
             wake: Condvar::new(),
         }));
-        let workers = (thread::available_parallelism().map_or(4, |n| n.get()) / 2).clamp(2, 4);
+        let workers = (thread::available_parallelism().map_or(4, |n| n.get())
+            / 2)
+        .clamp(2, 4);
         for index in 0..workers {
             let spawned = Builder::new()
                 .name(format!("decode-{index}"))

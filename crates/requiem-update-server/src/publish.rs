@@ -57,8 +57,9 @@ pub async fn put_release(
     content_length: Option<u64>,
     body: Body,
 ) -> Result<Outcome, ApiError> {
-    store::release_version(version)
-        .ok_or_else(|| ApiError::bad("the version must be a semantic version"))?;
+    store::release_version(version).ok_or_else(|| {
+        ApiError::bad("the version must be a semantic version")
+    })?;
     if !store::release_name_ok(name) {
         return Err(ApiError::bad(
             "the file name must be letters, digits, '.', '_' and '-', ending in .zip or .exe",
@@ -102,7 +103,9 @@ pub async fn put_release(
     }
     let (sha, size) = (received.sha256.clone(), received.size);
     store::commit(&received.tmp, &dest).await?;
-    log::info!("published release file {version}/{name} ({size} bytes, sha256 {sha})");
+    log::info!(
+        "published release file {version}/{name} ({size} bytes, sha256 {sha})"
+    );
     ok(
         StatusCode::CREATED,
         format!("published {size} bytes, sha256 {sha}"),
@@ -119,8 +122,9 @@ pub async fn put_part(
     content_length: Option<u64>,
     body: Body,
 ) -> Result<Outcome, ApiError> {
-    store::release_version(version)
-        .ok_or_else(|| ApiError::bad("the version must be a semantic version"))?;
+    store::release_version(version).ok_or_else(|| {
+        ApiError::bad("the version must be a semantic version")
+    })?;
     if !store::release_name_ok(name) {
         return Err(ApiError::bad(
             "the file name must be letters, digits, '.', '_' and '-', ending in .zip or .exe",
@@ -130,10 +134,14 @@ pub async fn put_part(
         .parse()
         .ok()
         .filter(|i| *i < MAX_PARTS)
-        .ok_or_else(|| ApiError::bad("the part number must be a number below 10000"))?;
+        .ok_or_else(|| {
+            ApiError::bad("the part number must be a number below 10000")
+        })?;
     let max = state.config().max_part_bytes;
     if content_length.is_some_and(|len| len > max) {
-        return Err(ApiError::TooLarge(format!("a part is at most {max} bytes")));
+        return Err(ApiError::TooLarge(format!(
+            "a part is at most {max} bytes"
+        )));
     }
     let received = store::receive(&state.config().root, body, max).await?;
     if received.size == 0 {
@@ -143,7 +151,8 @@ pub async fn put_part(
     let size = received.size;
     store::commit(
         &received.tmp,
-        &store::parts_dir(&state.config().root, version, name).join(format!("{index:05}")),
+        &store::parts_dir(&state.config().root, version, name)
+            .join(format!("{index:05}")),
     )
     .await?;
     ok(
@@ -165,15 +174,17 @@ pub async fn complete_parts(
     name: &str,
     body: Body,
 ) -> Result<Outcome, ApiError> {
-    store::release_version(version)
-        .ok_or_else(|| ApiError::bad("the version must be a semantic version"))?;
+    store::release_version(version).ok_or_else(|| {
+        ApiError::bad("the version must be a semantic version")
+    })?;
     if !store::release_name_ok(name) {
         return Err(ApiError::bad(
             "the file name must be letters, digits, '.', '_' and '-', ending in .zip or .exe",
         ));
     }
-    let request: Complete = serde_json::from_slice(&store::read_capped(body, 4096).await?)
-        .map_err(|e| ApiError::bad(format!("unreadable request: {e}")))?;
+    let request: Complete =
+        serde_json::from_slice(&store::read_capped(body, 4096).await?)
+            .map_err(|e| ApiError::bad(format!("unreadable request: {e}")))?;
     if request.parts == 0
         || request.parts > MAX_PARTS
         || request.size == 0
@@ -219,7 +230,9 @@ pub async fn complete_parts(
         let path = parts_dir.join(format!("{index:05}"));
         let len = fs::metadata(&path)
             .await
-            .map_err(|_| ApiError::bad(format!("part {index} has not been uploaded")))?
+            .map_err(|_| {
+                ApiError::bad(format!("part {index} has not been uploaded"))
+            })?
             .len();
         total += len;
         parts.push(path);
@@ -266,11 +279,17 @@ pub async fn put_feed(
     let target = store::feed_target(file)
         .ok_or_else(|| ApiError::bad("the file must be named <target>.json"))?;
     let bytes = store::read_capped(body, MAX_DOCUMENT).await?;
-    let text = str::from_utf8(&bytes).map_err(|_| ApiError::bad("not UTF-8"))?;
-    let signed = Signed::parse(text).map_err(|e| ApiError::bad(e.to_string()))?;
+    let text =
+        str::from_utf8(&bytes).map_err(|_| ApiError::bad("not UTF-8"))?;
+    let signed =
+        Signed::parse(text).map_err(|e| ApiError::bad(e.to_string()))?;
     let payload = signed
         .verify(state.keys(), KIND_UPDATE)
-        .map_err(|e| ApiError::bad(format!("the feed is not signed by a trusted key: {e}")))?;
+        .map_err(|e| {
+            ApiError::bad(format!(
+                "the feed is not signed by a trusted key: {e}"
+            ))
+        })?;
     let manifest: UpdateManifest = serde_json::from_str(payload)
         .map_err(|e| ApiError::bad(format!("unreadable feed: {e}")))?;
 
@@ -285,7 +304,9 @@ pub async fn put_feed(
     let last_serial = match fs::read_to_string(&path).await {
         Ok(existing) => Signed::parse(&existing)
             .ok()
-            .and_then(|s| serde_json::from_str::<UpdateManifest>(&s.payload).ok())
+            .and_then(|s| {
+                serde_json::from_str::<UpdateManifest>(&s.payload).ok()
+            })
             .map_or(0, |m| m.serial),
         Err(_) => 0,
     };
@@ -299,7 +320,9 @@ pub async fn put_feed(
         last_serial,
     }) {
         Ok(Decision::Update { .. }) => {}
-        Ok(Decision::UpToDate) => return Err(ApiError::bad("the version must be above 0.0.0")),
+        Ok(Decision::UpToDate) => {
+            return Err(ApiError::bad("the version must be above 0.0.0"));
+        }
         Err(Error::OlderThanSeen { found, seen }) => {
             return Err(ApiError::Conflict(format!(
                 "serial {found} is older than the published {seen}"
@@ -317,9 +340,15 @@ pub async fn put_feed(
         {
             let (version, name) = url[own.len()..]
                 .split_once('/')
-                .ok_or_else(|| ApiError::bad(format!("{url} is not a release file")))?;
-            if store::release_version(version).is_none() || !store::release_name_ok(name) {
-                return Err(ApiError::bad(format!("{url} is not a release file")));
+                .ok_or_else(|| {
+                    ApiError::bad(format!("{url} is not a release file"))
+                })?;
+            if store::release_version(version).is_none()
+                || !store::release_name_ok(name)
+            {
+                return Err(ApiError::bad(format!(
+                    "{url} is not a release file"
+                )));
             }
             let file = state
                 .config()
@@ -330,7 +359,9 @@ pub async fn put_feed(
                 .join(name);
             let (hash, size) = store::file_hash(&file)
                 .await
-                .map_err(|_| ApiError::bad(format!("{url} has not been uploaded")))?;
+                .map_err(|_| {
+                    ApiError::bad(format!("{url} has not been uploaded"))
+                })?;
             if hash != artifact.sha256 || size != artifact.size {
                 return Err(ApiError::bad(format!(
                     "{url} does not match the hash and size in the feed"
@@ -359,11 +390,17 @@ pub async fn put_identity(
     body: Body,
 ) -> Result<Outcome, ApiError> {
     let bytes = store::read_capped(body, MAX_DOCUMENT).await?;
-    let text = str::from_utf8(&bytes).map_err(|_| ApiError::bad("not UTF-8"))?;
-    let signed = Signed::parse(text).map_err(|e| ApiError::bad(e.to_string()))?;
+    let text =
+        str::from_utf8(&bytes).map_err(|_| ApiError::bad("not UTF-8"))?;
+    let signed =
+        Signed::parse(text).map_err(|e| ApiError::bad(e.to_string()))?;
     let payload = signed
         .verify(state.keys(), KIND_IDENTITY)
-        .map_err(|e| ApiError::bad(format!("the identity is not signed by a trusted key: {e}")))?;
+        .map_err(|e| {
+            ApiError::bad(format!(
+                "the identity is not signed by a trusted key: {e}"
+            ))
+        })?;
     let identity: serde_json::Value = serde_json::from_str(payload)
         .map_err(|e| ApiError::bad(format!("unreadable identity: {e}")))?;
     for platform in ["windows", "linux", "osx"] {
@@ -375,7 +412,9 @@ pub async fn put_identity(
                 v.as_str()
                     .is_some_and(|s| !s.is_empty())
             }) {
-                return Err(ApiError::bad(format!("`{platform}` has no `{field}`")));
+                return Err(ApiError::bad(format!(
+                    "`{platform}` has no `{field}`"
+                )));
             }
         }
     }

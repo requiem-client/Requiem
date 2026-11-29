@@ -42,7 +42,8 @@ fn key() -> SigningKey {
 }
 
 fn root(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("requiem-update-server-{name}-{}", process::id()));
+    let d = env::temp_dir()
+        .join(format!("requiem-update-server-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -53,7 +54,9 @@ fn app(
     max_release: u64,
 ) -> (axum::Router, PathBuf) {
     let root = root(name);
-    let keys = KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())]).unwrap();
+    let keys =
+        KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())])
+            .unwrap();
     let state = AppState::new(
         Config {
             root: root.clone(),
@@ -131,7 +134,8 @@ fn manifest(
             size: zip.len() as u64,
             urls: vec![
                 format!("{BASE}/v1/releases/1.2.0/app.zip"),
-                "https://github.com/o/r/releases/download/v1.2.0/app.zip".into(),
+                "https://github.com/o/r/releases/download/v1.2.0/app.zip"
+                    .into(),
             ],
         }],
     }
@@ -238,7 +242,8 @@ async fn a_feed_goes_live_only_after_the_zip_it_names_is_there_and_matches() {
     let (app, _) = app("feed", 1 << 20);
     let zip = zip_bytes();
 
-    let (status, message) = put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
+    let (status, message) =
+        put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{message}");
     assert!(message.contains("has not been uploaded"), "{message}");
 
@@ -250,7 +255,8 @@ async fn a_feed_goes_live_only_after_the_zip_it_names_is_there_and_matches() {
     assert_eq!(status, StatusCode::BAD_REQUEST, "{message}");
     assert!(message.contains("does not match"), "{message}");
 
-    let (status, message) = put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
+    let (status, message) =
+        put(&app, FEED, signed_feed(&manifest(&zip, 1, FAR))).await;
     assert_eq!(status, StatusCode::OK, "{message}");
     let (status, served) = send(&app, Method::GET, FEED, None, vec![]).await;
     assert_eq!(status, StatusCode::OK);
@@ -346,7 +352,9 @@ async fn feeds_that_are_not_acceptable_are_refused_and_the_live_one_stays() {
 async fn the_identity_is_checked_and_served() {
     let (app, _) = app("identity", 1 << 20);
     let platform = r#"{"host_version":"1.0.1","native_build_number":1,"electron_version":"42.0.0","chrome_version":"148.0.0.0"}"#;
-    let good = format!(r#"{{"windows":{platform},"linux":{platform},"osx":{platform}}}"#);
+    let good = format!(
+        r#"{{"windows":{platform},"linux":{platform},"osx":{platform}}}"#
+    );
     let signed = |payload: &str, kind: &str| {
         Signed::sign_text(kind, payload.to_string(), "k", &key())
             .to_json()
@@ -404,9 +412,11 @@ async fn the_identity_is_checked_and_served() {
 #[tokio::test]
 async fn keys_json_lists_the_trusted_keys() {
     let (app, _) = app("keys", 1 << 20);
-    let (status, body) = send(&app, Method::GET, "/api/v1/keys.json", None, vec![]).await;
+    let (status, body) =
+        send(&app, Method::GET, "/api/v1/keys.json", None, vec![]).await;
     assert_eq!(status, StatusCode::OK);
-    let doc: requiem_update::KeysDocument = serde_json::from_slice(&body).unwrap();
+    let doc: requiem_update::KeysDocument =
+        serde_json::from_slice(&body).unwrap();
     assert_eq!(doc.keys, vec![KeyEntry::new("k", &key().verifying_key())]);
 }
 
@@ -423,9 +433,14 @@ async fn paths_cannot_escape_or_reach_other_things() {
         "/api/.tmp/x",
     ] {
         let (status, body) = send(&app, Method::GET, path, None, vec![]).await;
-        assert_ne!(body, b"private".to_vec(), "{path} leaked a file outside v1");
+        assert_ne!(
+            body,
+            b"private".to_vec(),
+            "{path} leaked a file outside v1"
+        );
         assert!(
-            status == StatusCode::NOT_FOUND || status == StatusCode::BAD_REQUEST,
+            status == StatusCode::NOT_FOUND
+                || status == StatusCode::BAD_REQUEST,
             "{path} -> {status}"
         );
     }
@@ -486,7 +501,9 @@ fn big() -> Vec<u8> {
 
 fn chunked_app(name: &str) -> (axum::Router, PathBuf) {
     let root = root(name);
-    let keys = KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())]).unwrap();
+    let keys =
+        KeySet::from_entries([KeyEntry::new("k", &key().verifying_key())])
+            .unwrap();
 
     let state = AppState::new(
         Config {
@@ -515,7 +532,8 @@ fn complete_body(
 }
 
 #[tokio::test]
-async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_checked() {
+async fn a_release_too_big_for_one_request_is_sent_in_parts_and_joined_and_checked()
+ {
     let (app, root) = chunked_app("chunks");
     let data = big();
 
@@ -633,7 +651,8 @@ async fn parts_are_checked_and_a_wrong_join_publishes_nothing() {
     assert!(!root.join("v1").exists(), "nothing was published");
 
     let mut wrong_size =
-        serde_json::from_slice::<serde_json::Value>(&complete_body(&data, 3)).unwrap();
+        serde_json::from_slice::<serde_json::Value>(&complete_body(&data, 3))
+            .unwrap();
     wrong_size["size"] = serde_json::json!(4999);
     assert_eq!(
         put(&app, COMPLETE, serde_json::to_vec(&wrong_size).unwrap())

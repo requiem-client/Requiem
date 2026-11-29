@@ -163,9 +163,12 @@ impl ModalProps {
         text: impl Into<String>,
     ) -> Self {
         self.title(
-            super::heading::HeadingProps::new(super::heading::HeadingLevel::H1, text)
-                .variant(TextVariant::HEADING_LG_SEMIBOLD)
-                .build(),
+            super::heading::HeadingProps::new(
+                super::heading::HeadingLevel::H1,
+                text,
+            )
+            .variant(TextVariant::HEADING_LG_SEMIBOLD)
+            .build(),
         )
     }
 
@@ -294,7 +297,8 @@ pub fn modal(props: ModalProps) -> Node {
     let mut node = Node::new("div", backdrop_widget)
         .class(classes_modal::MODAL_BACKDROP)
         .child(panel);
-    if list_mode || props.scroll_body || !matches!(props.size, ModalSize::Bare) {
+    if list_mode || props.scroll_body || !matches!(props.size, ModalSize::Bare)
+    {
         node = node.class(classes_modal::MODAL_BACKDROP_PADDED);
     }
 
@@ -323,7 +327,10 @@ fn build_header(
         let close_btn = ButtonWidget::new().with_on_click(move || on_dismiss());
         let close_node = Node::new("button", close_btn)
             .class(classes_modal::MODAL_CLOSE_BTN)
-            .child(icon(icons::X_LARGE, TEXT_SECONDARY).class(classes_modal::MODAL_CLOSE_ICON));
+            .child(
+                icon(icons::X_LARGE, TEXT_SECONDARY)
+                    .class(classes_modal::MODAL_CLOSE_ICON),
+            );
         row = row.child(close_node);
     }
 
@@ -334,8 +341,10 @@ fn build_header(
     if let Some(subtitle) = subtitle {
         let mut subtitle_row = div().class(classes_modal::MODAL_SUBTITLE_ROW);
         if subtitle_icon {
-            subtitle_row = subtitle_row
-                .child(icon(TEXT, TEXT_SECONDARY).class(classes_modal::MODAL_SUBTITLE_ICON));
+            subtitle_row = subtitle_row.child(
+                icon(TEXT, TEXT_SECONDARY)
+                    .class(classes_modal::MODAL_SUBTITLE_ICON),
+            );
         }
         subtitle_row = subtitle_row.child(text(TextProps {
             content: subtitle,
@@ -374,7 +383,10 @@ pub fn modal_search_box(
     div()
         .class(classes_modal::MODAL_SEARCH_BOX)
         .focus_ring_host()
-        .child(icon(icons::MAGNIFYING_GLASS, TEXT_STRONG).class(classes_modal::MODAL_SEARCH_ICON))
+        .child(
+            icon(icons::MAGNIFYING_GLASS, TEXT_STRONG)
+                .class(classes_modal::MODAL_SEARCH_ICON),
+        )
         .child(Node::new("div", input).class(classes_modal::MODAL_SEARCH_INPUT))
 }
 

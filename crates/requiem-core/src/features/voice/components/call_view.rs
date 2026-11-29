@@ -112,7 +112,8 @@ pub fn build(
     let (state, channel, env) = (state.clone(), channel.clone(), env.clone());
     Node::reactive(move || {
         let rtc = state.voice.rtc.get();
-        let in_call = rtc.channel_id == Some(channel.id) && rtc.state != RtcState::Disconnected;
+        let in_call = rtc.channel_id == Some(channel.id)
+            && rtc.state != RtcState::Disconnected;
         if in_call {
             call(&state, guild_id, &channel, &env)
         } else {
@@ -133,11 +134,14 @@ fn avatar(
         .unwrap_or_else(|| "0".into());
     let mut props = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user.and_then(|u| u.avatar.clone()) {
-        let (images, url) = (env.images.clone(), env.backend.avatar_url(user_id, &hash));
+        let (images, url) =
+            (env.images.clone(), env.backend.avatar_url(user_id, &hash));
         if let Some(image) = images.get_or_decode_image(&url) {
             props = props.image(image);
         }
-        props = props.bind_image(env.tick.clone(), move || images.get_or_decode_image(&url));
+        props = props.bind_image(env.tick.clone(), move || {
+            images.get_or_decode_image(&url)
+        });
     }
     props.build().class(class)
 }
@@ -165,8 +169,13 @@ fn prejoin(
         .collect();
     let subtitle = match names.as_slice() {
         [] => requiem_i18n::t!("voice-nobody-in-voice").to_string(),
-        [a] => requiem_i18n::t!("voice-one-in-voice", a = a.clone()).to_string(),
-        [a, b] => requiem_i18n::t!("voice-two-in-voice", a = a.clone(), b = b.clone()).to_string(),
+        [a] => {
+            requiem_i18n::t!("voice-one-in-voice", a = a.clone()).to_string()
+        }
+        [a, b] => {
+            requiem_i18n::t!("voice-two-in-voice", a = a.clone(), b = b.clone())
+                .to_string()
+        }
         [a, rest @ ..] => requiem_i18n::t!(
             "voice-two-in-voice",
             a = a.clone(),
@@ -187,7 +196,8 @@ fn prejoin(
                     cls::CALL_PREJOIN_AVATAR,
                 ));
             if let Some(color) = tile_color(m.user_id, user.as_ref()) {
-                tile = tile.style(format!("background-color: {}", css_color(color)));
+                tile = tile
+                    .style(format!("background-color: {}", css_color(color)));
             }
             tile
         });
@@ -267,10 +277,12 @@ fn call(
             let mut nodes: Vec<Node> = ordered
                 .into_iter()
                 .map(|m| {
-                    let (name, user) = voice_users::display_of(&state, guild_id, m);
+                    let (name, user) =
+                        voice_users::display_of(&state, guild_id, m);
 
-                    let camera =
-                        m.self_video && (Some(m.user_id) == me || video.contains(&m.user_id));
+                    let camera = m.self_video
+                        && (Some(m.user_id) == me
+                            || video.contains(&m.user_id));
                     tile(
                         guild_id,
                         m,
@@ -353,7 +365,10 @@ fn tile(
 
     let mut pill = div().class(cls::CALL_TILE_NAME);
     if voice.is_muted() {
-        pill = pill.child(icon(MICROPHONE_SLASH, Color::WHITE).class(cls::CALL_TILE_NAME_ICON));
+        pill = pill.child(
+            icon(MICROPHONE_SLASH, Color::WHITE)
+                .class(cls::CALL_TILE_NAME_ICON),
+        );
     }
     pill = pill.child(
         TextProps::styled(name.to_string(), TextVariant::TEXT_SM_MEDIUM)
@@ -383,9 +398,14 @@ fn tile(
         let button = ButtonProps::default()
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::CALL_TILE_OPTIONS.to_string()])
-            .on_click_at(move |rect: AbsoluteRect| open_menu(rect.x, rect.y + rect.height + 8.0))
+            .on_click_at(move |rect: AbsoluteRect| {
+                open_menu(rect.x, rect.y + rect.height + 8.0)
+            })
             .build()
-            .child(icon(MORE_HORIZONTAL, Color::WHITE).class(cls::CALL_TILE_OPTIONS_ICON));
+            .child(
+                icon(MORE_HORIZONTAL, Color::WHITE)
+                    .class(cls::CALL_TILE_OPTIONS_ICON),
+            );
         TooltipProps::default()
             .text(requiem_i18n::t!("voice-options").to_string())
             .build(button)
@@ -474,31 +494,33 @@ fn controls(
             edge_icon(FULLSCREEN_ENTER, String::new(), Rc::new(|| {})),
         ]);
 
-    let button =
-        |glyph: Node, label: String, extra: Option<&'static str>, on_click: Rc<dyn Fn()>| {
-            let mut classes = vec![cls::CALL_BUTTON.to_string()];
-            if let Some(extra) = extra {
-                classes.push(extra.to_string());
-            }
-            tip(
-                ButtonProps::default()
-                    .variant(ButtonVariant::Bare)
-                    .extra_classes(classes)
-                    .on_click(move || on_click())
-                    .build()
-                    .child(glyph.class(cls::CALL_GLYPH)),
-                label,
-            )
-        };
+    let button = |glyph: Node,
+                  label: String,
+                  extra: Option<&'static str>,
+                  on_click: Rc<dyn Fn()>| {
+        let mut classes = vec![cls::CALL_BUTTON.to_string()];
+        if let Some(extra) = extra {
+            classes.push(extra.to_string());
+        }
+        tip(
+            ButtonProps::default()
+                .variant(ButtonVariant::Bare)
+                .extra_classes(classes)
+                .on_click(move || on_click())
+                .build()
+                .child(glyph.class(cls::CALL_GLYPH)),
+            label,
+        )
+    };
     let still = |glyph: Icon| {
         div()
             .class(cls::CALL_GLYPH_CENTER)
             .child(icon(glyph, Color::WHITE).class(cls::CALL_BUTTON_ICON))
     };
     let caret = || {
-        div()
-            .class(cls::CALL_CARET)
-            .child(icon(CHEVRON_SMALL_DOWN, Color::WHITE).class(cls::CALL_CARET_ICON))
+        div().class(cls::CALL_CARET).child(
+            icon(CHEVRON_SMALL_DOWN, Color::WHITE).class(cls::CALL_CARET_ICON),
+        )
     };
 
     let mic_color = if env.muted {
@@ -566,7 +588,9 @@ fn controls(
                 ),
                 requiem_i18n::t!("voice-share-screen").to_string(),
                 None,
-                Rc::new(move || voice_control::toggle_stream(guild_id, channel_id)),
+                Rc::new(move || {
+                    voice_control::toggle_stream(guild_id, channel_id)
+                }),
             ),
             button(
                 still(APPS),
@@ -575,7 +599,12 @@ fn controls(
                 Rc::new(|| {}),
             ),
             button(
-                lottie_icon::hover(lottie_icon::SOUNDBOARD, Color::WHITE, Color::WHITE, 20.0),
+                lottie_icon::hover(
+                    lottie_icon::SOUNDBOARD,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                ),
                 requiem_i18n::t!("voice-open-soundboard").to_string(),
                 None,
                 Rc::new(|| {}),
@@ -589,8 +618,13 @@ fn controls(
             .on_click(voice_control::disconnect)
             .build()
             .child(
-                lottie_icon::hover(lottie_icon::END_CALL, Color::WHITE, Color::WHITE, 20.0)
-                    .class(cls::CALL_GLYPH),
+                lottie_icon::hover(
+                    lottie_icon::END_CALL,
+                    Color::WHITE,
+                    Color::WHITE,
+                    20.0,
+                )
+                .class(cls::CALL_GLYPH),
             ),
         requiem_i18n::t!("voice-disconnect").to_string(),
     );
@@ -627,15 +661,20 @@ impl Widget for VideoTile {
                     None,
                 );
                 let data = skia_safe::Data::new_copy(&frame.rgba);
-                *cached = images::raster_from_data(&info, data, frame.width as usize * 4)
-                    .map(|image| (id, image));
+                *cached = images::raster_from_data(
+                    &info,
+                    data,
+                    frame.width as usize * 4,
+                )
+                .map(|image| (id, image));
             }
         }
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         if let Some((_, image)) = self.image.borrow().as_ref() {
-            let scale =
-                (rect.width / image.width() as f32).max(rect.height / image.height() as f32);
-            let (w, h) = (image.width() as f32 * scale, image.height() as f32 * scale);
+            let scale = (rect.width / image.width() as f32)
+                .max(rect.height / image.height() as f32);
+            let (w, h) =
+                (image.width() as f32 * scale, image.height() as f32 * scale);
             let dst = Rect::from_xywh(
                 rect.x + (rect.width - w) / 2.0,
                 rect.y + (rect.height - h) / 2.0,

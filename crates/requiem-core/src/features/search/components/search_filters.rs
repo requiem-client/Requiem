@@ -323,7 +323,10 @@ pub fn build_filters_modal(
         )
         .options(vec![
             SelectOption::new("true", requiem_i18n::t!("search-filters-true")),
-            SelectOption::new("false", requiem_i18n::t!("search-filters-false")),
+            SelectOption::new(
+                "false",
+                requiem_i18n::t!("search-filters-false"),
+            ),
         ])
         .selected(match draft.pinned {
             Some(true) => "true".to_string(),
@@ -347,16 +350,17 @@ pub fn build_filters_modal(
             SelectProps::new(
                 move || {
                     let now = toggler.filters_select.peek();
-                    toggler
-                        .filters_select
-                        .set(if now.as_deref() == Some(key.as_str()) {
+                    toggler.filters_select.set(
+                        if now.as_deref() == Some(key.as_str()) {
                             None
                         } else {
                             Some(key.clone())
-                        });
+                        },
+                    );
                 },
                 move |picked: String| {
-                    let kind = FilterKind::from_keyword(&picked).unwrap_or(FilterKind::Before);
+                    let kind = FilterKind::from_keyword(&picked)
+                        .unwrap_or(FilterKind::Before);
                     if let Some(row) = selecter
                         .filters_dates
                         .borrow_mut()
@@ -371,12 +375,24 @@ pub fn build_filters_modal(
                 },
             )
             .options(vec![
-                SelectOption::new("before", requiem_i18n::t!("search-filters-before")),
-                SelectOption::new("during", requiem_i18n::t!("search-filters-during")),
-                SelectOption::new("after", requiem_i18n::t!("search-filters-after")),
+                SelectOption::new(
+                    "before",
+                    requiem_i18n::t!("search-filters-before"),
+                ),
+                SelectOption::new(
+                    "during",
+                    requiem_i18n::t!("search-filters-during"),
+                ),
+                SelectOption::new(
+                    "after",
+                    requiem_i18n::t!("search-filters-after"),
+                ),
             ])
             .selected(kind.keyword().to_string())
-            .open(search.filters_select.get().as_deref() == Some(open_key.as_str()))
+            .open(
+                search.filters_select.get().as_deref()
+                    == Some(open_key.as_str()),
+            )
             .compact(true)
             .build()
             .class(cls::DATE_KIND)
@@ -404,13 +420,13 @@ pub fn build_filters_modal(
             ])
             .on_click(move || {
                 let now = toggler.filters_select.peek();
-                toggler
-                    .filters_select
-                    .set(if now.as_deref() == Some(toggle_key.as_str()) {
+                toggler.filters_select.set(
+                    if now.as_deref() == Some(toggle_key.as_str()) {
                         None
                     } else {
                         Some(toggle_key.clone())
-                    });
+                    },
+                );
             })
             .build()
             .child(
@@ -419,8 +435,12 @@ pub fn build_filters_modal(
                     .build()
                     .class(cls::DATE_FIELD_TEXT),
             )
-            .child(icon(CALENDAR, ui::TEXT_SECONDARY).class(cls::DATE_FIELD_ICON));
-        let picker = if search.filters_select.get().as_deref() == Some(calendar_key.as_str()) {
+            .child(
+                icon(CALENDAR, ui::TEXT_SECONDARY).class(cls::DATE_FIELD_ICON),
+            );
+        let picker = if search.filters_select.get().as_deref()
+            == Some(calendar_key.as_str())
+        {
             let picked = search.clone();
             search::calendar_panel(
                 search,
@@ -453,7 +473,9 @@ pub fn build_filters_modal(
                 remover.filters_tick.update(|n| *n += 1);
             })
             .build()
-            .child(icon(TRASH, ui::TEXT_SECONDARY).class(cls::DATE_REMOVE_ICON));
+            .child(
+                icon(TRASH, ui::TEXT_SECONDARY).class(cls::DATE_REMOVE_ICON),
+            );
         date_column = date_column.child(
             div()
                 .class(cls::DATE_ROW)
@@ -499,12 +521,16 @@ pub fn build_filters_modal(
         ))
         .child(field(
             &requiem_i18n::t!("search-filters-has"),
-            &requiem_i18n::t!("search-filters-includes-any-of-the-selected-types"),
+            &requiem_i18n::t!(
+                "search-filters-includes-any-of-the-selected-types"
+            ),
             has,
         ))
         .child(field(
             &requiem_i18n::t!("search-filters-mentions"),
-            &requiem_i18n::t!("search-filters-mentions-any-of-the-selected-users"),
+            &requiem_i18n::t!(
+                "search-filters-mentions-any-of-the-selected-users"
+            ),
             mentions,
         ))
         .child(field(

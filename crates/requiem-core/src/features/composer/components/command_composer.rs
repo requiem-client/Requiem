@@ -315,7 +315,9 @@ pub fn plain_redo(
         && HISTORY.with(|h| {
             h.borrow()
                 .get(&channel)
-                .is_some_and(|history| matches!(history.redo.last(), Some(Some(_))))
+                .is_some_and(|history| {
+                    matches!(history.redo.last(), Some(Some(_)))
+                })
         });
     applies && redo(env, channel)
 }
@@ -483,9 +485,15 @@ fn line_text(active: &Active) -> String {
         let slot = &active.slots[index];
         let Some(value) = &slot.value else { continue };
         let shown = match value.mention {
-            Some(MentionKind::User) => format!("<@{}>", value.json.as_str().unwrap_or_default()),
-            Some(MentionKind::Role) => format!("<@&{}>", value.json.as_str().unwrap_or_default()),
-            Some(MentionKind::Channel) => format!("<#{}>", value.json.as_str().unwrap_or_default()),
+            Some(MentionKind::User) => {
+                format!("<@{}>", value.json.as_str().unwrap_or_default())
+            }
+            Some(MentionKind::Role) => {
+                format!("<@&{}>", value.json.as_str().unwrap_or_default())
+            }
+            Some(MentionKind::Channel) => {
+                format!("<#{}>", value.json.as_str().unwrap_or_default())
+            }
             None => value.display.clone(),
         };
         text.push_str(&format!(" {}:{shown}", slot.option.name));
@@ -810,7 +818,9 @@ pub fn bar(
         .extra_classes(vec![cls::CMD_BAR_CLOSE.to_string()])
         .on_click(move || cancel(channel_id))
         .build()
-        .child(icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::CMD_BAR_CLOSE_ICON));
+        .child(
+            icon(CIRCLE_X, ui::TEXT_SECONDARY).class(cls::CMD_BAR_CLOSE_ICON),
+        );
     div().class(cls::CMD_BAR).children([
         div()
             .class(cls::CMD_BAR_INFO)
@@ -843,17 +853,17 @@ pub fn line(
             .fallback_background(colors::BRAND)
             .shape(AvatarShape::Circle)
             .typeface(ctx.fonts.typeface.clone());
-        if let Some(image) = active
-            .app
-            .as_ref()
-            .and_then(|app| {
-                Some(
-                    ctx.env
-                        .backend
-                        .app_icon_url(&app.id.to_string(), app.icon.as_deref()?),
-                )
-            })
-            .and_then(|url| ctx.env.images.get_or_decode_image(&url))
+        if let Some(image) =
+            active
+                .app
+                .as_ref()
+                .and_then(|app| {
+                    Some(ctx.env.backend.app_icon_url(
+                        &app.id.to_string(),
+                        app.icon.as_deref()?,
+                    ))
+                })
+                .and_then(|url| ctx.env.images.get_or_decode_image(&url))
         {
             icon_props = icon_props.image(image);
         }
@@ -919,9 +929,14 @@ pub fn line(
             .child(
                 TextProps::styled(
                     if active.shown().next().is_none() {
-                        requiem_i18n::t!("slash-commands-more-options", count = hidden).to_string()
+                        requiem_i18n::t!(
+                            "slash-commands-more-options",
+                            count = hidden
+                        )
+                        .to_string()
                     } else {
-                        requiem_i18n::t!("slash-commands-more", count = hidden).to_string()
+                        requiem_i18n::t!("slash-commands-more", count = hidden)
+                            .to_string()
                     },
                     TextVariant::TEXT_MD_NORMAL,
                 )
@@ -964,10 +979,13 @@ fn value_node(value: &Filled) -> Node {
                 .build(),
             )
         }
-        None => TextProps::styled(value.display.clone(), TextVariant::TEXT_MD_NORMAL)
-            .line_height(22.0_f32)
-            .color(TEXT_DEFAULT)
-            .build(),
+        None => TextProps::styled(
+            value.display.clone(),
+            TextVariant::TEXT_MD_NORMAL,
+        )
+        .line_height(22.0_f32)
+        .color(TEXT_DEFAULT)
+        .build(),
     }
 }
 
@@ -1045,11 +1063,20 @@ fn live_pill(
     LIVE_TEXT.with(|t| *t.borrow_mut() = initial.clone());
     let initial_text = initial.clone();
 
-    let free_text = slot.option.kind == option_type::STRING && slot.option.choices.is_empty();
+    let free_text = slot.option.kind == option_type::STRING
+        && slot.option.choices.is_empty();
     let (base, triggers) = if free_text {
         (
-            message_list::chat_input_with(field(ctx, initial), Some(ctx.custom_emoji)),
-            message_list::autocomplete_triggers(&ctx.env.state, ctx.channel, ctx.colors, ctx.env),
+            message_list::chat_input_with(
+                field(ctx, initial),
+                Some(ctx.custom_emoji),
+            ),
+            message_list::autocomplete_triggers(
+                &ctx.env.state,
+                ctx.channel,
+                ctx.colors,
+                ctx.env,
+            ),
         )
     } else {
         (field(ctx, initial), value_triggers(ctx, active, index))
@@ -1057,14 +1084,20 @@ fn live_pill(
     let (submit_env, submit_channel) = (env.clone(), channel.clone());
     let input = base
         .autocomplete(triggers)
-        .on_change(|text: &str| LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string()))
+        .on_change(|text: &str| {
+            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string())
+        })
         .key_hook({
             let (history_env, unedited) = (env.clone(), initial_text);
             move |key: NamedKey, _shift: bool, text: &str| match key {
                 NamedKey::SelectAll => select_all_pressed(channel_id, text),
 
-                NamedKey::Undo => text == unedited && undo(&history_env, channel_id),
-                NamedKey::Redo => text == unedited && redo(&history_env, channel_id),
+                NamedKey::Undo => {
+                    text == unedited && undo(&history_env, channel_id)
+                }
+                NamedKey::Redo => {
+                    text == unedited && redo(&history_env, channel_id)
+                }
                 _ => false,
             }
         })
@@ -1074,7 +1107,9 @@ fn live_pill(
         })
         .edge_hook(move |key: NamedKey, _shift: bool, text: &str| match key {
             NamedKey::Tab => {
-                if commit_text(channel_id, index, text) || text.trim().is_empty() {
+                if commit_text(channel_id, index, text)
+                    || text.trim().is_empty()
+                {
                     update(channel_id, |a| a.advance());
                 }
                 true
@@ -1089,7 +1124,11 @@ fn live_pill(
             }
             NamedKey::ArrowLeft | NamedKey::ArrowRight => {
                 commit_text(channel_id, index, text);
-                step_sideways(channel_id, Some(index), key == NamedKey::ArrowLeft);
+                step_sideways(
+                    channel_id,
+                    Some(index),
+                    key == NamedKey::ArrowLeft,
+                );
                 true
             }
             _ => false,
@@ -1131,14 +1170,16 @@ fn tail_input(
             .enumerate()
             .filter(|(_, s)| !s.added && s.option.required == required)
         {
-            let starts_other =
-                !required && missing_required && offers.iter().all(|o| o.section == 1);
+            let starts_other = !required
+                && missing_required
+                && offers.iter().all(|o| o.section == 1);
             offers.push(AutocompleteCandidate {
                 display: s.option.name.clone(),
                 subtitle: Some(s.option.description.clone()),
                 section: if required { 1 } else { 2 },
-                section_label: starts_other
-                    .then(|| requiem_i18n::t!("slash-commands-other-options").to_string()),
+                section_label: starts_other.then(|| {
+                    requiem_i18n::t!("slash-commands-other-options").to_string()
+                }),
                 on_select: Some(Rc::new(move || add_option(channel_id, i))),
                 ..Default::default()
             });
@@ -1235,21 +1276,24 @@ fn value_triggers(
 ) -> Vec<AutocompleteTrigger> {
     let option = &active.slots[index].option;
     let channel_id = ctx.channel.id;
-    let chosen =
-        |display: String, json: Value, mention: Option<MentionKind>| -> Option<Rc<dyn Fn()>> {
-            Some(Rc::new(move || {
-                pick(
-                    channel_id,
-                    index,
-                    Filled {
-                        display: display.clone(),
-                        json: json.clone(),
-                        mention,
-                    },
-                )
-            }))
-        };
-    let options_label = || requiem_i18n::t!("slash-commands-options").to_string();
+    let chosen = |display: String,
+                  json: Value,
+                  mention: Option<MentionKind>|
+     -> Option<Rc<dyn Fn()>> {
+        Some(Rc::new(move || {
+            pick(
+                channel_id,
+                index,
+                Filled {
+                    display: display.clone(),
+                    json: json.clone(),
+                    mention,
+                },
+            )
+        }))
+    };
+    let options_label =
+        || requiem_i18n::t!("slash-commands-options").to_string();
 
     if !option.choices.is_empty() {
         let rows = option
@@ -1363,7 +1407,11 @@ fn value_triggers(
                 .filter_map(|c| Some((c.id, c.name.clone()?)))
                 .map(|(id, name)| AutocompleteCandidate {
                     display: name.clone(),
-                    on_select: chosen(name, json!(id.to_string()), Some(MentionKind::Channel)),
+                    on_select: chosen(
+                        name,
+                        json!(id.to_string()),
+                        Some(MentionKind::Channel),
+                    ),
                     show_trigger: true,
                     ..Default::default()
                 })

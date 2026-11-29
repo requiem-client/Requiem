@@ -41,7 +41,8 @@ impl GatewayEvent {
         name: impl Into<String>,
         data: Value,
     ) -> Self {
-        let raw = serde_json_value::to_raw_value(&data).expect("a Value always serializes");
+        let raw = serde_json_value::to_raw_value(&data)
+            .expect("a Value always serializes");
         Self {
             name: name.into(),
             raw,
@@ -58,8 +59,9 @@ impl GatewayEvent {
     }
 
     pub fn value(&self) -> &Value {
-        self.value
-            .get_or_init(|| serde_json::from_str(self.raw.get()).unwrap_or_default())
+        self.value.get_or_init(|| {
+            serde_json::from_str(self.raw.get()).unwrap_or_default()
+        })
     }
 }
 
@@ -92,8 +94,10 @@ pub fn summarize(
     match name {
         "READY" => ready_summary(&value),
         "GUILD_CREATE" | "GUILD_UPDATE" => guild_summary(&value),
-        "CHANNEL_CREATE" | "CHANNEL_UPDATE" | "CHANNEL_DELETE" | "THREAD_CREATE"
-        | "THREAD_UPDATE" | "THREAD_DELETE" => channel_summary(&value),
+        "CHANNEL_CREATE" | "CHANNEL_UPDATE" | "CHANNEL_DELETE"
+        | "THREAD_CREATE" | "THREAD_UPDATE" | "THREAD_DELETE" => {
+            channel_summary(&value)
+        }
         "VOICE_STATE_UPDATE" => format!(
             "user={} guild={} channel={} session={}",
             id_of(&value, "user_id"),
@@ -111,7 +115,10 @@ pub fn summarize(
                 .unwrap_or("<none>"),
             present(&value, "token")
         ),
-        "STREAM_CREATE" | "STREAM_SERVER_UPDATE" | "STREAM_CLOSE" | "STREAM_DELETE" => {
+        "STREAM_CREATE"
+        | "STREAM_SERVER_UPDATE"
+        | "STREAM_CLOSE"
+        | "STREAM_DELETE" => {
             format!(
                 "key={} endpoint={} token={}",
                 value
@@ -133,34 +140,37 @@ fn ready_summary(value: &Value) -> String {
     let guilds = value
         .get("guilds")
         .and_then(Value::as_array);
-    let (available, unavailable, channels, missing_guild) = guilds.map_or((0, 0, 0, 0), |guilds| {
-        let mut available = 0;
-        let mut unavailable = 0;
-        let mut channels = 0;
-        let mut missing_guild = 0;
-        for guild in guilds {
-            if guild
-                .get("unavailable")
-                .and_then(Value::as_bool)
-                == Some(true)
-                || guild.get("properties").is_none()
-            {
-                unavailable += 1;
-                continue;
+    let (available, unavailable, channels, missing_guild) =
+        guilds.map_or((0, 0, 0, 0), |guilds| {
+            let mut available = 0;
+            let mut unavailable = 0;
+            let mut channels = 0;
+            let mut missing_guild = 0;
+            for guild in guilds {
+                if guild
+                    .get("unavailable")
+                    .and_then(Value::as_bool)
+                    == Some(true)
+                    || guild.get("properties").is_none()
+                {
+                    unavailable += 1;
+                    continue;
+                }
+                available += 1;
+                let list = guild
+                    .get("channels")
+                    .and_then(Value::as_array);
+                channels += list.map_or(0, Vec::len);
+                missing_guild += list.map_or(0, |list| {
+                    list.iter()
+                        .filter(|channel| {
+                            id_of(channel, "guild_id") == "<none>"
+                        })
+                        .count()
+                });
             }
-            available += 1;
-            let list = guild
-                .get("channels")
-                .and_then(Value::as_array);
-            channels += list.map_or(0, Vec::len);
-            missing_guild += list.map_or(0, |list| {
-                list.iter()
-                    .filter(|channel| id_of(channel, "guild_id") == "<none>")
-                    .count()
-            });
-        }
-        (available, unavailable, channels, missing_guild)
-    });
+            (available, unavailable, channels, missing_guild)
+        });
     let private = value
         .get("private_channels")
         .and_then(Value::as_array)

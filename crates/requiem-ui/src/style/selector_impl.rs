@@ -327,7 +327,9 @@ impl<'a> selectors::Element for ElementRef<'a> {
         case_sensitivity: CaseSensitivity,
     ) -> bool {
         match &self.tree.nodes[self.id].dom_id {
-            Some(dom_id) => case_sensitivity.eq(dom_id.as_bytes(), id.0.as_bytes()),
+            Some(dom_id) => {
+                case_sensitivity.eq(dom_id.as_bytes(), id.0.as_bytes())
+            }
             None => false,
         }
     }

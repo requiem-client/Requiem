@@ -18,7 +18,11 @@ pub fn sync_version(
 ) {
     #[cfg(windows)]
     {
-        let changed = imp::sync_in(imp::UNINSTALL_ROOT, &install.to_string_lossy(), version);
+        let changed = imp::sync_in(
+            imp::UNINSTALL_ROOT,
+            &install.to_string_lossy(),
+            version,
+        );
         if changed > 0 {
             log::info!("Apps & features now shows version {version}");
         }
@@ -51,7 +55,8 @@ mod imp {
         },
     };
 
-    pub const UNINSTALL_ROOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    pub const UNINSTALL_ROOT: &str =
+        r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16()
@@ -71,8 +76,9 @@ mod imp {
 
             // SAFETY: `parent` is a valid open key, the path is a NUL-terminated UTF-16 buffer that
             // outlives the call, and `key` is a valid out-pointer.
-            (unsafe { RegOpenKeyExW(parent, wide(path).as_ptr(), 0, access, &mut key) }
-                == ERROR_SUCCESS)
+            (unsafe {
+                RegOpenKeyExW(parent, wide(path).as_ptr(), 0, access, &mut key)
+            } == ERROR_SUCCESS)
                 .then_some(Key(key))
         }
 
@@ -185,7 +191,9 @@ mod imp {
         install: &str,
         version: &str,
     ) -> usize {
-        let Some(root_key) = Key::open(HKEY_CURRENT_USER, root, KEY_ENUMERATE_SUB_KEYS) else {
+        let Some(root_key) =
+            Key::open(HKEY_CURRENT_USER, root, KEY_ENUMERATE_SUB_KEYS)
+        else {
             return 0;
         };
         let mut changed = 0;
@@ -262,8 +270,10 @@ mod imp {
         }
 
         #[test]
-        fn only_the_entry_of_this_install_is_updated_and_only_when_it_differs() {
-            let root = format!(r"Software\requiem-uninstall-test-{}", process::id());
+        fn only_the_entry_of_this_install_is_updated_and_only_when_it_differs()
+        {
+            let root =
+                format!(r"Software\requiem-uninstall-test-{}", process::id());
             create(
                 &root,
                 "ours",
@@ -283,7 +293,10 @@ mod imp {
             create(&root, "no-location", &[("DisplayVersion", "1.0.0")]);
 
             assert_eq!(sync_in(&root, r"c:/apps/client", "2.0.0-alpha.1"), 1);
-            assert_eq!(version(&root, "ours").as_deref(), Some("2.0.0-alpha.1"));
+            assert_eq!(
+                version(&root, "ours").as_deref(),
+                Some("2.0.0-alpha.1")
+            );
             assert_eq!(version(&root, "elsewhere").as_deref(), Some("1.0.0"));
             assert_eq!(version(&root, "no-location").as_deref(), Some("1.0.0"));
             assert_eq!(
@@ -292,7 +305,11 @@ mod imp {
                 "already current"
             );
             assert_eq!(
-                sync_in(&format!(r"{root}\missing"), r"C:\Apps\Client", "3.0.0"),
+                sync_in(
+                    &format!(r"{root}\missing"),
+                    r"C:\Apps\Client",
+                    "3.0.0"
+                ),
                 0,
                 "no such root"
             );
@@ -309,7 +326,8 @@ mod tests {
     use super::same_dir;
 
     #[test]
-    fn folders_compare_without_regard_to_case_slashes_or_a_trailing_separator() {
+    fn folders_compare_without_regard_to_case_slashes_or_a_trailing_separator()
+    {
         assert!(same_dir(r"C:\Users\Me\App", "c:/users/me/app/"));
         assert!(same_dir(r"C:\Users\Me\App\", r"C:\Users\Me\App"));
         assert!(!same_dir(r"C:\Users\Me\App", r"C:\Users\Me\App2"));

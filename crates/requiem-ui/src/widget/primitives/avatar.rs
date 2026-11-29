@@ -56,8 +56,10 @@ pub fn draw_fallback_icon(
     }
     let scale = rect.width * width_fraction / glyph.width();
     let (cx, cy) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
-    let mut matrix =
-        Matrix::translate((cx - glyph.center_x() * scale, cy - glyph.center_y() * scale));
+    let mut matrix = Matrix::translate((
+        cx - glyph.center_x() * scale,
+        cy - glyph.center_y() * scale,
+    ));
     matrix.pre_scale((scale, scale), None);
     canvas.save();
     canvas.concat(&matrix);
@@ -168,8 +170,9 @@ impl AvatarWidget {
         mut self,
         icon: Option<FallbackIcon>,
     ) -> Self {
-        self.fallback_icon =
-            icon.and_then(|icon| IconPath::art(&icon.path).map(|art| (art, icon.width_fraction)));
+        self.fallback_icon = icon.and_then(|icon| {
+            IconPath::art(&icon.path).map(|art| (art, icon.width_fraction))
+        });
         self
     }
 
@@ -199,15 +202,25 @@ impl Widget for AvatarWidget {
         let bounds = Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
         let radius = match self.shape {
             AvatarShape::Circle => rect.width.min(rect.height) / 2.0,
-            AvatarShape::RoundedSquare(fraction) => rect.width.min(rect.height) * fraction,
+            AvatarShape::RoundedSquare(fraction) => {
+                rect.width.min(rect.height) * fraction
+            }
             AvatarShape::Squircle => 0.0,
         };
 
         canvas.save();
         if self.shape == AvatarShape::Squircle {
-            canvas.clip_path(&super::container::squircle_path(bounds), None, true);
+            canvas.clip_path(
+                &super::container::squircle_path(bounds),
+                None,
+                true,
+            );
         } else {
-            canvas.clip_rrect(RRect::new_rect_xy(bounds, radius, radius), None, true);
+            canvas.clip_rrect(
+                RRect::new_rect_xy(bounds, radius, radius),
+                None,
+                true,
+            );
         }
         if let Some(cut) = self.status_cutout {
             let size = rect.width.min(rect.height);
@@ -217,7 +230,12 @@ impl Widget for AvatarWidget {
                 size * cut.r,
             );
             canvas.clip_rrect(
-                RRect::new_oval(Rect::from_xywh(cx - r, cy - r, r * 2.0, r * 2.0)),
+                RRect::new_oval(Rect::from_xywh(
+                    cx - r,
+                    cy - r,
+                    r * 2.0,
+                    r * 2.0,
+                )),
                 ClipOp::Difference,
                 true,
             );
@@ -248,11 +266,17 @@ impl Widget for AvatarWidget {
                 text_paint.set_color(Color::WHITE);
                 text_paint.set_anti_alias(true);
 
-                let (text_width, _) = font.measure_str(&self.fallback_initial, Some(&text_paint));
+                let (text_width, _) =
+                    font.measure_str(&self.fallback_initial, Some(&text_paint));
                 let x = rect.x + (rect.width - text_width) / 2.0;
 
                 let y = rect.y + rect.height / 2.0 + font_size * 0.35;
-                canvas.draw_str(&self.fallback_initial, (x, y), &font, &text_paint);
+                canvas.draw_str(
+                    &self.fallback_initial,
+                    (x, y),
+                    &font,
+                    &text_paint,
+                );
             }
         }
 

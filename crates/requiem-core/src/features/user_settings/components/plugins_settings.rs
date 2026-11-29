@@ -168,9 +168,12 @@ fn plugin_card(
             HeadingProps::new(HeadingLevel::H3, plugin.name.clone())
                 .variant(TextVariant::HEADING_MD_SEMIBOLD)
                 .build(),
-            TextProps::styled(format!("v{}", plugin.version), TextVariant::TEXT_XS_NORMAL)
-                .build()
-                .style("color: var(--text-muted)"),
+            TextProps::styled(
+                format!("v{}", plugin.version),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .build()
+            .style("color: var(--text-muted)"),
         ]);
     if let Some(chip) = highest_tier(plugin).and_then(plugin_parts::tier_chip) {
         name_row = name_row.child(chip);
@@ -179,7 +182,10 @@ fn plugin_card(
     if !plugin.authors.is_empty() {
         titles = titles.child(
             TextProps::styled(
-                requiem_i18n::t!("plugins-by", authors = plugin.authors.join(", ")),
+                requiem_i18n::t!(
+                    "plugins-by",
+                    authors = plugin.authors.join(", ")
+                ),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .build()
@@ -195,9 +201,12 @@ fn plugin_card(
     let mut card = div().class(cls::CARD).child(header);
     if !plugin.description.is_empty() {
         card = card.child(
-            TextProps::styled(plugin.description.clone(), TextVariant::TEXT_SM_NORMAL)
-                .build()
-                .style("color: var(--text-default)"),
+            TextProps::styled(
+                plugin.description.clone(),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .build()
+            .style("color: var(--text-default)"),
         );
     }
     let problem = match &plugin.status {
@@ -303,7 +312,8 @@ fn permissions_tab(plugin: &PluginInfo) -> Node {
         .collect();
     let mut panel = div().class(cls::GROUPS);
     if required.is_empty() && optional.is_empty() {
-        return panel.child(muted(requiem_i18n::t!("plugins-permissions-none")));
+        return panel
+            .child(muted(requiem_i18n::t!("plugins-permissions-none")));
     }
     panel = panel.child(muted(requiem_i18n::t!(
         "plugins-permissions-summary",
@@ -315,7 +325,11 @@ fn permissions_tab(plugin: &PluginInfo) -> Node {
             .class(cls::GROUP)
             .child(eyebrow(requiem_i18n::t!("plugins-permissions-required")));
         for permission in required {
-            group = group.child(plugin_parts::row(permission, ToggleState::new(true), None));
+            group = group.child(plugin_parts::row(
+                permission,
+                ToggleState::new(true),
+                None,
+            ));
         }
         panel = panel.child(group);
     }
@@ -328,7 +342,11 @@ fn permissions_tab(plugin: &PluginInfo) -> Node {
             let state = toggle(format!("{id}/{name}"), permission.granted);
             let on_change: Rc<dyn Fn(bool)> =
                 Rc::new(move |on| plugins::set_permission(&id, &name, on));
-            group = group.child(plugin_parts::row(permission, state, Some(on_change)));
+            group = group.child(plugin_parts::row(
+                permission,
+                state,
+                Some(on_change),
+            ));
         }
         panel = panel.child(group);
     }
@@ -342,9 +360,10 @@ fn settings_tab(
     match view {
         Some(Ok(tree)) => {
             let plugin_id = id.to_string();
-            let on_action: plugin_view::OnAction = Rc::new(move |action, value, rerender| {
-                plugins::send_ui_action(&plugin_id, action, value, rerender)
-            });
+            let on_action: plugin_view::OnAction =
+                Rc::new(move |action, value, rerender| {
+                    plugins::send_ui_action(&plugin_id, action, value, rerender)
+                });
             plugin_view::render(id, tree, on_action, None)
         }
         Some(Err(error)) => TextProps::styled(

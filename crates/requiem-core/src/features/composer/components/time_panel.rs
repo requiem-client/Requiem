@@ -150,7 +150,8 @@ fn choose(
     row: &Row,
     focus_composer: &Signal<bool>,
 ) {
-    let (Row::Format { unix, letter, .. }, Some(input)) = (row, peek(channel)) else {
+    let (Row::Format { unix, letter, .. }, Some(input)) = (row, peek(channel))
+    else {
         return;
     };
     let text = format!(
@@ -191,7 +192,8 @@ fn key(
             true
         }
         NamedKey::ArrowUp if !picks.is_empty() => {
-            SELECTED.with(|s| s.set((selected + picks.len() - 1) % picks.len()));
+            SELECTED
+                .with(|s| s.set((selected + picks.len() - 1) % picks.len()));
             true
         }
         NamedKey::Enter | NamedKey::Tab if !shift => {
@@ -285,7 +287,9 @@ pub fn content(
         pill = pill.class(cls::CMD_PILL_ERRORED);
     }
 
-    let pill = Node::new("div", ClickAreaWidget::new().with_cursor(CursorIcon::Text)).child(pill);
+    let pill =
+        Node::new("div", ClickAreaWidget::new().with_cursor(CursorIcon::Text))
+            .child(pill);
     let mut line = div().class(cls::CMD_CONTENT_TIME);
     if !input.prefix.is_empty() {
         line = line.child(around(&input.prefix));
@@ -349,21 +353,27 @@ pub fn panel(
         let heading = if query.trim().is_empty() {
             requiem_i18n::t!("time-panel-formats").to_string()
         } else {
-            requiem_i18n::t!("time-panel-formats-for", query = query.trim()).to_string()
+            requiem_i18n::t!("time-panel-formats-for", query = query.trim())
+                .to_string()
         };
         let mut list = div()
             .class(time_panel_cls::TIME_LIST)
             .child(
-                TextProps::styled(heading.to_uppercase(), TextVariant::TEXT_XS_SEMIBOLD)
-                    .line_height(16.0_f32)
-                    .color(TEXT_SUBTLE)
-                    .line_clamp(1_u32)
-                    .build()
-                    .class(time_panel_cls::TIME_HEADING),
+                TextProps::styled(
+                    heading.to_uppercase(),
+                    TextVariant::TEXT_XS_SEMIBOLD,
+                )
+                .line_height(16.0_f32)
+                .color(TEXT_SUBTLE)
+                .line_clamp(1_u32)
+                .build()
+                .class(time_panel_cls::TIME_HEADING),
             );
         for (index, row) in rows.iter().enumerate() {
             match row {
-                Row::Divider => list = list.child(div().class(time_panel_cls::TIME_DIVIDER)),
+                Row::Divider => {
+                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER))
+                }
                 Row::Format {
                     unix,
                     letter,
@@ -385,16 +395,21 @@ pub fn panel(
                     ];
                     if let Some(key) = description {
                         children.push(
-                            TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_XS_NORMAL)
-                                .line_height(16.0_f32)
-                                .color(TEXT_SUBTLE)
-                                .build()
-                                .class(time_panel_cls::TIME_DESCRIPTION),
+                            TextProps::styled(
+                                requiem_i18n::text(key),
+                                TextVariant::TEXT_XS_NORMAL,
+                            )
+                            .line_height(16.0_f32)
+                            .color(TEXT_SUBTLE)
+                            .build()
+                            .class(time_panel_cls::TIME_DESCRIPTION),
                         );
                     }
                     let mut button = ButtonProps::default()
                         .variant(ButtonVariant::Bare)
-                        .extra_classes(vec![time_panel_cls::TIME_ROW.to_string()])
+                        .extra_classes(vec![
+                            time_panel_cls::TIME_ROW.to_string(),
+                        ])
                         .on_click(move || {
                             choose(
                                 &pick_ctx.env,
@@ -406,7 +421,8 @@ pub fn panel(
                         .build()
                         .children(children);
                     if is_selected {
-                        button = button.class(time_panel_cls::TIME_ROW_SELECTED);
+                        button =
+                            button.class(time_panel_cls::TIME_ROW_SELECTED);
                     }
                     list = list.child(button);
                 }

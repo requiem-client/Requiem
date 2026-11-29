@@ -65,7 +65,9 @@ pub(super) fn build(
     let content = match &screen {
         Screen::Login => login(state, ctx),
         Screen::Register => register(state, ctx),
-        Screen::Mfa { ticket, instance } => mfa(state, ctx, ticket.clone(), instance.clone()),
+        Screen::Mfa { ticket, instance } => {
+            mfa(state, ctx, ticket.clone(), instance.clone())
+        }
     };
     scroll_view()
         .class(cls::SCROLL)
@@ -82,9 +84,10 @@ fn login(
     };
     let forgot = {
         let (state, ctx) = (state.clone(), ctx.clone());
-        TextLinkProps::new(requiem_i18n::t!("forms-forgot-your-password"), move || {
-            forgot_password(&state, &ctx)
-        })
+        TextLinkProps::new(
+            requiem_i18n::t!("forms-forgot-your-password"),
+            move || forgot_password(&state, &ctx),
+        )
         .small(true)
         .build()
     };
@@ -100,9 +103,12 @@ fn login(
     let header = div()
         .class(cls::HEADER)
         .child(
-            HeadingProps::new(HeadingLevel::H1, requiem_i18n::t!("forms-welcome-back"))
-                .variant(TextVariant::HEADING_XL_SEMIBOLD)
-                .build(),
+            HeadingProps::new(
+                HeadingLevel::H1,
+                requiem_i18n::t!("forms-welcome-back"),
+            )
+            .variant(TextVariant::HEADING_XL_SEMIBOLD)
+            .build(),
         )
         .child(
             TextProps::styled(
@@ -236,7 +242,11 @@ fn dob_select(
     open: Option<DobPart>,
     invalid: bool,
 ) -> Node {
-    let (placeholder, options, selected): (&str, Vec<SelectOption>, Option<u32>) = match part {
+    let (placeholder, options, selected): (
+        &str,
+        Vec<SelectOption>,
+        Option<u32>,
+    ) = match part {
         DobPart::Month => (
             &requiem_i18n::t!("forms-month"),
             months_long()
@@ -266,7 +276,10 @@ fn dob_select(
         }
     };
     let dob_open = state.dob_open.clone();
-    let toggle = move || dob_open.update(|o| *o = if *o == Some(part) { None } else { Some(part) });
+    let toggle = move || {
+        dob_open
+            .update(|o| *o = if *o == Some(part) { None } else { Some(part) })
+    };
     let (dob_signal, dob_open) = (state.dob.clone(), state.dob_open.clone());
     let pick = move |value: String| {
         let value = value.parse::<u32>().ok();
@@ -309,14 +322,14 @@ fn register(
         .field("date_of_birth")
         .is_some();
 
-    let dob_row = StackProps::horizontal()
-        .gap(10)
-        .build()
-        .dom_id(DOB_DOM_ID)
-        .children(
-            [DobPart::Month, DobPart::Day, DobPart::Year]
-                .map(|part| dob_select(state, part, dob, dob_open, dob_invalid)),
-        );
+    let dob_row =
+        StackProps::horizontal()
+            .gap(10)
+            .build()
+            .dom_id(DOB_DOM_ID)
+            .children([DobPart::Month, DobPart::Day, DobPart::Year].map(
+                |part| dob_select(state, part, dob, dob_open, dob_invalid),
+            ));
 
     let consent_line = message_text(MessageTextProps {
         content: requiem_i18n::md!("forms-consent"),
@@ -327,12 +340,13 @@ fn register(
     })
     .class(cls::CONSENT_LINE);
     let consent = state.consent.clone();
-    let consent_box = CheckboxProps::new(state.consent.get(), move |on: bool| {
-        consent.update(|t| *t = t.set(on))
-    })
-    .content(consent_line)
-    .build()
-    .class(cls::CONSENT);
+    let consent_box =
+        CheckboxProps::new(state.consent.get(), move |on: bool| {
+            consent.update(|t| *t = t.set(on))
+        })
+        .content(consent_line)
+        .build()
+        .class(cls::CONSENT);
 
     let login_link = {
         let state = state.clone();
@@ -349,7 +363,11 @@ fn register(
         .child(
             state
                 .form
-                .field("email", &requiem_i18n::t!("forms-email"), submit.clone())
+                .field(
+                    "email",
+                    &requiem_i18n::t!("forms-email"),
+                    submit.clone(),
+                )
                 .required(true)
                 .build(),
         )
@@ -446,9 +464,10 @@ fn mfa(
     };
     let back = {
         let state = state.clone();
-        TextLinkProps::new(requiem_i18n::t!("forms-go-back-to-login"), move || {
-            state.switch_screen(Screen::Login)
-        })
+        TextLinkProps::new(
+            requiem_i18n::t!("forms-go-back-to-login"),
+            move || state.switch_screen(Screen::Login),
+        )
         .small(true)
         .build()
     };

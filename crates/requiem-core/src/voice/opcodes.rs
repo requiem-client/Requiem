@@ -70,7 +70,11 @@ pub mod close {
     pub fn is_fatal(code: u16) -> bool {
         matches!(
             code,
-            AUTHENTICATION_FAILED | INVALID_SESSION | SERVER_NOT_FOUND | SERVER_CRASH | CANCELED
+            AUTHENTICATION_FAILED
+                | INVALID_SESSION
+                | SERVER_NOT_FOUND
+                | SERVER_CRASH
+                | CANCELED
         )
     }
 }

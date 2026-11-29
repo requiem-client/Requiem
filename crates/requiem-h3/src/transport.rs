@@ -204,7 +204,8 @@ impl Transport {
         max_age: Option<Duration>,
     ) {
         let (key, _, _) = split_authority(authority);
-        lock(&self.origin(&key)).alt_svc_until = max_age.map(|age| SystemTime::now() + age);
+        lock(&self.origin(&key)).alt_svc_until =
+            max_age.map(|age| SystemTime::now() + age);
         self.save();
     }
 
@@ -244,7 +245,9 @@ impl Transport {
                     HANDSHAKE_TIMEOUT,
                 )
                 .await
-                .map_err(|e| tracing::debug!("QUIC to {host}:{port} failed: {e}"))
+                .map_err(|e| {
+                    tracing::debug!("QUIC to {host}:{port} failed: {e}")
+                })
                 .ok()
             };
             let result = attempt.await;
@@ -373,7 +376,8 @@ impl Http3Transport for Transport {
                             connection: connection.clone(),
                             transport: this.clone(),
                             key: key.clone(),
-                        }) as Arc<dyn Http3Session>);
+                        })
+                            as Arc<dyn Http3Session>);
                     }
                     state.connection = None;
                     if !state.connecting {
@@ -480,12 +484,17 @@ impl Http3Session for Session {
                     return Err(Box::new(e) as BoxError);
                 }
             };
-            let stream: Pin<Box<dyn Stream<Item = Result<bytes::Bytes, BoxError>> + Send + Sync>> =
-                Box::pin(
-                    response
-                        .body
-                        .map(|chunk| chunk.map_err(|e| Box::new(e) as BoxError)),
-                );
+            let stream: Pin<
+                Box<
+                    dyn Stream<Item = Result<bytes::Bytes, BoxError>>
+                        + Send
+                        + Sync,
+                >,
+            > = Box::pin(
+                response
+                    .body
+                    .map(|chunk| chunk.map_err(|e| Box::new(e) as BoxError)),
+            );
             Ok(Http3Response {
                 status: response.status,
                 headers: response.headers,

@@ -74,17 +74,23 @@ pub async fn needs_splash(
     client: &wreq::Client,
     config: &AssetsConfig,
 ) -> bool {
-    match requiem_asset_store::fetch_manifest(client, &config.store_config()).await {
-        Ok((manifest, _)) => !requiem_asset_store::cache_ready(&manifest, &config.cache_dir),
+    match requiem_asset_store::fetch_manifest(client, &config.store_config())
+        .await
+    {
+        Ok((manifest, _)) => {
+            !requiem_asset_store::cache_ready(&manifest, &config.cache_dir)
+        }
         Err(_) => true,
     }
 }
 
 fn install_request_hook() {
-    requiem_asset_store::set_request_hook(|builder, url| match Resource::for_url(url) {
-        Some(resource) => net_profile::decorate(builder, url, resource),
-        None => builder,
-    });
+    requiem_asset_store::set_request_hook(
+        |builder, url| match Resource::for_url(url) {
+            Some(resource) => net_profile::decorate(builder, url, resource),
+            None => builder,
+        },
+    );
 }
 
 pub async fn prefetch(
@@ -118,7 +124,9 @@ pub async fn init(
 ) -> Result<(), requiem_asset_store::Error> {
     let started = Instant::now();
     install_request_hook();
-    let store = requiem_asset_store::AssetStore::load(client, &config.store_config()).await?;
+    let store =
+        requiem_asset_store::AssetStore::load(client, &config.store_config())
+            .await?;
     let info = store.client_info();
     log::info!(
         "assets: release {} -> client build {:?} ({}), manifest from {:?}, {} entries, loaded in {:?}",
@@ -136,7 +144,9 @@ pub async fn init(
         log::warn!("assets: a store was already installed; keeping it");
     }
 
-    icons::install_resolver(|name| requiem_asset_store::get().and_then(|store| store.text(name)));
+    icons::install_resolver(|name| {
+        requiem_asset_store::get().and_then(|store| store.text(name))
+    });
     icon_handle::install_svg_resolver(|name| {
         requiem_asset_store::get().and_then(|store| store.svg(name))
     });
@@ -147,7 +157,9 @@ pub async fn init(
     install_fonts(client).await
 }
 
-async fn install_fonts(client: &wreq::Client) -> Result<(), requiem_asset_store::Error> {
+async fn install_fonts(
+    client: &wreq::Client
+) -> Result<(), requiem_asset_store::Error> {
     let Some(store) = requiem_asset_store::get() else {
         return Ok(());
     };
@@ -208,13 +220,19 @@ mod icon_tests {
             let svg = store
                 .svg(&entry.name)
                 .unwrap_or_else(|| panic!("{name} has no SVG"));
-            let art =
-                svg_icon::parse(svg).unwrap_or_else(|| panic!("{name} does not parse: {svg}"));
-            let mut surface = surfaces::raster_n32_premul((48, 48)).expect("surface");
+            let art = svg_icon::parse(svg)
+                .unwrap_or_else(|| panic!("{name} does not parse: {svg}"));
+            let mut surface =
+                surfaces::raster_n32_premul((48, 48)).expect("surface");
             surface
                 .canvas()
                 .clear(Color::TRANSPARENT);
-            art.draw_fitted(surface.canvas(), (0.0, 0.0, 48.0, 48.0), Color::WHITE, 1.0);
+            art.draw_fitted(
+                surface.canvas(),
+                (0.0, 0.0, 48.0, 48.0),
+                Color::WHITE,
+                1.0,
+            );
             let info = skia_safe::ImageInfo::new_n32_premul((48, 48), None);
             let mut pixels = vec![0u8; 48 * 48 * 4];
             assert!(surface.read_pixels(&info, &mut pixels, 48 * 4, (0, 0)));
@@ -222,7 +240,10 @@ mod icon_tests {
                 .chunks(4)
                 .filter(|p| p[3] > 0)
                 .count();
-            assert!(painted > 20, "{name} painted only {painted} pixels: {svg}");
+            assert!(
+                painted > 20,
+                "{name} painted only {painted} pixels: {svg}"
+            );
             drawn += 1;
         }
         assert!(drawn > 100, "only {drawn} icons");

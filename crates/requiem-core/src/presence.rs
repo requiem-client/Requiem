@@ -56,7 +56,9 @@ impl OwnStatus {
             OwnStatus::Dnd => Some(requiem_i18n::t!(
                 "presence-you-will-not-receive-desktop-notificatio"
             )),
-            OwnStatus::Invisible => Some(requiem_i18n::t!("presence-you-will-appear-offline")),
+            OwnStatus::Invisible => {
+                Some(requiem_i18n::t!("presence-you-will-appear-offline"))
+            }
             _ => None,
         }
     }
@@ -175,8 +177,10 @@ mod tests {
             }),
             expires_at_ms: None,
         };
-        let activities =
-            |value: Value| serde_json::from_str::<Vec<wire::Activity>>(&value.to_string()).unwrap();
+        let activities = |value: Value| {
+            serde_json::from_str::<Vec<wire::Activity>>(&value.to_string())
+                .unwrap()
+        };
         let parsed = CustomStatus::from_activities(&activities(
             json!([{ "type": 0, "name": "Game" }, status.to_activity()]),
         ))
@@ -206,7 +210,8 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            update_payload(OwnStatus::Idle, Some(&live))["d"]["activities"][0]["state"],
+            update_payload(OwnStatus::Idle, Some(&live))["d"]["activities"][0]
+                ["state"],
             json!("x")
         );
     }

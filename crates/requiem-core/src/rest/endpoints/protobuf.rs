@@ -90,9 +90,16 @@ impl<'a> Reader<'a> {
             let key = read_varint(self.buf, &mut self.pos)?;
             let (field, wire) = (key >> 3, key & 7);
             match wire {
-                0 => return Some((field, Field::Varint(read_varint(self.buf, &mut self.pos)?))),
+                0 => {
+                    return Some((
+                        field,
+                        Field::Varint(read_varint(self.buf, &mut self.pos)?),
+                    ));
+                }
                 2 => {
-                    let len = usize::try_from(read_varint(self.buf, &mut self.pos)?).ok()?;
+                    let len =
+                        usize::try_from(read_varint(self.buf, &mut self.pos)?)
+                            .ok()?;
                     let end = self
                         .pos
                         .checked_add(len)

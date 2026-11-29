@@ -52,7 +52,8 @@ pub fn badge_text(count: u32) -> String {
 
 pub fn number_badge(props: NumberBadgeProps) -> Node {
     let mut text =
-        TextProps::styled(badge_text(props.count), TextVariant::EYEBROW).color(Color::WHITE);
+        TextProps::styled(badge_text(props.count), TextVariant::EYEBROW)
+            .color(Color::WHITE);
     if let Some(fonts) = props.fonts {
         text = text.fonts(fonts);
     }

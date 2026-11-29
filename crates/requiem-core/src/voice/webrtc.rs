@@ -170,8 +170,9 @@ impl WebRtcTransport {
                 .register_codec(vp8.clone(), RtpCodecKind::Video)
                 .map_err(|e| e.to_string())?;
         }
-        let registry = register_default_interceptors(Registry::new(), &mut media_engine)
-            .map_err(|e| e.to_string())?;
+        let registry =
+            register_default_interceptors(Registry::new(), &mut media_engine)
+                .map_err(|e| e.to_string())?;
 
         let config = RTCConfigurationBuilder::new()
             .with_ice_servers(vec![])
@@ -187,7 +188,8 @@ impl WebRtcTransport {
         });
 
         let runtime: Arc<dyn runtime::Runtime> = Arc::new(QosRuntime(
-            default_runtime().ok_or("webrtc runtime not available".to_string())?,
+            default_runtime()
+                .ok_or("webrtc runtime not available".to_string())?,
         ));
         let pc: Arc<dyn PeerConnection> = Arc::new(
             PeerConnectionBuilder::new()
@@ -202,20 +204,21 @@ impl WebRtcTransport {
                 .map_err(|e| e.to_string())?,
         );
 
-        let audio_track = Arc::new(TrackLocalStaticRTP::new(MediaStreamTrack::new(
-            "requiem-stream-audio".into(),
-            "requiem-track-audio".into(),
-            "audio".into(),
-            RtpCodecKind::Audio,
-            vec![RTCRtpEncodingParameters {
-                rtp_coding_parameters: RTCRtpCodingParameters {
-                    ssrc: Some(audio_ssrc),
+        let audio_track =
+            Arc::new(TrackLocalStaticRTP::new(MediaStreamTrack::new(
+                "requiem-stream-audio".into(),
+                "requiem-track-audio".into(),
+                "audio".into(),
+                RtpCodecKind::Audio,
+                vec![RTCRtpEncodingParameters {
+                    rtp_coding_parameters: RTCRtpCodingParameters {
+                        ssrc: Some(audio_ssrc),
+                        ..Default::default()
+                    },
+                    codec: opus.rtp_codec.clone(),
                     ..Default::default()
-                },
-                codec: opus.rtp_codec.clone(),
-                ..Default::default()
-            }],
-        )));
+                }],
+            )));
         pc.add_track(Arc::clone(&audio_track) as Arc<dyn TrackLocal>)
             .await
             .map_err(|e| e.to_string())?;
@@ -303,8 +306,8 @@ impl WebRtcTransport {
         &self,
         answer_sdp: &str,
     ) -> Result<(), String> {
-        let answer =
-            RTCSessionDescription::answer(repair_answer(answer_sdp)).map_err(|e| e.to_string())?;
+        let answer = RTCSessionDescription::answer(repair_answer(answer_sdp))
+            .map_err(|e| e.to_string())?;
         self.pc
             .set_remote_description(answer)
             .await
@@ -384,7 +387,9 @@ pub async fn recv_rtp(track: &Arc<dyn TrackRemote>) -> Option<Packet> {
     loop {
         match track.poll().await? {
             TrackRemoteEvent::OnRtpPacket(packet) => return Some(packet),
-            TrackRemoteEvent::OnEnded | TrackRemoteEvent::OnEnding => return None,
+            TrackRemoteEvent::OnEnded | TrackRemoteEvent::OnEnding => {
+                return None;
+            }
             _ => continue,
         }
     }
@@ -420,7 +425,9 @@ impl runtime::Runtime for QosRuntime {
         socket: net::UdpSocket,
     ) -> io::Result<Arc<dyn runtime::AsyncUdpSocket>> {
         if voice_settings::get().qos {
-            if let Err(err) = socket2::SockRef::from(&socket).set_tos_v4(DSCP_EF_TOS) {
+            if let Err(err) =
+                socket2::SockRef::from(&socket).set_tos_v4(DSCP_EF_TOS)
+            {
                 log::debug!("voice: could not mark the socket for QoS: {err}");
             }
         }
@@ -438,7 +445,12 @@ impl runtime::Runtime for QosRuntime {
         &'a self,
         remote_addr: net::SocketAddr,
     ) -> pin::Pin<
-        Box<dyn future::Future<Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>> + Send + 'a>,
+        Box<
+            dyn future::Future<
+                    Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>,
+                > + Send
+                + 'a,
+        >,
     > {
         self.0.connect_tcp(remote_addr)
     }
@@ -446,8 +458,13 @@ impl runtime::Runtime for QosRuntime {
     fn resolve_host<'a>(
         &'a self,
         host: &'a str,
-    ) -> pin::Pin<Box<dyn future::Future<Output = io::Result<Vec<net::SocketAddr>>> + Send + 'a>>
-    {
+    ) -> pin::Pin<
+        Box<
+            dyn future::Future<Output = io::Result<Vec<net::SocketAddr>>>
+                + Send
+                + 'a,
+        >,
+    > {
         self.0.resolve_host(host)
     }
 
@@ -476,7 +493,9 @@ impl runtime::Runtime for QosRuntime {
         self.0.block_on(future)
     }
 
-    fn yield_now(&self) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
+    fn yield_now(
+        &self
+    ) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
         self.0.yield_now()
     }
 

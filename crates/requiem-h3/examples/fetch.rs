@@ -79,7 +79,9 @@ async fn main() {
     while let Some(chunk) = body.next().await {
         let chunk = chunk.expect("body");
         if first.len() < 600 {
-            first.extend_from_slice(&chunk[..chunk.len().min(600 - first.len())]);
+            first.extend_from_slice(
+                &chunk[..chunk.len().min(600 - first.len())],
+            );
         }
         total += chunk.len();
     }

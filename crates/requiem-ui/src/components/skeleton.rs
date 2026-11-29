@@ -25,8 +25,10 @@ mod tests {
 
     #[test]
     fn a_skeleton_pulses_through_the_real_cascade() {
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
-        let bar = tree.mount(tree.root, skeleton().style("width: 40px; height: 12px"));
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let bar = tree
+            .mount(tree.root, skeleton().style("width: 40px; height: 12px"));
         let theme = parser::parse_stylesheet(crate::BUNDLED_CSS);
         cascade::apply_stylesheet(&mut tree, &theme);
 

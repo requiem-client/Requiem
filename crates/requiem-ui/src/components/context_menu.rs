@@ -404,25 +404,27 @@ fn item_node(
     let danger = Color::from_rgb(0xF8, 0x7E, 0x7A);
     match action.trailing {
         Trailing::Caret => {
-            row = row.child(
-                div()
-                    .class(cls::ICON)
-                    .child(icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH)),
-            )
+            row = row.child(div().class(cls::ICON).child(
+                icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH),
+            ))
         }
         Trailing::Check(checked) => {
             let mut boxed = div().class(cls::CHECKBOX);
             if checked {
                 boxed = boxed
                     .class(cls::CHECKBOX_CHECKED)
-                    .child(icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE).class(cls::CHECK_GLYPH));
+                    .child(
+                        icon(icons::CHECKMARK_SMALL_BOLD, Color::WHITE)
+                            .class(cls::CHECK_GLYPH),
+                    );
             }
             row = row.child(div().class(cls::ICON).child(boxed));
         }
 
         Trailing::Radio(selected) => {
             let ring =
-                Node::new("div", RadioWidget::new(ToggleState::new(selected))).class(cls::RADIO);
+                Node::new("div", RadioWidget::new(ToggleState::new(selected)))
+                    .class(cls::RADIO);
             row = row.child(div().class(cls::ICON).child(ring));
         }
         Trailing::None => {
@@ -525,19 +527,23 @@ fn items_nodes(
         .into_iter()
         .map(|item| match item {
             ContextItem::Separator => div().class(cls::SEPARATOR),
-            ContextItem::Header(label) => div()
-                .class(cls::HEADER)
-                .child(text(TextProps {
-                    content: label,
-                    size: 14.0,
-                    line_height: Some(20.0),
-                    weight: Weight::MEDIUM.into(),
-                    color: Color::from_rgb(0x96, 0x97, 0x9E),
-                    fonts: Some(fonts.clone()),
-                    ..Default::default()
-                })),
+            ContextItem::Header(label) => {
+                div()
+                    .class(cls::HEADER)
+                    .child(text(TextProps {
+                        content: label,
+                        size: 14.0,
+                        line_height: Some(20.0),
+                        weight: Weight::MEDIUM.into(),
+                        color: Color::from_rgb(0x96, 0x97, 0x9E),
+                        fonts: Some(fonts.clone()),
+                        ..Default::default()
+                    }))
+            }
             ContextItem::Custom(node) => node,
-            ContextItem::Action(action) => item_node(action, fonts, on_dismiss, track),
+            ContextItem::Action(action) => {
+                item_node(action, fonts, on_dismiss, track)
+            }
         })
         .collect()
 }
@@ -558,7 +564,8 @@ pub fn context_menu_panel_at(
 ) -> Node {
     let fonts = &font_system::resolve(None);
 
-    let max_height = (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
+    let max_height =
+        (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
 
     KEY_ROWS.with(|rows| rows.borrow_mut().clear());
     CURSOR.with(|c| c.set(None));
@@ -587,7 +594,8 @@ pub fn context_menu_layer_at(
 ) -> Node {
     let backdrop = {
         let dismiss = on_dismiss.clone();
-        Node::new("div", ContextBackdropWidget::new(move || dismiss())).class(cls::BACKDROP)
+        Node::new("div", ContextBackdropWidget::new(move || dismiss()))
+            .class(cls::BACKDROP)
     };
     div()
         .class(cls::LAYER)

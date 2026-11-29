@@ -13,3 +13,4 @@ hex_literal_case         = "Upper"
 imports_granularity      = "Crate"
 imports_layout           = "Vertical"
 chain_width              = 40
+max_width                = 80

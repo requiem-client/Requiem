@@ -143,7 +143,9 @@ impl Widget for PopoverPanelWidget {
     }
 
     fn paint_group_transform(&self) -> Option<(f32, f32, f32, f32)> {
-        let raw_t = (self.opened_at.elapsed().as_secs_f32() / DURATION.as_secs_f32()).min(1.0);
+        let raw_t = (self.opened_at.elapsed().as_secs_f32()
+            / DURATION.as_secs_f32())
+        .min(1.0);
 
         if raw_t >= 1.0 {
             return None;

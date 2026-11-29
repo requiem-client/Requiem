@@ -15,7 +15,8 @@ use requiem_update::{
 use zip::write::SimpleFileOptions;
 
 fn dir(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("requiem-update-stage-{name}-{}", process::id()));
+    let d = env::temp_dir()
+        .join(format!("requiem-update-stage-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d

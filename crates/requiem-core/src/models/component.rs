@@ -137,7 +137,9 @@ pub struct ComponentEmoji {
 }
 
 /// A snowflake that arrives as a string or as a bare number.
-fn id_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<String>, D::Error> {
+fn id_text<'de, D: serde::Deserializer<'de>>(
+    deserializer: D
+) -> Result<Option<String>, D::Error> {
     Ok(
         match Option::<serde_json::Value>::deserialize(deserializer)? {
             Some(serde_json::Value::String(text)) => Some(text),

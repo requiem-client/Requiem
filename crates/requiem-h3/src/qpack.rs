@@ -310,7 +310,12 @@ impl Encoder {
                     .iter()
                     .position(|(n, _)| *n == name)
                 {
-                    put_int(&mut self.instructions, 0b1100_0000, 6, index as u64);
+                    put_int(
+                        &mut self.instructions,
+                        0b1100_0000,
+                        6,
+                        index as u64,
+                    );
                     put_string(&mut self.instructions, 0, 8, value);
                 } else if let Some(abs) = self
                     .table
@@ -352,7 +357,9 @@ impl Encoder {
         for line in lines {
             match line {
                 Line::Raw(raw) => body.extend_from_slice(&raw),
-                Line::Dynamic(abs) => put_int(&mut body, 0b1000_0000, 6, required - 1 - abs),
+                Line::Dynamic(abs) => {
+                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs)
+                }
             }
         }
         let mut out = Vec::with_capacity(body.len() + 4);
@@ -375,8 +382,10 @@ impl Encoder {
         let mut pos = 0;
         while pos < buffer.len() {
             let first = buffer[pos];
-            let (value, used) = match get_int(&buffer[pos..], if first & 0x80 != 0 { 7 } else { 6 })
-            {
+            let (value, used) = match get_int(
+                &buffer[pos..],
+                if first & 0x80 != 0 { 7 } else { 6 },
+            ) {
                 Ok(x) => x,
                 Err(Error::Truncated) => break,
                 Err(e) => return Err(e),
@@ -505,7 +514,9 @@ impl Decoder {
                 } else if first & 0b0010_0000 != 0 {
                     let (capacity, used) = get_int(data, 5)?;
                     if capacity > self.max_capacity {
-                        return Err(Error::Malformed("capacity above the advertised maximum"));
+                        return Err(Error::Malformed(
+                            "capacity above the advertised maximum",
+                        ));
                     }
                     self.capacity = capacity;
                     self.evict_to(capacity);
@@ -664,7 +675,8 @@ mod tests {
         assert_eq!(
             encoded,
             [
-                0xF1, 0xE3, 0xC2, 0xE5, 0xF2, 0x3A, 0x6B, 0xA0, 0xAB, 0x90, 0xF4, 0xFF
+                0xF1, 0xE3, 0xC2, 0xE5, 0xF2, 0x3A, 0x6B, 0xA0, 0xAB, 0x90,
+                0xF4, 0xFF
             ]
         );
         assert_eq!(huffman_decode(&encoded).unwrap(), b"www.example.com");
@@ -718,7 +730,8 @@ mod tests {
             1,
             "only the indexable field was inserted"
         );
-        let Section::Fields(decoded) = decoder.decode_section(&first).unwrap() else {
+        let Section::Fields(decoded) = decoder.decode_section(&first).unwrap()
+        else {
             panic!("blocked")
         };
         assert_eq!(decoded.len(), 3);
@@ -731,7 +744,8 @@ mod tests {
         let second = encoder.encode_section(4, &fields);
         assert_ne!(&second[..2], &[0, 0], "now it uses the table");
         assert!(second.len() < first.len());
-        let Section::Fields(decoded) = decoder.decode_section(&second).unwrap() else {
+        let Section::Fields(decoded) = decoder.decode_section(&second).unwrap()
+        else {
             panic!("blocked")
         };
         let expected: Vec<Field> = fields

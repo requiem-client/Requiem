@@ -169,26 +169,29 @@ impl Connection {
         rtt_sink: Option<(Arc<crate::SessionStore>, String)>,
     ) -> Result<Self, Error> {
         let settings = settings_frame(&mut rand::rng());
-        let mut open_uni = |kind: u64, rest: &[u8]| -> Result<StreamId, Error> {
-            let id = driver
-                .conn
-                .streams()
-                .open(Dir::Uni)
-                .ok_or_else(|| Error::Other("no stream credit".into()))?;
-            let mut data = Vec::new();
-            put_varint(&mut data, kind);
-            data.extend_from_slice(rest);
-            let _ = driver.conn.send_stream(id).write(&data);
-            Ok(id)
-        };
+        let mut open_uni =
+            |kind: u64, rest: &[u8]| -> Result<StreamId, Error> {
+                let id = driver
+                    .conn
+                    .streams()
+                    .open(Dir::Uni)
+                    .ok_or_else(|| Error::Other("no stream credit".into()))?;
+                let mut data = Vec::new();
+                put_varint(&mut data, kind);
+                data.extend_from_slice(rest);
+                let _ = driver.conn.send_stream(id).write(&data);
+                Ok(id)
+            };
         open_uni(STREAM_CONTROL, &settings)?;
         let encoder_out = open_uni(STREAM_QPACK_ENCODER, &[])?;
         let decoder_stream = open_uni(STREAM_QPACK_DECODER, &[])?;
         driver.flush().await?;
         let (commands, receiver) = mpsc::unbounded_channel();
         let alive = Arc::new(AtomicBool::new(true));
-        let confirmed = Arc::new(AtomicBool::new(!driver.conn.is_handshaking()));
-        let early_state = Arc::new(AtomicU8::new(u8::from(driver.conn.has_0rtt())));
+        let confirmed =
+            Arc::new(AtomicBool::new(!driver.conn.is_handshaking()));
+        let early_state =
+            Arc::new(AtomicU8::new(u8::from(driver.conn.has_0rtt())));
         let settings = Arc::new(Mutex::new(None));
         let task = Task {
             encoder: None,
@@ -454,15 +457,19 @@ impl Task {
             }
             for event in self.driver.process()? {
                 match event {
-                    Event::ConnectionLost { reason } => return Err(Error::Lost(reason)),
+                    Event::ConnectionLost { reason } => {
+                        return Err(Error::Lost(reason));
+                    }
                     Event::Connected => {
                         self.connected = true;
                         self.confirmed
                             .store(true, Ordering::Release);
                         if self.driver.conn.has_0rtt() {
                             let accepted = self.driver.conn.accepted_0rtt();
-                            self.early_state
-                                .store(if accepted { 2 } else { 3 }, Ordering::Release);
+                            self.early_state.store(
+                                if accepted { 2 } else { 3 },
+                                Ordering::Release,
+                            );
                             if !accepted {
                                 self.replay_after_rejection()?;
                             }
@@ -555,11 +562,13 @@ impl Task {
         let mut held = VecDeque::new();
         while let Some((key, head, body, respond)) = self.waiting.pop_front() {
             if self.goaway {
-                let _ = respond.send(Err(Error::Other("the server is going away".into())));
+                let _ = respond
+                    .send(Err(Error::Other("the server is going away".into())));
                 continue;
             }
-            let safe = matches!(head.method.as_str(), "GET" | "HEAD" | "OPTIONS")
-                && matches!(body, RequestBody::Empty);
+            let safe =
+                matches!(head.method.as_str(), "GET" | "HEAD" | "OPTIONS")
+                    && matches!(body, RequestBody::Empty);
             if !self.connected && !safe {
                 held.push_back((key, head, body, respond));
                 continue;
@@ -622,7 +631,8 @@ impl Task {
         }
         let uni_ids: Vec<StreamId> = self.peer_uni.keys().copied().collect();
         for id in uni_ids {
-            let mut incoming = mem::take(&mut self.peer_uni.get_mut(&id).unwrap().1);
+            let mut incoming =
+                mem::take(&mut self.peer_uni.get_mut(&id).unwrap().1);
             read_stream(&mut self.driver, id, &mut incoming, READ_BUDGET)?;
             self.peer_uni.get_mut(&id).unwrap().1 = incoming;
             self.process_uni(id)?;
@@ -717,7 +727,9 @@ impl Task {
                 let commands = self.command_tx.clone();
                 tokio::spawn(async move {
                     loop {
-                        let next = future::poll_fn(|cx| stream.as_mut().poll_next(cx)).await;
+                        let next =
+                            future::poll_fn(|cx| stream.as_mut().poll_next(cx))
+                                .await;
                         let (ack, acked) = oneshot::channel();
                         let last = !matches!(next, Some(Ok(_)));
                         if commands
@@ -824,7 +836,9 @@ impl Task {
         match kind.unwrap() {
             STREAM_CONTROL => {
                 while let Some((ty, used)) = get_varint(&incoming.buf) {
-                    let Some((len, used_len)) = get_varint(&incoming.buf[used..]) else {
+                    let Some((len, used_len)) =
+                        get_varint(&incoming.buf[used..])
+                    else {
                         break;
                     };
                     let total = used + used_len + len as usize;
@@ -837,9 +851,11 @@ impl Task {
                     if ty == 0x04 {
                         let mut payload = &incoming.buf[used + used_len..total];
                         let mut pairs = Vec::new();
-                        while let (Some((id, a)), true) = (get_varint(payload), !payload.is_empty())
+                        while let (Some((id, a)), true) =
+                            (get_varint(payload), !payload.is_empty())
                         {
-                            let Some((value, b)) = get_varint(&payload[a..]) else {
+                            let Some((value, b)) = get_varint(&payload[a..])
+                            else {
                                 break;
                             };
                             pairs.push((id, value));
@@ -865,12 +881,16 @@ impl Task {
                     .append(&mut incoming.buf);
                 self.decoder
                     .encoder_stream(&mut self.encoder_stream)
-                    .map_err(|e| Error::Other(format!("QPACK encoder stream: {e}")))?;
+                    .map_err(|e| {
+                        Error::Other(format!("QPACK encoder stream: {e}"))
+                    })?;
             }
             STREAM_QPACK_DECODER => match self.encoder.as_mut() {
                 Some(encoder) => encoder
                     .decoder_stream(&mut incoming.buf)
-                    .map_err(|e| Error::Other(format!("QPACK decoder stream: {e}")))?,
+                    .map_err(|e| {
+                        Error::Other(format!("QPACK decoder stream: {e}"))
+                    })?,
                 None => incoming.buf.clear(),
             },
             _ => incoming.buf.clear(),
@@ -928,7 +948,8 @@ impl Task {
                 break;
             }
             if exchange.data_remaining > 0 {
-                let take = (exchange.data_remaining as usize).min(exchange.incoming.buf.len());
+                let take = (exchange.data_remaining as usize)
+                    .min(exchange.incoming.buf.len());
                 if take == 0 {
                     break;
                 }
@@ -946,7 +967,9 @@ impl Task {
             let Some((ty, used)) = get_varint(&exchange.incoming.buf) else {
                 break;
             };
-            let Some((len, used_len)) = get_varint(&exchange.incoming.buf[used..]) else {
+            let Some((len, used_len)) =
+                get_varint(&exchange.incoming.buf[used..])
+            else {
                 break;
             };
             let header = used + used_len;
@@ -958,7 +981,8 @@ impl Task {
             if exchange.incoming.buf.len() < header + len as usize {
                 break;
             }
-            let payload: Vec<u8> = exchange.incoming.buf[header..header + len as usize].to_vec();
+            let payload: Vec<u8> =
+                exchange.incoming.buf[header..header + len as usize].to_vec();
             exchange
                 .incoming
                 .buf
@@ -1082,7 +1106,9 @@ fn read_stream(
             Err(ReadError::Blocked) => break,
             Err(ReadError::Reset(code)) => {
                 let _ = chunks.finalize();
-                return Err(Error::Other(format!("stream reset by peer: {code}")));
+                return Err(Error::Other(format!(
+                    "stream reset by peer: {code}"
+                )));
             }
         }
     }

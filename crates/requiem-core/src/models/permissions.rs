@@ -161,7 +161,9 @@ pub fn deserialize_bits<'de, D: Deserializer<'de>>(
     })
 }
 
-fn deserialize_raw_id<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
+fn deserialize_raw_id<'de, D: Deserializer<'de>>(
+    deserializer: D
+) -> Result<u64, D::Error> {
     #[derive(Deserialize)]
     #[serde(untagged)]
     enum Wire {
@@ -193,7 +195,9 @@ impl Serialize for OverwriteKind {
 }
 
 impl<'de> Deserialize<'de> for OverwriteKind {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D
+    ) -> Result<Self, D::Error> {
         Ok(match deserialize_raw_id(deserializer)? {
             1 => OverwriteKind::Member,
             _ => OverwriteKind::Role,
@@ -388,7 +392,9 @@ mod tests {
     const GUILD: u64 = 100;
     const ME: u64 = 7;
 
-    fn roles(entries: &[(u64, Permissions)]) -> HashMap<Id<RoleMarker>, Permissions> {
+    fn roles(
+        entries: &[(u64, Permissions)]
+    ) -> HashMap<Id<RoleMarker>, Permissions> {
         entries
             .iter()
             .map(|(id, bits)| (Id::new(*id), *bits))
@@ -448,7 +454,8 @@ mod tests {
             role_overwrite(GUILD, Permissions::NONE, Permissions::VIEW_CHANNEL),
             role_overwrite(200, Permissions::VIEW_CHANNEL, Permissions::NONE),
         ];
-        let without_role = compute_channel(&ctx(&roles, &[], None), &overwrites);
+        let without_role =
+            compute_channel(&ctx(&roles, &[], None), &overwrites);
         assert!(!without_role.contains(Permissions::VIEW_CHANNEL));
         assert_eq!(
             without_role,
@@ -526,7 +533,8 @@ mod tests {
             compute_channel(&ctx(&plain, &[], Some(ME)), &overwrites),
             Permissions::ALL
         );
-        let admin = roles(&[(GUILD, defaults()), (200, Permissions::ADMINISTRATOR)]);
+        let admin =
+            roles(&[(GUILD, defaults()), (200, Permissions::ADMINISTRATOR)]);
         let held = [Id::new(200)];
         assert_eq!(
             compute_channel(&ctx(&admin, &held, None), &overwrites),
@@ -558,7 +566,8 @@ mod tests {
     #[test]
     fn overwrites_decode_from_the_wire_shape() {
         let wire = r#"[{"id":"1527668330054295552","type":0,"allow":"0","deny":"2048"},{"id":"5","type":1,"allow":"1024","deny":"0"}]"#;
-        let decoded: Vec<PermissionOverwrite> = serde_json::from_str(wire).unwrap();
+        let decoded: Vec<PermissionOverwrite> =
+            serde_json::from_str(wire).unwrap();
         assert_eq!(decoded[0].id, 1527668330054295552);
         assert_eq!(decoded[0].deny, Permissions::SEND_MESSAGES);
         assert_eq!(decoded[1].kind, OverwriteKind::Member);
@@ -569,7 +578,9 @@ mod tests {
     fn a_timeout_masks_to_view_and_history_even_against_allows() {
         let roles = roles(&[(
             GUILD,
-            defaults() | Permissions::READ_MESSAGE_HISTORY | Permissions::CONNECT,
+            defaults()
+                | Permissions::READ_MESSAGE_HISTORY
+                | Permissions::CONNECT,
         )]);
         let overwrites = [role_overwrite(
             GUILD,
@@ -602,8 +613,9 @@ mod tests {
         assert_eq!(compute_channel(&timed_out, &hidden), Permissions::NONE);
 
         assert!(
-            compute_channel(&ctx(&roles, &[], None), &overwrites)
-                .contains(Permissions::SEND_MESSAGES | Permissions::MANAGE_MESSAGES)
+            compute_channel(&ctx(&roles, &[], None), &overwrites).contains(
+                Permissions::SEND_MESSAGES | Permissions::MANAGE_MESSAGES
+            )
         );
     }
 
@@ -616,7 +628,8 @@ mod tests {
         };
         assert_eq!(compute_base(&owner), Permissions::ALL);
         assert_eq!(compute_channel(&owner, &[]), Permissions::ALL);
-        let admin = roles(&[(GUILD, defaults()), (200, Permissions::ADMINISTRATOR)]);
+        let admin =
+            roles(&[(GUILD, defaults()), (200, Permissions::ADMINISTRATOR)]);
         let held = [Id::new(200)];
         let admin_ctx = MemberContext {
             timed_out: true,
@@ -642,16 +655,21 @@ mod tests {
         )];
         for kind in [2, 13] {
             assert_eq!(
-                compute_channel_of_kind(&ctx(&roles, &[], None), &no_connect, kind),
+                compute_channel_of_kind(
+                    &ctx(&roles, &[], None),
+                    &no_connect,
+                    kind
+                ),
                 Permissions::VIEW_CHANNEL,
                 "kind {kind}"
             );
-            let bits = compute_channel_of_kind(&ctx(&roles, &[], None), &[], kind);
-            assert!(
-                bits.contains(
-                    Permissions::CONNECT | Permissions::SPEAK | Permissions::SEND_MESSAGES
-                )
-            );
+            let bits =
+                compute_channel_of_kind(&ctx(&roles, &[], None), &[], kind);
+            assert!(bits.contains(
+                Permissions::CONNECT
+                    | Permissions::SPEAK
+                    | Permissions::SEND_MESSAGES
+            ));
         }
 
         assert!(
@@ -665,14 +683,20 @@ mod tests {
         let roles = roles(&[(GUILD, defaults())]);
         let bits = compute_channel_of_kind(&ctx(&roles, &[], None), &[], 11);
         assert!(
-            !bits.contains(Permissions::SEND_MESSAGES) && !bits.contains(Permissions::ATTACH_FILES)
+            !bits.contains(Permissions::SEND_MESSAGES)
+                && !bits.contains(Permissions::ATTACH_FILES)
         );
         let threads = [role_overwrite(
             GUILD,
             Permissions::SEND_MESSAGES_IN_THREADS,
             Permissions::SEND_MESSAGES,
         )];
-        let bits = compute_channel_of_kind(&ctx(&roles, &[], None), &threads, 11);
-        assert!(bits.contains(Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES));
+        let bits =
+            compute_channel_of_kind(&ctx(&roles, &[], None), &threads, 11);
+        assert!(
+            bits.contains(
+                Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES
+            )
+        );
     }
 }

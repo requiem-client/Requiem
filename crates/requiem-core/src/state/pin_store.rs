@@ -65,8 +65,9 @@ impl PinStore {
         channel_id: Id<ChannelMarker>,
     ) -> bool {
         self.by_channel.with_untracked(|all| {
-            all.get(&channel_id)
-                .is_none_or(|pins| !pins.loading && !pins.failed && (!pins.known || pins.stale))
+            all.get(&channel_id).is_none_or(|pins| {
+                !pins.loading && !pins.failed && (!pins.known || pins.stale)
+            })
         })
     }
 
@@ -156,7 +157,9 @@ impl Store for PinStore {
         action: &Action,
     ) {
         match action {
-            Action::ChannelPinsUpdate { channel_id, .. } => self.mark_stale(*channel_id),
+            Action::ChannelPinsUpdate { channel_id, .. } => {
+                self.mark_stale(*channel_id)
+            }
             Action::MessageUpdate(message) => {
                 let found = self.by_channel.with_untracked(|all| {
                     all.get(&message.channel_id)

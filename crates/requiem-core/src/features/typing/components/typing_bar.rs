@@ -79,7 +79,11 @@ impl Widget for TypingDotsWidget {
             let phase = (seconds / PERIOD - dot as f32 * STAGGER) * consts::TAU;
             let radius = 2.8 + 0.7 * (0.5 + 0.5 * phase.sin());
             let cx = rect.x + 3.5 + dot as f32 * 8.75;
-            canvas.draw_circle((cx, rect.y + rect.height / 2.0), radius, &paint);
+            canvas.draw_circle(
+                (cx, rect.y + rect.height / 2.0),
+                radius,
+                &paint,
+            );
         }
         // The dots never settle; ask for the next frame.
         requiem_ui_paint::keep_animating();
@@ -252,7 +256,9 @@ pub fn build(
                 } else {
                     (Weight::MEDIUM, TEXT_SECONDARY)
                 };
-                let mut props = TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM).color(color);
+                let mut props =
+                    TextProps::styled(text, TextVariant::TEXT_XS_MEDIUM)
+                        .color(color);
                 props.weight = weight.into();
                 props.build()
             });

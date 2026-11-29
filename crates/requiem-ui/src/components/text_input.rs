@@ -78,9 +78,13 @@ impl<F: FnMut(bool) + 'static> From<F> for OnFocusChange {
 
 #[derive(Default)]
 /// Key, Shift, current text. Return `true` to consume the key.
-pub struct KeyHook(pub Option<Box<dyn FnMut(event::NamedKey, bool, &str) -> bool>>);
+pub struct KeyHook(
+    pub Option<Box<dyn FnMut(event::NamedKey, bool, &str) -> bool>>,
+);
 
-impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F> for KeyHook {
+impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F>
+    for KeyHook
+{
     fn from(f: F) -> Self {
         KeyHook(Some(Box::new(f)))
     }
@@ -440,7 +444,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             if trailing.is_some() { 0.0 } else { 12.0 },
         ));
         let widget = widget.with_insets(left, right);
-        let mut inner = Node::new("div", widget).class(classes_text_input::INPUT_INNER);
+        let mut inner =
+            Node::new("div", widget).class(classes_text_input::INPUT_INNER);
         if autofocus {
             inner = inner.wants_focus();
         }
@@ -474,7 +479,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             node = node.wants_focus();
         }
         if multiline {
-            node = node.style(format!("height: {}px", 26 + 21 * rows.unwrap_or(3)));
+            node = node
+                .style(format!("height: {}px", 26 + 21 * rows.unwrap_or(3)));
         }
         node
     };
@@ -486,7 +492,11 @@ pub fn text_input(props: TextInputProps) -> Node {
             CharCountWidget::new(count, max_length.unwrap_or(0), &fonts),
         )
     });
-    if error.is_none() && helper_text.is_none() && counter.is_none() && !has_error {
+    if error.is_none()
+        && helper_text.is_none()
+        && counter.is_none()
+        && !has_error
+    {
         return input_box;
     }
 
@@ -512,7 +522,8 @@ pub fn text_input(props: TextInputProps) -> Node {
             helper_row = helper_row.child(counter);
         }
         if disabled {
-            helper_row = helper_row.class(classes_text_input::INPUT_BOX_DISABLED);
+            helper_row =
+                helper_row.class(classes_text_input::INPUT_BOX_DISABLED);
         }
         field = field.child(helper_row);
     }
@@ -525,14 +536,18 @@ pub fn input_accessory(
 ) -> Node {
     Node::new("button", ButtonWidget::new().with_on_click(on_click))
         .class(classes_text_input::ACCESSORY)
-        .child(super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::ACCESSORY_ICON))
+        .child(
+            super::icon::icon(icon_path, TEXT_STRONG)
+                .class(classes_text_input::ACCESSORY_ICON),
+        )
 }
 
 pub fn input_leading_icon(icon_path: impl icon_handle::IconPath) -> Node {
     div()
         .class(classes_text_input::LEADING_ICON)
         .child(
-            super::icon::icon(icon_path, TEXT_STRONG).class(classes_text_input::LEADING_ICON_GLYPH),
+            super::icon::icon(icon_path, TEXT_STRONG)
+                .class(classes_text_input::LEADING_ICON_GLYPH),
         )
 }
 

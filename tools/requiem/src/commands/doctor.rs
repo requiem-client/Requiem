@@ -47,7 +47,9 @@ pub async fn run(root: &Path) -> Result<i32> {
             "{v}{}",
             pinned
                 .as_ref()
-                .map_or(String::new(), |p| format!("  {DIM}(pinned {p}){RESET}"))
+                .map_or(String::new(), |p| format!(
+                    "  {DIM}(pinned {p}){RESET}"
+                ))
         )),
         None => {
             bad("rustc not found");
@@ -106,7 +108,9 @@ pub async fn run(root: &Path) -> Result<i32> {
                 }
             }
             None => {
-                bad("FFmpeg (shared build) not found: the `video` feature cannot build");
+                bad(
+                    "FFmpeg (shared build) not found: the `video` feature cannot build",
+                );
                 hint("winget install Gyan.FFmpeg.Shared, or set FFMPEG_DIR");
                 problems += 1;
             }
@@ -114,8 +118,12 @@ pub async fn run(root: &Path) -> Result<i32> {
         if asio::present(root) {
             ok(&format!("Steinberg ASIO SDK  {DIM}vendor/ASIOSDK{RESET}"));
         } else {
-            warn("Steinberg ASIO SDK is missing: an `asio` build cannot compile");
-            hint("run `cargo requiem asio`, or `cargo requiem build` (it fetches the SDK)");
+            warn(
+                "Steinberg ASIO SDK is missing: an `asio` build cannot compile",
+            );
+            hint(
+                "run `cargo requiem asio`, or `cargo requiem build` (it fetches the SDK)",
+            );
         }
     }
 
@@ -156,7 +164,9 @@ pub async fn run(root: &Path) -> Result<i32> {
             }
         }
         None => {
-            bad("assets/manifest.json is missing or unreadable: the app cannot build without it");
+            bad(
+                "assets/manifest.json is missing or unreadable: the app cannot build without it",
+            );
             hint("run `cargo requiem assets resolve`");
             problems += 1;
         }

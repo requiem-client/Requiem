@@ -67,7 +67,9 @@ async fn serve(
                     .to_string();
                 Ok(response)
             };
-            let Ok(mut socket) = tokio_tungstenite::accept_hdr_async(stream, callback).await else {
+            let Ok(mut socket) =
+                tokio_tungstenite::accept_hdr_async(stream, callback).await
+            else {
                 return;
             };
             let query = query.lock().unwrap().clone();
@@ -76,9 +78,13 @@ async fn serve(
                 .unwrap()
                 .push(query.clone());
             let understood = match speaks {
-                Speaks::Plain => !query.contains("compress=") && query.contains("encoding=json"),
+                Speaks::Plain => {
+                    !query.contains("compress=")
+                        && query.contains("encoding=json")
+                }
                 Speaks::Zlib => {
-                    (query.contains("compress=zlib-stream") || !query.contains("compress="))
+                    (query.contains("compress=zlib-stream")
+                        || !query.contains("compress="))
                         && query.contains("encoding=json")
                 }
             };
@@ -89,10 +95,15 @@ async fn serve(
             let hello =
                 serde_json::json!({ "op": 10, "d": { "heartbeat_interval": 41250 } }).to_string();
             if query.contains("compress=zlib-stream") {
-                let mut compressor = flate2::Compress::new(flate2::Compression::default(), true);
+                let mut compressor =
+                    flate2::Compress::new(flate2::Compression::default(), true);
                 let mut out = Vec::with_capacity(hello.len() + 64);
                 compressor
-                    .compress_vec(hello.as_bytes(), &mut out, flate2::FlushCompress::Sync)
+                    .compress_vec(
+                        hello.as_bytes(),
+                        &mut out,
+                        flate2::FlushCompress::Sync,
+                    )
                     .unwrap();
                 let _ = socket.send(Message::binary(out)).await;
             } else {
@@ -152,7 +163,8 @@ async fn connect_to(
 
 #[tokio::test(flavor = "multi_thread")]
 async fn the_wire_format_falls_back_and_the_working_one_is_remembered() {
-    let dir = env::temp_dir().join(format!("gateway-stack-test-{}", process::id()));
+    let dir =
+        env::temp_dir().join(format!("gateway-stack-test-{}", process::id()));
     fs::create_dir_all(&dir).unwrap();
     env::set_var(paths::DATA_DIR_ENV, &dir);
     env::set_var("APPDATA", &dir);
@@ -160,11 +172,13 @@ async fn the_wire_format_falls_back_and_the_working_one_is_remembered() {
 
     let (queries, remembered, result) = connect_to(Speaks::Zlib).await;
     assert!(
-        queries[0].contains("encoding=etf") && queries[0].contains("zstd-stream"),
+        queries[0].contains("encoding=etf")
+            && queries[0].contains("zstd-stream"),
         "{queries:?}"
     );
     assert!(
-        queries[1].contains("encoding=json") && queries[1].contains("compress=zlib-stream"),
+        queries[1].contains("encoding=json")
+            && queries[1].contains("compress=zlib-stream"),
         "{queries:?}"
     );
     assert_eq!(queries.len(), 2, "{queries:?}");
@@ -225,7 +239,8 @@ async fn an_address_that_names_its_encoding_is_not_negotiated() {
     assert!(
         matches!(
             result,
-            Err(gateway::GatewayError::Closed) | Err(gateway::GatewayError::ClosedBeforeHello)
+            Err(gateway::GatewayError::Closed)
+                | Err(gateway::GatewayError::ClosedBeforeHello)
         ),
         "{result:?}"
     );
@@ -251,7 +266,9 @@ async fn serve_etf_hello_then_decode_error(
                     .to_string();
                 Ok(response)
             };
-            let Ok(mut socket) = tokio_tungstenite::accept_hdr_async(stream, callback).await else {
+            let Ok(mut socket) =
+                tokio_tungstenite::accept_hdr_async(stream, callback).await
+            else {
                 return;
             };
             let query = query.lock().unwrap().clone();
@@ -261,7 +278,8 @@ async fn serve_etf_hello_then_decode_error(
                 .push(query.clone());
             if query.contains("encoding=etf") {
                 let hello = serde_json::json!({ "op": 10, "d": { "heartbeat_interval": 41250 } });
-                let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
+                let mut encoder =
+                    zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
                 encoder
                     .write_all(&gateway::etf::encode(&hello))
                     .unwrap();
@@ -281,11 +299,17 @@ async fn serve_etf_hello_then_decode_error(
                 let hello = serde_json::json!({ "op": 10, "d": { "heartbeat_interval": 41250 } })
                     .to_string();
                 if query.contains("compress=zlib-stream") {
-                    let mut compressor =
-                        flate2::Compress::new(flate2::Compression::default(), true);
+                    let mut compressor = flate2::Compress::new(
+                        flate2::Compression::default(),
+                        true,
+                    );
                     let mut out = Vec::with_capacity(hello.len() + 64);
                     compressor
-                        .compress_vec(hello.as_bytes(), &mut out, flate2::FlushCompress::Sync)
+                        .compress_vec(
+                            hello.as_bytes(),
+                            &mut out,
+                            flate2::FlushCompress::Sync,
+                        )
                         .unwrap();
                     let _ = socket.send(Message::binary(out)).await;
                 } else {
@@ -305,7 +329,8 @@ async fn serve_etf_hello_then_decode_error(
 
 #[tokio::test(flavor = "multi_thread")]
 async fn an_etf_identify_rejected_with_4002_falls_back_to_json() {
-    let dir = env::temp_dir().join(format!("gateway-stack-test-4002-{}", process::id()));
+    let dir = env::temp_dir()
+        .join(format!("gateway-stack-test-4002-{}", process::id()));
     fs::create_dir_all(&dir).unwrap();
     env::set_var(paths::DATA_DIR_ENV, &dir);
     env::set_var("APPDATA", &dir);

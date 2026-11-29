@@ -28,14 +28,16 @@ const INCOMING: &str = "messages.intercept-incoming";
 const OUTGOING: &str = "messages.intercept-outgoing";
 
 fn temp(name: &str) -> PathBuf {
-    let dir = env::temp_dir().join(format!("requiem-plugin-host-{name}-{}", process::id()));
+    let dir = env::temp_dir()
+        .join(format!("requiem-plugin-host-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir
 }
 
 fn package(name: &str) -> PathBuf {
-    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/word-filter");
+    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/word-filter");
     let dir = temp(name).join("package");
     fs::create_dir_all(&dir).unwrap();
     for file in ["plugin.wasm", "styles.css"] {
@@ -45,7 +47,8 @@ fn package(name: &str) -> PathBuf {
     let kept: Vec<&str> = manifest
         .lines()
         .filter(|line| {
-            !line.starts_with(&format!("\"{OUTGOING}\"")) && *line != "[optional-permissions]"
+            !line.starts_with(&format!("\"{OUTGOING}\""))
+                && *line != "[optional-permissions]"
         })
         .collect();
     let optional = format!(

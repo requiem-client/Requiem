@@ -108,7 +108,8 @@ impl Widget for ModalPanelWidget {
         if self.toggle.on && raw_progress(self.toggle, DURATION) >= 1.0 {
             return None;
         }
-        let scale = INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
+        let scale =
+            INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
         Some((open_amount(self.toggle), scale, scale, 0.5))
     }
 

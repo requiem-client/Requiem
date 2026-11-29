@@ -43,8 +43,9 @@ type Shown = Notifications::ToastNotification;
 #[cfg(not(windows))]
 type Shown = ();
 
-static SHOWN: Mutex<Option<HashMap<Id<ChannelMarker>, VecDeque<(String, Shown)>>>> =
-    Mutex::new(None);
+static SHOWN: Mutex<
+    Option<HashMap<Id<ChannelMarker>, VecDeque<(String, Shown)>>>,
+> = Mutex::new(None);
 
 static BACKEND: Mutex<Option<config::BackendConfig>> = Mutex::new(None);
 
@@ -88,7 +89,8 @@ pub fn show(
 ) {
     #[cfg(windows)]
     {
-        let logo = avatar.and_then(|image| avatar_file(image, notification.author_id.get()));
+        let logo = avatar
+            .and_then(|image| avatar_file(image, notification.author_id.get()));
         match platform::show(notification, logo.as_deref()) {
             Ok(toast) => {
                 let mut shown = SHOWN
@@ -116,7 +118,8 @@ pub fn show(
     }
     #[cfg(not(windows))]
     {
-        let logo = avatar.and_then(|image| avatar_file(image, notification.author_id.get()));
+        let logo = avatar
+            .and_then(|image| avatar_file(image, notification.author_id.get()));
         if let Err(err) = desktop::show(notification, logo.as_deref()) {
             log::warn!("could not show a notification: {err}");
         }
@@ -142,12 +145,17 @@ pub fn avatar_file(
         image,
         None,
         rect,
-        skia_safe::SamplingOptions::new(skia_safe::FilterMode::Linear, skia_safe::MipmapMode::None),
+        skia_safe::SamplingOptions::new(
+            skia_safe::FilterMode::Linear,
+            skia_safe::MipmapMode::None,
+        ),
         &paint,
     );
-    let png = surface
-        .image_snapshot()
-        .encode(None, skia_safe::EncodedImageFormat::PNG, None)?;
+    let png = surface.image_snapshot().encode(
+        None,
+        skia_safe::EncodedImageFormat::PNG,
+        None,
+    )?;
     let dir = env::temp_dir().join("requiem-notifications");
     fs::create_dir_all(&dir).ok()?;
     let path = dir.join(format!("{user_id}.png"));
@@ -331,7 +339,10 @@ mod platform {
         }
         !matches!(
             state,
-            QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE | QUNS_QUIET_TIME
+            QUNS_BUSY
+                | QUNS_RUNNING_D3D_FULL_SCREEN
+                | QUNS_PRESENTATION_MODE
+                | QUNS_QUIET_TIME
         )
     }
 
@@ -385,7 +396,10 @@ mod platform {
             }
             Ok(())
         }))?;
-        ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(AUMID))?.Show(&toast)?;
+        ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(
+            AUMID,
+        ))?
+        .Show(&toast)?;
         Ok(toast)
     }
 

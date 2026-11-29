@@ -155,7 +155,8 @@ mod tests {
     #[test]
     fn the_frame_is_the_one_the_real_client_sent() {
         let mut r = Requester::default();
-        let out = r.request(1527668330054295552, [1527666663510511616], |_| false);
+        let out =
+            r.request(1527668330054295552, [1527666663510511616], |_| false);
         assert_eq!(out.len(), 1);
         assert_eq!(
             out[0].to_string(),

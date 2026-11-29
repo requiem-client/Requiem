@@ -66,7 +66,9 @@ impl TypingStore {
             all.get(&channel)
                 .into_iter()
                 .flatten()
-                .filter(|typer| typer.until > now && Some(typer.user_id) != self.me.get())
+                .filter(|typer| {
+                    typer.until > now && Some(typer.user_id) != self.me.get()
+                })
                 .map(|typer| typer.user_id)
                 .collect()
         })
@@ -150,9 +152,13 @@ impl Store for TypingStore {
                 self.me.set(Some(user.id));
                 self.channels.set(Default::default());
             }
-            Action::TypingStart(typing) => self.start(typing.channel_id, typing.user_id),
+            Action::TypingStart(typing) => {
+                self.start(typing.channel_id, typing.user_id)
+            }
             // Sending a message ends the typing that led to it.
-            Action::MessageCreate(message) => self.stop(message.channel_id, message.author.id),
+            Action::MessageCreate(message) => {
+                self.stop(message.channel_id, message.author.id)
+            }
             _ => {}
         }
     }

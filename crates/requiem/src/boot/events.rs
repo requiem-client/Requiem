@@ -112,7 +112,9 @@ impl EventHandler {
                 paint::focus_by_dom_id(tree, dom_id);
                 paint::dispatch_key_event(tree, &UiEvent::TextInput { text });
             }
-            AppEvent::EditorCommand(command) => run_editor_command(tree, command),
+            AppEvent::EditorCommand(command) => {
+                run_editor_command(tree, command)
+            }
             AppEvent::NotificationClicked(channel_id) => {
                 app::request_window_action(WindowAction::Focus);
                 (self.signals.on_select_channel)(channel_id);
@@ -192,8 +194,12 @@ impl EventHandler {
         outcome: AuthOutcome,
         tree: &mut WidgetTree,
     ) {
-        if let Some((instance, token)) = features_auth::apply_outcome(&self.auth_state, outcome) {
-            if let Err(err) = auth::TokenStore::new(instance.token_account()).save(&token) {
+        if let Some((instance, token)) =
+            features_auth::apply_outcome(&self.auth_state, outcome)
+        {
+            if let Err(err) =
+                auth::TokenStore::new(instance.token_account()).save(&token)
+            {
                 log::error!("logged in, but failed to store the token: {err}");
             }
             (self.start_session)(tree, instance, token);
@@ -275,7 +281,10 @@ impl EventHandler {
         for event in app_state.nav.take_inbox() {
             match event {
                 NavEvent::FriendRequestSent { username, error } => {
-                    let (message, ok) = home::friend_request_message(&username, error.as_deref());
+                    let (message, ok) = home::friend_request_message(
+                        &username,
+                        error.as_deref(),
+                    );
                     app_state
                         .nav
                         .add_friend_result
@@ -293,7 +302,10 @@ impl EventHandler {
                 } => {
                     let kind = if recipients.len() > 1 { 3 } else { 1 };
                     let data = serde_json::json!({ "id": channel_id.to_string(), "type": kind, "recipient_ids": recipients.iter().map(ToString::to_string).collect::<Vec<_>>() });
-                    app_state.apply_event(&GatewayEvent::new("CHANNEL_CREATE", data));
+                    app_state.apply_event(&GatewayEvent::new(
+                        "CHANNEL_CREATE",
+                        data,
+                    ));
                     nav_select(channel_id);
                 }
                 NavEvent::OpenChannel(channel_id) => nav_select(channel_id),
@@ -367,7 +379,9 @@ impl EventHandler {
                         .and_then(|list| list.last().map(|m| m.id))
                 })
         });
-        if let Some((channel_id, text)) = attachments.failed(nonce, uploaded, after) {
+        if let Some((channel_id, text)) =
+            attachments.failed(nonce, uploaded, after)
+        {
             restore_composer_text(
                 tree,
                 app_state,

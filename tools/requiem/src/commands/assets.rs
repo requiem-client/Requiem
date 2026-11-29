@@ -54,7 +54,8 @@ fn manifest_path(
 }
 
 fn load(path: &Path) -> Result<Manifest> {
-    let text = fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    let text = fs::read_to_string(path)
+        .with_context(|| format!("reading {}", path.display()))?;
     serde_json::from_str(&text)
         .with_context(|| format!("{} is not a valid manifest", path.display()))
 }
@@ -99,8 +100,13 @@ pub async fn resolve(
     };
     let progress = |message: &str| println!("  {DIM}{message}{RESET}");
 
-    let (manifest, summary) = match compose_manifest(&cache, base.as_ref(), &composition, &progress)
-        .await
+    let (manifest, summary) = match compose_manifest(
+        &cache,
+        base.as_ref(),
+        &composition,
+        &progress,
+    )
+    .await
     {
         Ok(done) => done,
         Err(Error::Unresolved(failures)) => {

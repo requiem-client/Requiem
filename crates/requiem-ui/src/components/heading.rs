@@ -91,7 +91,8 @@ impl HeadingProps {
 }
 
 pub fn heading(props: HeadingProps) -> Node {
-    let mut text_props = TextProps::styled(props.content, props.variant).color(props.color);
+    let mut text_props =
+        TextProps::styled(props.content, props.variant).color(props.color);
     text_props.fonts = props.fonts;
     let node = text(text_props);
     Node {

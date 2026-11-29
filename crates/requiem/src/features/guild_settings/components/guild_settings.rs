@@ -360,9 +360,12 @@ fn build_nav(
                 c::NAV_HEADING
             })
             .child(
-                TextProps::styled(text.to_uppercase(), TextVariant::TEXT_XS_BOLD)
-                    .color(TEXT_SUBTLE)
-                    .build(),
+                TextProps::styled(
+                    text.to_uppercase(),
+                    TextVariant::TEXT_XS_BOLD,
+                )
+                .color(TEXT_SUBTLE)
+                .build(),
             )
     };
 
@@ -459,9 +462,12 @@ fn nav_item(
         })
         .build()
         .child(
-            TextProps::styled(requiem_i18n::text(name), TextVariant::TEXT_MD_MEDIUM)
-                .color(color)
-                .build(),
+            TextProps::styled(
+                requiem_i18n::text(name),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .color(color)
+            .build(),
         )
 }
 
@@ -524,10 +530,11 @@ impl Widget for RadialBox {
         let mut matrix = Matrix::new_identity();
         matrix.pre_translate((rect.x + 0.501 * w, rect.y + 1.2705 * h));
         matrix.pre_scale((1.0543 * w, 1.2705 * h), None);
-        let colors: Vec<skia_safe::Color4f> = [self.from, self.from, self.to, self.to]
-            .iter()
-            .map(|c| skia_safe::Color4f::from(*c))
-            .collect();
+        let colors: Vec<skia_safe::Color4f> =
+            [self.from, self.from, self.to, self.to]
+                .iter()
+                .map(|c| skia_safe::Color4f::from(*c))
+                .collect();
         let stops = [0.0, 0.2065, 0.8516, 1.0];
         let gradient = skia_safe::gradient::Gradient::new(
             skia_safe::gradient::Colors::new(
@@ -538,8 +545,11 @@ impl Widget for RadialBox {
             ),
             Interpolation::default(),
         );
-        let Some(shader) = shaders::radial_gradient(((0.0, 0.0), 1.0), &gradient, Some(&matrix))
-        else {
+        let Some(shader) = shaders::radial_gradient(
+            ((0.0, 0.0), 1.0),
+            &gradient,
+            Some(&matrix),
+        ) else {
             return;
         };
         let mut paint = Paint::default();
@@ -609,17 +619,24 @@ fn profile_page(
         let draft = draft.clone();
         input_props(d.name.clone())
             .max_length(100_usize)
-            .on_change(move |text: &str| draft.update(|d| d.name = text.to_string()))
+            .on_change(move |text: &str| {
+                draft.update(|d| d.name = text.to_string())
+            })
             .build()
     };
-    let name = FormItemProps::new(requiem_i18n::t!("guild-settings-name"), name).build();
+    let name =
+        FormItemProps::new(requiem_i18n::t!("guild-settings-name"), name)
+            .build();
 
     let icon_button = {
         let draft = draft.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Small)
-            .label(requiem_i18n::t!("guild-settings-change-server-icon").to_string())
+            .label(
+                requiem_i18n::t!("guild-settings-change-server-icon")
+                    .to_string(),
+            )
             .disabled(!can_edit)
             .on_click(move || {
                 if let Some(upload) = pick_icon() {
@@ -660,12 +677,14 @@ fn profile_page(
                     .extra_classes(vec![c::SWATCH_BUTTON.to_string()])
                     .disabled(!can_edit);
                 if can_edit {
-                    button = button.on_click(move || draft.update(|d| d.brand = index));
+                    button = button
+                        .on_click(move || draft.update(|d| d.brand = index));
                 }
                 let _ = (name, &fonts);
                 grid = grid.child(button.build().child(swatch));
             }
-            FormItemProps::new(requiem_i18n::t!("guild-settings-banner"), grid).build()
+            FormItemProps::new(requiem_i18n::t!("guild-settings-banner"), grid)
+                .build()
         })
     };
 
@@ -676,9 +695,10 @@ fn profile_page(
             .build();
         for index in 0..gs::TRAIT_SLOTS {
             let draft = draft.clone();
-            let emoji = div()
-                .class(c::TRAIT_EMOJI)
-                .child(Node::new("span", EmojiButtonIconWidget::new()).class(c::TRAIT_EMOJI_ICON));
+            let emoji = div().class(c::TRAIT_EMOJI).child(
+                Node::new("span", EmojiButtonIconWidget::new())
+                    .class(c::TRAIT_EMOJI_ICON),
+            );
             let input = input_props(
                 d.traits
                     .get(index)
@@ -687,12 +707,16 @@ fn profile_page(
             )
             .max_length(24_usize)
             .leading(emoji)
-            .on_change(move |text: &str| draft.update(|d| d.traits[index] = text.to_string()))
+            .on_change(move |text: &str| {
+                draft.update(|d| d.traits[index] = text.to_string())
+            })
             .build();
             grid = grid.child(div().class(c::TRAIT_CELL).child(input));
         }
         FormItemProps::new(requiem_i18n::t!("guild-settings-traits"), grid)
-            .description(requiem_i18n::t!("guild-settings-add-up-to-5-traits-to"))
+            .description(requiem_i18n::t!(
+                "guild-settings-add-up-to-5-traits-to"
+            ))
             .build()
     };
 
@@ -701,11 +725,16 @@ fn profile_page(
         let area = text_area(
             input_props(d.description.clone())
                 .placeholder(
-                    requiem_i18n::t!("guild-settings-tell-the-world-a-bit-about").to_string(),
+                    requiem_i18n::t!(
+                        "guild-settings-tell-the-world-a-bit-about"
+                    )
+                    .to_string(),
                 )
                 .max_length(300_usize)
                 .rows(3_u32)
-                .on_change(move |text: &str| draft.update(|d| d.description = text.to_string())),
+                .on_change(move |text: &str| {
+                    draft.update(|d| d.description = text.to_string())
+                }),
         );
         FormItemProps::new(requiem_i18n::t!("guild-settings-description"), area)
             .description(requiem_i18n::t!(
@@ -718,7 +747,10 @@ fn profile_page(
         FormSectionProps::default()
             .title(requiem_i18n::t!("guild-settings-games").to_string())
             .description(
-                requiem_i18n::t!("guild-settings-what-games-does-your-server-play").to_string(),
+                requiem_i18n::t!(
+                    "guild-settings-what-games-does-your-server-play"
+                )
+                .to_string(),
             )
             .children(vec![
                 input_props(String::new())
@@ -737,14 +769,21 @@ fn profile_page(
             toggle.set(state);
             let switch = {
                 let draft = draft.clone();
-                SwitchProps::new(state, move |on: bool| draft.update(|d| d.private = on))
-                    .label(requiem_i18n::t!("guild-settings-private-profile").to_string())
-                    .description(
-                        requiem_i18n::t!("guild-settings-when-enabled-only-server-members-can")
-                            .to_string(),
+                SwitchProps::new(state, move |on: bool| {
+                    draft.update(|d| d.private = on)
+                })
+                .label(
+                    requiem_i18n::t!("guild-settings-private-profile")
+                        .to_string(),
+                )
+                .description(
+                    requiem_i18n::t!(
+                        "guild-settings-when-enabled-only-server-members-can"
                     )
-                    .disabled(!can_edit)
-                    .build()
+                    .to_string(),
+                )
+                .disabled(!can_edit)
+                .build()
             };
             let mut unknown = unknown_server_card();
             if !on {
@@ -779,7 +818,9 @@ fn profile_page(
                 .build()
                 .class(classes_guild_settings::PAGE_TITLE),
                 TextProps::styled(
-                    requiem_i18n::t!("guild-settings-customize-how-your-server-appears-in"),
+                    requiem_i18n::t!(
+                        "guild-settings-customize-how-your-server-appears-in"
+                    ),
                     TextVariant::TEXT_SM_MEDIUM,
                 )
                 .color(TEXT_DEFAULT)
@@ -838,7 +879,9 @@ fn unknown_server_card() -> Node {
         ),
         div().class(c::PREVIEW_BODY).child(
             TextProps::styled(
-                requiem_i18n::t!("guild-settings-the-server-has-limited-who-can"),
+                requiem_i18n::t!(
+                    "guild-settings-the-server-has-limited-who-can"
+                ),
                 TextVariant::TEXT_SM_NORMAL,
             )
             .color(TEXT_SECONDARY)
@@ -852,7 +895,8 @@ fn profile_preview(
     guild: &Guild,
     profile: &guilds::GuildProfile,
 ) -> Node {
-    let (env, guild, draft) = (env.clone(), guild.clone(), gs::state().profile.clone());
+    let (env, guild, draft) =
+        (env.clone(), guild.clone(), gs::state().profile.clone());
     let (online, members) = (profile.online_count, profile.member_count);
     Node::reactive(move || {
         let d = draft.get();
@@ -870,16 +914,18 @@ fn profile_preview(
             }),
         };
         let inner = match icon_image {
-            Some(image) => {
-                Node::new("div", ImageWidget::new(Some(image))).class(c::PREVIEW_AVATAR_IMAGE)
-            }
+            Some(image) => Node::new("div", ImageWidget::new(Some(image)))
+                .class(c::PREVIEW_AVATAR_IMAGE),
             None => div()
                 .class(c::PREVIEW_AVATAR_LETTERS)
                 .child(
-                    TextProps::styled(guild::acronym(&d.name), TextVariant::TEXT_SM_MEDIUM)
-                        .line_height(14.0_f32)
-                        .color(TEXT_DEFAULT)
-                        .build(),
+                    TextProps::styled(
+                        guild::acronym(&d.name),
+                        TextVariant::TEXT_SM_MEDIUM,
+                    )
+                    .line_height(14.0_f32)
+                    .color(TEXT_DEFAULT)
+                    .build(),
                 ),
         };
         let dot = |color: Color| {
@@ -921,11 +967,17 @@ fn profile_preview(
                         .children([
                             count(
                                 Color::from_rgb(0x3B, 0xA5, 0x5C),
-                                requiem_i18n::t!("guild-settings-preview-online", count = online),
+                                requiem_i18n::t!(
+                                    "guild-settings-preview-online",
+                                    count = online
+                                ),
                             ),
                             count(
                                 Color::from_rgb(0x7F, 0x80, 0x8A),
-                                requiem_i18n::t!("guild-settings-preview-members", count = members),
+                                requiem_i18n::t!(
+                                    "guild-settings-preview-members",
+                                    count = members
+                                ),
                             ),
                         ]),
                     TextProps::styled(
@@ -970,10 +1022,13 @@ fn roles_page(
         .contains(Permissions::MANAGE_ROLES)
     {
         return div().class(c::PAGE).children([
-            HeadingProps::new(HeadingLevel::H1, requiem_i18n::t!("guild-settings-roles"))
-                .variant(TextVariant::HEADING_LG_SEMIBOLD)
-                .build()
-                .class(classes_guild_settings::PAGE_TITLE),
+            HeadingProps::new(
+                HeadingLevel::H1,
+                requiem_i18n::t!("guild-settings-roles"),
+            )
+            .variant(TextVariant::HEADING_LG_SEMIBOLD)
+            .build()
+            .class(classes_guild_settings::PAGE_TITLE),
             InlineNoticeProps::new(requiem_i18n::t!(
                 "guild-settings-you-need-the-manage-roles-permission"
             ))
@@ -1008,13 +1063,16 @@ fn roles_page(
                 .color(TEXT_STRONG)
                 .build(),
                 TextProps::styled(
-                    requiem_i18n::t!("guild-settings-everyone-applies-to-all-server-members"),
+                    requiem_i18n::t!(
+                        "guild-settings-everyone-applies-to-all-server-members"
+                    ),
                     TextVariant::TEXT_SM_NORMAL,
                 )
                 .color(TEXT_MUTED)
                 .build(),
             ]);
-        let chevron = icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(c::MEMBERS_ICON);
+        let chevron =
+            icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(c::MEMBERS_ICON);
         let mut card = ButtonProps::default()
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![c::DEFAULT_CARD.to_string()]);
@@ -1035,11 +1093,14 @@ fn roles_page(
             ))
     };
     let create = {
-        let (queries, http, state) = (env.queries.clone(), env.http.clone(), env.state.clone());
+        let (queries, http, state) =
+            (env.queries.clone(), env.http.clone(), env.state.clone());
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
             .label(requiem_i18n::t!("guild-settings-create-role").to_string())
-            .on_click(move || gs::create_role(&queries, &http, &state, guild_id))
+            .on_click(move || {
+                gs::create_role(&queries, &http, &state, guild_id)
+            })
             .build()
     };
     let help = TextProps::styled(
@@ -1071,7 +1132,10 @@ fn roles_page(
                 .children([
                     div().class(c::COL_NAME).child(
                         TextProps::styled(
-                            requiem_i18n::t!("guild-settings-roles-count", count = shown.len()),
+                            requiem_i18n::t!(
+                                "guild-settings-roles-count",
+                                count = shown.len()
+                            ),
                             TextVariant::TEXT_XS_BOLD,
                         )
                         .color(TEXT_SUBTLE)
@@ -1100,10 +1164,13 @@ fn roles_page(
     };
 
     div().class(c::PAGE).children([
-        HeadingProps::new(HeadingLevel::H1, requiem_i18n::t!("guild-settings-roles"))
-            .variant(TextVariant::HEADING_LG_SEMIBOLD)
-            .build()
-            .class(classes_guild_settings::PAGE_TITLE),
+        HeadingProps::new(
+            HeadingLevel::H1,
+            requiem_i18n::t!("guild-settings-roles"),
+        )
+        .variant(TextVariant::HEADING_LG_SEMIBOLD)
+        .build()
+        .class(classes_guild_settings::PAGE_TITLE),
         TextProps::styled(
             requiem_i18n::t!("guild-settings-use-roles-to-group-your-server"),
             TextVariant::TEXT_SM_NORMAL,
@@ -1164,7 +1231,10 @@ fn role_row(
                 })
             })
             .build()
-            .child(icon(MORE_HORIZONTAL, TEXT_SECONDARY).class(c::ICON_BUTTON_ICON))
+            .child(
+                icon(MORE_HORIZONTAL, TEXT_SECONDARY)
+                    .class(c::ICON_BUTTON_ICON),
+            )
     };
     let drag = div()
         .class(c::DRAG_CELL)
@@ -1197,7 +1267,12 @@ fn role_menu(
     let id = role.id.to_string();
     let mut items = vec![ContextItem::action(
         requiem_i18n::t!("guild-settings-copy-role-id"),
-        move || menu::copy_with_toast(id.clone(), &requiem_i18n::t!("guild-settings-copied")),
+        move || {
+            menu::copy_with_toast(
+                id.clone(),
+                &requiem_i18n::t!("guild-settings-copied"),
+            )
+        },
     )];
     if env
         .state
@@ -1208,9 +1283,10 @@ fn role_menu(
         items.push(ContextItem::Separator);
         let (role, env, guild_id) = (role.clone(), env.clone(), guild.id);
         items.push(
-            ContextItem::action(requiem_i18n::t!("guild-settings-delete"), move || {
-                confirm_delete_role(&env, guild_id, &role)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("guild-settings-delete"),
+                move || confirm_delete_role(&env, guild_id, &role),
+            )
             .icon_position(IconPosition::Trailing)
             .icon(TRASH)
             .danger(),
@@ -1225,8 +1301,12 @@ fn role_header_menu(
     role: &Role,
 ) -> Vec<ContextItem> {
     let mut items = vec![
-        ContextItem::unavailable(requiem_i18n::t!("guild-settings-duplicate-role")),
-        ContextItem::unavailable(requiem_i18n::t!("guild-settings-view-server-as-role")),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "guild-settings-duplicate-role"
+        )),
+        ContextItem::unavailable(requiem_i18n::t!(
+            "guild-settings-view-server-as-role"
+        )),
     ];
     if env
         .state
@@ -1237,9 +1317,10 @@ fn role_header_menu(
         items.push(ContextItem::Separator);
         let (role, env, guild_id) = (role.clone(), env.clone(), guild.id);
         items.push(
-            ContextItem::action(requiem_i18n::t!("guild-settings-delete"), move || {
-                confirm_delete_role(&env, guild_id, &role)
-            })
+            ContextItem::action(
+                requiem_i18n::t!("guild-settings-delete"),
+                move || confirm_delete_role(&env, guild_id, &role),
+            )
             .icon_position(IconPosition::Trailing)
             .icon(TRASH)
             .danger(),
@@ -1263,7 +1344,9 @@ fn confirm_delete_role(
         title: requiem_i18n::t!("guild-settings-delete-role").to_string(),
         body: requiem_i18n::t!("guild-settings-delete-role-body", name = name),
         confirm_label: requiem_i18n::t!("guild-settings-delete").to_string(),
-        on_confirm: Rc::new(move || gs::delete_role(&queries, &http, guild_id, role_id)),
+        on_confirm: Rc::new(move || {
+            gs::delete_role(&queries, &http, guild_id, role_id)
+        }),
         critical: true,
         content: None,
     });
@@ -1283,9 +1366,16 @@ fn confirm_delete_server(
     };
     let (queries, http) = (env.queries.clone(), env.http.clone());
     menu::confirm(ConfirmRequest {
-        title: requiem_i18n::t!("guild-settings-delete-server-title", name = name.as_str()),
-        body: requiem_i18n::t!("guild-settings-delete-server-body", name = name),
-        confirm_label: requiem_i18n::t!("guild-settings-delete-server").to_string(),
+        title: requiem_i18n::t!(
+            "guild-settings-delete-server-title",
+            name = name.as_str()
+        ),
+        body: requiem_i18n::t!(
+            "guild-settings-delete-server-body",
+            name = name
+        ),
+        confirm_label: requiem_i18n::t!("guild-settings-delete-server")
+            .to_string(),
         on_confirm: Rc::new(move || {
             gs::close();
             let http = http.clone();
@@ -1410,7 +1500,9 @@ fn role_editor(
         ButtonProps::default()
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![c::ICON_BUTTON_ICON.to_string()])
-            .on_click(move || gs::create_role(&queries, &http, &state, guild_id))
+            .on_click(move || {
+                gs::create_role(&queries, &http, &state, guild_id)
+            })
             .build()
             .child(icon(PLUS_LARGE, TEXT_SECONDARY).class(c::ICON_BUTTON_ICON))
     };
@@ -1436,15 +1528,18 @@ fn role_editor(
     let tab = s.tab.get();
     let tab = if everyone { RoleTab::Permissions } else { tab };
 
-    let member_count = gs::role_members(&env.queries, &env.http, guild.id, role_id)
-        .map(|m| m.len())
-        .or_else(|| {
-            gs::role_counts(&env.queries, &env.http, guild.id).and_then(|counts| {
-                counts
-                    .get(&role_id.to_string())
-                    .map(|n| *n as usize)
-            })
-        });
+    let member_count =
+        gs::role_members(&env.queries, &env.http, guild.id, role_id)
+            .map(|m| m.len())
+            .or_else(|| {
+                gs::role_counts(&env.queries, &env.http, guild.id).and_then(
+                    |counts| {
+                        counts
+                            .get(&role_id.to_string())
+                            .map(|n| *n as usize)
+                    },
+                )
+            });
     let mut items = vec![];
     if !everyone {
         items.push(TabItem::new(
@@ -1526,7 +1621,9 @@ fn role_editor(
                     })
                 })
                 .build()
-                .child(icon(MORE_HORIZONTAL, TEXT_STRONG).class(c::EDIT_MORE_ICON)),
+                .child(
+                    icon(MORE_HORIZONTAL, TEXT_STRONG).class(c::EDIT_MORE_ICON),
+                ),
         );
     }
     let mut head = div()
@@ -1549,7 +1646,9 @@ fn role_editor(
                     .child(permissions_search()),
             )
         }
-        RoleTab::Members => head = head.child(members_search(guild, &role, locked)),
+        RoleTab::Members => {
+            head = head.child(members_search(guild, &role, locked))
+        }
         _ => {}
     }
 
@@ -1561,7 +1660,9 @@ fn role_editor(
             .build()
             .child(
                 TextProps::styled(
-                    requiem_i18n::t!("guild-settings-role-connections-aren-t-available-here"),
+                    requiem_i18n::t!(
+                        "guild-settings-role-connections-aren-t-available-here"
+                    ),
                     TextVariant::TEXT_MD_NORMAL,
                 )
                 .color(TEXT_SECONDARY)
@@ -1598,12 +1699,12 @@ pub fn close_color_popout() -> bool {
 
 const PRESETS: [[u32; 10]; 2] = [
     [
-        0x1ABC9C, 0x2ECC71, 0x3498DB, 0x9B59B6, 0xE91E63, 0xF1C40F, 0xE67E22, 0xE74C3C, 0x95A5A6,
-        0x607D8B,
+        0x1ABC9C, 0x2ECC71, 0x3498DB, 0x9B59B6, 0xE91E63, 0xF1C40F, 0xE67E22,
+        0xE74C3C, 0x95A5A6, 0x607D8B,
     ],
     [
-        0x11806A, 0x1F8B4C, 0x206694, 0x71368A, 0xAD1457, 0xC27C0E, 0xA84300, 0x992D22, 0x979C9F,
-        0x546E7A,
+        0x11806A, 0x1F8B4C, 0x206694, 0x71368A, 0xAD1457, 0xC27C0E, 0xA84300,
+        0x992D22, 0x979C9F, 0x546E7A,
     ],
 ];
 
@@ -1647,7 +1748,9 @@ fn role_color_control(locked: bool) -> Node {
                 node = node.class(c::CP_DISABLED);
             }
             if selected {
-                node = node.child(icon(CHECKMARK_LARGE, Color::WHITE).class(c::CP_CHECK));
+                node = node.child(
+                    icon(CHECKMARK_LARGE, Color::WHITE).class(c::CP_CHECK),
+                );
             }
             node
         };
@@ -1662,14 +1765,16 @@ fn role_color_control(locked: bool) -> Node {
             }),
         );
 
-        let toggle = Box::new(|| COLOR_POPOUT.with(|open| open.update(|o| *o = !*o)));
+        let toggle =
+            Box::new(|| COLOR_POPOUT.with(|open| open.update(|o| *o = !*o)));
         let mut custom = swatch(
             vec![c::CP_BIG.to_string(), c::CP_CUSTOM.to_string()],
             custom_selected.then(|| role_color(current)),
             custom_selected,
             Some(toggle),
         );
-        custom = custom.child(icon(EYE_DROPPER, Color::WHITE).class(c::CP_EYEDROPPER));
+        custom = custom
+            .child(icon(EYE_DROPPER, Color::WHITE).class(c::CP_EYEDROPPER));
         let popout = {
             let (draft, set) = (draft.clone(), set.clone());
             Node::reactive(move || {
@@ -1686,7 +1791,8 @@ fn role_color_control(locked: bool) -> Node {
                     .rgb(start)
                     .plain(true)
                     .autofocus(true)
-                    .on_change(Rc::new(move |rgb: u32| set(rgb as i64)) as Rc<dyn Fn(u32)>)
+                    .on_change(Rc::new(move |rgb: u32| set(rgb as i64))
+                        as Rc<dyn Fn(u32)>)
                     .build();
                 Node::new("div", PopoverPanelWidget::new())
                     .dom_id("role-color-popout")
@@ -1852,8 +1958,8 @@ fn role_style(
     guild: &Guild,
     locked: bool,
 ) -> Node {
-    let enhanced =
-        guild.has_feature("ENHANCED_ROLE_COLORS") || env::var_os("REQUIEM_SPOOF_BOOST").is_some();
+    let enhanced = guild.has_feature("ENHANCED_ROLE_COLORS")
+        || env::var_os("REQUIEM_SPOOF_BOOST").is_some();
     let draft = gs::state().draft.clone();
     let Some(current) = draft.get().map(|d| d.current.clone()) else {
         return div();
@@ -1875,7 +1981,8 @@ fn role_style(
             props = props.on_click(move || {
                 draft.update(|d| {
                     if let Some(d) = d {
-                        let (primary, secondary, tertiary) = style.defaults(d.current.color);
+                        let (primary, secondary, tertiary) =
+                            style.defaults(d.current.color);
 
                         d.current.color = primary;
                         d.current.secondary = secondary;
@@ -1950,7 +2057,9 @@ fn role_style(
                     .build()
                     .children([
                         TextProps::styled(
-                            requiem_i18n::t!("guild-settings-make-certain-roles"),
+                            requiem_i18n::t!(
+                                "guild-settings-make-certain-roles"
+                            ),
                             TextVariant::TEXT_SM_SEMIBOLD,
                         )
                         .color(TEXT_STRONG)
@@ -1964,7 +2073,9 @@ fn role_style(
                         ),
                     ]),
                 TextProps::styled(
-                    requiem_i18n::t!("guild-settings-unlock-new-role-styles-with-boosting"),
+                    requiem_i18n::t!(
+                        "guild-settings-unlock-new-role-styles-with-boosting"
+                    ),
                     TextVariant::TEXT_XS_MEDIUM,
                 )
                 .color(TEXT_SECONDARY)
@@ -1973,7 +2084,10 @@ fn role_style(
         let button = ButtonProps::default()
             .variant(ButtonVariant::Expressive)
             .icon(BOOST_GEM)
-            .label(requiem_i18n::t!("guild-settings-unlock-with-boosting").to_string())
+            .label(
+                requiem_i18n::t!("guild-settings-unlock-with-boosting")
+                    .to_string(),
+            )
             .build();
         parts.push(
             div()
@@ -1993,7 +2107,8 @@ fn role_style(
 
 fn role_icon_section() -> Node {
     let pill = div().class(c::AVAILABILITY).children([
-        icon(BOOST_GEM, Color::from_rgb(0xFF, 0x73, 0xFA)).class(c::AVAILABILITY_ICON),
+        icon(BOOST_GEM, Color::from_rgb(0xFF, 0x73, 0xFA))
+            .class(c::AVAILABILITY_ICON),
         TextProps::styled(
             requiem_i18n::t!("guild-settings-unlocked"),
             TextVariant::TEXT_XS_BOLD,
@@ -2070,7 +2185,9 @@ fn theme_previews(
         ),
     ];
     let mut out = div().class(c::PV_CONTAINER);
-    for (index, (bg, username, timestamp, text)) in themes.into_iter().enumerate() {
+    for (index, (bg, username, timestamp, text)) in
+        themes.into_iter().enumerate()
+    {
         out = out.child(
             div()
                 .class(c::PV_ROW)
@@ -2100,7 +2217,9 @@ fn display_tab(
         let draft = draft.clone();
         TextInputProps::new()
             .text(role.name.clone())
-            .placeholder(requiem_i18n::t!("guild-settings-new-role").to_string())
+            .placeholder(
+                requiem_i18n::t!("guild-settings-new-role").to_string(),
+            )
             .max_length(100_usize)
             .disabled(locked)
             .on_change(move |text: &str| {
@@ -2136,7 +2255,8 @@ fn display_tab(
                         get: fn(&gs::RoleDraft) -> bool,
                         set: fn(&mut gs::RoleDraft, bool)|
      -> Node {
-        let (draft, title, hint) = (draft.clone(), title.to_string(), hint.map(str::to_string));
+        let (draft, title, hint) =
+            (draft.clone(), title.to_string(), hint.map(str::to_string));
         let toggle = Rc::new(Cell::new(ToggleState::new(
             draft.peek().as_ref().is_some_and(get),
         )));
@@ -2161,7 +2281,9 @@ fn display_tab(
         })
     };
     let hoist = switch_field(
-        &requiem_i18n::t!("guild-settings-display-role-members-separately-from-onl"),
+        &requiem_i18n::t!(
+            "guild-settings-display-role-members-separately-from-onl"
+        ),
         None,
         |d| d.current.hoist,
         |d, on| d.current.hoist = on,
@@ -2179,9 +2301,12 @@ fn display_tab(
         .gap(0)
         .build()
         .children([
-            FormItemProps::new(requiem_i18n::t!("guild-settings-role-name"), name)
-                .required(true)
-                .build(),
+            FormItemProps::new(
+                requiem_i18n::t!("guild-settings-role-name"),
+                name,
+            )
+            .required(true)
+            .build(),
             div().class(c::DIVIDER),
             style,
             div().class(c::COLOR_SECTION).child(
@@ -2227,7 +2352,10 @@ fn permissions_tab(
                 .is_some_and(|d| d.current.permissions != Permissions::NONE);
             let draft = draft.clone();
             TextLinkProps::default()
-                .label(requiem_i18n::t!("guild-settings-clear-permissions").to_string())
+                .label(
+                    requiem_i18n::t!("guild-settings-clear-permissions")
+                        .to_string(),
+                )
                 .disabled(locked || !any)
                 .on_click(move || {
                     draft.update(|d| {
@@ -2243,7 +2371,8 @@ fn permissions_tab(
     let sections = {
         let (env, guild, draft) = (env.clone(), guild.clone(), draft.clone());
         Node::reactive(move || {
-            let shown = permission_spec::filtered(&PERMISSION_QUERY.with(Signal::get));
+            let shown =
+                permission_spec::filtered(&PERMISSION_QUERY.with(Signal::get));
             if shown.is_empty() {
                 return StackProps::vertical()
                     .align(Align::Center)
@@ -2263,7 +2392,8 @@ fn permissions_tab(
                 .gap(0)
                 .full_width(false)
                 .build();
-            for (section_index, (title, rows)) in shown.into_iter().enumerate() {
+            for (section_index, (title, rows)) in shown.into_iter().enumerate()
+            {
                 let mut stack = StackProps::vertical()
                     .gap(24)
                     .full_width(false)
@@ -2273,20 +2403,20 @@ fn permissions_tab(
                         stack = stack.child(div().class(c::PERM_DIVIDER));
                     }
                     let flag = row.flag;
-                    let can_toggle = !locked && gs::can_grant(&env.state, &guild, flag);
-                    let (draft, title, desc) = (draft.clone(), row.title, row.description);
+                    let can_toggle =
+                        !locked && gs::can_grant(&env.state, &guild, flag);
+                    let (draft, title, desc) =
+                        (draft.clone(), row.title, row.description);
 
                     let toggle = Rc::new(Cell::new(ToggleState::new(
-                        draft
-                            .peek()
-                            .as_ref()
-                            .is_some_and(|d| d.current.permissions.contains(flag)),
+                        draft.peek().as_ref().is_some_and(|d| {
+                            d.current.permissions.contains(flag)
+                        }),
                     )));
                     stack = stack.child(Node::reactive(move || {
-                        let on = draft
-                            .get()
-                            .as_ref()
-                            .is_some_and(|d| d.current.permissions.contains(flag));
+                        let on = draft.get().as_ref().is_some_and(|d| {
+                            d.current.permissions.contains(flag)
+                        });
                         let state = toggle.get().set(on);
                         toggle.set(state);
                         let draft = draft.clone();
@@ -2307,11 +2437,13 @@ fn permissions_tab(
                         .build()
                     }));
                 }
-                let legend =
-                    TextProps::styled(requiem_i18n::text(title), TextVariant::TEXT_LG_MEDIUM)
-                        .color(TEXT_STRONG)
-                        .build()
-                        .class(c::PERM_LEGEND);
+                let legend = TextProps::styled(
+                    requiem_i18n::text(title),
+                    TextVariant::TEXT_LG_MEDIUM,
+                )
+                .color(TEXT_STRONG)
+                .build()
+                .class(c::PERM_LEGEND);
                 let mut section = StackProps::vertical()
                     .gap(0)
                     .full_width(false)
@@ -2384,13 +2516,20 @@ fn members_tab(
     let ids = ids
         .map(|a| (*a).clone())
         .unwrap_or_default();
-    let (env, guild_id, role_for_dialog, role_id) = (env.clone(), guild.id, role.clone(), role.id);
+    let (env, guild_id, role_for_dialog, role_id) =
+        (env.clone(), guild.id, role.clone(), role.id);
     Node::reactive(move || {
         let query = MEMBER_QUERY
             .with(Signal::get)
             .trim()
             .to_lowercase();
-        let mut rows: Vec<(String, String, Id<UserMarker>, Option<String>, String)> = ids
+        let mut rows: Vec<(
+            String,
+            String,
+            Id<UserMarker>,
+            Option<String>,
+            String,
+        )> = ids
             .iter()
             .filter_map(|id| member_identity(&env, guild_id, *id))
             .filter(|(name, username, ..)| {
@@ -2414,7 +2553,10 @@ fn members_tab(
                 text = text.child(
                     TextLinkProps::default()
                         .label(
-                            requiem_i18n::t!("guild-settings-add-members-to-this-role").to_string(),
+                            requiem_i18n::t!(
+                                "guild-settings-add-members-to-this-role"
+                            )
+                            .to_string(),
                         )
                         .on_click(move || {
                             ADD_QUERY.with(|q| q.set(String::new()));
@@ -2429,7 +2571,10 @@ fn members_tab(
             return div()
                 .class(c::MEMBER_ROW)
                 .class(c::MEMBER_ROW_EMPTY)
-                .children([icon(GROUP, TEXT_MUTED).class(c::MEMBER_EMPTY_ICON), text]);
+                .children([
+                    icon(GROUP, TEXT_MUTED).class(c::MEMBER_EMPTY_ICON),
+                    text,
+                ]);
         }
         let mut out = StackProps::vertical().gap(0).build();
         for (name, username, user_id, avatar, discriminator) in rows {
@@ -2520,8 +2665,9 @@ fn member_row(
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![c::MEMBER_REMOVE.to_string()]);
         if !locked {
-            button = button
-                .on_click(move || gs::remove_member(&queries, &http, guild_id, role_id, user_id));
+            button = button.on_click(move || {
+                gs::remove_member(&queries, &http, guild_id, role_id, user_id)
+            });
         }
         button.build().child(
             icon(CIRCLE_X, if locked { TEXT_MUTED } else { TEXT_SECONDARY })
@@ -2609,7 +2755,9 @@ fn save_bar(
             ButtonProps::default()
                 .variant(ButtonVariant::Active)
                 .size(ButtonSize::Small)
-                .label(requiem_i18n::t!("guild-settings-save-changes").to_string())
+                .label(
+                    requiem_i18n::t!("guild-settings-save-changes").to_string(),
+                )
                 .on_click(move || {
                     if on_roles {
                         gs::save_role(&queries, &http, guild_id)
@@ -2647,9 +2795,10 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
     match dialog {
         Dialog::AddMembers(role) => {
             let guild_id = s.guild.peek()?;
-            let held = gs::role_members(&env.queries, &env.http, guild_id, role.id)
-                .map(|a| (*a).clone())
-                .unwrap_or_default();
+            let held =
+                gs::role_members(&env.queries, &env.http, guild_id, role.id)
+                    .map(|a| (*a).clone())
+                    .unwrap_or_default();
             let roster: Vec<(String, Id<UserMarker>)> = env
                 .state
                 .members
@@ -2663,8 +2812,12 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                                     (
                                         m.nick
                                             .clone()
-                                            .or_else(|| m.user.global_name.clone())
-                                            .unwrap_or_else(|| m.user.username.clone()),
+                                            .or_else(|| {
+                                                m.user.global_name.clone()
+                                            })
+                                            .unwrap_or_else(|| {
+                                                m.user.username.clone()
+                                            }),
                                         m.user.id,
                                     )
                                 })
@@ -2694,7 +2847,8 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                     let mut rows: Vec<&(String, Id<UserMarker>)> = roster
                         .iter()
                         .filter(|(name, _)| {
-                            query.is_empty() || name.to_lowercase().contains(&query)
+                            query.is_empty()
+                                || name.to_lowercase().contains(&query)
                         })
                         .collect();
                     rows.sort_by_key(|(name, _)| name.to_lowercase());
@@ -2708,7 +2862,9 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                                 .extra_classes(vec![c::PICK_ROW.to_string()])
                                 .on_click(move || {
                                     picked.update(|p| {
-                                        if let Some(at) = p.iter().position(|x| *x == id) {
+                                        if let Some(at) =
+                                            p.iter().position(|x| *x == id)
+                                        {
                                             p.remove(at);
                                         } else {
                                             p.push(id);
@@ -2718,11 +2874,18 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                                 .build()
                                 .children([
                                     div().class(c::PICK_NAMES).child(
-                                        TextProps::styled(name, TextVariant::TEXT_MD_MEDIUM)
-                                            .color(TEXT_STRONG)
-                                            .build(),
+                                        TextProps::styled(
+                                            name,
+                                            TextVariant::TEXT_MD_MEDIUM,
+                                        )
+                                        .color(TEXT_STRONG)
+                                        .build(),
                                     ),
-                                    CheckboxProps::new(ToggleState::new(on), |_: bool| {}).build(),
+                                    CheckboxProps::new(
+                                        ToggleState::new(on),
+                                        |_: bool| {},
+                                    )
+                                    .build(),
                                 ]),
                         );
                     }
@@ -2750,7 +2913,9 @@ pub fn open_dialogs(env: &Env) -> Option<Node> {
                     .on_click(move || {
                         let ids = picked.peek();
                         if !ids.is_empty() {
-                            gs::add_members(&queries, &http, guild_id, role_id, ids);
+                            gs::add_members(
+                                &queries, &http, guild_id, role_id, ids,
+                            );
                         }
                     })
                     .build()

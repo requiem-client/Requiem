@@ -77,10 +77,11 @@ impl Session {
             session_id: Option<String>,
             resume_gateway_url: Option<String>,
         }
-        let ready: MinimalReady = serde_json::from_str(ready).unwrap_or(MinimalReady {
-            session_id: None,
-            resume_gateway_url: None,
-        });
+        let ready: MinimalReady =
+            serde_json::from_str(ready).unwrap_or(MinimalReady {
+                session_id: None,
+                resume_gateway_url: None,
+            });
         publish_id(ready.session_id.as_deref());
         self.id = ready.session_id;
         self.resume_url = ready
@@ -99,7 +100,9 @@ impl Session {
                     .split_once('?')
                     .map(|(_, query)| query);
                 let url = match (resume.contains('?'), query) {
-                    (false, Some(query)) => format!("{}/?{query}", resume.trim_end_matches('/')),
+                    (false, Some(query)) => {
+                        format!("{}/?{query}", resume.trim_end_matches('/'))
+                    }
                     _ => resume.clone(),
                 };
                 if url != default_url {
@@ -160,7 +163,8 @@ mod tests {
     }
 
     #[test]
-    fn a_resume_url_gets_the_query_of_the_configured_one_and_the_configured_one_is_the_fallback() {
+    fn a_resume_url_gets_the_query_of_the_configured_one_and_the_configured_one_is_the_fallback()
+     {
         let mut session = Session::default();
         let default = "wss://gateway.example/?v=9&encoding=json";
         assert_eq!(
@@ -176,7 +180,8 @@ mod tests {
         );
 
         session.on_ready_raw(
-            &json!({ "session_id": "abc", "resume_gateway_url": default }).to_string(),
+            &json!({ "session_id": "abc", "resume_gateway_url": default })
+                .to_string(),
         );
         assert_eq!(session.urls(default), [default]);
     }

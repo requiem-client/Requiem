@@ -112,7 +112,9 @@ pub(crate) fn option_label(
 ) -> Node {
     let mut row = div().class(classes_checkbox::LABEL_ROW);
     if let Some(path) = icon {
-        row = row.child(super::icon::icon(&path, TEXT_STRONG).class(classes_checkbox::ICON));
+        row = row.child(
+            super::icon::icon(&path, TEXT_STRONG).class(classes_checkbox::ICON),
+        );
     }
     row = row.child(text(TextProps {
         content: label,

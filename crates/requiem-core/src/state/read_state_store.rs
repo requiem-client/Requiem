@@ -362,8 +362,8 @@ impl ReadStateStore {
             rs.last_message_id
                 .is_some_and(|last| last > ack)
         });
-        (rs.oldest_unread.is_some() || (rs.unread_count > 0) || unread_at_open).then_some(
-            NewMarker {
+        (rs.oldest_unread.is_some() || (rs.unread_count > 0) || unread_at_open)
+            .then_some(NewMarker {
                 first_unread: rs.oldest_unread,
                 count: rs.unread_count,
                 estimated: rs.estimated,
@@ -371,8 +371,7 @@ impl ReadStateStore {
                     .ack_at_select
                     .or(rs.ack_message_id)
                     .unwrap_or_else(|| self.fallback_ack(channel_id)),
-            },
-        )
+            })
     }
 
     pub fn acked_through(
@@ -436,7 +435,9 @@ impl ReadStateStore {
         let states = self.inner.states.borrow();
         states
             .iter()
-            .filter(|(id, rs)| rs.mention_count > 0 || rs.has_unread(self.fallback_ack(**id)))
+            .filter(|(id, rs)| {
+                rs.mention_count > 0 || rs.has_unread(self.fallback_ack(**id))
+            })
             .map(|(id, _)| *id)
             .collect()
     }
@@ -588,7 +589,8 @@ impl ReadStateStore {
             if rs.has_unread(fallback) {
                 rs.unread_count = unread.len() as u32;
 
-                rs.estimated = ids.iter().all(|id| *id > ack) && !ids.is_empty();
+                rs.estimated =
+                    ids.iter().all(|id| *id > ack) && !ids.is_empty();
             } else {
                 rs.unread_count = 0;
                 rs.estimated = false;
@@ -620,7 +622,9 @@ impl ReadStateStore {
                         && (rs.has_unread(fallback) || rs.mention_count > 0)
                 })
         };
-        can_ack && self.can_track(channel_id) && self.ack(channel_id, None, false)
+        can_ack
+            && self.can_track(channel_id)
+            && self.ack(channel_id, None, false)
     }
 
     pub fn mark_channel_read(
@@ -634,19 +638,19 @@ impl ReadStateStore {
         &self,
         guild_id: GuildId,
     ) {
-        let ids: Vec<ChannelId> = self
-            .channels
-            .by_guild
-            .with_untracked(|all| {
-                all.get(&guild_id)
-                    .map(|list| {
-                        list.iter()
-                            .filter(|c| is_readable_kind(c.kind))
-                            .map(|c| c.id)
-                            .collect()
-                    })
-                    .unwrap_or_default()
-            });
+        let ids: Vec<ChannelId> =
+            self.channels
+                .by_guild
+                .with_untracked(|all| {
+                    all.get(&guild_id)
+                        .map(|list| {
+                            list.iter()
+                                .filter(|c| is_readable_kind(c.kind))
+                                .map(|c| c.id)
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                });
         self.ack_many(ids);
     }
 
@@ -742,7 +746,9 @@ impl ReadStateStore {
         let immediate = delay.is_zero();
         {
             let timers = self.inner.timers.borrow();
-            if let Some((handle, pending_immediate)) = timers.get(&channel_id).copied() {
+            if let Some((handle, pending_immediate)) =
+                timers.get(&channel_id).copied()
+            {
                 if pending_immediate || !immediate {
                     return;
                 }
@@ -792,7 +798,8 @@ impl ReadStateStore {
         self.send(AckRequest::Message {
             channel_id,
             message_id: Id::new(message),
-            last_viewed: ((now_ms() as i64 - DISCORD_EPOCH_MS) / 86_400_000).max(0) as u32,
+            last_viewed: ((now_ms() as i64 - DISCORD_EPOCH_MS) / 86_400_000)
+                .max(0) as u32,
             flags,
         });
     }
@@ -804,7 +811,9 @@ impl ReadStateStore {
         let sender = self.inner.sender.borrow().clone();
         match sender {
             Some(sender) => sender(request),
-            None => log::debug!("read state: no ack sender installed, dropping {request:?}"),
+            None => log::debug!(
+                "read state: no ack sender installed, dropping {request:?}"
+            ),
         }
     }
 
@@ -851,7 +860,9 @@ impl ReadStateStore {
                 })
             });
         match channel {
-            Some(channel) => self.can_view(&channel, self.guilds.find(guild_id).as_ref()),
+            Some(channel) => {
+                self.can_view(&channel, self.guilds.find(guild_id).as_ref())
+            }
             None => true,
         }
     }
@@ -907,14 +918,17 @@ impl ReadStateStore {
             return ChannelBadge::default();
         };
         if let Some(channel) = channel {
-            if !is_readable_kind(channel.kind) || !self.can_view(channel, guild) {
+            if !is_readable_kind(channel.kind) || !self.can_view(channel, guild)
+            {
                 return ChannelBadge::default();
             }
         }
         let parent = channel.and_then(|c| c.parent_id);
-        let muted = self
-            .settings
-            .is_channel_muted(guild.map(|g| g.id), channel_id, parent);
+        let muted = self.settings.is_channel_muted(
+            guild.map(|g| g.id),
+            channel_id,
+            parent,
+        );
         let important_unreads = self.settings.unreads_are_important(
             guild.map(|g| g.id),
             channel_id,
@@ -945,7 +959,8 @@ impl ReadStateStore {
             });
         let mut badge = GuildBadge::default();
         for channel in &channels {
-            let channel_badge = self.badge_of(channel.id, Some(channel), guild.as_ref());
+            let channel_badge =
+                self.badge_of(channel.id, Some(channel), guild.as_ref());
             badge.unread |= channel_badge.unread;
             badge.mentions += channel_badge.mentions;
         }
@@ -1021,7 +1036,10 @@ impl ReadStateStore {
         self.inner
             .marker_version
             .update(|version| *version += 1);
-        Self::set_if_changed(&self.inner.any_unread, self.has_unread_channels());
+        Self::set_if_changed(
+            &self.inner.any_unread,
+            self.has_unread_channels(),
+        );
     }
 
     fn publish_channel(
@@ -1184,7 +1202,9 @@ impl ReadStateStore {
             }
             data.channels
                 .iter()
-                .for_each(|channel| self.remember_channel(channel, Some(data.guild.id)));
+                .for_each(|channel| {
+                    self.remember_channel(channel, Some(data.guild.id))
+                });
         }
         for dm in &ready.private_channels {
             if let Some(last) = dm.last_message_id {
@@ -1240,7 +1260,9 @@ impl ReadStateStore {
         {
             return true;
         }
-        if !message.mention_roles.is_empty() && !self.settings.suppresses_roles(guild_id) {
+        if !message.mention_roles.is_empty()
+            && !self.settings.suppresses_roles(guild_id)
+        {
             let mine: Vec<Id<RoleMarker>> = guild_id
                 .map(|guild| self.permissions.my_role_ids(guild))
                 .unwrap_or_default();
@@ -1450,7 +1472,9 @@ impl Store for ReadStateStore {
         action: &Action,
     ) {
         match action {
-            Action::ConnectionOpen { guilds, ready, .. } => self.on_connection_open(guilds, ready),
+            Action::ConnectionOpen { guilds, ready, .. } => {
+                self.on_connection_open(guilds, ready)
+            }
             Action::GuildCreate(data) => {
                 if let Some(joined) = data.joined_at_ms {
                     self.inner
@@ -1460,7 +1484,9 @@ impl Store for ReadStateStore {
                 }
                 data.channels
                     .iter()
-                    .for_each(|channel| self.remember_channel(channel, Some(data.guild.id)));
+                    .for_each(|channel| {
+                        self.remember_channel(channel, Some(data.guild.id))
+                    });
                 self.publish_all();
             }
             Action::GuildDelete(guild_id) => {
@@ -1485,13 +1511,20 @@ impl Store for ReadStateStore {
                         .badges
                         .borrow()
                         .get(&channel)
-                        .map(|signal| Self::set_if_changed(signal, ChannelBadge::default()));
+                        .map(|signal| {
+                            Self::set_if_changed(
+                                signal,
+                                ChannelBadge::default(),
+                            )
+                        });
                 }
                 self.inner
                     .guild_badges
                     .borrow()
                     .get(guild_id)
-                    .map(|signal| Self::set_if_changed(signal, GuildBadge::default()));
+                    .map(|signal| {
+                        Self::set_if_changed(signal, GuildBadge::default())
+                    });
                 self.inner
                     .guild_unread
                     .borrow()
@@ -1548,7 +1581,10 @@ impl Store for ReadStateStore {
             }
             Action::ChannelUnreadUpdate(data) => {
                 for update in &data.channel_unread_updates {
-                    self.raise_last_message(update.id, update.last_message_id.get());
+                    self.raise_last_message(
+                        update.id,
+                        update.last_message_id.get(),
+                    );
                     self.publish_channel(update.id);
                 }
             }
@@ -1561,7 +1597,12 @@ impl Store for ReadStateStore {
                 message_id,
                 mention_count,
                 manual,
-            } => self.on_message_ack(*channel_id, message_id.get(), *mention_count, *manual),
+            } => self.on_message_ack(
+                *channel_id,
+                message_id.get(),
+                *mention_count,
+                *manual,
+            ),
 
             Action::UserGuildSettingsUpdate(_)
             | Action::NotificationSettingsUpdate(_)
@@ -1696,7 +1737,9 @@ mod tests {
         let sink = sent.clone();
         state
             .read_states
-            .set_ack_sender(Rc::new(move |request| sink.borrow_mut().push(request)));
+            .set_ack_sender(Rc::new(move |request| {
+                sink.borrow_mut().push(request)
+            }));
         let entries = ack.map(|ack| vec![json!({ "id": "11", "last_message_id": ack.to_string(), "mention_count": mentions, "last_viewed": 1 })]).unwrap_or_default();
         state.apply_event(&event(
             "READY",
@@ -1735,7 +1778,8 @@ mod tests {
     }
 
     #[test]
-    fn newer_than_what_was_acknowledged_is_unread_and_the_servers_ping_count_shows() {
+    fn newer_than_what_was_acknowledged_is_unread_and_the_servers_ping_count_shows()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 2);
         assert_eq!(
             badge(&s, 11),
@@ -1759,7 +1803,11 @@ mod tests {
                 .peek(),
             2
         );
-        assert_eq!(badge(&s, 12), ChannelBadge::default(), "no messages at all");
+        assert_eq!(
+            badge(&s, 12),
+            ChannelBadge::default(),
+            "no messages at all"
+        );
     }
 
     #[test]
@@ -1783,8 +1831,10 @@ mod tests {
     #[test]
     fn a_message_from_someone_else_is_unread_and_pings_when_it_mentions_you() {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(5), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(5), 11, 2),
+        ));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge {
@@ -1817,10 +1867,13 @@ mod tests {
     }
 
     #[test]
-    fn messages_that_ping_you_are_kept_newest_first_for_the_mentions_tab_even_while_you_read() {
+    fn messages_that_ping_you_are_kept_newest_first_for_the_mentions_tab_even_while_you_read()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(4), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(4), 11, 2),
+        ));
         let ids = |s: &Setup| {
             s.state
                 .read_states
@@ -1886,10 +1939,13 @@ mod tests {
     }
 
     #[test]
-    fn every_dm_message_pings_unless_the_dm_is_muted_and_blocked_people_never_do() {
+    fn every_dm_message_pings_unless_the_dm_is_muted_and_blocked_people_never_do()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(1), 50, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(1), 50, 2),
+        ));
         assert_eq!(
             badge(&s, 50),
             ChannelBadge {
@@ -1901,8 +1957,10 @@ mod tests {
         assert_eq!(s.state.read_states.dm_mentions().peek(), 1);
 
         s.state.apply_event(&event("USER_GUILD_SETTINGS_UPDATE", json!({ "guild_id": null, "channel_overrides": [{ "channel_id": "50", "muted": true }] })));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(2), 50, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(2), 50, 2),
+        ));
         assert_eq!(badge(&s, 50).mentions, 1, "a muted DM no longer pings");
         assert!(!badge(&s, 50).unread, "and shows no dot");
 
@@ -1914,8 +1972,10 @@ mod tests {
             "USER_GUILD_SETTINGS_UPDATE",
             json!({ "guild_id": null, "channel_overrides": [] }),
         ));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(3), 50, 3)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(3), 50, 3),
+        ));
         assert_eq!(
             badge(&s, 50).mentions,
             1,
@@ -1926,11 +1986,15 @@ mod tests {
     #[test]
     fn your_own_message_acknowledges_the_channel() {
         let s = setup(after_join(0), Some(after_join(0)), 0);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(1), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(1), 11, 2),
+        ));
         assert!(badge(&s, 11).unread);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(2), 11, 1)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(2), 11, 1),
+        ));
         assert_eq!(badge(&s, 11), ChannelBadge::default());
         assert!(
             s.sent.borrow().is_empty(),
@@ -1947,8 +2011,10 @@ mod tests {
             .apply_event(&event("MESSAGE_CREATE", ping.clone()));
         s.state
             .apply_event(&event("MESSAGE_CREATE", ping));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(3), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(3), 11, 2),
+        ));
         assert_eq!(
             badge(&s, 11),
             ChannelBadge {
@@ -1961,7 +2027,8 @@ mod tests {
     }
 
     #[test]
-    fn a_muted_channel_has_no_dot_but_keeps_its_pings_and_a_muted_server_has_no_dot_at_all() {
+    fn a_muted_channel_has_no_dot_but_keeps_its_pings_and_a_muted_server_has_no_dot_at_all()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 3);
         s.state.apply_event(&event("USER_GUILD_SETTINGS_UPDATE", json!({ "guild_id": "10", "muted": false, "channel_overrides": [{ "channel_id": "11", "muted": true }] })));
         assert_eq!(
@@ -2069,14 +2136,18 @@ mod tests {
         );
 
         rs.set_at_bottom(false);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(11), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(11), 11, 2),
+        ));
         assert!(badge(&s, 11).unread);
         rs.set_at_bottom(true);
         assert!(!badge(&s, 11).unread, "reaching the bottom reads it");
         rs.set_window_focused(false);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(12), 11, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(12), 11, 2),
+        ));
         assert!(
             badge(&s, 11).unread,
             "not while the window is in the background"
@@ -2086,7 +2157,8 @@ mod tests {
     }
 
     #[test]
-    fn a_message_arriving_while_you_read_is_acknowledged_and_goes_to_the_server_after_the_pause() {
+    fn a_message_arriving_while_you_read_is_acknowledged_and_goes_to_the_server_after_the_pause()
+     {
         let s = setup(after_join(0), Some(after_join(0)), 0);
         let rs = &s.state.read_states;
         let channel = Id::new(11);
@@ -2126,7 +2198,8 @@ mod tests {
     }
 
     #[test]
-    fn another_session_reading_clears_it_here_and_an_explicit_unread_sets_the_servers_count() {
+    fn another_session_reading_clears_it_here_and_an_explicit_unread_sets_the_servers_count()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 2);
         s.state.apply_event(&event("MESSAGE_ACK", json!({ "channel_id": "11", "message_id": after_join(10).to_string(), "mention_count": 0, "manual": false })));
         assert_eq!(badge(&s, 11), ChannelBadge::default());
@@ -2149,12 +2222,17 @@ mod tests {
     }
 
     #[test]
-    fn mark_as_read_acknowledges_a_server_in_one_request_and_everything_for_mark_all() {
+    fn mark_as_read_acknowledges_a_server_in_one_request_and_everything_for_mark_all()
+     {
         let s = setup(after_join(10), Some(after_join(0)), 1);
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(20), 50, 2)));
-        s.state
-            .apply_event(&event("MESSAGE_CREATE", message(after_join(21), 12, 2)));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(20), 50, 2),
+        ));
+        s.state.apply_event(&event(
+            "MESSAGE_CREATE",
+            message(after_join(21), 12, 2),
+        ));
         let rs = &s.state.read_states;
         rs.mark_guild_read(Id::new(10));
         assert_eq!(guild(&s), GuildBadge::default());

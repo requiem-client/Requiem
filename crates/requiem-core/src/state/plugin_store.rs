@@ -78,7 +78,8 @@ pub struct PluginStore {
     pub show_original: Signal<HashSet<Id<MessageMarker>>>,
     pub list: Signal<Vec<PluginInfo>>,
 
-    pub settings_views: Signal<HashMap<String, Result<plugins::ViewTree, String>>>,
+    pub settings_views:
+        Signal<HashMap<String, Result<plugins::ViewTree, String>>>,
 
     pub styles_revision: Signal<u64>,
 
@@ -136,15 +137,18 @@ impl PluginStore {
             .collect();
 
         let stale = self.overlays.with_untracked(|o| {
-            o.values()
-                .any(|outcome| plugins_of(outcome).any(|id| !enabled.contains(id)))
+            o.values().any(|outcome| {
+                plugins_of(outcome).any(|id| !enabled.contains(id))
+            })
         });
         if stale {
             self.overlays.update(|overlays| {
                 let overlays = Rc::make_mut(overlays);
                 overlays
                     .values_mut()
-                    .for_each(|outcome| retain_plugins(outcome, |id| enabled.contains(id)));
+                    .for_each(|outcome| {
+                        retain_plugins(outcome, |id| enabled.contains(id))
+                    });
                 overlays.retain(|_, outcome| !outcome.is_unchanged());
             });
         }
@@ -482,7 +486,9 @@ pub fn snapshot(
                 .discovery_splash
                 .as_ref()
                 .filter(|hash| !hash.is_empty())
-                .map(|hash| format!("{cdn}/discovery-splashes/{}/{hash}.png", guild.id)),
+                .map(|hash| {
+                    format!("{cdn}/discovery-splashes/{}/{hash}.png", guild.id)
+                }),
             emojis: emojis
                 .iter()
                 .map(|e| (e.name.clone(), format!("{cdn}/emojis/{}.png", e.id)))
@@ -614,17 +620,21 @@ pub fn refresh_guild(
         .iter()
         .flat_map(|l| l.loaded_rows())
         .filter_map(|row| match row {
-            MemberListRow::Member(m) => Some(requiem_plugin_host::PresenceData {
-                user_id: requiem_plugin_host::UserId::new(m.member.user.id.get()),
-                status: match m.status {
-                    PresenceStatus::Online => "online",
-                    PresenceStatus::Idle => "idle",
-                    PresenceStatus::Dnd => "dnd",
-                    PresenceStatus::Offline => "offline",
-                }
-                .to_string(),
-                ..Default::default()
-            }),
+            MemberListRow::Member(m) => {
+                Some(requiem_plugin_host::PresenceData {
+                    user_id: requiem_plugin_host::UserId::new(
+                        m.member.user.id.get(),
+                    ),
+                    status: match m.status {
+                        PresenceStatus::Online => "online",
+                        PresenceStatus::Idle => "idle",
+                        PresenceStatus::Dnd => "dnd",
+                        PresenceStatus::Offline => "offline",
+                    }
+                    .to_string(),
+                    ..Default::default()
+                })
+            }
             _ => None,
         })
         .collect();
@@ -719,13 +729,18 @@ impl Store for PluginStore {
                         .iter()
                         .for_each(|g| remember_guild(g, channel_guilds));
                 });
-                plugins::remember_users([user_data(user, &plugins::cdn_base())]);
+                plugins::remember_users([user_data(
+                    user,
+                    &plugins::cdn_base(),
+                )]);
                 guilds
                     .iter()
                     .for_each(remember_snapshot);
             }
             Action::GuildCreate(guild) => {
-                plugins::update_context(|_, channel_guilds| remember_guild(guild, channel_guilds));
+                plugins::update_context(|_, channel_guilds| {
+                    remember_guild(guild, channel_guilds)
+                });
                 remember_snapshot(guild);
             }
             Action::GuildDelete(id) => plugins::remove_guild_snapshot(id.get()),

@@ -190,7 +190,8 @@ pub fn build(env: &ResultsEnv) -> Node {
 
     let (window_w, window_h) = app::current_window_size();
     let anchor = ANCHOR.with(Signal::get);
-    let (right_edge, bottom) = (anchor.x + anchor.width, anchor.y + anchor.height);
+    let (right_edge, bottom) =
+        (anchor.x + anchor.width, anchor.y + anchor.height);
     let style = format!(
         "width: {WIDTH}px; max-height: {}px; right: {}px; top: {}px",
         window_h * 0.8,
@@ -269,7 +270,8 @@ fn list(
         );
     }
     let more = pins.has_more && !pins.loading;
-    let (state, queries, http) = (env.state.clone(), env.queries.clone(), env.http.cloned());
+    let (state, queries, http) =
+        (env.state.clone(), env.queries.clone(), env.http.cloned());
     let on_scroll = move |offset: f32, max: f32| {
         SCROLL.with(|s| s.set(offset));
         if more && max - offset < LOAD_AHEAD {
@@ -433,7 +435,9 @@ fn empty_state(is_dm: bool) -> Node {
     };
     div()
         .class(cls::EMPTY)
-        .child(Node::new("div", ImageWidget::new(image)).class(cls::EMPTY_IMAGE))
+        .child(
+            Node::new("div", ImageWidget::new(image)).class(cls::EMPTY_IMAGE),
+        )
         .child(
             TextProps::styled(text, TextVariant::TEXT_MD_MEDIUM)
                 .color(TEXT_DEFAULT)
@@ -492,7 +496,8 @@ pub fn confirm_pin(
     let Some(env) = message_confirm::env() else {
         return;
     };
-    let channel_name = ui::find_channel(&env.state, channel_id).and_then(|(_, c)| c.name);
+    let channel_name =
+        ui::find_channel(&env.state, channel_id).and_then(|(_, c)| c.name);
     let body = match channel_name {
         Some(name) => requiem_i18n::t!("pins-confirm-pin-body", channel = name),
         None => requiem_i18n::t!("pins-confirm-pin-body-dm"),
@@ -545,9 +550,11 @@ pub fn pin_now(
                 .map_err(|e| endpoints::error_message(&e))
         },
         move |result| match result {
-            Ok(()) => state
-                .messages
-                .set_pinned(channel_id, &[message_id], &[], false),
+            Ok(()) => {
+                state
+                    .messages
+                    .set_pinned(channel_id, &[message_id], &[], false)
+            }
             Err(message) => menu::notify_failure(&format!(
                 "{} {message}",
                 requiem_i18n::t!("pins-pin-failed")
@@ -573,14 +580,19 @@ pub fn unpin_now(
         },
         move |result| match result {
             Ok(()) => {
-                state
-                    .messages
-                    .set_pinned(channel_id, &[], &[message_id], false);
+                state.messages.set_pinned(
+                    channel_id,
+                    &[],
+                    &[message_id],
+                    false,
+                );
                 state
                     .pins
                     .remove(channel_id, message_id);
             }
-            Err(_) => menu::notify_failure(&requiem_i18n::t!("pins-unpin-failed")),
+            Err(_) => {
+                menu::notify_failure(&requiem_i18n::t!("pins-unpin-failed"))
+            }
         },
     );
 }
@@ -605,13 +617,17 @@ pub fn system_body(
     let content = requiem_i18n::t!(
         "pins-system-message",
         user = format!("[{escaped}]({USER})"),
-        message = format!("[{}]({MESSAGE})", requiem_i18n::t!("pins-system-a-message")),
+        message = format!(
+            "[{}]({MESSAGE})",
+            requiem_i18n::t!("pins-system-a-message")
+        ),
         pins = format!(
             "[{}]({PINS})",
             requiem_i18n::t!("pins-system-pinned-messages")
         )
     );
-    let (row_id, author, channel_id) = (message.id, message.author.id, message.channel_id);
+    let (row_id, author, channel_id) =
+        (message.id, message.author.id, message.channel_id);
     let pinned = message
         .message_reference
         .as_ref()
@@ -619,7 +635,9 @@ pub fn system_body(
     let popout = profile_popout.clone();
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
         Rc::new(move |url: &str, link: AbsoluteRect| match url {
-            USER => profile_popout::toggle_for(row_id, Some(author), link, &popout),
+            USER => {
+                profile_popout::toggle_for(row_id, Some(author), link, &popout)
+            }
             MESSAGE => {
                 if let Some(pinned) = pinned {
                     message_list::request_jump(channel_id, pinned);

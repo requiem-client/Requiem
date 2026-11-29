@@ -54,9 +54,10 @@ impl IntoResponse for ApiError {
         )
             .into_response();
         if status == StatusCode::UNAUTHORIZED {
-            response
-                .headers_mut()
-                .insert("www-authenticate", "Bearer".parse().expect("static header"));
+            response.headers_mut().insert(
+                "www-authenticate",
+                "Bearer".parse().expect("static header"),
+            );
         }
         response
     }

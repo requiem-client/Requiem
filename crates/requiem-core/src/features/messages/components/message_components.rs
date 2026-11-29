@@ -101,7 +101,9 @@ pub fn cards(
         .components
         .iter()
         .enumerate()
-        .filter_map(|(index, component)| node(component, &ctx, index as u64 + 1))
+        .filter_map(|(index, component)| {
+            node(component, &ctx, index as u64 + 1)
+        })
         .collect();
     if nodes.is_empty() {
         return None;
@@ -132,7 +134,8 @@ fn node(
                 .iter()
                 .filter_map(|child| node(child, ctx, salt))
                 .collect();
-            (!children.is_empty()).then(|| div().class(cls::ROW).children(children))
+            (!children.is_empty())
+                .then(|| div().class(cls::ROW).children(children))
         }
         component_type::BUTTON => Some(button(component)),
         kind if (3..=8).contains(&kind) => Some(select(component)),
@@ -185,7 +188,9 @@ fn container(
     let outer = ctx.width.get();
     ctx.width.set(outer - CONTAINER_INSET);
     for (index, child) in component.components.iter().enumerate() {
-        if let Some(child) = self::node(child, ctx, (salt << 8) ^ (index as u64 + 1)) {
+        if let Some(child) =
+            self::node(child, ctx, (salt << 8) ^ (index as u64 + 1))
+        {
             node = node.child(child);
         }
     }
@@ -201,7 +206,11 @@ fn section(
     let mut texts = div().class(cls::SECTION_TEXT);
     for (index, child) in component.components.iter().enumerate() {
         if child.kind == component_type::TEXT_DISPLAY {
-            texts = texts.child(text(child.text(), ctx, (salt << 8) ^ (index as u64 + 1)));
+            texts = texts.child(text(
+                child.text(),
+                ctx,
+                (salt << 8) ^ (index as u64 + 1),
+            ));
         }
     }
     let mut row = div().class(cls::SECTION).child(texts);

@@ -58,44 +58,45 @@ pub fn decode_logo_video(
 
     let mut scaler: Option<scaling::Context> = None;
     let mut frames = Vec::new();
-    let mut drain =
-        |decoder: &mut decoder::Video, frames: &mut Vec<Vec<u8>>| -> Result<(), String> {
-            let mut decoded = Video::empty();
-            while decoder
-                .receive_frame(&mut decoded)
-                .is_ok()
-            {
-                if scaler.is_none() {
-                    scaler = Some(
-                        ScalingContext::get(
-                            decoded.format(),
-                            decoded.width(),
-                            decoded.height(),
-                            Pixel::RGBA,
-                            size,
-                            size,
-                            Flags::BILINEAR,
-                        )
-                        .map_err(|e| format!("scaler: {e}"))?,
-                    );
-                }
-                let mut rgba = Video::empty();
-                scaler
-                    .as_mut()
-                    .expect("just built")
-                    .run(&decoded, &mut rgba)
-                    .map_err(|e| format!("scale: {e}"))?;
-
-                let (stride, row) = (rgba.stride(0), size as usize * 4);
-                let data = rgba.data(0);
-                let mut packed = Vec::with_capacity(row * size as usize);
-                for y in 0..size as usize {
-                    packed.extend_from_slice(&data[y * stride..y * stride + row]);
-                }
-                frames.push(packed);
+    let mut drain = |decoder: &mut decoder::Video,
+                     frames: &mut Vec<Vec<u8>>|
+     -> Result<(), String> {
+        let mut decoded = Video::empty();
+        while decoder
+            .receive_frame(&mut decoded)
+            .is_ok()
+        {
+            if scaler.is_none() {
+                scaler = Some(
+                    ScalingContext::get(
+                        decoded.format(),
+                        decoded.width(),
+                        decoded.height(),
+                        Pixel::RGBA,
+                        size,
+                        size,
+                        Flags::BILINEAR,
+                    )
+                    .map_err(|e| format!("scaler: {e}"))?,
+                );
             }
-            Ok(())
-        };
+            let mut rgba = Video::empty();
+            scaler
+                .as_mut()
+                .expect("just built")
+                .run(&decoded, &mut rgba)
+                .map_err(|e| format!("scale: {e}"))?;
+
+            let (stride, row) = (rgba.stride(0), size as usize * 4);
+            let data = rgba.data(0);
+            let mut packed = Vec::with_capacity(row * size as usize);
+            for y in 0..size as usize {
+                packed.extend_from_slice(&data[y * stride..y * stride + row]);
+            }
+            frames.push(packed);
+        }
+        Ok(())
+    };
 
     for (stream, packet) in input.packets() {
         if stream.index() == index && decoder.send_packet(&packet).is_ok() {
@@ -128,7 +129,10 @@ mod tests {
             return;
         };
         let logo = decode_logo_video(Path::new(&path), 256).unwrap();
-        assert_eq!((logo.frames.len(), logo.width, logo.height), (64, 256, 256));
+        assert_eq!(
+            (logo.frames.len(), logo.width, logo.height),
+            (64, 256, 256)
+        );
         assert!((logo.fps - 60.0).abs() < 0.01);
         let alpha: Vec<u8> = logo.frames[20]
             .iter()

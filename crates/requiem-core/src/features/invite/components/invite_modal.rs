@@ -107,7 +107,8 @@ pub mod location {
 
 const MAX_ROWS: usize = 100;
 
-const INVITES_HELP_URL: &str = "https://support.discord.com/hc/en-us/articles/208866998";
+const INVITES_HELP_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/208866998";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Page {
@@ -171,7 +172,8 @@ pub fn close() {
 }
 
 pub fn escape() {
-    let select_open = AGE_OPEN.with(Signal::peek) || USES_OPEN.with(Signal::peek);
+    let select_open =
+        AGE_OPEN.with(Signal::peek) || USES_OPEN.with(Signal::peek);
     if select_open {
         AGE_OPEN.with(|o| o.set(false));
         USES_OPEN.with(|o| o.set(false));
@@ -206,7 +208,9 @@ fn open_with(
         return;
     };
     let channel = match explicit {
-        Some(id) => ui::find_channel(&env.state, id).map(|(_, channel)| channel),
+        Some(id) => {
+            ui::find_channel(&env.state, id).map(|(_, channel)| channel)
+        }
         None => target_channel(
             &env,
             guild_id,
@@ -287,7 +291,8 @@ fn open_with(
         env.state
             .can(c, Permissions::CREATE_INSTANT_INVITE)
     }) {
-        let validate = LAST_CODES.with(|codes| codes.borrow().get(&channel.id).cloned());
+        let validate =
+            LAST_CODES.with(|codes| codes.borrow().get(&channel.id).cloned());
         request_invite(
             &env,
             channel.id,
@@ -334,7 +339,8 @@ fn target_channel(
                     matches!(c.kind, 0 | 5)
                         && state.can(
                             c,
-                            Permissions::VIEW_CHANNEL | Permissions::CREATE_INSTANT_INVITE,
+                            Permissions::VIEW_CHANNEL
+                                | Permissions::CREATE_INSTANT_INVITE,
                         )
                 })
                 .collect();
@@ -371,7 +377,8 @@ fn request_invite(
                 ValidateOwned::Null => Validate::Code(None),
                 ValidateOwned::Omit => Validate::Omit,
             };
-            invites::create_invite(&http, channel_id, settings, validate, from).await
+            invites::create_invite(&http, channel_id, settings, validate, from)
+                .await
         },
         move |result| match result {
             Ok(invites::Created::TooMany) => LIMIT.with(|l| l.set(true)),
@@ -436,7 +443,8 @@ fn main_page(env: &HomeEnv) -> Node {
     let list = Node::reactive(move || rows(&list_env)).class(cls::ROWS);
 
     let footer_env = env.clone();
-    let preview = Node::reactive(move || link_section(&footer_env)).class(cls::PREVIEW);
+    let preview =
+        Node::reactive(move || link_section(&footer_env)).class(cls::PREVIEW);
 
     let mut props = ModalProps::default()
         .size(ModalSize::Medium)
@@ -500,9 +508,12 @@ fn suggestions(
 ) -> Vec<Row> {
     let state = &env.state;
     let guild = GUILD.with(Cell::get);
-    let is_member = |id: Id<UserMarker>| guild.is_some_and(|g| state.members.is_member(g, id));
-    let blocked =
-        |id: Id<UserMarker>| state.relationships.kind_of(id) == Some(relationships::BLOCKED);
+    let is_member = |id: Id<UserMarker>| {
+        guild.is_some_and(|g| state.members.is_member(g, id))
+    };
+    let blocked = |id: Id<UserMarker>| {
+        state.relationships.kind_of(id) == Some(relationships::BLOCKED)
+    };
     let me = state
         .users
         .current
@@ -527,8 +538,14 @@ fn suggestions(
 
     let mut shown: HashSet<Id<UserMarker>> = HashSet::new();
     let mut rows = Vec::new();
-    let push_user = |rows: &mut Vec<Row>, shown: &mut HashSet<Id<UserMarker>>, user: User| {
-        if Some(user.id) == me || user.bot || blocked(user.id) || shown.contains(&user.id) {
+    let push_user = |rows: &mut Vec<Row>,
+                     shown: &mut HashSet<Id<UserMarker>>,
+                     user: User| {
+        if Some(user.id) == me
+            || user.bot
+            || blocked(user.id)
+            || shown.contains(&user.id)
+        {
             return;
         }
         let member = is_member(user.id);
@@ -620,7 +637,12 @@ fn row_node(
                 .status;
             let status = (status != PresenceStatus::Offline).then_some(status);
             (
-                home::user_avatar(env, user, Some(AvatarStatusSize::Px32), status),
+                home::user_avatar(
+                    env,
+                    user,
+                    Some(AvatarStatusSize::Px32),
+                    status,
+                ),
                 user_name(&env.state, user),
                 Some(user.username.clone()),
                 *member,
@@ -632,7 +654,12 @@ fn row_node(
                 .first()
                 .and_then(|id| env.state.users.get(*id));
             let avatar = match first {
-                Some(user) => home::user_avatar(env, &user, Some(AvatarStatusSize::Px32), None),
+                Some(user) => home::user_avatar(
+                    env,
+                    &user,
+                    Some(AvatarStatusSize::Px32),
+                    None,
+                ),
                 None => avatar_with_status(
                     AvatarProps::default().typeface(env.fonts.typeface.clone()),
                     AvatarStatusSize::Px32,
@@ -792,15 +819,21 @@ fn link_section(env: &HomeEnv) -> Node {
         );
     if can_invite {
         let settings = SETTINGS.with(Signal::get);
-        let edit = TextLinkProps::new(requiem_i18n::t!("invite-modal-edit-link"), open_settings)
-            .variant(TextLinkVariant::Anchor)
-            .inline_variant(TextVariant::TEXT_XS_NORMAL)
-            .build();
+        let edit = TextLinkProps::new(
+            requiem_i18n::t!("invite-modal-edit-link"),
+            open_settings,
+        )
+        .variant(TextLinkVariant::Anchor)
+        .inline_variant(TextVariant::TEXT_XS_NORMAL)
+        .build();
         stack = stack.child(
             div().class(cls::EXPIRY).children([
-                TextProps::styled(expiry_text(settings), TextVariant::TEXT_XS_NORMAL)
-                    .color(TEXT_MUTED)
-                    .build(),
+                TextProps::styled(
+                    expiry_text(settings),
+                    TextVariant::TEXT_XS_NORMAL,
+                )
+                .color(TEXT_MUTED)
+                .build(),
                 edit,
             ]),
         );
@@ -814,7 +847,8 @@ fn link_section(env: &HomeEnv) -> Node {
                 .build(),
         );
     }
-    FormItemProps::new(requiem_i18n::t!("invite-modal-send-link"), stack).build()
+    FormItemProps::new(requiem_i18n::t!("invite-modal-send-link"), stack)
+        .build()
 }
 
 /// Web client parity: with Manage Server the message links to the invite list and the help
@@ -852,7 +886,11 @@ fn limit_message(env: &HomeEnv) -> Node {
         Rc::new(move || {
             close();
             if let Some(guild) = guild {
-                guild_settings::open(&state, guild, guild_settings::INVITES_PAGE);
+                guild_settings::open(
+                    &state,
+                    guild,
+                    guild_settings::INVITES_PAGE,
+                );
             }
         }),
     );
@@ -873,8 +911,13 @@ fn expiry_text(settings: InviteSettings) -> String {
     match settings.max_age {
         0 if uses == 0 => requiem_i18n::t!("invite-modal-never-expires"),
         0 => requiem_i18n::t!("invite-modal-expires-uses", uses = uses),
-        1800 if uses == 0 => requiem_i18n::t!("invite-modal-expires-30-minutes"),
-        1800 => requiem_i18n::t!("invite-modal-expires-30-minutes-uses", uses = uses),
+        1800 if uses == 0 => {
+            requiem_i18n::t!("invite-modal-expires-30-minutes")
+        }
+        1800 => requiem_i18n::t!(
+            "invite-modal-expires-30-minutes-uses",
+            uses = uses
+        ),
         age if age < 86_400 => {
             let hours = age / 3600;
             if uses == 0 {
@@ -892,7 +935,11 @@ fn expiry_text(settings: InviteSettings) -> String {
             if uses == 0 {
                 requiem_i18n::t!("invite-modal-expires-days", days = days)
             } else {
-                requiem_i18n::t!("invite-modal-expires-days-uses", days = days, uses = uses)
+                requiem_i18n::t!(
+                    "invite-modal-expires-days-uses",
+                    days = days,
+                    uses = uses
+                )
             }
         }
     }
@@ -912,7 +959,9 @@ fn age_label(age: u64) -> String {
     match age {
         0 => requiem_i18n::t!("invite-modal-age-never"),
         1800 => requiem_i18n::t!("invite-modal-age-30-minutes"),
-        age if age < 86_400 => requiem_i18n::t!("invite-modal-age-hours", hours = age / 3600),
+        age if age < 86_400 => {
+            requiem_i18n::t!("invite-modal-age-hours", hours = age / 3600)
+        }
         age => requiem_i18n::t!("invite-modal-age-days", days = age / 86_400),
     }
 }
@@ -973,12 +1022,20 @@ fn settings_page(env: &HomeEnv) -> Node {
         .full_width(true)
         .build()
         .children([
-            FormItemProps::new(requiem_i18n::t!("invite-modal-expire-after"), age).build(),
-            FormItemProps::new(requiem_i18n::t!("invite-modal-max-uses"), uses).build(),
-            FormItemProps::new(requiem_i18n::t!("invite-modal-temporary"), temporary)
-                .description(requiem_i18n::t!("invite-modal-temporary-description"))
-                .horizontal(true)
+            FormItemProps::new(
+                requiem_i18n::t!("invite-modal-expire-after"),
+                age,
+            )
+            .build(),
+            FormItemProps::new(requiem_i18n::t!("invite-modal-max-uses"), uses)
                 .build(),
+            FormItemProps::new(
+                requiem_i18n::t!("invite-modal-temporary"),
+                temporary,
+            )
+            .description(requiem_i18n::t!("invite-modal-temporary-description"))
+            .horizontal(true)
+            .build(),
         ]);
 
     let cancel = ButtonProps::new(

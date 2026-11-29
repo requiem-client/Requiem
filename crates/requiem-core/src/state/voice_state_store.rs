@@ -67,7 +67,9 @@ impl RtcState {
         match s {
             "AWAITING_ENDPOINT" => Self::AwaitingEndpoint,
             "AUTHENTICATING" | "CONNECTING" => Self::Authenticating,
-            "RTC_CONNECTING" | "ICE_CHECKING" | "DTLS_CONNECTING" => Self::RtcConnecting,
+            "RTC_CONNECTING" | "ICE_CHECKING" | "DTLS_CONNECTING" => {
+                Self::RtcConnecting
+            }
             "RTC_CONNECTED" => Self::RtcConnected,
             "NO_ROUTE" => Self::NoRoute,
             "RTC_DISCONNECTED" => Self::RtcDisconnected,
@@ -282,9 +284,10 @@ impl VoiceStateStore {
         let was = self.by_channel.with_untracked(|all| {
             all.iter()
                 .find(|(_, states)| {
-                    states
-                        .iter()
-                        .any(|s| s.user_id == state.user_id && s.guild_id == state.guild_id)
+                    states.iter().any(|s| {
+                        s.user_id == state.user_id
+                            && s.guild_id == state.guild_id
+                    })
                 })
                 .map(|(id, _)| *id)
         });
@@ -297,7 +300,10 @@ impl VoiceStateStore {
         }
         self.by_channel.update(|all| {
             for states in all.values_mut() {
-                states.retain(|s| !(s.user_id == state.user_id && s.guild_id == state.guild_id));
+                states.retain(|s| {
+                    !(s.user_id == state.user_id
+                        && s.guild_id == state.guild_id)
+                });
             }
             all.retain(|_, states| !states.is_empty());
             if let Some(channel_id) = state.channel_id {
@@ -333,13 +339,18 @@ impl VoiceStateStore {
             .with_untracked(|rtc| (rtc.state, rtc.channel_id));
 
         match state {
-            RtcState::RtcConnected if before.0 != RtcState::RtcConnected => sounds::play(
-                if before.1.is_some() && channel_id.is_some() && before.1 != channel_id {
-                    Sound::UserMoved
-                } else {
-                    Sound::UserJoin
-                },
-            ),
+            RtcState::RtcConnected if before.0 != RtcState::RtcConnected => {
+                sounds::play(
+                    if before.1.is_some()
+                        && channel_id.is_some()
+                        && before.1 != channel_id
+                    {
+                        Sound::UserMoved
+                    } else {
+                        Sound::UserJoin
+                    },
+                )
+            }
             RtcState::Disconnected if before.0 != RtcState::Disconnected => {
                 sounds::play(Sound::Disconnect)
             }
@@ -395,7 +406,10 @@ impl VoiceStateStore {
         match action {
             Action::ConnectionOpen { user, guilds, .. } => {
                 self.me.set(Some(user.id));
-                let mut by_channel: HashMap<Id<ChannelMarker>, Vec<VoiceState>> = HashMap::new();
+                let mut by_channel: HashMap<
+                    Id<ChannelMarker>,
+                    Vec<VoiceState>,
+                > = HashMap::new();
                 for guild in guilds {
                     for state in &guild.voice_states {
                         if let Some(channel_id) = state.channel_id {
@@ -440,17 +454,20 @@ impl VoiceStateStore {
                 });
             }
             Action::VoiceStateUpdate(state) => self.upsert((**state).clone()),
-            Action::VoiceChannelInfo { channels } => self.channel_info.update(|all| {
-                for (id, info) in channels {
-                    let entry = all.entry(*id).or_default();
-                    if let Some(status) = &info.status {
-                        entry.status = status.clone().filter(|s| !s.is_empty());
+            Action::VoiceChannelInfo { channels } => {
+                self.channel_info.update(|all| {
+                    for (id, info) in channels {
+                        let entry = all.entry(*id).or_default();
+                        if let Some(status) = &info.status {
+                            entry.status =
+                                status.clone().filter(|s| !s.is_empty());
+                        }
+                        if let Some(start) = info.voice_start_time {
+                            entry.voice_start_time = start;
+                        }
                     }
-                    if let Some(start) = info.voice_start_time {
-                        entry.voice_start_time = start;
-                    }
-                }
-            }),
+                })
+            }
             Action::RtcConnectionState {
                 state,
                 guild_id,
@@ -463,13 +480,15 @@ impl VoiceStateStore {
                     rtc.pings.remove(0);
                 }
             }),
-            Action::Speaking { user_id, speaking } => self.speaking.update(|s| {
-                if *speaking {
-                    s.insert(*user_id);
-                } else {
-                    s.remove(user_id);
-                }
-            }),
+            Action::Speaking { user_id, speaking } => {
+                self.speaking.update(|s| {
+                    if *speaking {
+                        s.insert(*user_id);
+                    } else {
+                        s.remove(user_id);
+                    }
+                })
+            }
             Action::VoiceVideo { user_id, active } => self.video.update(|v| {
                 if *active {
                     v.insert(*user_id);

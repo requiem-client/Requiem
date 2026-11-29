@@ -104,7 +104,8 @@ fn fixture() -> PathBuf {
 }
 
 fn temp_root(name: &str) -> PathBuf {
-    let root = env::temp_dir().join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
+    let root = env::temp_dir()
+        .join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     root
 }
@@ -140,7 +141,9 @@ fn installed(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
     let host = PluginHost::new(&root, services.clone()).unwrap();
     assert_eq!(host.install_dir(&fixture()).unwrap(), ID);
     assert!(!host.list()[0].enabled, "a fresh install starts disabled");
-    for permission in ["messages.intercept-incoming", "messages.intercept-outgoing"] {
+    for permission in
+        ["messages.intercept-incoming", "messages.intercept-outgoing"]
+    {
         host.set_permission(ID, permission, true)
             .unwrap();
     }

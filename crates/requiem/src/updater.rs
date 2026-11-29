@@ -133,7 +133,8 @@ pub fn on_start(args: &[String]) {
 }
 
 pub fn restart_into(staged: &Staged) -> io::Result<()> {
-    let install = install_dir().ok_or_else(|| Error::other("no install folder"))?;
+    let install =
+        install_dir().ok_or_else(|| Error::other("no install folder"))?;
     apply::launch_helper(&install, &staged.dir, &staged.version, &exe_name())
 }
 
@@ -170,7 +171,8 @@ pub fn set_state(state: State) {
 
 static HANDLE: OnceLock<Arc<Handle>> = OnceLock::new();
 static RUNTIME: OnceLock<runtime::Handle> = OnceLock::new();
-static EVENTS: OnceLock<Arc<dyn Fn(UpdateEvent) + Send + Sync>> = OnceLock::new();
+static EVENTS: OnceLock<Arc<dyn Fn(UpdateEvent) + Send + Sync>> =
+    OnceLock::new();
 
 fn send(event: UpdateEvent) {
     if let Some(events) = EVENTS.get() {
@@ -253,16 +255,17 @@ pub fn start(
     });
 
     let download_reported = AtomicBool::new(false);
-    let handle = run::spawn(runtime, updater, sources::configured, move |state| {
-        if matches!(state, State::Downloading { .. }) {
-            if download_reported.swap(true, Ordering::Relaxed) {
-                return;
+    let handle =
+        run::spawn(runtime, updater, sources::configured, move |state| {
+            if matches!(state, State::Downloading { .. }) {
+                if download_reported.swap(true, Ordering::Relaxed) {
+                    return;
+                }
+            } else {
+                download_reported.store(false, Ordering::Relaxed);
             }
-        } else {
-            download_reported.store(false, Ordering::Relaxed);
-        }
-        on_state(state);
-    });
+            on_state(state);
+        });
     let _ = HANDLE.set(handle);
 }
 
@@ -284,8 +287,12 @@ pub fn confirm_restart(staged: Staged) {
             version = version,
             host = host
         ),
-        (None, true) => requiem_i18n::t!("updater-confirm-body-voice", version = version),
-        (None, false) => requiem_i18n::t!("updater-confirm-body", version = version),
+        (None, true) => {
+            requiem_i18n::t!("updater-confirm-body-voice", version = version)
+        }
+        (None, false) => {
+            requiem_i18n::t!("updater-confirm-body", version = version)
+        }
     };
     confirm(ConfirmRequest {
         title: requiem_i18n::t!("updater-confirm-title"),

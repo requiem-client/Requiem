@@ -184,11 +184,14 @@ pub const BRAND: Color = Color::from_argb(255, 0x58, 0x65, 0xF2);
 
 pub const DEFAULT_ROLE: Color = Color::from_argb(255, 0x99, 0xAA, 0xB5);
 
-pub const BACKGROUND_MOD_SUBTLE: Color = Color::from_argb(0x1F, 0x97, 0x97, 0x9F);
+pub const BACKGROUND_MOD_SUBTLE: Color =
+    Color::from_argb(0x1F, 0x97, 0x97, 0x9F);
 
-pub const BACKGROUND_MOD_MUTED: Color = Color::from_argb(0x14, 0x97, 0x97, 0x9F);
+pub const BACKGROUND_MOD_MUTED: Color =
+    Color::from_argb(0x14, 0x97, 0x97, 0x9F);
 
-pub const BACKGROUND_MOD_NORMAL: Color = Color::from_argb(0x29, 0x97, 0x97, 0x9F);
+pub const BACKGROUND_MOD_NORMAL: Color =
+    Color::from_argb(0x29, 0x97, 0x97, 0x9F);
 
 pub const SCROLLBAR_THIN_THUMB: Color = Color::from_argb(255, 0x5F, 0x60, 0x6A);
 
@@ -231,7 +234,10 @@ mod tests {
     #[test]
     fn a_known_dark_color_follows_the_theme_and_white_does_not() {
         crate::set_theme_name("light");
-        crate::install_theme_tokens(HashMap::from([("text-strong".into(), "#28282d".into())]));
+        crate::install_theme_tokens(HashMap::from([(
+            "text-strong".into(),
+            "#28282d".into(),
+        )]));
         assert_eq!(live(TEXT_STRONG), Color::from_rgb(0x28, 0x28, 0x2D));
         assert_eq!(live(Color::WHITE), Color::WHITE);
         crate::install_theme_tokens(HashMap::new());

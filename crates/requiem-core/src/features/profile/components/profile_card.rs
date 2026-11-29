@@ -104,7 +104,12 @@ impl Widget for GradientBoxWidget {
         ];
         let positions = [0.0, stop, 1.0];
         let gradient = Gradient::new(
-            Colors::new(&colors, Some(positions.as_slice()), TileMode::Clamp, None),
+            Colors::new(
+                &colors,
+                Some(positions.as_slice()),
+                TileMode::Clamp,
+                None,
+            ),
             Interpolation::default(),
         );
         let Some(shader) = linear_gradient(
@@ -121,7 +126,10 @@ impl Widget for GradientBoxWidget {
         paint.set_shader(shader);
         paint.set_anti_alias(true);
         if has_any_corner_radius(style) {
-            canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_radii(bounds, &corner_radii(style)),
+                &paint,
+            );
         } else {
             canvas.draw_rect(bounds, &paint);
         }
@@ -224,7 +232,8 @@ pub fn profile_card(
         .flatten();
 
     let banner = match &view.banner_image {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image.clone()))).class(cls::BANNER),
+        Some(image) => Node::new("div", ImageWidget::new(Some(image.clone())))
+            .class(cls::BANNER),
         None => Node::new(
             "div",
             ColorBoxWidget {
@@ -234,11 +243,13 @@ pub fn profile_card(
         .class(cls::BANNER),
     };
 
-    let mut avatar_props = user_avatar_props(view.user_id, view.discriminator, fonts);
+    let mut avatar_props =
+        user_avatar_props(view.user_id, view.discriminator, fonts);
     if let Some(image) = &view.avatar {
         avatar_props = avatar_props.image(image.clone());
     }
-    let avatar = avatar_with_status(avatar_props, AvatarStatusSize::Px80, view.status);
+    let avatar =
+        avatar_with_status(avatar_props, AvatarStatusSize::Px80, view.status);
 
     let avatar_wrap = match &parts.open_profile {
         Some(open) => {
@@ -277,16 +288,19 @@ pub fn profile_card(
         ));
     }
 
-    let mut header = div()
-        .class(cls::HEADER)
-        .children([banner, ring, avatar_wrap]);
+    let mut header =
+        div()
+            .class(cls::HEADER)
+            .children([banner, ring, avatar_wrap]);
     if status.actions.is_some() || status.status.is_some() {
         let content = match status.status {
             Some(custom) => BubbleContent::Status(custom),
             None => BubbleContent::Prompt(status.prompt),
         };
-        header =
-            header.child(bubble(content, status.actions, images, backend).class(cls::BUBBLE_SLOT));
+        header = header.child(
+            bubble(content, status.actions, images, backend)
+                .class(cls::BUBBLE_SLOT),
+        );
     }
     header = header.children(parts.header_extra);
 
@@ -302,10 +316,13 @@ pub fn profile_card(
         }
         None => inner,
     };
-    let name = TextProps::styled(view.display_name.to_string(), TextVariant::TEXT_LG_BOLD)
-        .color(view.name_color.unwrap_or(TEXT_DEFAULT))
-        .build()
-        .class(cls::DISPLAY_NAME);
+    let name = TextProps::styled(
+        view.display_name.to_string(),
+        TextVariant::TEXT_LG_BOLD,
+    )
+    .color(view.name_color.unwrap_or(TEXT_DEFAULT))
+    .build()
+    .class(cls::DISPLAY_NAME);
     let mut name_row = StackProps::horizontal()
         .align(Align::Center)
         .full_width(false)
@@ -326,10 +343,13 @@ pub fn profile_card(
     }
     name_row = name_row.children(parts.name_suffix);
 
-    let username_text = TextProps::styled(view.username.to_string(), TextVariant::TEXT_SM_NORMAL)
-        .color(TEXT_STRONG)
-        .build()
-        .class(cls::USERNAME_TEXT);
+    let username_text = TextProps::styled(
+        view.username.to_string(),
+        TextVariant::TEXT_SM_NORMAL,
+    )
+    .color(TEXT_STRONG)
+    .build()
+    .class(cls::USERNAME_TEXT);
     let mut username_row = div()
         .class(cls::USERNAME_ROW)
         .child(linkable(username_text));
@@ -340,10 +360,13 @@ pub fn profile_card(
         username_row = username_row
             .child(separator_dot(TEXT_DEFAULT))
             .child(
-                TextProps::styled(pronouns.to_string(), TextVariant::TEXT_SM_NORMAL)
-                    .color(TEXT_STRONG)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    pronouns.to_string(),
+                    TextVariant::TEXT_SM_NORMAL,
+                )
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build(),
             );
     }
     if let Some(tag) = view

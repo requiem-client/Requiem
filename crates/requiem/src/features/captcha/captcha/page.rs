@@ -10,11 +10,13 @@ fn theme_tokens() -> String {
     let class = format!(".theme-{theme}");
     let css = ui::THEME_CSS;
     let Some(start) = css.find(&class) else {
-        return include_str!("../../../../../requiem-ui/src/tokens.css").to_string();
+        return include_str!("../../../../../requiem-ui/src/tokens.css")
+            .to_string();
     };
     let body = &css[start + class.len()..];
     let Some(open) = body.find('{') else {
-        return include_str!("../../../../../requiem-ui/src/tokens.css").to_string();
+        return include_str!("../../../../../requiem-ui/src/tokens.css")
+            .to_string();
     };
     let mut depth = 0usize;
     let mut end = None;
@@ -32,7 +34,8 @@ fn theme_tokens() -> String {
         }
     }
     let Some(end) = end else {
-        return include_str!("../../../../../requiem-ui/src/tokens.css").to_string();
+        return include_str!("../../../../../requiem-ui/src/tokens.css")
+            .to_string();
     };
     format!(".mana-tokens {{\n{}\n}}", &body[open + 1..end])
 }
@@ -122,7 +125,8 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_left_unfilled_and_server_text_cannot_break_out_of_the_script() {
+    fn nothing_is_left_unfilled_and_server_text_cannot_break_out_of_the_script()
+    {
         let page = html(
             &request("</script><script>alert(1)</script> @TOKENS@"),
             false,

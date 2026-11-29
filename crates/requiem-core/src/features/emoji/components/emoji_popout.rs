@@ -258,21 +258,23 @@ fn guild_section(
     guild: &models::Guild,
     on_open: Rc<dyn Fn()>,
 ) -> Node {
-    let icon = match guild
-        .icon
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.guild_icon_url(guild.id, hash)))
-    {
-        Some(image) => Node::new("div", ImageWidget::new(Some(image))).class(cls::GUILD_ICON),
+    let icon = match guild.icon.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.guild_icon_url(guild.id, hash))
+    }) {
+        Some(image) => Node::new("div", ImageWidget::new(Some(image)))
+            .class(cls::GUILD_ICON),
         None => div()
             .class(cls::GUILD_ICON)
             .class(cls::GUILD_ICON_TILE)
             .child(
-                TextProps::styled(guild::acronym(&guild.name), TextVariant::TEXT_XS_MEDIUM)
-                    .color(TEXT_DEFAULT)
-                    .center(true)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    guild::acronym(&guild.name),
+                    TextVariant::TEXT_XS_MEDIUM,
+                )
+                .color(TEXT_DEFAULT)
+                .center(true)
+                .line_clamp(1_u32)
+                .build(),
             ),
     };
     let open = on_open.clone();
@@ -294,11 +296,12 @@ fn guild_section(
                 .child(channel_sidebar::verified_badge()),
         );
     }
-    let title = TextProps::styled(guild.name.clone(), TextVariant::HEADING_MD_SEMIBOLD)
-        .line_height(20.0_f32)
-        .color(TEXT_STRONG)
-        .line_clamp(1_u32)
-        .build();
+    let title =
+        TextProps::styled(guild.name.clone(), TextVariant::HEADING_MD_SEMIBOLD)
+            .line_height(20.0_f32)
+            .color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build();
     name = name.child(
         ButtonProps::default()
             .variant(ButtonVariant::Bare)
@@ -348,7 +351,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_text_and_button_follow_where_the_emoji_is_from_and_whether_you_have_nitro() {
+    fn the_text_and_button_follow_where_the_emoji_is_from_and_whether_you_have_nitro()
+     {
         assert_eq!(
             custom_info(true, true, true),
             Info {

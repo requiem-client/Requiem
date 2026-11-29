@@ -142,7 +142,9 @@ impl TextProps {
     }
 }
 
-pub fn bold_markup(content: &str) -> (String, Vec<(ops::Range<usize>, Weight)>) {
+pub fn bold_markup(
+    content: &str
+) -> (String, Vec<(ops::Range<usize>, Weight)>) {
     let mut out = String::with_capacity(content.len());
     let mut spans = Vec::new();
     let mut rest = content;

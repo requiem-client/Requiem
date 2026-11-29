@@ -151,7 +151,11 @@ impl ReactionEmoji {
             (Some(id), None) => format!("_:{id}"),
             (None, name) => name.clone().unwrap_or_default(),
         };
-        percent_encoding::utf8_percent_encode(&raw, percent_encoding::NON_ALPHANUMERIC).to_string()
+        percent_encoding::utf8_percent_encode(
+            &raw,
+            percent_encoding::NON_ALPHANUMERIC,
+        )
+        .to_string()
     }
 }
 
@@ -186,7 +190,8 @@ impl Message {
     pub fn is_command(&self) -> bool {
         matches!(
             self.kind,
-            message_type::CHAT_INPUT_COMMAND | message_type::CONTEXT_MENU_COMMAND
+            message_type::CHAT_INPUT_COMMAND
+                | message_type::CONTEXT_MENU_COMMAND
         )
     }
 
@@ -205,15 +210,20 @@ impl Message {
         if self.kind > message_type::DEFAULT {
             return !last.is_system();
         }
-        let within_interval = match (last.timestamp_millis(), self.timestamp_millis()) {
-            (Some(last), Some(this)) => (this - last).abs() < MESSAGE_GROUP_INTERVAL_MS,
+        let within_interval =
+            match (last.timestamp_millis(), self.timestamp_millis()) {
+                (Some(last), Some(this)) => {
+                    (this - last).abs() < MESSAGE_GROUP_INTERVAL_MS
+                }
 
-            _ => true,
-        };
+                _ => true,
+            };
         last.is_system()
             || last.author.id != self.author.id
-            || last.has_flag(message_flags::EPHEMERAL) != self.has_flag(message_flags::EPHEMERAL)
-            || (self.webhook_id.is_some() && last.author.username != self.author.username)
+            || last.has_flag(message_flags::EPHEMERAL)
+                != self.has_flag(message_flags::EPHEMERAL)
+            || (self.webhook_id.is_some()
+                && last.author.username != self.author.username)
             || !within_interval
     }
 
@@ -462,7 +472,8 @@ mod spacebar_payload_tests {
     #[test]
     fn a_spacebar_message_with_attachments_decodes() {
         let json = r#"[{"id":"1149808101717955003","channel_id":"1145194895242273720","thread_id":null,"thread":null,"guild_id":"1006649183970562092","author":{"id":"1006660181259576584","username":"Puyodead1","discriminator":"7970","avatar":"8a7e","avatar_decoration_data":null,"bot":false,"system":false,"banner":"72","accent_color":1,"public_flags":0},"content":"Added user join messages","timestamp":"2023-09-08T20:46:53.845Z","edited_timestamp":null,"tts":false,"mention_everyone":false,"mentions":[],"mention_roles":[],"mention_channels":[],"sticker_items":[],"attachments":[{"id":"1","filename":"s.png","size":112503,"height":856,"width":817,"content_type":"image/png","message_id":"1149808101717955003","channel_id":"1145194895242273720","description":null,"flags":null,"content_scan_version":null,"placeholder_version":null,"placeholder":null,"duration_secs":null,"waveform":null,"title":null,"clip_created_at":null,"url":"https://c/s.png","proxy_url":"https://c/s.png"}],"embeds":[],"reactions":[],"nonce":"1149808095535300609","pinned_at":null,"type":0,"flags":0,"components":[],"username":null,"avatar":null,"message_snapshots":[],"pinned":false}]"#;
-        let messages: Vec<Message> = serde_json::from_str(json).expect("spacebar payload decodes");
+        let messages: Vec<Message> =
+            serde_json::from_str(json).expect("spacebar payload decodes");
         assert_eq!(messages[0].attachments.len(), 1);
     }
 }
@@ -509,7 +520,8 @@ mod grouping_tests {
             "a reply after a normal message"
         );
         assert!(
-            message(1, "ana", 1, message_type::CHAT_INPUT_COMMAND).starts_group_after(&user),
+            message(1, "ana", 1, message_type::CHAT_INPUT_COMMAND)
+                .starts_group_after(&user),
             "a command"
         );
 

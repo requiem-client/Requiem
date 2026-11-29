@@ -105,7 +105,11 @@ impl Default for MarkdownFeatures {
     }
 }
 
-const DELIMITERS: &[(&str, fn(&mut SpanAttrs), fn(&MarkdownFeatures) -> bool)] = &[
+const DELIMITERS: &[(
+    &str,
+    fn(&mut SpanAttrs),
+    fn(&MarkdownFeatures) -> bool,
+)] = &[
     ("**", |a| a.bold = true, |f| f.bold),
     ("~~", |a| a.strikethrough = true, |f| f.strikethrough),
     ("__", |a| a.underline = true, |f| f.underline),
@@ -159,9 +163,9 @@ pub fn plain_text(text: &str) -> String {
         .into_iter()
         .filter(|span| {
             !span.attrs.delimiter
-                || addresses
-                    .iter()
-                    .any(|a| a.start <= span.range.start && span.range.end <= a.end)
+                || addresses.iter().any(|a| {
+                    a.start <= span.range.start && span.range.end <= a.end
+                })
         })
         .map(|span| &joined[span.range])
         .collect()
@@ -230,7 +234,8 @@ fn scan_subtext(
             let spaces = after.len() - after.trim_start_matches(' ').len();
             let content = &after[spaces..];
             if spaces > 0 && !content.is_empty() && !content.starts_with("-#") {
-                let marker = line_start + indent..line_start + indent + 2 + spaces;
+                let marker =
+                    line_start + indent..line_start + indent + 2 + spaces;
                 raw.push(Span {
                     range: marker.clone(),
                     attrs: SpanAttrs {
@@ -281,8 +286,10 @@ impl ComposerCodeBlock {
 }
 
 fn code_language(rest: &str) -> bool {
-    rest.bytes()
-        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'+' | b'-' | b'.' | b'#'))
+    rest.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'_' | b'+' | b'-' | b'.' | b'#')
+    })
 }
 
 fn fence_starts(text: &str) -> Vec<usize> {
@@ -318,7 +325,9 @@ pub fn composer_code_blocks(text: &str) -> Vec<ComposerCodeBlock> {
                 .as_ref()
                 .map_or(text.len(), |c| c.start);
             let open_line_end = line_end(open.end);
-            if close_start < open_line_end || !code_language(&text[open.end..open_line_end]) {
+            if close_start < open_line_end
+                || !code_language(&text[open.end..open_line_end])
+            {
                 return ComposerCodeBlock {
                     content: open.end..close_start,
                     lang: None,
@@ -327,8 +336,8 @@ pub fn composer_code_blocks(text: &str) -> Vec<ComposerCodeBlock> {
                     close,
                 };
             }
-            let lang =
-                Some(text[open.end..open_line_end].to_ascii_lowercase()).filter(|l| !l.is_empty());
+            let lang = Some(text[open.end..open_line_end].to_ascii_lowercase())
+                .filter(|l| !l.is_empty());
             let content_start = (open_line_end + 1).min(close_start);
             let lines_end = match &close {
                 Some(_) => text[content_start..close_start]
@@ -376,7 +385,10 @@ fn scan_masked_links(text: &str) -> Vec<MaskedLink> {
             continue;
         };
         let close = label_start + close_rel;
-        if text.as_bytes()[close] != b']' || close == label_start || is_escaped(text, close) {
+        if text.as_bytes()[close] != b']'
+            || close == label_start
+            || is_escaped(text, close)
+        {
             continue;
         }
         if !text[close + 1..].starts_with('(') {
@@ -385,11 +397,13 @@ fn scan_masked_links(text: &str) -> Vec<MaskedLink> {
         // `(<url>)` is the same link with its embed suppressed.
         let angled = text[close + 2..].starts_with('<');
         let url_start = close + 2 + usize::from(angled);
-        if !(text[url_start..].starts_with("http://") || text[url_start..].starts_with("https://"))
+        if !(text[url_start..].starts_with("http://")
+            || text[url_start..].starts_with("https://"))
         {
             continue;
         }
-        let stop = |c: char| c.is_whitespace() || c == if angled { '>' } else { ')' };
+        let stop =
+            |c: char| c.is_whitespace() || c == if angled { '>' } else { ')' };
         let Some(end_rel) = text[url_start..].find(stop) else {
             continue;
         };
@@ -548,7 +562,8 @@ fn find_unescaped(
 
 const URL_PREFIXES: &[&str] = &["https://", "http://", "www.", "discord.gg/"];
 
-const URL_TRAILING_TRIM: &[char] = &['.', ',', '!', '?', ')', '*', '_', '~', '|', '`'];
+const URL_TRAILING_TRIM: &[char] =
+    &['.', ',', '!', '?', ')', '*', '_', '~', '|', '`'];
 
 fn scan_urls(text: &str) -> Vec<Span> {
     let mut spans = Vec::new();
@@ -567,7 +582,9 @@ fn scan_urls(text: &str) -> Vec<Span> {
             && text[..i]
                 .chars()
                 .next_back()
-                .is_some_and(|c| c.is_alphanumeric() || c == '.' || c == '-' || c == '/')
+                .is_some_and(|c| {
+                    c.is_alphanumeric() || c == '.' || c == '-' || c == '/'
+                })
         {
             i += next_char_len(text, i);
             continue;
@@ -585,7 +602,9 @@ fn scan_urls(text: &str) -> Vec<Span> {
         }
 
         let mut trimmed_end = end;
-        if text[i..trimmed_end].ends_with(')') && !text[i..trimmed_end].contains('(') {
+        if text[i..trimmed_end].ends_with(')')
+            && !text[i..trimmed_end].contains('(')
+        {
             trimmed_end -= 1;
         }
         while trimmed_end > i {
@@ -789,9 +808,21 @@ mod tests {
         };
         let text = "[first](<https://example.com/a/1>) \u{2022} [second](https://example.com/b)";
         let spans = masked(text);
-        assert!(spans.contains(&(link, "first", Some("https://example.com/a/1"))));
-        assert!(spans.contains(&(delim(), "](<https://example.com/a/1>)", None)));
-        assert!(spans.contains(&(link, "second", Some("https://example.com/b"))));
+        assert!(spans.contains(&(
+            link,
+            "first",
+            Some("https://example.com/a/1")
+        )));
+        assert!(spans.contains(&(
+            delim(),
+            "](<https://example.com/a/1>)",
+            None
+        )));
+        assert!(spans.contains(&(
+            link,
+            "second",
+            Some("https://example.com/b")
+        )));
         assert!(spans.contains(&(plain(), " \u{2022} ", None)));
     }
 
@@ -1013,7 +1044,10 @@ b"
 
     #[test]
     fn plain_text_is_one_span() {
-        assert_eq!(kinds("just plain text"), vec![(plain(), "just plain text")]);
+        assert_eq!(
+            kinds("just plain text"),
+            vec![(plain(), "just plain text")]
+        );
     }
 
     #[test]

@@ -81,7 +81,8 @@ fn now_ms() -> u64 {
 }
 
 pub fn level_db(frame: &[f32]) -> f32 {
-    let energy = frame.iter().map(|s| s * s).sum::<f32>() / frame.len().max(1) as f32;
+    let energy =
+        frame.iter().map(|s| s * s).sum::<f32>() / frame.len().max(1) as f32;
     if energy <= 1e-10 {
         return SILENCE_DB;
     }
@@ -336,7 +337,8 @@ pub fn loopback() -> bool {
 }
 
 pub fn measuring() -> bool {
-    MONITOR_RUNNING.load(Ordering::Acquire) || CONNECTION_CAPTURING.load(Ordering::Acquire)
+    MONITOR_RUNNING.load(Ordering::Acquire)
+        || CONNECTION_CAPTURING.load(Ordering::Acquire)
 }
 
 pub(super) fn set_connection_capturing(on: bool) {
@@ -423,7 +425,8 @@ fn run_monitor() {
             if let Some(output) = &output {
                 output.set_gain(settings.output_volume / 100.0);
 
-                let audible = processed.speaking || matches!(settings.mode, InputMode::PushToTalk);
+                let audible = processed.speaking
+                    || matches!(settings.mode, InputMode::PushToTalk);
                 let stereo: Vec<f32> = if audible {
                     frame
                         .iter()

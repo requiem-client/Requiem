@@ -298,7 +298,9 @@ impl PendingImage {
 
     pub fn shown(&self) -> Option<&PendingUpload> {
         match self {
-            PendingImage::Set(upload) | PendingImage::Saved(upload) => Some(upload),
+            PendingImage::Set(upload) | PendingImage::Saved(upload) => {
+                Some(upload)
+            }
             _ => None,
         }
     }
@@ -318,7 +320,8 @@ impl ProfileDraft {
 
     pub fn preview_colors(&self) -> (i64, i64) {
         self.preview_theme.unwrap_or_else(|| {
-            let preset = &NITRO_PRESETS[self.preview_preset % NITRO_PRESETS.len()];
+            let preset =
+                &NITRO_PRESETS[self.preview_preset % NITRO_PRESETS.len()];
             (preset.primary, preset.accent)
         })
     }
@@ -332,7 +335,8 @@ impl ProfileDraft {
                 || self.theme_colors != self.saved_theme_colors
                 || self.avatar.is_changed()
                 || self.banner.is_changed()))
-            || (self.server.seeded && self.server.nick != self.server.saved_nick)
+            || (self.server.seeded
+                && self.server.nick != self.server.saved_nick)
     }
 
     pub fn seed(
@@ -452,11 +456,19 @@ pub enum CatalogKind {
 impl CatalogKind {
     pub fn title(self) -> String {
         match self {
-            CatalogKind::AvatarDecoration => requiem_i18n::t!("ui-change-avatar-decoration"),
+            CatalogKind::AvatarDecoration => {
+                requiem_i18n::t!("ui-change-avatar-decoration")
+            }
             CatalogKind::Nameplate => requiem_i18n::t!("ui-change-nameplate"),
-            CatalogKind::ProfileEffect => requiem_i18n::t!("ui-change-profile-effect"),
-            CatalogKind::ProfileFrame => requiem_i18n::t!("ui-change-profile-frame"),
-            CatalogKind::DisplayNameStyle => requiem_i18n::t!("ui-change-display-name-style"),
+            CatalogKind::ProfileEffect => {
+                requiem_i18n::t!("ui-change-profile-effect")
+            }
+            CatalogKind::ProfileFrame => {
+                requiem_i18n::t!("ui-change-profile-frame")
+            }
+            CatalogKind::DisplayNameStyle => {
+                requiem_i18n::t!("ui-change-display-name-style")
+            }
             CatalogKind::Widgets => requiem_i18n::t!("ui-add-widgets"),
         }
     }
@@ -503,7 +515,9 @@ pub enum SettingsSubPage {
 impl SettingsSubPage {
     pub fn title(self) -> String {
         match self {
-            SettingsSubPage::LoggedInDevices => requiem_i18n::t!("ui-logged-in-devices"),
+            SettingsSubPage::LoggedInDevices => {
+                requiem_i18n::t!("ui-logged-in-devices")
+            }
         }
     }
 }
@@ -517,7 +531,9 @@ impl Default for SettingsUiState {
             logout_confirm: ToggleState::new(false),
             profile_draft: signal::signal(ProfileDraft::default()),
             profile_dialog: signal::signal(ProfileDialogState::default()),
-            plugin_install: signal::signal(plugin_install::PluginInstallState::default()),
+            plugin_install: signal::signal(
+                plugin_install::PluginInstallState::default(),
+            ),
             profile_tab: ProfileTab::Main,
             bio_emoji_open: signal::signal(false),
             color_popout: signal::signal(None),
@@ -535,7 +551,8 @@ impl Default for MessageListScroll {
     }
 }
 
-pub const THEME_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
+pub const THEME_CSS: &str =
+    include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
 
 pub mod classes {
     include!(concat!(env!("OUT_DIR"), "/css_classes.rs"));
@@ -673,14 +690,18 @@ pub fn detach(
     }
 }
 
-pub fn borrow_images(cell: &Rc<RefCell<Option<ImageCache>>>) -> cell::Ref<'_, ImageCache> {
+pub fn borrow_images(
+    cell: &Rc<RefCell<Option<ImageCache>>>
+) -> cell::Ref<'_, ImageCache> {
     cell::Ref::map(cell.borrow(), |opt| {
         opt.as_ref()
             .expect("ImageCache not yet installed")
     })
 }
 
-pub fn borrow_queries(cell: &Rc<RefCell<Option<QueryClient>>>) -> cell::Ref<'_, QueryClient> {
+pub fn borrow_queries(
+    cell: &Rc<RefCell<Option<QueryClient>>>
+) -> cell::Ref<'_, QueryClient> {
     cell::Ref::map(cell.borrow(), |opt| {
         opt.as_ref()
             .expect("QueryClient not yet installed")
@@ -699,8 +720,10 @@ pub fn decode_svg(
     let tree = Tree::from_data(svg, &resvg::usvg::Options::default()).ok()?;
     let mut pixmap = Pixmap::new(width, height)?;
     let size = tree.size();
-    let transform =
-        Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
+    let transform = Transform::from_scale(
+        width as f32 / size.width(),
+        height as f32 / size.height(),
+    );
     resvg::render(&tree, transform, &mut pixmap.as_mut());
 
     let info = skia_safe::ImageInfo::new(
@@ -806,7 +829,12 @@ pub fn displayed_channel(
             .and_then(|id| find_channel(state, id))
             .map(|(_, c)| c)
             .filter(|c| state.can(c, Permissions::VIEW_CHANNEL))
-            .or_else(|| default_channel(state, resolve_selected_guild(state, selected_channel))),
+            .or_else(|| {
+                default_channel(
+                    state,
+                    resolve_selected_guild(state, selected_channel),
+                )
+            }),
     }
 }
 
@@ -814,8 +842,9 @@ pub fn can_attach_files(
     state: &AppState,
     selected_channel: Option<Id<ChannelMarker>>,
 ) -> bool {
-    displayed_channel(state, selected_channel)
-        .is_none_or(|c| state.can(&c, Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES))
+    displayed_channel(state, selected_channel).is_none_or(|c| {
+        state.can(&c, Permissions::SEND_MESSAGES | Permissions::ATTACH_FILES)
+    })
 }
 
 pub fn channel_icon(
@@ -874,17 +903,20 @@ pub fn default_channel(
             let mut channels: Vec<&Channel> = by_guild
                 .get(&guild_id)?
                 .iter()
-                .filter(|c| c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL))
+                .filter(|c| {
+                    c.kind == 0 && state.can(c, Permissions::VIEW_CHANNEL)
+                })
                 .collect();
             channels.sort_by_key(|c| c.position.unwrap_or(0));
             channels.first().map(|c| (*c).clone())
         })
 }
 
-pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon = primitives::FallbackIcon {
-    path: CLYDE,
-    width_fraction: 152.0 / 256.0,
-};
+pub const DEFAULT_AVATAR_ICON: primitives::FallbackIcon =
+    primitives::FallbackIcon {
+        path: CLYDE,
+        width_fraction: 152.0 / 256.0,
+    };
 
 pub const DEFAULT_AVATAR_COLORS: [skia_safe::Color; 6] = [
     skia_safe::Color::from_rgb(0x58, 0x65, 0xF2),
@@ -947,7 +979,12 @@ mod asset_raster_tests {
             None,
         );
         let mut pixels = vec![0u8; (w * h * 4) as usize];
-        assert!(surface.read_pixels(&info, &mut pixels, (w * 4) as usize, (0, 0)));
+        assert!(surface.read_pixels(
+            &info,
+            &mut pixels,
+            (w * 4) as usize,
+            (0, 0)
+        ));
         (w, h, pixels)
     }
 
@@ -1027,11 +1064,12 @@ mod asset_raster_tests {
         let mut worst = 0.0f64;
         for (name, old_path, w, h) in cases {
             let old = super::decode_image(
-                &fs::read(&old_path).unwrap_or_else(|e| panic!("{}: {e}", old_path.display())),
+                &fs::read(&old_path)
+                    .unwrap_or_else(|e| panic!("{}: {e}", old_path.display())),
             )
             .expect("old image decodes");
-            let new =
-                super::asset_svg(&name, w, h).unwrap_or_else(|| panic!("{name} did not rasterize"));
+            let new = super::asset_svg(&name, w, h)
+                .unwrap_or_else(|| panic!("{name} did not rasterize"));
             assert_eq!(
                 (old.width(), old.height()),
                 (new.width(), new.height()),

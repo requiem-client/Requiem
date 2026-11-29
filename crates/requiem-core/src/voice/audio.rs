@@ -47,7 +47,9 @@ fn host(subsystem: AudioSubsystem) -> cpal::Host {
     if subsystem == AudioSubsystem::Asio {
         match cpal::host_from_id(cpal::HostId::Asio) {
             Ok(host) => return host,
-            Err(err) => log::warn!("voice: ASIO unavailable ({err}), using WASAPI"),
+            Err(err) => {
+                log::warn!("voice: ASIO unavailable ({err}), using WASAPI")
+            }
         }
     }
     let _ = subsystem;
@@ -168,7 +170,9 @@ fn resolve_device(
                     return Ok(device);
                 }
             }
-            log::warn!("voice: {which} device {wanted:?} is gone, using the default");
+            log::warn!(
+                "voice: {which} device {wanted:?} is gone, using the default"
+            );
         }
     }
     let fallback = if input {
@@ -268,7 +272,13 @@ impl AudioInput {
         let on_samples = move |data: &[f32]| {
             let mut buf = buffer.lock();
             let (rate, channels) = (buf.device_rate, buf.device_channels);
-            push_downmixed_resampled(&mut buf.mono, data, rate, channels, SAMPLE_RATE);
+            push_downmixed_resampled(
+                &mut buf.mono,
+                data,
+                rate,
+                channels,
+                SAMPLE_RATE,
+            );
 
             while buf.mono.len() >= FRAME_SAMPLES {
                 let frame: Vec<f32> = buf
@@ -299,8 +309,12 @@ impl AudioInput {
         let stream = match format {
             cpal::SampleFormat::F32 => input!(f32, |s: f32| s),
             cpal::SampleFormat::I16 => input!(i16, |s: i16| s as f32 / 32768.0),
-            cpal::SampleFormat::I32 => input!(i32, |s: i32| s as f32 / 2_147_483_648.0),
-            cpal::SampleFormat::U16 => input!(u16, |s: u16| (s as f32 - 32768.0) / 32768.0),
+            cpal::SampleFormat::I32 => {
+                input!(i32, |s: i32| s as f32 / 2_147_483_648.0)
+            }
+            cpal::SampleFormat::U16 => {
+                input!(u16, |s: u16| (s as f32 - 32768.0) / 32768.0)
+            }
             other => {
                 return Err(AudioError::Unsupported(
                     "input",
@@ -375,7 +389,8 @@ impl AudioOutput {
                 let to_channels = buf.device_channels.max(1) as usize;
 
                 let device_frames = data.len() / to_channels;
-                let source_frames = device_frames * SAMPLE_RATE as usize / buf.device_rate as usize;
+                let source_frames = device_frames * SAMPLE_RATE as usize
+                    / buf.device_rate as usize;
                 let wanted = (source_frames * 2).min(buf.stereo.len());
                 let rendered = render_upmixed_resampled(
                     &buf.stereo[..wanted],
@@ -419,9 +434,15 @@ impl AudioOutput {
         }
         let stream = match format {
             cpal::SampleFormat::F32 => output!(f32, |s: f32| s),
-            cpal::SampleFormat::I16 => output!(i16, |s: f32| (s * 32767.0) as i16),
-            cpal::SampleFormat::I32 => output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32),
-            cpal::SampleFormat::U16 => output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16),
+            cpal::SampleFormat::I16 => {
+                output!(i16, |s: f32| (s * 32767.0) as i16)
+            }
+            cpal::SampleFormat::I32 => {
+                output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32)
+            }
+            cpal::SampleFormat::U16 => {
+                output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16)
+            }
             other => {
                 return Err(AudioError::Unsupported(
                     "output",
@@ -594,7 +615,13 @@ mod tests {
     #[test]
     fn a_six_input_interface_uses_its_first_pair() {
         let mut out = Vec::new();
-        push_downmixed_resampled(&mut out, &[1.0, 3.0, 9.0, 9.0, 9.0, 9.0], 48000, 6, 48000);
+        push_downmixed_resampled(
+            &mut out,
+            &[1.0, 3.0, 9.0, 9.0, 9.0, 9.0],
+            48000,
+            6,
+            48000,
+        );
         assert_eq!(out, vec![2.0]);
     }
 

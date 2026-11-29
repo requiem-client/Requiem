@@ -110,11 +110,18 @@ pub fn build_bottom(
             let user_id = ctx.user.as_ref().map(|u| u.id);
             let starts_group = match (previous, user_id) {
                 (Some((author, at)), Some(me)) => {
-                    author != me || (upload.created_ms - at).abs() > GROUP_INTERVAL_MS
+                    author != me
+                        || (upload.created_ms - at).abs() > GROUP_INTERVAL_MS
                 }
                 _ => true,
             };
-            column = column.child(pending_row(&state, upload, starts_group, &ctx, &fonts));
+            column = column.child(pending_row(
+                &state,
+                upload,
+                starts_group,
+                &ctx,
+                &fonts,
+            ));
             previous = user_id.map(|me| (me, upload.created_ms));
         }
         column
@@ -155,7 +162,8 @@ fn pending_row(
     {
         Some(user) => {
             row = row.class(rows::MESSAGE_ROW_START);
-            let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
+            let mut avatar =
+                ui::user_avatar_props(user.id, &user.discriminator, fonts);
             if let Some(image) = user.avatar.as_deref().and_then(|hash| {
                 ctx.images
                     .get_or_decode_image(&ctx.backend.avatar_url(user.id, hash))
@@ -171,13 +179,17 @@ fn pending_row(
                             .class(rows::MESSAGE_AVATAR),
                     ),
             );
-            let name = TextProps::styled(user.username.clone(), TextVariant::TEXT_MD_MEDIUM)
-                .line_height(22.0_f32)
-                .color(TEXT_STRONG)
-                .build();
-            let time = chrono::DateTime::from_timestamp_millis(upload.created_ms)
-                .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
-                .unwrap_or_default();
+            let name = TextProps::styled(
+                user.username.clone(),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .line_height(22.0_f32)
+            .color(TEXT_STRONG)
+            .build();
+            let time =
+                chrono::DateTime::from_timestamp_millis(upload.created_ms)
+                    .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
+                    .unwrap_or_default();
             body = body.child(
                 div()
                     .class(rows::MESSAGE_HEADER)
@@ -219,7 +231,10 @@ fn upload_card(
     let (title, kind) = match upload.files.as_slice() {
         [only] => (only.filename.clone(), only.kind),
         files => (
-            requiem_i18n::t!("pending-uploads-uploading-files", count = files.len()),
+            requiem_i18n::t!(
+                "pending-uploads-uploading-files",
+                count = files.len()
+            ),
             FileKind::Unknown,
         ),
     };
@@ -303,7 +318,9 @@ fn notice_row(
     .build();
     let app_tag = div()
         .class(css::APP_TAG)
-        .child(icon(CHECKMARK_SMALL_BOLD, Color::WHITE).class(css::APP_TAG_ICON))
+        .child(
+            icon(CHECKMARK_SMALL_BOLD, Color::WHITE).class(css::APP_TAG_ICON),
+        )
         .child(
             TextProps::new(requiem_i18n::t!("common-app-tag"), 12.8_f32)
                 .line_height(15.0_f32)
@@ -349,7 +366,8 @@ fn notice_row(
         .child(icon(EYE, TEXT_MUTED).class(css::NOTICE_FOOTER_ICON))
         .child(
             TextProps::styled(
-                requiem_i18n::t!("pending-uploads-only-you-can-see-this").to_string(),
+                requiem_i18n::t!("pending-uploads-only-you-can-see-this")
+                    .to_string(),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_MUTED)

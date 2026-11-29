@@ -35,8 +35,10 @@ fn wanted() -> Option<f32> {
     if settings.attenuation == 0 {
         return None;
     }
-    let duck = (settings.attenuate_while_speaking_self && SELF_TALKING.load(Ordering::Relaxed))
-        || (settings.attenuate_while_speaking_others && OTHERS_TALKING.load(Ordering::Relaxed));
+    let duck = (settings.attenuate_while_speaking_self
+        && SELF_TALKING.load(Ordering::Relaxed))
+        || (settings.attenuate_while_speaking_others
+            && OTHERS_TALKING.load(Ordering::Relaxed));
     duck.then_some(f32::from(settings.attenuation) / 100.0)
 }
 
@@ -101,14 +103,17 @@ mod platform {
         unsafe {
             let enumerator: IMMDeviceEnumerator =
                 CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-            let device = enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
-            let manager: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None)?;
+            let device =
+                enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
+            let manager: IAudioSessionManager2 =
+                device.Activate(CLSCTX_ALL, None)?;
             let list = manager.GetSessionEnumerator()?;
             let own = GetCurrentProcessId();
             let mut out = Vec::new();
             for i in 0..list.GetCount()? {
                 let control = list.GetSession(i)?;
-                let Ok(control2) = control.cast::<IAudioSessionControl2>() else {
+                let Ok(control2) = control.cast::<IAudioSessionControl2>()
+                else {
                     continue;
                 };
                 let Ok(pid) = control2.GetProcessId() else {
@@ -157,7 +162,9 @@ mod platform {
                 if let Some(original) = ducked.get(&pid) {
                     // SAFETY: `volume` is a live ISimpleAudioVolume from the session list; a null
                     // event context is allowed.
-                    let _ = unsafe { volume.SetMasterVolume(*original, ptr::null()) };
+                    let _ = unsafe {
+                        volume.SetMasterVolume(*original, ptr::null())
+                    };
                 }
             }
         }
@@ -215,7 +222,8 @@ mod platform {
         json: &[u8],
         own_pid: u32,
     ) -> Vec<Input> {
-        let Ok(serde_json::Value::Array(list)) = serde_json::from_slice(json) else {
+        let Ok(serde_json::Value::Array(list)) = serde_json::from_slice(json)
+        else {
             return Vec::new();
         };
         list.iter()

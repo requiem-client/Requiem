@@ -24,7 +24,8 @@ pub fn track_displayed_channel(
     let state = state.clone();
     create_effect(
         move |_| {
-            let channel = super::displayed_channel(&state, selected_channel.get());
+            let channel =
+                super::displayed_channel(&state, selected_channel.get());
 
             net_profile::set_route(&match &channel {
                 Some(channel) => match channel.guild_id {

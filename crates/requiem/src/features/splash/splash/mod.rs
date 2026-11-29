@@ -206,11 +206,14 @@ fn build(
                     .align(Align::Center)
                     .build()
                     .child(
-                        TextProps::styled(label.clone(), TextVariant::TEXT_SM_MEDIUM)
-                            .line_height(((14.0_f32) * 1.35_f32).round())
-                            .color(TEXT_SECONDARY)
-                            .center(true)
-                            .build(),
+                        TextProps::styled(
+                            label.clone(),
+                            TextVariant::TEXT_SM_MEDIUM,
+                        )
+                        .line_height(((14.0_f32) * 1.35_f32).round())
+                        .color(TEXT_SECONDARY)
+                        .center(true)
+                        .build(),
                     ),
             );
             let percent = (fraction.clamp(0.0, 1.0) * 100.0).round();
@@ -229,7 +232,9 @@ fn build(
                         .class(cls::TEXT_BLOCK)
                         .child(
                             TextProps::styled(
-                                requiem_i18n::t!("splash-couldn-t-start-discord"),
+                                requiem_i18n::t!(
+                                    "splash-couldn-t-start-discord"
+                                ),
                                 TextVariant::TEXT_MD_SEMIBOLD,
                             )
                             .line_height(((16.0_f32) * 1.35_f32).round())
@@ -239,7 +244,9 @@ fn build(
                         )
                         .child(
                             TextProps::new(
-                                requiem_i18n::t!("splash-its-icons-and-fonts-couldn-t"),
+                                requiem_i18n::t!(
+                                    "splash-its-icons-and-fonts-couldn-t"
+                                ),
                                 13.0_f32,
                             )
                             .line_height(((13.0_f32) * 1.35_f32).round())
@@ -263,7 +270,10 @@ fn build(
                         .child(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Primary)
-                                .label(requiem_i18n::t!("splash-retry").to_string())
+                                .label(
+                                    requiem_i18n::t!("splash-retry")
+                                        .to_string(),
+                                )
                                 .on_click({
                                     let retry = actions.retry.clone();
                                     move || retry()
@@ -273,7 +283,9 @@ fn build(
                         .child(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Secondary)
-                                .label(requiem_i18n::t!("splash-quit").to_string())
+                                .label(
+                                    requiem_i18n::t!("splash-quit").to_string(),
+                                )
                                 .on_click({
                                     let quit = actions.quit.clone();
                                     move || quit()
@@ -297,9 +309,10 @@ async fn first_stage(
     ),
     String,
 > {
-    let (manifest, source) = requiem_asset_store::fetch_manifest(http, &config.store_config())
-        .await
-        .map_err(|e| e.to_string())?;
+    let (manifest, source) =
+        requiem_asset_store::fetch_manifest(http, &config.store_config())
+            .await
+            .map_err(|e| e.to_string())?;
     let logo = load_logo(http, config, &manifest).await;
     Ok((manifest, source, logo))
 }
@@ -323,9 +336,11 @@ async fn load_logo(
             return None;
         }
     };
-    let decoded = task::spawn_blocking(move || logo_video::decode_logo_video(&path, LOGO_PX))
-        .await
-        .ok()?;
+    let decoded = task::spawn_blocking(move || {
+        logo_video::decode_logo_video(&path, LOGO_PX)
+    })
+    .await
+    .ok()?;
     match decoded {
         Ok(logo) => Some(logo),
         Err(e) => {
@@ -416,7 +431,8 @@ pub fn run(config: AssetsConfig) -> i32 {
     let state = Rc::new(RefCell::new(state));
     let tick: Signal<u64> = signal(0);
 
-    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> = Arc::new(Mutex::new(None));
+    let proxy_slot: Arc<Mutex<Option<EventLoopProxy<SplashEvent>>>> =
+        Arc::new(Mutex::new(None));
     let send: Arc<dyn Fn(SplashEvent) + Send + Sync> = {
         let proxy_slot = proxy_slot.clone();
         Arc::new(move |event| {
@@ -439,13 +455,18 @@ pub fn run(config: AssetsConfig) -> i32 {
                 send.clone(),
             );
             Rc::new(move || {
-                handle.spawn(attempt(http.clone(), config.clone(), send.clone()));
+                handle.spawn(attempt(
+                    http.clone(),
+                    config.clone(),
+                    send.clone(),
+                ));
             })
         },
         quit: Rc::new(|| process::exit(EXIT_QUIT)),
     };
 
-    let mut tree = WidgetTree::new(Box::new(DragRoot), ComputedStyle::default());
+    let mut tree =
+        WidgetTree::new(Box::new(DragRoot), ComputedStyle::default());
     let root = tree.root;
     tree.nodes[root]
         .classes
@@ -469,14 +490,18 @@ pub fn run(config: AssetsConfig) -> i32 {
                     SplashEvent::Logo(frames) => {
                         state.logo = Logo::from_frames(frames).map(Rc::new)
                     }
-                    SplashEvent::Progress(progress) => state.phase = progress_phase(progress),
+                    SplashEvent::Progress(progress) => {
+                        state.phase = progress_phase(progress)
+                    }
                     SplashEvent::Connecting => {
                         state.phase = Phase::Working {
                             label: requiem_i18n::t!("splash-starting"),
                             fraction: 0.02,
                         }
                     }
-                    SplashEvent::Failed(message) => state.phase = Phase::Failed { message },
+                    SplashEvent::Failed(message) => {
+                        state.phase = Phase::Failed { message }
+                    }
                     SplashEvent::Done => process::exit(EXIT_READY),
                 }
             }

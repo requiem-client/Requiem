@@ -100,7 +100,8 @@ mod tests {
     use super::*;
 
     fn root(name: &str) -> PathBuf {
-        let d = env::temp_dir().join(format!("staged-{name}-{}", process::id()));
+        let d =
+            env::temp_dir().join(format!("staged-{name}-{}", process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

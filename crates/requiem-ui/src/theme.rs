@@ -41,12 +41,16 @@ fn embedded_font_provider() -> TypefaceFontProvider {
     let parser = FontMgr::default();
     let mut provider = TypefaceFontProvider::new();
     for bytes in fonts::gg_sans() {
-        if let Some(typeface) = parser.new_from_data(Data::new_copy(bytes), None) {
+        if let Some(typeface) =
+            parser.new_from_data(Data::new_copy(bytes), None)
+        {
             provider.register_typeface(typeface, Some(GG_SANS_ALIAS));
         }
     }
     for bytes in fonts::gg_sans_mono() {
-        if let Some(typeface) = parser.new_from_data(Data::new_copy(bytes), None) {
+        if let Some(typeface) =
+            parser.new_from_data(Data::new_copy(bytes), None)
+        {
             provider.register_typeface(typeface, Some(GG_SANS_MONO_ALIAS));
         }
     }

@@ -90,7 +90,10 @@ pub fn build(
     if !preview.authors.is_empty() {
         by = format!(
             "{by} · {}",
-            requiem_i18n::t!("plugins-by", authors = preview.authors.join(", "))
+            requiem_i18n::t!(
+                "plugins-by",
+                authors = preview.authors.join(", ")
+            )
         );
     }
     let mut hero = div()
@@ -131,12 +134,19 @@ pub fn build(
     }
     if !required.is_empty() {
         let mut group = div().class(cls::GROUP).child(subtle(
-            requiem_i18n::t!("plugins-install-lead", name = preview.name.clone()),
+            requiem_i18n::t!(
+                "plugins-install-lead",
+                name = preview.name.clone()
+            ),
             TextVariant::TEXT_SM_SEMIBOLD,
             "var(--text-strong)",
         ));
         for permission in &required {
-            group = group.child(plugin_parts::row(permission, ToggleState::new(true), None));
+            group = group.child(plugin_parts::row(
+                permission,
+                ToggleState::new(true),
+                None,
+            ));
         }
         panel = panel.child(group);
     }
@@ -153,7 +163,10 @@ pub fn build(
             let on = state.chosen.contains(&permission.name);
             let name = permission.name.clone();
             let signal = signal.clone();
-            let toggle = plugins_settings::toggle(format!("install/{}/{}", preview.id, name), on);
+            let toggle = plugins_settings::toggle(
+                format!("install/{}/{}", preview.id, name),
+                on,
+            );
             let on_change: Rc<dyn Fn(bool)> = Rc::new(move |on| {
                 signal.update(|state| {
                     if on {
@@ -163,7 +176,11 @@ pub fn build(
                     }
                 });
             });
-            group = group.child(plugin_parts::row(permission, toggle, Some(on_change)));
+            group = group.child(plugin_parts::row(
+                permission,
+                toggle,
+                Some(on_change),
+            ));
         }
         panel = panel.child(group);
     }

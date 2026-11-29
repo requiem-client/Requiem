@@ -108,7 +108,9 @@ fn sweep_stale_spill_dirs() {
     }
 }
 
-fn evict_raw(entries: &mut HashMap<String, CacheEntry>) -> Vec<(String, path::PathBuf, Arc<[u8]>)> {
+fn evict_raw(
+    entries: &mut HashMap<String, CacheEntry>
+) -> Vec<(String, path::PathBuf, Arc<[u8]>)> {
     let total: usize = entries
         .values()
         .map(|e| {
@@ -141,7 +143,8 @@ fn evict_raw(entries: &mut HashMap<String, CacheEntry>) -> Vec<(String, path::Pa
         if remaining <= RAW_BYTES_BUDGET {
             break;
         }
-        let Some(CacheEntry::Loaded { bytes, .. }) = entries.remove(&key) else {
+        let Some(CacheEntry::Loaded { bytes, .. }) = entries.remove(&key)
+        else {
             continue;
         };
         remaining -= bytes.len();
@@ -157,7 +160,8 @@ struct RawImage {
     height: i32,
 }
 
-static DECODED_INBOX: Mutex<Vec<(String, Option<RawImage>)>> = Mutex::new(Vec::new());
+static DECODED_INBOX: Mutex<Vec<(String, Option<RawImage>)>> =
+    Mutex::new(Vec::new());
 
 fn decode_raw(
     bytes: &[u8],
@@ -173,7 +177,13 @@ fn decode_raw(
     let row_bytes = info.min_row_bytes();
     let mut pixels = vec![0u8; row_bytes * info.height() as usize];
     image
-        .read_pixels(&info, &mut pixels, row_bytes, (0, 0), CachingHint::Disallow)
+        .read_pixels(
+            &info,
+            &mut pixels,
+            row_bytes,
+            (0, 0),
+            CachingHint::Disallow,
+        )
         .then_some(RawImage {
             pixels,
             width: info.width(),
@@ -259,7 +269,9 @@ pub struct ImageCache {
 }
 
 impl ImageCache {
-    pub(crate) fn download_context(&self) -> (Handle, wreq::Client, Arc<dyn Fn() + Send + Sync>) {
+    pub(crate) fn download_context(
+        &self
+    ) -> (Handle, wreq::Client, Arc<dyn Fn() + Send + Sync>) {
         (
             self.runtime.clone(),
             self.http.clone(),
@@ -282,7 +294,9 @@ impl ImageCache {
                 .map(|e| {
                     e.values()
                         .fold((0usize, 0usize), |(n, b), v| match v {
-                            CacheEntry::Loaded { bytes, .. } => (n + 1, b + bytes.len()),
+                            CacheEntry::Loaded { bytes, .. } => {
+                                (n + 1, b + bytes.len())
+                            }
                             _ => (n, b),
                         })
                 })
@@ -302,7 +316,9 @@ impl ImageCache {
                 })
                 .max();
             let biggest = biggest
-                .map(|(b, url)| format!("{} {}", perf::mb(b), &url[..url.len().min(90)]))
+                .map(|(b, url)| {
+                    format!("{} {}", perf::mb(b), &url[..url.len().min(90)])
+                })
                 .unwrap_or_default();
             format!(
                 "image bytes in RAM: {n_bytes} urls {} (more on disk) | decoded: {n_dec} images {} (largest {biggest})",
@@ -397,7 +413,9 @@ impl ImageCache {
 
     /// Reads the bytes of an already downloaded image from any thread, for work that
     /// can't touch the cache itself (e.g. a notification waiting for an avatar).
-    pub fn loaded_bytes_probe(&self) -> impl Fn(&str) -> Option<Arc<[u8]>> + Send + Sync + 'static {
+    pub fn loaded_bytes_probe(
+        &self
+    ) -> impl Fn(&str) -> Option<Arc<[u8]>> + Send + Sync + 'static {
         let entries = self.entries.clone();
         move |url| match entries.lock().ok()?.get(url) {
             Some(CacheEntry::Loaded { bytes, .. }) => Some(bytes.clone()),
@@ -555,14 +573,18 @@ impl ImageCache {
         url: &str,
         max_edge: i32,
     ) -> Option<skia_safe::Image> {
-        let key = if max_edge == MAX_DECODED_EDGE || requested_edge(url) == Some(max_edge) {
+        let key = if max_edge == MAX_DECODED_EDGE
+            || requested_edge(url) == Some(max_edge)
+        {
             url.to_string()
         } else {
             format!("{url}#edge={max_edge}")
         };
         let key = key.as_str();
         self.absorb_decoded();
-        if let Some((cached, last_used)) = self.decoded.borrow_mut().get_mut(key) {
+        if let Some((cached, last_used)) =
+            self.decoded.borrow_mut().get_mut(key)
+        {
             *last_used = tick();
             return cached.clone();
         }
@@ -640,8 +662,12 @@ mod tests {
             None,
         );
         let pixels = vec![200u8; 600 * 300 * 4];
-        let image = images::raster_from_data(&info, skia_safe::Data::new_copy(&pixels), 600 * 4)
-            .expect("raster image");
+        let image = images::raster_from_data(
+            &info,
+            skia_safe::Data::new_copy(&pixels),
+            600 * 4,
+        )
+        .expect("raster image");
         image
             .encode(None, skia_safe::EncodedImageFormat::PNG, None)
             .expect("png")
@@ -650,7 +676,8 @@ mod tests {
     }
 
     #[test]
-    fn an_image_is_decoded_on_a_worker_and_arrives_shrunk_without_blocking_the_caller() {
+    fn an_image_is_decoded_on_a_worker_and_arrives_shrunk_without_blocking_the_caller()
+     {
         let runtime = Builder::new_current_thread()
             .enable_all()
             .build()
@@ -679,7 +706,9 @@ mod tests {
 
         let started = Instant::now();
         let image = loop {
-            if let Some(image) = cache.get_or_decode_image_capped("local-test-image", 128) {
+            if let Some(image) =
+                cache.get_or_decode_image_capped("local-test-image", 128)
+            {
                 break image;
             }
             assert!(

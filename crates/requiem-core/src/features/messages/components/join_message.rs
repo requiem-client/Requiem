@@ -61,11 +61,12 @@ pub fn system_body(
     );
     let (row_id, author) = (message.id, message.author.id);
     let popout = profile_popout.clone();
-    let on_link: Rc<dyn Fn(&str, AbsoluteRect)> = Rc::new(move |url: &str, link: AbsoluteRect| {
-        if url == USER {
-            profile_popout::toggle_for(row_id, Some(author), link, &popout);
-        }
-    });
+    let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
+        Rc::new(move |url: &str, link: AbsoluteRect| {
+            if url == USER {
+                profile_popout::toggle_for(row_id, Some(author), link, &popout);
+            }
+        });
     let name_color = author_style::inline_name_color(fill, TEXT_STRONG);
     let text = message_text(MessageTextProps {
         content,

@@ -243,7 +243,8 @@ impl Node {
 
     #[track_caller]
     pub fn reactive(render: impl Fn() -> Node + 'static) -> Node {
-        let mut node = Node::new("div", BoxWidget).style("display: flex; flex-direction: column");
+        let mut node = Node::new("div", BoxWidget)
+            .style("display: flex; flex-direction: column");
         let origin = std::panic::Location::caller();
         node.reactive = Some(Rc::new(move || {
             control::set_current_origin(origin);

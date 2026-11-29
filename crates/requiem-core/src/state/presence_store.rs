@@ -104,7 +104,8 @@ impl PresenceStore {
     ) {
         if self.by_user.with_untracked(|all| {
             all.get(&id) != Some(&presence)
-                && (presence.status != PresenceStatus::Offline || all.contains_key(&id))
+                && (presence.status != PresenceStatus::Offline
+                    || all.contains_key(&id))
         }) {
             let watched = self.watched.borrow().get(&id).cloned();
             self.by_user.update(|all| {
@@ -124,7 +125,10 @@ impl Store for PresenceStore {
     ) {
         match action {
             Action::ReadySupplemental(friends) => {
-                log::debug!("presences: {} from READY_SUPPLEMENTAL", friends.len());
+                log::debug!(
+                    "presences: {} from READY_SUPPLEMENTAL",
+                    friends.len()
+                );
                 for (id, presence) in friends
                     .iter()
                     .map(|friend| parse(&friend.presence))

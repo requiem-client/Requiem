@@ -148,7 +148,9 @@ impl AccountPopoutState {
         } else {
             let hovered = self.hovered.clone();
             self.hover_timer
-                .set(Some(set_timeout(HOVER_LINGER, move || hovered.set(false))));
+                .set(Some(set_timeout(HOVER_LINGER, move || {
+                    hovered.set(false)
+                })));
         }
     }
 
@@ -198,7 +200,9 @@ pub fn build(
     let banner_image = profile
         .as_ref()
         .and_then(|p| p.user.banner.as_deref())
-        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(user_id, hash)));
+        .and_then(|hash| {
+            images.get_or_decode_image(&backend.banner_url(user_id, hash))
+        });
     let banner_fallback = profile_popout::banner_color(
         user_id,
         &user.discriminator,
@@ -209,10 +213,9 @@ pub fn build(
         images,
         backend,
     );
-    let avatar_image = user
-        .avatar
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)));
+    let avatar_image = user.avatar.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+    });
     let view_full_profile = {
         let (ui, on_view) = (ui.clone(), ui.on_view_full_profile.clone());
         Rc::new(move || {
@@ -256,7 +259,8 @@ pub fn build(
         .child(copy);
 
     let edit_profile = {
-        let (on_edit, close, ui) = (ui.on_edit_profile.clone(), close.clone(), ui.clone());
+        let (on_edit, close, ui) =
+            (ui.on_edit_profile.clone(), close.clone(), ui.clone());
         menu_row(
             icon(PENCIL, TEXT_SECONDARY).class(cls::ITEM_ICON),
             &requiem_i18n::t!("account-popout-edit-profile"),
@@ -273,10 +277,11 @@ pub fn build(
         })
     };
     let status_row = {
-        let (open_menu, toggle_menu) = (ui.status_menu_open.clone(), ui.status_menu_open.clone());
-        let dot = div()
-            .class(cls::ITEM_ICON)
-            .child(status_indicator(status.indicator()).class(cls::STATUS_ICON));
+        let (open_menu, toggle_menu) =
+            (ui.status_menu_open.clone(), ui.status_menu_open.clone());
+        let dot = div().class(cls::ITEM_ICON).child(
+            status_indicator(status.indicator()).class(cls::STATUS_ICON),
+        );
         menu_row(
             dot,
             &status.label(),

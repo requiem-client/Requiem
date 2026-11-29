@@ -80,7 +80,9 @@ impl Store for GuildStore {
         action: &Action,
     ) {
         match action {
-            Action::ConnectionOpen { guilds, .. } => guilds.iter().for_each(|g| self.add(g)),
+            Action::ConnectionOpen { guilds, .. } => {
+                guilds.iter().for_each(|g| self.add(g))
+            }
             Action::GuildCreate(data) => self.add(data),
 
             Action::GuildDelete(id) => self

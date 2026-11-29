@@ -83,12 +83,16 @@ fn item(message: MessageData) -> IncomingItem {
 const ID: &str = "dev.requiem.misbehaving";
 
 fn host(name: &str) -> (Arc<PluginHost>, Arc<Services>, PathBuf) {
-    let root = env::temp_dir().join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
+    let root = env::temp_dir()
+        .join(format!("requiem-plugin-host-test-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&root);
     let services = Arc::new(Services::default());
     let host = PluginHost::new(&root, services.clone()).unwrap();
-    host.install_dir(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/misbehaving"))
-        .unwrap();
+    host.install_dir(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/misbehaving"),
+    )
+    .unwrap();
     host.set_permission(ID, "messages.intercept-incoming", true)
         .unwrap();
     host.set_permission(ID, "messages.intercept-outgoing", true)

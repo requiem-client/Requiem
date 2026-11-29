@@ -64,7 +64,9 @@ impl Frames {
     fn bytes(&self) -> usize {
         self.frames
             .iter()
-            .map(|(image, _)| image.width() as usize * image.height() as usize * 4)
+            .map(|(image, _)| {
+                image.width() as usize * image.height() as usize * 4
+            })
             .sum()
     }
 }
@@ -107,7 +109,8 @@ thread_local! {
     static CLOCK: Instant = Instant::now();
 }
 
-static FINISHED: Mutex<Vec<(Key, u8, Option<RawFrames>)>> = Mutex::new(Vec::new());
+static FINISHED: Mutex<Vec<(Key, u8, Option<RawFrames>)>> =
+    Mutex::new(Vec::new());
 
 pub fn frame(
     images: &ImageCache,
@@ -162,7 +165,9 @@ pub fn frame_sized(
         None => Next::Fetch(0),
     });
     match next {
-        Next::Play(frames) => Some(at(&frames, CLOCK.with(|c| c.elapsed().as_millis() as u64))),
+        Next::Play(frames) => {
+            Some(at(&frames, CLOCK.with(|c| c.elapsed().as_millis() as u64)))
+        }
         Next::Still => still(),
         Next::Wait => still().map(|f| EmojiFrame {
             next_frame_ms: Some(DECODING_RECHECK_MS),
@@ -183,7 +188,8 @@ pub fn frame_sized(
             });
             let (_runtime, _http, wake) = images.download_context();
             decode_pool::spawn(move || {
-                let raw = decode_raw(&bytes, edge).filter(|raw| raw.frames.len() > 1);
+                let raw =
+                    decode_raw(&bytes, edge).filter(|raw| raw.frames.len() > 1);
                 FINISHED
                     .lock()
                     .expect("finished decodes poisoned")
@@ -324,8 +330,8 @@ fn decode_raw(
     for index in 0..count {
         let frame_info = codec.get_frame_info(index)?;
 
-        let prior =
-            (frame_info.required_frame != NO_FRAME).then_some(frame_info.required_frame as usize);
+        let prior = (frame_info.required_frame != NO_FRAME)
+            .then_some(frame_info.required_frame as usize);
         let mut pixels = match prior {
             Some(prior) => canvases.get(prior)?.clone(),
             None => vec![0u8; row_bytes * size.height as usize],
@@ -335,16 +341,29 @@ fn decode_raw(
             prior_frame: prior,
             ..Options::default()
         };
-        if codec.get_pixels_with_options(&info, &mut pixels, row_bytes, Some(&options))
-            != Result::Success
+        if codec.get_pixels_with_options(
+            &info,
+            &mut pixels,
+            row_bytes,
+            Some(&options),
+        ) != Result::Success
         {
             return None;
         }
         let image = crate_images::cap_edge(
-            images::raster_from_data(&info, Data::new_copy(&pixels), row_bytes)?,
+            images::raster_from_data(
+                &info,
+                Data::new_copy(&pixels),
+                row_bytes,
+            )?,
             edge,
         );
-        let out_info = ImageInfo::new(image.dimensions(), ColorType::N32, AlphaType::Premul, None);
+        let out_info = ImageInfo::new(
+            image.dimensions(),
+            ColorType::N32,
+            AlphaType::Premul,
+            None,
+        );
         let out_row_bytes = out_info.min_row_bytes();
         let mut out = vec![0u8; out_row_bytes * out_info.height() as usize];
         if !image.read_pixels(
@@ -445,7 +464,11 @@ impl Widget for EmojiImageWidget {
             }
             None if self.polls.get() < MAX_POLLS => {
                 self.polls.set(self.polls.get() + 1);
-                requiem_ui_paint::animate_region_at(canvas, dst, Instant::now() + POLL);
+                requiem_ui_paint::animate_region_at(
+                    canvas,
+                    dst,
+                    Instant::now() + POLL,
+                );
             }
             None => {}
         }
@@ -457,7 +480,8 @@ mod tests {
     use super::*;
 
     fn solid() -> Image {
-        let info = ImageInfo::new((2, 2), ColorType::N32, AlphaType::Premul, None);
+        let info =
+            ImageInfo::new((2, 2), ColorType::N32, AlphaType::Premul, None);
         images::raster_from_data(&info, Data::new_copy(&[0u8; 16]), 8).unwrap()
     }
 
@@ -476,17 +500,20 @@ mod tests {
     }
 
     const TINY_GIF: [u8; 159] = [
-        0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x04, 0x00, 0x04, 0x00, 0x81, 0x00, 0x00, 0xFF, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x21, 0xFF, 0x0B, 0x4E, 0x45,
-        0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00, 0x21,
-        0xF9, 0x04, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
-        0x00, 0x00, 0x08, 0x09, 0x00, 0x01, 0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80, 0x80, 0x00, 0x21,
-        0xF9, 0x04, 0x01, 0x0A, 0x00, 0x01, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
-        0x00, 0x81, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08,
-        0x09, 0x00, 0x01, 0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80, 0x80, 0x00, 0x21, 0xF9, 0x04, 0x01,
-        0x0A, 0x00, 0x01, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04, 0x00, 0x81, 0x00,
-        0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x09, 0x00, 0x01,
-        0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80, 0x80, 0x00, 0x3B,
+        0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x04, 0x00, 0x04, 0x00, 0x81, 0x00,
+        0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45,
+        0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00, 0x21, 0xF9, 0x04, 0x00,
+        0x0A, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
+        0x00, 0x00, 0x08, 0x09, 0x00, 0x01, 0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80,
+        0x80, 0x00, 0x21, 0xF9, 0x04, 0x01, 0x0A, 0x00, 0x01, 0x00, 0x2C, 0x00,
+        0x00, 0x00, 0x00, 0x04, 0x00, 0x04, 0x00, 0x81, 0x00, 0xFF, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x09, 0x00, 0x01,
+        0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80, 0x80, 0x00, 0x21, 0xF9, 0x04, 0x01,
+        0x0A, 0x00, 0x01, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x04,
+        0x00, 0x81, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x08, 0x09, 0x00, 0x01, 0x08, 0x1C, 0x48, 0xB0, 0x20, 0x80,
+        0x80, 0x00, 0x3B,
     ];
 
     #[test]

@@ -138,7 +138,10 @@ pub(crate) fn linker(engine: &Engine) -> wasmtime::Result<Linker<State>> {
     let mut linker = Linker::new(engine);
 
     p2::add_to_linker_sync(&mut linker)?;
-    bindings::Plugin::add_to_linker::<State, HasSelf<State>>(&mut linker, |state| state)?;
+    bindings::Plugin::add_to_linker::<State, HasSelf<State>>(
+        &mut linker,
+        |state| state,
+    )?;
     Ok(linker)
 }
 
@@ -348,7 +351,8 @@ impl State {
                 "network (Discord's own API is off limits; use `discord.request`)",
             )));
         }
-        if matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1" | "[::1]") {
+        if matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1" | "[::1]")
+        {
             return self.need("network.localhost");
         }
         let granted = self
@@ -607,7 +611,11 @@ impl wit::timers::Host for State {
             host.timers.set(
                 &self.plugin_id,
                 id,
-                Duration::from_millis(delay_ms.max(if repeat { 50 } else { 0 })),
+                Duration::from_millis(delay_ms.max(if repeat {
+                    50
+                } else {
+                    0
+                })),
                 repeat,
             );
         }
@@ -894,7 +902,9 @@ impl wit::model::HostGuild for State {
             .0
             .emojis
             .iter()
-            .filter_map(|(name, url)| Some((name.clone(), size_url(&Some(url.clone()), size)?)))
+            .filter_map(|(name, url)| {
+                Some((name.clone(), size_url(&Some(url.clone()), size)?))
+            })
             .collect()
     }
     fn drop(
@@ -1367,9 +1377,12 @@ impl State {
 
 impl wit::client::Host for State {
     fn info(&mut self) -> Json {
-        let mut info: serde_json::Value = serde_json::from_str(&self.services.client_info())
-            .unwrap_or_else(|_| serde_json::json!({}));
-        info["api"] = format!("{}.{}", manifest::API_VERSION.0, manifest::API_VERSION.1).into();
+        let mut info: serde_json::Value =
+            serde_json::from_str(&self.services.client_info())
+                .unwrap_or_else(|_| serde_json::json!({}));
+        info["api"] =
+            format!("{}.{}", manifest::API_VERSION.0, manifest::API_VERSION.1)
+                .into();
         info.to_string()
     }
     fn current_user(&mut self) -> Option<Resource<UserRes>> {
@@ -1542,7 +1555,9 @@ impl wit::client::Host for State {
     ) -> Result<Vec<Resource<MessageRes>>, WitError> {
         self.need("messages.read")?;
         if !matches!(direction.as_str(), "before" | "after" | "around") {
-            return Err(invalid("direction is \"before\", \"after\" or \"around\""));
+            return Err(invalid(
+                "direction is \"before\", \"after\" or \"around\"",
+            ));
         }
         let list = self
             .services
@@ -1724,7 +1739,13 @@ impl wit::actions::Host for State {
         }
         let options = send_options(&options)?;
         self.services
-            .send_message(&self.id(), hid(channel_id), &content, Vec::new(), options)
+            .send_message(
+                &self.id(),
+                hid(channel_id),
+                &content,
+                Vec::new(),
+                options,
+            )
             .map(|id| id.get())
             .map_err(wit_error)
     }
@@ -1752,7 +1773,12 @@ impl wit::actions::Host for State {
     ) -> Result<(), WitError> {
         self.need("messages.manage")?;
         self.services
-            .edit_message(&self.id(), hid(channel_id), hid(message_id), &content)
+            .edit_message(
+                &self.id(),
+                hid(channel_id),
+                hid(message_id),
+                &content,
+            )
             .map_err(wit_error)
     }
     fn delete_message(
@@ -1787,7 +1813,13 @@ impl wit::actions::Host for State {
             self.need("reactions")?;
         }
         self.services
-            .add_reaction(&self.id(), hid(channel_id), hid(message_id), &emoji, burst)
+            .add_reaction(
+                &self.id(),
+                hid(channel_id),
+                hid(message_id),
+                &emoji,
+                burst,
+            )
             .map_err(wit_error)
     }
     fn remove_reaction(
@@ -1800,7 +1832,12 @@ impl wit::actions::Host for State {
             self.need("reactions")?;
         }
         self.services
-            .remove_reaction(&self.id(), hid(channel_id), hid(message_id), &emoji)
+            .remove_reaction(
+                &self.id(),
+                hid(channel_id),
+                hid(message_id),
+                &emoji,
+            )
             .map_err(wit_error)
     }
     fn ack_channel(
@@ -1837,8 +1874,11 @@ impl wit::actions::Host for State {
         channel_id: Snowflake,
         id: Snowflake,
     ) {
-        self.services
-            .remove_local_message(&self.plugin_id, hid(channel_id), hid(id));
+        self.services.remove_local_message(
+            &self.plugin_id,
+            hid(channel_id),
+            hid(id),
+        );
     }
     fn start_typing(
         &mut self,
@@ -2016,7 +2056,12 @@ impl wit::presence::Host for State {
     ) -> Result<(), WitError> {
         self.need("presence.write")?;
         self.services
-            .set_custom_status(&self.id(), text.as_deref(), emoji.as_deref(), expires)
+            .set_custom_status(
+                &self.id(),
+                text.as_deref(),
+                emoji.as_deref(),
+                expires,
+            )
             .map_err(wit_error)
     }
     fn set_activity(
@@ -2212,7 +2257,12 @@ impl wit::voice::Host for State {
     ) -> Result<(), WitError> {
         self.need("voice.moderate")?;
         self.services
-            .voice_move_member(&self.id(), hid(guild_id), hid(user_id), hid_opt(channel_id))
+            .voice_move_member(
+                &self.id(),
+                hid(guild_id),
+                hid(user_id),
+                hid_opt(channel_id),
+            )
             .map_err(wit_error)
     }
     fn set_member_mute(
@@ -2224,7 +2274,13 @@ impl wit::voice::Host for State {
     ) -> Result<(), WitError> {
         self.need("voice.moderate")?;
         self.services
-            .voice_set_member_mute(&self.id(), hid(guild_id), hid(user_id), muted, deafened)
+            .voice_set_member_mute(
+                &self.id(),
+                hid(guild_id),
+                hid(user_id),
+                muted,
+                deafened,
+            )
             .map_err(wit_error)
     }
     fn start_screen_share(&mut self) -> Result<(), WitError> {
@@ -2447,11 +2503,12 @@ impl wit::net::Host for State {
             .fetch_add(1, Ordering::AcqRel)
             + 1;
         let (host, plugin) = (self.host.clone(), self.id());
-        let on_event: Box<dyn Fn(&str, Vec<u8>) + Send + Sync> = Box::new(move |kind, data| {
-            if let Some(host) = host.upgrade() {
-                host.post_websocket_event(&plugin, id, kind, data);
-            }
-        });
+        let on_event: Box<dyn Fn(&str, Vec<u8>) + Send + Sync> =
+            Box::new(move |kind, data| {
+                if let Some(host) = host.upgrade() {
+                    host.post_websocket_event(&plugin, id, kind, data);
+                }
+            });
         self.services
             .websocket_connect(&self.id(), id, &url, &protocols, on_event)
             .map_err(wit_error)?;
@@ -2751,7 +2808,12 @@ impl wit::composer::Host for State {
         mention: bool,
     ) -> Result<(), WitError> {
         self.services
-            .composer_reply_to(&self.id(), hid(channel_id), hid(message_id), mention)
+            .composer_reply_to(
+                &self.id(),
+                hid(channel_id),
+                hid(message_id),
+                mention,
+            )
             .map_err(wit_error)
     }
     fn edit(
@@ -3719,7 +3781,9 @@ impl wit::slots::Host for State {
     ) -> Result<(), WitError> {
         self.need("ui.slots")?;
         if !view::KNOWN_CONTENT_SLOTS.contains(&slot.as_str()) {
-            return Err(invalid(format!("no content slot `{slot}` in this client")));
+            return Err(invalid(format!(
+                "no content slot `{slot}` in this client"
+            )));
         }
         {
             let mut registrations = self.registrations();
@@ -3819,7 +3883,10 @@ impl wit::slots::HostSlotItem for State {
         self.need("ui.slots")?;
         let item = self.get(&this).0.clone();
         if !view::KNOWN_ITEM_SLOTS.contains(&item.slot.as_str()) {
-            return Err(invalid(format!("no slot `{}` in this client", item.slot)));
+            return Err(invalid(format!(
+                "no slot `{}` in this client",
+                item.slot
+            )));
         }
         if item.label.trim().is_empty() {
             return Err(invalid("a slot item needs a label"));
@@ -3890,7 +3957,11 @@ impl wit::registry::Host for State {
             && command.name.len() <= 64
             && command.name.split(' ').count() <= 3
             && command.name.chars().all(|c| {
-                c.is_lowercase() || c.is_ascii_digit() || c == '-' || c == '_' || c == ' '
+                c.is_lowercase()
+                    || c.is_ascii_digit()
+                    || c == '-'
+                    || c == '_'
+                    || c == ' '
             });
         if !valid_name {
             return Err(invalid(format!(
@@ -4027,8 +4098,11 @@ impl wit::registry::Host for State {
         stream: String,
     ) -> Result<(), WitError> {
         self.need("audio.process")?;
-        if !matches!(stream.as_str(), "incoming" | "outgoing" | "notification") {
-            return Err(invalid("streams are incoming, outgoing and notification"));
+        if !matches!(stream.as_str(), "incoming" | "outgoing" | "notification")
+        {
+            return Err(invalid(
+                "streams are incoming, outgoing and notification",
+            ));
         }
         let mut registrations = self.registrations();
         if !registrations

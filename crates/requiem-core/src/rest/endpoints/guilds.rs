@@ -59,7 +59,9 @@ pub async fn create_guild(
         .get("id")
         .and_then(|id| id.as_str()?.parse().ok())
         .map(Id::new)
-        .ok_or_else(|| "The server was created but its id was missing.".to_string())
+        .ok_or_else(|| {
+            "The server was created but its id was missing.".to_string()
+        })
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

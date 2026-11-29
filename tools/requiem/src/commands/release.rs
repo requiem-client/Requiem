@@ -92,11 +92,15 @@ pub fn keygen(
         );
     }
     let mut seed = [0u8; 32];
-    getrandom::fill(&mut seed).map_err(|e| anyhow::anyhow!("no randomness: {e}"))?;
-    fs::write(out, STANDARD.encode(seed)).with_context(|| format!("writing {}", out.display()))?;
+    getrandom::fill(&mut seed)
+        .map_err(|e| anyhow::anyhow!("no randomness: {e}"))?;
+    fs::write(out, STANDARD.encode(seed))
+        .with_context(|| format!("writing {}", out.display()))?;
     let key = sign_key_from_seed(&seed).verifying_key();
     step(&format!("Key `{id}` written to {}", out.display()));
-    ok("keep that file secret; for CI put its contents in the REQUIEM_SIGNING_KEY secret");
+    ok(
+        "keep that file secret; for CI put its contents in the REQUIEM_SIGNING_KEY secret",
+    );
     ok(&format!(
         "public key entry: {}",
         serde_json::to_string(&KeyEntry::new(id, &key))?
@@ -125,7 +129,8 @@ pub struct SignArgs {
 
 pub fn sign(args: SignArgs) -> Result<i32> {
     let key = signing_key()?;
-    let bytes = fs::read(&args.zip).with_context(|| format!("reading {}", args.zip.display()))?;
+    let bytes = fs::read(&args.zip)
+        .with_context(|| format!("reading {}", args.zip.display()))?;
     let file = args
         .zip
         .file_name()
@@ -170,8 +175,9 @@ pub fn sign(args: SignArgs) -> Result<i32> {
             urls,
         }],
     };
-    Version::parse(&manifest.version)
-        .with_context(|| format!("`{}` is not a semantic version", manifest.version))?;
+    Version::parse(&manifest.version).with_context(|| {
+        format!("`{}` is not a semantic version", manifest.version)
+    })?;
     write_signed(
         &args.out,
         &Signed::sign(KIND_UPDATE, &manifest, &args.key_id, &key)?,
@@ -195,9 +201,11 @@ pub fn resign(
     out: &Path,
 ) -> Result<i32> {
     let key = signing_key()?;
-    let keys = KeySet::from_entries([KeyEntry::new(key_id, &key.verifying_key())])?;
+    let keys =
+        KeySet::from_entries([KeyEntry::new(key_id, &key.verifying_key())])?;
     let envelope = Signed::parse(
-        &fs::read_to_string(input).with_context(|| format!("reading {}", input.display()))?,
+        &fs::read_to_string(input)
+            .with_context(|| format!("reading {}", input.display()))?,
     )?;
     let mut manifest: UpdateManifest = envelope
         .open(&keys, KIND_UPDATE)
@@ -222,8 +230,8 @@ pub fn identity(
     out: &Path,
 ) -> Result<i32> {
     let key = signing_key()?;
-    let text =
-        fs::read_to_string(&input).with_context(|| format!("reading {}", input.display()))?;
+    let text = fs::read_to_string(&input)
+        .with_context(|| format!("reading {}", input.display()))?;
     serde_json::from_str::<serde_json::Value>(&text)
         .with_context(|| format!("{} is not valid JSON", input.display()))?;
     write_signed(out, &Signed::sign_text(KIND_IDENTITY, text, key_id, &key))?;
@@ -321,7 +329,9 @@ fn files_under(
     dir: &Path,
     out: &mut Vec<PathBuf>,
 ) -> Result<()> {
-    for entry in fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
+    for entry in fs::read_dir(dir)
+        .with_context(|| format!("reading {}", dir.display()))?
+    {
         let path = entry?.path();
         if path.is_dir() {
             files_under(&path, out)?
@@ -375,9 +385,13 @@ pub async fn publish(
     step(&format!("Publishing {} files to {base}", items.len()));
 
     for (path, file) in items {
-        let bytes = fs::read(&file).with_context(|| format!("reading {}", file.display()))?;
+        let bytes = fs::read(&file)
+            .with_context(|| format!("reading {}", file.display()))?;
         if !path.starts_with("/v1/releases/") {
-            expect_ok(&path, put(&client, token_env, base, &path, bytes).await?)?;
+            expect_ok(
+                &path,
+                put(&client, token_env, base, &path, bytes).await?,
+            )?;
             continue;
         }
         let (size, sha256) = (bytes.len() as u64, sha256_hex(&bytes));
@@ -413,7 +427,10 @@ pub async fn publish(
             continue;
         }
         if size <= part_size {
-            expect_ok(&path, put(&client, token_env, base, &path, bytes).await?)?;
+            expect_ok(
+                &path,
+                put(&client, token_env, base, &path, bytes).await?,
+            )?;
             continue;
         }
         for (index, chunk) in bytes
@@ -493,12 +510,16 @@ pub fn verify(
         public: public.to_string(),
     }])?;
     let envelope = Signed::parse(
-        &fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?,
+        &fs::read_to_string(file)
+            .with_context(|| format!("reading {}", file.display()))?,
     )?;
     let manifest: UpdateManifest = envelope.open(&keys, KIND_UPDATE)?;
     ok(&format!(
         "signature valid: {} v{}, serial {}, expires {}",
-        manifest.channel, manifest.version, manifest.serial, manifest.expires_at
+        manifest.channel,
+        manifest.version,
+        manifest.serial,
+        manifest.expires_at
     ));
     Ok(0)
 }
@@ -513,7 +534,8 @@ fn write_signed(
     {
         fs::create_dir_all(dir)?;
     }
-    fs::write(out, signed.to_json()).with_context(|| format!("writing {}", out.display()))
+    fs::write(out, signed.to_json())
+        .with_context(|| format!("writing {}", out.display()))
 }
 
 #[cfg(test)]

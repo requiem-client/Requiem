@@ -130,7 +130,8 @@ pub fn step(
     else {
         return false;
     };
-    let target = (current as isize + step).clamp(0, all.len() as isize - 1) as usize;
+    let target =
+        (current as isize + step).clamp(0, all.len() as isize - 1) as usize;
     paint::focus_widget(tree, all[target].0);
     true
 }
@@ -199,7 +200,10 @@ pub fn text_key(
         "e" | "E" if own && editable(&message) => {
             message_edit::start(channel.id, id, &message.content)
         }
-        "r" | "R" if permissions.contains(Permissions::SEND_MESSAGES) && editable(&message) => {
+        "r" | "R"
+            if permissions.contains(Permissions::SEND_MESSAGES)
+                && editable(&message) =>
+        {
             context_menus::start_reply(&target)
         }
         "+" | "=" if permissions.contains(Permissions::ADD_REACTIONS) => {
@@ -249,7 +253,9 @@ pub fn copy_focused(
     let Some(id) = focused_message(tree) else {
         return false;
     };
-    let Some(message) = message(state, channel.id, id).filter(|m| !m.content.is_empty()) else {
+    let Some(message) =
+        message(state, channel.id, id).filter(|m| !m.content.is_empty())
+    else {
         return false;
     };
     context_menu::copy_with_toast(

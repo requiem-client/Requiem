@@ -285,21 +285,19 @@ impl MessageStore {
         emoji: ReactionEmoji,
     ) {
         let mine = self.me.peek() == Some(user_id);
-        self.change_reactions(channel_id, id, move |reactions| {
-            match reactions
-                .iter_mut()
-                .find(|r| r.emoji.same_as(&emoji))
-            {
-                Some(existing) => {
-                    existing.count += 1;
-                    existing.me |= mine;
-                }
-                None => reactions.push(Reaction {
-                    count: 1,
-                    me: mine,
-                    emoji,
-                }),
+        self.change_reactions(channel_id, id, move |reactions| match reactions
+            .iter_mut()
+            .find(|r| r.emoji.same_as(&emoji))
+        {
+            Some(existing) => {
+                existing.count += 1;
+                existing.me |= mine;
             }
+            None => reactions.push(Reaction {
+                count: 1,
+                me: mine,
+                emoji,
+            }),
         });
     }
 
@@ -396,14 +394,21 @@ impl Store for MessageStore {
                         .as_ref()
                         .and_then(|r| r.message_id)
                     {
-                        self.set_pinned(message.channel_id, &[pinned], &[], false);
+                        self.set_pinned(
+                            message.channel_id,
+                            &[pinned],
+                            &[],
+                            false,
+                        );
                     }
                 }
                 self.insert(message.clone());
             }
 
             Action::MessageUpdate(message) => self.replace(message),
-            Action::MessageDelete { id, channel_id } => self.remove(*channel_id, *id),
+            Action::MessageDelete { id, channel_id } => {
+                self.remove(*channel_id, *id)
+            }
             Action::ConnectionOpen { user, .. } => self.me.set(Some(user.id)),
             Action::ReactionAdd {
                 channel_id,
@@ -416,7 +421,9 @@ impl Store for MessageStore {
                 message_id,
                 user_id,
                 emoji,
-            } => self.unreact(*channel_id, *message_id, *user_id, emoji.clone()),
+            } => {
+                self.unreact(*channel_id, *message_id, *user_id, emoji.clone())
+            }
             Action::ReactionRemoveAll {
                 channel_id,
                 message_id,

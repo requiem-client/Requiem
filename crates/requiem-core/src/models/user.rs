@@ -81,7 +81,9 @@ impl PrimaryGuild {
 impl User {
     pub fn censor_email(email: &str) -> String {
         match email.split_once('@') {
-            Some((name, domain)) => format!("{}@{}", "*".repeat(name.chars().count()), domain),
+            Some((name, domain)) => {
+                format!("{}@{}", "*".repeat(name.chars().count()), domain)
+            }
             None => "*".repeat(email.chars().count()),
         }
     }

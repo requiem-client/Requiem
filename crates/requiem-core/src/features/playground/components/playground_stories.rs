@@ -250,9 +250,11 @@ fn bool_control(
     let toggle = ToggleMemo::new(value.peek());
     Node::reactive(move || {
         let target = value.clone();
-        CheckboxProps::new(toggle.track(value.get()), move |on: bool| target.set(on))
-            .label(label.to_string())
-            .build()
+        CheckboxProps::new(toggle.track(value.get()), move |on: bool| {
+            target.set(on)
+        })
+        .label(label.to_string())
+        .build()
     })
 }
 
@@ -327,7 +329,11 @@ fn button_story() -> StoryView {
     let controls = vec![
         text_control("Text", &text),
         select_control("Variant", BUTTON_VARIANTS, &variant),
-        select_control("Size", &[("small", "Small"), ("medium", "Medium")], &size),
+        select_control(
+            "Size",
+            &[("small", "Small"), ("medium", "Medium")],
+            &size,
+        ),
         bool_control("Disabled", &disabled),
         bool_control("Loading", &loading),
         bool_control("Full Width", &full_width),
@@ -388,7 +394,9 @@ fn badge_story() -> StoryView {
 }
 
 fn inline_notice_story() -> StoryView {
-    let text = signal("You need the Manage Roles permission to see this page.".to_string());
+    let text = signal(
+        "You need the Manage Roles permission to see this page.".to_string(),
+    );
     let controls = vec![text_control("Text", &text)];
     let canvas = canvas(move || {
         InlineNoticeProps::new(text.get())
@@ -413,7 +421,8 @@ fn tabs_story() -> StoryView {
                 .items(items)
                 .selected(selected.get())
                 .roomy(roomy.get())
-                .on_select(Rc::new(move |id: String| target.set(id)) as Rc<dyn Fn(String)>)
+                .on_select(Rc::new(move |id: String| target.set(id))
+                    as Rc<dyn Fn(String)>)
                 .build(),
         )
     });
@@ -428,17 +437,25 @@ fn toast_story() -> StoryView {
         div()
             .style("display: flex; flex-direction: row; gap: 8px")
             .children([
-                ButtonProps::new(ButtonVariant::Primary, "Show success", move || {
-                    context_menu::actions()
-                        .toasts
-                        .show(&ok.peek(), toast::ToastKind::Success)
-                })
+                ButtonProps::new(
+                    ButtonVariant::Primary,
+                    "Show success",
+                    move || {
+                        context_menu::actions()
+                            .toasts
+                            .show(&ok.peek(), toast::ToastKind::Success)
+                    },
+                )
                 .build(),
-                ButtonProps::new(ButtonVariant::CriticalPrimary, "Show failure", move || {
-                    context_menu::actions()
-                        .toasts
-                        .show(&bad.peek(), toast::ToastKind::Failure)
-                })
+                ButtonProps::new(
+                    ButtonVariant::CriticalPrimary,
+                    "Show failure",
+                    move || {
+                        context_menu::actions()
+                            .toasts
+                            .show(&bad.peek(), toast::ToastKind::Failure)
+                    },
+                )
                 .build(),
             ])
     });
@@ -517,14 +534,16 @@ fn checkbox_story() -> StoryView {
     let canvas = canvas(move || {
         let target = checked.clone();
         let mut props =
-            CheckboxProps::new(toggle.track(checked.get()), move |on: bool| target.set(on))
-                .label(label.get())
-                .label_type(if label_type.get() == "secondary" {
-                    CheckboxLabelType::Secondary
-                } else {
-                    CheckboxLabelType::Primary
-                })
-                .disabled(disabled.get());
+            CheckboxProps::new(toggle.track(checked.get()), move |on: bool| {
+                target.set(on)
+            })
+            .label(label.get())
+            .label_type(if label_type.get() == "secondary" {
+                CheckboxLabelType::Secondary
+            } else {
+                CheckboxLabelType::Primary
+            })
+            .disabled(disabled.get());
         if let Some(description) = non_empty(description.get()) {
             props = props.description(description);
         }
@@ -567,7 +586,8 @@ fn radio_group_story() -> StoryView {
         RadioGroupProps::new(move |value: String| target.set(value))
             .label(label.get())
             .options(vec![
-                option("1", "Option 1").with_description("Helpful description text"),
+                option("1", "Option 1")
+                    .with_description("Helpful description text"),
                 option("2", "Option 2"),
                 option("3", "Option 3 (disabled)").disabled(true),
             ])
@@ -598,11 +618,13 @@ fn switch_story() -> StoryView {
     let canvas = canvas(move || {
         let target = checked.clone();
         let mut props =
-            SwitchProps::new(toggle.track(checked.get()), move |on: bool| target.set(on))
-                .label(label.get())
-                .icon(icon.get())
-                .required(required.get())
-                .disabled(disabled.get());
+            SwitchProps::new(toggle.track(checked.get()), move |on: bool| {
+                target.set(on)
+            })
+            .label(label.get())
+            .icon(icon.get())
+            .required(required.get())
+            .disabled(disabled.get());
         if let Some(description) = non_empty(description.get()) {
             props = props.description(description);
         }
@@ -783,7 +805,8 @@ fn field_story() -> StoryView {
         signal(String::new()),
         signal(String::new()),
     );
-    let (required, disabled, horizontal) = (signal(false), signal(false), signal(false));
+    let (required, disabled, horizontal) =
+        (signal(false), signal(false), signal(false));
     let controls = vec![
         text_control("Title", &title),
         text_control("Description", &description),
@@ -798,7 +821,8 @@ fn field_story() -> StoryView {
             SwitchProps::new(ToggleState::new(false), |_: bool| {}).build()
         } else {
             text_input(
-                input_props("", "Enter some text...").trailing(input_accessory(PLUS_SMALL, || {})),
+                input_props("", "Enter some text...")
+                    .trailing(input_accessory(PLUS_SMALL, || {})),
             )
         };
         let mut props = FormItemProps::default()

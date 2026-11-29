@@ -159,7 +159,11 @@ pub fn section_at(
                 tree.unmount(old);
                 if perf::profile_paint() {
                     perf::record_widget_paint(
-                        format!("BUILD unmount {}:{}", short_file(origin), origin.line()),
+                        format!(
+                            "BUILD unmount {}:{}",
+                            short_file(origin),
+                            origin.line()
+                        ),
                         unmount_started.elapsed().as_secs_f64() * 1000.0,
                     );
                 }
@@ -176,7 +180,11 @@ pub fn section_at(
             }
             if perf::profile_paint() {
                 perf::record_widget_paint(
-                    format!("BUILD render {}:{}", short_file(origin), origin.line()),
+                    format!(
+                        "BUILD render {}:{}",
+                        short_file(origin),
+                        origin.line()
+                    ),
                     started.elapsed().as_secs_f64() * 1000.0,
                 );
             }
@@ -185,7 +193,11 @@ pub fn section_at(
             tree.drop_retained_pool();
             if perf::profile_paint() {
                 perf::record_widget_paint(
-                    format!("BUILD mount {}:{}", short_file(origin), origin.line()),
+                    format!(
+                        "BUILD mount {}:{}",
+                        short_file(origin),
+                        origin.line()
+                    ),
                     started.elapsed().as_secs_f64() * 1000.0,
                 );
             }
@@ -210,7 +222,8 @@ where
     T: Clone + 'static,
     K: Eq + Hash + Clone + 'static,
 {
-    let mounted: Rc<RefCell<HashMap<K, WidgetId>>> = Rc::new(RefCell::new(HashMap::new()));
+    let mounted: Rc<RefCell<HashMap<K, WidgetId>>> =
+        Rc::new(RefCell::new(HashMap::new()));
     create_effect(
         move |tree| {
             let current = items.get();
@@ -296,7 +309,8 @@ mod tests {
     }
 
     #[test]
-    fn a_rebuild_moves_rows_with_the_same_key_and_version_instead_of_building_them_again() {
+    fn a_rebuild_moves_rows_with_the_same_key_and_version_instead_of_building_them_again()
+     {
         let mut tree = test_tree();
         let root = tree.root;
         let rows = Signal::new(vec![(1, 0), (2, 0), (3, 0)]);
@@ -363,7 +377,8 @@ mod tests {
         let root = tree.root;
         let label = Signal::new("first".to_string());
         let label_read = label.clone();
-        let _effect = section(&mut tree, root, move || div().class(label_read.get()));
+        let _effect =
+            section(&mut tree, root, move || div().class(label_read.get()));
 
         assert_eq!(tree.nodes[root].children.len(), 1);
         let first_id = tree.nodes[root].children[0];
@@ -390,7 +405,9 @@ mod tests {
         let root = tree.root;
         let first_label = Signal::new("a".to_string());
         let first_label_read = first_label.clone();
-        let _first = section(&mut tree, root, move || div().class(first_label_read.get()));
+        let _first = section(&mut tree, root, move || {
+            div().class(first_label_read.get())
+        });
         let _second = section(&mut tree, root, || div().class("static"));
 
         assert_eq!(tree.nodes[root].children.len(), 2);
@@ -450,7 +467,8 @@ mod tests {
         let root = tree.root;
         let items = Signal::new(vec![1, 2, 3]);
         let items_read = items.clone();
-        let _effect = for_each(&mut tree, root, items_read, |n: &i32| *n, |_n| div());
+        let _effect =
+            for_each(&mut tree, root, items_read, |n: &i32| *n, |_n| div());
 
         assert_eq!(tree.nodes[root].children.len(), 3);
         let id_for_2 = tree.nodes[root].children[1];

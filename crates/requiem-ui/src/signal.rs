@@ -469,7 +469,9 @@ pub fn bind<W: Widget, T: Clone + 'static>(
         move |tree| {
             let value = sig.get();
             if let Some(node) = tree.nodes.get_mut(id) {
-                if let Some(widget) = (&mut *node.widget as &mut dyn Any).downcast_mut::<W>() {
+                if let Some(widget) =
+                    (&mut *node.widget as &mut dyn Any).downcast_mut::<W>()
+                {
                     apply(widget, value);
                     tree.mark_dirty(id);
                 }
@@ -633,7 +635,8 @@ mod tests {
         let open = Signal::new(true);
         let tick = Signal::new(0u64);
         let runs = Rc::new(Cell::new(0));
-        let (open_read, tick_read, runs_write) = (open.clone(), tick.clone(), runs.clone());
+        let (open_read, tick_read, runs_write) =
+            (open.clone(), tick.clone(), runs.clone());
         let _effect = create_effect(
             move |_| {
                 runs_write.set(runs_write.get() + 1);

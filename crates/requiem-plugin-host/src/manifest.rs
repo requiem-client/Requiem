@@ -65,15 +65,20 @@ pub fn permission_tier(permission: &str) -> Option<&'static str> {
     }
     if let Some(host) = permission.strip_prefix("network:") {
         let valid = !host.is_empty()
-            && host
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '*' | ':'));
-        return valid.then_some(if host == "*" { "dangerous" } else { "normal" });
+            && host.chars().all(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '*' | ':')
+            });
+        return valid.then_some(if host == "*" {
+            "dangerous"
+        } else {
+            "normal"
+        });
     }
     if let Some(route) = permission.strip_prefix("discord-api:") {
         let (method, path) = route.split_once(' ')?;
         let valid =
-            matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE") && path.starts_with('/');
+            matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE")
+                && path.starts_with('/');
         return valid.then_some("dangerous");
     }
     None
@@ -135,8 +140,8 @@ const MAX_STORAGE_KIB: u32 = 64 * 1024;
 
 impl Manifest {
     pub fn parse(text: &str) -> Result<Manifest, Error> {
-        let manifest: Manifest =
-            toml::from_str(text).map_err(|err| Error::Manifest(err.to_string()))?;
+        let manifest: Manifest = toml::from_str(text)
+            .map_err(|err| Error::Manifest(err.to_string()))?;
         manifest.validate()?;
         Ok(manifest)
     }
@@ -147,9 +152,9 @@ impl Manifest {
             && self.id.split('.').count() >= 2
             && self.id.split('.').all(|part| {
                 !part.is_empty()
-                    && part
-                        .chars()
-                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+                    && part.chars().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'
+                    })
             });
         if !id_ok {
             return bad(format!(
@@ -160,11 +165,14 @@ impl Manifest {
         if self.name.trim().is_empty() {
             return bad("name is empty".to_string());
         }
-        let (major, minor) = self
-            .api_version()
-            .ok_or_else(|| Error::Manifest(format!("api `{}` must look like `1.0`", self.api)))?;
+        let (major, minor) = self.api_version().ok_or_else(|| {
+            Error::Manifest(format!("api `{}` must look like `1.0`", self.api))
+        })?;
         if major != API_VERSION.0 || minor > API_VERSION.1 {
-            return Err(Error::NeedsNewerClient(format!("plugin API {}", self.api)));
+            return Err(Error::NeedsNewerClient(format!(
+                "plugin API {}",
+                self.api
+            )));
         }
         for permission in self
             .permissions
@@ -181,7 +189,9 @@ impl Manifest {
             self.optional_permissions
                 .contains_key(*p)
         }) {
-            return bad(format!("permission `{both}` is both required and optional"));
+            return bad(format!(
+                "permission `{both}` is both required and optional"
+            ));
         }
         for hook in self.hooks.keys() {
             let Some((_, needs)) = KNOWN_HOOKS
@@ -192,12 +202,18 @@ impl Manifest {
             };
             if let Some(permission) = needs {
                 if !self.asks_for(permission) {
-                    return bad(format!("hook `{hook}` needs the `{permission}` permission"));
+                    return bad(format!(
+                        "hook `{hook}` needs the `{permission}` permission"
+                    ));
                 }
             }
         }
-        if self.limits.memory_mib == 0 || self.limits.memory_mib > MAX_MEMORY_MIB {
-            return bad(format!("limits.memory-mib must be 1..={MAX_MEMORY_MIB}"));
+        if self.limits.memory_mib == 0
+            || self.limits.memory_mib > MAX_MEMORY_MIB
+        {
+            return bad(format!(
+                "limits.memory-mib must be 1..={MAX_MEMORY_MIB}"
+            ));
         }
         if self.limits.storage_kib > MAX_STORAGE_KIB {
             return bad(format!(
@@ -274,7 +290,8 @@ mod tests {
 
     #[test]
     fn rejects_a_hook_without_its_permission() {
-        let text = GOOD.replace(r#""messages.intercept-incoming" = "because""#, "");
+        let text =
+            GOOD.replace(r#""messages.intercept-incoming" = "because""#, "");
         assert!(matches!(Manifest::parse(&text), Err(Error::Manifest(_))));
     }
 
@@ -284,7 +301,8 @@ mod tests {
             Manifest::parse(&GOOD.replace("api = \"1.0\"", "api = \"1.7\"")),
             Err(Error::NeedsNewerClient(_))
         ));
-        let text = GOOD.replace("[hooks]", "\"actions.teleport\" = \"x\"\n[hooks]");
+        let text =
+            GOOD.replace("[hooks]", "\"actions.teleport\" = \"x\"\n[hooks]");
         assert!(matches!(
             Manifest::parse(&text),
             Err(Error::NeedsNewerClient(_))
@@ -300,7 +318,10 @@ mod tests {
 [hooks]",
         );
         let manifest = Manifest::parse(&text).unwrap();
-        assert!(manifest.asks_for("clipboard.write") && !manifest.is_required("clipboard.write"));
+        assert!(
+            manifest.asks_for("clipboard.write")
+                && !manifest.is_required("clipboard.write")
+        );
         assert!(manifest.is_required("messages.intercept-incoming"));
         let both = text.replace(
             "\"clipboard.write\" = \"copy\"",
@@ -313,7 +334,8 @@ mod tests {
     fn rejects_bad_ids() {
         for id in ["thing", "Dev.example", "dev..x", "dev.ex ample"] {
             assert!(
-                Manifest::parse(&GOOD.replace("dev.example.thing", id)).is_err(),
+                Manifest::parse(&GOOD.replace("dev.example.thing", id))
+                    .is_err(),
                 "{id}"
             );
         }

@@ -650,7 +650,9 @@ pub fn take_events() -> Vec<PluginEvent> {
         .unwrap_or_default()
 }
 
-pub(crate) fn update_context(update: impl FnOnce(&mut Option<u64>, &mut HashMap<u64, u64>)) {
+pub(crate) fn update_context(
+    update: impl FnOnce(&mut Option<u64>, &mut HashMap<u64, u64>)
+) {
     if let Some(runtime) = RUNTIME.get() {
         let mut context = runtime
             .shared
@@ -841,7 +843,9 @@ pub(crate) fn cdn_base() -> String {
         .unwrap_or_default()
 }
 
-async fn blocking<R: Send + 'static>(job: impl FnOnce() -> R + Send + 'static) -> R {
+async fn blocking<R: Send + 'static>(
+    job: impl FnOnce() -> R + Send + 'static
+) -> R {
     match Handle::try_current() {
         Ok(handle) => match handle.spawn_blocking(job).await {
             Ok(result) => result,
@@ -1096,7 +1100,13 @@ pub fn send_ui_action(
 ) {
     let id = plugin_id.to_string();
     in_background(move |host, shared| {
-        match host.ui_action(&id, "settings", &action_id, value, rerender.then_some("{}")) {
+        match host.ui_action(
+            &id,
+            "settings",
+            &action_id,
+            value,
+            rerender.then_some("{}"),
+        ) {
             Ok(Some(view)) => shared.push(PluginEvent::SettingsView {
                 plugin: id,
                 view: Ok(view),
@@ -1159,8 +1169,12 @@ pub fn install_dir(
 ) {
     in_background(move |host, shared| {
         match host.install_dir_with(&dir, &optional, true) {
-            Ok(id) => log::info!("plugins: installed {id} from {}", dir.display()),
-            Err(err) => shared.push(PluginEvent::InstallFailed(err.to_string())),
+            Ok(id) => {
+                log::info!("plugins: installed {id} from {}", dir.display())
+            }
+            Err(err) => {
+                shared.push(PluginEvent::InstallFailed(err.to_string()))
+            }
         }
         shared.push(PluginEvent::StatusChanged);
     });
@@ -1172,7 +1186,8 @@ pub fn menu_item_click(
     item_id: &str,
     target: String,
 ) {
-    let (id, menu, item) = (plugin_id.to_string(), menu.to_string(), item_id.to_string());
+    let (id, menu, item) =
+        (plugin_id.to_string(), menu.to_string(), item_id.to_string());
     in_background(move |host, _| {
         if let Err(err) = host.menu_item(&id, &menu, &item, &target, None) {
             log::error!("plugins: {id}'s menu item {item}: {err}");
@@ -1186,7 +1201,8 @@ pub fn slot_click(
     item_id: &str,
     context: String,
 ) {
-    let (id, slot, item) = (plugin_id.to_string(), slot.to_string(), item_id.to_string());
+    let (id, slot, item) =
+        (plugin_id.to_string(), slot.to_string(), item_id.to_string());
     in_background(move |host, _| {
         if let Err(err) = host.slot_action(&id, &slot, &item, &context) {
             log::error!("plugins: {id}'s slot item {item}: {err}");

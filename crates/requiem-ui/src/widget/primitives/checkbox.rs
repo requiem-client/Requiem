@@ -107,19 +107,55 @@ impl Widget for CheckboxWidget {
         border_paint.set_style(PaintStyle::Stroke);
         border_paint.set_stroke_width(1.0);
         canvas.draw_rrect(
-            RRect::new_rect_xy(bounds.with_inset((0.5, 0.5)), RADIUS - 0.5, RADIUS - 0.5),
+            RRect::new_rect_xy(
+                bounds.with_inset((0.5, 0.5)),
+                RADIUS - 0.5,
+                RADIUS - 0.5,
+            ),
             &border_paint,
         );
 
         let (opacity, scale) = if self.state.on {
             (
-                keyframe_eased(t, &CHECK_OPACITY_BREAKS, &CHECK_IN_OPACITY, x1, y1, x2, y2),
-                keyframe_eased(t, &CHECK_IN_SCALE_BREAKS, &CHECK_IN_SCALE, x1, y1, x2, y2),
+                keyframe_eased(
+                    t,
+                    &CHECK_OPACITY_BREAKS,
+                    &CHECK_IN_OPACITY,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                ),
+                keyframe_eased(
+                    t,
+                    &CHECK_IN_SCALE_BREAKS,
+                    &CHECK_IN_SCALE,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                ),
             )
         } else {
             (
-                keyframe_eased(t, &CHECK_OPACITY_BREAKS, &CHECK_OUT_OPACITY, x1, y1, x2, y2),
-                keyframe_eased(t, &CHECK_OUT_SCALE_BREAKS, &CHECK_OUT_SCALE, x1, y1, x2, y2),
+                keyframe_eased(
+                    t,
+                    &CHECK_OPACITY_BREAKS,
+                    &CHECK_OUT_OPACITY,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                ),
+                keyframe_eased(
+                    t,
+                    &CHECK_OUT_SCALE_BREAKS,
+                    &CHECK_OUT_SCALE,
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                ),
             )
         };
 

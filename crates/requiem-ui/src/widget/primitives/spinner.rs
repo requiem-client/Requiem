@@ -68,7 +68,8 @@ impl Widget for PulsingEllipsisWidget {
         let mut x = rect.x + (rect.width - total) / 2.0;
         let cy = rect.y + rect.height / 2.0;
         for i in 0..3 {
-            let phase = ((elapsed - i as f32 * STAGGER_SECS) / PERIOD_SECS).rem_euclid(1.0);
+            let phase = ((elapsed - i as f32 * STAGGER_SECS) / PERIOD_SECS)
+                .rem_euclid(1.0);
 
             let k = ease_in_out(if phase < 0.5 {
                 phase * 2.0
@@ -84,8 +85,12 @@ impl Widget for PulsingEllipsisWidget {
                 self.color
                     .with_a((self.color.a() as f32 * opacity) as u8),
             );
-            let dot = Rect::from_xywh(cx - size / 2.0, cy - size / 2.0, size, size);
-            canvas.draw_rrect(RRect::new_rect_xy(dot, size / 2.0, size / 2.0), &paint);
+            let dot =
+                Rect::from_xywh(cx - size / 2.0, cy - size / 2.0, size, size);
+            canvas.draw_rrect(
+                RRect::new_rect_xy(dot, size / 2.0, size / 2.0),
+                &paint,
+            );
             x += (DOT + GAP) * self.scale;
         }
         crate_paint::animate_region(

@@ -73,7 +73,9 @@ impl Cache {
     ) -> PathBuf {
         let safe: String = name
             .chars()
-            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+            .filter(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')
+            })
             .collect();
         self.root.join("files").join(safe)
     }
@@ -163,7 +165,9 @@ impl Cache {
             match joined {
                 Ok((name, Err(reason))) => missing.push((name, reason)),
                 Ok(_) => {}
-                Err(join_error) => missing.push(("(task)".to_string(), join_error.to_string())),
+                Err(join_error) => {
+                    missing.push(("(task)".to_string(), join_error.to_string()))
+                }
             }
         }
         DownloadReport {
@@ -214,8 +218,9 @@ impl Cache {
             .root
             .join("builds")
             .join(format!("{}.json", sanitize(build_id)));
-        let bytes = fs::read(&path)
-            .map_err(|_| Error::NotFound(format!("build `{build_id}` has not been fetched")))?;
+        let bytes = fs::read(&path).map_err(|_| {
+            Error::NotFound(format!("build `{build_id}` has not been fetched"))
+        })?;
         Ok(serde_json::from_slice(&bytes)?)
     }
 }

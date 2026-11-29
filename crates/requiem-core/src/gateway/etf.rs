@@ -94,13 +94,19 @@ impl<'a> Reader<'a> {
             }
             INTEGER_EXT => {
                 let b = self.take(4)?;
-                let _ = write!(out, "{}", i32::from_be_bytes([b[0], b[1], b[2], b[3]]));
+                let _ = write!(
+                    out,
+                    "{}",
+                    i32::from_be_bytes([b[0], b[1], b[2], b[3]])
+                );
             }
             NEW_FLOAT_EXT => {
                 let b = self.take(8)?;
                 float(
                     out,
-                    f64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]),
+                    f64::from_be_bytes([
+                        b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
+                    ]),
                 );
             }
             FLOAT_EXT => {
@@ -418,7 +424,9 @@ mod tests {
     #[test]
     fn strings_keys_and_unicode_are_binaries() {
         assert_eq!(encode(&json!("hi")), [131, 109, 0, 0, 0, 2, b'h', b'i']);
-        round_trip(json!({ "name": "Ünï \"quoted\" \\ \n \u{1f349}", "empty": "" }));
+        round_trip(
+            json!({ "name": "Ünï \"quoted\" \\ \n \u{1f349}", "empty": "" }),
+        );
     }
 
     #[test]
@@ -444,11 +452,15 @@ mod tests {
     #[test]
     fn utf8_atoms_and_binary_keys_decode() {
         assert_eq!(
-            to_json(&[131, 116, 0, 0, 0, 1, 119, 2, b'o', b'p', 97, 10]).unwrap(),
+            to_json(&[131, 116, 0, 0, 0, 1, 119, 2, b'o', b'p', 97, 10])
+                .unwrap(),
             r#"{"op":10}"#
         );
         assert_eq!(
-            to_json(&[131, 116, 0, 0, 0, 1, 109, 0, 0, 0, 2, b'o', b'p', 97, 10]).unwrap(),
+            to_json(&[
+                131, 116, 0, 0, 0, 1, 109, 0, 0, 0, 2, b'o', b'p', 97, 10
+            ])
+            .unwrap(),
             r#"{"op":10}"#
         );
     }

@@ -28,7 +28,8 @@ pub fn first_frame(path: &Path) -> Result<Image, String> {
         .best(Type::Video)
         .ok_or("no video stream")?;
     let index = stream.index();
-    let context = Context::from_parameters(stream.parameters()).map_err(|e| e.to_string())?;
+    let context = Context::from_parameters(stream.parameters())
+        .map_err(|e| e.to_string())?;
     let mut decoder = context
         .decoder()
         .video()
@@ -37,7 +38,9 @@ pub fn first_frame(path: &Path) -> Result<Image, String> {
     let mut decoded = Video::empty();
     let mut got = false;
     for (packet_stream, packet) in input.packets() {
-        if packet_stream.index() != index || decoder.send_packet(&packet).is_err() {
+        if packet_stream.index() != index
+            || decoder.send_packet(&packet).is_err()
+        {
             continue;
         }
         if decoder

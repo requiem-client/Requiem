@@ -103,7 +103,9 @@ pub struct EmojiFrame {
     pub next_frame_ms: Option<u32>,
 }
 
-pub(crate) fn custom_emoji_tokens(text: &str) -> Vec<(Range<usize>, u64, bool)> {
+pub(crate) fn custom_emoji_tokens(
+    text: &str
+) -> Vec<(Range<usize>, u64, bool)> {
     let bytes = text.as_bytes();
     let mut out = Vec::new();
     let mut from = 0;
@@ -129,7 +131,8 @@ pub(crate) fn custom_emoji_tokens(text: &str) -> Vec<(Range<usize>, u64, bool)> 
         {
             i += 1;
         }
-        if !(2..=32).contains(&(i - name_start)) || bytes.get(i) != Some(&b':') {
+        if !(2..=32).contains(&(i - name_start)) || bytes.get(i) != Some(&b':')
+        {
             continue;
         }
         i += 1;
@@ -162,7 +165,8 @@ const MARKDOWN_CODE_FONT_SCALE: f32 = 0.85;
 const QUOTE_BAR_COLOR: Color = Color::from_argb(255, 0x47, 0x48, 0x51);
 const QUOTE_BAR_WIDTH: f32 = 4.0;
 
-pub(crate) const SELECTION_BACKGROUND: Color = Color::from_argb(0x80, 0x58, 0x65, 0xF2);
+pub(crate) const SELECTION_BACKGROUND: Color =
+    Color::from_argb(0x80, 0x58, 0x65, 0xF2);
 
 pub(crate) fn encode_cursor(
     line: usize,
@@ -526,9 +530,12 @@ impl MessageTextWidget {
                     return None;
                 }
                 let glyph = run.glyphs.iter().find(|g| {
-                    is_emoji_meta(g.metadata) && x >= rect.x + g.x && x < rect.x + g.x + g.w
+                    is_emoji_meta(g.metadata)
+                        && x >= rect.x + g.x
+                        && x < rect.x + g.x + g.w
                 })?;
-                let (_, _, custom, label) = tiles.get(glyph.metadata - META_EMOJI_BASE)?;
+                let (_, _, custom, label) =
+                    tiles.get(glyph.metadata - META_EMOJI_BASE)?;
                 let kind = match custom {
                     Some((id, animated)) => EmojiKind::Custom {
                         id: *id,
@@ -672,9 +679,12 @@ impl MessageTextWidget {
         for (_, _, tiles) in self.cache.get_mut().iter_mut() {
             for (image, rect, custom, label) in tiles.iter_mut() {
                 if custom.is_none() {
-                    if let Some((new, (x, y, w, h))) = provider.and_then(|provider| provider(label))
+                    if let Some((new, (x, y, w, h))) =
+                        provider.and_then(|provider| provider(label))
                     {
-                        if image.as_ref().map(|i| i.unique_id()) != Some(new.unique_id()) {
+                        if image.as_ref().map(|i| i.unique_id())
+                            != Some(new.unique_id())
+                        {
                             *rect = Rect::from_xywh(x, y, w, h);
                             *image = Some(new);
                             changed = true;
@@ -692,8 +702,10 @@ impl MessageTextWidget {
                     continue;
                 };
                 if let Some(loaded) = resolver(id, animated) {
-                    *rect =
-                        Rect::from_wh(loaded.image.width() as f32, loaded.image.height() as f32);
+                    *rect = Rect::from_wh(
+                        loaded.image.width() as f32,
+                        loaded.image.height() as f32,
+                    );
                     *image = Some(loaded.image);
                     changed = true;
                 }
@@ -762,7 +774,8 @@ impl MessageTextWidget {
         self.scan_roles(text, &mut matches);
         for (range, unix, letter) in timestamp::tokens(text) {
             if let Some(shown) = timestamp::format(unix, letter) {
-                let full = timestamp::format(unix, Some('F')).unwrap_or_else(|| shown.clone());
+                let full = timestamp::format(unix, Some('F'))
+                    .unwrap_or_else(|| shown.clone());
                 matches.push(Run {
                     range,
                     kind: RunKind::Timestamp(shown, full),
@@ -835,7 +848,9 @@ impl MessageTextWidget {
                 let before_ok = text[..start]
                     .chars()
                     .next_back()
-                    .is_none_or(|c| !c.is_alphanumeric() && c != '<' && c != '\\');
+                    .is_none_or(|c| {
+                        !c.is_alphanumeric() && c != '<' && c != '\\'
+                    });
                 let after_ok = text[end..]
                     .chars()
                     .next()
@@ -866,7 +881,9 @@ impl MessageTextWidget {
                 continue;
             }
 
-            let bang = if trigger == '@' && text[start + open.len()..].starts_with('!') {
+            let bang = if trigger == '@'
+                && text[start + open.len()..].starts_with('!')
+            {
                 1
             } else {
                 0
@@ -877,10 +894,14 @@ impl MessageTextWidget {
                 .take_while(u8::is_ascii_digit)
                 .count();
             search_from = digits_start + digits_len;
-            if digits_len == 0 || !text[digits_start + digits_len..].starts_with('>') {
+            if digits_len == 0
+                || !text[digits_start + digits_len..].starts_with('>')
+            {
                 continue;
             }
-            let Ok(id) = text[digits_start..digits_start + digits_len].parse::<u64>() else {
+            let Ok(id) =
+                text[digits_start..digits_start + digits_len].parse::<u64>()
+            else {
                 continue;
             };
             let end = digits_start + digits_len + 1;
@@ -889,7 +910,8 @@ impl MessageTextWidget {
                 None if trigger == '#' => {
                     format!(
                         "#{}",
-                        resolve_channel_name(id).unwrap_or_else(|| "unknown".into())
+                        resolve_channel_name(id)
+                            .unwrap_or_else(|| "unknown".into())
                     )
                 }
                 None => format!("{trigger}{id}"),
@@ -927,7 +949,10 @@ impl MessageTextWidget {
 
         for mention in mentions {
             if pos < mention.range.start {
-                for span in markdown::tokenize(&text[pos..mention.range.start], self.features()) {
+                for span in markdown::tokenize(
+                    &text[pos..mention.range.start],
+                    self.features(),
+                ) {
                     if span.attrs.delimiter {
                         continue;
                     }
@@ -1159,15 +1184,15 @@ impl MessageTextWidget {
         for run in &runs {
             match &run.kind {
                 RunKind::Mention(display, target) => {
-                    if hidden
-                        .iter()
-                        .any(|h| h.start <= run.range.start && run.range.end <= h.end)
-                    {
+                    if hidden.iter().any(|h| {
+                        h.start <= run.range.start && run.range.end <= h.end
+                    }) {
                         continue;
                     }
                     let mut attrs = self.mention_attrs();
                     if let Some(target) = target {
-                        attrs = attrs.metadata(META_MENTION_BASE + run.range.start);
+                        attrs =
+                            attrs.metadata(META_MENTION_BASE + run.range.start);
                         self.mention_targets
                             .borrow_mut()
                             .insert(run.range.start, *target);
@@ -1177,10 +1202,9 @@ impl MessageTextWidget {
                     spans.push(self.pad_span(&attrs, pad_size));
                 }
                 RunKind::Role(name, color, id) => {
-                    if hidden
-                        .iter()
-                        .any(|h| h.start <= run.range.start && run.range.end <= h.end)
-                    {
+                    if hidden.iter().any(|h| {
+                        h.start <= run.range.start && run.range.end <= h.end
+                    }) {
                         continue;
                     }
                     self.mention_targets
@@ -1195,17 +1219,19 @@ impl MessageTextWidget {
                     spans.push(self.pad_span(&attrs, pad_size));
                 }
                 RunKind::Timestamp(shown, full) => {
-                    if hidden
-                        .iter()
-                        .any(|h| h.start <= run.range.start && run.range.end <= h.end)
-                    {
+                    if hidden.iter().any(|h| {
+                        h.start <= run.range.start && run.range.end <= h.end
+                    }) {
                         continue;
                     }
                     self.timestamp_tooltips
                         .borrow_mut()
                         .insert(run.range.start, full.clone());
                     let attrs = Attrs::new()
-                        .family(Family::Name(gg_sans_family(self.base_weight, false)))
+                        .family(Family::Name(gg_sans_family(
+                            self.base_weight,
+                            false,
+                        )))
                         .weight(self.base_weight)
                         .color(to_cosmic_color(colors::live(self.color)))
                         .metadata(META_TIMESTAMP_BASE + run.range.start);
@@ -1214,10 +1240,9 @@ impl MessageTextWidget {
                     spans.push(self.pad_span(&attrs, pad_size));
                 }
                 RunKind::CustomEmoji(id, animated) => {
-                    if hidden
-                        .iter()
-                        .any(|h| h.start <= run.range.start && run.range.end <= h.end)
-                    {
+                    if hidden.iter().any(|h| {
+                        h.start <= run.range.start && run.range.end <= h.end
+                    }) {
                         continue;
                     }
                     let image = self
@@ -1237,9 +1262,17 @@ impl MessageTextWidget {
                         .nth(1)
                         .map(|name| format!(":{name}:"))
                         .unwrap_or_default();
-                    emoji_images.push((image, tile, Some((*id, *animated)), label));
+                    emoji_images.push((
+                        image,
+                        tile,
+                        Some((*id, *animated)),
+                        label,
+                    ));
                     let base = Attrs::new()
-                        .family(Family::Name(gg_sans_family(self.base_weight, false)))
+                        .family(Family::Name(gg_sans_family(
+                            self.base_weight,
+                            false,
+                        )))
                         .weight(self.base_weight)
                         .color(to_cosmic_color(colors::live(self.color)));
                     spans.push(self.emoji_span(&base, index));
@@ -1255,20 +1288,26 @@ impl MessageTextWidget {
                                 .borrow_mut()
                                 .insert(href.start);
                         }
-                        run_attrs = run_attrs.metadata(META_LINK_BASE + href.start);
+                        run_attrs =
+                            run_attrs.metadata(META_LINK_BASE + href.start);
                         if !self.link_colors.is_empty() {
                             let color = self.link_color(&text[href.clone()]);
-                            run_attrs = run_attrs.color(to_cosmic_color(colors::live(color)));
+                            run_attrs = run_attrs
+                                .color(to_cosmic_color(colors::live(color)));
                         }
                     }
-                    for visible in markdown::visible_subranges(run.range.clone(), &hidden) {
+                    for visible in
+                        markdown::visible_subranges(run.range.clone(), &hidden)
+                    {
                         if visible.is_empty() {
                             continue;
                         }
 
                         if !self.highlights.is_empty() {
                             let base = visible.start;
-                            for (piece, hit) in self.split_highlights(&text[visible.clone()]) {
+                            for (piece, hit) in
+                                self.split_highlights(&text[visible.clone()])
+                            {
                                 let piece_attrs = if hit {
                                     run_attrs
                                         .clone()
@@ -1276,7 +1315,8 @@ impl MessageTextWidget {
                                 } else {
                                     run_attrs.clone()
                                 };
-                                let piece_text = &text[base + piece.start..base + piece.end];
+                                let piece_text =
+                                    &text[base + piece.start..base + piece.end];
                                 if attrs.code || self.emoji_provider.is_none() {
                                     spans.push((piece_text, piece_attrs));
                                 } else {
@@ -1291,7 +1331,10 @@ impl MessageTextWidget {
                             continue;
                         }
                         if attrs.code || self.emoji_provider.is_none() {
-                            spans.push((&text[visible.clone()], run_attrs.clone()));
+                            spans.push((
+                                &text[visible.clone()],
+                                run_attrs.clone(),
+                            ));
                             continue;
                         }
                         self.push_text_with_emoji(
@@ -1349,7 +1392,8 @@ impl MessageTextWidget {
                 run.glyphs
                     .iter()
                     .find(|g| {
-                        (META_LINK_BASE..META_MENTION_BASE).contains(&g.metadata)
+                        (META_LINK_BASE..META_MENTION_BASE)
+                            .contains(&g.metadata)
                             && x >= rect.x + g.x
                             && x < rect.x + g.x + g.w
                     })
@@ -1376,9 +1420,10 @@ impl MessageTextWidget {
                     .glyphs
                     .iter()
                     .filter(|g| g.metadata == META_LINK_BASE + start);
-                let (left, right) = glyphs.fold((f32::MAX, f32::MIN), |(l, r), g| {
-                    (l.min(g.x), r.max(g.x + g.w))
-                });
+                let (left, right) = glyphs
+                    .fold((f32::MAX, f32::MIN), |(l, r), g| {
+                        (l.min(g.x), r.max(g.x + g.w))
+                    });
                 (left < right).then_some(AbsoluteRect {
                     x: rect.x + left,
                     y: top,
@@ -1395,7 +1440,8 @@ impl MessageTextWidget {
         x: f32,
         y: f32,
     ) -> Option<usize> {
-        if self.on_mention.is_none() || self.mention_targets.borrow().is_empty() {
+        if self.on_mention.is_none() || self.mention_targets.borrow().is_empty()
+        {
             return None;
         }
         let wrap_width = self.paint_width(rect.width, rect.height);
@@ -1408,7 +1454,8 @@ impl MessageTextWidget {
                 run.glyphs
                     .iter()
                     .find(|g| {
-                        (META_MENTION_BASE..META_TIMESTAMP_BASE).contains(&g.metadata)
+                        (META_MENTION_BASE..META_TIMESTAMP_BASE)
+                            .contains(&g.metadata)
                             && x >= rect.x + g.x
                             && x < rect.x + g.x + g.w
                     })
@@ -1472,7 +1519,8 @@ impl MessageTextWidget {
         x: f32,
         y: f32,
     ) -> Option<(MentionTarget, AbsoluteRect)> {
-        if self.on_mention.is_none() || self.mention_targets.borrow().is_empty() {
+        if self.on_mention.is_none() || self.mention_targets.borrow().is_empty()
+        {
             return None;
         }
         let wrap_width = self.paint_width(rect.width, rect.height);
@@ -1489,7 +1537,8 @@ impl MessageTextWidget {
                     .glyphs
                     .iter()
                     .find(|g| {
-                        (META_MENTION_BASE..META_TIMESTAMP_BASE).contains(&g.metadata)
+                        (META_MENTION_BASE..META_TIMESTAMP_BASE)
+                            .contains(&g.metadata)
                             && x >= rect.x + g.x
                             && x < rect.x + g.x + g.w
                     })
@@ -1532,9 +1581,9 @@ impl MessageTextWidget {
 
     fn spoilers_hidden(&self) -> bool {
         !self.spoilers_shown.get()
-            && !self
-                .reveal_key()
-                .is_some_and(|key| REVEALED_SPOILERS.with(|set| set.borrow().contains(&key)))
+            && !self.reveal_key().is_some_and(|key| {
+                REVEALED_SPOILERS.with(|set| set.borrow().contains(&key))
+            })
     }
 
     fn reveal_spoilers(&self) {
@@ -1559,7 +1608,9 @@ impl MessageTextWidget {
                 y >= rect.y + run.line_top
                     && y < rect.y + run.line_top + run.line_height
                     && run.glyphs.iter().any(|g| {
-                        g.metadata == META_SPOILER && x >= rect.x + g.x && x < rect.x + g.x + g.w
+                        g.metadata == META_SPOILER
+                            && x >= rect.x + g.x
+                            && x < rect.x + g.x + g.w
                     })
             })
         })
@@ -1587,7 +1638,8 @@ impl MessageTextWidget {
                 run.glyphs
                     .iter()
                     .find(|g| {
-                        (META_LINK_BASE..META_MENTION_BASE).contains(&g.metadata)
+                        (META_LINK_BASE..META_MENTION_BASE)
+                            .contains(&g.metadata)
                             && x >= rect.x + g.x
                             && x < rect.x + g.x + g.w
                     })
@@ -1750,9 +1802,12 @@ fn paint_metadata_backgrounds(
     let mut i = 0;
     while i < glyphs.len() {
         let meta = glyphs[i].metadata;
-        let is_mention = (META_MENTION_BASE..META_TIMESTAMP_BASE).contains(&meta);
+        let is_mention =
+            (META_MENTION_BASE..META_TIMESTAMP_BASE).contains(&meta);
         if meta == META_NONE
-            || (meta >= META_EMOJI_BASE && !is_mention && meta < META_TIMESTAMP_BASE)
+            || (meta >= META_EMOJI_BASE
+                && !is_mention
+                && meta < META_TIMESTAMP_BASE)
         {
             i += 1;
             continue;
@@ -1783,13 +1838,17 @@ fn paint_metadata_backgrounds(
             paint.set_anti_alias(true);
             let pad = background_padding_for_metadata(meta) * scale;
             let bg_rect = Rect::from_xywh(
-                origin.0 + (x_min - background_padding_for_metadata(meta)) * scale,
+                origin.0
+                    + (x_min - background_padding_for_metadata(meta)) * scale,
                 origin.1 + run.line_top * scale,
                 (x_max - x_min) * scale + pad * 2.0,
                 run.line_height * scale,
             );
             let radius = background_radius_for_metadata(meta) * scale;
-            canvas.draw_rrect(RRect::new_rect_xy(bg_rect, radius, radius), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_xy(bg_rect, radius, radius),
+                &paint,
+            );
         }
         i = j;
     }
@@ -1834,7 +1893,8 @@ fn cover_spoilers(
                 run.line_height * scale,
             );
             let radius = background_radius_for_metadata(META_SPOILER) * scale;
-            canvas.draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
+            canvas
+                .draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
         }
     }
 }
@@ -1885,9 +1945,13 @@ impl Widget for MessageTextWidget {
         };
 
         let (w, h) = match (&self.measure_cache, self.cache_key) {
-            (Some(cache), Some(key)) => {
-                cache.get_or_insert_with(key, self.font_size, Weight::NORMAL, Some(width), compute)
-            }
+            (Some(cache), Some(key)) => cache.get_or_insert_with(
+                key,
+                self.font_size,
+                Weight::NORMAL,
+                Some(width),
+                compute,
+            ),
             _ => compute(),
         };
         Size {
@@ -2108,7 +2172,10 @@ impl Widget for MessageTextWidget {
 
             let run = runs
                 .iter()
-                .find(|r| local_y >= r.line_top && local_y < r.line_top + r.line_height)
+                .find(|r| {
+                    local_y >= r.line_top
+                        && local_y < r.line_top + r.line_height
+                })
                 .unwrap_or(if local_y < first.line_top {
                     first
                 } else {
@@ -2138,7 +2205,10 @@ impl Widget for MessageTextWidget {
                 .layout_runs()
                 .last()
                 .map_or(0, |run| {
-                    encode_cursor(run.line_i, run.glyphs.last().map_or(0, |g| g.end))
+                    encode_cursor(
+                        run.line_i,
+                        run.glyphs.last().map_or(0, |g| g.end),
+                    )
                 })
         })
     }
@@ -2175,7 +2245,10 @@ impl Widget for MessageTextWidget {
         self.with_buffer(wrap_width, |buffer, _| {
             let (line, _) = decode_cursor(offset);
             match buffer.lines.get(line) {
-                Some(l) => (encode_cursor(line, 0), encode_cursor(line, l.text().len())),
+                Some(l) => (
+                    encode_cursor(line, 0),
+                    encode_cursor(line, l.text().len()),
+                ),
                 None => (offset, offset),
             }
         })
@@ -2210,7 +2283,10 @@ impl Widget for MessageTextWidget {
                     text.len()
                 };
                 for (at, ch) in text.char_indices() {
-                    let selected = line >= start_line && line <= end_line && at >= from && at < to;
+                    let selected = line >= start_line
+                        && line <= end_line
+                        && at >= from
+                        && at < to;
                     if ch == '\u{FFFC}' {
                         if selected {
                             out.push_str(
@@ -2319,11 +2395,16 @@ impl Widget for MessageTextWidget {
                             let (Some(image), src) = (image, &src) else {
                                 continue;
                             };
-                            let target = self.font_size * self.emoji_scale * scale_factor;
+                            let target = self.font_size
+                                * self.emoji_scale
+                                * scale_factor;
                             let (box_x, box_w) = if self.emoji_in_box {
                                 (origin.0, rect.width * scale_factor)
                             } else {
-                                (origin.0 + glyph.x * scale_factor, glyph.w * scale_factor)
+                                (
+                                    origin.0 + glyph.x * scale_factor,
+                                    glyph.w * scale_factor,
+                                )
                             };
                             let box_y = origin.1 + run.line_top * scale_factor;
                             let box_h = run.line_height * scale_factor;
@@ -2335,7 +2416,9 @@ impl Widget for MessageTextWidget {
                             );
                             let mut paint = Paint::default();
                             paint.set_anti_alias(true);
-                            super::draw_atlas_tile(canvas, image, *src, dst, &paint);
+                            super::draw_atlas_tile(
+                                canvas, image, *src, dst, &paint,
+                            );
                             if let Some(next) = live
                                 .as_ref()
                                 .and_then(|f| f.next_frame_ms)
@@ -2343,7 +2426,10 @@ impl Widget for MessageTextWidget {
                                 crate_paint::animate_region_at(
                                     canvas,
                                     dst,
-                                    Instant::now() + Duration::from_millis(u64::from(next)),
+                                    Instant::now()
+                                        + Duration::from_millis(u64::from(
+                                            next,
+                                        )),
                                 );
                             }
                         }
@@ -2375,8 +2461,10 @@ impl Widget for MessageTextWidget {
             }
 
             let (px_w, px_h) = (
-                (rect.width * scale_factor).ceil() as i32 + 2 * super::text::LAYER_PAD,
-                (rect.height * scale_factor).ceil() as i32 + 2 * super::text::LAYER_PAD,
+                (rect.width * scale_factor).ceil() as i32
+                    + 2 * super::text::LAYER_PAD,
+                (rect.height * scale_factor).ceil() as i32
+                    + 2 * super::text::LAYER_PAD,
             );
             let key = super::text::LayerKey {
                 wrap: wrap_width.to_bits(),
@@ -2399,22 +2487,24 @@ impl Widget for MessageTextWidget {
                     && px_h <= super::text::MAX_LAYER_EDGE =>
                 {
                     let pad = super::text::LAYER_PAD as f32;
-                    let image = surfaces::raster_n32_premul((px_w, px_h)).map(|mut surface| {
-                        surface
-                            .canvas()
-                            .clear(Color::TRANSPARENT);
-                        let mut font_system = self.font_system.borrow_mut();
-                        draw_glyphs(
-                            surface.canvas(),
-                            &self.glyph_cache,
-                            &mut font_system,
-                            buffer,
-                            color,
-                            scale_factor,
-                            (pad, pad),
-                        );
-                        surface.image_snapshot()
-                    });
+                    let image = surfaces::raster_n32_premul((px_w, px_h)).map(
+                        |mut surface| {
+                            surface
+                                .canvas()
+                                .clear(Color::TRANSPARENT);
+                            let mut font_system = self.font_system.borrow_mut();
+                            draw_glyphs(
+                                surface.canvas(),
+                                &self.glyph_cache,
+                                &mut font_system,
+                                buffer,
+                                color,
+                                scale_factor,
+                                (pad, pad),
+                            );
+                            surface.image_snapshot()
+                        },
+                    );
                     if let Some(image) = &image {
                         *self.layer.borrow_mut() = Some((key, image.clone()));
                     }
@@ -2475,12 +2565,18 @@ impl Widget for MessageTextWidget {
                         run.line_height * scale_factor,
                     );
                     canvas.draw_rrect(
-                        RRect::new_rect_xy(bounds, 3.0 * scale_factor, 3.0 * scale_factor),
+                        RRect::new_rect_xy(
+                            bounds,
+                            3.0 * scale_factor,
+                            3.0 * scale_factor,
+                        ),
                         &wash,
                     );
                     for glyph in glyphs {
-                        let physical_glyph =
-                            glyph.physical((0., run.line_y * scale_factor), scale_factor);
+                        let physical_glyph = glyph.physical(
+                            (0., run.line_y * scale_factor),
+                            scale_factor,
+                        );
                         paint_glyph(
                             canvas,
                             &self.glyph_cache,
@@ -2509,9 +2605,10 @@ impl Widget for MessageTextWidget {
                         .glyphs
                         .iter()
                         .filter(|g| g.metadata == META_LINK_BASE + start);
-                    let (left, right) = glyphs.fold((f32::MAX, f32::MIN), |(l, r), g| {
-                        (l.min(g.x), r.max(g.x + g.w))
-                    });
+                    let (left, right) = glyphs
+                        .fold((f32::MAX, f32::MIN), |(l, r), g| {
+                            (l.min(g.x), r.max(g.x + g.w))
+                        });
                     if left < right {
                         let y = origin.1 + (run.line_y + 2.0) * scale_factor;
                         canvas.draw_rect(
@@ -2545,7 +2642,8 @@ fn draw_glyphs(
             if is_emoji_meta(glyph.metadata) {
                 continue;
             }
-            let physical_glyph = glyph.physical((0., run.line_y * scale_factor), scale_factor);
+            let physical_glyph =
+                glyph.physical((0., run.line_y * scale_factor), scale_factor);
             let glyph_color = glyph.color_opt.map_or(color, |c| c);
             paint_glyph(
                 canvas,

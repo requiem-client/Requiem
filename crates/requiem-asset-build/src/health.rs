@@ -82,7 +82,9 @@ async fn check_one(
                 url,
                 ok: false,
                 status,
-                detail: format!("size changed: expected {expected} bytes, now {actual}"),
+                detail: format!(
+                    "size changed: expected {expected} bytes, now {actual}"
+                ),
             };
         }
     }
@@ -94,7 +96,9 @@ async fn check_one(
     }
 }
 
-pub async fn check_urls(urls: BTreeMap<String, Option<u64>>) -> Result<Vec<UrlHealth>> {
+pub async fn check_urls(
+    urls: BTreeMap<String, Option<u64>>
+) -> Result<Vec<UrlHealth>> {
     let client = Client::builder()
         .user_agent("Mozilla/5.0 (requiem-asset-build health)")
         .timeout(Duration::from_secs(20))
@@ -113,7 +117,9 @@ pub async fn check_urls(urls: BTreeMap<String, Option<u64>>) -> Result<Vec<UrlHe
     }
     let mut out = Vec::new();
     while let Some(joined) = set.join_next().await {
-        out.push(joined.map_err(|e| Error::Invalid(format!("health check task failed: {e}")))?);
+        out.push(joined.map_err(|e| {
+            Error::Invalid(format!("health check task failed: {e}"))
+        })?);
     }
     out.sort_by(|a, b| a.url.cmp(&b.url));
     Ok(out)
@@ -150,7 +156,8 @@ mod tests {
                 tokio::spawn(async move {
                     let mut buf = [0u8; 1024];
                     let n = socket.read(&mut buf).await.unwrap_or(0);
-                    let request = String::from_utf8_lossy(&buf[..n]).to_string();
+                    let request =
+                        String::from_utf8_lossy(&buf[..n]).to_string();
                     let path = request
                         .split_whitespace()
                         .nth(1)

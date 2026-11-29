@@ -78,7 +78,9 @@ pub fn preview(
     let Some(message) = message else { return div() };
     let author = env.state.users.resolve(&message.author);
     let name = match ui::find_channel(&env.state, channel_id) {
-        Some((_, channel)) => message_list::author_display_name(&env.state, &channel, &author),
+        Some((_, channel)) => {
+            message_list::author_display_name(&env.state, &channel, &author)
+        }
         None => env.state.users.display_name(&author),
     };
     let image = author
@@ -113,7 +115,8 @@ pub fn preview(
                 .build(),
         );
     }
-    let mut avatar = ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
+    let mut avatar =
+        ui::user_avatar_props(author.id, &author.discriminator, &env.fonts);
     if let Some(image) = image {
         avatar = avatar.image(image);
     }

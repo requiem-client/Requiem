@@ -175,7 +175,9 @@ mod tests {
             )
             .is_none()
         );
-        assert!(CaptchaChallenge::from_body(&json!({"message": "nope"})).is_none());
+        assert!(
+            CaptchaChallenge::from_body(&json!({"message": "nope"})).is_none()
+        );
     }
 
     #[test]

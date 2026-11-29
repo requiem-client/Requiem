@@ -173,7 +173,10 @@ pub fn placeholder_for(
             .first()
             .and_then(|id| state.users.get(*id))
         {
-            return requiem_i18n::t!("search-search-server", name = user.username);
+            return requiem_i18n::t!(
+                "search-search-server",
+                name = user.username
+            );
         }
     }
     match channel.guild_id.and_then(|id| {
@@ -193,7 +196,8 @@ pub fn candidates(
     state: &AppState,
     channel: &Channel,
 ) -> Candidates {
-    let mut users: Vec<(u64, String, String, String, Option<String>)> = Vec::new();
+    let mut users: Vec<(u64, String, String, String, Option<String>)> =
+        Vec::new();
     let roster = channel
         .guild_id
         .map(|guild_id| {
@@ -262,7 +266,8 @@ pub fn candidates(
                         .into_iter()
                         .flatten()
                         .filter(|c| {
-                            !matches!(c.kind, 2 | 4 | 13) && state.can(c, Permissions::VIEW_CHANNEL)
+                            !matches!(c.kind, 2 | 4 | 13)
+                                && state.can(c, Permissions::VIEW_CHANNEL)
                         })
                         .collect();
                     list.sort_by_key(|c| (c.position.unwrap_or(0), c.id.get()));
@@ -293,9 +298,9 @@ impl ChipCtx {
             .by_guild
             .with_untracked(|by_guild| {
                 by_guild.values().find_map(|members| {
-                    members
-                        .get(&user_id)
-                        .map(|m| (m.user.discriminator.clone(), m.user.avatar.clone()))
+                    members.get(&user_id).map(|m| {
+                        (m.user.discriminator.clone(), m.user.avatar.clone())
+                    })
                 })
             })
     }
@@ -350,7 +355,9 @@ impl ActionEnv {
                         with_answer(&text, Some(keyword_end), pending, &answer)
                     }
 
-                    (None, Some(kind)) => with_answer(&text, None, kind, &answer),
+                    (None, Some(kind)) => {
+                        with_answer(&text, None, kind, &answer)
+                    }
                     (None, None) => text.clone(),
                 };
                 search.show_filters.set(false);
@@ -420,8 +427,10 @@ pub fn build_bar(
 
     let bar = {
         let (search, fonts, env) = (search.clone(), fonts.clone(), env.clone());
-        Node::reactive(move || build_bar_contents(&search, &fonts, &env, &placeholder))
-            .class(cls::BAR_FILL)
+        Node::reactive(move || {
+            build_bar_contents(&search, &fonts, &env, &placeholder)
+        })
+        .class(cls::BAR_FILL)
     };
 
     let mut wrap = div()
@@ -440,7 +449,9 @@ pub fn build_bar(
                 backend.clone(),
             );
             Node::reactive(move || {
-                build_popout(&state, &channel, &search, &fonts, &env, &images, &backend)
+                build_popout(
+                    &state, &channel, &search, &fonts, &env, &images, &backend,
+                )
             })
         };
         wrap = wrap.child(popout);
@@ -513,7 +524,9 @@ fn build_bar_contents(
             change_search.selected.set(NO_ROW);
             change_search.popout_open.set(true);
         })
-        .with_key_hook(move |key, _shift, text| handle_key(&key_search, &key_env, key, text));
+        .with_key_hook(move |key, _shift, text| {
+            handle_key(&key_search, &key_env, key, text)
+        });
         let mut node = Node::new("div", widget).class(cls::INPUT);
 
         if open {
@@ -535,9 +548,9 @@ fn build_bar_contents(
             .build()
             .child(icon(X_SMALL, TEXT_SECONDARY).class(cls::CLEAR_GLYPH))
     } else {
-        div()
-            .class(cls::ICON_WRAP)
-            .child(icon(MAGNIFYING_GLASS, TEXT_SECONDARY).class(cls::ICON_GLYPH))
+        div().class(cls::ICON_WRAP).child(
+            icon(MAGNIFYING_GLASS, TEXT_SECONDARY).class(cls::ICON_GLYPH),
+        )
     };
 
     div()
@@ -573,30 +586,39 @@ fn segment_nodes(
                 ),
             ];
             if let Some(answer) = &token.answer {
-                let avatar = matches!(token.kind, FilterKind::From | FilterKind::Mentions)
-                    .then(|| {
-                        answer
-                            .value
-                            .parse::<u64>()
-                            .ok()
-                            .and_then(|id| chips.avatar(id, fonts))
-                    })
-                    .flatten();
+                let avatar = matches!(
+                    token.kind,
+                    FilterKind::From | FilterKind::Mentions
+                )
+                .then(|| {
+                    answer
+                        .value
+                        .parse::<u64>()
+                        .ok()
+                        .and_then(|id| chips.avatar(id, fonts))
+                })
+                .flatten();
                 let mut chip = div().class(cls::ANSWER_CHIP);
                 chip = match avatar {
                     Some(avatar) => chip.child(avatar).child(
-                        TextProps::styled(answer.label.clone(), TextVariant::TEXT_SM_MEDIUM)
-                            .color(TEXT_STRONG)
-                            .line_clamp(1_u32)
-                            .build()
-                            .class(cls::ANSWER_CHIP_TEXT_AFTER_AVATAR),
+                        TextProps::styled(
+                            answer.label.clone(),
+                            TextVariant::TEXT_SM_MEDIUM,
+                        )
+                        .color(TEXT_STRONG)
+                        .line_clamp(1_u32)
+                        .build()
+                        .class(cls::ANSWER_CHIP_TEXT_AFTER_AVATAR),
                     ),
                     None => chip.child(
-                        TextProps::styled(answer.label.clone(), TextVariant::TEXT_SM_MEDIUM)
-                            .color(TEXT_STRONG)
-                            .line_clamp(1_u32)
-                            .build()
-                            .class(cls::ANSWER_CHIP_TEXT),
+                        TextProps::styled(
+                            answer.label.clone(),
+                            TextVariant::TEXT_SM_MEDIUM,
+                        )
+                        .color(TEXT_STRONG)
+                        .line_clamp(1_u32)
+                        .build()
+                        .class(cls::ANSWER_CHIP_TEXT),
                     ),
                 };
                 nodes.push(chip);
@@ -615,8 +637,11 @@ fn handle_key(
     let rows = search.actions.borrow().len();
     let active = is_active(search);
     match key {
-        NamedKey::ArrowDown | NamedKey::ArrowUp if rows > 0 && search.popout_open.peek() => {
-            let current = effective_selected(search.selected.peek(), active, rows);
+        NamedKey::ArrowDown | NamedKey::ArrowUp
+            if rows > 0 && search.popout_open.peek() =>
+        {
+            let current =
+                effective_selected(search.selected.peek(), active, rows);
             let next = match (current, key) {
                 (NO_ROW, NamedKey::ArrowDown) => 0,
                 (NO_ROW, _) => rows - 1,
@@ -627,16 +652,21 @@ fn handle_key(
             true
         }
         NamedKey::Enter => {
-            let current = effective_selected(search.selected.peek(), active, rows);
+            let current =
+                effective_selected(search.selected.peek(), active, rows);
             let picked = search
                 .actions
                 .borrow()
                 .get(current)
                 .cloned();
             match picked {
-                Some((action, kind)) if search.popout_open.peek() => env.run(action, kind),
+                Some((action, kind)) if search.popout_open.peek() => {
+                    env.run(action, kind)
+                }
 
-                _ if !search.query().is_empty() => env.run(ItemAction::Submit, None),
+                _ if !search.query().is_empty() => {
+                    env.run(ItemAction::Submit, None)
+                }
                 _ => {}
             }
             true
@@ -729,11 +759,17 @@ fn build_popout(
     let actions: Vec<(ItemAction, Option<FilterKind>)> = rows
         .iter()
         .filter_map(|row| match row {
-            PopoutRow::Item(item) => Some((item.action.clone(), answer_kind(item))),
+            PopoutRow::Item(item) => {
+                Some((item.action.clone(), answer_kind(item)))
+            }
             _ => None,
         })
         .collect();
-    let selected = effective_selected(search.selected.get(), is_active(search), actions.len());
+    let selected = effective_selected(
+        search.selected.get(),
+        is_active(search),
+        actions.len(),
+    );
     *search.actions.borrow_mut() = actions;
 
     let chips = ChipCtx {
@@ -753,7 +789,15 @@ fn build_popout(
             } => header_node(label, *clear_history, search),
             PopoutRow::Divider => div().class(cls::DIVIDER),
             PopoutRow::Item(item) => {
-                let node = item_node(item, index == selected, env, fonts, images, backend, &chips);
+                let node = item_node(
+                    item,
+                    index == selected,
+                    env,
+                    fonts,
+                    images,
+                    backend,
+                    &chips,
+                );
                 index += 1;
                 node
             }
@@ -781,7 +825,9 @@ fn header_node(
                 .extra_classes(vec![cls::CLEAR_HISTORY.to_string()])
                 .on_click(move || search.history.set(Vec::new()))
                 .build()
-                .child(icon(TRASH, TEXT_SECONDARY).class(cls::CLEAR_HISTORY_GLYPH)),
+                .child(
+                    icon(TRASH, TEXT_SECONDARY).class(cls::CLEAR_HISTORY_GLYPH),
+                ),
         );
     }
     header
@@ -801,10 +847,9 @@ fn item_node(
     if let Some((id, discriminator, avatar_hash)) = &item.avatar {
         let user_id = Id::<UserMarker>::new(*id);
         let mut avatar = ui::user_avatar_props(user_id, discriminator, fonts);
-        if let Some(image) = avatar_hash
-            .as_deref()
-            .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user_id, hash)))
-        {
+        if let Some(image) = avatar_hash.as_deref().and_then(|hash| {
+            images.get_or_decode_image(&backend.avatar_url(user_id, hash))
+        }) {
             avatar = avatar.image(image);
         }
         content.push(avatar.build().class(cls::ITEM_AVATAR));
@@ -819,19 +864,25 @@ fn item_node(
         }
         if !query.text.is_empty() {
             chip_row = chip_row.child(
-                TextProps::styled(query.text.clone(), TextVariant::TEXT_SM_SEMIBOLD)
-                    .color(TEXT_STRONG)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    query.text.clone(),
+                    TextVariant::TEXT_SM_SEMIBOLD,
+                )
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build(),
             );
         }
         let mut text = div().class(cls::ITEM_TEXT);
         if item.subtitle.is_some() {
             text = text.child(
-                TextProps::styled(item.title.clone(), TextVariant::TEXT_SM_MEDIUM)
-                    .color(TEXT_STRONG)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    item.title.clone(),
+                    TextVariant::TEXT_SM_MEDIUM,
+                )
+                .color(TEXT_STRONG)
+                .line_clamp(1_u32)
+                .build(),
             );
             if let Some((prefix, rest)) = &item.subtitle {
                 text = text.child(sub_row(prefix, rest));
@@ -873,7 +924,8 @@ fn item_node(
         content.push(text);
     }
 
-    let (env, action, kind) = (env.clone(), item.action.clone(), answer_kind(item));
+    let (env, action, kind) =
+        (env.clone(), item.action.clone(), answer_kind(item));
     let mut row = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::ITEM.to_string()])
@@ -897,10 +949,13 @@ fn sub_row(
         .build();
     if !prefix.is_empty() {
         row = row.child(
-            TextProps::styled(prefix.to_string(), TextVariant::TEXT_SM_SEMIBOLD)
-                .color(TEXT_SECONDARY)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                prefix.to_string(),
+                TextVariant::TEXT_SM_SEMIBOLD,
+            )
+            .color(TEXT_SECONDARY)
+            .line_clamp(1_u32)
+            .build(),
         );
     }
     row.child(
@@ -987,7 +1042,10 @@ pub fn calendar_panel(
     }
 
     let mut grid = div().class(cls::CAL_GRID);
-    let start = first - chrono::Duration::days(i64::from(first.weekday().num_days_from_sunday()));
+    let start = first
+        - chrono::Duration::days(i64::from(
+            first.weekday().num_days_from_sunday(),
+        ));
     for week in 0..6i64 {
         let mut row = div().class(cls::CAL_WEEK);
         for weekday in 0..7i64 {
@@ -1018,7 +1076,8 @@ pub fn calendar_panel(
                     .class(cls::CAL_DAY_DISABLED)
                     .child(label)
             } else {
-                let (on_pick, value) = (on_pick.clone(), date.format("%Y-%m-%d").to_string());
+                let (on_pick, value) =
+                    (on_pick.clone(), date.format("%Y-%m-%d").to_string());
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
                     .extra_classes(vec![cls::CAL_DAY.to_string()])
@@ -1097,7 +1156,8 @@ pub fn build_results(env: &ResultsEnv) -> Node {
     params.sort = sort;
     let key = results_key(&submitted, sort, page);
     let result: Option<query::QueryResult<SearchPage>> = env.http.map(|http| {
-        let (http, scope, fetch_params) = (http.clone(), submitted.scope, params.clone());
+        let (http, scope, fetch_params) =
+            (http.clone(), submitted.scope, params.clone());
         env.queries
             .query(&key, Duration::from_secs(30), move || async move {
                 search_api::search(&http, scope, &fetch_params, page).await
@@ -1159,7 +1219,9 @@ fn build_results_header(
     let search = env.search;
     let count_label = match (loading, failed, total) {
         (true, _, _) => String::new(),
-        (_, true, _) | (_, _, 0) => requiem_i18n::t!("search-no-results").to_string(),
+        (_, true, _) | (_, _, 0) => {
+            requiem_i18n::t!("search-no-results").to_string()
+        }
         (_, _, 1) => requiem_i18n::t!("search-1-result").to_string(),
         (_, _, n) => requiem_i18n::t!("search-n-results", count = n),
     };
@@ -1228,15 +1290,18 @@ fn build_sort_menu(env: &ResultsEnv) -> Node {
 }
 
 fn empty_state(message: &str) -> Node {
-    let lines = TextProps::styled(message.to_string(), TextVariant::TEXT_MD_MEDIUM)
-        .line_height(24.0_f32)
-        .color(TEXT_DEFAULT)
-        .center(true)
-        .build()
-        .class(cls::EMPTY_TEXT);
+    let lines =
+        TextProps::styled(message.to_string(), TextVariant::TEXT_MD_MEDIUM)
+            .line_height(24.0_f32)
+            .color(TEXT_DEFAULT)
+            .center(true)
+            .build()
+            .class(cls::EMPTY_TEXT);
     div()
         .class(cls::EMPTY)
-        .child(Node::new("div", search_art::NoResultsArt).class(cls::EMPTY_IMAGE))
+        .child(
+            Node::new("div", search_art::NoResultsArt).class(cls::EMPTY_IMAGE),
+        )
         .child(lines)
 }
 
@@ -1246,7 +1311,8 @@ fn build_results_list(
     page: &SearchPage,
 ) -> Node {
     let terms = submitted.query.terms();
-    let mut groups: BTreeMap<(i32, u64), (Option<Channel>, Vec<&Message>)> = BTreeMap::new();
+    let mut groups: BTreeMap<(i32, u64), (Option<Channel>, Vec<&Message>)> =
+        BTreeMap::new();
     for message in page.hits() {
         let channel = ui::find_channel(env.state, message.channel_id)
             .map(|(_, c)| c)
@@ -1290,7 +1356,8 @@ fn build_results_list(
             messages.first().map(|m| m.channel_id),
         ));
         for message in messages {
-            group = group.child(build_card(env, channel.as_ref(), message, &terms));
+            group =
+                group.child(build_card(env, channel.as_ref(), message, &terms));
         }
         list = list.child(group);
     }
@@ -1307,7 +1374,9 @@ fn channel_header(
 ) -> Node {
     let name = channel
         .and_then(|c| c.name.clone())
-        .unwrap_or_else(|| fallback_id.map_or_else(String::new, |id| id.to_string()));
+        .unwrap_or_else(|| {
+            fallback_id.map_or_else(String::new, |id| id.to_string())
+        });
     let mut row = div()
         .class(cls::CHANNEL_NAME_ROW)
         .child(
@@ -1412,7 +1481,8 @@ pub fn build_card(
     message: &Message,
     terms: &[String],
 ) -> Node {
-    let body = message_body(env, channel, message, terms, CARD_CONTENT_WIDTH, false);
+    let body =
+        message_body(env, channel, message, terms, CARD_CONTENT_WIDTH, false);
     let (jump, channel_id, message_id) =
         (env.search.on_jump.clone(), message.channel_id, message.id);
     let on_click = {
@@ -1425,10 +1495,13 @@ pub fn build_card(
         .on_click(move || (jump.borrow())(channel_id, message_id))
         .build()
         .child(
-            TextProps::styled(requiem_i18n::t!("search-jump"), TextVariant::TEXT_XS_MEDIUM)
-                .color(TEXT_DEFAULT)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                requiem_i18n::t!("search-jump"),
+                TextVariant::TEXT_XS_MEDIUM,
+            )
+            .color(TEXT_DEFAULT)
+            .line_clamp(1_u32)
+            .build(),
         );
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -1450,11 +1523,14 @@ pub fn message_body(
     let fonts = env.fonts;
     let author = env.state.users.resolve(&message.author);
     let name = match channel {
-        Some(channel) => message_list::author_display_name(env.state, channel, &author),
+        Some(channel) => {
+            message_list::author_display_name(env.state, channel, &author)
+        }
         None => env.state.users.display_name(&author),
     };
 
-    let mut avatar_props = ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
+    let mut avatar_props =
+        ui::user_avatar_props(message.author.id, &author.discriminator, fonts);
     if let Some(image) = author
         .avatar
         .as_deref()
@@ -1494,7 +1570,10 @@ pub fn message_body(
         body = body.child(avatar).child(header);
     }
     if !message.content.is_empty()
-        && !message_embed::should_hide_content(&message.content, &message.embeds)
+        && !message_embed::should_hide_content(
+            &message.content,
+            &message.embeds,
+        )
     {
         let (mentions, channels) = mention_maps(env, message, channel);
         body = body.child(message_text(MessageTextProps {
@@ -1513,87 +1592,90 @@ pub fn message_body(
         }));
     }
 
-    let accessories: Vec<Node> = message_embed::with_width_cap(content_width, || {
-        let menu_env = context_menus::MenuEnv {
-            backend: env.backend.clone(),
-            queries: env.queries.clone(),
-            http: env.http.cloned(),
-            images: env.images.clone(),
-            on_save: env.media_viewer.on_save.clone(),
-            own_user_id: env
-                .state
-                .users
-                .current
-                .with_untracked(|u| u.as_ref().map(|u| u.id)),
-            state: env.state.clone(),
-        };
+    let accessories: Vec<Node> =
+        message_embed::with_width_cap(content_width, || {
+            let menu_env = context_menus::MenuEnv {
+                backend: env.backend.clone(),
+                queries: env.queries.clone(),
+                http: env.http.cloned(),
+                images: env.images.clone(),
+                on_save: env.media_viewer.on_save.clone(),
+                own_user_id: env
+                    .state
+                    .users
+                    .current
+                    .with_untracked(|u| u.as_ref().map(|u| u.id)),
+                state: env.state.clone(),
+            };
 
-        let viewer_link = ViewerLink::for_message(
-            env.media_viewer,
-            message,
-            env.backend,
-            message.format_header_timestamp(),
-        )
-        .with_file_actions(context_menus::file_actions(&menu_env, message, None));
-        #[cfg(feature = "video")]
-        let media = message_embed::attachment_images(
-            &message.attachments,
-            env.images,
-            env.tick,
-            env.video_ctx,
-            Some(&viewer_link),
-        );
-        #[cfg(not(feature = "video"))]
-        let media = message_embed::attachment_images(
-            &message.attachments,
-            env.images,
-            env.tick,
-            None,
-            Some(&viewer_link),
-        );
-        let files = message_embed::file_cards(
-            &message.attachments,
-            !media.is_empty(),
-            Some(&viewer_link),
-            None,
-        );
-        #[cfg(feature = "video")]
-        let embeds = message_embed::embed_cards(
-            &message.embeds,
-            env.images,
-            env.backend,
-            env.tick,
-            env.video_ctx,
-            Some(&viewer_link),
-            None,
-            message.id.get() ^ (1 << 61),
-        );
-        #[cfg(not(feature = "video"))]
-        let embeds = message_embed::embed_cards(
-            &message.embeds,
-            env.images,
-            env.backend,
-            env.tick,
-            None,
-            Some(&viewer_link),
-            None,
-            message.id.get() ^ (1 << 61),
-        );
-        let components = message_components::cards(
-            message,
-            env.images,
-            env.backend,
-            env.tick,
-            Some(&viewer_link),
-            None,
-        );
-        media
-            .into_iter()
-            .chain(files)
-            .chain(embeds)
-            .chain(components)
-            .collect()
-    });
+            let viewer_link = ViewerLink::for_message(
+                env.media_viewer,
+                message,
+                env.backend,
+                message.format_header_timestamp(),
+            )
+            .with_file_actions(context_menus::file_actions(
+                &menu_env, message, None,
+            ));
+            #[cfg(feature = "video")]
+            let media = message_embed::attachment_images(
+                &message.attachments,
+                env.images,
+                env.tick,
+                env.video_ctx,
+                Some(&viewer_link),
+            );
+            #[cfg(not(feature = "video"))]
+            let media = message_embed::attachment_images(
+                &message.attachments,
+                env.images,
+                env.tick,
+                None,
+                Some(&viewer_link),
+            );
+            let files = message_embed::file_cards(
+                &message.attachments,
+                !media.is_empty(),
+                Some(&viewer_link),
+                None,
+            );
+            #[cfg(feature = "video")]
+            let embeds = message_embed::embed_cards(
+                &message.embeds,
+                env.images,
+                env.backend,
+                env.tick,
+                env.video_ctx,
+                Some(&viewer_link),
+                None,
+                message.id.get() ^ (1 << 61),
+            );
+            #[cfg(not(feature = "video"))]
+            let embeds = message_embed::embed_cards(
+                &message.embeds,
+                env.images,
+                env.backend,
+                env.tick,
+                None,
+                Some(&viewer_link),
+                None,
+                message.id.get() ^ (1 << 61),
+            );
+            let components = message_components::cards(
+                message,
+                env.images,
+                env.backend,
+                env.tick,
+                Some(&viewer_link),
+                None,
+            );
+            media
+                .into_iter()
+                .chain(files)
+                .chain(embeds)
+                .chain(components)
+                .collect()
+        });
     if !accessories.is_empty() {
         body = body.child(
             div()
@@ -1627,7 +1709,10 @@ fn build_pager(
     back = back.child(
         div()
             .class(cls::PAGER_END_INNER)
-            .child(icon(CHEVRON_SMALL_LEFT, TEXT_STRONG).class(cls::PAGER_CARET_LEFT))
+            .child(
+                icon(CHEVRON_SMALL_LEFT, TEXT_STRONG)
+                    .class(cls::PAGER_CARET_LEFT),
+            )
             .child(
                 TextProps::styled(
                     requiem_i18n::t!("search-previous"),
@@ -1661,7 +1746,10 @@ fn build_pager(
                 .line_clamp(1_u32)
                 .build(),
             )
-            .child(icon(CHEVRON_SMALL_RIGHT, TEXT_STRONG).class(cls::PAGER_CARET_RIGHT)),
+            .child(
+                icon(CHEVRON_SMALL_RIGHT, TEXT_STRONG)
+                    .class(cls::PAGER_CARET_RIGHT),
+            ),
     );
     if next_disabled {
         next = next.class(cls::PAGER_END_DISABLED);
@@ -1678,11 +1766,14 @@ fn build_pager(
                     .on_click(go(n))
                     .build()
                     .child(
-                        TextProps::styled(n.to_string(), TextVariant::TEXT_MD_SEMIBOLD)
-                            .line_height(16.0_f32)
-                            .color(if active { Color::WHITE } else { TEXT_STRONG })
-                            .line_clamp(1_u32)
-                            .build(),
+                        TextProps::styled(
+                            n.to_string(),
+                            TextVariant::TEXT_MD_SEMIBOLD,
+                        )
+                        .line_height(16.0_f32)
+                        .color(if active { Color::WHITE } else { TEXT_STRONG })
+                        .line_clamp(1_u32)
+                        .build(),
                     );
                 if active {
                     button = button.class(cls::PAGER_PAGE_ACTIVE);

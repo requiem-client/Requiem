@@ -221,9 +221,10 @@ pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
     } else {
         prefs::load().client_heartbeat_session
     };
-    let (session, write, changed) = sessions.touch(stored, active, now_ms(), || {
-        uuid::Uuid::new_v4().to_string()
-    });
+    let (session, write, changed) =
+        sessions.touch(stored, active, now_ms(), || {
+            uuid::Uuid::new_v4().to_string()
+        });
     let due = LAST_WRITE
         .lock()
         .map(|last| last.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)))
@@ -312,13 +313,15 @@ mod tests {
     #[test]
     fn a_session_lives_thirty_minutes_after_its_last_use() {
         let mut sessions = ClientSessions::default();
-        let (first, write, changed) = sessions.touch(None, true, 1_000, || "a".into());
+        let (first, write, changed) =
+            sessions.touch(None, true, 1_000, || "a".into());
         assert_eq!(
             (first.as_ref().map(|s| s.uuid.as_str()), write, changed),
             (Some("a"), true, true),
             "the first use announces a new session"
         );
-        let (same, _, changed) = sessions.touch(None, true, 1_000 + 10 * 60 * 1000, || "b".into());
+        let (same, _, changed) =
+            sessions.touch(None, true, 1_000 + 10 * 60 * 1000, || "b".into());
         assert_eq!((same.unwrap().uuid, changed), ("a".to_string(), false));
         let (renewed, _, changed) = sessions.touch(
             None,
@@ -334,23 +337,28 @@ mod tests {
     }
 
     #[test]
-    fn a_stored_session_from_the_last_launch_is_reused_if_young_and_dropped_if_not() {
+    fn a_stored_session_from_the_last_launch_is_reused_if_young_and_dropped_if_not()
+     {
         let stored = ClientSession {
             uuid: "old".into(),
             created_ms: 0,
             last_used_ms: 5_000,
         };
         let mut young = ClientSessions::default();
-        let (session, _, _) = young.touch(Some(stored.clone()), false, 6_000, || "new".into());
+        let (session, _, _) =
+            young.touch(Some(stored.clone()), false, 6_000, || "new".into());
         assert_eq!(
             session.map(|s| s.uuid),
             Some("old".to_string()),
             "backgrounded: it keeps what it had"
         );
         let mut stale = ClientSessions::default();
-        let (session, _, _) = stale.touch(Some(stored), false, 5_000 + SESSION_LIFETIME_MS, || {
-            "new".into()
-        });
+        let (session, _, _) = stale.touch(
+            Some(stored),
+            false,
+            5_000 + SESSION_LIFETIME_MS,
+            || "new".into(),
+        );
         assert_eq!(session, None, "backgrounded and expired: none");
     }
 

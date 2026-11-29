@@ -122,7 +122,8 @@ impl RateLimiter {
                     };
                 }
                 Gate::WaitUntil(at) => {
-                    time::sleep(at.saturating_duration_since(Instant::now())).await
+                    time::sleep(at.saturating_duration_since(Instant::now()))
+                        .await
                 }
                 Gate::WaitForProbe => time::sleep(PROBE_POLL).await,
             }
@@ -163,7 +164,8 @@ impl RateLimiter {
 
         if global {
             if let Some(retry_after) = retry_after {
-                inner.global_retry_after = Some(now + Duration::from_secs_f64(retry_after));
+                inner.global_retry_after =
+                    Some(now + Duration::from_secs_f64(retry_after));
             }
         }
 
@@ -183,7 +185,8 @@ impl RateLimiter {
     }
 }
 
-static URL_BLOCKS: Mutex<Option<HashMap<String, (Instant, Backoff)>>> = Mutex::new(None);
+static URL_BLOCKS: Mutex<Option<HashMap<String, (Instant, Backoff)>>> =
+    Mutex::new(None);
 
 pub fn block_url(
     url: &str,
@@ -195,7 +198,9 @@ pub fn block_url(
     let blocks = guard.get_or_insert_with(Default::default);
     let entry = blocks
         .entry(url.to_string())
-        .or_insert_with(|| (Instant::now(), Backoff::with_range(1_000, Some(60_000))));
+        .or_insert_with(|| {
+            (Instant::now(), Backoff::with_range(1_000, Some(60_000)))
+        });
     let minimum = Duration::from_secs_f64(
         retry_after_secs
             .unwrap_or(5.0)

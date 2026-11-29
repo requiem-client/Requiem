@@ -55,7 +55,11 @@ fn parse_row(item: &ListItem) -> Option<MemberListRow> {
     let member = item.member.as_ref()?;
     let presence = member.presence.as_ref();
     let status = presence
-        .map(|p| PresenceStatus::from_gateway(p.status.as_deref().unwrap_or_default()))
+        .map(|p| {
+            PresenceStatus::from_gateway(
+                p.status.as_deref().unwrap_or_default(),
+            )
+        })
         .unwrap_or_default();
 
     let custom_status = presence
@@ -105,13 +109,17 @@ impl MemberList {
                 }
 
                 ListOpKind::Insert => {
-                    if let (Some(i), Some(row)) = (op.index, op.item.as_ref().and_then(parse_row)) {
+                    if let (Some(i), Some(row)) =
+                        (op.index, op.item.as_ref().and_then(parse_row))
+                    {
                         let i = i.min(self.rows.len());
                         self.rows.insert(i, Some(row));
                     }
                 }
                 ListOpKind::Update => {
-                    if let (Some(i), Some(row)) = (op.index, op.item.as_ref().and_then(parse_row)) {
+                    if let (Some(i), Some(row)) =
+                        (op.index, op.item.as_ref().and_then(parse_row))
+                    {
                         self.set(i, Some(row));
                     }
                 }
@@ -180,7 +188,9 @@ impl MemberList {
     ) -> Option<CustomStatus> {
         self.loaded_rows()
             .find_map(|row| match row {
-                MemberListRow::Member(m) if m.member.user.id == user_id => m.custom_status.clone(),
+                MemberListRow::Member(m) if m.member.user.id == user_id => {
+                    m.custom_status.clone()
+                }
                 _ => None,
             })
     }
@@ -191,7 +201,9 @@ impl MemberList {
     ) -> Option<PresenceStatus> {
         self.loaded_rows()
             .find_map(|row| match row {
-                MemberListRow::Member(m) if m.member.user.id == user_id => Some(m.status),
+                MemberListRow::Member(m) if m.member.user.id == user_id => {
+                    Some(m.status)
+                }
                 _ => None,
             })
     }
@@ -226,7 +238,9 @@ mod tests {
             .iter()
             .map(|r| match r {
                 None => "_".to_string(),
-                Some(MemberListRow::Group { id, count }) => format!("g:{id}:{count}"),
+                Some(MemberListRow::Group { id, count }) => {
+                    format!("g:{id}:{count}")
+                }
                 Some(MemberListRow::Member(m)) => m.member.user.id.to_string(),
             })
             .collect()
@@ -299,7 +313,8 @@ mod tests {
     fn the_list_is_as_long_as_its_groups_say_and_unloaded_rows_are_holes() {
         let mut list = MemberList::default();
 
-        let mut items = vec![json!({ "group": { "id": "online", "count": 250 } })];
+        let mut items =
+            vec![json!({ "group": { "id": "online", "count": 250 } })];
         items.extend((1..100).map(|i| member(&i.to_string(), "online")));
         apply(
             &mut list,

@@ -168,7 +168,10 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
                     requiem_i18n::key!("settings-modal-data-privacy"),
                     SHIELD_LOCK,
                 ),
-                item(requiem_i18n::key!("settings-modal-authorized-apps"), APPS),
+                item(
+                    requiem_i18n::key!("settings-modal-authorized-apps"),
+                    APPS,
+                ),
                 item(requiem_i18n::key!("settings-modal-connections"), LINK),
                 item(requiem_i18n::key!("settings-modal-notifications"), BELL),
             ],
@@ -177,7 +180,10 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
             Some(requiem_i18n::key!("settings-modal-billing")),
             vec![
                 item(requiem_i18n::key!("settings-modal-nitro"), NITRO_WHEEL),
-                item(requiem_i18n::key!("settings-modal-server-boost"), BOOST_GEM),
+                item(
+                    requiem_i18n::key!("settings-modal-server-boost"),
+                    BOOST_GEM,
+                ),
                 item(
                     requiem_i18n::key!("settings-modal-subscriptions"),
                     SUBSCRIPTION,
@@ -189,7 +195,10 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
         (
             Some(requiem_i18n::key!("settings-modal-experience")),
             vec![
-                item(requiem_i18n::key!("settings-modal-voice-video"), MICROPHONE),
+                item(
+                    requiem_i18n::key!("settings-modal-voice-video"),
+                    MICROPHONE,
+                ),
                 NavItem {
                     key: requiem_i18n::key!("settings-modal-appearance"),
                     icon_path: PAINT_PALETTE,
@@ -200,7 +209,10 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
                     ACCESSIBILITY,
                 ),
                 item(requiem_i18n::key!("settings-modal-system"), KEYBOARD),
-                item(requiem_i18n::key!("settings-modal-language-time"), LANGUAGE),
+                item(
+                    requiem_i18n::key!("settings-modal-language-time"),
+                    LANGUAGE,
+                ),
             ],
         ),
         (
@@ -213,8 +225,14 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
         (
             None,
             vec![
-                item(requiem_i18n::key!("settings-modal-plugins"), PUZZLE_PIECE),
-                item(requiem_i18n::key!("settings-modal-app-updates"), DOWNLOAD),
+                item(
+                    requiem_i18n::key!("settings-modal-plugins"),
+                    PUZZLE_PIECE,
+                ),
+                item(
+                    requiem_i18n::key!("settings-modal-app-updates"),
+                    DOWNLOAD,
+                ),
             ],
         ),
         (
@@ -236,14 +254,19 @@ fn nav_sections() -> Vec<(Option<&'static str>, Vec<NavItem>)> {
 }
 
 const ACCOUNT_CATEGORY: &str = requiem_i18n::key!("settings-modal-account");
-const ACCESSIBILITY_CATEGORY: &str = requiem_i18n::key!("settings-modal-accessibility");
-const LANGUAGE_CATEGORY: &str = requiem_i18n::key!("settings-modal-language-time");
+const ACCESSIBILITY_CATEGORY: &str =
+    requiem_i18n::key!("settings-modal-accessibility");
+const LANGUAGE_CATEGORY: &str =
+    requiem_i18n::key!("settings-modal-language-time");
 const DEVELOPER_CATEGORY: &str = requiem_i18n::key!("settings-modal-developer");
 const PLUGINS_CATEGORY: &str = requiem_i18n::key!("settings-modal-plugins");
-const APP_UPDATES_CATEGORY: &str = requiem_i18n::key!("settings-modal-app-updates");
+const APP_UPDATES_CATEGORY: &str =
+    requiem_i18n::key!("settings-modal-app-updates");
 const VOICE_CATEGORY: &str = requiem_i18n::key!("settings-modal-voice-video");
-const NOTIFICATIONS_CATEGORY: &str = requiem_i18n::key!("settings-modal-notifications");
-const APPEARANCE_CATEGORY: &str = requiem_i18n::key!("settings-modal-appearance");
+const NOTIFICATIONS_CATEGORY: &str =
+    requiem_i18n::key!("settings-modal-notifications");
+const APPEARANCE_CATEGORY: &str =
+    requiem_i18n::key!("settings-modal-appearance");
 
 const ACCOUNT_SUBNAV: &[&str] = &[
     requiem_i18n::key!("settings-modal-account-info"),
@@ -259,7 +282,10 @@ pub fn build_logout_confirm(
     on_log_out: Rc<dyn Fn()>,
 ) -> Node {
     let settings_ui = settings_ui.clone();
-    let close = move || settings_ui.update(|ui| ui.logout_confirm = ui.logout_confirm.set(false));
+    let close = move || {
+        settings_ui
+            .update(|ui| ui.logout_confirm = ui.logout_confirm.set(false))
+    };
     ConfirmModalProps::new(
         requiem_i18n::t!("settings-modal-log-out"),
         requiem_i18n::t!("settings-modal-log-out"),
@@ -286,12 +312,15 @@ pub fn build(
     emoji_picker: &emoji_picker::EmojiPickerState,
 ) -> Node {
     let category = settings_ui.get().category;
-    let sidebar = build_sidebar(state, fonts, images, backend, &category, settings_ui);
+    let sidebar =
+        build_sidebar(state, fonts, images, backend, &category, settings_ui);
 
     let sub_page = settings_ui.get().sub_page;
 
     let page = match sub_page {
-        Some(SettingsSubPage::LoggedInDevices) => build_devices_page(state, queries, http),
+        Some(SettingsSubPage::LoggedInDevices) => {
+            build_devices_page(state, queries, http)
+        }
         None if category == super::profile_settings::PROFILES_CATEGORY => {
             super::profile_settings::build_page(
                 state,
@@ -308,13 +337,21 @@ pub fn build(
         None if category == ACCOUNT_CATEGORY => {
             build_account_page(state, settings_ui, queries, http)
         }
-        None if category == ACCESSIBILITY_CATEGORY => build_accessibility_page(),
-        None if category == APPEARANCE_CATEGORY => build_appearance_page(settings_ui),
-        None if category == VOICE_CATEGORY => voice_settings::build_page(settings_ui),
+        None if category == ACCESSIBILITY_CATEGORY => {
+            build_accessibility_page()
+        }
+        None if category == APPEARANCE_CATEGORY => {
+            build_appearance_page(settings_ui)
+        }
+        None if category == VOICE_CATEGORY => {
+            voice_settings::build_page(settings_ui)
+        }
         None if category == NOTIFICATIONS_CATEGORY => {
             super::notification_settings::build_page(settings_ui)
         }
-        None if category == APP_UPDATES_CATEGORY => super::update_settings::build_page(),
+        None if category == APP_UPDATES_CATEGORY => {
+            super::update_settings::build_page()
+        }
         None if category == LANGUAGE_CATEGORY => build_language_page(),
         None if category == DEVELOPER_CATEGORY => build_developer_page(),
         None if category == PLUGINS_CATEGORY => div()
@@ -331,10 +368,16 @@ pub fn build(
     };
 
     let content_page = if sub_page.is_none() && category == VOICE_CATEGORY {
-        voice_settings::scroll_view(settings_modal::SETTINGS_CONTENT_SCROLL, page)
+        voice_settings::scroll_view(
+            settings_modal::SETTINGS_CONTENT_SCROLL,
+            page,
+        )
     } else if sub_page.is_none() && category == NOTIFICATIONS_CATEGORY {
         voice_settings::on_leave();
-        super::notification_settings::scroll_view(settings_modal::SETTINGS_CONTENT_SCROLL, page)
+        super::notification_settings::scroll_view(
+            settings_modal::SETTINGS_CONTENT_SCROLL,
+            page,
+        )
     } else {
         voice_settings::on_leave();
 
@@ -357,17 +400,29 @@ pub fn build(
     let mut content = div()
         .class(settings_modal::SETTINGS_CONTENT)
         .children([
-            build_content_header(&category, sub_page, on_back, on_dismiss.clone()),
+            build_content_header(
+                &category,
+                sub_page,
+                on_back,
+                on_dismiss.clone(),
+            ),
             content_page,
         ]);
 
-    if sub_page.is_none() && category == super::profile_settings::PROFILES_CATEGORY {
+    if sub_page.is_none()
+        && category == super::profile_settings::PROFILES_CATEGORY
+    {
         content = content.child(
             div()
                 .class(profile_settings::BAR_WRAP)
                 .child(
-                    super::profile_settings::build_bottom_bar(state, settings_ui, queries, http)
-                        .class(profile_settings::BAR_HOST),
+                    super::profile_settings::build_bottom_bar(
+                        state,
+                        settings_ui,
+                        queries,
+                        http,
+                    )
+                    .class(profile_settings::BAR_HOST),
                 ),
         );
     }
@@ -394,8 +449,8 @@ pub(super) fn build_content_header(
 ) -> Node {
     let mut title_children: Vec<Node> = Vec::new();
     if let Some(back) = on_back {
-        let arrow =
-            icon(ARROW_SMALL_LEFT, TEXT_SECONDARY).class(settings_modal::SETTINGS_CLOSE_ICON);
+        let arrow = icon(ARROW_SMALL_LEFT, TEXT_SECONDARY)
+            .class(settings_modal::SETTINGS_CLOSE_ICON);
         title_children.push(
             ButtonProps::default()
                 .variant(ButtonVariant::Bare)
@@ -411,9 +466,12 @@ pub(super) fn build_content_header(
     match sub_page {
         Some(sub_page) => {
             title_children.push(
-                TextProps::styled(requiem_i18n::text(title), TextVariant::TEXT_MD_NORMAL)
-                    .color(TEXT_SECONDARY)
-                    .build(),
+                TextProps::styled(
+                    requiem_i18n::text(title),
+                    TextVariant::TEXT_MD_NORMAL,
+                )
+                .color(TEXT_SECONDARY)
+                .build(),
             );
             title_children.push(
                 TextProps::styled("/".to_string(), TextVariant::TEXT_MD_NORMAL)
@@ -421,16 +479,22 @@ pub(super) fn build_content_header(
                     .build(),
             );
             title_children.push(
-                TextProps::styled(sub_page.title().to_string(), TextVariant::TEXT_MD_MEDIUM)
-                    .color(TEXT_DEFAULT)
-                    .build(),
+                TextProps::styled(
+                    sub_page.title().to_string(),
+                    TextVariant::TEXT_MD_MEDIUM,
+                )
+                .color(TEXT_DEFAULT)
+                .build(),
             );
         }
         None => {
             title_children.push(
-                TextProps::styled(requiem_i18n::text(title), TextVariant::TEXT_MD_MEDIUM)
-                    .color(TEXT_STRONG)
-                    .build(),
+                TextProps::styled(
+                    requiem_i18n::text(title),
+                    TextVariant::TEXT_MD_MEDIUM,
+                )
+                .color(TEXT_STRONG)
+                .build(),
             );
         }
     }
@@ -438,8 +502,10 @@ pub(super) fn build_content_header(
         .class(settings_modal::SETTINGS_CONTENT_TITLE)
         .children(title_children);
 
-    let close_icon = icon(X_LARGE, TEXT_SECONDARY)
-        .classes([modal::MODAL_CLOSE_ICON, settings_modal::SETTINGS_CLOSE_ICON]);
+    let close_icon = icon(X_LARGE, TEXT_SECONDARY).classes([
+        modal::MODAL_CLOSE_ICON,
+        settings_modal::SETTINGS_CLOSE_ICON,
+    ]);
     let close_btn = ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![
@@ -485,7 +551,11 @@ fn build_account_page(
         &requiem_i18n::t!("settings-modal-edit"),
         settings_modal::SETTINGS_FIELD_ROW_USERNAME,
     ));
-    account_info_rows.push(build_email_row(email.as_deref(), revealed, settings_ui));
+    account_info_rows.push(build_email_row(
+        email.as_deref(),
+        revealed,
+        settings_ui,
+    ));
     account_info_rows.push(build_info_row(
         &requiem_i18n::t!("settings-modal-phone-number"),
         phone
@@ -579,7 +649,8 @@ fn build_leading_icon(
     path: Icon,
     color: Color,
 ) -> Node {
-    let glyph = icon(path, color).class(settings_modal::SETTINGS_INFO_ROW_LEADING_ICON);
+    let glyph =
+        icon(path, color).class(settings_modal::SETTINGS_INFO_ROW_LEADING_ICON);
     div()
         .class(settings_modal::SETTINGS_INFO_ROW_LEADING)
         .child(glyph)
@@ -597,7 +668,8 @@ fn build_section_group(
         .color(TEXT_STRONG)
         .build()
         .class(settings_modal::SETTINGS_SECTION_HEADING);
-    let heading_divider = div().class(settings_modal::SETTINGS_SECTION_HEADING_DIVIDER);
+    let heading_divider =
+        div().class(settings_modal::SETTINGS_SECTION_HEADING_DIVIDER);
     let rows_container = div()
         .class(settings_modal::SETTINGS_SECTION_ROWS)
         .children(rows);
@@ -617,7 +689,8 @@ fn build_unverified_email_banner() -> Node {
     .build();
 
     let body = TextProps::styled(
-        requiem_i18n::t!("settings-modal-please-check-your-email-and-follow").to_string(),
+        requiem_i18n::t!("settings-modal-please-check-your-email-and-follow")
+            .to_string(),
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -660,9 +733,10 @@ fn build_info_row_with_link(
     action_label: &str,
     column_class: &str,
 ) -> Node {
-    let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
-        .color(TEXT_STRONG)
-        .build();
+    let label_node =
+        TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
+            .color(TEXT_STRONG)
+            .build();
 
     let mut value_group_children = Vec::new();
     if !value.is_empty() {
@@ -752,14 +826,19 @@ fn build_devices_row(
     let trailing = match http {
         Some(http) => {
             let http = http.clone();
-            let result = queries.query_default::<SessionsResponse, _, RestError>(
-                SESSIONS_QUERY_KEY,
-                move || async move { auth::get_sessions(&http).await },
-            );
+            let result = queries
+                .query_default::<SessionsResponse, _, RestError>(
+                    SESSIONS_QUERY_KEY,
+                    move || async move { auth::get_sessions(&http).await },
+                );
             match (result.data.as_deref(), result.is_loading) {
-                (Some(sessions), _) => device_count_label(sessions.user_sessions.len()),
+                (Some(sessions), _) => {
+                    device_count_label(sessions.user_sessions.len())
+                }
                 (None, true) => String::new(),
-                (None, false) => requiem_i18n::t!("settings-modal-manage").to_string(),
+                (None, false) => {
+                    requiem_i18n::t!("settings-modal-manage").to_string()
+                }
             }
         }
 
@@ -772,7 +851,9 @@ fn build_devices_row(
     let on_click: Rc<dyn Fn()> = {
         let settings_ui = settings_ui.clone();
         Rc::new(move || {
-            settings_ui.update(|ui| ui.sub_page = Some(SettingsSubPage::LoggedInDevices));
+            settings_ui.update(|ui| {
+                ui.sub_page = Some(SettingsSubPage::LoggedInDevices)
+            });
         })
     };
 
@@ -799,7 +880,8 @@ fn build_devices_page(
     .color(TEXT_STRONG)
     .build();
     let description = TextProps::styled(
-        requiem_i18n::t!("settings-modal-these-are-all-the-devices-that").to_string(),
+        requiem_i18n::t!("settings-modal-these-are-all-the-devices-that")
+            .to_string(),
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(TEXT_SECONDARY)
@@ -835,7 +917,9 @@ fn build_devices_page(
             let (current, others): (Vec<_>, Vec<_>) = sessions
                 .user_sessions
                 .iter()
-                .partition(|s| current_hash.is_some_and(|hash| hash == s.id_hash));
+                .partition(|s| {
+                    current_hash.is_some_and(|hash| hash == s.id_hash)
+                });
 
             if let Some(session) = current.first() {
                 children.push(build_device_group(
@@ -851,8 +935,11 @@ fn build_devices_page(
                 let mut rows: Vec<Node> = others
                     .iter()
                     .map(|session| {
-                        let on_revoke =
-                            revoke_handler(queries, http, vec![session.id_hash.clone()]);
+                        let on_revoke = revoke_handler(
+                            queries,
+                            http,
+                            vec![session.id_hash.clone()],
+                        );
                         build_device_row(session, Some(on_revoke))
                     })
                     .collect();
@@ -867,7 +954,8 @@ fn build_devices_page(
         None => {
             children.push(
                 TextProps::styled(
-                    requiem_i18n::t!("settings-modal-loading-your-devices").to_string(),
+                    requiem_i18n::t!("settings-modal-loading-your-devices")
+                        .to_string(),
                     TextVariant::TEXT_MD_NORMAL,
                 )
                 .color(TEXT_SECONDARY)
@@ -893,9 +981,10 @@ fn revoke_handler(
     Rc::new(move || {
         let http = http.clone();
         let hashes = hashes.clone();
-        queries.mutate(vec![SESSIONS_QUERY_KEY.to_string()], move || async move {
-            auth::revoke_sessions(&http, &hashes).await
-        });
+        queries
+            .mutate(vec![SESSIONS_QUERY_KEY.to_string()], move || async move {
+                auth::revoke_sessions(&http, &hashes).await
+            });
     })
 }
 
@@ -903,9 +992,10 @@ fn build_device_group(
     label: &str,
     rows: Vec<Node>,
 ) -> Node {
-    let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_SEMIBOLD)
-        .color(TEXT_MUTED)
-        .build();
+    let label_node =
+        TextProps::styled(label.to_string(), TextVariant::TEXT_MD_SEMIBOLD)
+            .color(TEXT_MUTED)
+            .build();
     let list = StackProps::vertical()
         .gap(24)
         .full_width(false)
@@ -922,13 +1012,16 @@ fn build_device_row(
     session: &AuthSession,
     on_revoke: Option<Rc<dyn Fn()>>,
 ) -> Node {
-    let icon_node = icon(SCREEN, TEXT_DEFAULT).class(settings_modal::SETTINGS_DEVICE_ICON);
+    let icon_node =
+        icon(SCREEN, TEXT_DEFAULT).class(settings_modal::SETTINGS_DEVICE_ICON);
 
     let os = session
         .client_info
         .os
         .clone()
-        .unwrap_or_else(|| requiem_i18n::t!("settings-modal-unknown").to_string());
+        .unwrap_or_else(|| {
+            requiem_i18n::t!("settings-modal-unknown").to_string()
+        });
     let mut title_children = vec![
         TextProps::styled(os, TextVariant::TEXT_MD_SEMIBOLD)
             .color(TEXT_STRONG)
@@ -941,9 +1034,12 @@ fn build_device_row(
                 .build(),
         );
         title_children.push(
-            TextProps::styled(platform.to_string(), TextVariant::TEXT_MD_MEDIUM)
-                .color(TEXT_SECONDARY)
-                .build(),
+            TextProps::styled(
+                platform.to_string(),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .color(TEXT_SECONDARY)
+            .build(),
         );
     }
     let title = StackProps::horizontal()
@@ -956,22 +1052,27 @@ fn build_device_row(
         .client_info
         .location
         .clone()
-        .unwrap_or_else(|| requiem_i18n::t!("settings-modal-unknown-location").to_string());
-    let subtitle = TextProps::styled(subtitle_text, TextVariant::TEXT_SM_NORMAL)
-        .color(TEXT_MUTED)
-        .build();
+        .unwrap_or_else(|| {
+            requiem_i18n::t!("settings-modal-unknown-location").to_string()
+        });
+    let subtitle =
+        TextProps::styled(subtitle_text, TextVariant::TEXT_SM_NORMAL)
+            .color(TEXT_MUTED)
+            .build();
     let stack = div()
         .class(settings_modal::SETTINGS_DEVICE_STACK)
         .children([title, subtitle]);
 
     let mut row_children = vec![icon_node, stack];
     if let Some(on_revoke) = on_revoke {
-        let glyph =
-            icon(X_SMALL, TEXT_SECONDARY).class(settings_modal::SETTINGS_DEVICE_REVOKE_ICON);
+        let glyph = icon(X_SMALL, TEXT_SECONDARY)
+            .class(settings_modal::SETTINGS_DEVICE_REVOKE_ICON);
         row_children.push(
             ButtonProps::default()
                 .variant(ButtonVariant::Bare)
-                .extra_classes(vec![settings_modal::SETTINGS_DEVICE_REVOKE.to_string()])
+                .extra_classes(vec![
+                    settings_modal::SETTINGS_DEVICE_REVOKE.to_string(),
+                ])
                 .on_click(move || on_revoke())
                 .build()
                 .child(glyph),
@@ -984,9 +1085,11 @@ fn build_device_row(
 }
 
 fn build_older_devices_note() -> Node {
-    let icon_node = icon(SCREEN, TEXT_SECONDARY).class(settings_modal::SETTINGS_DEVICE_ICON);
+    let icon_node = icon(SCREEN, TEXT_SECONDARY)
+        .class(settings_modal::SETTINGS_DEVICE_ICON);
     let title = TextProps::styled(
-        requiem_i18n::t!("settings-modal-some-older-devices-may-not-be").to_string(),
+        requiem_i18n::t!("settings-modal-some-older-devices-may-not-be")
+            .to_string(),
         TextVariant::TEXT_MD_SEMIBOLD,
     )
     .color(TEXT_STRONG)
@@ -1024,7 +1127,8 @@ fn build_logout_all_section(
     sessions: &SessionsResponse,
 ) -> Node {
     let title = TextProps::styled(
-        requiem_i18n::t!("settings-modal-log-out-of-all-known-devices").to_string(),
+        requiem_i18n::t!("settings-modal-log-out-of-all-known-devices")
+            .to_string(),
         TextVariant::TEXT_MD_MEDIUM,
     )
     .color(TEXT_STRONG)
@@ -1046,7 +1150,10 @@ fn build_logout_all_section(
     let button_node = ButtonProps::default()
         .variant(ButtonVariant::CriticalPrimary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("settings-modal-log-out-all-known-devices").to_string())
+        .label(
+            requiem_i18n::t!("settings-modal-log-out-all-known-devices")
+                .to_string(),
+        )
         .on_click(move || on_click())
         .build();
 
@@ -1073,8 +1180,8 @@ thread_local! {
 
 fn build_accessibility_page() -> Node {
     let switch = Node::reactive(move || {
-        let (value, toggle) =
-            SMOOTH_SCROLLING.with(|(value, toggle)| (value.clone(), toggle.get()));
+        let (value, toggle) = SMOOTH_SCROLLING
+            .with(|(value, toggle)| (value.clone(), toggle.get()));
         let on = value.get();
         let state = toggle.set(on);
         SMOOTH_SCROLLING.with(|(_, toggle)| toggle.set(state));
@@ -1083,10 +1190,16 @@ fn build_accessibility_page() -> Node {
             value.set(on);
         })
         .label(requiem_i18n::t!("settings-modal-smooth-scrolling").to_string())
-        .description(requiem_i18n::t!("settings-modal-glide-when-you-scroll-with-the").to_string())
+        .description(
+            requiem_i18n::t!("settings-modal-glide-when-you-scroll-with-the")
+                .to_string(),
+        )
         .build()
     });
-    let section = build_section_group(&requiem_i18n::t!("settings-modal-scrolling"), vec![switch]);
+    let section = build_section_group(
+        &requiem_i18n::t!("settings-modal-scrolling"),
+        vec![switch],
+    );
     div()
         .class(settings_modal::SETTINGS_ACCOUNT_PAGE)
         .child(section)
@@ -1102,7 +1215,11 @@ fn build_appearance_page(settings_ui: &Signal<SettingsUiState>) -> Node {
     ]
     .into_iter()
     .map(|(value, label)| {
-        RadioOption::new(value, label.to_string(), ToggleState::new(current == value))
+        RadioOption::new(
+            value,
+            label.to_string(),
+            ToggleState::new(current == value),
+        )
     })
     .collect();
     let settings_ui = settings_ui.clone();
@@ -1133,7 +1250,8 @@ thread_local! {
 
 fn build_developer_page() -> Node {
     let switch = Node::reactive(move || {
-        let (value, toggle) = DEVELOPER_MODE.with(|(value, toggle)| (value.clone(), toggle.get()));
+        let (value, toggle) = DEVELOPER_MODE
+            .with(|(value, toggle)| (value.clone(), toggle.get()));
         let on = value.get();
         let state = toggle.set(on);
         DEVELOPER_MODE.with(|(_, toggle)| toggle.set(state));
@@ -1142,7 +1260,10 @@ fn build_developer_page() -> Node {
             value.set(on);
         })
         .label(requiem_i18n::t!("settings-modal-developer-mode").to_string())
-        .description(requiem_i18n::t!("settings-modal-developer-mode-description").to_string())
+        .description(
+            requiem_i18n::t!("settings-modal-developer-mode-description")
+                .to_string(),
+        )
         .build()
     });
     div()
@@ -1223,9 +1344,12 @@ fn build_language_page() -> Node {
     .selected(chosen)
     .open(ls::open().get())
     .build();
-    let language = FormItemProps::new(requiem_i18n::t!("settings-language-select"), select)
-        .description(requiem_i18n::t!("settings-language-description"))
-        .build();
+    let language = FormItemProps::new(
+        requiem_i18n::t!("settings-language-select"),
+        select,
+    )
+    .description(requiem_i18n::t!("settings-language-description"))
+    .build();
 
     let format = ls::time_format().get();
     let radio = |value: TimeFormat, label: String| {
@@ -1280,20 +1404,23 @@ fn pick_plugin_folder(install: &Signal<plugin_install::PluginInstallState>) {
     };
     match plugins::preview_dir(&dir) {
         Ok(preview) => plugin_install::open(install, preview),
-        Err(error) => {
-            context_menu::notify_failure(&requiem_i18n::t!("plugins-install-failed", error = error))
-        }
+        Err(error) => context_menu::notify_failure(&requiem_i18n::t!(
+            "plugins-install-failed",
+            error = error
+        )),
     }
 }
 
 fn build_unimplemented_page(category: &str) -> Node {
     let body = TextProps::styled(
-        requiem_i18n::t!("settings-modal-this-settings-page-hasn-t-been").to_string(),
+        requiem_i18n::t!("settings-modal-this-settings-page-hasn-t-been")
+            .to_string(),
         TextVariant::TEXT_MD_NORMAL,
     )
     .color(TEXT_SECONDARY)
     .build();
-    let section = build_section_group(&requiem_i18n::text(category), vec![body]);
+    let section =
+        build_section_group(&requiem_i18n::text(category), vec![body]);
     div()
         .class(settings_modal::SETTINGS_ACCOUNT_PAGE)
         .child(section)
@@ -1303,9 +1430,10 @@ fn build_link(
     label: &str,
     on_click: Rc<dyn Fn()>,
 ) -> Node {
-    let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_NORMAL)
-        .color(TEXT_LINK)
-        .build();
+    let label_node =
+        TextProps::styled(label.to_string(), TextVariant::TEXT_MD_NORMAL)
+            .color(TEXT_LINK)
+            .build();
     ButtonProps::default()
         .variant(ButtonVariant::Bare)
         .on_click(move || on_click())
@@ -1337,15 +1465,19 @@ fn build_chevron_row_with(
     trailing: &str,
     on_click: Option<Rc<dyn Fn()>>,
 ) -> Node {
-    let label_node = TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
-        .color(TEXT_STRONG)
-        .build();
+    let label_node =
+        TextProps::styled(label.to_string(), TextVariant::TEXT_MD_MEDIUM)
+            .color(TEXT_STRONG)
+            .build();
     let mut left_children = vec![label_node];
     if let Some(subtitle) = subtitle {
         left_children.push(
-            TextProps::styled(subtitle.to_string(), TextVariant::TEXT_SM_NORMAL)
-                .color(TEXT_SECONDARY)
-                .build(),
+            TextProps::styled(
+                subtitle.to_string(),
+                TextVariant::TEXT_SM_NORMAL,
+            )
+            .color(TEXT_SECONDARY)
+            .build(),
         );
     }
     let left = div()
@@ -1355,13 +1487,17 @@ fn build_chevron_row_with(
     let mut right_children = Vec::new();
     if !trailing.is_empty() {
         right_children.push(
-            TextProps::styled(trailing.to_string(), TextVariant::TEXT_MD_MEDIUM)
-                .color(TEXT_DEFAULT)
-                .build(),
+            TextProps::styled(
+                trailing.to_string(),
+                TextVariant::TEXT_MD_MEDIUM,
+            )
+            .color(TEXT_DEFAULT)
+            .build(),
         );
     }
     right_children.push(
-        icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY).class(settings_modal::SETTINGS_CHEVRON_ICON),
+        icon(CHEVRON_LARGE_RIGHT, TEXT_SECONDARY)
+            .class(settings_modal::SETTINGS_CHEVRON_ICON),
     );
     let right = div()
         .class(settings_modal::SETTINGS_INFO_ROW_RIGHT)
@@ -1443,7 +1579,8 @@ fn build_header(
         .clone()
         .unwrap_or_else(|| user.username.clone());
 
-    let mut avatar_props = ui::user_avatar_props(user.id, &user.discriminator, fonts);
+    let mut avatar_props =
+        ui::user_avatar_props(user.id, &user.discriminator, fonts);
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
@@ -1483,7 +1620,8 @@ fn build_header(
                 {
                     return;
                 }
-                ui.category = super::profile_settings::PROFILES_CATEGORY.to_string();
+                ui.category =
+                    super::profile_settings::PROFILES_CATEGORY.to_string();
                 ui.sub_page = None;
                 ui.email_revealed = false;
             });
@@ -1540,9 +1678,11 @@ fn build_section(
         children.push(build_nav_item(nav_item, category, settings_ui));
     }
 
-    let mut section_classes = vec![settings_modal::SETTINGS_NAV_SECTION.to_string()];
+    let mut section_classes =
+        vec![settings_modal::SETTINGS_NAV_SECTION.to_string()];
     if has_divider {
-        section_classes.push(settings_modal::SETTINGS_NAV_SECTION_DIVIDER.to_string());
+        section_classes
+            .push(settings_modal::SETTINGS_NAV_SECTION_DIVIDER.to_string());
     }
     div()
         .classes(section_classes)
@@ -1557,8 +1697,8 @@ fn build_nav_item(
     let is_active = nav_item.key == category;
     let text_color = if is_active { TEXT_STRONG } else { TEXT_MUTED };
 
-    let icon_node =
-        icon(nav_item.icon_path, text_color).class(settings_modal::SETTINGS_NAV_ITEM_ICON);
+    let icon_node = icon(nav_item.icon_path, text_color)
+        .class(settings_modal::SETTINGS_NAV_ITEM_ICON);
     let label_node = TextProps::styled(
         requiem_i18n::text(nav_item.key),
         TextVariant::TEXT_MD_MEDIUM,
@@ -1578,7 +1718,8 @@ fn build_nav_item(
         row_classes.push(settings_modal::SETTINGS_NAV_ITEM_ACTIVE.to_string());
     }
     if nav_item.key == LOG_OUT_LABEL {
-        row_classes.push(settings_modal::SETTINGS_NAV_ITEM_DESTRUCTIVE.to_string());
+        row_classes
+            .push(settings_modal::SETTINGS_NAV_ITEM_DESTRUCTIVE.to_string());
     }
 
     let mut row_children = vec![content];
@@ -1592,7 +1733,9 @@ fn build_nav_item(
         let settings_ui = settings_ui.clone();
         move || {
             if is_action_row {
-                settings_ui.update(|ui| ui.logout_confirm = ui.logout_confirm.set(true));
+                settings_ui.update(|ui| {
+                    ui.logout_confirm = ui.logout_confirm.set(true)
+                });
                 return;
             }
             settings_ui.update(|ui| {
@@ -1620,7 +1763,9 @@ fn build_nav_item(
     let item = if is_active && nav_item.key == ACCOUNT_CATEGORY {
         let active = ACCOUNT_SUBNAV
             .iter()
-            .position(|&key| key == requiem_i18n::key!("settings-modal-account-info"))
+            .position(|&key| {
+                key == requiem_i18n::key!("settings-modal-account-info")
+            })
             .unwrap_or(0);
         StackProps::vertical()
             .gap(0)
@@ -1631,8 +1776,9 @@ fn build_nav_item(
         let settings_ui = settings_ui.clone();
         let subnav = Node::reactive(move || {
             let settings_ui = settings_ui.clone();
-            let on_pick: Rc<dyn Fn(usize)> =
-                Rc::new(move |index| voice_settings::jump_to(index, || settings_ui.update(|_| {})));
+            let on_pick: Rc<dyn Fn(usize)> = Rc::new(move |index| {
+                voice_settings::jump_to(index, || settings_ui.update(|_| {}))
+            });
             build_subnav(
                 &voice_settings::SUBNAV,
                 voice_settings::active_subnav(),
@@ -1649,7 +1795,9 @@ fn build_nav_item(
         let subnav = Node::reactive(move || {
             let settings_ui = settings_ui.clone();
             let on_pick: Rc<dyn Fn(usize)> = Rc::new(move |index| {
-                super::notification_settings::jump_to(index, || settings_ui.update(|_| {}))
+                super::notification_settings::jump_to(index, || {
+                    settings_ui.update(|_| {})
+                })
             });
             build_subnav(
                 &super::notification_settings::SUBNAV,
@@ -1715,17 +1863,21 @@ fn build_subnav(
                 } else {
                     TEXT_MUTED
                 };
-                let row_text =
-                    TextProps::styled(requiem_i18n::text(key), TextVariant::TEXT_MD_NORMAL)
-                        .color(color)
-                        .build()
-                        .class(settings_modal::SETTINGS_SUBNAV_TEXT);
+                let row_text = TextProps::styled(
+                    requiem_i18n::text(key),
+                    TextVariant::TEXT_MD_NORMAL,
+                )
+                .color(color)
+                .build()
+                .class(settings_modal::SETTINGS_SUBNAV_TEXT);
                 match &on_pick {
                     Some(on_pick) => {
                         let on_pick = on_pick.clone();
                         ButtonProps::default()
                             .variant(ButtonVariant::Bare)
-                            .extra_classes(vec![settings_modal::SETTINGS_SUBNAV_ROW.to_string()])
+                            .extra_classes(vec![
+                                settings_modal::SETTINGS_SUBNAV_ROW.to_string(),
+                            ])
                             .on_click(move || on_pick(index))
                             .build()
                             .child(row_text)
@@ -1820,7 +1972,11 @@ mod wrap_tests {
             gateway_url: String::new(),
             cdn_base_url: String::new(),
         };
-        let images = ImageCache::new(runtime.handle().clone(), wreq::Client::new(), || {});
+        let images = ImageCache::new(
+            runtime.handle().clone(),
+            wreq::Client::new(),
+            || {},
+        );
         let queries = QueryClient::new(runtime.handle().clone(), || {});
         let state = AppState::new();
         state
@@ -1829,7 +1985,8 @@ mod wrap_tests {
             .set(Some(fake_user()));
         let settings_ui = signal(SettingsUiState::default());
 
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
@@ -1865,7 +2022,8 @@ mod wrap_tests {
         tree.mount(root, modal);
         cascade::apply_stylesheet(&mut tree, &shell::load_theme());
 
-        let mut surface = surfaces::raster_n32_premul((2000, 1600)).expect("raster surface");
+        let mut surface =
+            surfaces::raster_n32_premul((2000, 1600)).expect("raster surface");
 
         let mut seen = BTreeSet::new();
         let mut problems = Vec::new();
@@ -1878,8 +2036,8 @@ mod wrap_tests {
                 },
             );
             paint::paint(tree, surface.canvas());
-            let (lines, box_height) =
-                primitives::painted_lines_of(BODY).expect("the notice body was painted");
+            let (lines, box_height) = primitives::painted_lines_of(BODY)
+                .expect("the notice body was painted");
             let reserved_lines = (box_height / (14.0 * 1.2)).round() as usize;
             seen.insert((reserved_lines, lines));
             if lines != reserved_lines {
@@ -1957,7 +2115,8 @@ mod composer_fuzz_tests {
 
     #[test]
     fn random_sessions_never_panic() {
-        let font_system = Rc::new(RefCell::new(font_system::make_font_system()));
+        let font_system =
+            Rc::new(RefCell::new(font_system::make_font_system()));
         let glyph_cache = Rc::new(GlyphCache::new(16 * 1024 * 1024));
         let widget = TextInputWidget::new(
             String::new(),
@@ -1977,7 +2136,8 @@ mod composer_fuzz_tests {
         .with_vertical_padding(17.0)
         .with_insets(12.0, 12.0)
         .with_popup_outset(48.0, 8.0);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let mut style = ComputedStyle::default();
         style.layout.size = Size {
             width: taffy::Dimension::length(500.0),
@@ -1987,7 +2147,8 @@ mod composer_fuzz_tests {
         style.layout.margin.left = taffy::LengthPercentageAuto::length(60.0);
         let id = tree.add_child(tree.root, "div", Box::new(widget), style);
         tree.focused = Some(id);
-        let mut surface = surfaces::raster_n32_premul((700, 700)).expect("surface");
+        let mut surface =
+            surfaces::raster_n32_premul((700, 700)).expect("surface");
         let chars = [
             ":",
             "s",
@@ -2026,17 +2187,18 @@ mod composer_fuzz_tests {
                         }
                     };
                     log.push(format!("{mouse:?}"));
-                    let result = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                        paint::dispatch_event(&mut tree, &mouse);
-                        layout::compute_layout(
-                            &mut tree,
-                            Size {
-                                width: AvailableSpace::Definite(700.0),
-                                height: AvailableSpace::Definite(700.0),
-                            },
-                        );
-                        paint::paint(&mut tree, surface.canvas());
-                    }));
+                    let result =
+                        panic::catch_unwind(panic::AssertUnwindSafe(|| {
+                            paint::dispatch_event(&mut tree, &mouse);
+                            layout::compute_layout(
+                                &mut tree,
+                                Size {
+                                    width: AvailableSpace::Definite(700.0),
+                                    height: AvailableSpace::Definite(700.0),
+                                },
+                            );
+                            paint::paint(&mut tree, surface.canvas());
+                        }));
                     if let Err(panic) = result {
                         let msg = panic
                             .downcast_ref::<String>()
@@ -2083,17 +2245,18 @@ mod composer_fuzz_tests {
                         shift: rng.next().is_multiple_of(4),
                     }
                 };
-                let result = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                    paint::dispatch_key_event(&mut tree, &event);
-                    layout::compute_layout(
-                        &mut tree,
-                        Size {
-                            width: AvailableSpace::Definite(700.0),
-                            height: AvailableSpace::Definite(700.0),
-                        },
-                    );
-                    paint::paint(&mut tree, surface.canvas());
-                }));
+                let result =
+                    panic::catch_unwind(panic::AssertUnwindSafe(|| {
+                        paint::dispatch_key_event(&mut tree, &event);
+                        layout::compute_layout(
+                            &mut tree,
+                            Size {
+                                width: AvailableSpace::Definite(700.0),
+                                height: AvailableSpace::Definite(700.0),
+                            },
+                        );
+                        paint::paint(&mut tree, surface.canvas());
+                    }));
                 if let Err(panic) = result {
                     let msg = panic
                         .downcast_ref::<String>()

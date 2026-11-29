@@ -129,7 +129,8 @@ impl Manifest {
                     (out.builds.len() - 1) as u32
                 });
             let mut kind = entry.kind.clone();
-            if let EntryKind::SvgComponent { chunk, .. } | EntryKind::Text { chunk, .. } = &mut kind
+            if let EntryKind::SvgComponent { chunk, .. }
+            | EntryKind::Text { chunk, .. } = &mut kind
             {
                 let source_chunk = &source.chunks[*chunk as usize];
                 *chunk = *chunks

@@ -123,7 +123,9 @@ fn fixed64s(field: &Field<'_>) -> Vec<u64> {
     match field.payload {
         Some(packed) => packed
             .chunks_exact(8)
-            .map(|c| u64::from_le_bytes(c.try_into().expect("chunk is 8 bytes")))
+            .map(|c| {
+                u64::from_le_bytes(c.try_into().expect("chunk is 8 bytes"))
+            })
             .collect(),
         None => fixed64(field).into_iter().collect(),
     }
@@ -301,9 +303,9 @@ fn status_patch(
     put_bytes(&mut string_value, 1, status.as_str().as_bytes());
     let mut status_settings = Vec::new();
     put_bytes(&mut status_settings, FIELD_STATUS, &string_value);
-    for field in
-        fields(existing).filter(|f| f.number != FIELD_STATUS && f.number != FIELD_STATUS_EXPIRES_AT)
-    {
+    for field in fields(existing).filter(|f| {
+        f.number != FIELD_STATUS && f.number != FIELD_STATUS_EXPIRES_AT
+    }) {
         status_settings.extend_from_slice(field.raw);
     }
 
@@ -423,7 +425,8 @@ mod tests {
         let mut settings = Vec::new();
         put_bytes(&mut settings, FIELD_GUILD_FOLDERS, &message);
 
-        let decoded = guild_folders_from_base64(&STANDARD.encode(&settings)).expect("folders");
+        let decoded = guild_folders_from_base64(&STANDARD.encode(&settings))
+            .expect("folders");
         assert_eq!(
             decoded,
             GuildFolderSettings {

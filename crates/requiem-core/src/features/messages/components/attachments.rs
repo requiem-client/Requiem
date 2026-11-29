@@ -106,7 +106,8 @@ pub fn file_kind(filename: &str) -> FileKind {
         return FileKind::Webcode;
     }
     if ends(&[
-        "png", "jpg", "jpeg", "gif", "webp", "bmp", "apng", "avif", "tif", "tiff", "ico", "heic",
+        "png", "jpg", "jpeg", "gif", "webp", "bmp", "apng", "avif", "tif",
+        "tiff", "ico", "heic",
     ]) {
         return FileKind::Image;
     }
@@ -178,7 +179,8 @@ pub fn file_kind(filename: &str) -> FileKind {
     ]) {
         FileKind::Code
     } else if ends(&[
-        "txt", "rtf", "doc", "docx", "md", "pages", "ppt", "pptx", "pptm", "key", "log",
+        "txt", "rtf", "doc", "docx", "md", "pages", "ppt", "pptx", "pptm",
+        "key", "log",
     ]) {
         FileKind::Document
     } else if ends(&["xls", "xlsx", "numbers", "csv"]) {
@@ -223,7 +225,8 @@ pub fn icon_image(kind: FileKind) -> Option<Image> {
             .borrow_mut()
             .entry(kind)
             .or_insert_with(|| {
-                icon_asset(kind).and_then(|name| ui::asset_svg(name, ICON_PX.0, ICON_PX.1))
+                icon_asset(kind)
+                    .and_then(|name| ui::asset_svg(name, ICON_PX.0, ICON_PX.1))
             })
             .clone()
     })
@@ -276,7 +279,8 @@ impl PendingAttachment {
             filename: self.filename.clone(),
             size: self.size,
             spoiler: self.spoiler,
-            description: Some(self.description.clone()).filter(|d| !d.trim().is_empty()),
+            description: Some(self.description.clone())
+                .filter(|d| !d.trim().is_empty()),
             uploaded_filename: self.uploaded_filename.clone(),
         }
     }
@@ -428,9 +432,10 @@ impl AttachmentsState {
         let mut result = AddResult::default();
         let mut added = Vec::new();
         for path in paths {
-            let filename = path
-                .file_name()
-                .map_or_else(|| "file".to_string(), |n| n.to_string_lossy().into_owned());
+            let filename = path.file_name().map_or_else(
+                || "file".to_string(),
+                |n| n.to_string_lossy().into_owned(),
+            );
             let metadata = match fs::metadata(&path) {
                 Ok(m) if m.is_file() && m.len() == 0 => {
                     result.empty.push(filename);
@@ -455,9 +460,13 @@ impl AttachmentsState {
             .map(|(path, filename, size)| {
                 let kind = file_kind(&filename);
                 let thumbnail = match kind {
-                    FileKind::Image if size <= MAX_THUMBNAIL_BYTES => fs::read(&path)
-                        .ok()
-                        .and_then(|bytes| Image::from_encoded(skia_safe::Data::new_copy(&bytes))),
+                    FileKind::Image if size <= MAX_THUMBNAIL_BYTES => {
+                        fs::read(&path).ok().and_then(|bytes| {
+                            Image::from_encoded(skia_safe::Data::new_copy(
+                                &bytes,
+                            ))
+                        })
+                    }
                     FileKind::Video => video_thumbnail(&path),
                     _ => None,
                 };
@@ -652,7 +661,8 @@ impl AttachmentsState {
         }
         let created_ms = time::now_ms() as i64;
 
-        let nonce = time::snowflake_at(created_ms) | (self.next_id() & 0x3F_FFFF);
+        let nonce =
+            time::snowflake_at(created_ms) | (self.next_id() & 0x3F_FFFF);
         let uploads: Vec<UploadFile> = files
             .iter()
             .map(PendingAttachment::to_upload)
@@ -857,7 +867,10 @@ impl TrayViewer {
         let bytes = match fs::read(&file.path) {
             Ok(bytes) => bytes,
             Err(err) => {
-                log::warn!("can't open {} in the viewer: {err}", file.path.display());
+                log::warn!(
+                    "can't open {} in the viewer: {err}",
+                    file.path.display()
+                );
                 return;
             }
         };
@@ -884,7 +897,8 @@ impl TrayViewer {
             placeholder: None,
             filename: Some(file.filename.clone()),
             size: Some(file.size),
-            alt: Some(file.description.clone()).filter(|d| !d.trim().is_empty()),
+            alt: Some(file.description.clone())
+                .filter(|d| !d.trim().is_empty()),
             author: None,
             is_attachment: false,
             zoom_only: true,
@@ -919,7 +933,9 @@ pub fn build_tray(
             .children(
                 files
                     .iter()
-                    .map(|file| build_card(&state, channel, file, viewer.as_ref()))
+                    .map(|file| {
+                        build_card(&state, channel, file, viewer.as_ref())
+                    })
                     .collect::<Vec<_>>(),
             )
     })
@@ -960,13 +976,17 @@ fn write_pasted_png(
         skia_safe::AlphaType::Unpremul,
         None,
     );
-    let image =
-        skia_safe_images::raster_from_data(&info, skia_safe::Data::new_copy(rgba), width * 4)?;
+    let image = skia_safe_images::raster_from_data(
+        &info,
+        skia_safe::Data::new_copy(rgba),
+        width * 4,
+    )?;
     let png = image.encode(None, skia_safe::EncodedImageFormat::PNG, 100)?;
     let nanos = SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos());
-    let dir = env::temp_dir().join(format!("discord-paste-{}-{nanos}", process::id()));
+    let dir = env::temp_dir()
+        .join(format!("discord-paste-{}-{nanos}", process::id()));
     fs::create_dir_all(&dir).ok()?;
     let path = dir.join("image.png");
     fs::write(&path, png.as_bytes()).ok()?;
@@ -985,9 +1005,15 @@ pub fn build_drop_overlay(
         }
 
         let title = match (&channel_name, state.shift_held.get()) {
-            (_, true) => requiem_i18n::t!("attachments-insta-upload-mode").to_string(),
-            (Some(name), false) => requiem_i18n::t!("attachments-upload-to-channel", name = name),
-            (None, false) => requiem_i18n::t!("attachments-upload-to").to_string(),
+            (_, true) => {
+                requiem_i18n::t!("attachments-insta-upload-mode").to_string()
+            }
+            (Some(name), false) => {
+                requiem_i18n::t!("attachments-upload-to-channel", name = name)
+            }
+            (None, false) => {
+                requiem_i18n::t!("attachments-upload-to").to_string()
+            }
         };
         let white = Color::WHITE;
         let heading = TextProps::new(title, 22.0_f32)
@@ -998,7 +1024,9 @@ pub fn build_drop_overlay(
             .build()
             .class(css::DROP_TITLE);
         let instructions = TextProps::styled(
-            requiem_i18n::t!("attachments-you-can-add-comments-before-uploading"),
+            requiem_i18n::t!(
+                "attachments-you-can-add-comments-before-uploading"
+            ),
             TextVariant::TEXT_XS_NORMAL,
         )
         .color(white)
@@ -1010,8 +1038,10 @@ pub fn build_drop_overlay(
                 .class(class)
                 .child(Node::new(
                     "div",
-                    ImageWidget::new(ui::asset_svg(asset, ICON_PX.0, ICON_PX.1))
-                        .with_intrinsic_size(72.0, 96.0),
+                    ImageWidget::new(ui::asset_svg(
+                        asset, ICON_PX.0, ICON_PX.1,
+                    ))
+                    .with_intrinsic_size(72.0, 96.0),
                 ))
         };
 
@@ -1090,7 +1120,8 @@ fn build_card(
 ) -> Node {
     let media = match &file.thumbnail {
         Some(image) => {
-            let (w, h) = thumbnail_size(image.width() as f32, image.height() as f32);
+            let (w, h) =
+                thumbnail_size(image.width() as f32, image.height() as f32);
             let mut thumb = Node::new(
                 "div",
                 ImageWidget::new(Some(image.clone())).with_intrinsic_size(w, h),
@@ -1108,11 +1139,14 @@ fn build_card(
             }
 
             // Videos only borrow a frame for the card; the image viewer can't open the file.
-            if let Some(viewer) = viewer.filter(|_| file.kind == FileKind::Image) {
+            if let Some(viewer) =
+                viewer.filter(|_| file.kind == FileKind::Image)
+            {
                 let (viewer, file) = (viewer.clone(), file.clone());
                 holder = Node::new(
                     "div",
-                    ClickAreaWidget::new().with_on_click(move || viewer.open(&file)),
+                    ClickAreaWidget::new()
+                        .with_on_click(move || viewer.open(&file)),
                 )
                 .child(holder);
             }
@@ -1125,7 +1159,8 @@ fn build_card(
                 .class(css::ATTACHMENT_ICON_BOX)
                 .child(Node::new(
                     "div",
-                    ImageWidget::new(card_icon(file.kind)).with_intrinsic_size(72.0, 96.0),
+                    ImageWidget::new(card_icon(file.kind))
+                        .with_intrinsic_size(72.0, 96.0),
                 ));
             if file.spoiler {
                 let tag = TextProps::styled(
@@ -1147,10 +1182,11 @@ fn build_card(
             icon_box
         }
     };
-    let filename = TextProps::styled(file.filename.clone(), TextVariant::TEXT_SM_NORMAL)
-        .color(TEXT_DEFAULT)
-        .build()
-        .class(css::ATTACHMENT_FILENAME);
+    let filename =
+        TextProps::styled(file.filename.clone(), TextVariant::TEXT_SM_NORMAL)
+            .color(TEXT_DEFAULT)
+            .build()
+            .class(css::ATTACHMENT_FILENAME);
 
     let id = file.id;
     let spoiler = {
@@ -1213,20 +1249,21 @@ pub fn build_modify_modal(
     state: &AttachmentsState,
     open: ToggleState,
 ) -> Option<Node> {
-    let (thumbnail, kind) = match (state.modify.sent.get(), state.modify.target.peek()) {
-        (Some(name), _) => (None, file_kind(&name)),
-        (None, Some((channel, id))) => {
-            let file = state.pending.with_untracked(|all| {
-                all.get(&channel).and_then(|list| {
-                    list.iter()
-                        .find(|a| a.id == id)
-                        .cloned()
-                })
-            })?;
-            (file.thumbnail.clone(), file.kind)
-        }
-        (None, None) => return None,
-    };
+    let (thumbnail, kind) =
+        match (state.modify.sent.get(), state.modify.target.peek()) {
+            (Some(name), _) => (None, file_kind(&name)),
+            (None, Some((channel, id))) => {
+                let file = state.pending.with_untracked(|all| {
+                    all.get(&channel).and_then(|list| {
+                        list.iter()
+                            .find(|a| a.id == id)
+                            .cloned()
+                    })
+                })?;
+                (file.thumbnail.clone(), file.kind)
+            }
+            (None, None) => return None,
+        };
 
     let preview = match &thumbnail {
         Some(image) => {
@@ -1248,7 +1285,10 @@ pub fn build_modify_modal(
         )
         .class(css::MODIFY_PREVIEW),
     };
-    let input = |text: String, placeholder: &str, multiline: bool, sink: Rc<RefCell<String>>| {
+    let input = |text: String,
+                 placeholder: &str,
+                 multiline: bool,
+                 sink: Rc<RefCell<String>>| {
         let props = TextInputProps::new()
             .text(text)
             .placeholder(placeholder.to_string())
@@ -1261,7 +1301,8 @@ pub fn build_modify_modal(
         } else {
             let save = state.clone();
 
-            let just_opened = open.on && open.changed_at.elapsed() < Duration::from_millis(500);
+            let just_opened = open.on
+                && open.changed_at.elapsed() < Duration::from_millis(500);
             props
                 .autofocus(just_opened)
                 .on_submit(move |_text: String| save.save_modify())
@@ -1286,7 +1327,10 @@ pub fn build_modify_modal(
     if kind == FileKind::Image {
         body = body.child(
             FormItemProps::default()
-                .title(requiem_i18n::t!("attachments-description-alt-text").to_string())
+                .title(
+                    requiem_i18n::t!("attachments-description-alt-text")
+                        .to_string(),
+                )
                 .children(input(
                     state
                         .modify
@@ -1397,7 +1441,8 @@ mod tests {
         tag: &str,
         names: &[&str],
     ) -> (PathBuf, Vec<PathBuf>) {
-        let dir = env::temp_dir().join(format!("attachments-test-{}-{tag}", process::id()));
+        let dir = env::temp_dir()
+            .join(format!("attachments-test-{}-{tag}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let paths = names
             .iter()
@@ -1477,7 +1522,8 @@ mod tests {
             FileKind::Audio,
             FileKind::Unknown,
         ] {
-            let image = icon_image(kind).unwrap_or_else(|| panic!("{kind:?} icon should decode"));
+            let image = icon_image(kind)
+                .unwrap_or_else(|| panic!("{kind:?} icon should decode"));
             assert_eq!((image.width(), image.height()), (144, 192), "{kind:?}");
         }
         assert!(icon_image(FileKind::Image).is_none());
@@ -1602,8 +1648,11 @@ mod tests {
         assert_eq!(files.len(), 2);
         assert!(files[0].spoiler);
         assert_eq!(
-            s.uploads
-                .with_untracked(|u| (u.len(), u[0].content.clone(), u[0].total)),
+            s.uploads.with_untracked(|u| (
+                u.len(),
+                u[0].content.clone(),
+                u[0].total
+            )),
             (1, "hi".to_string(), 8)
         );
         assert!(nonce > 1 << 22, "snowflake-shaped");
@@ -1708,14 +1757,18 @@ mod tests {
         let channel = Id::new(7);
         let (dir, paths) = temp_files("layout", &["a.txt", "b.zip"]);
         s.add_paths(channel, paths);
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
             .push("root".to_string());
         tree.mount(root, build_tray(&s, channel, None));
-        let theme =
-            parser::parse_stylesheet(&format!("{}\n{}", requiem_ui::BUNDLED_CSS, ui::THEME_CSS));
+        let theme = parser::parse_stylesheet(&format!(
+            "{}\n{}",
+            requiem_ui::BUNDLED_CSS,
+            ui::THEME_CSS
+        ));
         cascade::apply_stylesheet(&mut tree, &theme);
         layout::compute_layout(
             &mut tree,
@@ -1732,7 +1785,9 @@ mod tests {
                 .collect()
         });
         for id in ids {
-            let card_id = paint::find_by_dom_id(&tree, &format!("attachment-card-{id}")).unwrap();
+            let card_id =
+                paint::find_by_dom_id(&tree, &format!("attachment-card-{id}"))
+                    .unwrap();
             let card = rects[&card_id];
             assert_eq!((card.width, card.height), (218.0, 218.0));
             let inner_id = tree.nodes[card_id].children[0];

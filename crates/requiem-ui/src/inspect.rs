@@ -266,7 +266,9 @@ pub fn service(tree: &WidgetTree) -> bool {
     if want_snapshot {
         let next = take_snapshot(tree);
 
-        if SNAPSHOT.with(|s| s.with_untracked(|prev| prev.as_deref() != Some(&next))) {
+        if SNAPSHOT
+            .with(|s| s.with_untracked(|prev| prev.as_deref() != Some(&next)))
+        {
             SNAPSHOT.with(|s| s.set(Some(Rc::new(next))));
             published = true;
         }
@@ -635,7 +637,8 @@ pub fn pick_hover(
     x: f32,
     y: f32,
 ) {
-    let hit = paint::hit_test_all(tree, x, y).filter(|&id| !inside_panel(tree, id));
+    let hit =
+        paint::hit_test_all(tree, x, y).filter(|&id| !inside_panel(tree, id));
     set_highlight(hit.map(raw));
 }
 
@@ -789,7 +792,11 @@ fn paint_outlines(
         }
         if let Some(rect) = rects.get(&id) {
             if rect.width > 0.0 && rect.height > 0.0 {
-                let hsv = skia_safe::HSV::from(((depth * 47 % 360) as f32, 0.65, 1.0));
+                let hsv = skia_safe::HSV::from((
+                    (depth * 47 % 360) as f32,
+                    0.65,
+                    1.0,
+                ));
                 let c = hsv.to_color(150);
                 paint.set_color(c);
                 canvas.draw_rect(

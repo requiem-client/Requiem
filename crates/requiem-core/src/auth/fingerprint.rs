@@ -78,7 +78,9 @@ pub async fn ensure(
                 Err(err) => log::warn!("experiments answer unreadable: {err}"),
             }
         }
-        Ok(response) => log::warn!("GET /experiments answered {}", response.status()),
+        Ok(response) => {
+            log::warn!("GET /experiments answered {}", response.status())
+        }
         Err(err) => log::warn!("GET /experiments failed: {err}"),
     }
     let (headers, order) = rest::anonymous_request_headers(

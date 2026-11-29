@@ -44,7 +44,8 @@ impl Denied {
         status: wreq::StatusCode,
         body: &str,
     ) {
-        let (Some(key), true) = (Self::key(method, path), permanent(status)) else {
+        let (Some(key), true) = (Self::key(method, path), permanent(status))
+        else {
             return;
         };
         let mut entries = self
@@ -83,7 +84,9 @@ impl Denied {
             .lock()
             .expect("denied set poisoned");
         match entries.get(&key) {
-            Some((refusal, at)) if at.elapsed() < REMEMBER_FOR => Some(refusal.clone()),
+            Some((refusal, at)) if at.elapsed() < REMEMBER_FOR => {
+                Some(refusal.clone())
+            }
             Some(_) => {
                 entries.remove(&key);
                 None

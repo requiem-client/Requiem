@@ -170,9 +170,9 @@ impl<'a> Visit<'a> for LiteralCollector {
         let starts_with_move = matches!(chars.next(), Some('M' | 'm'));
         if value.len() >= 30
             && starts_with_move
-            && value
-                .chars()
-                .all(|c| c.is_ascii_digit() || " .,-+eEaAcClLhHqQsStTvVzZmM".contains(c))
+            && value.chars().all(|c| {
+                c.is_ascii_digit() || " .,-+eEaAcClLhHqQsStTvVzZmM".contains(c)
+            })
         {
             let mut head = resolve::path_tokens(value);
             head.truncate(14);
@@ -218,9 +218,10 @@ fn scan_module_body(
                             ) = (&bin.left, &bin.right)
                             {
                                 if m.property.name == "p" {
-                                    module
-                                        .constants
-                                        .insert(name.name.to_string(), lit.value.to_string());
+                                    module.constants.insert(
+                                        name.name.to_string(),
+                                        lit.value.to_string(),
+                                    );
                                 }
                             }
                         }
@@ -230,21 +231,31 @@ fn scan_module_body(
             }
             Statement::FunctionDeclaration(f) => {
                 for param in &f.params.items {
-                    collect_param_defaults(&param.pattern, &mut module.param_defaults);
+                    collect_param_defaults(
+                        &param.pattern,
+                        &mut module.param_defaults,
+                    );
                 }
 
                 if let Some(body) = &f.body {
                     for inner in &body.statements {
                         if let Statement::VariableDeclaration(decl) = inner {
                             for d in &decl.declarations {
-                                collect_param_defaults(&d.id, &mut module.param_defaults);
+                                collect_param_defaults(
+                                    &d.id,
+                                    &mut module.param_defaults,
+                                );
                             }
                         }
                     }
                 }
                 if let Some(id) = &f.id {
                     let icon = match svg::summarize_function(f) {
-                        Err(Error::Unresolved(msg)) if msg.contains("no <svg>") => None,
+                        Err(Error::Unresolved(msg))
+                            if msg.contains("no <svg>") =>
+                        {
+                            None
+                        }
                         other => Some(other.map_err(|e| e.to_string())),
                     };
                     module.functions.insert(
@@ -257,7 +268,9 @@ fn scan_module_body(
                     );
                 }
             }
-            Statement::ExpressionStatement(s) => scan_expression(&s.expression, module),
+            Statement::ExpressionStatement(s) => {
+                scan_expression(&s.expression, module)
+            }
             _ => {}
         }
     }
@@ -274,7 +287,8 @@ fn collect_param_defaults(
         let PropertyKey::StaticIdentifier(key) = &prop.key else {
             continue;
         };
-        let BindingPattern::AssignmentPattern(with_default) = &prop.value else {
+        let BindingPattern::AssignmentPattern(with_default) = &prop.value
+        else {
             continue;
         };
         match &with_default.right {
@@ -284,7 +298,10 @@ fn collect_param_defaults(
             )),
             Expression::StringLiteral(lit) => {
                 if let Some(file) = lit.value.strip_prefix("/assets/") {
-                    out.push((key.name.to_string(), ParamDefault::File(file.to_string())));
+                    out.push((
+                        key.name.to_string(),
+                        ParamDefault::File(file.to_string()),
+                    ));
                 }
             }
             _ => {}
@@ -305,7 +322,9 @@ fn scan_expression(
         Expression::CallExpression(call) => {
             if let Expression::StaticMemberExpression(callee) = &call.callee {
                 if callee.property.name == "d" {
-                    if let Some(Argument::ObjectExpression(map)) = call.arguments.get(1) {
+                    if let Some(Argument::ObjectExpression(map)) =
+                        call.arguments.get(1)
+                    {
                         read_export_map(map, module);
                     }
                 }
@@ -321,7 +340,9 @@ fn scan_expression(
             if let Expression::CallExpression(call) = &assign.right {
                 if matches!(&call.callee, Expression::StaticMemberExpression(m) if m.property.name == "parse")
                 {
-                    if let Some(Argument::StringLiteral(text)) = call.arguments.first() {
+                    if let Some(Argument::StringLiteral(text)) =
+                        call.arguments.first()
+                    {
                         if text.value.starts_with('{') {
                             module.json = Some(JsonText {
                                 start: text.span.start,
@@ -361,16 +382,22 @@ fn read_export_map(
         };
         let target_expr = match &p.value {
             Expression::ArrowFunctionExpression(a) => match &a.body {
-                ArrowFunctionBody::FunctionBody(b) => match b.statements.first() {
-                    Some(Statement::ExpressionStatement(s)) => Some(&s.expression),
-                    _ => None,
-                },
+                ArrowFunctionBody::FunctionBody(b) => {
+                    match b.statements.first() {
+                        Some(Statement::ExpressionStatement(s)) => {
+                            Some(&s.expression)
+                        }
+                        _ => None,
+                    }
+                }
                 _ => a.get_expression(),
             },
             _ => None,
         };
         let target = match target_expr.map(|e| e.without_parentheses()) {
-            Some(Expression::Identifier(id)) => ExportTarget::Local(id.name.to_string()),
+            Some(Expression::Identifier(id)) => {
+                ExportTarget::Local(id.name.to_string())
+            }
             Some(Expression::StaticMemberExpression(m)) => match &m.object {
                 Expression::Identifier(obj) => ExportTarget::Member {
                     binding: obj.name.to_string(),

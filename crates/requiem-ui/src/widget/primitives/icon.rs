@@ -62,13 +62,14 @@ impl Widget for IconWidget {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let active_color = colors::live(if let Some(color) = style.text_color {
-            color
-        } else if style.is_hovered {
-            self.hover_color.unwrap_or(self.color)
-        } else {
-            self.color
-        });
+        let active_color =
+            colors::live(if let Some(color) = style.text_color {
+                color
+            } else if style.is_hovered {
+                self.hover_color.unwrap_or(self.color)
+            } else {
+                self.color
+            });
         if self.rotation_deg != 0.0 {
             canvas.save();
             canvas.rotate(

@@ -35,9 +35,11 @@ use crate::{
 
 #[derive(Clone)]
 pub struct MemberStore {
-    pub by_guild: Signal<HashMap<Id<GuildMarker>, HashMap<Id<UserMarker>, GuildMember>>>,
+    pub by_guild:
+        Signal<HashMap<Id<GuildMarker>, HashMap<Id<UserMarker>, GuildMember>>>,
 
-    pub lists: Signal<HashMap<Id<GuildMarker>, HashMap<String, Rc<MemberList>>>>,
+    pub lists:
+        Signal<HashMap<Id<GuildMarker>, HashMap<String, Rc<MemberList>>>>,
 
     active_ids: Signal<HashMap<Id<GuildMarker>, String>>,
 }
@@ -210,9 +212,11 @@ impl Store for MemberStore {
             Action::GuildMembersChunk(chunk) => self.apply_chunk(chunk),
 
             Action::ConnectionOpen { .. } => member_requests::reset(),
-            Action::Resumed => member_requests::resend_unacknowledged(|guild, user| {
-                self.is_member(Id::new(guild), Id::new(user))
-            }),
+            Action::Resumed => {
+                member_requests::resend_unacknowledged(|guild, user| {
+                    self.is_member(Id::new(guild), Id::new(user))
+                })
+            }
             _ => {}
         }
     }

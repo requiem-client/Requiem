@@ -35,7 +35,9 @@ struct FillAnim {
 
 impl FillAnim {
     fn current(&self) -> f32 {
-        let t = (self.started.elapsed().as_secs_f32() / FILL_TRANSITION.as_secs_f32()).min(1.0);
+        let t = (self.started.elapsed().as_secs_f32()
+            / FILL_TRANSITION.as_secs_f32())
+        .min(1.0);
 
         let eased = 1.0 - (1.0 - t) * (1.0 - t);
         self.from + (self.to - self.from) * eased
@@ -94,7 +96,9 @@ impl Widget for ProgressFillWidget {
         rect: AbsoluteRect,
         style: &ComputedStyle,
     ) {
-        let Some(anim) = FILLS.with(|fills| fills.borrow().get(&self.key).copied()) else {
+        let Some(anim) =
+            FILLS.with(|fills| fills.borrow().get(&self.key).copied())
+        else {
             return;
         };
         let width = rect.width * anim.current().clamp(0.0, 1.0);

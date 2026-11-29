@@ -46,7 +46,9 @@ struct Entry {
 }
 
 fn is_placeholder(user: &User) -> bool {
-    user.username == "unknown" && user.global_name.is_none() && user.avatar.is_none()
+    user.username == "unknown"
+        && user.global_name.is_none()
+        && user.avatar.is_none()
 }
 
 fn same_identity(
@@ -315,7 +317,9 @@ impl Store for UserStore {
                     .iter()
                     .filter_map(|friend| friend.user.as_ref()),
             ),
-            Action::RelationshipAdd(data) => self.observe_all(data.user.as_ref()),
+            Action::RelationshipAdd(data) => {
+                self.observe_all(data.user.as_ref())
+            }
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
                 self.observe_all(&data.recipients)
             }
@@ -343,17 +347,18 @@ impl Store for UserStore {
                         ..user.clone()
                     });
                 if let Some(merged) = merged {
-                    let unchanged = self
-                        .current
-                        .peek()
-                        .is_some_and(|current| {
-                            same_identity(&current, &merged)
-                                && current.premium_type == merged.premium_type
-                                && current.email == merged.email
-                                && current.phone == merged.phone
-                                && current.verified == merged.verified
-                                && current.mfa_enabled == merged.mfa_enabled
-                        });
+                    let unchanged =
+                        self.current
+                            .peek()
+                            .is_some_and(|current| {
+                                same_identity(&current, &merged)
+                                    && current.premium_type
+                                        == merged.premium_type
+                                    && current.email == merged.email
+                                    && current.phone == merged.phone
+                                    && current.verified == merged.verified
+                                    && current.mfa_enabled == merged.mfa_enabled
+                            });
                     if !unchanged {
                         self.current.set(Some(merged));
                     }
@@ -418,7 +423,8 @@ mod tests {
     }
 
     #[test]
-    fn a_placeholder_never_overwrites_real_data_and_real_data_replaces_a_placeholder() {
+    fn a_placeholder_never_overwrites_real_data_and_real_data_replaces_a_placeholder()
+     {
         let store = UserStore::new();
         store.observe(&user(1, "unknown", None, None));
         assert_eq!(

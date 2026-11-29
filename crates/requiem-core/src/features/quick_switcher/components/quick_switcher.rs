@@ -95,8 +95,9 @@ fn offset_for(
     selected: usize,
     has_header: bool,
 ) -> f32 {
-    let top =
-        LIST_PADDING_TOP + if has_header { ROW_HEIGHT } else { 0.0 } + selected as f32 * ROW_HEIGHT;
+    let top = LIST_PADDING_TOP
+        + if has_header { ROW_HEIGHT } else { 0.0 }
+        + selected as f32 * ROW_HEIGHT;
     let offset = SCROLL_OFFSET.with(Cell::get);
     let offset = if selected == 0 {
         0.0
@@ -111,7 +112,8 @@ fn offset_for(
     offset
 }
 
-const LEARN_MORE_URL: &str = "https://support.discord.com/hc/en-us/articles/115000070311";
+const LEARN_MORE_URL: &str =
+    "https://support.discord.com/hc/en-us/articles/115000070311";
 
 thread_local! {
     static DIALOG: Dialog = Dialog::new();
@@ -165,7 +167,8 @@ impl TutorialArrow {
     fn target() -> f32 {
         if HAS_QUERY.with(|h| h.peek()) {
             let index = INDEX.with(|i| i.peek()) as f32;
-            (FIRST_ROW_TOP + ROW_HEIGHT * index + ARROW_HALF - ARROW_TOP).clamp(0.0, MAX_TRAVEL)
+            (FIRST_ROW_TOP + ROW_HEIGHT * index + ARROW_HALF - ARROW_TOP)
+                .clamp(0.0, MAX_TRAVEL)
         } else {
             0.0
         }
@@ -180,7 +183,8 @@ impl TutorialArrow {
         let target = Self::target();
         while remaining > 0.0 {
             let dt = remaining.min(0.004);
-            vel += (-SPRING_TENSION * (pos - target) - SPRING_FRICTION * vel) * dt;
+            vel +=
+                (-SPRING_TENSION * (pos - target) - SPRING_FRICTION * vel) * dt;
             pos += vel * dt;
             remaining -= dt;
         }
@@ -210,8 +214,12 @@ impl widget::Widget for TutorialArrow {
         else {
             return;
         };
-        let dst =
-            skia_safe::Rect::from_xywh(rect.x + nudge, rect.y + travel, rect.width, rect.height);
+        let dst = skia_safe::Rect::from_xywh(
+            rect.x + nudge,
+            rect.y + travel,
+            rect.width,
+            rect.height,
+        );
         let sampling = skia_safe::SamplingOptions::new(
             skia_safe::FilterMode::Linear,
             skia_safe::MipmapMode::Linear,
@@ -255,7 +263,9 @@ fn tutorial() -> Node {
     };
     let messages = div().class(cls::MESSAGES).children([
         message(
-            &requiem_i18n::t!("quick-switcher-search-for-servers-channels-or-dms"),
+            &requiem_i18n::t!(
+                "quick-switcher-search-for-servers-channels-or-dms"
+            ),
             cls::SEARCH_MESSAGE,
         ),
         message(
@@ -280,7 +290,12 @@ impl widget::Widget for NoResultsArt {
     ) {
         NO_RESULTS_IMAGE.with(|image| {
             let Some(image) = image else { return };
-            let dst = skia_safe::Rect::from_xywh(rect.x, rect.y, rect.width, rect.height);
+            let dst = skia_safe::Rect::from_xywh(
+                rect.x,
+                rect.y,
+                rect.width,
+                rect.height,
+            );
             let sampling = skia_safe::SamplingOptions::new(
                 skia_safe::FilterMode::Linear,
                 skia_safe::MipmapMode::Linear,
@@ -381,7 +396,8 @@ fn entries(
         _ => (true, true, !query.trim().is_empty(), query),
     };
     let needle = needle.trim().to_lowercase();
-    let matches = |name: &str| needle.is_empty() || name.to_lowercase().contains(&needle);
+    let matches =
+        |name: &str| needle.is_empty() || name.to_lowercase().contains(&needle);
 
     let mut out = Vec::new();
     let guilds = env
@@ -392,7 +408,9 @@ fn entries(
     if servers {
         for guild in &guilds {
             if matches(&guild.name) {
-                if let Some(channel) = ui::default_channel(&env.state, Some(guild.id)) {
+                if let Some(channel) =
+                    ui::default_channel(&env.state, Some(guild.id))
+                {
                     out.push(Entry {
                         id: channel.id,
                         name: guild.name.clone(),
@@ -430,7 +448,9 @@ fn entries(
                             .state
                             .user_presence
                             .by_user
-                            .with_untracked(|all| all.get(&user.id).map(|p| p.status))
+                            .with_untracked(|all| {
+                                all.get(&user.id).map(|p| p.status)
+                            })
                             .unwrap_or_default();
                         Lead::User(user, status)
                     }
@@ -470,9 +490,13 @@ fn entries(
                             out.push(Entry {
                                 id: channel.id,
                                 name,
-                                category: requiem_i18n::t!("quick-switcher-text-channels"),
+                                category: requiem_i18n::t!(
+                                    "quick-switcher-text-channels"
+                                ),
                                 detail: guild.name.clone(),
-                                lead: Lead::Channel(ui::channel_icon(&env.state, channel)),
+                                lead: Lead::Channel(ui::channel_icon(
+                                    &env.state, channel,
+                                )),
                             });
                         }
                     }
@@ -523,8 +547,12 @@ fn dialog(env: &HomeEnv) -> Node {
         .font_size(22.0_f32)
         .insets((12.0_f32, 12.0_f32))
         .on_change(move |text: &str| {
-            HAS_QUERY
-                .with(|h| h.set(!text.trim().is_empty() && !entries(&change_env, text).is_empty()));
+            HAS_QUERY.with(|h| {
+                h.set(
+                    !text.trim().is_empty()
+                        && !entries(&change_env, text).is_empty(),
+                )
+            });
             QUERY.with(|q| q.set(text.to_string()));
             INDEX.with(|i| i.set(0));
         })
@@ -637,13 +665,16 @@ fn results_list(env: &HomeEnv) -> Node {
     let has_header = query.trim().is_empty() && !found.is_empty();
     let mut list = ScrollViewProps::default()
         .initial_offset_y(offset_for(selected, has_header))
-        .on_scroll(|offset: f32, _max: f32| SCROLL_OFFSET.with(|o| o.set(offset)))
+        .on_scroll(|offset: f32, _max: f32| {
+            SCROLL_OFFSET.with(|o| o.set(offset))
+        })
         .build()
         .class(cls::RESULTS);
     if has_header {
         list = list.child(
             TextProps::styled(
-                requiem_i18n::t!("quick-switcher-previous-channels").to_string(),
+                requiem_i18n::t!("quick-switcher-previous-channels")
+                    .to_string(),
                 TextVariant::TEXT_XS_SEMIBOLD,
             )
             .color(TEXT_SECONDARY)
@@ -658,17 +689,24 @@ fn results_list(env: &HomeEnv) -> Node {
         }
         let (go_env, id) = (env.clone(), entry.id);
         let lead: Node = match &entry.lead {
-            Lead::Channel(glyph) => icon(*glyph, TEXT_SUBTLE).class(cls::RESULT_ICON),
+            Lead::Channel(glyph) => {
+                icon(*glyph, TEXT_SUBTLE).class(cls::RESULT_ICON)
+            }
             Lead::Guild { name } => div().class(cls::GUILD_ICON).child(
-                TextProps::styled(guild::acronym(name), TextVariant::TEXT_XXS_MEDIUM)
-                    .color(TEXT_DEFAULT)
-                    .build(),
+                TextProps::styled(
+                    guild::acronym(name),
+                    TextVariant::TEXT_XXS_MEDIUM,
+                )
+                .color(TEXT_DEFAULT)
+                .build(),
             ),
             Lead::User(user, status) => {
-                let mut props = ui::user_avatar_props(user.id, &user.discriminator, fonts);
+                let mut props =
+                    ui::user_avatar_props(user.id, &user.discriminator, fonts);
                 if let Some(image) = user.avatar.as_deref().and_then(|hash| {
-                    env.images
-                        .get_or_decode_image(&env.backend.avatar_url(user.id, hash))
+                    env.images.get_or_decode_image(
+                        &env.backend.avatar_url(user.id, hash),
+                    )
                 }) {
                     props = props.image(image);
                 }
@@ -696,28 +734,37 @@ fn results_list(env: &HomeEnv) -> Node {
         );
         if matches!(entry.lead, Lead::User(..)) && !entry.detail.is_empty() {
             row = row.child(
-                TextProps::styled(entry.detail.clone(), TextVariant::TEXT_MD_NORMAL)
-                    .color(TEXT_SECONDARY)
-                    .line_clamp(1_u32)
-                    .build()
-                    .class(cls::USERNAME),
+                TextProps::styled(
+                    entry.detail.clone(),
+                    TextVariant::TEXT_MD_NORMAL,
+                )
+                .color(TEXT_SECONDARY)
+                .line_clamp(1_u32)
+                .build()
+                .class(cls::USERNAME),
             );
         }
         if !entry.category.is_empty() {
             row = row.child(
-                TextProps::styled(entry.category.clone(), TextVariant::TEXT_XXS_SEMIBOLD)
-                    .color(Color::from_rgb(0x96, 0x97, 0x9E))
-                    .build()
-                    .class(cls::CATEGORY),
+                TextProps::styled(
+                    entry.category.clone(),
+                    TextVariant::TEXT_XXS_SEMIBOLD,
+                )
+                .color(Color::from_rgb(0x96, 0x97, 0x9E))
+                .build()
+                .class(cls::CATEGORY),
             );
         }
         row = row.child(div().class(cls::SPACER));
         if !entry.detail.is_empty() && !matches!(entry.lead, Lead::User(..)) {
             row = row.child(
-                TextProps::styled(entry.detail.clone(), TextVariant::TEXT_SM_MEDIUM)
-                    .color(TEXT_SECONDARY)
-                    .line_clamp(1_u32)
-                    .build(),
+                TextProps::styled(
+                    entry.detail.clone(),
+                    TextVariant::TEXT_SM_MEDIUM,
+                )
+                .color(TEXT_SECONDARY)
+                .line_clamp(1_u32)
+                .build(),
             );
         }
         list = list.child(row);
@@ -732,7 +779,8 @@ fn results_list(env: &HomeEnv) -> Node {
             div().class(cls::EMPTY_STATE).children([
                 Node::new("div", NoResultsArt).class(cls::EMPTY_ART),
                 TextProps::styled(
-                    requiem_i18n::t!("quick-switcher-can-t-seem-to-find-what").to_string(),
+                    requiem_i18n::t!("quick-switcher-can-t-seem-to-find-what")
+                        .to_string(),
                     TextVariant::TEXT_MD_MEDIUM,
                 )
                 .color(TEXT_SUBTLE)

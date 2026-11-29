@@ -101,7 +101,8 @@ impl MenuItem {
 
 pub fn menu(items: Vec<MenuItem>) -> Node {
     let fonts = &font_system::resolve(None);
-    let mut panel = Node::new("div", PopoverPanelWidget::new()).class(cls::PANEL);
+    let mut panel =
+        Node::new("div", PopoverPanelWidget::new()).class(cls::PANEL);
     for item in items {
         panel = panel.child(match item {
             MenuItem::Separator => super::div().class(cls::SEPARATOR),
@@ -120,8 +121,11 @@ pub fn menu(items: Vec<MenuItem>) -> Node {
                 })
                 .class(cls::LABEL)
                 .class(cls::LABEL_FILL);
-                let indicator = Node::new("div", RadioWidget::new(ToggleState::new(selected)))
-                    .class(cls::RADIO_INDICATOR);
+                let indicator = Node::new(
+                    "div",
+                    RadioWidget::new(ToggleState::new(selected)),
+                )
+                .class(cls::RADIO_INDICATOR);
                 Node::new(
                     "button",
                     ButtonWidget::new().with_on_click(move || on_click()),

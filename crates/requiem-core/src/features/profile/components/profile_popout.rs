@@ -366,15 +366,20 @@ pub fn load_profile(
                 .get(user_id)
                 .is_some_and(|user| user.bot);
             let view = match surface {
-                ProfileSurface::Popout => ProfileView::Popout { is_self, is_bot },
+                ProfileSurface::Popout => {
+                    ProfileView::Popout { is_self, is_bot }
+                }
                 ProfileSurface::Modal => ProfileView::Modal { is_bot },
                 ProfileSurface::Sidebar => ProfileView::Sidebar,
                 ProfileSurface::Plain => ProfileView::Plain,
             };
-            let result = queries
-                .query_default::<UserProfile, _, RestError>(&key, move || async move {
-                    users::get_user_profile(&http, user_id, guild_id, view).await
-                });
+            let result = queries.query_default::<UserProfile, _, RestError>(
+                &key,
+                move || async move {
+                    users::get_user_profile(&http, user_id, guild_id, view)
+                        .await
+                },
+            );
             if result.is_hard_error() {
                 // The request failed: show what the client already knows. The full profile
                 // says so with a toast; the popout just shows the smaller card.
@@ -468,7 +473,9 @@ fn warn_partial(key: &str) {
     }
     // Shown after this draw: a toast changes state the draw is reading.
     timer::set_timeout(Duration::ZERO, || {
-        context_menu::notify_failure(&requiem_i18n::t!("full-profile-load-partial"));
+        context_menu::notify_failure(&requiem_i18n::t!(
+            "full-profile-load-partial"
+        ));
     });
 }
 
@@ -500,9 +507,15 @@ pub fn profile_query_key_for(
 ) -> String {
     match surface {
         ProfileSurface::Popout => profile_query_key(user_id, guild_id),
-        ProfileSurface::Modal => format!("{}:modal", profile_query_key(user_id, guild_id)),
-        ProfileSurface::Sidebar => format!("{}:sidebar", profile_query_key(user_id, guild_id)),
-        ProfileSurface::Plain => format!("{}:plain", profile_query_key(user_id, guild_id)),
+        ProfileSurface::Modal => {
+            format!("{}:modal", profile_query_key(user_id, guild_id))
+        }
+        ProfileSurface::Sidebar => {
+            format!("{}:sidebar", profile_query_key(user_id, guild_id))
+        }
+        ProfileSurface::Plain => {
+            format!("{}:plain", profile_query_key(user_id, guild_id))
+        }
     }
 }
 
@@ -534,7 +547,10 @@ impl Widget for ColorBoxWidget {
         paint.set_color(self.color);
         paint.set_anti_alias(true);
         if has_any_corner_radius(style) {
-            canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_radii(bounds, &corner_radii(style)),
+                &paint,
+            );
         } else {
             canvas.draw_rect(bounds, &paint);
         }
@@ -555,10 +571,9 @@ pub fn banner_color(
         return accent_to_color(accent);
     }
     let Some(hash) = avatar_hash else {
-        return avatar_color::default_avatar_primary_color(ui::default_avatar_color(
-            user_id,
-            discriminator,
-        ));
+        return avatar_color::default_avatar_primary_color(
+            ui::default_avatar_color(user_id, discriminator),
+        );
     };
     let url = backend.avatar_url_sized(user_id, hash, 80);
     match images.get_or_decode_image(&url) {
@@ -582,9 +597,12 @@ pub fn badges_row(
     }
     let mut row = div().class(profile_popout::BADGES_ROW);
     for hash in icons {
-        if let Some(image) = images.get_or_decode_image(&backend.badge_icon_url(hash)) {
+        if let Some(image) =
+            images.get_or_decode_image(&backend.badge_icon_url(hash))
+        {
             row = row.child(
-                Node::new("div", ImageWidget::new(Some(image))).class(profile_popout::BADGE_ICON),
+                Node::new("div", ImageWidget::new(Some(image)))
+                    .class(profile_popout::BADGE_ICON),
             );
         }
     }
@@ -602,12 +620,14 @@ pub fn accent_to_color(accent: i64) -> Color {
 }
 
 pub fn separator_dot(color: Color) -> Node {
-    Node::new("div", ColorBoxWidget { color }).class(profile_popout::SEPARATOR_DOT)
+    Node::new("div", ColorBoxWidget { color })
+        .class(profile_popout::SEPARATOR_DOT)
 }
 
 fn loading_skeleton() -> Node {
-    let bar =
-        |width: &str, height: u32| skeleton().style(format!("width: {width}; height: {height}px"));
+    let bar = |width: &str, height: u32| {
+        skeleton().style(format!("width: {width}; height: {height}px"))
+    };
     let header = StackProps::vertical()
         .gap(8)
         .padding(
@@ -677,7 +697,9 @@ pub fn build(
     let hover_overlays = state.overlays.clone();
     let panel = PopoverProps::default()
         .anchor(anchor)
-        .on_hover_change(move |inside| hover_overlays.set_popout_hovered(inside))
+        .on_hover_change(move |inside| {
+            hover_overlays.set_popout_hovered(inside)
+        })
         .dom_id(PANEL_DOM_ID)
         .build()
         .class(profile_popout::PANEL);
@@ -686,13 +708,17 @@ pub fn build(
         return panel.child(loading_skeleton());
     };
 
-    let all_roles = guild_id.map(|guild_id| Arc::new(author_style::guild_roles(app, guild_id)));
+    let all_roles = guild_id
+        .map(|guild_id| Arc::new(author_style::guild_roles(app, guild_id)));
 
     let banner_image = profile
         .user
         .banner
         .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.banner_url(profile.user.id, hash)));
+        .and_then(|hash| {
+            images
+                .get_or_decode_image(&backend.banner_url(profile.user.id, hash))
+        });
     let banner_fallback = banner_color(
         profile.user.id,
         &profile.user.discriminator,
@@ -705,7 +731,10 @@ pub fn build(
         .user
         .avatar
         .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(profile.user.id, hash)));
+        .and_then(|hash| {
+            images
+                .get_or_decode_image(&backend.avatar_url(profile.user.id, hash))
+        });
 
     let open_full_tab = {
         let state = state.clone();
@@ -733,7 +762,9 @@ pub fn build(
         .extra_classes(vec![profile_popout::NOTE_BTN.to_string()])
         .on_click(move || open_full_for_note(true))
         .build()
-        .child(icon(PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON));
+        .child(
+            icon(PAPER_PLUS, TEXT_SECONDARY).class(profile_popout::NOTE_ICON),
+        );
     let note_slot = StackProps::horizontal()
         .gap(0)
         .full_width(false)
@@ -761,7 +792,9 @@ pub fn build(
         .mutual_friends_count
         .unwrap_or(mutual_friends.len() as u32);
 
-    if viewer != Some(user_id) && (mutual_guild_count > 0 || mutual_friend_count > 0) {
+    if viewer != Some(user_id)
+        && (mutual_guild_count > 0 || mutual_friend_count > 0)
+    {
         let mut mutuals_row = StackProps::horizontal()
             .align(Align::Center)
             .gap(6)
@@ -783,7 +816,9 @@ pub fn build(
                         .avatar
                         .as_deref()
                         .and_then(|hash| {
-                            images.get_or_decode_image(&backend.avatar_url(friend.id, hash))
+                            images.get_or_decode_image(
+                                &backend.avatar_url(friend.id, hash),
+                            )
                         });
                     let mut props = ui::user_avatar_props(
                         friend.id,
@@ -804,7 +839,8 @@ pub fn build(
                 }
                 friend_section = friend_section.child(avatars);
             }
-            let label = requiem_i18n::t!("mutual-friends", count = mutual_friend_count);
+            let label =
+                requiem_i18n::t!("mutual-friends", count = mutual_friend_count);
             friend_section = friend_section.child(
                 TextProps::styled(label, TextVariant::TEXT_XS_NORMAL)
                     .color(TEXT_SECONDARY)
@@ -815,8 +851,12 @@ pub fn build(
             mutuals_row = mutuals_row.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![profile_popout::MUTUAL_LINK.to_string()])
-                    .on_click(move || open(false, FullProfileTab::MutualFriends))
+                    .extra_classes(vec![
+                        profile_popout::MUTUAL_LINK.to_string(),
+                    ])
+                    .on_click(move || {
+                        open(false, FullProfileTab::MutualFriends)
+                    })
                     .build()
                     .child(friend_section),
             );
@@ -825,7 +865,8 @@ pub fn build(
             if mutual_friend_count > 0 {
                 mutuals_row = mutuals_row.child(separator_dot(TEXT_SECONDARY));
             }
-            let label = requiem_i18n::t!("mutual-servers", count = mutual_guild_count);
+            let label =
+                requiem_i18n::t!("mutual-servers", count = mutual_guild_count);
             let open = open_full_tab.clone();
             let section = StackProps::horizontal()
                 .align(Align::Center)
@@ -841,8 +882,12 @@ pub fn build(
             mutuals_row = mutuals_row.child(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![profile_popout::MUTUAL_LINK.to_string()])
-                    .on_click(move || open(false, FullProfileTab::MutualServers))
+                    .extra_classes(vec![
+                        profile_popout::MUTUAL_LINK.to_string(),
+                    ])
+                    .on_click(move || {
+                        open(false, FullProfileTab::MutualServers)
+                    })
                     .build()
                     .child(section),
             );
@@ -869,8 +914,11 @@ pub fn build(
                 .find(guild_id)
                 .as_ref()
                 .map(|guild| {
-                    app.permissions
-                        .can_assign_any_role(guild, all_roles, &guild_member.roles)
+                    app.permissions.can_assign_any_role(
+                        guild,
+                        all_roles,
+                        &guild_member.roles,
+                    )
                 })
                 .unwrap_or(false),
         ));
@@ -901,7 +949,14 @@ pub fn build(
             .class(profile_popout::FOOTER)
             .child(button)
     } else {
-        build_footer(user_id, &footer_display_name, images, queries, http, state)
+        build_footer(
+            user_id,
+            &footer_display_name,
+            images,
+            queries,
+            http,
+            state,
+        )
     };
 
     let is_self_card = is_self;
@@ -1049,12 +1104,14 @@ pub fn banner_buttons(
             .on_click(move || {
                 let Some(http) = http.clone() else { return };
                 queries.mutate(Vec::new(), move || async move {
-                    relationships::send_friend_request(&http, user_id, location).await
+                    relationships::send_friend_request(&http, user_id, location)
+                        .await
                 });
             })
             .build()
             .child(icon(USER_PLUS, Color::WHITE).class(cls::BANNER_BTN_ICON));
-        row = row.child(tip(&requiem_i18n::t!("profile-popout-add-friend"), add));
+        row =
+            row.child(tip(&requiem_i18n::t!("profile-popout-add-friend"), add));
     }
     if is_friend {
         let friend_open = state.overlays.friend_menu_open.clone();
@@ -1064,7 +1121,8 @@ pub fn banner_buttons(
             .on_click(move || friend_open.set(!friend_open.peek()))
             .build()
             .child(icon(USER_CHECK, Color::WHITE).class(cls::BANNER_BTN_ICON));
-        row = row.child(tip(&requiem_i18n::t!("profile-popout-friend"), friend));
+        row =
+            row.child(tip(&requiem_i18n::t!("profile-popout-friend"), friend));
     }
     let menu_open = state.overlays.more_menu_open.clone();
     let more = ButtonProps::default()
@@ -1086,13 +1144,14 @@ pub fn friend_menu(
     let close = state.overlays.friend_menu_open.clone();
     let backdrop_close = close.clone();
     let (queries, http) = (queries.clone(), http.cloned());
-    let remove = MenuItem::action(requiem_i18n::t!("home-remove-friend"), move || {
-        close.set(false);
-        let Some(http) = http.clone() else { return };
-        queries.mutate(Vec::new(), move || async move {
-            relationships::remove(&http, user_id, location).await
+    let remove =
+        MenuItem::action(requiem_i18n::t!("home-remove-friend"), move || {
+            close.set(false);
+            let Some(http) = http.clone() else { return };
+            queries.mutate(Vec::new(), move || async move {
+                relationships::remove(&http, user_id, location).await
+            });
         });
-    });
     [
         popover_backdrop(move || backdrop_close.set(false)),
         menu(vec![remove]).class(profile_popout::FRIEND_MENU_POS),
@@ -1125,7 +1184,12 @@ pub fn more_menu(
             c.set(false);
             let Some(http) = h.clone() else { return };
             q.mutate(Vec::new(), move || async move {
-                relationships::ignore(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
+                relationships::ignore(
+                    &http,
+                    user_id,
+                    location::PROFILE_OVERFLOW_MENU,
+                )
+                .await
             });
         },
     ));
@@ -1138,17 +1202,27 @@ pub fn more_menu(
                 c.set(false);
                 let Some(http) = h.clone() else { return };
                 q.mutate(Vec::new(), move || async move {
-                    relationships::remove(&http, user_id, location::PROFILE_OVERFLOW_MENU).await
+                    relationships::remove(
+                        &http,
+                        user_id,
+                        location::PROFILE_OVERFLOW_MENU,
+                    )
+                    .await
                 });
             },
         ));
     } else {
-        let (overlays, name) = (state.overlays.clone(), display_name.to_string());
+        let (overlays, name) =
+            (state.overlays.clone(), display_name.to_string());
         items.push(MenuItem::danger(
             requiem_i18n::t!("profile-popout-block"),
             move || {
                 close.set(false);
-                overlays.confirm_block(user_id, name.clone(), location::PROFILE_OVERFLOW_MENU);
+                overlays.confirm_block(
+                    user_id,
+                    name.clone(),
+                    location::PROFILE_OVERFLOW_MENU,
+                );
             },
         ));
     }
@@ -1167,7 +1241,9 @@ pub fn build_webhook(
     let hover_overlays = state.overlays.clone();
     let panel = PopoverProps::default()
         .anchor(anchor)
-        .on_hover_change(move |inside| hover_overlays.set_popout_hovered(inside))
+        .on_hover_change(move |inside| {
+            hover_overlays.set_popout_hovered(inside)
+        })
         .dom_id(PANEL_DOM_ID)
         .build()
         .class(cls::PANEL);
@@ -1175,7 +1251,9 @@ pub fn build_webhook(
     let avatar = author
         .avatar
         .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(author.id, hash)));
+        .and_then(|hash| {
+            images.get_or_decode_image(&backend.avatar_url(author.id, hash))
+        });
     let banner = banner_color(
         author.id,
         &author.discriminator,
@@ -1242,11 +1320,18 @@ pub fn build_webhook(
     if developer && state.overlays.more_menu_open.get() {
         let close = state.overlays.more_menu_open.clone();
         let (backdrop_close, id) = (close.clone(), author.id.to_string());
-        let copy = MenuItem::action(requiem_i18n::t!("context-menus-copy-user-id"), move || {
-            close.set(false);
-            context_menu::copy_with_toast(id.clone(), &requiem_i18n::t!("context-menus-id-copied"));
-        });
-        panel = panel.child(popover_backdrop(move || backdrop_close.set(false)));
+        let copy = MenuItem::action(
+            requiem_i18n::t!("context-menus-copy-user-id"),
+            move || {
+                close.set(false);
+                context_menu::copy_with_toast(
+                    id.clone(),
+                    &requiem_i18n::t!("context-menus-id-copied"),
+                );
+            },
+        );
+        panel =
+            panel.child(popover_backdrop(move || backdrop_close.set(false)));
         panel = panel.child(
             menu(vec![copy.with_leading(
                 icon(ID, TEXT_SECONDARY).style("width: 20px; height: 20px"),
@@ -1283,7 +1368,9 @@ pub fn build_role_section(
         all_roles
             .iter()
             .filter(|r| {
-                !member_role_ids.contains(&r.id) && r.id.get() != guild_id.get() && !r.managed
+                !member_role_ids.contains(&r.id)
+                    && r.id.get() != guild_id.get()
+                    && !r.managed
             })
             .collect()
     } else {
@@ -1296,12 +1383,13 @@ pub fn build_role_section(
         } else {
             accent_to_color(role.color)
         };
-        let dot =
-            Node::new("div", ColorBoxWidget { color: circle }).class(profile_popout::ROLE_CHIP_DOT);
-        let name = TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
-            .color(TEXT_DEFAULT)
-            .build()
-            .class(profile_popout::ROLE_CHIP_NAME);
+        let dot = Node::new("div", ColorBoxWidget { color: circle })
+            .class(profile_popout::ROLE_CHIP_DOT);
+        let name =
+            TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
+                .color(TEXT_DEFAULT)
+                .build()
+                .class(profile_popout::ROLE_CHIP_NAME);
         let (role_id, http_owned, queries_owned, profile_key_owned) = (
             role.id,
             http.cloned(),
@@ -1312,18 +1400,27 @@ pub fn build_role_section(
             Some(
                 ButtonProps::default()
                     .variant(ButtonVariant::Bare)
-                    .extra_classes(vec![profile_popout::ROLE_CHIP_REMOVE.to_string()])
+                    .extra_classes(vec![
+                        profile_popout::ROLE_CHIP_REMOVE.to_string(),
+                    ])
                     .on_click(move || {
                         let Some(http) = http_owned.clone() else {
                             return;
                         };
-                        queries_owned.mutate(vec![profile_key_owned.clone()], move || async move {
-                            users::remove_member_role(&http, guild_id, user_id, role_id).await
-                        });
+                        queries_owned.mutate(
+                            vec![profile_key_owned.clone()],
+                            move || async move {
+                                users::remove_member_role(
+                                    &http, guild_id, user_id, role_id,
+                                )
+                                .await
+                            },
+                        );
                     })
                     .build()
                     .child(
-                        icon(X_SMALL, TEXT_SECONDARY).class(profile_popout::ROLE_CHIP_REMOVE_ICON),
+                        icon(X_SMALL, TEXT_SECONDARY)
+                            .class(profile_popout::ROLE_CHIP_REMOVE_ICON),
                     ),
             )
         } else {
@@ -1473,12 +1570,20 @@ fn role_picker(
         } else {
             accent_to_color(role.color)
         };
-        let dot = Node::new("div", ColorBoxWidget { color: circle }).class(cls::ROLE_PICKER_CIRCLE);
-        let name = TextProps::styled(role.name.clone(), TextVariant::TEXT_MD_NORMAL)
-            .color(TEXT_STRONG)
-            .build()
-            .class(cls::ROLE_PICKER_NAME);
-        let (role_id, http_owned, queries_owned, profile_key_owned, close_signal) = (
+        let dot = Node::new("div", ColorBoxWidget { color: circle })
+            .class(cls::ROLE_PICKER_CIRCLE);
+        let name =
+            TextProps::styled(role.name.clone(), TextVariant::TEXT_MD_NORMAL)
+                .color(TEXT_STRONG)
+                .build()
+                .class(cls::ROLE_PICKER_NAME);
+        let (
+            role_id,
+            http_owned,
+            queries_owned,
+            profile_key_owned,
+            close_signal,
+        ) = (
             role.id,
             http.cloned(),
             queries.clone(),
@@ -1493,9 +1598,15 @@ fn role_picker(
                 let Some(http) = http_owned.clone() else {
                     return;
                 };
-                queries_owned.mutate(vec![profile_key_owned.clone()], move || async move {
-                    users::add_member_role(&http, guild_id, user_id, role_id).await
-                });
+                queries_owned.mutate(
+                    vec![profile_key_owned.clone()],
+                    move || async move {
+                        users::add_member_role(
+                            &http, guild_id, user_id, role_id,
+                        )
+                        .await
+                    },
+                );
             })
             .build()
             .children([dot, name]);
@@ -1504,13 +1615,21 @@ fn role_picker(
                 .gap(0)
                 .full_width(false)
                 .build()
-                .bind_class(shown, cls::ROLE_PICKER_SHOWN, cls::ROLE_PICKER_HIDDEN)
+                .bind_class(
+                    shown,
+                    cls::ROLE_PICKER_SHOWN,
+                    cls::ROLE_PICKER_HIDDEN,
+                )
                 .child(row),
         );
     }
     let empty = div()
         .class(cls::ROLE_PICKER_EMPTY)
-        .bind_class(any_visible, cls::ROLE_PICKER_HIDDEN, cls::ROLE_PICKER_SHOWN)
+        .bind_class(
+            any_visible,
+            cls::ROLE_PICKER_HIDDEN,
+            cls::ROLE_PICKER_SHOWN,
+        )
         .child(
             TextProps::styled(
                 requiem_i18n::t!("profile-popout-no-items-to-show").to_string(),
@@ -1535,7 +1654,10 @@ fn build_footer(
     http: Option<&HttpClient>,
     state: &ProfilePopoutState,
 ) -> Node {
-    let placeholder = requiem_i18n::t!("profile-popout-message-placeholder", name = display_name);
+    let placeholder = requiem_i18n::t!(
+        "profile-popout-message-placeholder",
+        name = display_name
+    );
 
     let draft_read = state.draft.peek();
     let draft_for_change = state.draft.clone();
@@ -1566,9 +1688,13 @@ fn build_footer(
                 let channel_id = match known_dm {
                     Some(id) => id,
                     None => {
-                        channels::create_dm(&http, user_id, Some(location::PROFILE_POPOUT))
-                            .await?
-                            .id
+                        channels::create_dm(
+                            &http,
+                            user_id,
+                            Some(location::PROFILE_POPOUT),
+                        )
+                        .await?
+                        .id
                     }
                 };
                 messages::send_reply_from(
@@ -1600,7 +1726,8 @@ fn build_footer(
         })
         .build()
         .child(
-            Node::new("span", EmojiButtonIconWidget::new()).class(profile_popout::EMOJI_BTN_ICON),
+            Node::new("span", EmojiButtonIconWidget::new())
+                .class(profile_popout::EMOJI_BTN_ICON),
         );
 
     let input_row = div()
@@ -1635,10 +1762,15 @@ fn build_footer(
             }
         });
         let on_pick_gif = Rc::new(|_url: String| {});
-        let picker_panel =
-            emoji_picker::build(&picker_state, images, on_pick_emoji, on_pick_gif, None)
-                .dom_id(EMOJI_PANEL_DOM_ID)
-                .class(profile_popout::EMOJI_PICKER_POS);
+        let picker_panel = emoji_picker::build(
+            &picker_state,
+            images,
+            on_pick_emoji,
+            on_pick_gif,
+            None,
+        )
+        .dom_id(EMOJI_PANEL_DOM_ID)
+        .class(profile_popout::EMOJI_PICKER_POS);
         footer = footer.child(picker_panel);
     }
 
@@ -1652,7 +1784,10 @@ fn member_since(user_id: Id<UserMarker>) -> String {
         .timestamp_millis_opt(millis)
         .single()
         .unwrap_or_else(Utc::now);
-    requiem_i18n::t!("profile-popout-member-since", date = time::date_medium(&dt))
+    requiem_i18n::t!(
+        "profile-popout-member-since",
+        date = time::date_medium(&dt)
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1759,7 +1894,8 @@ pub fn toggle_for(
     state: &ProfilePopoutState,
 ) {
     let (open, overlays) = (&state.open, &state.overlays);
-    let same = open.peek() == Some(message_id) && overlays.popout_user.peek() == user;
+    let same =
+        open.peek() == Some(message_id) && overlays.popout_user.peek() == user;
     let next = if same { None } else { Some(message_id) };
     if state.role_picker_open.peek() {
         state.role_picker_open.set(false);
@@ -1816,7 +1952,8 @@ mod tests {
     use super::*;
 
     fn mounted() -> (WidgetTree, widget::WidgetId) {
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let panel = tree.mount(tree.root, div().style("width: 300px; background-color: var(--background-surface-high); border-radius: var(--radius-sm)"));
         let skeleton = tree.mount(panel, loading_skeleton());
         let theme = parser::parse_stylesheet(&format!(
@@ -1840,7 +1977,9 @@ mod tests {
     fn the_loading_skeleton_has_the_clients_proportions() {
         let (tree, skeleton) = mounted();
         let rects = requiem_ui_paint::all_absolute_rects(&tree);
-        let [banner, ring, header, tabs, content] = tree.nodes[skeleton].children[..] else {
+        let [banner, ring, header, tabs, content] =
+            tree.nodes[skeleton].children[..]
+        else {
             panic!("five sections")
         };
         let bars = |id| {
@@ -1900,7 +2039,9 @@ mod tests {
             return;
         };
         let (mut tree, _) = mounted();
-        for (name, wait) in [("skeleton_start.png", 0), ("skeleton_mid.png", 800)] {
+        for (name, wait) in
+            [("skeleton_start.png", 0), ("skeleton_mid.png", 800)]
+        {
             thread::sleep(Duration::from_millis(wait));
             let mut surface = surfaces::raster_n32_premul((300, 360)).unwrap();
             surface

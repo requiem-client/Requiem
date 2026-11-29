@@ -50,15 +50,18 @@ async fn main() {
         .tls_options
         .clone()
         .expect("tls options");
-    let ssl_factory = Arc::new(move |name: &str| requiem_h3::quic_ssl(&tls, name, !insecure, None));
+    let ssl_factory = Arc::new(move |name: &str| {
+        requiem_h3::quic_ssl(&tls, name, !insecure, None)
+    });
     let crypto = Arc::new(crypto::ClientConfig {
         ssl: ssl_factory,
         params: Arc::new(requiem_h3::chrome_transport_parameters),
     });
     println!("connecting to {host} at {remote}");
-    let mut driver = Driver::connect(remote, &host, crypto, chrome_transport_config(), 0)
-        .await
-        .expect("connect");
+    let mut driver =
+        Driver::connect(remote, &host, crypto, chrome_transport_config(), 0)
+            .await
+            .expect("connect");
     let started = Instant::now();
     loop {
         match time::timeout(Duration::from_secs(10), driver.step()).await {
@@ -74,7 +77,9 @@ async fn main() {
                 }
             }
             Ok(Err(e)) => panic!("{e}"),
-            Err(_) => panic!("handshake timed out: {:?}", driver.conn.stats().udp_tx),
+            Err(_) => {
+                panic!("handshake timed out: {:?}", driver.conn.stats().udp_tx)
+            }
         }
     }
     println!("connected; handshaking={}", driver.conn.is_handshaking());

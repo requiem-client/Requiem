@@ -35,7 +35,8 @@ fn message(
     kind: &str,
     payload: &str,
 ) -> Vec<u8> {
-    let mut msg = Vec::with_capacity(DOMAIN.len() + kind.len() + 1 + payload.len());
+    let mut msg =
+        Vec::with_capacity(DOMAIN.len() + kind.len() + 1 + payload.len());
     msg.extend_from_slice(DOMAIN);
     msg.extend_from_slice(kind.as_bytes());
     msg.push(0);
@@ -54,7 +55,8 @@ impl Signed {
         key_id: &str,
         key: &SigningKey,
     ) -> Result<Self> {
-        let payload = serde_json::to_string(value).map_err(|e| Error::Malformed(e.to_string()))?;
+        let payload = serde_json::to_string(value)
+            .map_err(|e| Error::Malformed(e.to_string()))?;
         Ok(Self::sign_text(kind, payload, key_id, key))
     }
 
@@ -113,6 +115,7 @@ impl Signed {
         keys: &KeySet,
         kind: &str,
     ) -> Result<T> {
-        serde_json::from_str(self.verify(keys, kind)?).map_err(|e| Error::Malformed(e.to_string()))
+        serde_json::from_str(self.verify(keys, kind)?)
+            .map_err(|e| Error::Malformed(e.to_string()))
     }
 }

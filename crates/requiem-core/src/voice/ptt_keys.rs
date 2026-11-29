@@ -126,7 +126,8 @@ const KEYS: &[Key] = &[
 
 /// The mouse buttons a shortcut may include, as Windows names them: the middle button and
 /// the two side buttons.
-const MOUSE: &[(u32, &str)] = &[(0x04, "MOUSE 3"), (0x05, "MOUSE 4"), (0x06, "MOUSE 5")];
+const MOUSE: &[(u32, &str)] =
+    &[(0x04, "MOUSE 3"), (0x05, "MOUSE 4"), (0x06, "MOUSE 5")];
 
 fn find(vk: u32) -> Option<&'static Key> {
     KEYS.iter().find(|key| key.vk == vk)
@@ -203,7 +204,9 @@ mod platform {
                 // Buttons are numbered from 0; the middle one is 2.
                 let button = 2 + index as u32;
                 // SAFETY: plain CoreGraphics query with no pointer arguments.
-                return unsafe { CGEventSourceButtonState(COMBINED_SESSION_STATE, button) };
+                return unsafe {
+                    CGEventSourceButtonState(COMBINED_SESSION_STATE, button)
+                };
             }
             // SAFETY: plain CoreGraphics query with no pointer arguments.
             find(vk).is_some_and(|key| unsafe {
@@ -286,8 +289,13 @@ mod platform {
                 // are valid locals.
                 unsafe {
                     let mut keymap = [0 as c_char; 32];
-                    (connection.xlib.XQueryKeymap)(connection.display, keymap.as_mut_ptr());
-                    let root = (connection.xlib.XDefaultRootWindow)(connection.display);
+                    (connection.xlib.XQueryKeymap)(
+                        connection.display,
+                        keymap.as_mut_ptr(),
+                    );
+                    let root = (connection.xlib.XDefaultRootWindow)(
+                        connection.display,
+                    );
                     let (mut root_return, mut child_return) = (0, 0);
                     let (mut root_x, mut root_y, mut win_x, mut win_y): (
                         c_int,
@@ -332,11 +340,16 @@ mod platform {
                 // SAFETY: `connection.display` is the open connection owned by `Connection`, and
                 // XKeysymToKeycode only reads it.
                 let code = unsafe {
-                    (connection.xlib.XKeysymToKeycode)(connection.display, key.keysym.into())
+                    (connection.xlib.XKeysymToKeycode)(
+                        connection.display,
+                        key.keysym.into(),
+                    )
                 };
                 (code != 0).then_some(code as usize)
             });
-            keycode.is_some_and(|code| keymap[code / 8] as u8 & (1 << (code % 8)) != 0)
+            keycode.is_some_and(|code| {
+                keymap[code / 8] as u8 & (1 << (code % 8)) != 0
+            })
         }
     }
 }

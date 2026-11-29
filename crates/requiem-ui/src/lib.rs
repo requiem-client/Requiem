@@ -40,7 +40,8 @@ pub mod typography;
 pub mod waker;
 pub mod widget;
 
-pub const BUNDLED_CSS: &str = include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
+pub const BUNDLED_CSS: &str =
+    include_str!(concat!(env!("OUT_DIR"), "/bundled.css"));
 
 pub mod classes {
     include!(concat!(env!("OUT_DIR"), "/css_classes.rs"));

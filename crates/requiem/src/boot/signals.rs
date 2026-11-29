@@ -119,7 +119,10 @@ fn attachments_state(
                         .pick_files();
                     shell::note_native_dialog_closed();
                     if let Some(paths) = picked_files {
-                        let _ = proxy.send_event(AppEvent::FilesPicked { channel_id, paths });
+                        let _ = proxy.send_event(AppEvent::FilesPicked {
+                            channel_id,
+                            paths,
+                        });
                     }
                 });
             })
@@ -176,7 +179,10 @@ fn media_viewer_state(services: &Services) -> MediaViewerState {
             let saved = match fs::write(&path, bytes) {
                 Ok(()) => true,
                 Err(err) => {
-                    log::warn!("media viewer: saving {} failed: {err}", path.display());
+                    log::warn!(
+                        "media viewer: saving {} failed: {err}",
+                        path.display()
+                    );
                     false
                 }
             };
@@ -240,7 +246,8 @@ fn emoji_picker_state(
             on_save_favorites: {
                 let gif_query_tx = senders.gif_query_tx.clone();
                 Rc::new(move |favorites: FavoriteGifs| {
-                    let _ = gif_query_tx.send(GifQuery::SaveFavorites(favorites));
+                    let _ =
+                        gif_query_tx.send(GifQuery::SaveFavorites(favorites));
                 })
             },
         },
@@ -248,7 +255,8 @@ fn emoji_picker_state(
             let proxy_cell = services.emoji_insert_proxy.clone();
             Rc::new(move |text: String| {
                 if let Some(proxy) = proxy_cell.borrow().as_ref() {
-                    let _ = proxy.send_event(AppEvent::InsertComposerText(text));
+                    let _ =
+                        proxy.send_event(AppEvent::InsertComposerText(text));
                 }
             })
         },
@@ -256,7 +264,8 @@ fn emoji_picker_state(
             let proxy_cell = services.emoji_insert_proxy.clone();
             Rc::new(move |dom_id: &'static str, text: String| {
                 if let Some(proxy) = proxy_cell.borrow().as_ref() {
-                    let _ = proxy.send_event(AppEvent::InsertText { dom_id, text });
+                    let _ =
+                        proxy.send_event(AppEvent::InsertText { dom_id, text });
                 }
             })
         },

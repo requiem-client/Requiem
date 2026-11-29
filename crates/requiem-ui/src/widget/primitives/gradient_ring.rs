@@ -56,7 +56,8 @@ impl Widget for GradientRingWidget {
             let mut paint = Paint::default();
             paint.set_color(bg);
             paint.set_anti_alias(true);
-            canvas.draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
+            canvas
+                .draw_rrect(RRect::new_rect_xy(bounds, radius, radius), &paint);
         }
 
         let theta = self.angle.to_radians();
@@ -80,7 +81,11 @@ impl Widget for GradientRingWidget {
         paint.set_stroke_width(1.0);
         let inset = bounds.with_inset((0.5, 0.5));
         canvas.draw_rrect(
-            RRect::new_rect_xy(inset, (radius - 0.5).max(0.0), (radius - 0.5).max(0.0)),
+            RRect::new_rect_xy(
+                inset,
+                (radius - 0.5).max(0.0),
+                (radius - 0.5).max(0.0),
+            ),
             &paint,
         );
     }

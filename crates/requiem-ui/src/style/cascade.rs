@@ -105,7 +105,10 @@ pub struct StyleIndex {
 fn is_interactive(pc: &PseudoClass) -> bool {
     matches!(
         pc,
-        PseudoClass::Hover | PseudoClass::Active | PseudoClass::Focus | PseudoClass::FocusWithin
+        PseudoClass::Hover
+            | PseudoClass::Active
+            | PseudoClass::Focus
+            | PseudoClass::FocusWithin
     )
 }
 
@@ -113,14 +116,17 @@ type SelectorRef = (u32, u32);
 
 impl StyleIndex {
     fn new(rules: Vec<StyleRule>) -> Self {
-        let custom_properties = custom_properties_for(&rules, &crate::theme_name());
+        let custom_properties =
+            custom_properties_for(&rules, &crate::theme_name());
         let keyframes = super::animation::resolve_all(&custom_properties);
         let resolved = rules
             .iter()
             .map(|rule| {
                 rule.declarations
                     .iter()
-                    .map(|decl| values::resolve_var(&decl.raw_value, &custom_properties))
+                    .map(|decl| {
+                        values::resolve_var(&decl.raw_value, &custom_properties)
+                    })
                     .collect()
             })
             .collect();
@@ -141,9 +147,13 @@ impl StyleIndex {
                 let (mut class, mut id, mut tag) = (None, None, None);
                 for component in selector.iter() {
                     match component {
-                        Component::Class(name) => class = class.or(Some(name.0.clone())),
+                        Component::Class(name) => {
+                            class = class.or(Some(name.0.clone()))
+                        }
                         Component::ID(name) => id = id.or(Some(name.0.clone())),
-                        Component::LocalName(local) => tag = tag.or(Some(local.name.0.clone())),
+                        Component::LocalName(local) => {
+                            tag = tag.or(Some(local.name.0.clone()))
+                        }
                         _ => {}
                     }
                 }
@@ -152,19 +162,25 @@ impl StyleIndex {
                 for component in selector.iter_raw_match_order() {
                     match component {
                         Component::Combinator(c) => {
-                            reach =
-                                if matches!(*c, Combinator::NextSibling | Combinator::LaterSibling)
-                                {
-                                    2
-                                } else {
-                                    1
-                                };
+                            reach = if matches!(
+                                *c,
+                                Combinator::NextSibling
+                                    | Combinator::LaterSibling
+                            ) {
+                                2
+                            } else {
+                                1
+                            };
                         }
-                        Component::NonTSPseudoClass(pc) if is_interactive(pc) => match reach {
-                            1 => ancestor_interactive = true,
-                            2 => sibling_interactive = true,
-                            _ => {}
-                        },
+                        Component::NonTSPseudoClass(pc)
+                            if is_interactive(pc) =>
+                        {
+                            match reach {
+                                1 => ancestor_interactive = true,
+                                2 => sibling_interactive = true,
+                                _ => {}
+                            }
+                        }
                         _ => {}
                     }
                 }
@@ -173,8 +189,12 @@ impl StyleIndex {
                         .entry(class)
                         .or_default()
                         .push(key),
-                    (None, Some(id), _) => by_id.entry(id).or_default().push(key),
-                    (None, None, Some(tag)) => by_tag.entry(tag).or_default().push(key),
+                    (None, Some(id), _) => {
+                        by_id.entry(id).or_default().push(key)
+                    }
+                    (None, None, Some(tag)) => {
+                        by_tag.entry(tag).or_default().push(key)
+                    }
                     (None, None, None) => universal.push(key),
                 }
             }
@@ -211,7 +231,9 @@ impl StyleIndex {
             .map(|rule| {
                 rule.declarations
                     .iter()
-                    .map(|decl| values::resolve_var(&decl.raw_value, &custom_properties))
+                    .map(|decl| {
+                        values::resolve_var(&decl.raw_value, &custom_properties)
+                    })
                     .collect()
             })
             .collect();
@@ -327,7 +349,8 @@ fn recompute_nodes(
         let mut candidates = Vec::new();
         let mut matched_keys: Vec<SelectorRef> = Vec::new();
 
-        let mut shared: HashMap<Vec<SelectorRef>, ComputedStyle> = HashMap::new();
+        let mut shared: HashMap<Vec<SelectorRef>, ComputedStyle> =
+            HashMap::new();
         for &id in ids {
             let element = ElementRef { tree, id };
             index.candidates(tree, id, &mut candidates);
@@ -361,18 +384,24 @@ fn recompute_nodes(
                     let mut matched: Vec<(u32, u32, usize)> = Vec::new();
                     for &(rule_idx, sel_idx) in &matched_keys {
                         let rule = &index.rules[rule_idx as usize];
-                        let specificity = rule.selectors.slice()[sel_idx as usize].specificity();
+                        let specificity = rule.selectors.slice()
+                            [sel_idx as usize]
+                            .specificity();
                         matched.extend(
-                            (0..rule.declarations.len())
-                                .map(|decl_idx| (specificity, rule_idx, decl_idx)),
+                            (0..rule.declarations.len()).map(|decl_idx| {
+                                (specificity, rule_idx, decl_idx)
+                            }),
                         );
                     }
-                    matched.sort_by_key(|&(specificity, rule_idx, _)| (specificity, rule_idx));
+                    matched.sort_by_key(|&(specificity, rule_idx, _)| {
+                        (specificity, rule_idx)
+                    });
 
                     let mut computed = ComputedStyle::default();
                     let resolved = index.resolved.borrow();
                     for (_, rule_idx, decl_idx) in matched {
-                        let decl = &index.rules[rule_idx as usize].declarations[decl_idx];
+                        let decl = &index.rules[rule_idx as usize].declarations
+                            [decl_idx];
                         apply_declaration(
                             &mut computed,
                             &decl.name,
@@ -384,7 +413,10 @@ fn recompute_nodes(
                             apply_declaration(
                                 &mut computed,
                                 &decl.name,
-                                &values::resolve_var(&decl.raw_value, &resolved.custom_properties),
+                                &values::resolve_var(
+                                    &decl.raw_value,
+                                    &resolved.custom_properties,
+                                ),
                             );
                         }
                     } else {
@@ -498,7 +530,10 @@ pub(crate) fn matched_rules(
                 overridden: !seen.insert(decl.name.clone()),
                 name: decl.name.clone(),
                 value: decl.raw_value.clone(),
-                resolved: values::resolve_var(&decl.raw_value, &resolved.custom_properties),
+                resolved: values::resolve_var(
+                    &decl.raw_value,
+                    &resolved.custom_properties,
+                ),
             })
             .collect::<Vec<_>>();
         out.push(MatchedRule {
@@ -603,7 +638,8 @@ pub(super) fn apply_declaration(
             computed.text_underline = value.trim() == "underline";
         }
         "white-space" => {
-            computed.text_layout.nowrap = matches!(value.trim(), "nowrap" | "pre");
+            computed.text_layout.nowrap =
+                matches!(value.trim(), "nowrap" | "pre");
         }
         "text-overflow" => {
             computed.text_layout.ellipsis = value.trim() == "ellipsis";
@@ -621,7 +657,9 @@ pub(super) fn apply_declaration(
         "border-radius" => {
             let parts: Vec<&str> = super::calc::split_tokens(value);
             match parts.as_slice() {
-                [single] if single.trim() == "50%" => computed.corner_ellipse = true,
+                [single] if single.trim() == "50%" => {
+                    computed.corner_ellipse = true
+                }
                 [single] => {
                     computed.corner_ellipse = false;
                     if let Some(px) = values::parse_length_px(single) {
@@ -629,10 +667,14 @@ pub(super) fn apply_declaration(
                     }
                 }
                 [top_left, top_right, bottom_right, bottom_left] => {
-                    computed.corner_radius_top_left = values::parse_length_px(top_left);
-                    computed.corner_radius_top_right = values::parse_length_px(top_right);
-                    computed.corner_radius_bottom_right = values::parse_length_px(bottom_right);
-                    computed.corner_radius_bottom_left = values::parse_length_px(bottom_left);
+                    computed.corner_radius_top_left =
+                        values::parse_length_px(top_left);
+                    computed.corner_radius_top_right =
+                        values::parse_length_px(top_right);
+                    computed.corner_radius_bottom_right =
+                        values::parse_length_px(bottom_right);
+                    computed.corner_radius_bottom_left =
+                        values::parse_length_px(bottom_left);
                 }
                 _ => {}
             }
@@ -655,8 +697,12 @@ pub(super) fn apply_declaration(
         "flex-direction" => match value {
             "row" => computed.layout.flex_direction = FlexDirection::Row,
             "column" => computed.layout.flex_direction = FlexDirection::Column,
-            "row-reverse" => computed.layout.flex_direction = FlexDirection::RowReverse,
-            "column-reverse" => computed.layout.flex_direction = FlexDirection::ColumnReverse,
+            "row-reverse" => {
+                computed.layout.flex_direction = FlexDirection::RowReverse
+            }
+            "column-reverse" => {
+                computed.layout.flex_direction = FlexDirection::ColumnReverse
+            }
             _ => {}
         },
         "grid-template-columns" => {
@@ -852,16 +898,23 @@ pub(super) fn apply_declaration(
         | "animation-direction"
         | "animation-fill-mode"
         | "animation-play-state" => {
-            super::animation::apply_longhand(&mut computed.animations, name, value);
+            super::animation::apply_longhand(
+                &mut computed.animations,
+                name,
+                value,
+            );
         }
         "opacity" => {
             if let Ok(opacity) = value.parse::<f32>() {
-                computed.opacity = Some(opacity.clamp(0.0, 1.0)).filter(|o| *o < 1.0);
+                computed.opacity =
+                    Some(opacity.clamp(0.0, 1.0)).filter(|o| *o < 1.0);
             }
         }
 
         "flex" => {
-            if let Some((grow, shrink, basis)) = values::parse_flex_shorthand(value) {
+            if let Some((grow, shrink, basis)) =
+                values::parse_flex_shorthand(value)
+            {
                 computed.layout.flex_grow = grow;
                 computed.layout.flex_shrink = shrink;
                 computed.layout.flex_basis = basis;
@@ -935,7 +988,8 @@ pub(super) fn apply_declaration(
             }
         }
         "border" => {
-            if let Some((width, color)) = values::parse_border_shorthand(value) {
+            if let Some((width, color)) = values::parse_border_shorthand(value)
+            {
                 computed.border_width = width;
                 computed.border_color = Some(color);
 
@@ -952,21 +1006,24 @@ pub(super) fn apply_declaration(
             }
         }
         "border-bottom" => {
-            if let Some((width, color)) = values::parse_border_shorthand(value) {
+            if let Some((width, color)) = values::parse_border_shorthand(value)
+            {
                 computed.border_bottom_width = width;
                 computed.border_bottom_color = Some(color);
                 computed.layout.border.bottom = LengthPercentage::length(width);
             }
         }
         "border-top" => {
-            if let Some((width, color)) = values::parse_border_shorthand(value) {
+            if let Some((width, color)) = values::parse_border_shorthand(value)
+            {
                 computed.border_top_width = width;
                 computed.border_top_color = Some(color);
                 computed.layout.border.top = LengthPercentage::length(width);
             }
         }
         "border-left" => {
-            if let Some((width, color)) = values::parse_border_shorthand(value) {
+            if let Some((width, color)) = values::parse_border_shorthand(value)
+            {
                 computed.border_left_width = width;
                 computed.border_left_color = Some(color);
                 computed.layout.border.left = LengthPercentage::length(width);
@@ -974,7 +1031,8 @@ pub(super) fn apply_declaration(
         }
 
         "border-right" => {
-            if let Some((width, color)) = values::parse_border_shorthand(value) {
+            if let Some((width, color)) = values::parse_border_shorthand(value)
+            {
                 computed.border_right_width = width;
                 computed.border_right_color = Some(color);
                 computed.layout.border.right = LengthPercentage::length(width);
@@ -1079,10 +1137,21 @@ mod hover_incremental_tests {
 
     #[test]
     fn hover_recomputes_the_changed_node_and_its_descendants() {
-        let mut tree = WidgetTree::new(Box::new(Plain), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(Plain), ComputedStyle::default());
         let root = tree.root;
-        let row = tree.add_child(root, "div", Box::new(Plain), ComputedStyle::default());
-        let child = tree.add_child(row, "div", Box::new(Plain), ComputedStyle::default());
+        let row = tree.add_child(
+            root,
+            "div",
+            Box::new(Plain),
+            ComputedStyle::default(),
+        );
+        let child = tree.add_child(
+            row,
+            "div",
+            Box::new(Plain),
+            ComputedStyle::default(),
+        );
         tree.nodes[row]
             .classes
             .push("row".to_string());
@@ -1228,7 +1297,10 @@ mod theme_token_tests {
         let rules = parser::parse_stylesheet(
             ".box { background-color: var(--background-primary); } .theme-dark { --background-primary: #111111; } .theme-light { --background-primary: #eeeeee; }",
         );
-        let mut tree = WidgetTree::new(Box::new(primitives::BoxWidget), ComputedStyle::default());
+        let mut tree = WidgetTree::new(
+            Box::new(primitives::BoxWidget),
+            ComputedStyle::default(),
+        );
         let root = tree.root;
         tree.nodes[root]
             .classes

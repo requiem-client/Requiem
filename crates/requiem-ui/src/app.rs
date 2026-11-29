@@ -402,7 +402,10 @@ impl<T: 'static> App<T> {
             last_fps: 0.0,
             last_frame_ms: 0.0,
 
-            debug_font: Font::from_typeface(theme::make_typeface(Weight::NORMAL), 18.0),
+            debug_font: Font::from_typeface(
+                theme::make_typeface(Weight::NORMAL),
+                18.0,
+            ),
             #[cfg(debug_assertions)]
             automation: AutomationServer::start(automation::configured_port()),
             popouts: Vec::new(),
@@ -559,7 +562,8 @@ struct AppHandler<T: 'static> {
     unflushed_user_events: Option<(Option<usize>, bool)>,
     on_user_event: Box<dyn FnMut(T, &mut WidgetTree)>,
 
-    on_mouse_down_resolved: Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>,
+    on_mouse_down_resolved:
+        Option<Box<dyn FnMut(&mut WidgetTree, Option<WidgetId>)>>,
 
     on_resize: Option<Box<dyn FnMut(f32, f32)>>,
 
@@ -596,7 +600,10 @@ struct AppHandler<T: 'static> {
 
     last_frame_ms: f64,
 
-    #[cfg_attr(not(any(debug_assertions, feature = "fps-overlay")), allow(dead_code))]
+    #[cfg_attr(
+        not(any(debug_assertions, feature = "fps-overlay")),
+        allow(dead_code)
+    )]
     debug_font: Font,
 
     #[cfg(debug_assertions)]
@@ -629,7 +636,9 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         }
         let skia = SkiaGl::new(event_loop, attrs);
         match self.fixed_window_size {
-            Some((width, height)) => size_and_center_logical(&skia.gl.window, width, height),
+            Some((width, height)) => {
+                size_and_center_logical(&skia.gl.window, width, height)
+            }
             None => size_and_center_on_primary_monitor(&skia.gl.window),
         }
         skia.gl.window.set_visible(true);
@@ -766,7 +775,9 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
             WindowEvent::Resized(size) => {
                 self.skia
                     .as_mut()
-                    .expect("resumed builds skia before any WindowEvent can arrive")
+                    .expect(
+                        "resumed builds skia before any WindowEvent can arrive",
+                    )
                     .resize(size.width, size.height);
                 let scale_factor = self.scale_factor();
                 if let Some(hook) = &mut self.on_resize {
@@ -818,10 +829,16 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
             WindowEvent::CursorMoved { position, .. } => {
                 self.pointer_in_window = true;
                 let scale = self.scale_factor();
-                self.cursor_pos = (position.x as f32 / scale, position.y as f32 / scale);
-                self.resize_edge = self.resize_edge_at(position.x as f32, position.y as f32);
+                self.cursor_pos =
+                    (position.x as f32 / scale, position.y as f32 / scale);
+                self.resize_edge =
+                    self.resize_edge_at(position.x as f32, position.y as f32);
                 if inspect::picking().peek() {
-                    inspect::pick_hover(&self.tree, self.cursor_pos.0, self.cursor_pos.1);
+                    inspect::pick_hover(
+                        &self.tree,
+                        self.cursor_pos.0,
+                        self.cursor_pos.1,
+                    );
                 }
 
                 let hovered_before = self.tree.hovered_path.clone();
@@ -848,29 +865,35 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         {
                             return;
                         }
-                        if let (Some(edge), MouseButton::Left) = (self.resize_edge, button) {
+                        if let (Some(edge), MouseButton::Left) =
+                            (self.resize_edge, button)
+                        {
                             if let Some(skia) = self.skia.as_ref() {
                                 let _ = skia.gl.window.drag_resize_window(edge);
                             }
                             return;
                         }
                         self.defer_rebuilds = true;
-                        let (_, handled_id) = paint::dispatch_event_with_handler(
-                            &mut self.tree,
-                            &UiEvent::MouseDown {
-                                x,
-                                y,
-                                button,
-                                shift: self.modifiers.shift_key(),
-                            },
-                        );
+                        let (_, handled_id) =
+                            paint::dispatch_event_with_handler(
+                                &mut self.tree,
+                                &UiEvent::MouseDown {
+                                    x,
+                                    y,
+                                    button,
+                                    shift: self.modifiers.shift_key(),
+                                },
+                            );
                         if let Some(hook) = &mut self.on_mouse_down_resolved {
                             hook(&mut self.tree, handled_id);
                         }
                         self.apply_window_action(event_loop);
                     }
                     ElementState::Released => {
-                        paint::dispatch_event(&mut self.tree, &UiEvent::MouseUp { x, y, button });
+                        paint::dispatch_event(
+                            &mut self.tree,
+                            &UiEvent::MouseUp { x, y, button },
+                        );
                         paint::clear_all_press(&mut self.tree);
 
                         self.stop_deferring_and_flush();
@@ -899,18 +922,22 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         self.touch_velocity_samples
                             .push((Instant::now(), y));
 
-                        paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x, y });
+                        paint::dispatch_event(
+                            &mut self.tree,
+                            &UiEvent::MouseMoved { x, y },
+                        );
                         self.defer_rebuilds = true;
 
-                        let (_, handled_id) = paint::dispatch_event_with_handler(
-                            &mut self.tree,
-                            &UiEvent::MouseDown {
-                                x,
-                                y,
-                                button: MouseButton::Left,
-                                shift: false,
-                            },
-                        );
+                        let (_, handled_id) =
+                            paint::dispatch_event_with_handler(
+                                &mut self.tree,
+                                &UiEvent::MouseDown {
+                                    x,
+                                    y,
+                                    button: MouseButton::Left,
+                                    shift: false,
+                                },
+                            );
                         if let Some(hook) = &mut self.on_mouse_down_resolved {
                             hook(&mut self.tree, handled_id);
                         }
@@ -924,7 +951,10 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
 
                         if self.tree.pointer_capture.is_some() {
                             let hovered_before = self.tree.hovered_path.clone();
-                            paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x, y });
+                            paint::dispatch_event(
+                                &mut self.tree,
+                                &UiEvent::MouseMoved { x, y },
+                            );
                             if self.tree.hovered_path != hovered_before {
                                 self.arm_bounded_window();
                             }
@@ -949,7 +979,9 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         self.touch_velocity_samples
                             .push((now, y));
                         self.touch_velocity_samples
-                            .retain(|&(when, _)| now.duration_since(when) <= FLING_SAMPLE_WINDOW);
+                            .retain(|&(when, _)| {
+                                now.duration_since(when) <= FLING_SAMPLE_WINDOW
+                            });
                     }
                     TouchPhase::Ended | TouchPhase::Cancelled => {
                         if self.active_touch != Some(touch.id) {
@@ -968,7 +1000,10 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                         paint::clear_all_press(&mut self.tree);
                         self.stop_deferring_and_flush();
 
-                        if let (Some(&(oldest_t, oldest_y)), Some(&(newest_t, newest_y))) = (
+                        if let (
+                            Some(&(oldest_t, oldest_y)),
+                            Some(&(newest_t, newest_y)),
+                        ) = (
                             self.touch_velocity_samples.first(),
                             self.touch_velocity_samples.last(),
                         ) {
@@ -1043,11 +1078,17 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
                 match ime {
                     Ime::Enabled => {}
                     Ime::Preedit(text, _cursor) => {
-                        paint::dispatch_key_event(&mut self.tree, &UiEvent::ImePreedit { text });
+                        paint::dispatch_key_event(
+                            &mut self.tree,
+                            &UiEvent::ImePreedit { text },
+                        );
                     }
 
                     Ime::Commit(text) => {
-                        paint::dispatch_key_event(&mut self.tree, &UiEvent::TextInput { text });
+                        paint::dispatch_key_event(
+                            &mut self.tree,
+                            &UiEvent::TextInput { text },
+                        );
                     }
                     Ime::Disabled => {
                         paint::dispatch_key_event(
@@ -1136,8 +1177,10 @@ fn size_and_center_logical(
     let _ = window.request_inner_size(PhysicalSize::new(w, h));
     if let Some(monitor) = window.primary_monitor() {
         let size = monitor.size();
-        let x = monitor.position().x + (size.width.saturating_sub(w) / 2) as i32;
-        let y = monitor.position().y + (size.height.saturating_sub(h) / 2) as i32;
+        let x =
+            monitor.position().x + (size.width.saturating_sub(w) / 2) as i32;
+        let y =
+            monitor.position().y + (size.height.saturating_sub(h) / 2) as i32;
         window.set_outer_position(PhysicalPosition::new(x, y));
     }
 }
@@ -1176,7 +1219,8 @@ impl<T: 'static> AppHandler<T> {
     fn arm_animation_window(&mut self) {
         let now = Instant::now();
         self.redraw_until = now + self.animation_settle;
-        self.full_repaint_until = now + DEFAULT_ANIMATION_SETTLE.min(self.animation_settle);
+        self.full_repaint_until =
+            now + DEFAULT_ANIMATION_SETTLE.min(self.animation_settle);
     }
 
     fn schedule_next_wakeup(
@@ -1238,12 +1282,14 @@ impl<T: 'static> AppHandler<T> {
                 skia.gl.window.request_redraw();
                 event_loop.set_control_flow(ControlFlow::Wait);
             } else {
-                let next_frame = self.previous_frame_start + self.frame_interval;
+                let next_frame =
+                    self.previous_frame_start + self.frame_interval;
                 if now >= next_frame {
                     skia.gl.window.request_redraw();
                     event_loop.set_control_flow(ControlFlow::Wait);
                 } else {
-                    event_loop.set_control_flow(ControlFlow::WaitUntil(next_frame));
+                    event_loop
+                        .set_control_flow(ControlFlow::WaitUntil(next_frame));
                 }
             }
         } else if let Some(deadline) = [
@@ -1290,7 +1336,8 @@ impl<T: 'static> AppHandler<T> {
                     .map(|(i, _)| i)
                     .unwrap_or(0)
             });
-        let next = (current as i32 + step).clamp(0, ZOOM_LEVELS.len() as i32 - 1) as usize;
+        let next = (current as i32 + step)
+            .clamp(0, ZOOM_LEVELS.len() as i32 - 1) as usize;
         self.set_zoom(ZOOM_LEVELS[next]);
     }
 
@@ -1301,7 +1348,8 @@ impl<T: 'static> AppHandler<T> {
         let previous_scale = self.scale_factor();
         self.zoom = zoom;
         let ratio = previous_scale / self.scale_factor();
-        self.cursor_pos = (self.cursor_pos.0 * ratio, self.cursor_pos.1 * ratio);
+        self.cursor_pos =
+            (self.cursor_pos.0 * ratio, self.cursor_pos.1 * ratio);
         self.refresh_cursor();
     }
 
@@ -1323,7 +1371,9 @@ impl<T: 'static> AppHandler<T> {
                 paint::clear_all_press(&mut self.tree);
             }
             WindowAction::Minimize => window.set_minimized(true),
-            WindowAction::ToggleMaximize => window.set_maximized(!window.is_maximized()),
+            WindowAction::ToggleMaximize => {
+                window.set_maximized(!window.is_maximized())
+            }
             WindowAction::Close => {
                 self.closing = true;
                 event_loop.exit();
@@ -1332,9 +1382,8 @@ impl<T: 'static> AppHandler<T> {
                 window.set_minimized(false);
                 window.focus_window();
             }
-            WindowAction::Attention => {
-                window.request_user_attention(Some(UserAttentionType::Informational))
-            }
+            WindowAction::Attention => window
+                .request_user_attention(Some(UserAttentionType::Informational)),
         }
     }
 
@@ -1353,7 +1402,8 @@ impl<T: 'static> AppHandler<T> {
         let size = window.inner_size();
         let border = RESIZE_BORDER_PX * window.scale_factor() as f32;
         let (w, h) = (size.width as f32, size.height as f32);
-        let (left, right, top, bottom) = (x < border, x >= w - border, y < border, y >= h - border);
+        let (left, right, top, bottom) =
+            (x < border, x >= w - border, y < border, y >= h - border);
         Some(match (top, bottom, left, right) {
             (true, _, true, _) => D::NorthWest,
             (true, _, _, true) => D::NorthEast,
@@ -1382,7 +1432,8 @@ impl<T: 'static> AppHandler<T> {
             self.current_cursor = event::CursorIcon::Text;
             return;
         }
-        let wanted = paint::cursor_at(&self.tree, self.cursor_pos.0, self.cursor_pos.1);
+        let wanted =
+            paint::cursor_at(&self.tree, self.cursor_pos.0, self.cursor_pos.1);
         if wanted != self.current_cursor {
             self.current_cursor = wanted;
 
@@ -1472,7 +1523,9 @@ impl<T: 'static> AppHandler<T> {
         &mut self,
         event_loop: &ActiveEventLoop,
     ) {
-        let Some((focus_index, focus_visible)) = self.unflushed_user_events.take() else {
+        let Some((focus_index, focus_visible)) =
+            self.unflushed_user_events.take()
+        else {
             return;
         };
         signal::flush(&mut self.tree);
@@ -1543,11 +1596,15 @@ impl<T: 'static> AppHandler<T> {
                 };
                 if let Some(key) = shortcut {
                     let event = UiEvent::KeyDown { key, shift };
-                    if key == NamedKey::Paste && self.route_text_fallback(&event) {
+                    if key == NamedKey::Paste
+                        && self.route_text_fallback(&event)
+                    {
                         return;
                     }
 
-                    if key == NamedKey::Copy && run_named_key_hook(&mut self.tree, key) {
+                    if key == NamedKey::Copy
+                        && run_named_key_hook(&mut self.tree, key)
+                    {
                         return;
                     }
                     paint::dispatch_key_event(&mut self.tree, &event);
@@ -1556,9 +1613,12 @@ impl<T: 'static> AppHandler<T> {
             }
         }
 
-        if let Some(chord) =
-            Chord::from_key(&unmodified_key, key_event.text.as_deref(), self.modifiers)
-                .filter(Chord::is_global)
+        if let Some(chord) = Chord::from_key(
+            &unmodified_key,
+            key_event.text.as_deref(),
+            self.modifiers,
+        )
+        .filter(Chord::is_global)
         {
             self.defer_rebuilds = true;
             let handled = run_shortcut_hook(&mut self.tree, &chord);
@@ -1595,7 +1655,10 @@ impl<T: 'static> AppHandler<T> {
             if run_named_key_hook(&mut self.tree, key) {
                 return;
             }
-            paint::dispatch_key_event(&mut self.tree, &UiEvent::KeyDown { key, shift });
+            paint::dispatch_key_event(
+                &mut self.tree,
+                &UiEvent::KeyDown { key, shift },
+            );
             return;
         }
 
@@ -1604,7 +1667,9 @@ impl<T: 'static> AppHandler<T> {
                 let event = UiEvent::TextInput {
                     text: text.to_string(),
                 };
-                if !self.modifiers.super_key() && self.route_text_fallback(&event) {
+                if !self.modifiers.super_key()
+                    && self.route_text_fallback(&event)
+                {
                     return;
                 }
                 paint::dispatch_key_event(&mut self.tree, &event);
@@ -1760,7 +1825,9 @@ impl<T: 'static> AppHandler<T> {
         cascade::recompute_if_dirty(&mut self.tree);
         let layout_space = TaffySize {
             width: AvailableSpace::Definite(size.width as f32 / scale_factor),
-            height: AvailableSpace::Definite(available_height_px / scale_factor),
+            height: AvailableSpace::Definite(
+                available_height_px / scale_factor,
+            ),
         };
         perf::time(Phase::Layout, || {
             layout::compute_layout(&mut self.tree, layout_space)
@@ -1771,7 +1838,10 @@ impl<T: 'static> AppHandler<T> {
         if self.pointer_in_window && self.tree.pointer_capture.is_none() {
             let (x, y) = self.cursor_pos;
             if paint::hover_out_of_date(&self.tree, x, y) {
-                paint::dispatch_event(&mut self.tree, &UiEvent::MouseMoved { x, y });
+                paint::dispatch_event(
+                    &mut self.tree,
+                    &UiEvent::MouseMoved { x, y },
+                );
                 signal::flush(&mut self.tree);
                 self.force_full_repaint = true;
                 cascade::recompute_if_dirty(&mut self.tree);
@@ -1856,7 +1926,12 @@ impl<T: 'static> AppHandler<T> {
 
         skia.blit_frame_cache();
         if inspect::has_highlight() {
-            inspect::paint_highlight(&self.tree, skia.canvas(), &self.debug_font, scale_factor);
+            inspect::paint_highlight(
+                &self.tree,
+                skia.canvas(),
+                &self.debug_font,
+                scale_factor,
+            );
         }
         #[cfg(any(debug_assertions, feature = "fps-overlay"))]
         let canvas = skia.canvas();

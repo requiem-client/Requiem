@@ -104,8 +104,18 @@ fn create(env: &HomeEnv) {
     env.queries
         .mutate(Vec::new(), move || async move {
             let channel = match picked[..] {
-                [only] => channels::create_dm(&http, only, Some("New Group DM")).await?,
-                _ => channels::create_group_dm(&http, &picked, Some("New Group DM")).await?,
+                [only] => {
+                    channels::create_dm(&http, only, Some("New Group DM"))
+                        .await?
+                }
+                _ => {
+                    channels::create_group_dm(
+                        &http,
+                        &picked,
+                        Some("New Group DM"),
+                    )
+                    .await?
+                }
             };
             inbox
                 .lock()
@@ -131,7 +141,8 @@ fn dialog(env: &HomeEnv) -> Node {
         .build();
 
     let list_env = env.clone();
-    let list = Node::reactive(move || friend_list(&list_env)).class(cls::LIST_SLOT);
+    let list =
+        Node::reactive(move || friend_list(&list_env)).class(cls::LIST_SLOT);
     let body = div()
         .class(cls::BODY)
         .children([field, list]);
@@ -157,7 +168,10 @@ fn dialog(env: &HomeEnv) -> Node {
     ModalProps::default()
         .size(ModalSize::Medium)
         .heading(requiem_i18n::t!("new-message-new-message"))
-        .subtitle(requiem_i18n::t!("new-message-group-dms-can-have-up-to").to_string())
+        .subtitle(
+            requiem_i18n::t!("new-message-group-dms-can-have-up-to")
+                .to_string(),
+        )
         .dismissable(true)
         .on_dismiss(close)
         .open(toggle_state)
@@ -206,16 +220,20 @@ fn friend_list(env: &HomeEnv) -> Node {
         }) {
             props = props.image(image);
         }
-        let avatar = avatar_with_status(props, AvatarStatusSize::Px32, None).class(cls::AVATAR);
+        let avatar = avatar_with_status(props, AvatarStatusSize::Px32, None)
+            .class(cls::AVATAR);
         let texts = div().class(cls::TEXTS).children([
             TextProps::styled(name, TextVariant::TEXT_MD_SEMIBOLD)
                 .color(TEXT_STRONG)
                 .line_clamp(1_u32)
                 .build(),
-            TextProps::styled(user.username.clone(), TextVariant::TEXT_XS_NORMAL)
-                .color(TEXT_SUBTLE)
-                .line_clamp(1_u32)
-                .build(),
+            TextProps::styled(
+                user.username.clone(),
+                TextVariant::TEXT_XS_NORMAL,
+            )
+            .color(TEXT_SUBTLE)
+            .line_clamp(1_u32)
+            .build(),
         ]);
         let mut row = ButtonProps::default()
             .variant(ButtonVariant::Bare)

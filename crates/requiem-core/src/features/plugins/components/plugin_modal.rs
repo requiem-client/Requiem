@@ -74,10 +74,18 @@ pub fn build(
         .build()
         .style("color: var(--text-feedback-critical)"),
         Some(Ok(tree)) => {
-            let (plugin, view_id) = (surface.plugin.clone(), surface.view_id.clone());
-            let on_action: plugin_view::OnAction = Rc::new(move |action, value, _| {
-                plugins::view_action(&plugin, &view_id, action, value, PLUGIN_MODAL_CONTEXT)
-            });
+            let (plugin, view_id) =
+                (surface.plugin.clone(), surface.view_id.clone());
+            let on_action: plugin_view::OnAction =
+                Rc::new(move |action, value, _| {
+                    plugins::view_action(
+                        &plugin,
+                        &view_id,
+                        action,
+                        value,
+                        PLUGIN_MODAL_CONTEXT,
+                    )
+                });
             plugin_view::render(&surface.plugin, tree, on_action, Some(env))
         }
     };
@@ -85,7 +93,11 @@ pub fn build(
     if surface.size == "profile" {
         let content =
             body.style("flex-grow: 1; min-height: 0px; display: flex; flex-direction: column");
-        return full_profile::plugin_profile_modal(content, surface.open, dismiss);
+        return full_profile::plugin_profile_modal(
+            content,
+            surface.open,
+            dismiss,
+        );
     }
     let on_dismiss = dismiss.clone();
     ModalProps::default()

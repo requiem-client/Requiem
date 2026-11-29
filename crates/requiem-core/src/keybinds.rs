@@ -67,8 +67,12 @@ impl Group {
         match self {
             Group::Navigation => requiem_i18n::t!("keybinds-group-navigation"),
             Group::Chat => requiem_i18n::t!("keybinds-group-chat"),
-            Group::VoiceAndVideo => requiem_i18n::t!("keybinds-group-voice-and-video"),
-            Group::Miscellaneous => requiem_i18n::t!("keybinds-group-miscellaneous"),
+            Group::VoiceAndVideo => {
+                requiem_i18n::t!("keybinds-group-voice-and-video")
+            }
+            Group::Miscellaneous => {
+                requiem_i18n::t!("keybinds-group-miscellaneous")
+            }
             Group::Message => requiem_i18n::t!("keybinds-group-messages"),
         }
     }
@@ -266,9 +270,9 @@ pub fn action_for(chord: &Chord) -> Option<Action> {
         BINDINGS
             .iter()
             .flat_map(|b| {
-                b.binds
-                    .iter()
-                    .filter_map(move |bind| Chord::parse(bind).map(|chord| (chord, b.action)))
+                b.binds.iter().filter_map(move |bind| {
+                    Chord::parse(bind).map(|chord| (chord, b.action))
+                })
             })
             .collect()
     });
@@ -487,7 +491,9 @@ pub fn keycaps(bind: &str) -> Vec<String> {
 pub fn display_groups(binds: &[&str]) -> Vec<Vec<String>> {
     let split = |bind: &str| -> (String, String) {
         match bind.rsplit_once('+') {
-            Some((mods, key)) if !mods.is_empty() => (mods.to_string(), key.to_string()),
+            Some((mods, key)) if !mods.is_empty() => {
+                (mods.to_string(), key.to_string())
+            }
             _ => (String::new(), bind.to_string()),
         }
     };
@@ -569,7 +575,10 @@ mod tests {
 
     #[test]
     fn up_and_down_share_their_modifiers() {
-        assert_eq!(display_groups(&["alt+up", "alt+down"]), [["ALT", "↑", "↓"]]);
+        assert_eq!(
+            display_groups(&["alt+up", "alt+down"]),
+            [["ALT", "↑", "↓"]]
+        );
         assert_eq!(display_groups(&["pageup", "pagedown"]), [["PGUP", "PGDN"]]);
         assert_eq!(display_groups(&["mod+k"]), [["CTRL", "K"]]);
         assert_eq!(display_groups(&["mod+shift+n", "mod+t"]).len(), 2);

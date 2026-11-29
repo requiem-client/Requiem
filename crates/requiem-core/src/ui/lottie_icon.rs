@@ -94,7 +94,12 @@ fn json(
             .borrow_mut()
             .entry((
                 asset,
-                u32::from_be_bytes([color.a(), color.r(), color.g(), color.b()]),
+                u32::from_be_bytes([
+                    color.a(),
+                    color.r(),
+                    color.g(),
+                    color.b(),
+                ]),
             ))
             .or_insert_with(|| {
                 let raw = asset_json(asset);
@@ -184,9 +189,12 @@ impl Widget for ToggleLottie {
             .changed_at
             .map(|at| at.elapsed().as_secs_f64())
             .filter(|secs| *secs < m.span / FPS);
-        let (hover_start, hover_end) = if self.on { m.hover_on } else { m.hover_off };
+        let (hover_start, hover_end) =
+            if self.on { m.hover_on } else { m.hover_off };
         let frame = match (in_transition, hovered) {
-            (Some(secs), _) => (if self.on { m.to_on } else { m.to_off }) + secs * FPS,
+            (Some(secs), _) => {
+                (if self.on { m.to_on } else { m.to_off }) + secs * FPS
+            }
             (None, Some(at)) => {
                 hover_start
                     + at.elapsed()
@@ -204,8 +212,9 @@ impl Widget for ToggleLottie {
         icon.set_scene(frame, frame, false);
         icon.paint(canvas, centered(rect, self.size), style);
         if in_transition.is_some()
-            || hovered
-                .is_some_and(|at| at.elapsed().as_secs_f64() < (hover_end - hover_start) / FPS)
+            || hovered.is_some_and(|at| {
+                at.elapsed().as_secs_f64() < (hover_end - hover_start) / FPS
+            })
         {
             requiem_ui_paint::request_repaint();
         }
@@ -231,8 +240,18 @@ pub fn toggle(
             markers,
             on,
             changed_at: changed_at(key, on),
-            rest: AnimatedIconWidget::new(json(markers.asset, color), start, start, false),
-            hover: AnimatedIconWidget::new(json(markers.asset, hover_color), start, start, false),
+            rest: AnimatedIconWidget::new(
+                json(markers.asset, color),
+                start,
+                start,
+                false,
+            ),
+            hover: AnimatedIconWidget::new(
+                json(markers.asset, hover_color),
+                start,
+                start,
+                false,
+            ),
             hover_started_at: Cell::new(None),
             size,
         },
@@ -268,7 +287,9 @@ impl Widget for HoverLottie {
         };
         icon.set_scene(frame, frame, false);
         icon.paint(canvas, centered(rect, self.size), style);
-        if hovered.is_some_and(|at| at.elapsed().as_secs_f64() < self.frames / FPS) {
+        if hovered
+            .is_some_and(|at| at.elapsed().as_secs_f64() < self.frames / FPS)
+        {
             requiem_ui_paint::request_repaint();
         }
     }
@@ -285,7 +306,12 @@ pub fn hover(
         HoverLottie {
             frames,
             rest: AnimatedIconWidget::new(json(asset, color), 0.0, 0.0, false),
-            hover: AnimatedIconWidget::new(json(asset, hover_color), 0.0, 0.0, false),
+            hover: AnimatedIconWidget::new(
+                json(asset, hover_color),
+                0.0,
+                0.0,
+                false,
+            ),
             hover_started_at: Cell::new(None),
             size,
         },

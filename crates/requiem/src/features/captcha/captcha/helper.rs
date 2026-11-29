@@ -104,20 +104,21 @@ pub fn run() -> i32 {
         });
     }
 
-    let (width, height) = event_loop
-        .primary_monitor()
-        .map_or(WINDOW_SIZE, |monitor| {
-            let scale = monitor.scale_factor();
-            let screen = monitor.size();
-            (
-                WINDOW_SIZE
-                    .0
-                    .min(screen.width as f64 / scale - 48.0),
-                WINDOW_SIZE
-                    .1
-                    .min(screen.height as f64 / scale - 96.0),
-            )
-        });
+    let (width, height) =
+        event_loop
+            .primary_monitor()
+            .map_or(WINDOW_SIZE, |monitor| {
+                let scale = monitor.scale_factor();
+                let screen = monitor.size();
+                (
+                    WINDOW_SIZE
+                        .0
+                        .min(screen.width as f64 / scale - 48.0),
+                    WINDOW_SIZE
+                        .1
+                        .min(screen.height as f64 / scale - 96.0),
+                )
+            });
     let mut window = WindowBuilder::new()
         .with_title(requiem_i18n::t!("captcha-title"))
         .with_inner_size(LogicalSize::new(width, height))
@@ -140,8 +141,11 @@ pub fn run() -> i32 {
         Err(err) => return unavailable(format!("no window: {err}")),
     };
 
-    let mut context = WebContext::new(prefs::config_dir().map(|dir| dir.join("captcha-webview")));
-    let origin_url = format!("{}/robots.txt", request.origin.trim_end_matches('/'));
+    let mut context = WebContext::new(
+        prefs::config_dir().map(|dir| dir.join("captcha-webview")),
+    );
+    let origin_url =
+        format!("{}/robots.txt", request.origin.trim_end_matches('/'));
     let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_background_color(BACKGROUND)
         .with_url(origin_url.clone())
@@ -255,7 +259,8 @@ fn unavailable(reason: String) -> i32 {
     eprintln!("captcha: {reason}");
     println!(
         "{}",
-        serde_json::to_string(&Response::Unavailable { reason }).expect("a response serializes")
+        serde_json::to_string(&Response::Unavailable { reason })
+            .expect("a response serializes")
     );
     EXIT_UNAVAILABLE
 }

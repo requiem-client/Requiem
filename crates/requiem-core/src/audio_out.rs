@@ -191,7 +191,8 @@ mod wasapi {
             unsafe {
                 let enumerator: IMMDeviceEnumerator =
                     CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-                let device = enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
+                let device =
+                    enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
                 let client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
                 let format = client.GetMixFormat()?;
                 let result = Self::init_with_format(client, format);
@@ -239,7 +240,8 @@ mod wasapi {
             }
             // SAFETY: COM call on the live WASAPI interfaces this renderer owns, with valid locals
             // as arguments.
-            let event = unsafe { CreateEventA(None, false, false, PCSTR::null())? };
+            let event =
+                unsafe { CreateEventA(None, false, false, PCSTR::null())? };
             unsafe { client.SetEventHandle(event)? };
             let buffer_frames = unsafe { client.GetBufferSize()? };
             let render: IAudioRenderClient = unsafe { client.GetService()? };
@@ -247,7 +249,8 @@ mod wasapi {
             let clock_freq = unsafe { clock.GetFrequency()? };
             let mut qpc_freq = 0i64;
             unsafe { QueryPerformanceFrequency(&mut qpc_freq)? };
-            let stream_latency = unsafe { client.GetStreamLatency() }.unwrap_or(0);
+            let stream_latency =
+                unsafe { client.GetStreamLatency() }.unwrap_or(0);
             let (rate, channels) = (base.nSamplesPerSec, base.nChannels);
             let device_name = {
                 cpal::default_host()
@@ -290,13 +293,17 @@ mod wasapi {
             {
                 return 0.0;
             }
-            let played_frames =
-                (position as u128 * self.rate as u128 / self.clock_freq.max(1) as u128) as u64;
-            let mut delay = written_frames.saturating_sub(played_frames) as f64 / self.rate as f64;
+            let played_frames = (position as u128 * self.rate as u128
+                / self.clock_freq.max(1) as u128)
+                as u64;
+            let mut delay = written_frames.saturating_sub(played_frames) as f64
+                / self.rate as f64;
             let mut now = 0i64;
             // SAFETY: QueryPerformanceCounter writes into a valid local.
             if unsafe { QueryPerformanceCounter(&mut now) }.is_ok() {
-                let now_hns = (now as i128 * 10_000_000 / self.qpc_freq.max(1) as i128) as i64;
+                let now_hns = (now as i128 * 10_000_000
+                    / self.qpc_freq.max(1) as i128)
+                    as i64;
                 let age_hns = now_hns - qpc_position as i64;
 
                 if (0..10 * 10_000_000).contains(&age_hns) {
@@ -374,7 +381,11 @@ mod wasapi {
                     }
                     let want = control.playing.load(Ordering::Acquire);
                     if want && !started {
-                        self.fill_available(&mut fill, &mut written_frames, false)?;
+                        self.fill_available(
+                            &mut fill,
+                            &mut written_frames,
+                            false,
+                        )?;
                         // SAFETY: COM call on the live WASAPI interfaces this renderer owns, with
                         // valid locals as arguments.
                         unsafe { self.client.Start()? };
@@ -388,7 +399,11 @@ mod wasapi {
                         started = false;
                     }
                     if started {
-                        self.fill_available(&mut fill, &mut written_frames, true)?;
+                        self.fill_available(
+                            &mut fill,
+                            &mut written_frames,
+                            true,
+                        )?;
                     }
                 }
             })();
@@ -439,7 +454,9 @@ mod fallback {
             let device = cpal::default_host().default_output_device()?;
             let config = device.default_output_config().ok()?;
             if config.sample_format() != cpal::SampleFormat::F32 {
-                log::warn!("default audio output isn't f32 — video will play silently");
+                log::warn!(
+                    "default audio output isn't f32 — video will play silently"
+                );
                 return None;
             }
             let config: cpal::StreamConfig = config.into();
@@ -476,7 +493,9 @@ mod fallback {
         }
 
         pub fn flush(&self) {
-            if let Some(fresh) = build_stream(&self.device, &self.config, &self.fill) {
+            if let Some(fresh) =
+                build_stream(&self.device, &self.config, &self.fill)
+            {
                 *self.stream.borrow_mut() = fresh;
                 self.set_playing(self.playing.get());
             }

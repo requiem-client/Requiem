@@ -41,10 +41,12 @@ impl StreamKey {
                     owner_id: owner.parse().ok()?,
                 })
             }
-            (Some("call"), Some(channel), Some(owner), None, _) => Some(StreamKey::Call {
-                channel_id: channel.parse().ok()?,
-                owner_id: owner.parse().ok()?,
-            }),
+            (Some("call"), Some(channel), Some(owner), None, _) => {
+                Some(StreamKey::Call {
+                    channel_id: channel.parse().ok()?,
+                    owner_id: owner.parse().ok()?,
+                })
+            }
             _ => None,
         }
     }

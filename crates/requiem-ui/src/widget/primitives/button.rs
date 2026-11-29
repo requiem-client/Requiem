@@ -242,7 +242,9 @@ impl Widget for ButtonWidget {
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {
-        (self.on_click.is_some() || self.on_click_shift.is_some() || self.on_click_at.is_some())
-            .then_some(CursorIcon::Pointer)
+        (self.on_click.is_some()
+            || self.on_click_shift.is_some()
+            || self.on_click_at.is_some())
+        .then_some(CursorIcon::Pointer)
     }
 }

@@ -41,7 +41,8 @@ use ring::{
     hkdf,
 };
 
-pub type SslFactory = dyn Fn(&str) -> Result<(ssl::Ssl, Option<Vec<u8>>), String> + Send + Sync;
+pub type SslFactory =
+    dyn Fn(&str) -> Result<(ssl::Ssl, Option<Vec<u8>>), String> + Send + Sync;
 
 pub type ParamsEncoder = dyn Fn(&TransportParameters) -> Vec<u8> + Send + Sync;
 
@@ -66,8 +67,9 @@ impl crypto::ClientConfig for ClientConfig {
         }
         let (ssl, remembered) = (self.ssl)(server_name)
             .map_err(|_| ConnectError::InvalidServerName(server_name.into()))?;
-        let remembered = remembered
-            .and_then(|bytes| TransportParameters::read(Side::Client, &mut &bytes[..]).ok());
+        let remembered = remembered.and_then(|bytes| {
+            TransportParameters::read(Side::Client, &mut &bytes[..]).ok()
+        });
         Ok(Box::new(Session::new(
             ssl,
             (self.params)(params),
@@ -103,7 +105,13 @@ fn ex_index() -> c_int {
     // SAFETY: SSL_get_ex_new_index only reserves an ex-data slot; the null pointers and absent
     // callbacks are its documented "no argument, no free function" values.
     *INDEX.get_or_init(|| unsafe {
-        btls_sys::SSL_get_ex_new_index(0, ptr::null_mut(), ptr::null_mut(), None, None)
+        btls_sys::SSL_get_ex_new_index(
+            0,
+            ptr::null_mut(),
+            ptr::null_mut(),
+            None,
+            None,
+        )
     })
 }
 
@@ -205,7 +213,9 @@ impl Shared {
         &mut self,
         level: usize,
     ) {
-        if let (Some(read), Some(write)) = (&self.read[level], &self.write[level]) {
+        if let (Some(read), Some(write)) =
+            (&self.read[level], &self.write[level])
+        {
             if let Some(keys) = keys_from_secrets(write, read) {
                 self.events
                     .push_back(Event::Keys(Box::new(keys)));
@@ -252,7 +262,11 @@ impl Session {
             btls_sys::SSL_set_quic_use_legacy_codepoint(raw, 0);
             assert_eq!(btls_sys::SSL_set_quic_method(raw, &METHOD), 1);
             assert_eq!(
-                btls_sys::SSL_set_quic_transport_params(raw, params.as_ptr(), params.len()),
+                btls_sys::SSL_set_quic_transport_params(
+                    raw,
+                    params.as_ptr(),
+                    params.len()
+                ),
                 1
             );
         }
@@ -275,11 +289,15 @@ impl Session {
         let mut len = 0;
         // SAFETY: `self.raw()` is the live SSL owned by this session and the out-pointers are valid
         // locals.
-        unsafe { btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len) };
+        unsafe {
+            btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len)
+        };
         (!data.is_null() && len > 0)
             // SAFETY: when `data` is non-null BoringSSL returns `len` bytes owned by the SSL, valid
             // until the next SSL call; they are copied out before then.
-            .then(|| unsafe { slice::from_raw_parts(data, len as usize) }.to_vec())
+            .then(|| {
+                unsafe { slice::from_raw_parts(data, len as usize) }.to_vec()
+            })
     }
 
     fn fail(&self) -> TransportError {
@@ -335,7 +353,8 @@ impl Session {
                         return Err(self.fail());
                     }
                 }
-            } else if btls_sys::SSL_process_quic_post_handshake(self.raw()) != 1 {
+            } else if btls_sys::SSL_process_quic_post_handshake(self.raw()) != 1
+            {
                 return Err(self.fail());
             }
         }
@@ -393,24 +412,40 @@ impl crypto::Session for Session {
         // `buf.len()` bytes, which BoringSSL copies into its own buffer.
         unsafe {
             let level = btls_sys::SSL_quic_read_level(self.raw());
-            if btls_sys::SSL_provide_quic_data(self.raw(), level, buf.as_ptr(), buf.len()) != 1 {
+            if btls_sys::SSL_provide_quic_data(
+                self.raw(),
+                level,
+                buf.as_ptr(),
+                buf.len(),
+            ) != 1
+            {
                 return Err(self.fail());
             }
         }
         self.advance()?;
-        if !self.delivered_handshake_data && (self.alpn().is_some() || !self.is_handshaking()) {
+        if !self.delivered_handshake_data
+            && (self.alpn().is_some() || !self.is_handshaking())
+        {
             self.delivered_handshake_data = true;
             return Ok(true);
         }
         Ok(false)
     }
 
-    fn transport_parameters(&self) -> Result<Option<TransportParameters>, TransportError> {
+    fn transport_parameters(
+        &self
+    ) -> Result<Option<TransportParameters>, TransportError> {
         let mut data = ptr::null();
         let mut len = 0;
         // SAFETY: `self.raw()` is the live SSL owned by this session and the out-pointers are valid
         // locals.
-        unsafe { btls_sys::SSL_get_peer_quic_transport_params(self.raw(), &mut data, &mut len) };
+        unsafe {
+            btls_sys::SSL_get_peer_quic_transport_params(
+                self.raw(),
+                &mut data,
+                &mut len,
+            )
+        };
         if data.is_null() || len == 0 {
             return Ok(self.remembered);
         }
@@ -433,19 +468,25 @@ impl crypto::Session for Session {
         loop {
             match self.shared.events.front() {
                 Some(Event::Data(_)) => {
-                    if let Some(Event::Data(data)) = self.shared.events.pop_front() {
+                    if let Some(Event::Data(data)) =
+                        self.shared.events.pop_front()
+                    {
                         buf.extend_from_slice(&data);
                     }
                 }
 
                 Some(Event::Keys(_)) if !buf.is_empty() => return None,
                 Some(Event::Keys(_)) => {
-                    let Some(Event::Keys(keys)) = self.shared.events.pop_front() else {
+                    let Some(Event::Keys(keys)) =
+                        self.shared.events.pop_front()
+                    else {
                         unreachable!()
                     };
                     if self.one_rtt.is_none()
-                        && self.shared.write[LEVEL_APPLICATION as usize].is_some()
-                        && self.shared.read[LEVEL_APPLICATION as usize].is_some()
+                        && self.shared.write[LEVEL_APPLICATION as usize]
+                            .is_some()
+                        && self.shared.read[LEVEL_APPLICATION as usize]
+                            .is_some()
                     {
                         self.one_rtt = Some((
                             self.shared.write[LEVEL_APPLICATION as usize]
@@ -482,23 +523,28 @@ impl crypto::Session for Session {
         payload: &[u8],
     ) -> bool {
         const KEY: [u8; 16] = [
-            0xBE, 0x0C, 0x69, 0x0B, 0x9F, 0x66, 0x57, 0x5A, 0x1D, 0x76, 0x6B, 0x54, 0xE3, 0x68,
-            0xC8, 0x4E,
+            0xBE, 0x0C, 0x69, 0x0B, 0x9F, 0x66, 0x57, 0x5A, 0x1D, 0x76, 0x6B,
+            0x54, 0xE3, 0x68, 0xC8, 0x4E,
         ];
         const NONCE: [u8; 12] = [
-            0x46, 0x15, 0x99, 0xD3, 0x5D, 0x63, 0x2B, 0xF2, 0x23, 0x98, 0x25, 0xBB,
+            0x46, 0x15, 0x99, 0xD3, 0x5D, 0x63, 0x2B, 0xF2, 0x23, 0x98, 0x25,
+            0xBB,
         ];
 
         if payload.len() < 16 {
             return false;
         }
         let (body, tag) = payload.split_at(payload.len() - 16);
-        let mut aad = Vec::with_capacity(1 + orig_dst_cid.len() + header.len() + body.len());
+        let mut aad = Vec::with_capacity(
+            1 + orig_dst_cid.len() + header.len() + body.len(),
+        );
         aad.push(orig_dst_cid.len() as u8);
         aad.extend_from_slice(orig_dst_cid);
         aad.extend_from_slice(header);
         aad.extend_from_slice(body);
-        let key = aead::LessSafeKey::new(aead::UnboundKey::new(&aead::AES_128_GCM, &KEY).unwrap());
+        let key = aead::LessSafeKey::new(
+            aead::UnboundKey::new(&aead::AES_128_GCM, &KEY).unwrap(),
+        );
         let Ok(expected) = key.seal_in_place_separate_tag(
             aead::Nonce::assume_unique_for_key(NONCE),
             aead::Aad::from(&aad[..]),
@@ -564,8 +610,8 @@ pub fn initial_keys(
     side: Side,
 ) -> Keys {
     const SALT: [u8; 20] = [
-        0x38, 0x76, 0x2C, 0xF7, 0xF5, 0x59, 0x34, 0xB3, 0x4D, 0x17, 0x9A, 0xE6, 0xA4, 0xC8, 0x0C,
-        0xAD, 0xCC, 0xBB, 0x7F, 0x0A,
+        0x38, 0x76, 0x2C, 0xF7, 0xF5, 0x59, 0x34, 0xB3, 0x4D, 0x17, 0x9A, 0xE6,
+        0xA4, 0xC8, 0x0C, 0xAD, 0xCC, 0xBB, 0x7F, 0x0A,
     ];
     let initial = hkdf::Salt::new(hkdf::HKDF_SHA256, &SALT).extract(dst_cid);
     let derive = |label: &str| {
@@ -585,7 +631,9 @@ pub fn initial_keys(
     keys_from_secrets(&local, &remote).expect("initial keys")
 }
 
-pub fn keys_for_secret(secret: &[u8]) -> Option<(Box<dyn HeaderKey>, Box<dyn PacketKey>)> {
+pub fn keys_for_secret(
+    secret: &[u8]
+) -> Option<(Box<dyn HeaderKey>, Box<dyn PacketKey>)> {
     let secret = Secret {
         cipher: if secret.len() == 48 { 0x1302 } else { 0x1301 },
         secret: secret.to_vec(),
@@ -657,7 +705,9 @@ impl PacketKeys {
         let mut iv = [0u8; 12];
         expand_label(&prk, "quic iv", &mut iv);
         Some(Self {
-            key: aead::LessSafeKey::new(aead::UnboundKey::new(aead_alg, &key).ok()?),
+            key: aead::LessSafeKey::new(
+                aead::UnboundKey::new(aead_alg, &key).ok()?,
+            ),
             iv,
             chacha: secret.cipher == 0x1303,
         })
@@ -686,11 +736,15 @@ impl PacketKey for PacketKeys {
         header_len: usize,
     ) {
         let (header, payload_and_tag) = buf.split_at_mut(header_len);
-        let (payload, tag_out) =
-            payload_and_tag.split_at_mut(payload_and_tag.len() - self.tag_len());
+        let (payload, tag_out) = payload_and_tag
+            .split_at_mut(payload_and_tag.len() - self.tag_len());
         let tag = self
             .key
-            .seal_in_place_separate_tag(self.nonce(packet), aead::Aad::from(&*header), payload)
+            .seal_in_place_separate_tag(
+                self.nonce(packet),
+                aead::Aad::from(&*header),
+                payload,
+            )
             .expect("seal");
         tag_out.copy_from_slice(tag.as_ref());
     }

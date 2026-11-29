@@ -238,12 +238,16 @@ impl<'de, T> Visitor<'de> for IdVisitor<T> {
         value
             .parse::<u64>()
             .map(Id::from_u64)
-            .map_err(|_| DeError::custom("ID string is not a valid unsigned integer"))
+            .map_err(|_| {
+                DeError::custom("ID string is not a valid unsigned integer")
+            })
     }
 }
 
 impl<'de, T> Deserialize<'de> for Id<T> {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D
+    ) -> Result<Self, D::Error> {
         deserializer.deserialize_any(IdVisitor::new())
     }
 }

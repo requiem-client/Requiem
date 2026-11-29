@@ -82,7 +82,11 @@ impl Widget for PopoverCaretWidget {
 
         canvas.translate((-11.0, -7.0));
 
-        canvas.clip_rect(skia_safe::Rect::from_xywh(0.0, 0.0, 22.0, 14.0), None, true);
+        canvas.clip_rect(
+            skia_safe::Rect::from_xywh(0.0, 0.0, 22.0, 14.0),
+            None,
+            true,
+        );
         if let Some(color) = style.background {
             let mut paint = Paint::default();
             paint.set_color(color);

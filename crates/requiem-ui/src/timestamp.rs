@@ -53,7 +53,9 @@ pub fn tokens(text: &str) -> Vec<(Range<usize>, i64, Option<char>)> {
             Some(after) => {
                 let mut chars = after.chars();
                 match (chars.next(), chars.next()) {
-                    (Some(c), Some('>')) if is_format(c) => (Some(c), number_end + 3),
+                    (Some(c), Some('>')) if is_format(c) => {
+                        (Some(c), number_end + 3)
+                    }
                     _ => continue,
                 }
             }
@@ -82,7 +84,8 @@ mod tests {
 
     #[test]
     fn tokens_are_found_with_their_format() {
-        let text = "at <t:1760000000:F> or <t:5> not <t:5:x> nor <t:abc> but <t:-3:R>";
+        let text =
+            "at <t:1760000000:F> or <t:5> not <t:5:x> nor <t:abc> but <t:-3:R>";
         let found: Vec<(&str, i64, Option<char>)> = tokens(text)
             .into_iter()
             .map(|(r, t, f)| (&text[r], t, f))

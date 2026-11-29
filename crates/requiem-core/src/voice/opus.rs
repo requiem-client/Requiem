@@ -21,7 +21,11 @@ pub struct OpusEncoder {
 
 impl OpusEncoder {
     pub fn new() -> Result<Self, audiopus::Error> {
-        let mut enc = Encoder::new(SampleRate::Hz48000, Channels::Mono, Application::Voip)?;
+        let mut enc = Encoder::new(
+            SampleRate::Hz48000,
+            Channels::Mono,
+            Application::Voip,
+        )?;
 
         enc.set_bitrate(Bitrate::BitsPerSecond(64_000))?;
         Ok(Self { enc })

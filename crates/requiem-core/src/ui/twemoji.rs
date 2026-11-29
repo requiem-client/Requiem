@@ -16,7 +16,8 @@ const GRID_COLS: usize = 63;
 
 const TILE_CACHE_LIMIT: usize = 768;
 
-static ATLAS_LOOKUP: OnceLock<HashMap<&'static str, (u16, u16)>> = OnceLock::new();
+static ATLAS_LOOKUP: OnceLock<HashMap<&'static str, (u16, u16)>> =
+    OnceLock::new();
 
 thread_local! {
 

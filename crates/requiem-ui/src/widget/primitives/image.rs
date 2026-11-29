@@ -145,7 +145,10 @@ impl Widget for ImageWidget {
                 }
                 let (iw, ih) = (image.width() as f32, image.height() as f32);
                 let scale = (rect.width / iw).max(rect.height / ih);
-                let (sw, sh) = ((rect.width / scale).min(iw), (rect.height / scale).min(ih));
+                let (sw, sh) = (
+                    (rect.width / scale).min(iw),
+                    (rect.height / scale).min(ih),
+                );
                 let (sx, sy) = if self.cover_centered {
                     ((iw - sw) / 2.0, (ih - sh) / 2.0)
                 } else {
@@ -215,10 +218,12 @@ pub fn draw_image_filtered(
     dst: Rect,
     paint: &Paint,
 ) {
-    let src = src.unwrap_or_else(|| Rect::from_iwh(image.width(), image.height()));
+    let src =
+        src.unwrap_or_else(|| Rect::from_iwh(image.width(), image.height()));
     let matrix = canvas.local_to_device_as_3x3();
-    let axis_aligned =
-        matrix.skew_x() == 0.0 && matrix.skew_y() == 0.0 && !matrix.has_perspective();
+    let axis_aligned = matrix.skew_x() == 0.0
+        && matrix.skew_y() == 0.0
+        && !matrix.has_perspective();
     let (mut target_w, mut target_h) = (
         (dst.width() * matrix.scale_x().abs()).round() as i32,
         (dst.height() * matrix.scale_y().abs()).round() as i32,
@@ -228,14 +233,15 @@ pub fn draw_image_filtered(
     }
     if app::live_resizing() && axis_aligned {
         let ratio = target_h as f32 / target_w as f32;
-        let snapped = ((target_w + RESIZE_SIZE_STEP - 1) / RESIZE_SIZE_STEP * RESIZE_SIZE_STEP)
+        let snapped = ((target_w + RESIZE_SIZE_STEP - 1) / RESIZE_SIZE_STEP
+            * RESIZE_SIZE_STEP)
             .min(src.width().round() as i32)
             .max(1);
         target_w = snapped;
         target_h = ((snapped as f32 * ratio).round() as i32).max(1);
     }
-    let shrinking =
-        (target_w as f32) < src.width() * 0.75 || (target_h as f32) < src.height() * 0.75;
+    let shrinking = (target_w as f32) < src.width() * 0.75
+        || (target_h as f32) < src.height() * 0.75;
     if !axis_aligned || !shrinking {
         let sampling = SamplingOptions::from(CubicResampler::catmull_rom());
         canvas.draw_image_rect_with_sampling_options(
@@ -291,7 +297,12 @@ pub fn draw_image_filtered(
                 }
                 if let Some(made) = &made {
                     SCALED_BYTES.with(|b| {
-                        b.set(b.get() + made.width() as usize * made.height() as usize * 4)
+                        b.set(
+                            b.get()
+                                + made.width() as usize
+                                    * made.height() as usize
+                                    * 4,
+                        )
                     });
                 }
                 made
@@ -325,8 +336,10 @@ fn downsample(
     target_w: i32,
     target_h: i32,
 ) -> Option<Image> {
-    let whole =
-        src.left <= 0 && src.top <= 0 && src.right >= image.width() && src.bottom >= image.height();
+    let whole = src.left <= 0
+        && src.top <= 0
+        && src.right >= image.width()
+        && src.bottom >= image.height();
     let mut scaled = if whole {
         image.clone()
     } else {

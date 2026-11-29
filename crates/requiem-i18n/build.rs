@@ -7,7 +7,8 @@ use std::{
 
 fn main() {
     println!("cargo:rerun-if-changed=locales");
-    let root = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("locales");
+    let root =
+        Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("locales");
     let mut locales: Vec<_> = fs::read_dir(&root)
         .unwrap()
         .filter_map(Result::ok)

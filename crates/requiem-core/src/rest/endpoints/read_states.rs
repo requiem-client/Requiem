@@ -145,17 +145,18 @@ pub fn ack_sender(
                 } => {
                     let mut token = token.lock().await;
                     let current = token.clone();
-                    if let Some(next) = retried("acknowledging a channel", || {
-                        ack_message(
-                            &http,
-                            channel_id,
-                            message_id,
-                            current.as_deref(),
-                            last_viewed,
-                            flags,
-                        )
-                    })
-                    .await
+                    if let Some(next) =
+                        retried("acknowledging a channel", || {
+                            ack_message(
+                                &http,
+                                channel_id,
+                                message_id,
+                                current.as_deref(),
+                                last_viewed,
+                                flags,
+                            )
+                        })
+                        .await
                     {
                         if next.is_some() {
                             *token = next;
@@ -170,7 +171,10 @@ pub fn ack_sender(
                         if index > 0 {
                             time::sleep(Duration::from_secs(1)).await;
                         }
-                        retried("acknowledging channels", || ack_bulk(&http, chunk)).await;
+                        retried("acknowledging channels", || {
+                            ack_bulk(&http, chunk)
+                        })
+                        .await;
                     }
                 }
             }

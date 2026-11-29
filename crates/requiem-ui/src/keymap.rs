@@ -108,7 +108,9 @@ impl Chord {
             Key::Character(s) => {
                 let mut chars = s.chars();
                 match (chars.next(), chars.next()) {
-                    (Some(c), None) => ChordKey::Char(c.to_lowercase().next().unwrap_or(c)),
+                    (Some(c), None) => {
+                        ChordKey::Char(c.to_lowercase().next().unwrap_or(c))
+                    }
                     _ => return None,
                 }
             }
@@ -154,7 +156,9 @@ impl Chord {
         if chord.ctrl
             && chord.alt
             && matches!(key, ChordKey::Char(_))
-            && text.is_some_and(|t| !t.is_empty() && !t.chars().any(char::is_control))
+            && text.is_some_and(|t| {
+                !t.is_empty() && !t.chars().any(char::is_control)
+            })
         {
             return None;
         }
@@ -221,7 +225,8 @@ mod tests {
 
     #[test]
     fn parses_discord_binds() {
-        let chord = |bind| Chord::parse(bind).unwrap_or_else(|| panic!("{bind}"));
+        let chord =
+            |bind| Chord::parse(bind).unwrap_or_else(|| panic!("{bind}"));
         assert_eq!(
             chord("alt+down"),
             Chord {

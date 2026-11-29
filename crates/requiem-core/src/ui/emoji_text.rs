@@ -17,7 +17,9 @@ pub fn resolver(
     backend: &BackendConfig,
 ) -> CustomEmojiResolver {
     let (images, backend) = (images.clone(), backend.clone());
-    Rc::new(move |id, animated| super::emoji_anim::frame(&images, &backend, id, animated))
+    Rc::new(move |id, animated| {
+        super::emoji_anim::frame(&images, &backend, id, animated)
+    })
 }
 
 pub fn is_jumbo(content: &str) -> bool {
@@ -34,7 +36,10 @@ pub fn is_jumbo(content: &str) -> bool {
         if let Some(len) = custom_token_len(rest) {
             rest = &rest[len..];
         } else {
-            let grapheme = unicode_segmentation::UnicodeSegmentation::graphemes(rest, true)
+            let grapheme =
+                unicode_segmentation::UnicodeSegmentation::graphemes(
+                    rest, true,
+                )
                 .next()
                 .unwrap_or("");
             if grapheme.is_empty() || twemoji::tile(grapheme).is_none() {

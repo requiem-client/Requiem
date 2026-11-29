@@ -166,18 +166,22 @@ impl InstanceStore {
             .map(|db| db.instances())
             .unwrap_or_default();
         let existed = !rows.is_empty() || selected.is_some();
-        let custom: Vec<Instance> = rows
-            .into_iter()
-            .map(|row| Instance {
-                overrides: serde_json::from_str(&row.overrides).unwrap_or_else(|err| {
-                    log::warn!("ignoring unreadable overrides of {}: {err}", row.id);
-                    InstanceOverrides::default()
-                }),
-                id: row.id,
-                name: row.name,
-                base_url: row.base_url,
-            })
-            .collect();
+        let custom: Vec<Instance> =
+            rows.into_iter()
+                .map(|row| Instance {
+                    overrides: serde_json::from_str(&row.overrides)
+                        .unwrap_or_else(|err| {
+                            log::warn!(
+                                "ignoring unreadable overrides of {}: {err}",
+                                row.id
+                            );
+                            InstanceOverrides::default()
+                        }),
+                    id: row.id,
+                    name: row.name,
+                    base_url: row.base_url,
+                })
+                .collect();
         let mut store = Self {
             db,
             custom,
@@ -252,7 +256,8 @@ impl InstanceStore {
                 id: i.id.clone(),
                 name: i.name.clone(),
                 base_url: i.base_url.clone(),
-                overrides: serde_json::to_string(&i.overrides).unwrap_or_else(|_| "{}".into()),
+                overrides: serde_json::to_string(&i.overrides)
+                    .unwrap_or_else(|_| "{}".into()),
             })
             .collect();
         if let Err(err) = db.set_instances(&rows, &self.selected) {
@@ -277,7 +282,8 @@ fn import_legacy(
     let Ok(raw) = fs::read_to_string(path) else {
         return Ok(());
     };
-    let stored: StoredInstances = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    let stored: StoredInstances =
+        serde_json::from_str(&raw).map_err(|e| e.to_string())?;
     let rows: Vec<requiem_db::InstanceRow> = stored
         .instances
         .iter()
@@ -285,7 +291,8 @@ fn import_legacy(
             id: i.id.clone(),
             name: i.name.clone(),
             base_url: i.base_url.clone(),
-            overrides: serde_json::to_string(&i.overrides).unwrap_or_else(|_| "{}".into()),
+            overrides: serde_json::to_string(&i.overrides)
+                .unwrap_or_else(|_| "{}".into()),
         })
         .collect();
     db.set_instances(
@@ -325,7 +332,10 @@ mod tests {
     fn keeps_port_and_plain_http() {
         let urls = derived_urls("http://localhost:8080/app").unwrap();
         assert_eq!(urls.api.as_deref(), Some("http://localhost:8080/api/v9"));
-        assert_eq!(urls.gateway.as_deref(), Some("ws://gateway.localhost:8080"));
+        assert_eq!(
+            urls.gateway.as_deref(),
+            Some("ws://gateway.localhost:8080")
+        );
     }
 
     #[test]

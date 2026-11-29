@@ -227,8 +227,11 @@ fn header(current: &'static str) -> Node {
         if let Some(story) = STORY.with(Signal::get) {
             crumbs = crumbs
                 .child(
-                    icon(CHEVRON_SMALL_RIGHT, Color::from_argb(255, 0x96, 0x97, 0x9E))
-                        .class(css::CRUMB_CHEVRON),
+                    icon(
+                        CHEVRON_SMALL_RIGHT,
+                        Color::from_argb(255, 0x96, 0x97, 0x9E),
+                    )
+                    .class(css::CRUMB_CHEVRON),
                 )
                 .child(heading(story))
                 .child(div().class(css::CRUMB_DOT))
@@ -289,7 +292,9 @@ fn nav(current: &'static str) -> Node {
             let matching: Vec<&Story> = section
                 .stories
                 .iter()
-                .filter(|s| query.is_empty() || s.name.to_lowercase().contains(&query))
+                .filter(|s| {
+                    query.is_empty() || s.name.to_lowercase().contains(&query)
+                })
                 .collect();
             if matching.is_empty() {
                 continue;
@@ -334,7 +339,9 @@ fn nav(current: &'static str) -> Node {
                     "button",
                     ButtonWidget::new()
                         .with_focusable(false)
-                        .with_on_click(move || STORY.with(|s| s.set(Some(name)))),
+                        .with_on_click(move || {
+                            STORY.with(|s| s.set(Some(name)))
+                        }),
                 )
                 .class(css::NAV_ITEM)
                 .child(label);
@@ -359,7 +366,8 @@ fn main_view() -> Node {
         Some(view) => (view.canvas, view.controls),
         None => (
             text(TextProps {
-                content: "This story isn't available in this client yet.".to_string(),
+                content: "This story isn't available in this client yet."
+                    .to_string(),
                 size: 14.0,
                 color: TEXT_SUBTLE,
 

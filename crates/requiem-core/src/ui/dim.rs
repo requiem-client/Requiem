@@ -48,7 +48,10 @@ impl Widget for DimWidget {
             canvas.clip_path(&hole, ClipOp::Difference, true);
         }
         if has_any_corner_radius(style) {
-            canvas.draw_rrect(RRect::new_rect_radii(bounds, &corner_radii(style)), &paint);
+            canvas.draw_rrect(
+                RRect::new_rect_radii(bounds, &corner_radii(style)),
+                &paint,
+            );
         } else {
             canvas.draw_rect(bounds, &paint);
         }

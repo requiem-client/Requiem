@@ -28,7 +28,9 @@ pub struct SessionsResponse {
     pub user_sessions: Vec<AuthSession>,
 }
 
-pub async fn get_sessions(http: &HttpClient) -> Result<SessionsResponse, RestError> {
+pub async fn get_sessions(
+    http: &HttpClient
+) -> Result<SessionsResponse, RestError> {
     let response = http
         .request("GET /auth/sessions", wreq::Method::GET, "/auth/sessions")
         .await?;

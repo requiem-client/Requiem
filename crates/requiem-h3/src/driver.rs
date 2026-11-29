@@ -68,7 +68,8 @@ impl Driver {
         endpoint_config.cid_generator(move || {
             Box::new(quinn_proto::RandomConnectionIdGenerator::new(cid_len))
         });
-        let mut endpoint = Endpoint::new(Arc::new(endpoint_config), None, false, None);
+        let mut endpoint =
+            Endpoint::new(Arc::new(endpoint_config), None, false, None);
         let mut config = ClientConfig::new(crypto);
         config.transport_config(Arc::new(transport));
 
@@ -77,7 +78,8 @@ impl Driver {
             rand::fill(&mut id);
             quinn_proto::ConnectionId::new(&id)
         }));
-        let (handle, conn) = endpoint.connect(Instant::now(), config, remote, server_name)?;
+        let (handle, conn) =
+            endpoint.connect(Instant::now(), config, remote, server_name)?;
         let mut driver = Self {
             socket,
             remote,
@@ -108,7 +110,10 @@ impl Driver {
             {
                 Some(transmit) => {
                     self.socket
-                        .send_to(&self.scratch[..transmit.size], transmit.destination)
+                        .send_to(
+                            &self.scratch[..transmit.size],
+                            transmit.destination,
+                        )
                         .await?;
                 }
                 None => return Ok(()),
@@ -152,9 +157,10 @@ impl Driver {
                                 self.conn.handle_event(event)
                             }
                             DatagramEvent::Response(transmit) => {
-                                let _ = self
-                                    .socket
-                                    .try_send_to(&response[..transmit.size], self.remote);
+                                let _ = self.socket.try_send_to(
+                                    &response[..transmit.size],
+                                    self.remote,
+                                );
                             }
                             _ => {}
                         }

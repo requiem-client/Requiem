@@ -43,7 +43,9 @@ fn present<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
 pub struct Lenient<T>(pub Option<T>);
 
 impl<'de, T: DeserializeOwned> Deserialize<'de> for Lenient<T> {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(
+        deserializer: D
+    ) -> Result<Self, D::Error> {
         let raw = Box::<RawValue>::deserialize(deserializer)?;
         Ok(Self(match serde_json::from_str(raw.get()) {
             Ok(value) => Some(value),
@@ -496,7 +498,9 @@ pub struct MuteConfigWire {
     pub selected_time_window: Option<i64>,
 }
 
-fn lenient_seconds<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<i64>, D::Error> {
+fn lenient_seconds<'de, D: Deserializer<'de>>(
+    deserializer: D
+) -> Result<Option<i64>, D::Error> {
     let value = Option::<serde_json::Value>::deserialize(deserializer)?;
     Ok(value.and_then(|v| {
         v.as_i64()

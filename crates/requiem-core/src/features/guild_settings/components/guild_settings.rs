@@ -56,7 +56,8 @@ use crate::{
     },
 };
 
-pub const SERVER_PROFILE_PAGE: &str = requiem_i18n::key!("guild-settings-server-profile");
+pub const SERVER_PROFILE_PAGE: &str =
+    requiem_i18n::key!("guild-settings-server-profile");
 pub const INVITES_PAGE: &str = requiem_i18n::key!("guild-settings-invites");
 pub const ROLES_PAGE: &str = requiem_i18n::key!("guild-settings-roles");
 
@@ -341,7 +342,8 @@ pub fn run<T, Fut>(
     T: Send + 'static,
     Fut: Future<Output = Result<T, String>> + Send + 'static,
 {
-    let slot: Arc<Mutex<Option<Result<T, String>>>> = Arc::new(Mutex::new(None));
+    let slot: Arc<Mutex<Option<Result<T, String>>>> =
+        Arc::new(Mutex::new(None));
     let writer = slot.clone();
     queries.mutate(Vec::new(), move || async move {
         let result = work().await;
@@ -381,12 +383,15 @@ pub fn save_role(
     if !draft.dirty() {
         return;
     }
-    let (http, edit, role_id) = (http.clone(), draft.current.clone(), draft.role_id);
+    let (http, edit, role_id) =
+        (http.clone(), draft.current.clone(), draft.role_id);
     let sent = edit.clone();
     s.error.set(None);
     run(
         queries,
-        move || async move { guilds::update_role(&http, guild_id, role_id, &edit).await },
+        move || async move {
+            guilds::update_role(&http, guild_id, role_id, &edit).await
+        },
         move |result| {
             let s = state();
             match result {
@@ -496,7 +501,9 @@ pub fn role_members(
     queries
         .query_default::<Vec<Id<UserMarker>>, _, rest::RestError>(
             &members_key(guild_id, role_id),
-            move || async move { guilds::role_member_ids(&http, guild_id, role_id).await },
+            move || async move {
+                guilds::role_member_ids(&http, guild_id, role_id).await
+            },
         )
         .data
 }
@@ -512,7 +519,9 @@ pub fn add_members(
     let q = queries.clone();
     run(
         queries,
-        move || async move { guilds::add_role_members(&http, guild_id, role_id, &ids).await },
+        move || async move {
+            guilds::add_role_members(&http, guild_id, role_id, &ids).await
+        },
         move |result| {
             let s = state();
             match result {
@@ -598,7 +607,10 @@ pub fn profile(
             &profile_key(guild_id),
             move || async move {
                 match guilds::get_guild_profile(&http, guild_id).await {
-                    Err(_) if env::var_os("REQUIEM_SPOOF_PERMISSIONS").is_some() => {
+                    Err(_)
+                        if env::var_os("REQUIEM_SPOOF_PERMISSIONS")
+                            .is_some() =>
+                    {
                         Ok(guilds::GuildProfile {
                             member_count: 3,
                             online_count: 2,
@@ -662,7 +674,9 @@ pub fn save_profile(
     s.error.set(None);
     run(
         queries,
-        move || async move { guilds::update_guild_profile(&http, guild_id, &edit).await },
+        move || async move {
+            guilds::update_guild_profile(&http, guild_id, &edit).await
+        },
         move |result| {
             let s = state();
             match result {
@@ -673,7 +687,9 @@ pub fn save_profile(
                     d.saved_private = d.private;
                     d.saved_brand = d.brand;
                     d.icon = match mem::take(&mut d.icon) {
-                        PendingImage::Set(upload) => PendingImage::Saved(upload),
+                        PendingImage::Set(upload) => {
+                            PendingImage::Saved(upload)
+                        }
                         other => other,
                     };
                 }),
@@ -746,7 +762,9 @@ fn page_permission(page: &str) -> Option<Permissions> {
             Permissions::MANAGE_GUILD_EXPRESSIONS
         }
         p if p == key!("guild-settings-roles") => Permissions::MANAGE_ROLES,
-        p if p == key!("guild-settings-audit-log") => Permissions::VIEW_AUDIT_LOG,
+        p if p == key!("guild-settings-audit-log") => {
+            Permissions::VIEW_AUDIT_LOG
+        }
         p if p == key!("guild-settings-bans") => Permissions::BAN_MEMBERS,
         p if p == key!("guild-settings-server-profile")
             || p == key!("guild-settings-server-tag")
@@ -791,7 +809,8 @@ mod tests {
     fn a_role_draft_is_dirty_only_when_it_differs_and_reset_undoes_it() {
         let mut draft = RoleDraft::of(&role());
         assert!(!draft.dirty());
-        draft.current.permissions = draft.current.permissions | Permissions::BAN_MEMBERS;
+        draft.current.permissions =
+            draft.current.permissions | Permissions::BAN_MEMBERS;
         assert!(draft.dirty());
         draft.reset();
         assert!(!draft.dirty());
@@ -822,7 +841,9 @@ mod tests {
             Some(Permissions::MANAGE_GUILD_EXPRESSIONS)
         );
         assert_eq!(
-            page_permission(requiem_i18n::key!("guild-settings-server-profile")),
+            page_permission(requiem_i18n::key!(
+                "guild-settings-server-profile"
+            )),
             Some(Permissions::MANAGE_GUILD)
         );
         assert_eq!(page_permission("not-a-page"), None);

@@ -34,7 +34,8 @@ pub fn note_selection(
     state: &AppState,
     channel_id: ChannelId,
 ) {
-    let guild = super::find_channel(state, channel_id).map(|(guild_id, _)| guild_id);
+    let guild =
+        super::find_channel(state, channel_id).map(|(guild_id, _)| guild_id);
     if let Some(guild_id) = guild {
         LAST_CHANNEL.with(|m| {
             m.borrow_mut()
@@ -95,7 +96,8 @@ pub fn guild_channels(
             let Some(channels) = by_guild.get(&guild_id) else {
                 return Vec::new();
             };
-            let viewable = |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
+            let viewable =
+                |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
             let mut loose: Vec<&Channel> = channels
                 .iter()
                 .filter(|c| c.kind != 4 && c.parent_id.is_none())
@@ -176,7 +178,8 @@ fn step_in(
         return None;
     }
     let len = list.len() as isize;
-    let target = match current.and_then(|c| list.iter().position(|id| *id == c)) {
+    let target = match current.and_then(|c| list.iter().position(|id| *id == c))
+    {
         Some(index) => (index as isize + step).rem_euclid(len),
         None if step > 0 => 0,
         None => len - 1,

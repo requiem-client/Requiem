@@ -28,7 +28,10 @@ pub fn field_error(message: String) -> Node {
     let fonts = font_system::resolve(None);
     div()
         .class(classes_form_item::ERROR_ROW)
-        .child(icon(icons::CIRCLE_ERROR, TEXT_CRITICAL).class(classes_form_item::ERROR_ICON))
+        .child(
+            icon(icons::CIRCLE_ERROR, TEXT_CRITICAL)
+                .class(classes_form_item::ERROR_ICON),
+        )
         .child(text(TextProps {
             content: message,
             size: 12.0,
@@ -136,7 +139,8 @@ pub fn form_item(props: FormItemProps) -> Node {
         let fonts = font_system::resolve(fonts.clone());
         let mut title_row = div().class(cls::TITLE_ROW);
         if let Some(path) = title_icon {
-            title_row = title_row.child(icon(&path, TEXT_STRONG).class(cls::TITLE_ICON));
+            title_row = title_row
+                .child(icon(&path, TEXT_STRONG).class(cls::TITLE_ICON));
         }
         let mut title = TextProps {
             content: title,

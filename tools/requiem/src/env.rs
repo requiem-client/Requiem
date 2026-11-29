@@ -60,7 +60,9 @@ impl BuildEnv {
         }
         if !path_front.is_empty() {
             let mut all = path_front;
-            all.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()));
+            all.extend(env::split_paths(
+                &env::var_os("PATH").unwrap_or_default(),
+            ));
             if let Ok(joined) = env::join_paths(all) {
                 vars.push(("PATH", joined));
             }
@@ -127,8 +129,12 @@ fn version_key(name: &str) -> Vec<u32> {
 
 fn find_msvc() -> Option<Msvc> {
     for program_files in ["C:\\Program Files", "C:\\Program Files (x86)"] {
-        for year_dir in version_dirs(&Path::new(program_files).join("Microsoft Visual Studio")) {
-            for edition in ["Community", "Professional", "Enterprise", "BuildTools"] {
+        for year_dir in version_dirs(
+            &Path::new(program_files).join("Microsoft Visual Studio"),
+        ) {
+            for edition in
+                ["Community", "Professional", "Enterprise", "BuildTools"]
+            {
                 let tools = year_dir
                     .1
                     .join(edition)

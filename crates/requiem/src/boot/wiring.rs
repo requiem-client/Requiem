@@ -75,7 +75,8 @@ pub(crate) fn wire_callbacks(
     wire_voice_toggles(&mut signals);
     install_image_picker();
     wire_settings(&mut signals, &services.proxy_slot);
-    let arm_custom_status_expiry = wire_presence(&mut signals, state, &senders.status_tx);
+    let arm_custom_status_expiry =
+        wire_presence(&mut signals, state, &senders.status_tx);
     wire_profile_overlays(&mut signals, state);
     install_context_menu(&signals, state, services);
     signals.member_list.on_popout_open = {
@@ -116,7 +117,9 @@ fn wire_channel_selection(
         let select_tx = select_tx.clone();
         let state = state.clone();
         Rc::new(move |channel_id: Id<ChannelMarker>| {
-            if let Some((guild_id, channel)) = ui::find_channel(&state, channel_id) {
+            if let Some((guild_id, channel)) =
+                ui::find_channel(&state, channel_id)
+            {
                 if channel.kind == 2 {
                     let (g, c) = (u64::from(guild_id), u64::from(channel_id));
                     if voice::current_channel() != Some((g, c)) {
@@ -257,7 +260,8 @@ fn wire_presence(
         })
     };
 
-    let expiry_timer: Rc<Cell<Option<timer::TimeoutHandle>>> = Rc::new(Cell::new(None));
+    let expiry_timer: Rc<Cell<Option<timer::TimeoutHandle>>> =
+        Rc::new(Cell::new(None));
     let set_custom: Rc<RefCell<Option<Rc<dyn Fn(Option<CustomStatus>)>>>> =
         Rc::new(RefCell::new(None));
     let arm_expiry: Rc<dyn Fn()> = {
@@ -276,8 +280,10 @@ fn wire_presence(
             else {
                 return;
             };
-            let remaining = Duration::from_millis(expires.saturating_sub(time::now_ms()));
-            let (own_custom, set_custom) = (own_custom.clone(), set_custom.clone());
+            let remaining =
+                Duration::from_millis(expires.saturating_sub(time::now_ms()));
+            let (own_custom, set_custom) =
+                (own_custom.clone(), set_custom.clone());
             timer.set(Some(timer::set_timeout(remaining, move || {
                 if own_custom
                     .peek()
@@ -337,7 +343,8 @@ fn wire_profile_overlays(
             else {
                 return;
             };
-            let guild_id = ui::resolve_selected_guild(&state, selected_channel.peek());
+            let guild_id =
+                ui::resolve_selected_guild(&state, selected_channel.peek());
             overlays.open_full_profile(profile_popout::FullProfileTarget {
                 user_id,
                 guild_id,
@@ -352,7 +359,9 @@ fn wire_profile_overlays(
         .overlays
         .on_open_custom_status = {
         let account = signals.account_popout.clone();
-        Rc::new(move |current: Option<CustomStatus>| account.open_custom_status(current.as_ref()))
+        Rc::new(move |current: Option<CustomStatus>| {
+            account.open_custom_status(current.as_ref())
+        })
     };
     signals
         .profile_popout
@@ -375,7 +384,8 @@ fn wire_profile_overlays(
         .profile_popout
         .overlays
         .on_open_guild = {
-        let (state, on_select) = (state.clone(), signals.on_select_channel.clone());
+        let (state, on_select) =
+            (state.clone(), signals.on_select_channel.clone());
         Rc::new(move |guild_id| {
             if let Some(channel) = ui::default_channel(&state, Some(guild_id)) {
                 on_select(channel.id);
@@ -408,8 +418,9 @@ fn install_context_menu(
             let (overlays, state, selected_channel) =
                 (overlays.clone(), state.clone(), selected_channel.clone());
             Rc::new(move |user_id, guild_id, focus_note| {
-                let guild_id = guild_id
-                    .or_else(|| ui::resolve_selected_guild(&state, selected_channel.peek()));
+                let guild_id = guild_id.or_else(|| {
+                    ui::resolve_selected_guild(&state, selected_channel.peek())
+                });
                 overlays.open_full_profile(profile_popout::FullProfileTarget {
                     user_id,
                     guild_id,
@@ -421,7 +432,9 @@ fn install_context_menu(
         },
         confirm_block: {
             let overlays = overlays.clone();
-            Rc::new(move |user_id, name, location| overlays.confirm_block(user_id, name, location))
+            Rc::new(move |user_id, name, location| {
+                overlays.confirm_block(user_id, name, location)
+            })
         },
         dm_channel: {
             let state = state.clone();
@@ -433,7 +446,8 @@ fn install_context_menu(
             })
         },
         open_settings: {
-            let (settings_ui, open) = (settings_ui.clone(), settings_modal_open.clone());
+            let (settings_ui, open) =
+                (settings_ui.clone(), settings_modal_open.clone());
             Rc::new(move |page: &str| {
                 settings_ui.update(|ui| {
                     ui.category = page.to_string();
@@ -471,7 +485,9 @@ fn install_context_menu(
         log_out: {
             let settings_ui = settings_ui.clone();
             Rc::new(move || {
-                settings_ui.update(|ui| ui.logout_confirm = ui.logout_confirm.set(true))
+                settings_ui.update(|ui| {
+                    ui.logout_confirm = ui.logout_confirm.set(true)
+                })
             })
         },
         editor_command: {

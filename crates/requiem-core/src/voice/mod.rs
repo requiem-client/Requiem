@@ -180,7 +180,11 @@ pub fn join_call(call: Call) {
 
         s.endpoint = None;
         s.token = None;
-        let payload = voice_state_update_payload(call.guild, Some(call.channel), &s.flags);
+        let payload = voice_state_update_payload(
+            call.guild,
+            Some(call.channel),
+            &s.flags,
+        );
         log::info!(
             "voice: join requested guild={:?} channel={} user={:?} session={} outgoing={}",
             call.guild,
@@ -192,14 +196,22 @@ pub fn join_call(call: Call) {
             s.outgoing.is_some()
         );
         if s.outgoing.is_none() {
-            log::warn!("voice: join has no gateway sender; op 4 will not be sent");
+            log::warn!(
+                "voice: join has no gateway sender; op 4 will not be sent"
+            );
         }
         if s.user_id.is_none() {
-            log::warn!("voice: join before READY user id; voice server identify will wait");
+            log::warn!(
+                "voice: join before READY user id; voice server identify will wait"
+            );
         }
         send_op(s, 4, payload);
     });
-    status::rtc_state(RtcState::AwaitingEndpoint, call.guild, Some(call.channel));
+    status::rtc_state(
+        RtcState::AwaitingEndpoint,
+        call.guild,
+        Some(call.channel),
+    );
 }
 
 pub fn join_channel(
@@ -438,7 +450,9 @@ fn note_voice_state(event: &GatewayEvent) {
                 s.target
             );
             if update.channel_id.is_some() && s.target.is_some() {
-                log::info!("voice: another session joined voice, disconnecting here");
+                log::info!(
+                    "voice: another session joined voice, disconnecting here"
+                );
                 s.target = None;
                 forget_connection(s);
                 return Some(());
@@ -520,7 +534,9 @@ fn note_voice_server(event: &GatewayEvent) {
                 None
             }
             None => {
-                log::warn!("voice: VOICE_SERVER_UPDATE has no endpoint; staying disconnected");
+                log::warn!(
+                    "voice: VOICE_SERVER_UPDATE has no endpoint; staying disconnected"
+                );
                 s.endpoint = None;
                 disconnect_inner(s);
                 s.target
@@ -528,7 +544,11 @@ fn note_voice_server(event: &GatewayEvent) {
         }
     });
     if let Some(call) = waiting {
-        status::rtc_state(RtcState::AwaitingEndpoint, call.guild, Some(call.channel));
+        status::rtc_state(
+            RtcState::AwaitingEndpoint,
+            call.guild,
+            Some(call.channel),
+        );
     }
 }
 
@@ -603,7 +623,9 @@ fn maybe_connect_stream(s: &mut State) {
     let Some(stream) = s.stream.as_mut() else {
         return;
     };
-    let (Some(endpoint), Some(token)) = (stream.endpoint.clone(), stream.token.clone()) else {
+    let (Some(endpoint), Some(token)) =
+        (stream.endpoint.clone(), stream.token.clone())
+    else {
         return;
     };
     if stream.cancel.is_some() {
@@ -645,15 +667,21 @@ fn maybe_connect(s: &mut State) {
         return;
     };
     let Some(call) = s.target else {
-        log::warn!("voice: not connecting (no join target; server update arrived without a join)");
+        log::warn!(
+            "voice: not connecting (no join target; server update arrived without a join)"
+        );
         return;
     };
     let Some(session_id) = s.session_id.clone() else {
-        log::info!("voice: not connecting yet (waiting for own VOICE_STATE_UPDATE session)");
+        log::info!(
+            "voice: not connecting yet (waiting for own VOICE_STATE_UPDATE session)"
+        );
         return;
     };
     let Some(endpoint) = s.endpoint.clone() else {
-        log::info!("voice: not connecting yet (waiting for VOICE_SERVER_UPDATE endpoint)");
+        log::info!(
+            "voice: not connecting yet (waiting for VOICE_SERVER_UPDATE endpoint)"
+        );
         return;
     };
     let Some(token) = s.token.clone() else {
@@ -661,12 +689,16 @@ fn maybe_connect(s: &mut State) {
         return;
     };
     let Some(client) = s.client.clone() else {
-        log::warn!("voice: not connecting (voice client was never initialized)");
+        log::warn!(
+            "voice: not connecting (voice client was never initialized)"
+        );
         return;
     };
 
     if !creds_changed(&s.current, &session_id, &endpoint, &token) {
-        log::debug!("voice: credentials unchanged, keeping the current connection");
+        log::debug!(
+            "voice: credentials unchanged, keeping the current connection"
+        );
         return;
     }
 
@@ -747,7 +779,8 @@ mod tests {
 
     #[test]
     fn move_is_detected_when_creds_change() {
-        let connected = Some(("sess-1".into(), "endpoint-a".into(), "token-1".into()));
+        let connected =
+            Some(("sess-1".into(), "endpoint-a".into(), "token-1".into()));
 
         assert!(!creds_changed(
             &connected,
@@ -796,8 +829,7 @@ mod tests {
         let everyone = (P::VIEW_CHANNEL | P::CONNECT | P::SPEAK)
             .0
             .to_string();
-        let no_connect =
-            json!([{ "id": "40", "type": 0, "allow": "0", "deny": P::CONNECT.0.to_string() }]);
+        let no_connect = json!([{ "id": "40", "type": 0, "allow": "0", "deny": P::CONNECT.0.to_string() }]);
         state.apply_event(&GatewayEvent::new(
             "GUILD_CREATE",
             json!({ "id": "40", "properties": { "name": "V", "owner_id": "99" }, "roles": [{ "id": "40", "name": "@everyone", "permissions": everyone }], "channels": [{ "id": "41", "type": 2, "name": "locked", "permission_overwrites": no_connect }, { "id": "42", "type": 2, "name": "open" }] }),

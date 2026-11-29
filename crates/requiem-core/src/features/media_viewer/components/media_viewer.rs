@@ -280,8 +280,8 @@ impl Spring {
         let mut remaining = dt.min(0.25);
         while remaining > 0.0 {
             let h = remaining.min(1.0 / 240.0);
-            let acceleration =
-                -Self::TENSION * (self.value - self.goal) - Self::FRICTION * self.velocity;
+            let acceleration = -Self::TENSION * (self.value - self.goal)
+                - Self::FRICTION * self.velocity;
             self.velocity += acceleration * h;
             self.value += self.velocity * h;
             remaining -= h;
@@ -294,8 +294,11 @@ impl Spring {
 }
 
 #[cfg(feature = "video")]
-pub fn video_frames(videos: video::VideoCache) -> Rc<dyn Fn(&str) -> Option<Image>> {
-    let cache: RefCell<HashMap<String, (u64, Image)>> = RefCell::new(HashMap::new());
+pub fn video_frames(
+    videos: video::VideoCache
+) -> Rc<dyn Fn(&str) -> Option<Image>> {
+    let cache: RefCell<HashMap<String, (u64, Image)>> =
+        RefCell::new(HashMap::new());
     Rc::new(move |url| {
         let player = videos.get_or_open(url, true);
         if !player.is_playing() && !player.has_ended() && !player.has_failed() {
@@ -459,7 +462,8 @@ impl MediaViewerState {
         if count < 2 {
             return;
         }
-        let next = (self.index.peek() as i32 + delta).rem_euclid(count) as usize;
+        let next =
+            (self.index.peek() as i32 + delta).rem_euclid(count) as usize;
         self.menu_open.set(false);
         self.zoomed.set(false);
         self.index.set(next);
@@ -544,7 +548,9 @@ impl ZoomImageWidget {
     }
 
     fn decoded(&self) -> Option<Image> {
-        if let (Some(url), Some(frames)) = (&self.item.video_url, &self.state.video_frame) {
+        if let (Some(url), Some(frames)) =
+            (&self.item.video_url, &self.state.video_frame)
+        {
             if let Some(frame) = frames(url) {
                 return Some(frame);
             }
@@ -559,7 +565,8 @@ impl ZoomImageWidget {
     ) -> (f32, f32) {
         let (w, h) = match (self.item.width, self.item.height) {
             (Some(w), Some(h)) if w > 0 && h > 0 => (w as f32, h as f32),
-            _ => decoded.map_or((0.0, 0.0), |i| (i.width() as f32, i.height() as f32)),
+            _ => decoded
+                .map_or((0.0, 0.0), |i| (i.width() as f32, i.height() as f32)),
         };
         fit_dims(self.multiple, w, h, app::current_window_size())
     }
@@ -690,8 +697,11 @@ impl Widget for ZoomImageWidget {
         canvas.scale((scale, scale));
         let dst = Rect::from_xywh(-w / 2.0, -h / 2.0, w, h);
         if moving {
-            let sampling = primitives::sampling_for(canvas, image.width() as f32, w);
-            canvas.draw_image_rect_with_sampling_options(&image, None, dst, sampling, &paint);
+            let sampling =
+                primitives::sampling_for(canvas, image.width() as f32, w);
+            canvas.draw_image_rect_with_sampling_options(
+                &image, None, dst, sampling, &paint,
+            );
         } else {
             primitives::draw_image_filtered(canvas, &image, None, dst, &paint);
         }
@@ -734,7 +744,9 @@ impl Widget for ZoomImageWidget {
                     let delta = (x - zoom.last.0, y - zoom.last.1);
                     zoom.last = (*x, *y);
 
-                    if (x - zoom.press.0).powi(2) + (y - zoom.press.1).powi(2) >= CLICK_SLOP_SQ {
+                    if (x - zoom.press.0).powi(2) + (y - zoom.press.1).powi(2)
+                        >= CLICK_SLOP_SQ
+                    {
                         zoom.moved = true;
                     }
                     delta
@@ -750,7 +762,8 @@ impl Widget for ZoomImageWidget {
                 let inside = self.contains(rect, *x, *y);
                 let (zoomed, dragging, moved, pressed) = {
                     let mut zoom = self.zoom.borrow_mut();
-                    let state = (zoom.zoomed, zoom.dragging, zoom.moved, zoom.pressed);
+                    let state =
+                        (zoom.zoomed, zoom.dragging, zoom.moved, zoom.pressed);
                     zoom.dragging = false;
                     zoom.pressed = false;
                     state
@@ -873,7 +886,9 @@ fn round_button(
         .child(
             div()
                 .class(css::ROUND_BUTTON_INNER)
-                .child(icon(icon_path, ui::TEXT_SECONDARY).class(css::ROUND_ICON)),
+                .child(
+                    icon(icon_path, ui::TEXT_SECONDARY).class(css::ROUND_ICON),
+                ),
         );
     tooltip(
         button,
@@ -897,7 +912,9 @@ fn action_button(
         .child(
             div()
                 .class(css::ACTION_BUTTON_INNER)
-                .child(icon(icon_path, ui::TEXT_SECONDARY).class(css::ACTION_ICON)),
+                .child(
+                    icon(icon_path, ui::TEXT_SECONDARY).class(css::ACTION_ICON),
+                ),
         );
     tooltip(
         button,
@@ -919,19 +936,21 @@ fn author_block(
         .as_deref()
         .and_then(|url| images.get_or_decode_image(url));
     let _ = backend;
-    let mut avatar_props = ui::user_avatar_props(author.id, &author.discriminator, fonts);
+    let mut avatar_props =
+        ui::user_avatar_props(author.id, &author.discriminator, fonts);
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
     let avatar = avatar_props
         .build()
         .class(css::AUTHOR_AVATAR);
-    let name = TextProps::styled(author.username.clone(), TextVariant::TEXT_MD_MEDIUM)
-        .line_height(22.0_f32)
-        .color(TEXT_STRONG)
-        .line_clamp(1_u32)
-        .build()
-        .class(css::AUTHOR_NAME);
+    let name =
+        TextProps::styled(author.username.clone(), TextVariant::TEXT_MD_MEDIUM)
+            .line_height(22.0_f32)
+            .color(TEXT_STRONG)
+            .line_clamp(1_u32)
+            .build()
+            .class(css::AUTHOR_NAME);
     let mut column = div().class(css::AUTHOR).child(name);
     if let Some(timestamp) = &author.timestamp {
         column = column.child(
@@ -962,7 +981,8 @@ fn menu_item(
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![css::MENU_ITEM.to_string()]);
     if let Some(extra) = extra {
-        props = props.extra_classes(vec![css::MENU_ITEM.to_string(), extra.to_string()]);
+        props = props
+            .extra_classes(vec![css::MENU_ITEM.to_string(), extra.to_string()]);
     }
     let mut item = props.on_click(on_click).build();
     if let Some(path) = icon_path {
@@ -992,7 +1012,8 @@ fn more_menu(
 
     let can_copy_image = item.video_url.is_none();
     if can_copy_image {
-        let (images, url, state) = (images.clone(), item.url.clone(), state.clone());
+        let (images, url, state) =
+            (images.clone(), item.url.clone(), state.clone());
         first_group.push(menu_item(
             Some(COPY),
             &requiem_i18n::t!("media-viewer-copy-image"),
@@ -1061,7 +1082,10 @@ fn more_menu(
                 .build()
                 .class(css::MENU_LABEL_GROW),
             )
-            .child(icon(CHEVRON_SMALL_RIGHT, ui::TEXT_SECONDARY).class(css::MENU_ICON_TRAILING));
+            .child(
+                icon(CHEVRON_SMALL_RIGHT, ui::TEXT_SECONDARY)
+                    .class(css::MENU_ICON_TRAILING),
+            );
         let submenu_state = state.clone();
         let item = item.clone();
         let submenu = Node::reactive(move || {
@@ -1073,7 +1097,9 @@ fn more_menu(
                 move || {
                     if clipboard::set_text(value.clone()) {
                         toasts.show(
-                            &requiem_i18n::t!("media-viewer-copied-to-clipboard"),
+                            &requiem_i18n::t!(
+                                "media-viewer-copied-to-clipboard"
+                            ),
                             ToastKind::Success,
                         );
                     }
@@ -1169,8 +1195,13 @@ pub fn copy_image(image: &Image) -> bool {
         None,
     );
     let mut pixels = vec![0u8; width * height * 4];
-    image.read_pixels(&info, &mut pixels, width * 4, (0, 0), CachingHint::Disallow)
-        && clipboard::set_image(width, height, pixels)
+    image.read_pixels(
+        &info,
+        &mut pixels,
+        width * 4,
+        (0, 0),
+        CachingHint::Disallow,
+    ) && clipboard::set_image(width, height, pixels)
 }
 
 fn action_bar(
@@ -1305,7 +1336,8 @@ fn gallery(
             cell = cell.child(
                 Node::new(
                     "div",
-                    ImageWidget::new(Some(thumbnail)).with_intrinsic_size(w.max(1.0), h.max(1.0)),
+                    ImageWidget::new(Some(thumbnail))
+                        .with_intrinsic_size(w.max(1.0), h.max(1.0)),
                 )
                 .class(css::GALLERY_IMAGE),
             );
@@ -1359,8 +1391,11 @@ fn build_view(
 
     let zoomed = state.zoomed.clone();
     let fade_with_zoom = |node: Node| {
-        node.class(css::CHROME_FADE)
-            .bind_class(zoomed.clone(), css::CHROME_HIDDEN, "")
+        node.class(css::CHROME_FADE).bind_class(
+            zoomed.clone(),
+            css::CHROME_HIDDEN,
+            "",
+        )
     };
     let mut top = div().class(css::TOP_BAR);
     if let Some(author) = author_block(&item, fonts, images, backend) {
@@ -1507,7 +1542,11 @@ mod tests {
     #[test]
     fn opening_takes_focus_off_the_composer() {
         let runtime = Runtime::new().unwrap();
-        let images = ImageCache::new(runtime.handle().clone(), wreq::Client::new(), || {});
+        let images = ImageCache::new(
+            runtime.handle().clone(),
+            wreq::Client::new(),
+            || {},
+        );
         let fonts = Fonts {
             typeface: theme::make_typeface(Weight::MEDIUM),
             text_fonts: TextFonts::new(1024 * 1024),
@@ -1519,11 +1558,18 @@ mod tests {
             cdn_base_url: String::new(),
         };
         let state = MediaViewerState::inert();
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
-        let composer = tree.add_child(root, "div", Box::new(BoxWidget), ComputedStyle::default());
+        let composer = tree.add_child(
+            root,
+            "div",
+            Box::new(BoxWidget),
+            ComputedStyle::default(),
+        );
         tree.focused = Some(composer);
-        let _effects = mount(&mut tree, root, &state, &fonts, &images, &backend);
+        let _effects =
+            mount(&mut tree, root, &state, &fonts, &images, &backend);
         assert_eq!(
             tree.focused,
             Some(composer),
@@ -1575,14 +1621,30 @@ mod tests {
 
     #[test]
     fn pan_clamps_at_the_edges() {
-        let offset = clamp_pan((2000.0, 500.0), (1000.0, 800.0), (0.0, 0.0), (900.0, 50.0));
+        let offset = clamp_pan(
+            (2000.0, 500.0),
+            (1000.0, 800.0),
+            (0.0, 0.0),
+            (900.0, 50.0),
+        );
         assert_eq!(offset.0, 500.0);
         assert_eq!(offset.1, 0.0, "it fits vertically, so no vertical pan");
-        let offset = clamp_pan((2000.0, 500.0), (1000.0, 800.0), (0.0, 0.0), (-900.0, 0.0));
+        let offset = clamp_pan(
+            (2000.0, 500.0),
+            (1000.0, 800.0),
+            (0.0, 0.0),
+            (-900.0, 0.0),
+        );
         assert_eq!(offset.0, -500.0);
 
         assert_eq!(
-            clamp_pan((2000.0, 500.0), (1000.0, 800.0), (100.0, 0.0), (-30.0, 0.0)).0,
+            clamp_pan(
+                (2000.0, 500.0),
+                (1000.0, 800.0),
+                (100.0, 0.0),
+                (-30.0, 0.0)
+            )
+            .0,
             70.0
         );
     }
@@ -1699,7 +1761,11 @@ mod tests {
         };
         let (base, _server) = serve_png(test_png(1600, 1000, 30));
         let runtime = Runtime::new().unwrap();
-        let images = ImageCache::new(runtime.handle().clone(), wreq::Client::new(), || {});
+        let images = ImageCache::new(
+            runtime.handle().clone(),
+            wreq::Client::new(),
+            || {},
+        );
         let fonts = Fonts {
             typeface: theme::make_typeface(Weight::MEDIUM),
             text_fonts: TextFonts::new(16 * 1024 * 1024),
@@ -1733,12 +1799,14 @@ mod tests {
 
         app::set_window_size(1400.0, 900.0);
         let state = MediaViewerState::new(Some(Rc::new(|_, _| {})));
-        let mut tree = WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
+        let mut tree =
+            WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let root = tree.root;
         tree.nodes[root]
             .classes
             .push("root".to_string());
-        let _effects = mount(&mut tree, root, &state, &fonts, &images, &backend);
+        let _effects =
+            mount(&mut tree, root, &state, &fonts, &images, &backend);
         let theme = parser::parse_stylesheet(&format!(
             "{}\n{}\n.root {{ position: relative; width: 1400px; height: 900px; background-color: #242429; }}",
             requiem_ui::BUNDLED_CSS,

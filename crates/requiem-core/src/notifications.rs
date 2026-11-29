@@ -187,7 +187,9 @@ fn should_notify(
     context: &Context,
     include_selected: bool,
 ) -> bool {
-    if message.flags & SUPPRESS_NOTIFICATIONS != 0 || !eligible(state, message, place) {
+    if message.flags & SUPPRESS_NOTIFICATIONS != 0
+        || !eligible(state, message, place)
+    {
         return false;
     }
     if !include_selected && context.selected_channel == Some(place.channel.id) {
@@ -203,7 +205,12 @@ fn should_notify(
         }
         let level = state
             .guild_settings
-            .resolved_message_notifications(None, channel.id, None, ALL_MESSAGES);
+            .resolved_message_notifications(
+                None,
+                channel.id,
+                None,
+                ALL_MESSAGES,
+            );
         return level != NO_MESSAGES
             && (level == ALL_MESSAGES
                 || state
@@ -219,11 +226,14 @@ fn should_notify(
             channel.parent_id,
             guild_id.map_or(ALL_MESSAGES, |g| guild_default_level(state, g)),
         );
-    let muted = state
-        .guild_settings
-        .is_channel_muted(guild_id, channel.id, channel.parent_id);
+    let muted = state.guild_settings.is_channel_muted(
+        guild_id,
+        channel.id,
+        channel.parent_id,
+    );
 
-    let all_applies = !channel.is_thread() || context.selected_channel == Some(channel.id);
+    let all_applies =
+        !channel.is_thread() || context.selected_channel == Some(channel.id);
     if level == ALL_MESSAGES && !muted && all_applies {
         return true;
     }
@@ -238,7 +248,8 @@ fn in_selected_channel(
     place: &Place,
     context: &Context,
 ) -> bool {
-    context.selected_channel == Some(place.channel.id) && eligible(state, message, place)
+    context.selected_channel == Some(place.channel.id)
+        && eligible(state, message, place)
 }
 
 pub fn on_message_create(
@@ -263,9 +274,15 @@ pub fn on_message_create(
     };
     let settings = notification_settings::get();
 
-    let notify = should_notify(state, &message, &place, context, !context.window_focused);
-    let selected =
-        settings.notify_selected_channel && in_selected_channel(state, &message, &place, context);
+    let notify = should_notify(
+        state,
+        &message,
+        &place,
+        context,
+        !context.window_focused,
+    );
+    let selected = settings.notify_selected_channel
+        && in_selected_channel(state, &message, &place, context);
     if !notify && !selected {
         return Outcome::Nothing;
     }
@@ -332,7 +349,9 @@ fn text(
             .find(channel.id)
             .filter(|dm| dm.is_group())
         {
-            Some(dm) => format!("{author_name} ({})", home::dm_title(state, &dm)),
+            Some(dm) => {
+                format!("{author_name} ({})", home::dm_title(state, &dm))
+            }
             None => author_name,
         }
     } else {
@@ -353,9 +372,17 @@ fn text(
     let body = if !extras.message_snapshots.is_empty() {
         requiem_i18n::t!("notifications-forwarded").to_string()
     } else if let Some(sticker) = extras.sticker_items.first() {
-        requiem_i18n::t!("notifications-sticker", stickerName = sticker.name.clone()).to_string()
+        requiem_i18n::t!(
+            "notifications-sticker",
+            stickerName = sticker.name.clone()
+        )
+        .to_string()
     } else if let Some(poll) = &extras.poll {
-        requiem_i18n::t!("notifications-poll", question = poll.question.text.clone()).to_string()
+        requiem_i18n::t!(
+            "notifications-poll",
+            question = poll.question.text.clone()
+        )
+        .to_string()
     } else {
         let content = unparse(state, &message.content, place.guild_id);
         if content.is_empty() {
@@ -370,7 +397,9 @@ fn text(
 fn fallback(message: &Message) -> String {
     if let Some(embed) = message.embeds.first() {
         match (&embed.title, &embed.description) {
-            (Some(title), Some(description)) => return format!("{title} {description}"),
+            (Some(title), Some(description)) => {
+                return format!("{title} {description}");
+            }
             (None, Some(description)) => return description.clone(),
             (Some(title), None) => return title.clone(),
             (None, None) => {}
@@ -417,7 +446,9 @@ pub fn unparse(
         let text = match replacement(state, inner, guild_id) {
             Some(text) => text,
             // `<https://...>` only hides the embed; the address is what reads.
-            None if inner.starts_with("http://") || inner.starts_with("https://") => {
+            None if inner.starts_with("http://")
+                || inner.starts_with("https://") =>
+            {
                 inner.to_string()
             }
             None => tail[..=end].to_string(),
@@ -566,10 +597,13 @@ mod tests {
     }
 
     #[test]
-    fn a_server_set_to_mentions_only_needs_a_mention_and_titles_with_channel_and_category() {
+    fn a_server_set_to_mentions_only_needs_a_mention_and_titles_with_channel_and_category()
+     {
         let state = state();
         assert_eq!(
-            on_message_create(&state, &message(42, 3, "hello"), &AWAY, |_| None),
+            on_message_create(&state, &message(42, 3, "hello"), &AWAY, |_| {
+                None
+            }),
             Outcome::Nothing
         );
         let mut mention = message(42, 3, "hey <@1>")
@@ -598,7 +632,9 @@ mod tests {
             selected_channel: Some(Id::new(50)),
         };
         assert_eq!(
-            on_message_create(&state, &message(50, 2, "hi"), &reading, |_| None),
+            on_message_create(&state, &message(50, 2, "hi"), &reading, |_| {
+                None
+            }),
             Outcome::Nothing
         );
 
@@ -607,7 +643,12 @@ mod tests {
             selected_channel: Some(Id::new(50)),
         };
         assert!(matches!(
-            on_message_create(&state, &message(50, 2, "hi"), &unfocused, |_| None),
+            on_message_create(
+                &state,
+                &message(50, 2, "hi"),
+                &unfocused,
+                |_| None
+            ),
             Outcome::Show { .. }
         ));
     }
@@ -672,8 +713,14 @@ mod tests {
             plain("see [the docs](https://example.com/a_b_c) now"),
             "see the docs now"
         );
-        assert_eq!(plain("hey <@2>, **read** <#42>"), "hey @pal, read #general");
-        assert_eq!(plain("# Title\n-# small\n> quoted"), "Title\nsmall\nquoted");
+        assert_eq!(
+            plain("hey <@2>, **read** <#42>"),
+            "hey @pal, read #general"
+        );
+        assert_eq!(
+            plain("# Title\n-# small\n> quoted"),
+            "Title\nsmall\nquoted"
+        );
         assert_eq!(plain("a \\*star\\* b"), "a *star* b");
         assert_eq!(plain("<https://example.com/x>"), "https://example.com/x");
         assert_eq!(

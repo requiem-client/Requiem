@@ -85,7 +85,8 @@ const MIC_HOVER_UNMUTED_END: f64 = 220.0;
 const MIC_HOVER_MUTED_START: f64 = 240.0;
 const MIC_HOVER_MUTED_END: f64 = 280.0;
 
-const MIC_MUTED_RED: skia_safe::Color = skia_safe::Color::from_argb(255, 0xDA, 0x3E, 0x44);
+const MIC_MUTED_RED: skia_safe::Color =
+    skia_safe::Color::from_argb(255, 0xDA, 0x3E, 0x44);
 
 #[derive(Clone, Copy)]
 enum IconColorState {
@@ -102,7 +103,8 @@ fn sanitized_mic_json(state: IconColorState) -> &'static str {
     static RED: OnceLock<String> = OnceLock::new();
 
     fn base_pipeline() -> String {
-        fix_mask_gaps(asset_json(MIC_LOTTIE)).expect("Discord's mic animation should be valid JSON")
+        fix_mask_gaps(asset_json(MIC_LOTTIE))
+            .expect("Discord's mic animation should be valid JSON")
     }
 
     fn recolored(
@@ -116,7 +118,8 @@ fn sanitized_mic_json(state: IconColorState) -> &'static str {
                 f64::from(color.g()) / 255.0,
                 f64::from(color.b()) / 255.0,
             );
-            recolor_fills_and_strokes(&json, r, g, b).expect("still valid JSON after recoloring")
+            recolor_fills_and_strokes(&json, r, g, b)
+                .expect("still valid JSON after recoloring")
         })
     }
 
@@ -275,7 +278,8 @@ fn sanitized_deafen_json(state: IconColorState) -> &'static str {
                 f64::from(color.g()) / 255.0,
                 f64::from(color.b()) / 255.0,
             );
-            recolor_fills_and_strokes(&json, r, g, b).expect("still valid JSON after recoloring")
+            recolor_fills_and_strokes(&json, r, g, b)
+                .expect("still valid JSON after recoloring")
         })
     }
 
@@ -363,7 +367,8 @@ impl Widget for DeafenIconWidget {
             };
             let hover_span = (hover_end - hover_start) / DEAFEN_FPS;
             let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-            let frame = hover_start + hover_elapsed.min(hover_span) * DEAFEN_FPS;
+            let frame =
+                hover_start + hover_elapsed.min(hover_span) * DEAFEN_FPS;
             (frame, frame, false)
         } else {
             let resting = if self.deafen_toggle.on {
@@ -402,7 +407,8 @@ fn sanitized_settings_json() -> &'static str {
             f64::from(TEXT_SECONDARY.g()) / 255.0,
             f64::from(TEXT_SECONDARY.b()) / 255.0,
         );
-        recolor_fills_and_strokes(&json, r, g, b).expect("still valid JSON after recoloring")
+        recolor_fills_and_strokes(&json, r, g, b)
+            .expect("still valid JSON after recoloring")
     })
 }
 
@@ -441,9 +447,11 @@ impl Widget for SettingsIconWidget {
 
         let frame = match self.hover_started_at.get() {
             Some(hover_started_at) => {
-                let hover_span = (SETTINGS_HOVER_END - SETTINGS_HOVER_START) / SETTINGS_FPS;
+                let hover_span =
+                    (SETTINGS_HOVER_END - SETTINGS_HOVER_START) / SETTINGS_FPS;
                 let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-                SETTINGS_HOVER_START + hover_elapsed.min(hover_span) * SETTINGS_FPS
+                SETTINGS_HOVER_START
+                    + hover_elapsed.min(hover_span) * SETTINGS_FPS
             }
             None => SETTINGS_HOVER_START,
         };
@@ -468,7 +476,8 @@ fn split_button(
 ) -> Node {
     let slot = if kind == Kind::Input { 0 } else { 1 };
 
-    let group_rect: Signal<AbsoluteRect> = signal::signal(AbsoluteRect::default());
+    let group_rect: Signal<AbsoluteRect> =
+        signal::signal(AbsoluteRect::default());
     let open_menu = {
         let group_rect = group_rect.clone();
         Rc::new(move || {
@@ -513,7 +522,8 @@ fn split_button(
         )
         .class(user_panel::USER_PANEL_CHEVRON_ICON)
     });
-    let mut chevron_classes = vec![user_panel::USER_PANEL_SPLIT_CHEVRON.to_string()];
+    let mut chevron_classes =
+        vec![user_panel::USER_PANEL_SPLIT_CHEVRON.to_string()];
     if danger {
         chevron_classes.push(user_panel::USER_PANEL_SPLIT_DANGER.to_string());
     }
@@ -565,7 +575,8 @@ pub fn build(
     });
 
     let avatar_image = image.clone();
-    let mut avatar_props = ui::user_avatar_props(user.id, &user.discriminator, fonts);
+    let mut avatar_props =
+        ui::user_avatar_props(user.id, &user.discriminator, fonts);
     if let Some(image) = image {
         avatar_props = avatar_props.image(image);
     }
@@ -720,8 +731,8 @@ pub fn build(
         deafen_tip.to_string(),
     );
 
-    let settings_glyph =
-        Node::new("span", SettingsIconWidget::new()).class(user_panel::USER_PANEL_ICON);
+    let settings_glyph = Node::new("span", SettingsIconWidget::new())
+        .class(user_panel::USER_PANEL_ICON);
     let on_open_settings = on_open_settings.clone();
     let settings_btn = ButtonProps::default()
         .variant(ButtonVariant::Bare)
@@ -729,11 +740,17 @@ pub fn build(
         .on_click(move || on_open_settings())
         .build()
         .on_context_menu({
-            let (user, avatar, fonts) = (user.clone(), avatar_image.clone(), fonts.clone());
+            let (user, avatar, fonts) =
+                (user.clone(), avatar_image.clone(), fonts.clone());
             move |x: f32, y: f32| {
-                let (user, avatar, fonts) = (user.clone(), avatar.clone(), fonts.clone());
+                let (user, avatar, fonts) =
+                    (user.clone(), avatar.clone(), fonts.clone());
                 context_menu::open(x, y, move || {
-                    let mut props = ui::user_avatar_props(user.id, &user.discriminator, &fonts);
+                    let mut props = ui::user_avatar_props(
+                        user.id,
+                        &user.discriminator,
+                        &fonts,
+                    );
                     if let Some(image) = &avatar {
                         props = props.image(image.clone());
                     }

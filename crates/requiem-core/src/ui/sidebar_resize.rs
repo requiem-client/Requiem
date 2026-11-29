@@ -107,8 +107,11 @@ impl Widget for ResizeHandle {
                 EventResult::Handled
             }
             UiEvent::MouseMoved { x, .. } if self.dragging => {
-                let max = (app::current_window_size().0 - 72.0 - 400.0).clamp(MIN_WIDTH, MAX_WIDTH);
-                set_width((self.start.1 + (x - self.start.0)).clamp(MIN_WIDTH, max));
+                let max = (app::current_window_size().0 - 72.0 - 400.0)
+                    .clamp(MIN_WIDTH, MAX_WIDTH);
+                set_width(
+                    (self.start.1 + (x - self.start.0)).clamp(MIN_WIDTH, max),
+                );
                 EventResult::Handled
             }
             UiEvent::MouseUp { .. } if self.dragging => {

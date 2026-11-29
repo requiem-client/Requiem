@@ -66,7 +66,12 @@ pub fn camera_names() -> Vec<String> {
             return names;
         }
         let mut list: *mut ffi::AVDeviceInfoList = ptr::null_mut();
-        if ffi::avdevice_list_input_sources(fmt, ptr::null(), ptr::null_mut(), &mut list) < 0
+        if ffi::avdevice_list_input_sources(
+            fmt,
+            ptr::null(),
+            ptr::null_mut(),
+            &mut list,
+        ) < 0
             || list.is_null()
         {
             return names;
@@ -77,8 +82,10 @@ pub fn camera_names() -> Vec<String> {
                 continue;
             }
 
-            let types =
-                slice::from_raw_parts((*device).media_types, (*device).nb_media_types as usize);
+            let types = slice::from_raw_parts(
+                (*device).media_types,
+                (*device).nb_media_types as usize,
+            );
             if !types.contains(&AVMediaType::AVMEDIA_TYPE_VIDEO) {
                 continue;
             }
@@ -111,7 +118,8 @@ fn open_input_device(
         let url_c = CString::new(url).map_err(|e| e.to_string())?;
         let mut ps = ptr::null_mut();
         let mut opts = options.disown();
-        let res = ffi::avformat_open_input(&mut ps, url_c.as_ptr(), fmt, &mut opts);
+        let res =
+            ffi::avformat_open_input(&mut ps, url_c.as_ptr(), fmt, &mut opts);
         Dictionary::own(opts);
         if res < 0 {
             return Err(ffmpeg_next::Error::from(res).to_string());
@@ -278,7 +286,9 @@ impl FrameSource for CameraSource {
             let mut out = Vec::with_capacity((width * height * 3) as usize);
             for row in 0..height as usize {
                 let start = row * stride;
-                out.extend_from_slice(&data[start..start + (width * 3) as usize]);
+                out.extend_from_slice(
+                    &data[start..start + (width * 3) as usize],
+                );
             }
             return Ok(CameraFrame {
                 width,

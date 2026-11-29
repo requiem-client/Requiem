@@ -68,11 +68,18 @@ pub fn describe_error(error: &RestError) -> String {
                 });
             match (message, status.as_u16()) {
                 (Some(message), _) => message,
-                (None, 413) => requiem_i18n::t!("uploads-the-file-is-too-large").to_string(),
-                (None, code) => requiem_i18n::t!("uploads-server-rejected", code = code),
+                (None, 413) => {
+                    requiem_i18n::t!("uploads-the-file-is-too-large")
+                        .to_string()
+                }
+                (None, code) => {
+                    requiem_i18n::t!("uploads-server-rejected", code = code)
+                }
             }
         }
-        RestError::Io(err) => requiem_i18n::t!("uploads-read-failed", error = err.to_string()),
+        RestError::Io(err) => {
+            requiem_i18n::t!("uploads-read-failed", error = err.to_string())
+        }
         RestError::Request(err) => {
             requiem_i18n::t!("uploads-network-error", error = err.to_string())
         }
@@ -133,18 +140,23 @@ async fn upload_one(
         filename: file.filename.clone(),
         file_size: file.size,
         is_clip: false,
-        original_content_type: content_type_for(&file.filename).map(str::to_string),
+        original_content_type: content_type_for(&file.filename)
+            .map(str::to_string),
     };
-    let slot = attachments::create_upload_urls(http, channel_id, slice::from_ref(&request))
-        .await?
-        .into_iter()
-        .next()
-        .ok_or_else(|| RestError::Status {
-            method: wreq::Method::POST,
-            url: format!("/channels/{channel_id}/attachments"),
-            status: wreq::StatusCode::BAD_GATEWAY,
-            body: String::new(),
-        })?;
+    let slot = attachments::create_upload_urls(
+        http,
+        channel_id,
+        slice::from_ref(&request),
+    )
+    .await?
+    .into_iter()
+    .next()
+    .ok_or_else(|| RestError::Status {
+        method: wreq::Method::POST,
+        url: format!("/channels/{channel_id}/attachments"),
+        status: wreq::StatusCode::BAD_GATEWAY,
+        body: String::new(),
+    })?;
     on_sent(0);
     let mut backoff = Backoff::new();
     let mut from = 0;
@@ -156,7 +168,9 @@ async fn upload_one(
                 .await
             {
                 Ok(UploadStatus::Complete) => return Ok(slot.upload_filename),
-                Ok(UploadStatus::ResumeFrom(received)) => from = received.min(file.size),
+                Ok(UploadStatus::ResumeFrom(received)) => {
+                    from = received.min(file.size)
+                }
                 Err(err) => {
                     log::warn!(
                         "couldn't ask how much of {} was stored: {err}",
@@ -170,9 +184,13 @@ async fn upload_one(
         }
         let progress = on_sent.clone();
         match http
-            .put_file(&slot.upload_url, &file.path, file.size, from, move |sent| {
-                progress(sent)
-            })
+            .put_file(
+                &slot.upload_url,
+                &file.path,
+                file.size,
+                from,
+                move |sent| progress(sent),
+            )
             .await
         {
             Ok(()) => return Ok(slot.upload_filename),
@@ -240,7 +258,8 @@ pub async fn upload_and_send(
             };
             let uploaded = uploaded.clone();
             async move {
-                let name = upload_one(http, channel_id, index, file, on_sent).await?;
+                let name =
+                    upload_one(http, channel_id, index, file, on_sent).await?;
                 uploaded
                     .lock()
                     .expect("uploaded list poisoned")
@@ -280,7 +299,8 @@ pub async fn upload_and_send(
                 .description
                 .clone()
                 .filter(|d| !d.trim().is_empty()),
-            original_content_type: content_type_for(&f.filename).map(str::to_string),
+            original_content_type: content_type_for(&f.filename)
+                .map(str::to_string),
         })
         .collect();
     let reply = reply::take_outgoing(channel_id);
@@ -344,7 +364,8 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0")
             .await
             .unwrap();
-        let url = format!("http://{}/upload?sig=abc", listener.local_addr().unwrap());
+        let url =
+            format!("http://{}/upload?sig=abc", listener.local_addr().unwrap());
         let handle = tokio::spawn(async move {
             let (mut socket, _) = listener.accept().await.unwrap();
             let mut received = Vec::new();
@@ -356,7 +377,8 @@ mod tests {
                     .windows(4)
                     .position(|w| w == b"\r\n\r\n")
                 {
-                    let head = String::from_utf8_lossy(&received[..pos]).to_lowercase();
+                    let head = String::from_utf8_lossy(&received[..pos])
+                        .to_lowercase();
                     let length = head
                         .lines()
                         .find_map(|l| l.strip_prefix("content-length: "))
@@ -387,8 +409,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn put_file_streams_the_whole_file_with_progress_and_no_auth_header() {
-        let path = env::temp_dir().join(format!("upload-test-{}.bin", process::id()));
+    async fn put_file_streams_the_whole_file_with_progress_and_no_auth_header()
+    {
+        let path =
+            env::temp_dir().join(format!("upload-test-{}.bin", process::id()));
         let data: Vec<u8> = (0..200_000u32)
             .map(|i| (i % 251) as u8)
             .collect();
@@ -423,7 +447,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_resumed_put_sends_the_rest_with_a_content_range() {
-        let path = env::temp_dir().join(format!("upload-test-resume-{}.bin", process::id()));
+        let path = env::temp_dir()
+            .join(format!("upload-test-resume-{}.bin", process::id()));
         let data: Vec<u8> = (0..1000u32)
             .map(|i| (i % 251) as u8)
             .collect();
@@ -446,7 +471,8 @@ mod tests {
 
     #[tokio::test]
     async fn the_status_probe_is_a_bodyless_put_that_reads_the_range_header() {
-        let (url, server) = one_shot_server("308 Resume Incomplete\r\nrange: bytes=0-99").await;
+        let (url, server) =
+            one_shot_server("308 Resume Incomplete\r\nrange: bytes=0-99").await;
         let status = offline_client()
             .upload_status(&url)
             .await
@@ -456,7 +482,8 @@ mod tests {
         assert!(body.is_empty());
         assert!(head.starts_with("put "), "{head}");
         assert!(
-            head.contains("content-range: bytes */*") && head.contains("content-length: 0"),
+            head.contains("content-range: bytes */*")
+                && head.contains("content-length: 0"),
             "{head}"
         );
         assert!(
@@ -487,7 +514,8 @@ mod tests {
 
     #[tokio::test]
     async fn put_file_reports_a_rejected_upload() {
-        let path = env::temp_dir().join(format!("upload-test-rejected-{}.bin", process::id()));
+        let path = env::temp_dir()
+            .join(format!("upload-test-rejected-{}.bin", process::id()));
         fs::write(&path, b"tiny").unwrap();
         let (url, server) = one_shot_server("403 Forbidden").await;
         let error = offline_client()
@@ -526,8 +554,11 @@ mod tests {
         assert_eq!(describe_error(&too_big), "The file is too large.");
         assert!(describe_error(&body("not json")).contains("400"));
         assert!(
-            describe_error(&RestError::Io(Error::new(ErrorKind::NotFound, "gone")))
-                .contains("gone")
+            describe_error(&RestError::Io(Error::new(
+                ErrorKind::NotFound,
+                "gone"
+            )))
+            .contains("gone")
         );
     }
 
@@ -542,9 +573,14 @@ mod tests {
             .expect("REQUIEM_TEST_CHANNEL")
             .parse()
             .unwrap();
-        let http = HttpClient::new(backend.clone(), AuthCoordinator::new(backend, token)).unwrap();
+        let http = HttpClient::new(
+            backend.clone(),
+            AuthCoordinator::new(backend, token),
+        )
+        .unwrap();
         let path = env::temp_dir().join("live-upload.txt");
-        fs::write(&path, b"uploaded by the client's own upload code\n").unwrap();
+        fs::write(&path, b"uploaded by the client's own upload code\n")
+            .unwrap();
         let file = UploadFile {
             local_id: 1,
             path: path.clone(),

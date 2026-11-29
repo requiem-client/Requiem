@@ -44,13 +44,14 @@ impl ChannelStore {
     ) {
         self.by_guild
             .update_key(&guild_id, |by_guild| {
-                if let Some(thread) = by_guild
-                    .get_mut(&guild_id)
-                    .and_then(|channels| {
-                        channels
-                            .iter_mut()
-                            .find(|c| c.id == thread_id)
-                    })
+                if let Some(thread) =
+                    by_guild
+                        .get_mut(&guild_id)
+                        .and_then(|channels| {
+                            channels
+                                .iter_mut()
+                                .find(|c| c.id == thread_id)
+                        })
                 {
                     apply(thread);
                 }
@@ -108,11 +109,12 @@ impl Store for ChannelStore {
                 .iter()
                 .for_each(|g| self.set_guild_channels(g)),
             Action::GuildCreate(data) => self.set_guild_channels(data),
-            Action::GuildDelete(id) => self
-                .by_guild
-                .update_key(id, |by_guild| {
-                    by_guild.remove(id);
-                }),
+            Action::GuildDelete(id) => {
+                self.by_guild
+                    .update_key(id, |by_guild| {
+                        by_guild.remove(id);
+                    })
+            }
 
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
                 let channel = data.channel();
@@ -138,9 +140,12 @@ impl Store for ChannelStore {
                 let added: Option<ThreadMember> = data
                     .added_members
                     .iter()
-                    .find(|member| member.user_id.is_some() && member.user_id == me)
+                    .find(|member| {
+                        member.user_id.is_some() && member.user_id == me
+                    })
                     .cloned();
-                let removed = me.is_some_and(|me| data.removed_member_ids.contains(&me));
+                let removed =
+                    me.is_some_and(|me| data.removed_member_ids.contains(&me));
                 let count = data.member_count;
                 self.update_thread(data.guild_id, data.id, |thread| {
                     if let Some(count) = count {
@@ -158,7 +163,8 @@ impl Store for ChannelStore {
                     let id = data.id;
                     self.by_guild
                         .update_key(&guild_id, |by_guild| {
-                            if let Some(channels) = by_guild.get_mut(&guild_id) {
+                            if let Some(channels) = by_guild.get_mut(&guild_id)
+                            {
                                 channels.retain(|c| c.id != id);
                             }
                         });

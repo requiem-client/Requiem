@@ -84,7 +84,10 @@ impl CaptchaError {
             Self::Cancelled => requiem_i18n::t!("captcha-cancelled"),
             Self::Failed(_) => requiem_i18n::t!("captcha-error"),
             Self::Unavailable(reason) => {
-                requiem_i18n::t!("captcha-unavailable", reason = reason.as_str())
+                requiem_i18n::t!(
+                    "captcha-unavailable",
+                    reason = reason.as_str()
+                )
             }
         }
     }
@@ -101,7 +104,8 @@ pub async fn solve(
             .next()
             .unwrap_or("en")
             .to_string(),
-        graphic: ui::asset_file("image/captcha_graphic").map(|svg| encode(&svg)),
+        graphic: ui::asset_file("image/captcha_graphic")
+            .map(|svg| encode(&svg)),
         fonts: FONTS
             .iter()
             .filter_map(|(weight, name)| {
@@ -123,7 +127,9 @@ pub async fn solve(
             log::warn!("the captcha widget failed: {code}");
             Err(CaptchaError::Failed(code))
         }
-        Response::Unavailable { reason } => Err(CaptchaError::Unavailable(reason)),
+        Response::Unavailable { reason } => {
+            Err(CaptchaError::Unavailable(reason))
+        }
     }
 }
 
@@ -132,7 +138,8 @@ fn encode(bytes: &[u8]) -> String {
 }
 
 fn run_helper(request: &Request) -> Result<Response, CaptchaError> {
-    let unavailable = |err: &dyn fmt::Display| CaptchaError::Unavailable(err.to_string());
+    let unavailable =
+        |err: &dyn fmt::Display| CaptchaError::Unavailable(err.to_string());
     let exe = env::current_exe().map_err(|err| unavailable(&err))?;
     let mut child = Command::new(exe)
         .arg(FLAG)
@@ -146,7 +153,8 @@ fn run_helper(request: &Request) -> Result<Response, CaptchaError> {
         .stdin
         .take()
         .ok_or_else(|| CaptchaError::Unavailable("no stdin".into()))?;
-    let line = serde_json::to_string(request).map_err(|err| unavailable(&err))?;
+    let line =
+        serde_json::to_string(request).map_err(|err| unavailable(&err))?;
     writeln!(stdin, "{line}")
         .and_then(|()| stdin.flush())
         .map_err(|err| unavailable(&err))?;

@@ -299,24 +299,26 @@ impl TextWidget {
     ) -> Buffer {
         let mut font_system = self.font_system.borrow_mut();
         let layout = self.text_layout;
-        let buffer = self.shape_text(&mut font_system, &self.text, width, underline);
+        let buffer =
+            self.shape_text(&mut font_system, &self.text, width, underline);
 
-        let fits: Option<Box<dyn Fn(&Buffer) -> bool>> = if layout.nowrap && layout.ellipsis {
-            Some(Box::new(move |b: &Buffer| {
-                b.layout_runs()
-                    .fold(0.0f32, |w, run| w.max(run.line_w))
-                    <= width + 0.5
-            }))
-        } else if let Some(lines) = layout
-            .line_clamp
-            .filter(|_| !layout.nowrap)
-        {
-            Some(Box::new(move |b: &Buffer| {
-                b.layout_runs().count() <= lines as usize
-            }))
-        } else {
-            None
-        };
+        let fits: Option<Box<dyn Fn(&Buffer) -> bool>> =
+            if layout.nowrap && layout.ellipsis {
+                Some(Box::new(move |b: &Buffer| {
+                    b.layout_runs()
+                        .fold(0.0f32, |w, run| w.max(run.line_w))
+                        <= width + 0.5
+                }))
+            } else if let Some(lines) = layout
+                .line_clamp
+                .filter(|_| !layout.nowrap)
+            {
+                Some(Box::new(move |b: &Buffer| {
+                    b.layout_runs().count() <= lines as usize
+                }))
+            } else {
+                None
+            };
         let Some(fits) = fits else { return buffer };
         if fits(&buffer) {
             return buffer;
@@ -340,7 +342,12 @@ impl TextWidget {
         let (mut lo, mut hi) = (0usize, boundaries.len());
         while lo < hi {
             let mid = (lo + hi).div_ceil(2);
-            if fits(&self.shape_text(&mut font_system, &truncated(mid), width, underline)) {
+            if fits(&self.shape_text(
+                &mut font_system,
+                &truncated(mid),
+                width,
+                underline,
+            )) {
                 lo = mid;
             } else {
                 hi = mid - 1;
@@ -468,8 +475,9 @@ impl TextWidget {
             box_width - 2.0,
         ]);
         for width in candidates {
-            if self.with_buffer(width, false, |buffer| buffer.layout_runs().count())
-                == reserved_lines
+            if self.with_buffer(width, false, |buffer| {
+                buffer.layout_runs().count()
+            }) == reserved_lines
             {
                 return width;
             }
@@ -524,7 +532,10 @@ pub fn painted_lines_of(text_prefix: &str) -> Option<(usize, f32)> {
     PAINTED_LINES.with(|m| {
         m.borrow()
             .iter()
-            .find(|(key, _)| key.starts_with(text_prefix) || text_prefix.starts_with(key.as_str()))
+            .find(|(key, _)| {
+                key.starts_with(text_prefix)
+                    || text_prefix.starts_with(key.as_str())
+            })
             .map(|(_, lines)| *lines)
     })
 }
@@ -601,9 +612,13 @@ impl Widget for TextWidget {
         };
 
         let (w, h) = match (&self.measure_cache, self.cache_key) {
-            (Some(cache), Some(key)) => {
-                cache.get_or_insert_with(key, self.font_size, self.weight, Some(width), compute)
-            }
+            (Some(cache), Some(key)) => cache.get_or_insert_with(
+                key,
+                self.font_size,
+                self.weight,
+                Some(width),
+                compute,
+            ),
             _ => compute(),
         };
         Size {
@@ -654,26 +669,32 @@ impl Widget for TextWidget {
         x: f32,
         y: f32,
     ) -> u64 {
-        self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            offset_at(buffer, x - rect.x, y - rect.y)
-        })
+        self.with_buffer(
+            self.paint_width(rect.width, rect.height),
+            false,
+            |buffer| offset_at(buffer, x - rect.x, y - rect.y),
+        )
     }
 
     fn selection_end(
         &self,
         rect: AbsoluteRect,
     ) -> u64 {
-        self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            buffer
-                .layout_runs()
-                .last()
-                .map_or(0, |run| {
-                    super::message_text::encode_cursor(
-                        run.line_i,
-                        run.glyphs.last().map_or(0, |g| g.end),
-                    )
-                })
-        })
+        self.with_buffer(
+            self.paint_width(rect.width, rect.height),
+            false,
+            |buffer| {
+                buffer
+                    .layout_runs()
+                    .last()
+                    .map_or(0, |run| {
+                        super::message_text::encode_cursor(
+                            run.line_i,
+                            run.glyphs.last().map_or(0, |g| g.end),
+                        )
+                    })
+            },
+        )
     }
 
     fn selection_word(
@@ -681,9 +702,11 @@ impl Widget for TextWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            word_range(buffer, offset)
-        })
+        self.with_buffer(
+            self.paint_width(rect.width, rect.height),
+            false,
+            |buffer| word_range(buffer, offset),
+        )
     }
 
     fn selection_paragraph(
@@ -691,16 +714,23 @@ impl Widget for TextWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            let (line, _) = super::message_text::decode_cursor(offset);
-            match buffer.lines.get(line) {
-                Some(l) => (
-                    super::message_text::encode_cursor(line, 0),
-                    super::message_text::encode_cursor(line, l.text().len()),
-                ),
-                None => (offset, offset),
-            }
-        })
+        self.with_buffer(
+            self.paint_width(rect.width, rect.height),
+            false,
+            |buffer| {
+                let (line, _) = super::message_text::decode_cursor(offset);
+                match buffer.lines.get(line) {
+                    Some(l) => (
+                        super::message_text::encode_cursor(line, 0),
+                        super::message_text::encode_cursor(
+                            line,
+                            l.text().len(),
+                        ),
+                    ),
+                    None => (offset, offset),
+                }
+            },
+        )
     }
 
     fn selection_text(
@@ -708,9 +738,11 @@ impl Widget for TextWidget {
         rect: AbsoluteRect,
         range: (u64, u64),
     ) -> String {
-        self.with_buffer(self.paint_width(rect.width, rect.height), false, |buffer| {
-            selected_text(buffer, range)
-        })
+        self.with_buffer(
+            self.paint_width(rect.width, rect.height),
+            false,
+            |buffer| selected_text(buffer, range),
+        )
     }
 
     fn paint(
@@ -763,7 +795,13 @@ impl Widget for TextWidget {
             let layer = match cached {
                 Some(image) => Some(image),
                 None if px_w <= MAX_LAYER_EDGE && px_h <= MAX_LAYER_EDGE => {
-                    let image = self.cached_layer(buffer, color, scale_factor, (px_w, px_h), key);
+                    let image = self.cached_layer(
+                        buffer,
+                        color,
+                        scale_factor,
+                        (px_w, px_h),
+                        key,
+                    );
                     if let Some(image) = &image {
                         *self.layer.borrow_mut() = Some(TextLayer {
                             key,
@@ -776,7 +814,13 @@ impl Widget for TextWidget {
             };
             canvas.save();
             canvas.scale((1.0 / scale_factor, 1.0 / scale_factor));
-            paint_selection(canvas, buffer, self.cache_key, origin, scale_factor);
+            paint_selection(
+                canvas,
+                buffer,
+                self.cache_key,
+                origin,
+                scale_factor,
+            );
             match layer {
                 Some(image) => {
                     canvas.draw_image(
@@ -848,7 +892,9 @@ impl TextWidget {
             let image = self.render_layer(buffer, color, scale_factor, size);
             if let Some(image) = &image {
                 cache.insert(key, image.clone());
-                TEXT_LAYER_BYTES.with(|b| b.set(b.get() + size.0 as usize * size.1 as usize * 4));
+                TEXT_LAYER_BYTES.with(|b| {
+                    b.set(b.get() + size.0 as usize * size.1 as usize * 4)
+                });
             }
             image
         })
@@ -979,7 +1025,8 @@ fn paint_selection(
         return;
     };
     for run in buffer.layout_runs() {
-        let Some((x, w)) = super::message_text::selection_span(&run, range) else {
+        let Some((x, w)) = super::message_text::selection_span(&run, range)
+        else {
             continue;
         };
         let mut paint = Paint::default();
@@ -1123,7 +1170,8 @@ fn draw_buffer(
 ) {
     for run in buffer.layout_runs() {
         for glyph in run.glyphs {
-            let physical_glyph = glyph.physical((0., run.line_y * scale_factor), scale_factor);
+            let physical_glyph =
+                glyph.physical((0., run.line_y * scale_factor), scale_factor);
             let glyph_color = glyph.color_opt.map_or(color, |c| c);
             paint_glyph(
                 canvas,
@@ -1151,12 +1199,15 @@ mod text_layout_tests {
         style::TextLayoutStyle,
     };
 
-    const LONG: &str = "a very long role name that will never fit in a narrow chip";
+    const LONG: &str =
+        "a very long role name that will never fit in a narrow chip";
 
     fn widget(layout: TextLayoutStyle) -> TextWidget {
-        let font_system = Rc::new(RefCell::new(font_system::make_font_system()));
+        let font_system =
+            Rc::new(RefCell::new(font_system::make_font_system()));
         let glyph_cache = Rc::new(GlyphCache::new(1024 * 1024));
-        let mut widget = TextWidget::new(LONG, 12.0, Color::WHITE, font_system, glyph_cache);
+        let mut widget =
+            TextWidget::new(LONG, 12.0, Color::WHITE, font_system, glyph_cache);
         widget.apply_text_style(&layout);
         widget
     }
@@ -1164,7 +1215,8 @@ mod text_layout_tests {
     #[test]
     fn letter_spacing_widens_the_line() {
         let plain = widget(TextLayoutStyle::default());
-        let spaced = widget(TextLayoutStyle::default()).with_letter_spacing(0.2);
+        let spaced =
+            widget(TextLayoutStyle::default()).with_letter_spacing(0.2);
         let extra = spaced.natural_width() - plain.natural_width();
         let expected = 0.2 * 12.0 * LONG.chars().count() as f32;
         assert!(
@@ -1233,7 +1285,9 @@ mod text_layout_tests {
 
         let fresh: Vec<usize> = widths
             .iter()
-            .map(|w| measured_lines(&self::widget(TextLayoutStyle::default()), *w))
+            .map(|w| {
+                measured_lines(&self::widget(TextLayoutStyle::default()), *w)
+            })
             .collect();
         assert_eq!(ascending, fresh);
     }
@@ -1259,7 +1313,8 @@ mod text_layout_tests {
                 )
                 .width;
             let box_width = reported.round();
-            let painted = widget.with_buffer(box_width, false, |b| b.layout_runs().count());
+            let painted = widget
+                .with_buffer(box_width, false, |b| b.layout_runs().count());
             assert_eq!(
                 lines, painted,
                 "available {width} -> measured {reported} -> box {box_width}"
@@ -1268,7 +1323,8 @@ mod text_layout_tests {
     }
 
     #[test]
-    fn text_that_fits_measures_the_same_at_every_wide_enough_width_without_a_buffer_per_width() {
+    fn text_that_fits_measures_the_same_at_every_wide_enough_width_without_a_buffer_per_width()
+     {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
         let at = |w: f32| {
@@ -1330,7 +1386,8 @@ mod text_layout_tests {
             ellipsis: false,
             line_clamp: Some(2),
         });
-        let lines = widget.with_buffer(80.0, false, |b| b.layout_runs().count());
+        let lines =
+            widget.with_buffer(80.0, false, |b| b.layout_runs().count());
         assert_eq!(lines, 2);
     }
 }

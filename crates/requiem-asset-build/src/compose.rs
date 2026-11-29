@@ -199,7 +199,9 @@ async fn resolve_manifest(
                 .unwrap_or_default()
                 .to_string();
 
-            let path = if url.contains("/assets/") && !url.contains("/assets/content/") {
+            let path = if url.contains("/assets/")
+                && !url.contains("/assets/content/")
+            {
                 cache.ensure(&name).await?
             } else {
                 cache.ensure_from(&name, url).await?
@@ -254,7 +256,8 @@ pub async fn compose_manifest(
     let mut downloads = None;
     let mut assets_client = None;
     if !wanted.is_empty() {
-        let (info, report) = prepare_build(cache, &composition.assets, progress).await?;
+        let (info, report) =
+            prepare_build(cache, &composition.assets, progress).await?;
         assets_client = Some(ClientInfo {
             build_number: info.build_number,
             build_id: info.build_id.clone(),
@@ -263,7 +266,9 @@ pub async fn compose_manifest(
         overlay = Some(resolve_manifest(cache, &info, wanted, progress).await?);
         downloads = Some(report);
     } else {
-        progress.step("Every recipe is already in the base manifest; nothing to resolve");
+        progress.step(
+            "Every recipe is already in the base manifest; nothing to resolve",
+        );
     }
 
     let client = match &composition.client {

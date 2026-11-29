@@ -107,11 +107,13 @@ fn role_label(role: &Role) -> Node {
     } else {
         accent_to_color(role.color)
     };
-    let dot = Node::new("div", profile_popout::ColorBoxWidget { color }).class(cls::ROLE_DOT);
-    let label = TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
-        .color(ui::TEXT_DEFAULT)
-        .line_clamp(1_u32)
-        .build();
+    let dot = Node::new("div", profile_popout::ColorBoxWidget { color })
+        .class(cls::ROLE_DOT);
+    let label =
+        TextProps::styled(role.name.clone(), TextVariant::TEXT_XS_NORMAL)
+            .color(ui::TEXT_DEFAULT)
+            .line_clamp(1_u32)
+            .build();
     div()
         .class(cls::ROLE)
         .child(dot)

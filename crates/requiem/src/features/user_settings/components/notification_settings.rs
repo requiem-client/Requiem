@@ -96,11 +96,12 @@ fn toggle(
     disabled: bool,
     set: fn(&mut NotificationSettings, bool),
 ) -> Node {
-    let mut props = SwitchProps::new(switch_state(key, on), move |next: bool| {
-        change(|s| set(s, next))
-    })
-    .label(label)
-    .disabled(disabled);
+    let mut props =
+        SwitchProps::new(switch_state(key, on), move |next: bool| {
+            change(|s| set(s, next))
+        })
+        .label(label)
+        .disabled(disabled);
     props.description_node = description;
     setting(props.build())
 }
@@ -130,14 +131,16 @@ fn select(
 }
 
 fn overview_category(settings: &NotificationSettings) -> Node {
-    let switch =
-        |key: &'static str, label: String, on: bool, set: fn(&mut NotificationSettings, bool)| {
-            SwitchProps::new(switch_state(key, on), move |next: bool| {
-                change(|s| set(s, next))
-            })
-            .label(label)
-            .build()
-        };
+    let switch = |key: &'static str,
+                  label: String,
+                  on: bool,
+                  set: fn(&mut NotificationSettings, bool)| {
+        SwitchProps::new(switch_state(key, on), move |next: bool| {
+            change(|s| set(s, next))
+        })
+        .label(label)
+        .build()
+    };
     let reaction = match settings.reactions {
         Reactions::All => "enabled",
         Reactions::OnlyDms => "only_dms",
@@ -154,7 +157,10 @@ fn overview_category(settings: &NotificationSettings) -> Node {
                 "only_dms",
                 requiem_i18n::t!("notifications-settings-reactions-dms"),
             ),
-            SelectOption::new("disabled", requiem_i18n::t!("notifications-settings-never")),
+            SelectOption::new(
+                "disabled",
+                requiem_i18n::t!("notifications-settings-never"),
+            ),
         ],
         reaction.into(),
         |value| {
@@ -242,25 +248,31 @@ fn sound_row(
     title: String,
     disable_all: bool,
 ) -> Node {
-    let enabled = voice_settings::get().is_sound_enabled(sound.id()) && !disable_all;
-    let preview: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| sounds::preview(sound));
+    let enabled =
+        voice_settings::get().is_sound_enabled(sound.id()) && !disable_all;
+    let preview: Rc<dyn Fn(&str)> =
+        Rc::new(move |_url: &str| sounds::preview(sound));
     let description = rich(
-        requiem_i18n::t!("voice-settings-preview-sound", onClick = PREVIEW_LINK),
+        requiem_i18n::t!(
+            "voice-settings-preview-sound",
+            onClick = PREVIEW_LINK
+        ),
         Some(preview),
     );
-    let mut props = SwitchProps::new(switch_state(sound.id(), enabled), move |on: bool| {
-        voice_settings::update(|s| {
-            s.disabled_sounds
-                .retain(|id| id != sound.id());
-            if !on {
+    let mut props =
+        SwitchProps::new(switch_state(sound.id(), enabled), move |on: bool| {
+            voice_settings::update(|s| {
                 s.disabled_sounds
-                    .push(sound.id().to_string());
-            }
-        });
-        bump();
-    })
-    .label(title)
-    .disabled(disable_all);
+                    .retain(|id| id != sound.id());
+                if !on {
+                    s.disabled_sounds
+                        .push(sound.id().to_string());
+                }
+            });
+            bump();
+        })
+        .label(title)
+        .disabled(disable_all);
     props.description_node = Some(description);
     setting(props.build())
 }
@@ -272,9 +284,13 @@ fn sounds_category(
     let disable_all = settings.disable_all_sounds;
     let divider = settings_page::divider;
 
-    let preview: Rc<dyn Fn(&str)> = Rc::new(|_url: &str| sounds::preview(Sound::Message3));
+    let preview: Rc<dyn Fn(&str)> =
+        Rc::new(|_url: &str| sounds::preview(Sound::Message3));
     let selected_description = Some(rich(
-        requiem_i18n::t!("voice-settings-preview-sound", onClick = PREVIEW_LINK),
+        requiem_i18n::t!(
+            "voice-settings-preview-sound",
+            onClick = PREVIEW_LINK
+        ),
         Some(preview),
     ));
     let mut rows = vec![
@@ -317,7 +333,8 @@ fn sounds_category(
         MICROPHONE,
         move || {
             settings_ui.update(|ui| {
-                ui.category = requiem_i18n::key!("settings-modal-voice-video").to_string()
+                ui.category =
+                    requiem_i18n::key!("settings-modal-voice-video").to_string()
             })
         },
     ));
@@ -380,7 +397,8 @@ fn advanced_category(
     let settings_ui = settings_ui.clone();
     let to_accessibility: Rc<dyn Fn(&str)> = Rc::new(move |_url: &str| {
         settings_ui.update(|ui| {
-            ui.category = requiem_i18n::key!("settings-modal-accessibility").to_string()
+            ui.category =
+                requiem_i18n::key!("settings-modal-accessibility").to_string()
         })
     });
     let tts_description = Some(rich(
@@ -411,7 +429,9 @@ fn advanced_category(
     ];
     let options: Vec<RadioOption> = tts_options
         .into_iter()
-        .map(|(value, id, label)| RadioOption::new(id, label, switch_state(id, value == active)))
+        .map(|(value, id, label)| {
+            RadioOption::new(id, label, switch_state(id, value == active))
+        })
         .collect();
     let radios = RadioGroupProps::new(|value: String| {
         change(|s| {

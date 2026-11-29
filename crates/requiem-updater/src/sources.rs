@@ -187,7 +187,11 @@ mod tests {
     ) -> Source {
         Source {
             base,
-            keys: KeySet::from_entries([KeyEntry::new("t", &k.verifying_key())]).unwrap(),
+            keys: KeySet::from_entries([KeyEntry::new(
+                "t",
+                &k.verifying_key(),
+            )])
+            .unwrap(),
             official: true,
         }
     }
@@ -215,7 +219,8 @@ mod tests {
     }
 
     #[test]
-    fn a_custom_server_replaces_the_official_ones_and_is_believed_only_for_its_pinned_keys() {
+    fn a_custom_server_replaces_the_official_ones_and_is_believed_only_for_its_pinned_keys()
+     {
         let db = Db::open_in_memory().unwrap();
         let pinned = key(7);
         custom::set(
@@ -233,10 +238,15 @@ mod tests {
             ("https://custom.test", false)
         );
         let signed_by_pinned =
-            Signed::sign_text(KIND_IDENTITY, "{}".into(), "c", &pinned).to_json();
-        assert!(open(&signed_by_pinned, &sources[0].keys, KIND_IDENTITY).is_some());
+            Signed::sign_text(KIND_IDENTITY, "{}".into(), "c", &pinned)
+                .to_json();
+        assert!(
+            open(&signed_by_pinned, &sources[0].keys, KIND_IDENTITY).is_some()
+        );
 
-        let by_other = Signed::sign_text(KIND_IDENTITY, "{}".into(), "c", &key(8)).to_json();
+        let by_other =
+            Signed::sign_text(KIND_IDENTITY, "{}".into(), "c", &key(8))
+                .to_json();
         assert!(open(&by_other, &sources[0].keys, KIND_IDENTITY).is_none());
 
         custom::clear(&db);
@@ -251,14 +261,19 @@ mod tests {
     #[test]
     fn open_accepts_only_the_right_signer_and_kind() {
         let k = key(1);
-        let keys = KeySet::from_entries([KeyEntry::new("t", &k.verifying_key())]).unwrap();
-        let body = Signed::sign_text(KIND_IDENTITY, "{\"x\":1}".into(), "t", &k).to_json();
+        let keys =
+            KeySet::from_entries([KeyEntry::new("t", &k.verifying_key())])
+                .unwrap();
+        let body =
+            Signed::sign_text(KIND_IDENTITY, "{\"x\":1}".into(), "t", &k)
+                .to_json();
         assert_eq!(
             open(&body, &keys, KIND_IDENTITY).as_deref(),
             Some("{\"x\":1}")
         );
         assert_eq!(open(&body, &keys, KIND_UPDATE), None, "wrong kind");
-        let other = Signed::sign_text(KIND_IDENTITY, "{}".into(), "t", &key(2)).to_json();
+        let other = Signed::sign_text(KIND_IDENTITY, "{}".into(), "t", &key(2))
+            .to_json();
         assert_eq!(open(&other, &keys, KIND_IDENTITY), None, "wrong key");
         assert_eq!(open("not json", &keys, KIND_IDENTITY), None);
     }
@@ -273,25 +288,35 @@ mod tests {
             &attacker,
         )
         .to_json();
-        let genuine =
-            Signed::sign_text(KIND_IDENTITY, "{\"from\":\"mirror\"}".into(), "t", &trusted)
-                .to_json();
+        let genuine = Signed::sign_text(
+            KIND_IDENTITY,
+            "{\"from\":\"mirror\"}".into(),
+            "t",
+            &trusted,
+        )
+        .to_json();
         let sources = vec![
             source_trusting(serve(vec![forged]).await, &trusted),
             source_trusting("http://127.0.0.1:9".into(), &trusted),
             source_trusting(serve(vec![genuine]).await, &trusted),
         ];
-        let payload = fetch(&Client::new(), &sources, "identity.json", KIND_IDENTITY).await;
+        let payload =
+            fetch(&Client::new(), &sources, "identity.json", KIND_IDENTITY)
+                .await;
         assert_eq!(payload.as_deref(), Some("{\"from\":\"mirror\"}"));
     }
 
     #[tokio::test]
     async fn no_valid_source_gives_nothing() {
         let trusted = key(1);
-        let forged = Signed::sign_text(KIND_IDENTITY, "{}".into(), "t", &key(9)).to_json();
-        let sources = vec![source_trusting(serve(vec![forged]).await, &trusted)];
+        let forged =
+            Signed::sign_text(KIND_IDENTITY, "{}".into(), "t", &key(9))
+                .to_json();
+        let sources =
+            vec![source_trusting(serve(vec![forged]).await, &trusted)];
         assert_eq!(
-            fetch(&Client::new(), &sources, "identity.json", KIND_IDENTITY).await,
+            fetch(&Client::new(), &sources, "identity.json", KIND_IDENTITY)
+                .await,
             None
         );
         assert_eq!(

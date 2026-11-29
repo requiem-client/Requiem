@@ -133,7 +133,8 @@ impl Ctx<'_> {
                         let on_click = self.action(action, true);
                         Node::new(
                             "div",
-                            ClickAreaWidget::new().with_on_click(move || on_click(None)),
+                            ClickAreaWidget::new()
+                                .with_on_click(move || on_click(None)),
                         )
                         .children(children())
                     }
@@ -141,7 +142,11 @@ impl Ctx<'_> {
                 };
                 if let Some(text) = &view.text {
                     node = node.child(
-                        TextProps::styled(text.clone(), TextVariant::TEXT_MD_NORMAL).build(),
+                        TextProps::styled(
+                            text.clone(),
+                            TextVariant::TEXT_MD_NORMAL,
+                        )
+                        .build(),
                     );
                 }
                 node
@@ -149,7 +154,8 @@ impl Ctx<'_> {
             "mana:text" => {
                 let mut text = TextProps::styled(
                     view.text.clone().unwrap_or_default(),
-                    text_variant(str_prop(view, "variant")).unwrap_or(TextVariant::TEXT_MD_NORMAL),
+                    text_variant(str_prop(view, "variant"))
+                        .unwrap_or(TextVariant::TEXT_MD_NORMAL),
                 );
                 if let Some(lines) = u32_prop(view, "line-clamp") {
                     text = text.line_clamp(lines);
@@ -165,7 +171,10 @@ impl Ctx<'_> {
                     5 => HeadingLevel::H5,
                     _ => HeadingLevel::H6,
                 };
-                let mut heading = HeadingProps::new(level, view.text.clone().unwrap_or_default());
+                let mut heading = HeadingProps::new(
+                    level,
+                    view.text.clone().unwrap_or_default(),
+                );
                 if let Some(variant) = text_variant(str_prop(view, "variant")) {
                     heading = heading.variant(variant);
                 }
@@ -184,16 +193,19 @@ impl Ctx<'_> {
                 } else {
                     ButtonSize::Medium
                 };
-                let mut button =
-                    ButtonProps::new(variant, view.text.clone().unwrap_or_default(), move || {
+                let mut button = ButtonProps::new(
+                    variant,
+                    view.text.clone().unwrap_or_default(),
+                    move || {
                         if let Some(on_click) = &on_click {
                             on_click(None);
                         }
-                    })
-                    .size(size)
-                    .full_width(bool_prop(view, "full-width"))
-                    .disabled(bool_prop(view, "disabled"))
-                    .loading(bool_prop(view, "loading"));
+                    },
+                )
+                .size(size)
+                .full_width(bool_prop(view, "full-width"))
+                .disabled(bool_prop(view, "disabled"))
+                .loading(bool_prop(view, "loading"));
                 if let Some(name) = str_prop(view, "icon") {
                     button = button.icon(named_icon(name));
 
@@ -242,7 +254,9 @@ impl Ctx<'_> {
             }
 
             "mana:empty-state" => full_profile::empty_state(
-                full_profile::empty_title(str_prop(view, "title").unwrap_or_default()),
+                full_profile::empty_title(
+                    str_prop(view, "title").unwrap_or_default(),
+                ),
                 str_prop(view, "text").unwrap_or_default(),
                 children(),
             ),
@@ -274,15 +288,18 @@ impl Ctx<'_> {
             }
             "mana:form-item" => {
                 let body = div().children(children());
-                let mut item =
-                    FormItemProps::new(str_prop(view, "title").unwrap_or_default(), body);
+                let mut item = FormItemProps::new(
+                    str_prop(view, "title").unwrap_or_default(),
+                    body,
+                );
                 if let Some(description) = str_prop(view, "description") {
                     item = item.description(description.to_string());
                 }
                 return finish(item.build(), view);
             }
             "mana:stack" => {
-                let stack = if str_prop(view, "direction") == Some("horizontal") {
+                let stack = if str_prop(view, "direction") == Some("horizontal")
+                {
                     StackProps::horizontal()
                 } else {
                     StackProps::vertical()
@@ -383,13 +400,11 @@ impl Ctx<'_> {
     ) -> Node {
         let source = self.resolve_image(env, src);
         let initial = env.images.get_or_decode_image(&source);
-        Node::new("div", ImageWidget::new(initial).with_cover_centered()).bind_image(
-            env.tick.clone(),
-            {
+        Node::new("div", ImageWidget::new(initial).with_cover_centered())
+            .bind_image(env.tick.clone(), {
                 let images = env.images.clone();
                 move || images.get_or_decode_image(&source)
-            },
-        )
+            })
     }
 
     fn profile(
@@ -496,13 +511,14 @@ impl Ctx<'_> {
             .get("user-id")
             .and_then(Value::as_u64)
             .unwrap_or_default();
-        let mut props = ui::user_avatar_props(Id::new(user_id.max(1)), "0", &env.fonts)
-            .fallback_initial(
-                name.chars()
-                    .next()
-                    .map(|c| c.to_uppercase().to_string())
-                    .unwrap_or_default(),
-            );
+        let mut props =
+            ui::user_avatar_props(Id::new(user_id.max(1)), "0", &env.fonts)
+                .fallback_initial(
+                    name.chars()
+                        .next()
+                        .map(|c| c.to_uppercase().to_string())
+                        .unwrap_or_default(),
+                );
         if let Some(src) = str_prop(view, "src") {
             let source = self.resolve_image(env, src);
             if let Some(image) = env.images.get_or_decode_image(&source) {
@@ -538,7 +554,8 @@ impl Ctx<'_> {
                 .get_or_decode_image(&key)
                 .is_none()
             {
-                if let Some(bytes) = plugins::plugin_image(self.plugin_id, src) {
+                if let Some(bytes) = plugins::plugin_image(self.plugin_id, src)
+                {
                     env.images
                         .insert_local(&key, bytes.into());
                 }
@@ -576,7 +593,8 @@ impl Ctx<'_> {
             input = input.on_change(move |text: &str| {
                 let mine = generation.get() + 1;
                 generation.set(mine);
-                let (generation, send, text) = (generation.clone(), send.clone(), text.to_string());
+                let (generation, send, text) =
+                    (generation.clone(), send.clone(), text.to_string());
                 timer::set_timeout(TYPING_PAUSE, move || {
                     if generation.get() == mine {
                         send(Some(Value::String(text)));
@@ -586,7 +604,8 @@ impl Ctx<'_> {
         }
         if let Some(action) = self.tree.action(id, "submit") {
             let send = self.action(action, true);
-            input = input.on_submit(move |text: String| send(Some(Value::String(text))));
+            input = input
+                .on_submit(move |text: String| send(Some(Value::String(text))));
         }
         input
     }
@@ -596,7 +615,8 @@ impl Ctx<'_> {
         action_id: &str,
         rerender: bool,
     ) -> Rc<dyn Fn(Option<Value>)> {
-        let (on_action, action_id) = (self.on_action.clone(), action_id.to_string());
+        let (on_action, action_id) =
+            (self.on_action.clone(), action_id.to_string());
         Rc::new(move |value| on_action(action_id.clone(), value, rerender))
     }
 }

@@ -64,7 +64,8 @@ fn keys(k: &SigningKey) -> KeySet {
 }
 
 fn temp(name: &str) -> PathBuf {
-    let d = env::temp_dir().join(format!("requiem-updater-{name}-{}", process::id()));
+    let d = env::temp_dir()
+        .join(format!("requiem-updater-{name}-{}", process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -75,7 +76,8 @@ fn release_zip(extra: &[(&str, &[u8])]) -> Vec<u8> {
     {
         let mut w = ZipWriter::new(&mut buf);
 
-        let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+        let options = SimpleFileOptions::default()
+            .compression_method(CompressionMethod::Stored);
         let base: [(&str, &[u8]); 2] = [
             ("release-1.2.0/app.exe", &[7u8; 20_000]),
             ("release-1.2.0/codec.dll", &[9u8; 30_000]),
@@ -102,7 +104,9 @@ struct Backend {
 }
 
 impl Backend {
-    async fn start(make_files: impl FnOnce(&str) -> HashMap<String, Vec<u8>>) -> Backend {
+    async fn start(
+        make_files: impl FnOnce(&str) -> HashMap<String, Vec<u8>>
+    ) -> Backend {
         let listener = TcpListener::bind("127.0.0.1:0")
             .await
             .unwrap();
@@ -119,7 +123,8 @@ impl Backend {
                 tokio::spawn(async move {
                     let mut buf = vec![0u8; 8192];
                     let n = stream.read(&mut buf).await.unwrap_or(0);
-                    let request = String::from_utf8_lossy(&buf[..n]).to_string();
+                    let request =
+                        String::from_utf8_lossy(&buf[..n]).to_string();
                     let path = request
                         .split_whitespace()
                         .nth(1)
@@ -238,7 +243,8 @@ async fn setup(
         let mut files = HashMap::new();
         files.insert(
             FEED_PATH.to_string(),
-            feed(release, vec![format!("{base}{ZIP_PATH}")], &signer).into_bytes(),
+            feed(release, vec![format!("{base}{ZIP_PATH}")], &signer)
+                .into_bytes(),
         );
         files.insert(ZIP_PATH.to_string(), release.zip.clone());
         mutate_files(&mut files, base);
@@ -430,7 +436,10 @@ async fn a_dead_first_mirror_falls_through_to_the_next() {
             format!("{base}/v1/releases/1.2.0/missing.zip"),
             format!("{base}{ZIP_PATH}"),
         ];
-        files.insert(FEED_PATH.to_string(), feed(&r, urls, &signer).into_bytes());
+        files.insert(
+            FEED_PATH.to_string(),
+            feed(&r, urls, &signer).into_bytes(),
+        );
     })
     .await;
     assert!(matches!(
@@ -471,7 +480,8 @@ async fn an_older_copy_of_the_feed_cannot_be_replayed() {
     let s = setup("replay", &newer, "1.1.0", |_, _| {}).await;
     let config = s.updater.config.clone();
     assert!(matches!(
-        check::check(&s.updater.client, &sources(&s), &config, &s.updater.db).await,
+        check::check(&s.updater.client, &sources(&s), &config, &s.updater.db)
+            .await,
         Checked::Available(_)
     ));
 
@@ -492,7 +502,8 @@ async fn an_older_copy_of_the_feed_cannot_be_replayed() {
         .set_meta(&format!("update.serial.{}", s2_source.base), "10")
         .unwrap();
     assert_eq!(
-        check::check(&s.updater.client, &[s2_source], &config, &s.updater.db).await,
+        check::check(&s.updater.client, &[s2_source], &config, &s.updater.db)
+            .await,
         Checked::Unavailable
     );
 }
@@ -514,8 +525,12 @@ async fn the_newest_release_among_several_sources_wins() {
     let s_new = setup("multi-new", &new, "1.1.0", |_, _| {}).await;
     let both = vec![s_old.source.clone(), s_new.source.clone()];
     let config = s_old.updater.config.clone();
-    match check::check(&s_old.updater.client, &both, &config, &s_old.updater.db).await {
-        Checked::Available(offer) => assert_eq!(offer.version.to_string(), "1.3.0"),
+    match check::check(&s_old.updater.client, &both, &config, &s_old.updater.db)
+        .await
+    {
+        Checked::Available(offer) => {
+            assert_eq!(offer.version.to_string(), "1.3.0")
+        }
         other => panic!("{other:?}"),
     }
 }

@@ -72,7 +72,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_grows_by_twice_the_current_value_times_the_random_factor_up_to_the_cap() {
+    fn it_grows_by_twice_the_current_value_times_the_random_factor_up_to_the_cap()
+     {
         let mut b = Backoff::new();
         assert_eq!(
             b.fail_with(None, 1.0).as_millis(),

@@ -165,7 +165,9 @@ pub fn close() {
             context: Context::Modal,
             ..
         }) => {
-            MODAL.with(|modal| modal.close_then(|| OPEN.with(|open| open.set(None))));
+            MODAL.with(|modal| {
+                modal.close_then(|| OPEN.with(|open| open.set(None)))
+            });
         }
         _ => OPEN.with(|open| open.set(None)),
     }
@@ -205,7 +207,9 @@ pub fn layer(env: &HomeEnv) -> Node {
     let Some(open) = OPEN.with(Signal::get) else {
         return layer;
     };
-    let Some(channel) = ui::find_channel(&env.state, open.channel_id).map(|(_, c)| c) else {
+    let Some(channel) =
+        ui::find_channel(&env.state, open.channel_id).map(|(_, c)| c)
+    else {
         return layer;
     };
     match open.context {
@@ -278,12 +282,15 @@ fn browser(
             .child(div().class(cls::DIVIDER))
             .child(
                 div().class(cls::SEARCH).child(
-                    SearchBarProps::new(&requiem_i18n::t!("threads-browser-search"), |query| {
-                        QUERY.with(|q| q.set(query.to_string()));
-                        if query.is_empty() {
-                            SEARCH.with(|search| search.set(Search::Idle));
-                        }
-                    })
+                    SearchBarProps::new(
+                        &requiem_i18n::t!("threads-browser-search"),
+                        |query| {
+                            QUERY.with(|q| q.set(query.to_string()));
+                            if query.is_empty() {
+                                SEARCH.with(|search| search.set(Search::Idle));
+                            }
+                        },
+                    )
                     .text(QUERY.with(Signal::peek))
                     .on_submit(move |query| submit_search(channel_id, query))
                     .autofocus(true)
@@ -314,13 +321,18 @@ fn browser(
                 .extra_classes(vec![cls::CLOSE.to_string()])
                 .on_click(close)
                 .build()
-                .child(icon(X_SMALL, colors::TEXT_SECONDARY).class(cls::CLOSE_ICON)),
+                .child(
+                    icon(X_SMALL, colors::TEXT_SECONDARY)
+                        .class(cls::CLOSE_ICON),
+                ),
         );
     }
 
     let content = match SEARCH.with(Signal::get) {
         Search::Results(ids) => search_results(env, &ids, channel, can_create),
-        Search::Loading | Search::Idle => sections(env, channel, can_read, can_create),
+        Search::Loading | Search::Idle => {
+            sections(env, channel, can_read, can_create)
+        }
     };
     div()
         .class(cls::BROWSER)
@@ -349,7 +361,8 @@ fn submit_search(
     channel_id: Id<ChannelMarker>,
     query: String,
 ) {
-    if query.is_empty() || matches!(SEARCH.with(Signal::peek), Search::Loading) {
+    if query.is_empty() || matches!(SEARCH.with(Signal::peek), Search::Loading)
+    {
         return;
     }
     let Some(env) = threads::env() else {
@@ -360,7 +373,12 @@ fn submit_search(
     guild_settings::run(
         &env.queries,
         move || async move {
-            endpoints_threads::search(&http, channel_id, ThreadSearchQuery::Name(&query)).await
+            endpoints_threads::search(
+                &http,
+                channel_id,
+                ThreadSearchQuery::Name(&query),
+            )
+            .await
         },
         move |result| match result {
             Ok(page) => {
@@ -386,8 +404,12 @@ fn load_archived(
     guild_settings::run(
         &env.queries,
         move || async move {
-            endpoints_threads::search(&http, channel_id, ThreadSearchQuery::Archived { offset })
-                .await
+            endpoints_threads::search(
+                &http,
+                channel_id,
+                ThreadSearchQuery::Archived { offset },
+            )
+            .await
         },
         move |result| {
             if OPEN
@@ -580,7 +602,8 @@ fn sections(
     ));
 
     let channel_id = channel.id;
-    let (more, env_for_scroll) = (archived.has_more && !archived.loading, env.clone());
+    let (more, env_for_scroll) =
+        (archived.has_more && !archived.loading, env.clone());
     scroll_view_with(ScrollViewProps {
         initial_offset_y: SCROLL.with(Cell::get),
         on_scroll: (move |offset: f32, max: f32| {
@@ -654,7 +677,10 @@ fn empty_state(
         .align(Align::Center)
         .build()
         .class(cls::EMPTY)
-        .child(Node::new("div", ImageWidget::new(IMAGE.with(Clone::clone))).class(cls::EMPTY_IMAGE))
+        .child(
+            Node::new("div", ImageWidget::new(IMAGE.with(Clone::clone)))
+                .class(cls::EMPTY_IMAGE),
+        )
         .child(
             TextProps::styled(
                 requiem_i18n::t!("threads-browser-empty-title").to_string(),
@@ -742,7 +768,8 @@ fn avatar(
     env: &HomeEnv,
     user: &models::User,
 ) -> Node {
-    let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, &env.fonts);
+    let mut avatar =
+        ui::user_avatar_props(user.id, &user.discriminator, &env.fonts);
     if let Some(image) = user.avatar.as_deref().and_then(|hash| {
         env.images
             .get_or_decode_image(&env.backend.avatar_url(user.id, hash))
@@ -761,7 +788,8 @@ fn author_name(
         .guild_id
         .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
         .unwrap_or_default();
-    let style = author_style::resolve(&env.state, &roles, thread.guild_id, user);
+    let style =
+        author_style::resolve(&env.state, &roles, thread.guild_id, user);
     author_style::name_node(
         env.state.users.display_name(user),
         TextVariant::TEXT_SM_SEMIBOLD,
@@ -835,7 +863,9 @@ fn started_by(
                 .thread_metadata
                 .as_ref()
                 .and_then(|metadata| metadata.archive_timestamp.as_deref())
-                .and_then(|time| chrono::DateTime::parse_from_rfc3339(time).ok())
+                .and_then(|time| {
+                    chrono::DateTime::parse_from_rfc3339(time).ok()
+                })
                 .map(|time| time.timestamp_millis())
         })
         .unwrap_or_else(|| time::now_ms() as i64);
@@ -851,11 +881,9 @@ fn started_by(
         .and_then(|id| env.state.users.get(id));
     let Some(owner) = owner else {
         return line
-            .child(
-                div()
-                    .class(cls::NO_AVATAR)
-                    .child(icon(THREAD, colors::TEXT_DEFAULT).class(cls::NO_AVATAR_ICON)),
-            )
+            .child(div().class(cls::NO_AVATAR).child(
+                icon(THREAD, colors::TEXT_DEFAULT).class(cls::NO_AVATAR_ICON),
+            ))
             .child(last_active);
     };
     line.child(avatar(env, &owner))

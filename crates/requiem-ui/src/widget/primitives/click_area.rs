@@ -125,7 +125,9 @@ impl Widget for ClickAreaWidget {
                 button: MouseButton::Left,
                 ..
             } => EventResult::Handled,
-            UiEvent::Scroll { .. } if self.swallow_scroll => EventResult::Handled,
+            UiEvent::Scroll { .. } if self.swallow_scroll => {
+                EventResult::Handled
+            }
             _ => EventResult::Ignored,
         }
     }

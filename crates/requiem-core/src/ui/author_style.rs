@@ -93,7 +93,8 @@ fn spoofed_roles(
                 role.color = 0xE91E63;
                 role.colors = models::RoleColors {
                     primary_color: 0xE91E63,
-                    secondary_color: (role.position % 2 == 0).then_some(0x3498DB),
+                    secondary_color: (role.position % 2 == 0)
+                        .then_some(0x3498DB),
                     tertiary_color: None,
                 };
                 role.unicode_emoji = Some("\u{1f525}".to_string());
@@ -118,11 +119,12 @@ pub fn role_fill(role: &Role) -> Option<NameFill> {
         return None;
     }
     let primary = rgb(primary);
-    let rest: Vec<Color> = [role.colors.secondary_color, role.colors.tertiary_color]
-        .into_iter()
-        .flatten()
-        .map(rgb)
-        .collect();
+    let rest: Vec<Color> =
+        [role.colors.secondary_color, role.colors.tertiary_color]
+            .into_iter()
+            .flatten()
+            .map(rgb)
+            .collect();
     if rest.is_empty() {
         return Some(NameFill::Solid(primary));
     }
@@ -142,14 +144,18 @@ pub fn role_icon_of(role: &Role) -> Option<RoleIcon> {
             role_id: role.id,
             hash: hash.clone(),
         }),
-        (_, Some(emoji)) if !emoji.is_empty() => Some(RoleIcon::Emoji(emoji.clone())),
+        (_, Some(emoji)) if !emoji.is_empty() => {
+            Some(RoleIcon::Emoji(emoji.clone()))
+        }
         _ => None,
     }
 }
 
 /// What `<@&id>` mentions resolve to: name and color, `None` color when the
 /// role has none so the mention keeps its normal color.
-pub fn role_mention_map(roles: &[Role]) -> collections::HashMap<u64, (String, Option<Color>)> {
+pub fn role_mention_map(
+    roles: &[Role]
+) -> collections::HashMap<u64, (String, Option<Color>)> {
     roles
         .iter()
         .map(|role| {
@@ -258,9 +264,10 @@ impl AuthorStyle {
             .and_then(|t| {
                 Some(
                     images
-                        .get_or_decode_image(
-                            &backend.guild_tag_badge_url(t.guild_id, t.badge.as_deref()?),
-                        )
+                        .get_or_decode_image(&backend.guild_tag_badge_url(
+                            t.guild_id,
+                            t.badge.as_deref()?,
+                        ))
                         .is_some(),
                 )
             })
@@ -335,7 +342,9 @@ pub fn tag_chip(
             TextVariant::TEXT_XS_SEMIBOLD,
             Some(cls::TAG_BADGE_12),
         ),
-        TagPlace::List => (cls::TAG_CHIP_LIST, TextVariant::TEXT_XS_SEMIBOLD, None),
+        TagPlace::List => {
+            (cls::TAG_CHIP_LIST, TextVariant::TEXT_XS_SEMIBOLD, None)
+        }
         TagPlace::Pill => (
             cls::TAG_CHIP_PILL,
             TextVariant::TEXT_XS_NORMAL,
@@ -351,12 +360,16 @@ pub fn tag_chip(
         .zip(badge_class)
         .and_then(|(hash, class)| {
             Some((
-                images.get_or_decode_image(&backend.guild_tag_badge_url(tag.guild_id, hash))?,
+                images.get_or_decode_image(
+                    &backend.guild_tag_badge_url(tag.guild_id, hash),
+                )?,
                 class,
             ))
         });
     if let Some((image, class)) = badge {
-        chip = chip.child(Node::new("div", ImageWidget::new(Some(image))).class(class));
+        chip = chip.child(
+            Node::new("div", ImageWidget::new(Some(image))).class(class),
+        );
     }
     chip.child(
         TextProps::styled(tag.tag.clone(), variant)
@@ -384,7 +397,8 @@ pub fn role_icon_node(
             )
         }
         RoleIcon::Image { role_id, hash } => {
-            let image = images.get_or_decode_image(&backend.role_icon_url(*role_id, hash))?;
+            let image = images
+                .get_or_decode_image(&backend.role_icon_url(*role_id, hash))?;
             Some(Node::new("div", ImageWidget::new(Some(image))).class(class))
         }
     }

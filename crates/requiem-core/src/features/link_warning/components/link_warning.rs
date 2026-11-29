@@ -34,7 +34,8 @@ use crate::{
 };
 
 /// Hosts that never need the warning.
-const ALWAYS_TRUSTED: [&str; 3] = ["discord.com", "discordapp.com", "discord.gg"];
+const ALWAYS_TRUSTED: [&str; 3] =
+    ["discord.com", "discordapp.com", "discord.gg"];
 
 thread_local! {
     static TRUST: Signal<ToggleState> = signal(ToggleState::new(false));
@@ -88,7 +89,9 @@ fn host_of(url: &str) -> Option<String> {
 }
 
 fn is_trusted(host: &str) -> bool {
-    let under = |trusted: &str| host == trusted || host.ends_with(&format!(".{trusted}"));
+    let under = |trusted: &str| {
+        host == trusted || host.ends_with(&format!(".{trusted}"))
+    };
     ALWAYS_TRUSTED
         .iter()
         .any(|trusted| under(trusted))

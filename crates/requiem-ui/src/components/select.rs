@@ -362,7 +362,8 @@ pub fn select(mut props: SelectProps) -> Node {
     if !inert {
         trigger_btn = trigger_btn.with_on_click(move || toggle());
     }
-    let chevron = ChevronWidget::new(icons::CHEVRON_LARGE_DOWN, TEXT_STRONG, open);
+    let chevron =
+        ChevronWidget::new(icons::CHEVRON_LARGE_DOWN, TEXT_STRONG, open);
     let mut trigger_box = div().class(cls::TRIGGER_BOX);
     if props.text_only {
         trigger_box = trigger_box.class(cls::TRIGGER_BOX_TEXT_ONLY);
@@ -395,7 +396,14 @@ pub fn select(mut props: SelectProps) -> Node {
                     .child(leading),
             );
         }
-        let (on_query, on_active, on_select_key, toggle_key, toggle_focus, toggle_change) = (
+        let (
+            on_query,
+            on_active,
+            on_select_key,
+            toggle_key,
+            toggle_focus,
+            toggle_change,
+        ) = (
             search.on_query.clone(),
             search.on_active.clone(),
             props.on_select.0.clone(),
@@ -425,7 +433,8 @@ pub fn select(mut props: SelectProps) -> Node {
                     toggle_focus();
                 }
             })
-            .key_hook(move |key: NamedKey, _shift: bool, _text: &str| match key {
+            .key_hook(move |key: NamedKey, _shift: bool, _text: &str| match key
+            {
                 NamedKey::ArrowDown | NamedKey::ArrowUp => {
                     if !open {
                         toggle_key();
@@ -474,7 +483,11 @@ pub fn select(mut props: SelectProps) -> Node {
                 .map_or_else(|| value.clone(), |o| o.label.clone());
             let on_select = props.on_select.0.clone();
             let value = value.clone();
-            tags = tags.child(tag(label, move || on_select(value.clone()), &fonts));
+            tags = tags.child(tag(
+                label,
+                move || on_select(value.clone()),
+                &fonts,
+            ));
         }
         trigger_box = trigger_box
             .class(cls::TRIGGER_BOX_TAGS)
@@ -542,12 +555,19 @@ pub fn select(mut props: SelectProps) -> Node {
     {
         let clear = on_clear.0.clone();
         trigger_box = trigger_box.child(
-            Node::new("button", ButtonWidget::new().with_on_click(move || clear()))
-                .class(cls::CLEAR)
-                .child(super::icon::icon(icons::X_SMALL, TEXT_SECONDARY).class(cls::CLEAR_ICON)),
+            Node::new(
+                "button",
+                ButtonWidget::new().with_on_click(move || clear()),
+            )
+            .class(cls::CLEAR)
+            .child(
+                super::icon::icon(icons::X_SMALL, TEXT_SECONDARY)
+                    .class(cls::CLEAR_ICON),
+            ),
         );
     }
-    let trigger_box = trigger_box.child(Node::new("span", chevron).class(cls::CHEVRON));
+    let trigger_box =
+        trigger_box.child(Node::new("span", chevron).class(cls::CHEVRON));
     let mut trigger = Node::new("label", trigger_btn)
         .class(cls::TRIGGER_ROW)
         .child(trigger_box);
@@ -600,7 +620,8 @@ pub fn select(mut props: SelectProps) -> Node {
             let on_select = props.on_select.0.clone();
             let mut option_btn = ButtonWidget::new();
             if !option.disabled {
-                option_btn = option_btn.with_on_click(move || on_select(value.clone()));
+                option_btn =
+                    option_btn.with_on_click(move || on_select(value.clone()));
             }
             let mut row = Node::new("button", option_btn).class(cls::OPTION);
             if is_selected && !props.multiple {
@@ -642,12 +663,16 @@ pub fn select(mut props: SelectProps) -> Node {
             }
             if props.multiple {
                 row = row.child(
-                    Node::new("div", CheckboxWidget::new(ToggleState::new(is_selected)))
-                        .class(cls::CHECK),
+                    Node::new(
+                        "div",
+                        CheckboxWidget::new(ToggleState::new(is_selected)),
+                    )
+                    .class(cls::CHECK),
                 );
             } else if is_selected {
                 row = row.child(
-                    super::icon::icon(icons::CHECKMARK_SMALL_BOLD, TEXT_STRONG).class(cls::CHECK),
+                    super::icon::icon(icons::CHECKMARK_SMALL_BOLD, TEXT_STRONG)
+                        .class(cls::CHECK),
                 );
             }
             rows.push(row);
@@ -697,7 +722,8 @@ mod search_tests {
     }
 
     #[test]
-    fn typing_keeps_labels_that_start_with_it_first_then_those_that_contain_it() {
+    fn typing_keeps_labels_that_start_with_it_first_then_those_that_contain_it()
+    {
         let options = [
             "Samsung",
             "Microsoft 3D Fluent",

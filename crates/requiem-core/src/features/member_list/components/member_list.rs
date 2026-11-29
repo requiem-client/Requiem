@@ -173,7 +173,9 @@ pub fn build(
         if first_y.is_none() {
             first_y = Some(top);
             if top > 0.0 {
-                column = column.child(div().style(format!("height: {top}px; flex-shrink: 0")));
+                column = column.child(
+                    div().style(format!("height: {top}px; flex-shrink: 0")),
+                );
             }
         }
         built_end = bottom;
@@ -202,7 +204,10 @@ pub fn build(
     }
     if built_end < total {
         column =
-            column.child(div().style(format!("height: {}px; flex-shrink: 0", total - built_end)));
+            column.child(div().style(format!(
+                "height: {}px; flex-shrink: 0",
+                total - built_end
+            )));
     }
 
     let built_start = first_y.unwrap_or(0.0);
@@ -216,8 +221,10 @@ pub fn build(
         .on_scroll(move |offset_y, _max| {
             scroll_write.set(offset_y);
             ranges_changed(offset_y, viewport);
-            let near_top = built_start > 0.0 && offset_y < built_start + MEMBER_EDGE_PX;
-            let near_bottom = built_end < total && offset_y + viewport > built_end - MEMBER_EDGE_PX;
+            let near_top =
+                built_start > 0.0 && offset_y < built_start + MEMBER_EDGE_PX;
+            let near_bottom = built_end < total
+                && offset_y + viewport > built_end - MEMBER_EDGE_PX;
             if (near_top || near_bottom) && !rebuild_requested.replace(true) {
                 window_tick.update(|n| *n += 1);
             }
@@ -293,7 +300,11 @@ fn group_header(
             .map_or_else(|| role_id.to_string(), |r| r.name.clone()),
     };
     let label = TextProps::styled(
-        requiem_i18n::t!("member-list-group-header", name = name, count = count),
+        requiem_i18n::t!(
+            "member-list-group-header",
+            name = name,
+            count = count
+        ),
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(ui::TEXT_SUBTLE)
@@ -310,7 +321,8 @@ fn role_fill(
     let role = roles
         .iter()
         .filter(|r| {
-            (r.color != 0 || r.colors.primary_color != 0) && member.member.roles.contains(&r.id)
+            (r.color != 0 || r.colors.primary_color != 0)
+                && member.member.roles.contains(&r.id)
         })
         .max_by_key(|r| r.position)?;
     author_style::role_fill(role)
@@ -332,11 +344,9 @@ fn member_row(
     let offline = member.status == PresenceStatus::Offline;
 
     let mut avatar = ui::user_avatar_props(user.id, &user.discriminator, fonts);
-    if let Some(image) = user
-        .avatar
-        .as_deref()
-        .and_then(|hash| images.get_or_decode_image(&backend.avatar_url(user.id, hash)))
-    {
+    if let Some(image) = user.avatar.as_deref().and_then(|hash| {
+        images.get_or_decode_image(&backend.avatar_url(user.id, hash))
+    }) {
         avatar = avatar.image(image);
     }
 
@@ -387,7 +397,8 @@ fn member_row(
         );
     }
     if is_owner {
-        name_row = name_row.child(icon(CROWN, Color::WHITE).class(cls::OWNER_ICON));
+        name_row =
+            name_row.child(icon(CROWN, Color::WHITE).class(cls::OWNER_ICON));
     }
 
     let status_line = member
@@ -420,7 +431,8 @@ fn member_row(
 
     let user_id = user.id;
     let status = member.status;
-    let (target, on_open) = (ui.popout_target.clone(), ui.on_popout_open.clone());
+    let (target, on_open) =
+        (ui.popout_target.clone(), ui.on_popout_open.clone());
     let selected = ui
         .popout_target
         .get()
@@ -457,7 +469,9 @@ fn member_row(
     );
     row = row.on_context_menu(move |x, y| {
         let (env, target) = (env.clone(), target.clone());
-        context_menu::open(x, y, move || context_menus::user_items(&env, &target));
+        context_menu::open(x, y, move || {
+            context_menus::user_items(&env, &target)
+        });
     });
     if selected {
         row = row.class(cls::ROW_SELECTED);

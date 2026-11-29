@@ -54,10 +54,13 @@ impl Codec {
             })
         };
         let compression = match param("compress") {
-            Some("zstd-stream") => Compression::Zstd(raw::Decoder::new().expect("zstd decoder")),
-            Some("zlib-stream") => {
-                Compression::Zlib(Box::new(flate2::Decompress::new(true)), Vec::new())
+            Some("zstd-stream") => {
+                Compression::Zstd(raw::Decoder::new().expect("zstd decoder"))
             }
+            Some("zlib-stream") => Compression::Zlib(
+                Box::new(flate2::Decompress::new(true)),
+                Vec::new(),
+            ),
             _ => Compression::None,
         };
         Self {
@@ -123,7 +126,11 @@ fn inflate(
             return Ok(out);
         }
         out.reserve(16 * 1024);
-        inflater.decompress_vec(&input[consumed..], &mut out, flate2::FlushDecompress::Sync)?;
+        inflater.decompress_vec(
+            &input[consumed..],
+            &mut out,
+            flate2::FlushDecompress::Sync,
+        )?;
         let consumed = (inflater.total_in() - start) as usize;
         if consumed >= input.len() && out.capacity() > out.len() {
             return Ok(out);
@@ -171,7 +178,10 @@ mod tests {
         let plain = Codec::for_url("wss://example.org/?v=9&encoding=json");
         assert!(!plain.etf && matches!(plain.compression, Compression::None));
         assert!(matches!(
-            Codec::for_url("wss://example.org/?encoding=json&v=9&compress=zlib-stream").compression,
+            Codec::for_url(
+                "wss://example.org/?encoding=json&v=9&compress=zlib-stream"
+            )
+            .compression,
             Compression::Zlib(..)
         ));
         assert!(!Codec::for_url("wss://example.org").etf);
@@ -192,7 +202,8 @@ mod tests {
 
     #[test]
     fn a_zstd_stream_of_etf_frames_decodes_frame_by_frame() {
-        let mut encoder = zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
+        let mut encoder =
+            zstd::stream::write::Encoder::new(Vec::new(), 3).unwrap();
         let mut frames = Vec::new();
         for payload in [
             json!({ "op": 10, "d": { "heartbeat_interval": 41250 } }),
@@ -204,7 +215,8 @@ mod tests {
             encoder.flush().unwrap();
             frames.push(mem::take(encoder.get_mut()));
         }
-        let mut codec = Codec::for_url("wss://x/?encoding=etf&compress=zstd-stream");
+        let mut codec =
+            Codec::for_url("wss://x/?encoding=etf&compress=zstd-stream");
         for (frame, expected) in frames.into_iter().zip([
             r#"{"op":10,"d":{"heartbeat_interval":41250}}"#,
             r#"{"op":0,"t":"READY","s":1,"d":{"session_id":"abc","users":[]}}"#,
@@ -221,8 +233,10 @@ mod tests {
     }
 
     #[test]
-    fn a_zlib_stream_decodes_message_by_message_even_when_a_message_arrives_in_pieces() {
-        let mut compressor = flate2::Compress::new(flate2::Compression::default(), true);
+    fn a_zlib_stream_decodes_message_by_message_even_when_a_message_arrives_in_pieces()
+     {
+        let mut compressor =
+            flate2::Compress::new(flate2::Compression::default(), true);
         let mut messages = Vec::new();
         for payload in [
             json!({ "op": 10, "d": { "heartbeat_interval": 41250 } }),
@@ -231,12 +245,17 @@ mod tests {
             let input = payload.to_string();
             let mut out = Vec::with_capacity(input.len() + 64);
             compressor
-                .compress_vec(input.as_bytes(), &mut out, flate2::FlushCompress::Sync)
+                .compress_vec(
+                    input.as_bytes(),
+                    &mut out,
+                    flate2::FlushCompress::Sync,
+                )
                 .unwrap();
             assert!(out.ends_with(&ZLIB_SUFFIX));
             messages.push((out, payload));
         }
-        let mut codec = Codec::for_url("wss://x/?encoding=json&compress=zlib-stream");
+        let mut codec =
+            Codec::for_url("wss://x/?encoding=json&compress=zlib-stream");
         let (first, first_payload) = &messages[0];
         let text = codec
             .decode(WsMessage::binary(first.clone()))

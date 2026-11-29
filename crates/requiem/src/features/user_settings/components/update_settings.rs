@@ -155,7 +155,9 @@ fn status(state: &State) -> String {
     match state {
         State::Idle => requiem_i18n::t!("update-settings-status-idle"),
         State::Checking => requiem_i18n::t!("update-settings-status-checking"),
-        State::UpToDate => requiem_i18n::t!("update-settings-status-up-to-date"),
+        State::UpToDate => {
+            requiem_i18n::t!("update-settings-status-up-to-date")
+        }
         State::Downloading { version, .. } => requiem_i18n::t!(
             "update-settings-status-downloading",
             version = version.clone()
@@ -165,7 +167,10 @@ fn status(state: &State) -> String {
             version = staged.version.clone()
         ),
         State::Failed(reason) => {
-            requiem_i18n::t!("update-settings-status-failed", reason = reason.clone())
+            requiem_i18n::t!(
+                "update-settings-status-failed",
+                reason = reason.clone()
+            )
         }
     }
 }
@@ -186,7 +191,8 @@ fn updates_category() -> Node {
         },
     )
     .label(requiem_i18n::t!("update-settings-auto"));
-    switch.description_node = plain(requiem_i18n::t!("update-settings-auto-description"));
+    switch.description_node =
+        plain(requiem_i18n::t!("update-settings-auto-description"));
 
     let state = updater::state();
     let version_line = format!(
@@ -338,7 +344,9 @@ fn review_step(review: Review) -> Node {
                         "update-settings-final-body",
                         host = review.host.clone()
                     ),
-                    confirm_label: requiem_i18n::t!("update-settings-use-server"),
+                    confirm_label: requiem_i18n::t!(
+                        "update-settings-use-server"
+                    ),
                     on_confirm: Rc::new(move || {
                         let confirmed_at = SystemTime::now()
                             .duration_since(time::UNIX_EPOCH)
@@ -406,13 +414,17 @@ fn danger_category() -> Node {
     content = content.child(match page().add.get() {
         Add::Idle => address_step(None),
         Add::Failed(reason) => address_step(Some(reason)),
-        Add::Fetching => rich(requiem_i18n::t!("update-settings-fetching"), None),
+        Add::Fetching => {
+            rich(requiem_i18n::t!("update-settings-fetching"), None)
+        }
         Add::Review(review) => review_step(review),
     });
     let accordion = AccordionProps {
         title_closed: requiem_i18n::t!("update-settings-danger-show"),
         title_open: requiem_i18n::t!("update-settings-danger-hide"),
-        subtitle_closed: Some(requiem_i18n::t!("update-settings-danger-subtitle")),
+        subtitle_closed: Some(requiem_i18n::t!(
+            "update-settings-danger-subtitle"
+        )),
         open: page().danger_open.get(),
         on_toggle: Rc::new(|| page().danger_open.update(|o| *o = !*o)),
         content,
