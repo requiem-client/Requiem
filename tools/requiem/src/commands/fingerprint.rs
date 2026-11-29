@@ -141,6 +141,7 @@ pub async fn run(
         })
         .filter(|m| !m.is_empty())
     {
+        // SAFETY: dev CLI tool
         unsafe {
             env::set_var("FINGERPRINT_CHROME_MAJOR", major);
         };

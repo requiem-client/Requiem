@@ -166,9 +166,12 @@ async fn the_wire_format_falls_back_and_the_working_one_is_remembered() {
     let dir =
         env::temp_dir().join(format!("gateway-stack-test-{}", process::id()));
     fs::create_dir_all(&dir).unwrap();
-    env::set_var(paths::DATA_DIR_ENV, &dir);
-    env::set_var("APPDATA", &dir);
-    env::set_var("XDG_CONFIG_HOME", &dir);
+    // SAFETY: we're in a test
+    unsafe {
+        env::set_var(paths::DATA_DIR_ENV, &dir);
+        env::set_var("APPDATA", &dir);
+        env::set_var("XDG_CONFIG_HOME", &dir);
+    };
 
     let (queries, remembered, result) = connect_to(Speaks::Zlib).await;
     assert!(
@@ -332,9 +335,12 @@ async fn an_etf_identify_rejected_with_4002_falls_back_to_json() {
     let dir = env::temp_dir()
         .join(format!("gateway-stack-test-4002-{}", process::id()));
     fs::create_dir_all(&dir).unwrap();
-    env::set_var(paths::DATA_DIR_ENV, &dir);
-    env::set_var("APPDATA", &dir);
-    env::set_var("XDG_CONFIG_HOME", &dir);
+    // SAFETY: we're in a test
+    unsafe {
+        env::set_var(paths::DATA_DIR_ENV, &dir);
+        env::set_var("APPDATA", &dir);
+        env::set_var("XDG_CONFIG_HOME", &dir);
+    };
 
     let listener = TcpListener::bind("127.0.0.1:0")
         .await

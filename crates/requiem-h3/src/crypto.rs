@@ -292,12 +292,11 @@ impl Session {
         unsafe {
             btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len)
         };
-        (!data.is_null() && len > 0)
+        (!data.is_null() && len > 0).then(|| {
             // SAFETY: when `data` is non-null BoringSSL returns `len` bytes owned by the SSL, valid
             // until the next SSL call; they are copied out before then.
-            .then(|| {
-                unsafe { slice::from_raw_parts(data, len as usize) }.to_vec()
-            })
+            unsafe { slice::from_raw_parts(data, len as usize) }.to_vec()
+        })
     }
 
     fn fail(&self) -> TransportError {
