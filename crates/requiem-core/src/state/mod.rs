@@ -256,7 +256,7 @@ impl AppState {
         });
         member_requests::request(
             guild_id.get(),
-            users.map(|u| u.get()),
+            users.map(Id::get),
             |user| {
                 self.members
                     .is_member(guild_id, Id::new(user))

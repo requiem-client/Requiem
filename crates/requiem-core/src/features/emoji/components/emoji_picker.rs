@@ -1232,7 +1232,7 @@ fn grid_layout(
     custom: &Option<CustomEmojiSource>,
 ) -> Rc<GridLayout> {
     if !query.is_empty() {
-        let guild_sections = custom.as_ref().map(|c| c.sections());
+        let guild_sections = custom.as_ref().map(CustomEmojiSource::sections);
         let customs = guild_sections
             .iter()
             .flat_map(|l| l.iter())
@@ -1248,9 +1248,9 @@ fn grid_layout(
         return new_layout(rows, HashMap::new(), total_height, results);
     }
     let key = GridKey {
-        sections: custom.as_ref().map(|c| c.sections()),
-        frequent: custom.as_ref().map(|c| c.frequent()),
-        top: custom.as_ref().map(|c| c.top()),
+        sections: custom.as_ref().map(CustomEmojiSource::sections),
+        frequent: custom.as_ref().map(CustomEmojiSource::frequent),
+        top: custom.as_ref().map(CustomEmojiSource::top),
         collapsed: collapsed.to_vec(),
     };
     let cached = GRID_LAYOUT.with(|cache| {
@@ -1306,7 +1306,7 @@ fn grid_layout(
             cat,
             cat.groups()
                 .iter()
-                .flat_map(|g| g.emojis())
+                .flat_map(Group::emojis)
                 .map(Tile::Unicode)
                 .collect::<Vec<_>>(),
         )
@@ -1360,7 +1360,7 @@ fn build_grid(
         layout.total_height,
         layout.listed.clone(),
     );
-    let hovered_custom = CUSTOM_HOVERED.with(|h| h.peek());
+    let hovered_custom = CUSTOM_HOVERED.with(Signal::peek);
     let selected: Option<Tile> = hovered_custom
         .and_then(|id| {
             listed

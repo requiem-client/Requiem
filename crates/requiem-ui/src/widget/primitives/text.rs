@@ -19,6 +19,7 @@ use cosmic_text::{
     Align,
     Attrs,
     Buffer,
+    BufferLine,
     Color as CosmicColor,
     Family,
     FontSystem,
@@ -968,7 +969,7 @@ fn word_range(
     offset: u64,
 ) -> (u64, u64) {
     let (line, index) = super::message_text::decode_cursor(offset);
-    let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
+    let Some(text) = buffer.lines.get(line).map(BufferLine::text) else {
         return (offset, offset);
     };
     for (start, word) in text.split_word_bound_indices() {
@@ -994,7 +995,7 @@ fn selected_text(
     for (line, text) in buffer
         .lines
         .iter()
-        .map(|l| l.text())
+        .map(BufferLine::text)
         .enumerate()
     {
         if line < start_line || line > end_line {

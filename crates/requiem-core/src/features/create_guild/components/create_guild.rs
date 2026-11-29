@@ -434,7 +434,7 @@ impl Widget for UploadCircle {
         canvas.save();
         canvas.translate((rect.x, rect.y));
         canvas.scale((scale, scale));
-        if let Some(upload) = ICON.with(|i| i.peek()) {
+        if let Some(upload) = ICON.with(Signal::peek) {
             canvas.save();
             canvas.clip_path(
                 &Path::circle((40.0, 40.0), 40.0, None),
@@ -1038,7 +1038,7 @@ fn render(
 }
 
 fn create(env: &HomeEnv) {
-    if BUSY.with(|b| b.peek()) {
+    if BUSY.with(Signal::peek) {
         return;
     }
     let name = NAME
@@ -1065,7 +1065,7 @@ fn create(env: &HomeEnv) {
     set_error(None);
     BUSY.with(|b| b.set(true));
     let icon = ICON
-        .with(|i| i.peek())
+        .with(Signal::peek)
         .map(|u| u.data_uri.to_string());
     let template = TEMPLATE.with(Cell::get);
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
@@ -1095,7 +1095,7 @@ fn create(env: &HomeEnv) {
 }
 
 fn join(env: &HomeEnv) {
-    if BUSY.with(|b| b.peek()) {
+    if BUSY.with(Signal::peek) {
         return;
     }
     let input = INVITE.with(|i| i.borrow().clone());

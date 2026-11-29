@@ -1497,7 +1497,7 @@ pub fn build_bottom_bar(
                         requiem_i18n::t!("profile-settings-reset"),
                     )
                     .on_click(move || {
-                        draft.update(|d| d.reset());
+                        draft.update(ProfileDraft::reset);
 
                         settings_ui.update(|ui| ui.profile_epoch += 1);
                     })

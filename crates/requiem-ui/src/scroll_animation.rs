@@ -390,7 +390,7 @@ pub(crate) fn take_scroll_to(identity: &str) -> Option<f32> {
 
 #[must_use]
 pub fn is_programmatic() -> bool {
-    PROGRAMMATIC.with(|flag| flag.get())
+    PROGRAMMATIC.with(Cell::get)
 }
 
 pub(crate) fn set_programmatic(on: bool) {

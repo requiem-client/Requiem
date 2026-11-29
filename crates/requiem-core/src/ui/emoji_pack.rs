@@ -258,7 +258,7 @@ pub fn statuses() -> Signal<Vec<PackStatus>> {
 
 pub fn picked() -> EmojiPack {
     PENDING
-        .with(|p| p.get())
+        .with(Signal::get)
         .unwrap_or_else(current)
 }
 
@@ -388,7 +388,7 @@ fn download(pack: EmojiPack) {
         images
             .borrow()
             .as_ref()
-            .map(|cache| cache.download_context())
+            .map(ImageCache::download_context)
     }) else {
         set_status(pack, PackStatus::Failed);
         return;
@@ -598,7 +598,7 @@ pub fn preview(pack: EmojiPack) -> Option<Image> {
                 images
                     .borrow()
                     .as_ref()
-                    .map(|cache| cache.download_context())
+                    .map(ImageCache::download_context)
             })?;
             watch_preview(pack, path.clone(), 25);
             runtime.spawn(async move {

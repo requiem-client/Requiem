@@ -5,6 +5,7 @@ use std::{
     sync::{
         Arc,
         OnceLock,
+        PoisonError,
         RwLock,
     },
     time::{
@@ -56,7 +57,7 @@ pub(crate) fn register(
         .sort_by(|a, b| a.offset.total_cmp(&b.offset));
     registry()
         .write()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
         .insert(name.to_string(), Arc::new(keyframes));
 }
 
@@ -65,7 +66,7 @@ pub(crate) fn resolve_all(
 ) -> HashMap<String, Rc<ResolvedKeyframes>> {
     registry()
         .read()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
         .iter()
         .map(|(name, keyframes)| {
             (

@@ -25,6 +25,7 @@ use std::{
     },
 };
 
+use serde_json::Value as JValue;
 use wasmtime::{
     Config,
     Engine,
@@ -491,7 +492,7 @@ fn size_url(
 }
 
 fn snowflake(
-    json: &serde_json::Value,
+    json: &JValue,
     key: &str,
 ) -> Option<u64> {
     let value = json.get(key)?;
@@ -501,7 +502,7 @@ fn snowflake(
 }
 
 fn sid_opt<T>(id: Option<Id<T>>) -> Option<Snowflake> {
-    id.map(|id| id.get())
+    id.map(Id::get)
 }
 
 const fn hid<T>(id: Snowflake) -> Id<T> {
@@ -515,7 +516,7 @@ fn hid_opt<T>(id: Option<Snowflake>) -> Option<Id<T>> {
 fn sids<T: Copy>(ids: &[Id<T>]) -> Vec<Snowflake> {
     ids.iter()
         .copied()
-        .map(|id| id.get())
+        .map(Id::get)
         .collect()
 }
 
@@ -1376,7 +1377,7 @@ impl State {
 
 impl wit::client::Host for State {
     fn info(&mut self) -> Json {
-        let mut info: serde_json::Value =
+        let mut info: JValue =
             serde_json::from_str(&self.services.client_info())
                 .unwrap_or_else(|_| serde_json::json!({}));
         info["api"] =
@@ -1692,7 +1693,7 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
     if options.trim().is_empty() {
         return Ok(SendOptions::default());
     }
-    let json: serde_json::Value = serde_json::from_str(options)
+    let json: JValue = serde_json::from_str(options)
         .map_err(|err| invalid(format!("options aren't JSON: {err}")))?;
     let strings = |key: &str| {
         json.get(key)
@@ -1707,7 +1708,7 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
         reply_to: snowflake(&json, "reply-to"),
         reply_mention: json
             .get("reply-mention")
-            .and_then(|v| v.as_bool())
+            .and_then(JValue::as_bool)
             .unwrap_or(true),
         flags: strings("flags"),
         sticker_ids: json
@@ -1743,7 +1744,7 @@ impl wit::actions::Host for State {
                 Vec::new(),
                 options,
             )
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn send_files(
@@ -1759,7 +1760,7 @@ impl wit::actions::Host for State {
         let options = send_options(&options)?;
         self.services
             .send_message(&self.id(), hid(channel_id), &content, files, options)
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn edit_message(
@@ -1863,7 +1864,7 @@ impl wit::actions::Host for State {
         self.need("ui.local-messages")?;
         self.services
             .add_local_message(&self.id(), hid(channel_id), &content)
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn remove_local_message(
@@ -1895,7 +1896,7 @@ impl wit::actions::Host for State {
         }
         self.services
             .open_dm(&self.id(), hid(user_id))
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn copy_to_clipboard(
@@ -2388,7 +2389,7 @@ impl wit::tweaks::Host for State {
         {
             return Err(invalid(format!("no tweak `{name}` in this client")));
         }
-        serde_json::from_str::<serde_json::Value>(&value)
+        serde_json::from_str::<JValue>(&value)
             .map_err(|err| invalid(format!("value isn't JSON: {err}")))?;
         self.services
             .set_tweak(&self.id(), &name, Some(&value))
@@ -3515,7 +3516,7 @@ impl wit::ui::Host for State {
     fn known_components(&mut self) -> Vec<String> {
         KNOWN_COMPONENTS
             .iter()
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect()
     }
     fn image_from_bytes(
@@ -3800,7 +3801,7 @@ impl wit::slots::Host for State {
         view::KNOWN_ITEM_SLOTS
             .iter()
             .chain(view::KNOWN_CONTENT_SLOTS)
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect()
     }
 }

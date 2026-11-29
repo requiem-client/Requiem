@@ -2206,7 +2206,7 @@ mod composer_fuzz_tests {
                             .or_else(|| {
                                 panic
                                     .downcast_ref::<&str>()
-                                    .map(|s| s.to_string())
+                                    .map(ToString::to_string)
                             })
                             .unwrap_or_default();
                         panic!("seed {seed} panicked: {msg}\nsteps: {log:?}");
@@ -2264,7 +2264,7 @@ mod composer_fuzz_tests {
                         .or_else(|| {
                             panic
                                 .downcast_ref::<&str>()
-                                .map(|s| s.to_string())
+                                .map(ToString::to_string)
                         })
                         .unwrap_or_default();
                     panic!("seed {seed} panicked: {msg}\nsteps: {log:?}");

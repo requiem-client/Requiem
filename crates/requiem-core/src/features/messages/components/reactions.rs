@@ -162,7 +162,7 @@ mod tests {
         let emoji = parse_custom_markup("<:happy:123>").unwrap();
         assert_eq!(
             (
-                emoji.id.map(|id| id.get()),
+                emoji.id.map(Id::get),
                 emoji.name.as_deref(),
                 emoji.animated
             ),
@@ -424,7 +424,7 @@ pub fn close_picker() {
 
 #[must_use]
 pub fn picker_open() -> bool {
-    PICKER.with(|p| p.peek()).is_some()
+    PICKER.with(Signal::peek).is_some()
 }
 
 #[must_use]

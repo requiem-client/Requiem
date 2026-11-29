@@ -3,6 +3,7 @@ use std::{
     mem,
     sync::{
         Mutex,
+        PoisonError,
         atomic::{
             AtomicBool,
             Ordering,
@@ -352,7 +353,7 @@ static ESTABLISHED: AtomicBool = AtomicBool::new(false);
 pub fn set_outgoing(tx: mpsc::UnboundedSender<Value>) {
     *OUTGOING
         .lock()
-        .unwrap_or_else(|e| e.into_inner()) = Some(tx);
+        .unwrap_or_else(PoisonError::into_inner) = Some(tx);
 }
 
 pub(crate) fn set_established(up: bool) {
@@ -362,7 +363,7 @@ pub(crate) fn set_established(up: bool) {
 fn with<R>(f: impl FnOnce(&mut GuildSubscriptions) -> R) -> R {
     let mut guard = STATE
         .lock()
-        .unwrap_or_else(|e| e.into_inner());
+        .unwrap_or_else(PoisonError::into_inner);
     f(guard.get_or_insert_with(GuildSubscriptions::default))
 }
 
@@ -376,7 +377,7 @@ fn send(frames: Vec<Value>) {
     }
     if let Some(tx) = OUTGOING
         .lock()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
         .as_ref()
     {
         for frame in frames {

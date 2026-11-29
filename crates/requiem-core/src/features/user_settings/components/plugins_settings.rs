@@ -83,7 +83,7 @@ pub fn build_page(
     REQUESTED.with(|requested| requested.borrow_mut().clear());
     state.plugins.refresh();
     let state = state.clone();
-    let tabs = TABS.with(|tabs| tabs.clone());
+    let tabs = TABS.with(Clone::clone);
     Node::reactive(move || {
         let plugins = state.plugins.list.get();
         let selected = tabs.get();

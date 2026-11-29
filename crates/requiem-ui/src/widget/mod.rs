@@ -1035,7 +1035,7 @@ impl WidgetTree {
         path.reverse();
         let caret = (&*self.nodes[focused].widget as &dyn Any)
             .downcast_ref::<primitives::TextInputWidget>()
-            .map(|w| w.caret_state());
+            .map(primitives::TextInputWidget::caret_state);
         Some(TextFocusMemo { path, caret })
     }
 

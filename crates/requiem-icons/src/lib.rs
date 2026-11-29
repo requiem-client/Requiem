@@ -213,7 +213,7 @@ fn remote_const_name(stem: &str) -> String {
             && chars[i - 1].is_ascii_uppercase()
             && chars
                 .get(i + 1)
-                .is_some_and(|n| n.is_ascii_lowercase());
+                .is_some_and(char::is_ascii_lowercase);
         if c.is_ascii_uppercase() && (after_lower || starts_word) {
             out.push('_');
         }

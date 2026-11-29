@@ -121,7 +121,7 @@ pub fn build(
     .and_then(|p| {
         p.mutual_guilds
             .as_ref()
-            .map(|g| g.len())
+            .map(Vec::len)
     })
     .unwrap_or(0);
     if mutual > 0 {

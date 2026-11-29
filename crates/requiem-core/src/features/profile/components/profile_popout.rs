@@ -791,7 +791,7 @@ pub fn build(
     let mutual_guild_count = profile
         .mutual_guilds
         .as_ref()
-        .map_or(0, |g| g.len());
+        .map_or(0, Vec::len);
     let mutual_friends = profile
         .mutual_friends
         .as_deref()
@@ -1537,7 +1537,7 @@ fn role_picker(
         .iter()
         .map(|n| signal(matches(n, &query)))
         .collect();
-    let any_visible = signal(visible.iter().any(|v| v.peek()));
+    let any_visible = signal(visible.iter().any(Signal::peek));
 
     let field = {
         let (search, visible, any_visible, names) = (

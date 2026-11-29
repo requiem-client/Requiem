@@ -88,7 +88,7 @@ fn toggle(id: Id<UserMarker>) {
 }
 
 fn create(env: &HomeEnv) {
-    let picked = PICKED.with(|p| p.peek());
+    let picked = PICKED.with(Signal::peek);
     if picked.is_empty() {
         return;
     }

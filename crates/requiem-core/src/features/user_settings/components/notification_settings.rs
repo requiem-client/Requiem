@@ -994,7 +994,7 @@ fn override_picker(
     let state = state.clone();
     SelectProps::new(
         || {
-            let open = PICKER_OPEN.with(|o| o.peek());
+            let open = PICKER_OPEN.with(Signal::peek);
             PICKER_OPEN.with(|o| o.set(!open));
             PICKER_QUERY.with(|q| q.set(None));
         },

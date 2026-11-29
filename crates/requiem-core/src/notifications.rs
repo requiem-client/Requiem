@@ -19,7 +19,10 @@ use crate::{
     presence::OwnStatus,
     rest::endpoints::relationships,
     sounds::Sound,
-    state::AppState,
+    state::{
+        AppState,
+        DmChannel,
+    },
     ui,
     ui::home,
     utils::{
@@ -348,7 +351,7 @@ fn text(
         match state
             .dms
             .find(channel.id)
-            .filter(|dm| dm.is_group())
+            .filter(DmChannel::is_group)
         {
             Some(dm) => {
                 format!("{author_name} ({})", home::dm_title(state, &dm))

@@ -1,6 +1,9 @@
 use std::{
     collections::VecDeque,
-    sync::Mutex,
+    sync::{
+        Mutex,
+        PoisonError,
+    },
 };
 
 use serde_json::{
@@ -272,7 +275,7 @@ fn with(f: impl FnOnce(&mut LocalPresence, u64) -> Option<Value>) {
     let payload = {
         let mut guard = STATE
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         f(guard.get_or_insert_with(|| LocalPresence::new(now)), now)
     };
     if let Some(payload) = payload {
@@ -307,7 +310,7 @@ pub fn set_custom_status(custom: Option<CustomStatus>) {
 }
 
 pub fn note_activity() {
-    with(|p, now| p.note_activity(now));
+    with(LocalPresence::note_activity);
 }
 
 pub fn note_system_idle(idle_ms: u64) {
@@ -315,7 +318,7 @@ pub fn note_system_idle(idle_ms: u64) {
 }
 
 pub fn tick() {
-    with(|p, now| p.tick(now));
+    with(LocalPresence::tick);
 }
 
 #[cfg(test)]

@@ -10,7 +10,10 @@ use std::{
     env,
     net,
     sync,
-    sync::Arc,
+    sync::{
+        Arc,
+        PoisonError,
+    },
     time::Duration,
 };
 
@@ -65,7 +68,7 @@ impl SessionStore {
     ) -> bool {
         self.sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get(host)
             .is_some_and(|q| !q.is_empty())
     }
@@ -76,7 +79,7 @@ impl SessionStore {
     ) -> Option<Duration> {
         self.rtts
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get(host)
             .copied()
     }
@@ -88,7 +91,7 @@ impl SessionStore {
     ) {
         self.rtts
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .insert(host.to_string(), rtt);
     }
 }
@@ -105,7 +108,7 @@ impl tls::QuicSessionStore for SessionStore {
         let mut sessions = self
             .sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let queue = sessions
             .entry(host.to_string())
             .or_default();
@@ -121,7 +124,7 @@ impl tls::QuicSessionStore for SessionStore {
     ) -> Option<(ssl::SslSession, Vec<u8>)> {
         self.sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get_mut(host)?
             .pop_back()
     }

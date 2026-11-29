@@ -69,7 +69,7 @@ pub fn official() -> Vec<Source> {
             .collect(),
         Err(_) => OFFICIAL_BASES
             .iter()
-            .map(|b| b.to_string())
+            .map(ToString::to_string)
             .collect(),
     };
     let keys = trusted_keys();

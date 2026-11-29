@@ -81,7 +81,7 @@ pub fn retained_available(
 
 #[must_use]
 pub fn locale_epoch() -> u64 {
-    LOCALE_EPOCH.with(|epoch| epoch.peek())
+    LOCALE_EPOCH.with(Signal::peek)
 }
 
 pub(crate) fn set_current_origin(origin: &'static panic::Location<'static>) {
@@ -173,7 +173,7 @@ pub fn section_at(
                 .get()
                 .unwrap_or(tree.nodes[parent].children.len());
             let origin = CURRENT_ORIGIN
-                .with(|c| c.take())
+                .with(Cell::take)
                 .unwrap_or(origin);
             if is_rerun {
                 note_rebuild(origin);

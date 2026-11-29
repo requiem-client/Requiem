@@ -163,8 +163,8 @@ impl TutorialArrow {
     }
 
     fn target() -> f32 {
-        if HAS_QUERY.with(|h| h.peek()) {
-            let index = INDEX.with(|i| i.peek()) as f32;
+        if HAS_QUERY.with(Signal::peek) {
+            let index = INDEX.with(Signal::peek) as f32;
             (ROW_HEIGHT.mul_add(index, FIRST_ROW_TOP) + ARROW_HALF - ARROW_TOP)
                 .clamp(0.0, MAX_TRAVEL)
         } else {
@@ -401,7 +401,7 @@ fn entries(
         .state
         .guilds
         .list
-        .with_untracked(|g| g.clone());
+        .with_untracked(Clone::clone);
     if servers {
         for guild in &guilds {
             if matches(&guild.name)
@@ -425,7 +425,7 @@ fn entries(
             .state
             .dms
             .list
-            .with_untracked(|l| l.clone())
+            .with_untracked(Clone::clone)
         {
             let name = dm_title(&env.state, &dm);
             let user = dm
@@ -573,7 +573,7 @@ fn dialog(env: &HomeEnv) -> Node {
             NamedKey::Enter => {
                 if let Some(id) = LISTED.with(|l| {
                     l.borrow()
-                        .get(INDEX.with(|i| i.peek()))
+                        .get(INDEX.with(Signal::peek))
                         .copied()
                 }) {
                     go(&key_env, id);

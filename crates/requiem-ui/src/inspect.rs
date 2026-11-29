@@ -648,7 +648,7 @@ pub fn pick_click(
     x: f32,
     y: f32,
 ) -> bool {
-    if !PICKING.with(|p| p.peek()) {
+    if !PICKING.with(Signal::peek) {
         return false;
     }
     let hit = paint::hit_test_all(tree, x, y);

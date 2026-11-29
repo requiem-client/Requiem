@@ -931,9 +931,7 @@ impl ScrollViewWidget {
 #[cfg(test)]
 mod wheel_tests {
     use std::{
-        sync::Mutex,
-        thread,
-        time::Duration,
+        sync::{Mutex, PoisonError}, thread, time::Duration,
     };
 
     use skia_safe::surfaces;
@@ -976,7 +974,7 @@ mod wheel_tests {
     fn a_wheel_notch_glides_to_100px_and_a_precise_delta_jumps() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         notch(&mut v, -100.0, false);
         assert_eq!(
@@ -1009,7 +1007,7 @@ mod wheel_tests {
     fn a_wheel_glide_damages_only_its_viewport() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let _ = crate_paint::take_animation();
         let mut v = view();
         notch(&mut v, -100.0, false);
@@ -1037,7 +1035,7 @@ mod wheel_tests {
     fn notches_accumulate_while_gliding_and_stop_at_the_end() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         notch(&mut v, -100.0, false);
         notch(&mut v, -100.0, false);
@@ -1058,7 +1056,7 @@ mod wheel_tests {
     fn a_glide_carries_on_in_a_rebuilt_view_even_around_a_different_origin() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1087,7 +1085,7 @@ mod wheel_tests {
     fn a_notch_during_a_carried_glide_extends_it() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1102,7 +1100,7 @@ mod wheel_tests {
     fn any_rebuilt_scroller_picks_up_its_glide_by_identity_without_a_carry() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut first = view();
         first.identify("test-list-scroller");
         notch(&mut first, -100.0, false);
@@ -1293,7 +1291,7 @@ mod wheel_tests {
     fn a_stale_glide_is_not_adopted_by_a_much_later_view() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut first = view();
         first.identify("stale-scroller");
         notch(&mut first, -100.0, false);
@@ -1311,7 +1309,7 @@ mod wheel_tests {
     fn smooth_scrolling_can_be_switched_off() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         scroll_animation::set_smooth_scrolling(false);
         notch(&mut v, -100.0, false);

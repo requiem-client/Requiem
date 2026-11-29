@@ -249,7 +249,7 @@ impl Anchors {
         let rects: Vec<AbsoluteRect> = self
             .categories
             .iter()
-            .map(|c| c.peek())
+            .map(Signal::peek)
             .collect();
         let mut snapshot = self.snapshot.borrow_mut();
         if snapshot

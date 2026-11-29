@@ -511,7 +511,7 @@ fn select_all_pressed(
     field_text: &str,
 ) -> bool {
     let again = LAST_SELECT_ALL
-        .with(|last| last.get())
+        .with(Cell::get)
         .is_some_and(|at| at.elapsed() < SELECT_ALL_WINDOW);
     if !again && !field_text.is_empty() {
         LAST_SELECT_ALL.with(|last| last.set(Some(Instant::now())));
@@ -1117,7 +1117,7 @@ fn live_pill(
                 if commit_text(channel_id, index, text)
                     || text.trim().is_empty()
                 {
-                    update(channel_id, |a| a.advance());
+                    update(channel_id, Active::advance);
                 }
                 true
             }

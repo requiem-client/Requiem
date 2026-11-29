@@ -6,7 +6,10 @@ use std::{
     },
 };
 
-use emojis::SkinTone;
+use emojis::{
+    Emoji,
+    SkinTone,
+};
 use requiem_ui::{
     control,
     signal::{
@@ -139,7 +142,7 @@ fn restyle_in(
 pub fn hand(tone: SkinTone) -> &'static str {
     emojis::get(BUTTON_EMOJI)
         .and_then(|hand| hand.with_skin_tone(tone))
-        .map_or(BUTTON_EMOJI, |e| e.as_str())
+        .map_or(BUTTON_EMOJI, Emoji::as_str)
 }
 
 #[must_use]
@@ -181,7 +184,7 @@ mod tests {
         let couple = "\u{1F469}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F468}";
         assert_eq!(
             emojis::get(&shown_in(couple, SkinTone::Dark))
-                .and_then(|e| e.skin_tone()),
+                .and_then(Emoji::skin_tone),
             Some(SkinTone::Dark)
         );
     }
@@ -196,7 +199,7 @@ mod tests {
         );
         let mixed = "\u{1F469}\u{1F3FF}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F468}\u{1F3FB}";
         assert_eq!(
-            emojis::get(&strip_tones(mixed)).and_then(|e| e.skin_tone()),
+            emojis::get(&strip_tones(mixed)).and_then(Emoji::skin_tone),
             Some(SkinTone::Default)
         );
 

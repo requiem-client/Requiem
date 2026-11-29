@@ -1,6 +1,7 @@
 use std::{
     sync::{
         Mutex,
+        PoisonError,
         atomic::{
             AtomicBool,
             Ordering,
@@ -215,7 +216,7 @@ fn now_ms() -> u64 {
 pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
     let mut guard = SESSIONS
         .lock()
-        .unwrap_or_else(|e| e.into_inner());
+        .unwrap_or_else(PoisonError::into_inner);
     let sessions = guard.get_or_insert_with(ClientSessions::default);
     let stored = if sessions.loaded {
         None

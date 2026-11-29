@@ -4,35 +4,9 @@ use std::cell::{
 };
 
 use requiem_ui::{
-    colors,
-    colors::{
-        TEXT_DEFAULT,
-        TEXT_STRONG,
-        TEXT_SUBTLE,
-    },
-    components,
-    components::{
-        Anchor,
-        AvatarProps,
-        ButtonProps,
-        ButtonVariant,
-        PopoverAlign,
-        PopoverProps,
-        PopoverSide,
-        ScrollViewProps,
-        TextProps,
-        TextVariant,
-        div,
-    },
-    event::NamedKey,
-    icons::ANGLE_BRACKETS,
-    node::Node,
-    signal::{
-        Signal,
-        signal,
-    },
-    widget,
-    widget::primitives::AvatarShape,
+    colors::{self, TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE}, components::{self, Anchor, AvatarProps, ButtonProps, ButtonVariant, PopoverAlign, PopoverProps, PopoverSide, ScrollViewProps, TextProps, TextVariant, div}, event::NamedKey, icons::ANGLE_BRACKETS, node::Node, signal::{
+        Signal, signal,
+    }, widget::{self, primitives::AvatarShape},
 };
 
 use crate::{
@@ -110,7 +84,7 @@ pub fn set_text(
 }
 
 pub fn dismiss() {
-    if QUERY.with(|q| q.peek()).is_some() {
+    if QUERY.with(Signal::peek).is_some() {
         QUERY.with(|q| q.set(None));
     }
 }
@@ -232,7 +206,7 @@ pub fn handle_key(
     shift: bool,
 ) -> bool {
     if QUERY
-        .with(|q| q.peek())
+        .with(Signal::peek)
         .is_none_or(|(id, _)| id != channel.id)
     {
         return false;
@@ -242,12 +216,12 @@ pub fn handle_key(
         return false;
     }
     let selected = SELECTED
-        .with(|s| s.peek())
+        .with(Signal::peek)
         .min(rows.len() - 1);
     let move_to = |index: usize| {
         SELECTED.with(|s| s.set(index));
         let top = row_top(&rows_by_section(&rows), index);
-        let current = SCROLL_NOW.with(|s| s.get());
+        let current = SCROLL_NOW.with(Cell::get);
         let wanted = if top < current {
             Some(top)
         } else if top + ROW_HEIGHT > current + VIEWPORT {

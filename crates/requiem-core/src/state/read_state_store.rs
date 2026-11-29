@@ -1167,7 +1167,7 @@ impl ReadStateStore {
         }
         if let Some(last) = channel
             .last_message_id
-            .map(|id| id.get())
+            .map(Id::get)
         {
             self.raise_last_message(channel.id, last);
         }
@@ -1235,7 +1235,7 @@ impl ReadStateStore {
             let Some(id) = entry.id else { continue };
             let ack = entry
                 .last_message_id
-                .map(|id| id.get())
+                .map(Id::get)
                 .filter(|id| *id != 0);
             let mut states = self.inner.states.borrow_mut();
             let rs = states.entry(id).or_default();

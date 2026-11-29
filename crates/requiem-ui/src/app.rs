@@ -194,7 +194,7 @@ pub fn shift_down() -> bool {
 
 #[must_use]
 pub fn shift_held() -> bool {
-    SHIFT_HELD.with(|c| c.get())
+    SHIFT_HELD.with(Cell::get)
 }
 
 thread_local! {
@@ -273,12 +273,12 @@ pub fn request_fullscreen(on: bool) {
 
 #[must_use]
 pub fn current_scale_factor() -> f32 {
-    CURRENT_SCALE_FACTOR.with(|c| c.get())
+    CURRENT_SCALE_FACTOR.with(Cell::get)
 }
 
 #[must_use]
 pub fn current_top_inset() -> f32 {
-    CURRENT_TOP_INSET.with(|c| c.get())
+    CURRENT_TOP_INSET.with(Cell::get)
 }
 
 #[doc(hidden)]
@@ -321,7 +321,7 @@ fn note_resized() {
 
 #[must_use]
 pub fn current_window_size() -> (f32, f32) {
-    CURRENT_WINDOW_SIZE.with(|c| c.get())
+    CURRENT_WINDOW_SIZE.with(Cell::get)
 }
 
 const ZOOM_LEVELS: [f32; 11] = [
@@ -1268,7 +1268,7 @@ impl<T: 'static> AppHandler<T> {
         let gpu_cleanup_deadline = self
             .skia
             .as_mut()
-            .and_then(|skia| skia.maintain_gpu_cache());
+            .and_then(SkiaGl::maintain_gpu_cache);
 
         let Some(skia) = self.skia.as_ref() else {
             event_loop.set_control_flow(ControlFlow::Wait);
@@ -1371,7 +1371,7 @@ impl<T: 'static> AppHandler<T> {
         &mut self,
         event_loop: &ActiveEventLoop,
     ) {
-        let Some(action) = WINDOW_ACTION.with(|c| c.take()) else {
+        let Some(action) = WINDOW_ACTION.with(Cell::take) else {
             return;
         };
         let Some(skia) = self.skia.as_ref() else {
@@ -1676,7 +1676,7 @@ impl<T: 'static> AppHandler<T> {
         }
 
         if let Some(text) = &key_event.text
-            && !text.is_empty() && !text.chars().any(|c| c.is_control()) {
+            && !text.is_empty() && !text.chars().any(char::is_control) {
                 let event = UiEvent::TextInput {
                     text: text.to_string(),
                 };
@@ -1735,14 +1735,14 @@ impl<T: 'static> AppHandler<T> {
             let (gpu_resources, gpu_bytes, gpu_limit) = self
                 .skia
                 .as_ref()
-                .map_or((0, 0, 0), |s| s.gpu_cache_stats());
+                .map_or((0, 0, 0), SkiaGl::gpu_cache_stats);
             inspect::publish_stats(inspect::Stats {
                 fps: self.last_fps,
                 frame_ms: self.last_frame_ms,
                 gpu_resources,
                 gpu_bytes,
                 gpu_limit,
-                window: CURRENT_WINDOW_SIZE.with(|c| c.get()),
+                window: CURRENT_WINDOW_SIZE.with(Cell::get),
                 scale: self.scale_factor(),
             });
             signal::flush(&mut self.tree);
@@ -1971,7 +1971,7 @@ impl<T: 'static> AppHandler<T> {
         perf::time(Phase::Present, || skia.present());
         self.presented_last_frame = true;
 
-        if let Some(on) = FULLSCREEN_REQUEST.with(|c| c.take()) {
+        if let Some(on) = FULLSCREEN_REQUEST.with(Cell::take) {
             let fullscreen = on.then_some(Fullscreen::Borderless(None));
             self.skia
                 .as_ref()

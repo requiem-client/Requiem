@@ -208,7 +208,7 @@ pub fn init_from_env() {
 
 #[must_use]
 pub fn is_open() -> bool {
-    OPEN.with(|o| o.peek())
+    OPEN.with(Signal::peek)
 }
 
 pub fn toggle(ctx: &DevtoolsContext) {
@@ -226,7 +226,7 @@ pub fn open(_ctx: &DevtoolsContext) {
 }
 
 pub fn close() {
-    if let Some(id) = POPPED.with(|p| p.peek()) {
+    if let Some(id) = POPPED.with(Signal::peek) {
         popout::close(id);
     }
     inspect::picking().set(false);
@@ -245,7 +245,7 @@ pub fn record_dispatch(
     event: &GatewayEvent,
     handled: bool,
 ) {
-    if !is_open() || LOG_PAUSED.with(|p| p.peek()) {
+    if !is_open() || LOG_PAUSED.with(Signal::peek) {
         return;
     }
     let (name, data) = (event.name.as_str(), event.value());
@@ -317,7 +317,7 @@ pub fn mount(
 }
 
 fn pop_out(ctx: &DevtoolsContext) {
-    if POPPED.with(|p| p.peek()).is_some() {
+    if POPPED.with(Signal::peek).is_some() {
         return;
     }
 
@@ -344,7 +344,7 @@ fn pop_out(ctx: &DevtoolsContext) {
 
 fn dock() {
     inspect::set_highlight(None);
-    if let Some(id) = POPPED.with(|p| p.peek()) {
+    if let Some(id) = POPPED.with(Signal::peek) {
         DOCKING.with(|d| d.set(true));
         popout::close(id);
     }
@@ -383,7 +383,7 @@ impl Widget for ResizeHandle {
                 ..
             } => {
                 self.dragging = true;
-                self.start = (x, WIDTH.with(|w| w.peek()));
+                self.start = (x, WIDTH.with(Signal::peek));
                 EventResult::Handled
             }
             UiEvent::MouseMoved { x, .. } if self.dragging => {
@@ -499,7 +499,7 @@ impl Widget for WidthProbe {
         rect: AbsoluteRect,
         _style: &style::ComputedStyle,
     ) {
-        if (TABS_WIDTH.with(|w| w.peek()) - rect.width).abs() > 1.0 {
+        if (TABS_WIDTH.with(Signal::peek) - rect.width).abs() > 1.0 {
             TABS_WIDTH.with(|w| w.set(rect.width));
             requiem_ui_paint::request_repaint();
         }
@@ -656,7 +656,7 @@ fn poll(generation: u64) {
     if POLL_GENERATION.with(Cell::get) != generation || !is_open() {
         return;
     }
-    refresh(TAB.with(|t| t.peek()));
+    refresh(TAB.with(Signal::peek));
     timer::set_timeout(POLL, move || poll(generation));
 }
 
@@ -1421,7 +1421,7 @@ fn stores_tab(ctx: &DevtoolsContext) -> Node {
 
         let channel_count: usize = channels.values().map(Vec::len).sum();
         let message_count: usize = messages.values().map(Vec::len).sum();
-        let member_count: usize = members.values().map(|m| m.len()).sum();
+        let member_count: usize = members.values().map(collections::HashMap::len).sum();
         let entries: [(&'static str, String); 7] = [
             ("UserStore", user.as_ref().map_or("no current user".to_string(), |u| format!("signed in as {}", u.username))),
             ("GuildStore", format!("{} guilds", guilds.len())),
@@ -1448,7 +1448,7 @@ fn stores_tab(ctx: &DevtoolsContext) -> Node {
             "ChannelStore" => json_pretty(&serde_json::json!({ "by_guild": channels.iter().map(|(guild, list)| (guild.to_string(), list)).collect::<collections::BTreeMap<_, _>>() })),
             "MessageStore" => json_pretty(&serde_json::json!({
                 "by_channel": messages.iter().map(|(channel, list)| (channel.to_string(), list)).collect::<collections::BTreeMap<_, _>>(),
-                "exhausted": state.messages.exhausted.get().iter().map(|c| c.to_string()).collect::<Vec<_>>(),
+                "exhausted": state.messages.exhausted.get().iter().map(ToString::to_string).collect::<Vec<_>>(),
             })),
             "MemberStore" => {
                 let summary: collections::BTreeMap<String, String> = members.iter().map(|(guild, members)| (guild.to_string(), format!("{} members: {}", members.len(), members.values().take(5).map(|m| format!("{m:?}")).collect::<Vec<_>>().join(", ")))).collect();

@@ -64,41 +64,20 @@ use super::{
     },
 };
 use crate::{
-    app,
-    clipboard,
-    colors,
-    colors::{
-        BACKGROUND_MOD_SUBTLE,
-        BRAND,
-        SURFACE_HIGH,
-        TEXT_ANCHOR,
-        TEXT_MUTED,
-        TEXT_SECONDARY,
-        TEXT_STRONG,
-    },
-    event::{
+    app, clipboard, colors::{self, BACKGROUND_MOD_SUBTLE, BRAND, SURFACE_HIGH, TEXT_ANCHOR, TEXT_MUTED, TEXT_SECONDARY, TEXT_STRONG}, event::{
         CursorIcon,
         EventResult,
         MouseButton,
         NamedKey,
         UiEvent,
-    },
-    font_system::{
+    }, font_system::{
         GG_SANS_MONO_FAMILY,
         gg_sans_family,
-    },
-    glyph_cache::{
+    }, glyph_cache::{
         GlyphCache,
         SkiaDecorationRenderer,
         paint_glyph,
-    },
-    icon_handle::IconPath,
-    icons,
-    paint as crate_paint,
-    signal,
-    style::ComputedStyle,
-    timestamp,
-    widget::{
+    }, icon_handle::IconPath, icons, paint as crate_paint, signal::{self, Signal}, style::ComputedStyle, timestamp, widget::{
         AbsoluteRect,
         Widget,
     },
@@ -1604,7 +1583,7 @@ impl TextInputWidget {
             let live = self
                 .placeholder_live
                 .as_ref()
-                .map(|s| s.peek())
+                .map(Signal::peek)
                 .filter(|p| !p.is_empty());
             let full = self.build_flat_buffer_sized(
                 live.as_deref()
@@ -2737,7 +2716,7 @@ impl TextInputWidget {
         let live = self
             .placeholder_live
             .as_ref()
-            .map(|s| s.peek());
+            .map(Signal::peek);
         let live_changed = *self.live_placeholder_seen.borrow() != live;
 
         let cursor_key = (!self.ime_preedit.is_empty()).then_some(self.cursor);
@@ -2835,7 +2814,7 @@ impl TextInputWidget {
         let rect = self
             .popup_frame
             .as_ref()
-            .map_or(rect, |frame| frame.peek());
+            .map_or(rect, Signal::peek);
         let row_height = if popup.dynamic_matches.is_some() {
             POPUP_SMALL_ROW_HEIGHT
         } else {
@@ -3551,7 +3530,7 @@ enum WordClass {
 fn classify_segment(seg: &str) -> WordClass {
     if seg.chars().all(char::is_whitespace) {
         WordClass::Space
-    } else if seg.chars().any(|c| c.is_alphanumeric()) {
+    } else if seg.chars().any(char::is_alphanumeric) {
         WordClass::Word
     } else if seg
         .chars()

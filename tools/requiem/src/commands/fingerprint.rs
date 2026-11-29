@@ -387,7 +387,7 @@ fn clean(
                 .collect();
             if key == "extensions" {
                 items.sort_by_key(|v| {
-                    v.get("name").map_or_else(|| v.to_string(), |n| n.to_string())
+                    v.get("name").map_or_else(|| v.to_string(), ToString::to_string)
                 });
             }
             Value::Array(items)

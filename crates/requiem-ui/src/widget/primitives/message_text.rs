@@ -19,6 +19,7 @@ use std::{
 use cosmic_text::{
     Attrs,
     Buffer,
+    BufferLine,
     Color as CosmicColor,
     Family,
     FontSystem,
@@ -692,7 +693,7 @@ impl MessageTextWidget {
                 if custom.is_none() {
                     if let Some((new, (x, y, w, h))) =
                         provider.and_then(|provider| provider(label))
-                        && image.as_ref().map(|i| i.unique_id())
+                        && image.as_ref().map(Image::unique_id)
                             != Some(new.unique_id())
                         {
                             *rect = Rect::from_xywh(x, y, w, h);
@@ -2232,7 +2233,7 @@ impl Widget for MessageTextWidget {
         let wrap_width = self.paint_width(rect.width, rect.height);
         self.with_buffer(wrap_width, |buffer, _| {
             let (line, index) = decode_cursor(offset);
-            let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
+            let Some(text) = buffer.lines.get(line).map(BufferLine::text) else {
                 return (offset, offset);
             };
             for (start, word) in text.split_word_bound_indices() {
@@ -2280,7 +2281,7 @@ impl Widget for MessageTextWidget {
             for (line, text) in buffer
                 .lines
                 .iter()
-                .map(|l| l.text())
+                .map(BufferLine::text)
                 .enumerate()
             {
                 let from = if line == start_line {

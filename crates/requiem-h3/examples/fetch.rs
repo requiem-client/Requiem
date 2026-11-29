@@ -1,8 +1,7 @@
 #![allow(clippy::print_stdout)]
 
 use std::{
-    env,
-    time::Duration,
+    env, net::SocketAddr, time::Duration,
 };
 
 use futures_util::StreamExt;
@@ -33,7 +32,7 @@ async fn main() {
         None => net::lookup_host((host, 443))
             .await
             .unwrap()
-            .find(|a| a.is_ipv4())
+            .find(SocketAddr::is_ipv4)
             .expect("an address"),
     };
     let emulation: wreq::Emulation = wreq_util::Emulation::builder()

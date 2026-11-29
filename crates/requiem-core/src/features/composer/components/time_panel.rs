@@ -133,7 +133,7 @@ fn without_pill(input: &Input) -> String {
 }
 
 fn parsed_now() -> Option<timestamps::Parsed> {
-    let query = QUERY.with(|q| q.peek());
+    let query = QUERY.with(Signal::peek);
     timestamps::parse(&query, chrono::Local::now())
 }
 
@@ -185,7 +185,7 @@ fn key(
     let rows = SHOWN.with(|s| s.borrow().clone());
     let picks = selectable(&rows);
     let selected = SELECTED
-        .with(|s| s.peek())
+        .with(Signal::peek)
         .min(picks.len().saturating_sub(1));
     match key {
         NamedKey::ArrowDown if !picks.is_empty() => {
@@ -253,7 +253,7 @@ pub fn content(
     let failed = FAILED.with(Signal::get);
     let hook_ctx = ctx.clone();
     let field = TextInputProps::default()
-        .text(QUERY.with(|q| q.peek()))
+        .text(QUERY.with(Signal::peek))
         .font_size(16.0_f32)
         .line_height(22.0_f32)
         .vertical_padding(1.0_f32)
@@ -265,7 +265,7 @@ pub fn content(
         .on_change(|text: &str| {
             QUERY.with(|q| q.set(text.to_string()));
             SELECTED.with(|s| s.set(0));
-            if FAILED.with(|f| f.peek()) {
+            if FAILED.with(Signal::peek) {
                 FAILED.with(|f| f.set(false));
             }
         })

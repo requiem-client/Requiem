@@ -1,11 +1,13 @@
 use std::{
     collections::HashMap,
     error,
+    net::SocketAddr,
     pin::Pin,
     sync,
     sync::{
         Arc,
         Mutex as StdMutex,
+        PoisonError,
         atomic::{
             AtomicUsize,
             Ordering,
@@ -99,7 +101,7 @@ pub struct Transport {
 fn lock(origin: &StdMutex<Origin>) -> sync::MutexGuard<'_, Origin> {
     origin
         .lock()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Transport {
@@ -145,7 +147,7 @@ impl Transport {
         self.inner
             .origins
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .entry(key.to_string())
             .or_default()
             .clone()
@@ -174,7 +176,7 @@ impl Transport {
             .inner
             .origins
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .iter()
             .filter_map(|(key, origin)| {
                 let until = lock(origin)
@@ -238,7 +240,7 @@ impl Transport {
                 let remote = net::lookup_host((host.as_str(), port))
                     .await
                     .ok()?
-                    .min_by_key(|a| a.is_ipv6())?;
+                    .min_by_key(SocketAddr::is_ipv6)?;
                 crate::connect(
                     remote,
                     &host,

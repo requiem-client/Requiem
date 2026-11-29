@@ -226,7 +226,7 @@ fn never_index(
             | b"date"
             | b":path"
     ) || value.len() > 200
-        || (!value.is_empty() && value.iter().all(|b| b.is_ascii_digit()))
+        || (!value.is_empty() && value.iter().all(u8::is_ascii_digit))
 }
 
 pub struct Encoder {
