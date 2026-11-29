@@ -20,6 +20,7 @@
   webkitgtk_4_1,
   opus,
   libgbm,
+  python3,
   rev ? "git",
 }: let
   inherit (llvmPackages_22) stdenv clang libclang;
@@ -85,6 +86,7 @@ in
       ninja
       nightlyToolchain
       clang
+      python3
     ];
 
     buildInputs = [
