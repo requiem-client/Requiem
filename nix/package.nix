@@ -18,6 +18,8 @@
   ffmpeg,
   alsa-lib,
   webkitgtk_4_1,
+  opus,
+  libgbm,
   rev ? "git",
 }: let
   inherit (llvmPackages_22) stdenv clang libclang;
@@ -99,6 +101,8 @@ in
       ffmpeg.dev
       alsa-lib.dev
       webkitgtk_4_1.dev
+      opus
+      libgbm
     ];
 
     meta = {
