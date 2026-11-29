@@ -198,6 +198,7 @@ should_implement_trait      = "allow"
 too_many_arguments          = "allow"
 type_complexity             = "allow"
 undocumented_unsafe_blocks  = "deny"
+unreadable_literal          = "allow"  # things like colors, etc...
 unwrap_used                 = "warn"
 upper_case_acronyms         = "allow"
 
