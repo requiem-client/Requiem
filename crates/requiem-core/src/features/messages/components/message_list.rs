@@ -3543,7 +3543,7 @@ pub fn chat_input(props: TextInputProps) -> TextInputProps {
 #[must_use]
 pub fn chat_input_with(
     props: TextInputProps,
-    custom: Option<&emoji_picker::CustomEmojiSource>,
+    custom: Option<&CustomEmojiSource>,
 ) -> TextInputProps {
     let props = props
         .markdown(MarkdownFeatures::ALL)
@@ -3565,7 +3565,7 @@ fn custom_emoji_source(
     env: &context_menus::MenuEnv,
     channel: &Channel,
     tick: &Signal<u64>,
-) -> emoji_picker::CustomEmojiSource {
+) -> CustomEmojiSource {
     let nitro = env
         .state
         .users
@@ -3575,7 +3575,7 @@ fn custom_emoji_source(
                 .and_then(|u| u.premium_type)
                 .is_some_and(|t| t > 0)
         });
-    emoji_picker::CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
+    CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
 }
 
 #[must_use]
@@ -4236,7 +4236,7 @@ fn build_composer(
                         .and_then(|u| u.premium_type)
                         .is_some_and(|t| t > 0)
                 });
-            let custom = emoji_picker::CustomEmojiSource::new(
+            let custom = CustomEmojiSource::new(
                 &picker_env,
                 picker_guild,
                 nitro,

@@ -262,7 +262,7 @@ pub struct TextInputWidget {
 
     placeholder_font_size: Option<f32>,
 
-    placeholder_live: Option<signal::Signal<String>>,
+    placeholder_live: Option<Signal<String>>,
 
     live_placeholder_seen: RefCell<Option<String>>,
     color: Color,
@@ -292,7 +292,7 @@ pub struct TextInputWidget {
 
     auto_width: bool,
 
-    popup_frame: Option<signal::Signal<AbsoluteRect>>,
+    popup_frame: Option<Signal<AbsoluteRect>>,
 
     decorator: Option<Decorator>,
     decoration_styles: Vec<DecorationStyle>,
@@ -775,7 +775,7 @@ impl TextInputWidget {
     #[must_use]
     pub fn with_popup_frame(
         mut self,
-        frame: signal::Signal<AbsoluteRect>,
+        frame: Signal<AbsoluteRect>,
     ) -> Self {
         self.popup_frame = Some(frame);
         self
@@ -847,7 +847,7 @@ impl TextInputWidget {
     #[must_use]
     pub fn with_live_placeholder(
         mut self,
-        live: signal::Signal<String>,
+        live: Signal<String>,
     ) -> Self {
         self.placeholder_live = Some(live);
         self

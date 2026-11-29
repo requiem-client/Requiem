@@ -953,7 +953,7 @@ pub async fn transform(
 
 pub fn transform_gateway_event(
     event: &GatewayEvent
-) -> impl future::Future<Output = ()> + Send + 'static {
+) -> impl Future<Output = ()> + Send + 'static {
     let source = match event.name.as_str() {
         "MESSAGE_CREATE" => Some(IncomingSource::GatewayCreate),
         "MESSAGE_UPDATE" => Some(IncomingSource::GatewayUpdate),

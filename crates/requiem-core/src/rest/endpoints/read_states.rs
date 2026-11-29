@@ -113,7 +113,7 @@ pub async fn ack_bulk(
     Ok(())
 }
 
-async fn retried<T, Fut: future::Future<Output = Result<T, RestError>>>(
+async fn retried<T, Fut: Future<Output = Result<T, RestError>>>(
     what: &str,
     mut call: impl FnMut() -> Fut,
 ) -> Option<T> {
