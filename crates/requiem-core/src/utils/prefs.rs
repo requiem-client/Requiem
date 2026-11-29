@@ -1,4 +1,5 @@
 use std::{
+    fmt::Write as _,
     fs,
     path::PathBuf,
     sync::{
@@ -8,8 +9,10 @@ use std::{
             Ordering,
         },
     },
-    time,
-    time::SystemTime,
+    time::{
+        self,
+        SystemTime,
+    },
 };
 
 use serde::{
@@ -142,7 +145,7 @@ pub fn export_logs() -> Option<PathBuf> {
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
-        out.push_str(&format!("===== {} =====\n{text}\n", path.display()));
+        let _ = write!(out, "===== {} =====\n{text}\n", path.display());
     }
     if out.is_empty() {
         out.push_str("no logs yet\n");

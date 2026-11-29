@@ -2,15 +2,12 @@ use std::{
     cell::{
         Cell,
         RefCell,
-    },
-    collections,
-    collections::hash_map::DefaultHasher,
-    hash::{
+    }, collections::{
+        HashMap, hash_map::DefaultHasher,
+    }, fmt::Write, hash::{
         Hash,
         Hasher,
-    },
-    mem,
-    rc::Rc,
+    }, mem, rc::Rc,
 };
 
 use skia_safe::{
@@ -759,7 +756,7 @@ pub fn paint_highlight(
         label.push('.');
         label.push_str(class);
     }
-    label.push_str(&format!("  {} × {}", width.round(), height.round()));
+    let _ = write!(label, "  {} × {}", width.round(), height.round());
     let (text_w, _) = font.measure_str(&label, None);
     let pad = 6.0;
     let h = 22.0;
@@ -769,7 +766,8 @@ pub fn paint_highlight(
         border_box.bottom + 4.0
     };
     let label_x = border_box.left.max(0.0);
-    let label_rect = Rect::from_xywh(label_x, label_y, f32::mul_add(pad, 2.0, text_w), h);
+    let label_rect =
+        Rect::from_xywh(label_x, label_y, f32::mul_add(pad, 2.0, text_w), h);
     fill(canvas, label_rect, Color::from_argb(240, 36, 36, 41));
     let mut text_paint = Paint::default();
     text_paint.set_color(Color::from_argb(255, 255, 255, 255));
@@ -787,7 +785,7 @@ fn paint_outlines(
         tree: &WidgetTree,
         id: WidgetId,
         depth: u32,
-        rects: &collections::HashMap<WidgetId, AbsoluteRect>,
+        rects: &HashMap<WidgetId, AbsoluteRect>,
         canvas: &Canvas,
         paint: &mut Paint,
     ) {
@@ -795,24 +793,23 @@ fn paint_outlines(
             return;
         }
         if let Some(rect) = rects.get(&id)
-            && rect.width > 0.0 && rect.height > 0.0 {
-                let hsv = skia_safe::HSV::from((
-                    (depth * 47 % 360) as f32,
-                    0.65,
-                    1.0,
-                ));
-                let c = hsv.to_color(150);
-                paint.set_color(c);
-                canvas.draw_rect(
-                    Rect::from_xywh(
-                        rect.x + 0.5,
-                        rect.y + 0.5,
-                        (rect.width - 1.0).max(0.0),
-                        (rect.height - 1.0).max(0.0),
-                    ),
-                    paint,
-                );
-            }
+            && rect.width > 0.0
+            && rect.height > 0.0
+        {
+            let hsv =
+                skia_safe::HSV::from(((depth * 47 % 360) as f32, 0.65, 1.0));
+            let c = hsv.to_color(150);
+            paint.set_color(c);
+            canvas.draw_rect(
+                Rect::from_xywh(
+                    rect.x + 0.5,
+                    rect.y + 0.5,
+                    (rect.width - 1.0).max(0.0),
+                    (rect.height - 1.0).max(0.0),
+                ),
+                paint,
+            );
+        }
         for &child in &tree.nodes[id].children {
             walk(tree, child, depth + 1, rects, canvas, paint);
         }

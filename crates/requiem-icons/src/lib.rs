@@ -1,5 +1,6 @@
 use std::{
     collections::BTreeMap,
+    fmt::Write as _,
     fs,
     mem,
     path::{
@@ -160,17 +161,17 @@ fn render(
     for (name, (source, icon)) in &module.icons {
         match icon {
             IconSource::Local(data) => {
-                out.push_str(&format!("{pad}/// From `icons/{source}`.\n{pad}pub const {name}: Icon = Icon::Local({data:?});\n"));
+                let _ = write!(out, "{pad}/// From `icons/{source}`.\n{pad}pub const {name}: Icon = Icon::Local({data:?});\n");
             }
             IconSource::Remote(asset) => {
-                out.push_str(&format!("{pad}/// Discord's icon `{asset}`, resolved at runtime.\n{pad}pub const {name}: Icon = Icon::Named({asset:?});\n"));
+                let _ = write!(out, "{pad}/// Discord's icon `{asset}`, resolved at runtime.\n{pad}pub const {name}: Icon = Icon::Named({asset:?});\n");
             }
         }
     }
     for (name, child) in &module.children {
-        out.push_str(&format!("{pad}pub mod {name} {{\n"));
+        let _ = writeln!(out, "{pad}pub mod {name} {{");
         render(child, depth + 1, out);
-        out.push_str(&format!("{pad}}}\n"));
+        let _ = writeln!(out, "{pad}}}");
     }
 }
 

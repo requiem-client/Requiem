@@ -4,6 +4,7 @@ use std::{
         RefCell,
     },
     collections::HashMap,
+    fmt::Write as _,
     mem,
     rc::Rc,
     time::{
@@ -500,7 +501,7 @@ fn line_text(active: &Active) -> String {
             }
             None => value.display.clone(),
         };
-        text.push_str(&format!(" {}:{shown}", slot.option.name));
+        let _ = write!(text, " {}:{shown}", slot.option.name);
     }
     text
 }

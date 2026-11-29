@@ -3,6 +3,7 @@ use std::{
     collections,
     collections::HashSet,
     env,
+    fmt::Write as _,
     rc::Rc,
     time::Duration,
 };
@@ -1874,7 +1875,7 @@ fn network_tab() -> Node {
                     format::clock_with_millis(entry.at_ms)
                 );
                 if let Some(error) = &entry.error {
-                    detail.push_str(&format!("\nerror: {error}"));
+                    let _ = write!(detail, "\nerror: {error}");
                 }
                 item = item.child(code(&detail).class(css::LOG_JSON));
             }

@@ -7,8 +7,11 @@ pub use chromium_headers::order_for as wire_order;
 mod measured_wire_orders;
 use std::{
     env,
-    io,
-    io::SeekFrom,
+    fmt::Write as _,
+    io::{
+        self,
+        SeekFrom,
+    },
     net,
     path,
     sync::{
@@ -154,7 +157,7 @@ fn encode_uri_component(text: &str) -> String {
         if byte.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&byte) {
             out.push(byte as char);
         } else {
-            out.push_str(&format!("%{byte:02X}"));
+            let _ = write!(out, "%{byte:02X}");
         }
     }
     out

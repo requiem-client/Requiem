@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use requiem_ui::widget::primitives;
 use serde::Deserialize;
 
@@ -376,13 +377,11 @@ fn text(
             "notifications-sticker",
             stickerName = sticker.name.clone()
         )
-        
     } else if let Some(poll) = &extras.poll {
         requiem_i18n::t!(
             "notifications-poll",
             question = poll.question.text.clone()
         )
-        
     } else {
         let content = unparse(state, &message.content, place.guild_id);
         if content.is_empty() {
@@ -416,8 +415,7 @@ fn fallback(message: &Message) -> String {
         return requiem_i18n::t!(
             "notifications-uploaded",
             filename = attachment.filename.clone()
-        )
-        ;
+        );
     }
     String::new()
 }
@@ -454,10 +452,11 @@ pub fn unparse(
             }
             None => tail[..=end].to_string(),
         };
-        shielded.push_str(&format!(
+        let _ = write!(
+            shielded,
             "{PLACEHOLDER_OPEN}{}{PLACEHOLDER_CLOSE}",
-            tokens.len()
-        ));
+            tokens.len(),
+        );
         tokens.push(text);
         rest = &tail[end + 1..];
     }
