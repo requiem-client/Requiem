@@ -44,13 +44,14 @@ pub fn idle_ms() -> Option<u64> {
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
+#[must_use]
 pub fn idle_ms() -> Option<u64> {
     let on_wayland =
         std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty());
     if on_wayland {
-        wayland::idle_ms().or_else(x11::idle_ms)
+        wayland::idle_ms()
     } else {
-        x11::idle_ms().or_else(wayland::idle_ms)
+        x11::idle_ms()
     }
 }
 
@@ -126,57 +127,152 @@ mod x11 {
     }
 }
 
-/// Wayland has no portable idle query; GNOME's compositor answers over D-Bus.
 #[cfg(all(unix, not(target_os = "macos")))]
 mod wayland {
-    use std::process::{
-        Command,
-        Stdio,
+    use std::{
+        sync::{
+            Arc,
+            Mutex,
+            OnceLock,
+        },
+        time::{
+            Duration,
+            Instant,
+        },
     };
 
+    use wayland_client::{
+        Connection,
+        Dispatch,
+        QueueHandle,
+        protocol::{
+            wl_registry,
+            wl_seat,
+        },
+    };
+    use wayland_protocols::ext::idle_notify::v1::client::{
+        ext_idle_notification_v1,
+        ext_idle_notifier_v1,
+    };
+
+    const RECENT_INPUT_MS: u32 = 1500;
+
+    type SharedIdleSince = Arc<Mutex<Option<Instant>>>;
+
+    static WATCH: OnceLock<Option<SharedIdleSince>> = OnceLock::new();
+
     pub fn idle_ms() -> Option<u64> {
-        let output = Command::new("gdbus")
-            .args([
-                "call",
-                "--session",
-                "--dest",
-                "org.gnome.Mutter.IdleMonitor",
-                "--object-path",
-                "/org/gnome/Mutter/IdleMonitor/Core",
-                "--method",
-                "org.gnome.Mutter.IdleMonitor.GetIdletime",
-            ])
-            .stderr(Stdio::null())
-            .output()
+        let idle_since = WATCH
+            .get_or_init(start)
+            .as_ref()?
+            .lock()
+            .ok()?
+            .as_ref()
+            .copied()?;
+        Some(idle_since.elapsed().as_millis() as u64)
+    }
+
+    fn start() -> Option<SharedIdleSince> {
+        let conn = Connection::connect_to_env().ok()?;
+        let (globals, mut queue) =
+            wayland_client::globals::registry_queue_init::<State>(&conn)
+                .ok()?;
+        let handle = queue.handle();
+        let seat: wl_seat::WlSeat = globals.bind(&handle, 1..=2, ()).ok()?;
+        #[allow(clippy::unwrap_used)]
+        let notifier: ext_idle_notifier_v1::ExtIdleNotifierV1 = globals
+            .bind(&handle, 1..=2, ())
+            // guhnome trolled
+            .unwrap();
+        let idle_since = Arc::new(Mutex::new(None));
+        let mut dispatch = State {
+            idle_since: idle_since.clone(),
+        };
+        notifier.get_input_idle_notification(
+            RECENT_INPUT_MS,
+            &seat,
+            &handle,
+            (),
+        );
+        queue.roundtrip(&mut dispatch).ok()?;
+        std::thread::Builder::new()
+            .name("requiem-idle-watch".into())
+            .spawn(move || {
+                let _keep = (seat, notifier);
+                while queue
+                    .blocking_dispatch(&mut dispatch)
+                    .is_ok()
+                {}
+            })
             .ok()?;
-        output
-            .status
-            .success()
-            .then(|| parse_idletime(&String::from_utf8_lossy(&output.stdout)))
-            .flatten()
+        Some(idle_since)
     }
 
-    /// `(uint64 4200,)`
-    fn parse_idletime(reply: &str) -> Option<u64> {
-        reply
-            .split("uint64")
-            .nth(1)?
-            .trim_start()
-            .split(|c: char| !c.is_ascii_digit())
-            .next()?
-            .parse()
-            .ok()
+    struct State {
+        idle_since: SharedIdleSince,
     }
 
-    #[cfg(test)]
-    mod tests {
-        use super::parse_idletime;
+    impl
+        Dispatch<
+            wl_registry::WlRegistry,
+            wayland_client::globals::GlobalListContents,
+        > for State
+    {
+        fn event(
+            _: &mut Self,
+            _: &wl_registry::WlRegistry,
+            _: wl_registry::Event,
+            _: &wayland_client::globals::GlobalListContents,
+            _: &Connection,
+            _: &QueueHandle<Self>,
+        ) {
+        }
+    }
 
-        #[test]
-        fn the_idle_time_is_read_from_gdbus_output() {
-            assert_eq!(parse_idletime("(uint64 4200,)\n"), Some(4200));
-            assert_eq!(parse_idletime("(uint64 0,)"), Some(0));
-            assert_eq!(parse_idletime("Error: no such service"), None);
+    impl Dispatch<wl_seat::WlSeat, ()> for State {
+        fn event(
+            _: &mut Self,
+            _: &wl_seat::WlSeat,
+            _: wl_seat::Event,
+            (): &(),
+            _: &Connection,
+            _: &QueueHandle<Self>,
+        ) {
+        }
+    }
+
+    impl Dispatch<ext_idle_notifier_v1::ExtIdleNotifierV1, ()> for State {
+        fn event(
+            _: &mut Self,
+            _: &ext_idle_notifier_v1::ExtIdleNotifierV1,
+            _: ext_idle_notifier_v1::Event,
+            (): &(),
+            _: &Connection,
+            _: &QueueHandle<Self>,
+        ) {
+        }
+    }
+
+    impl Dispatch<ext_idle_notification_v1::ExtIdleNotificationV1, ()> for State {
+        fn event(
+            state: &mut Self,
+            _: &ext_idle_notification_v1::ExtIdleNotificationV1,
+            event: ext_idle_notification_v1::Event,
+            (): &(),
+            _: &Connection,
+            _: &QueueHandle<Self>,
+        ) {
+            let idle_since = match event {
+                ext_idle_notification_v1::Event::Idled => Some(
+                    Instant::now()
+                        - Duration::from_millis(RECENT_INPUT_MS.into()),
+                ),
+                ext_idle_notification_v1::Event::Resumed => None,
+                _ => return,
+            };
+            if let Ok(mut current) = state.idle_since.lock() {
+                *current = idle_since;
+            }
         }
     }
 }
