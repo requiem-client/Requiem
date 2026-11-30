@@ -8,6 +8,7 @@
   rust-analyzer,
   cargo-nextest,
   tombi,
+  mold,
   glib-networking,
   ...
 }: let
@@ -39,11 +40,16 @@ in
       rust-analyzer
       cargo-nextest
       tombi
+      mold
     ];
 
     env = {
       RUST_SRC_PATH = "${nightlyToolchain}/lib/rustlib/src/rust/library";
       LIBCLANG_PATH = "${lib.getLib libclang}/lib";
+
+      # mild speedup
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS = "-Clink-arg=-fuse-ld=mold";
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS = "-Clink-arg=-fuse-ld=mold";
 
       CARGO_TERM_COLOR = "always";
       RUST_BACKTRACE = "1";
