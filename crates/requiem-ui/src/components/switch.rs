@@ -33,7 +33,7 @@ pub struct SwitchOnChange(pub Rc<dyn Fn(bool)>);
 
 impl<F: Fn(bool) + 'static> From<F> for SwitchOnChange {
     fn from(f: F) -> Self {
-        SwitchOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -92,11 +92,13 @@ impl SwitchProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         switch(self)
     }
 }
 
+#[must_use]
 pub fn switch(props: SwitchProps) -> Node {
     let on = props.state.on;
     let on_change = props.on_change.0;
@@ -153,7 +155,7 @@ pub fn switch(props: SwitchProps) -> Node {
             content: description,
             size: 14.0,
             color: TEXT_SECONDARY,
-            fonts: Some(fonts.clone()),
+            fonts: Some(fonts),
             ..Default::default()
         }));
     }

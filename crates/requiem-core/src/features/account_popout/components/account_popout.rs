@@ -149,7 +149,7 @@ impl AccountPopoutState {
             let hovered = self.hovered.clone();
             self.hover_timer
                 .set(Some(set_timeout(HOVER_LINGER, move || {
-                    hovered.set(false)
+                    hovered.set(false);
                 })));
         }
     }
@@ -163,6 +163,7 @@ impl AccountPopoutState {
     }
 }
 
+#[must_use]
 pub fn build(
     state: &AppState,
     ui: &AccountPopoutState,
@@ -250,7 +251,7 @@ pub fn build(
         .build()
         .child(icon(COPY, TEXT_SECONDARY).class(cls::COPY_ICON));
     let copy = TooltipProps::default()
-        .text(requiem_i18n::t!("account-popout-copy-username").to_string())
+        .text(requiem_i18n::t!("account-popout-copy-username"))
         .state(ui.copy_tooltip.clone())
         .build(copy);
     let copy = div()
@@ -321,12 +322,10 @@ pub fn build(
     let pronouns = profile
         .as_deref()
         .and_then(|p| p.user_profile.as_ref())
-        .map(|m| m.pronouns.clone())
-        .unwrap_or_default();
+        .map_or_default(|m| m.pronouns.clone());
     let bio = profile
         .as_deref()
-        .map(|p| p.user.bio.clone())
-        .unwrap_or_default();
+        .map_or_default(|p| p.user.bio.clone());
     let view = profile_card::ProfileCardView {
         user_id: user.id,
         discriminator: &user.discriminator,
@@ -441,7 +440,7 @@ impl MenuRow {
         self
     }
 
-    fn selected(
+    const fn selected(
         mut self,
         selected: bool,
     ) -> Self {

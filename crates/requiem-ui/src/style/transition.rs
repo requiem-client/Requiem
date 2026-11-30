@@ -36,9 +36,9 @@ impl TransitionProperty {
 
     fn covers(
         self,
-        other: TransitionProperty,
+        other: Self,
     ) -> bool {
-        self == TransitionProperty::All || self == other
+        self == Self::All || self == other
     }
 }
 
@@ -49,15 +49,15 @@ pub enum Easing {
 }
 
 impl Easing {
-    pub const EASE: Easing = Easing::CubicBezier(0.25, 0.1, 0.25, 1.0);
+    pub const EASE: Self = Self::CubicBezier(0.25, 0.1, 0.25, 1.0);
 
     pub(super) fn parse(token: &str) -> Option<Self> {
         Some(match token {
-            "linear" => Easing::Linear,
-            "ease" => Easing::EASE,
-            "ease-in" => Easing::CubicBezier(0.42, 0.0, 1.0, 1.0),
-            "ease-out" => Easing::CubicBezier(0.0, 0.0, 0.58, 1.0),
-            "ease-in-out" => Easing::CubicBezier(0.42, 0.0, 0.58, 1.0),
+            "linear" => Self::Linear,
+            "ease" => Self::EASE,
+            "ease-in" => Self::CubicBezier(0.42, 0.0, 1.0, 1.0),
+            "ease-out" => Self::CubicBezier(0.0, 0.0, 0.58, 1.0),
+            "ease-in-out" => Self::CubicBezier(0.42, 0.0, 0.58, 1.0),
             _ => {
                 let inner = token
                     .strip_prefix("cubic-bezier(")?
@@ -69,28 +69,27 @@ impl Easing {
                 if n.len() != 4 {
                     return None;
                 }
-                Easing::CubicBezier(n[0], n[1], n[2], n[3])
+                Self::CubicBezier(n[0], n[1], n[2], n[3])
             }
         })
     }
 
+    #[must_use]
     pub fn apply(
         self,
         t: f32,
     ) -> f32 {
         let t = t.clamp(0.0, 1.0);
         match self {
-            Easing::Linear => t,
-            Easing::CubicBezier(x1, y1, x2, y2) => {
+            Self::Linear => t,
+            Self::CubicBezier(x1, y1, x2, y2) => {
                 let bez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
-                    3.0 * inv * inv * s * a + 3.0 * inv * s * s * b + s * s * s
+                    (s * s).mul_add(s, (3.0 * inv * s * s).mul_add(b, 3.0 * inv * inv * s * a))
                 };
                 let dbez = |a: f32, b: f32, s: f32| {
                     let inv = 1.0 - s;
-                    3.0 * inv * inv * a
-                        + 6.0 * inv * s * (b - a)
-                        + 3.0 * s * s * (1.0 - b)
+                    (3.0 * s * s).mul_add(1.0 - b, (6.0 * inv * s).mul_add(b - a, 3.0 * inv * inv * a))
                 };
                 let mut s = t;
                 for _ in 0..8 {
@@ -127,6 +126,7 @@ pub struct TransitionSpec {
     pub easing: Easing,
 }
 
+#[must_use]
 pub fn parse(value: &str) -> Vec<TransitionSpec> {
     let value = value.trim();
     if value == "none" {
@@ -223,6 +223,7 @@ pub(super) fn split_tokens(item: &str) -> Vec<&str> {
 }
 
 impl ComputedStyle {
+    #[must_use]
     pub fn transition_for(
         &self,
         property: TransitionProperty,
@@ -281,8 +282,7 @@ fn color_or_clear(
 ) -> Color {
     color.unwrap_or_else(|| {
         other
-            .map(|c| c.with_a(0))
-            .unwrap_or(Color::TRANSPARENT)
+            .map_or(Color::TRANSPARENT, |c| c.with_a(0))
     })
 }
 
@@ -304,7 +304,7 @@ impl NodeTransitions {
                 .opacity
                 .and_then(|a| {
                     a.progress(now)
-                        .map(|t| a.from + (a.to - a.from) * t)
+                        .map(|t| f32::mul_add((a.to - a.from), t, a.from))
                 })
                 .unwrap_or(old_o);
             self.opacity = new
@@ -405,7 +405,7 @@ impl NodeTransitions {
             match a.progress(now) {
                 Some(t) => {
                     running = true;
-                    let o = a.from + (a.to - a.from) * t;
+                    let o = f32::mul_add((a.to - a.from), t, a.from);
                     out.opacity = Some(o).filter(|o| *o < 1.0);
                 }
                 None => self.opacity = None,
@@ -440,6 +440,7 @@ impl NodeTransitions {
         running.then_some(out)
     }
 
+    #[must_use]
     pub fn animates_background(style: &ComputedStyle) -> bool {
         style
             .transition_for(TransitionProperty::BackgroundColor)

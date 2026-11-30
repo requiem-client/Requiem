@@ -26,7 +26,7 @@ pub(crate) fn nearest_offset(
     view: f32,
     padding: f32,
 ) -> f32 {
-    if height > view - padding * 2.0 || top < padding {
+    if height > padding.mul_add(-2.0, view) || top < padding {
         offset + top - padding
     } else if top + height > view - padding {
         offset + top + height - (view - padding)

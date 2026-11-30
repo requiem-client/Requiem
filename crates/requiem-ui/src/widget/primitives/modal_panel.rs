@@ -64,7 +64,8 @@ pub struct ModalPanelWidget {
 }
 
 impl ModalPanelWidget {
-    pub fn new(toggle: ToggleState) -> Self {
+    #[must_use]
+    pub const fn new(toggle: ToggleState) -> Self {
         Self { toggle }
     }
 }
@@ -109,7 +110,7 @@ impl Widget for ModalPanelWidget {
             return None;
         }
         let scale =
-            INITIAL_SCALE + (1.0 - INITIAL_SCALE) * scale_amount(self.toggle);
+            (1.0 - INITIAL_SCALE).mul_add(scale_amount(self.toggle), INITIAL_SCALE);
         Some((open_amount(self.toggle), scale, scale, 0.5))
     }
 
@@ -138,6 +139,7 @@ pub struct ModalBackdropWidget {
 }
 
 impl ModalBackdropWidget {
+    #[must_use]
     pub fn new(toggle: ToggleState) -> Self {
         Self {
             toggle,
@@ -145,6 +147,7 @@ impl ModalBackdropWidget {
         }
     }
 
+    #[must_use]
     pub fn with_on_click(
         mut self,
         on_click: impl FnMut() + 'static,

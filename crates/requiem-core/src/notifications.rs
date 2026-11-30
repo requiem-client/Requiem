@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use requiem_ui::widget::primitives;
 use serde::Deserialize;
 
@@ -18,7 +19,10 @@ use crate::{
     presence::OwnStatus,
     rest::endpoints::relationships,
     sounds::Sound,
-    state::AppState,
+    state::{
+        AppState,
+        DmChannel,
+    },
     ui,
     ui::home,
     utils::{
@@ -40,7 +44,7 @@ pub struct Context {
     pub selected_channel: Option<Id<ChannelMarker>>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notification {
     pub channel_id: Id<ChannelMarker>,
     pub guild_id: Option<Id<GuildMarker>>,
@@ -52,7 +56,7 @@ pub struct Notification {
     pub icon_url: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Nothing,
 
@@ -347,7 +351,7 @@ fn text(
         match state
             .dms
             .find(channel.id)
-            .filter(|dm| dm.is_group())
+            .filter(DmChannel::is_group)
         {
             Some(dm) => {
                 format!("{author_name} ({})", home::dm_title(state, &dm))
@@ -370,19 +374,17 @@ fn text(
     };
 
     let body = if !extras.message_snapshots.is_empty() {
-        requiem_i18n::t!("notifications-forwarded").to_string()
+        requiem_i18n::t!("notifications-forwarded")
     } else if let Some(sticker) = extras.sticker_items.first() {
         requiem_i18n::t!(
             "notifications-sticker",
             stickerName = sticker.name.clone()
         )
-        .to_string()
     } else if let Some(poll) = &extras.poll {
         requiem_i18n::t!(
             "notifications-poll",
             question = poll.question.text.clone()
         )
-        .to_string()
     } else {
         let content = unparse(state, &message.content, place.guild_id);
         if content.is_empty() {
@@ -416,14 +418,14 @@ fn fallback(message: &Message) -> String {
         return requiem_i18n::t!(
             "notifications-uploaded",
             filename = attachment.filename.clone()
-        )
-        .to_string();
+        );
     }
     String::new()
 }
 
 /// The message as plain text for a notification: markdown removed, and mentions, channels
 /// and custom emoji written out as `@Name`, `#channel` and `:name:`.
+#[must_use]
 pub fn unparse(
     state: &AppState,
     content: &str,
@@ -453,10 +455,11 @@ pub fn unparse(
             }
             None => tail[..=end].to_string(),
         };
-        shielded.push_str(&format!(
+        let _ = write!(
+            shielded,
             "{PLACEHOLDER_OPEN}{}{PLACEHOLDER_CLOSE}",
-            tokens.len()
-        ));
+            tokens.len(),
+        );
         tokens.push(text);
         rest = &tail[end + 1..];
     }

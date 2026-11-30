@@ -18,7 +18,7 @@ use crate::Error;
 const MANIFEST: &str =
     "https://updates.discord.com/distributions/app/manifests/latest";
 
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DesktopInfo {
     pub host_version: String,
 
@@ -29,6 +29,7 @@ pub struct DesktopInfo {
 }
 
 impl DesktopInfo {
+    #[must_use]
     pub fn chrome_major(&self) -> Option<u32> {
         self.chrome_version
             .split('.')

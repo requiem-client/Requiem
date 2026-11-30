@@ -300,14 +300,14 @@ pub struct PluginHost {
     db: requiem_db::Db,
     state: Mutex<PersistedState>,
     timers: timers::Timers,
-    me: Weak<PluginHost>,
+    me: Weak<Self>,
 }
 
 impl PluginHost {
     pub fn new(
         root: impl Into<PathBuf>,
         services: Arc<dyn HostServices>,
-    ) -> Result<Arc<PluginHost>, Error> {
+    ) -> Result<Arc<Self>, Error> {
         let root = root.into();
         fs::create_dir_all(&root)
             .map_err(|err| Error::Io(format!("{}: {err}", root.display())))?;
@@ -325,7 +325,7 @@ impl PluginHost {
         root: impl Into<PathBuf>,
         db: requiem_db::Db,
         services: Arc<dyn HostServices>,
-    ) -> Result<Arc<PluginHost>, Error> {
+    ) -> Result<Arc<Self>, Error> {
         let root = root.into();
         fs::create_dir_all(root.join("installed"))
             .map_err(|err| Error::Io(format!("{}: {err}", root.display())))?;
@@ -351,7 +351,7 @@ impl PluginHost {
             .document(STATE_DOCUMENT)
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
-        let host = Arc::new_cyclic(|me: &Weak<PluginHost>| PluginHost {
+        let host = Arc::new_cyclic(|me: &Weak<Self>| Self {
             root,
             db,
             engine,
@@ -363,7 +363,7 @@ impl PluginHost {
             me: me.clone(),
         });
         let installed = fs::read_dir(host.root.join("installed"))
-            .map(|dir| {
+            .map_or_default(|dir| {
                 dir.flatten()
                     .map(|e| e.path())
                     .filter(|p| {
@@ -373,8 +373,7 @@ impl PluginHost {
                             })
                     })
                     .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
+            });
         for dir in installed {
             if let Err(err) = host.load(&dir) {
                 log::error!(target: "plugin", "skipping {}: {err}", dir.display());
@@ -423,7 +422,7 @@ impl PluginHost {
             name: manifest.name.clone(),
             version: manifest.version.clone(),
             description: manifest.description.clone(),
-            authors: manifest.authors.clone(),
+            authors: manifest.authors,
             permissions,
             installed_version: installed.map(|e| e.manifest.version.clone()),
         })
@@ -804,7 +803,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] outgoing hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] outgoing hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -866,7 +865,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] presence hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] presence hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -930,7 +929,7 @@ impl PluginHost {
                     };
                 }
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] notification hook skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] notification hook skipped: {err}", entry.id());
                 }
             }
         }
@@ -1170,7 +1169,7 @@ impl PluginHost {
             match result {
                 Ok(out) if out.len() == len => frame = out,
                 Ok(_) => {
-                    log::debug!(target: "plugin", "[{}] process-audio returned the wrong length", entry.id())
+                    log::debug!(target: "plugin", "[{}] process-audio returned the wrong length", entry.id());
                 }
                 Err(_) => {}
             }
@@ -1392,7 +1391,7 @@ impl PluginHost {
                         .map(|s| (entry.id().to_string(), s)),
                 ),
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] context-menu skipped: {err}", entry.id())
+                    log::warn!(target: "plugin", "[{}] context-menu skipped: {err}", entry.id());
                 }
             }
         }
@@ -1579,8 +1578,7 @@ impl PluginHost {
             (
                 persisted.is_some_and(|p| p.enabled),
                 persisted
-                    .map(|p| p.granted.clone())
-                    .unwrap_or_default(),
+                    .map_or_default(|p| p.granted.clone()),
                 last.filter(|v| *v != manifest.version),
             )
         };

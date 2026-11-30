@@ -38,16 +38,17 @@ pub enum BadgeVariant {
 }
 
 impl BadgeVariant {
+    #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
-            "default" => BadgeVariant::Default,
-            "brand" => BadgeVariant::Brand,
-            "expressive" => BadgeVariant::Expressive,
-            "common" => BadgeVariant::Common,
-            "rare" => BadgeVariant::Rare,
-            "epic" => BadgeVariant::Epic,
-            "mythic" => BadgeVariant::Mythic,
-            "critical" => BadgeVariant::Critical,
+            "default" => Self::Default,
+            "brand" => Self::Brand,
+            "expressive" => Self::Expressive,
+            "common" => Self::Common,
+            "rare" => Self::Rare,
+            "epic" => Self::Epic,
+            "mythic" => Self::Mythic,
+            "critical" => Self::Critical,
             _ => return None,
         })
     }
@@ -71,6 +72,7 @@ crate::builder_fields!(BadgeProps {
 });
 
 impl BadgeProps {
+    #[must_use]
     pub fn build(self) -> Node {
         badge(self)
     }
@@ -84,6 +86,7 @@ const fn rgb(
     Color::from_argb(255, r, g, b)
 }
 
+#[must_use]
 pub fn badge(props: BadgeProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let (class, text_color) = match props.variant {

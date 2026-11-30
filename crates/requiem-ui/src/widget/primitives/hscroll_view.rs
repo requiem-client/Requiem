@@ -41,10 +41,12 @@ pub struct HScrollWidget {
 }
 
 impl HScrollWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
+    #[must_use]
     pub fn with_shared_offset(
         mut self,
         offset: Rc<Cell<f32>>,
@@ -77,7 +79,7 @@ impl Widget for HScrollWidget {
             .max(THUMB_MIN_WIDTH)
             .min(self.viewport_width);
         let travel = self.viewport_width - thumb_width;
-        let thumb_x = rect.x + travel * (self.offset_x / self.max_offset_x);
+        let thumb_x = travel.mul_add(self.offset_x / self.max_offset_x, rect.x);
         let thumb_y = rect.y + rect.height - TRACK_HEIGHT + THUMB_INSET;
 
         let mut paint = Paint::new(
@@ -94,7 +96,7 @@ impl Widget for HScrollWidget {
             thumb_x,
             thumb_y,
             thumb_width,
-            TRACK_HEIGHT - THUMB_INSET * 2.0,
+            THUMB_INSET.mul_add(-2.0, TRACK_HEIGHT),
         );
         canvas.draw_rrect(
             RRect::new_rect_xy(bounds, THUMB_RADIUS, THUMB_RADIUS),

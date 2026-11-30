@@ -41,6 +41,7 @@ pub const RELEASE_CHANNEL: &str = "stable";
 
 pub const CLIENT_BUILD_NUMBER: u32 = 300_000;
 
+#[must_use]
 pub fn client_build_number() -> u32 {
     requiem_asset_store::get()
         .and_then(|store| store.client_info().build_number)
@@ -48,15 +49,14 @@ pub fn client_build_number() -> u32 {
         .unwrap_or(CLIENT_BUILD_NUMBER)
 }
 
+#[must_use]
 pub fn release_channel() -> String {
-    requiem_asset_store::get()
-        .map(|store| {
+    requiem_asset_store::get().map_or_else(|| RELEASE_CHANNEL.to_string(), |store| {
             store
                 .client_info()
                 .release_channel
                 .clone()
         })
-        .unwrap_or_else(|| RELEASE_CHANNEL.to_string())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,13 +68,14 @@ pub enum Platform {
 
 impl Platform {
     /// The OS this build is running on.
-    pub fn host() -> Self {
+    #[must_use]
+    pub const fn host() -> Self {
         if cfg!(target_os = "windows") {
-            Platform::Windows
+            Self::Windows
         } else if cfg!(target_os = "macos") {
-            Platform::MacOs
+            Self::MacOs
         } else {
-            Platform::Linux
+            Self::Linux
         }
     }
 
@@ -82,51 +83,52 @@ impl Platform {
     /// client hints, the TLS profile and the identity it follows. Linux presents as Windows,
     /// since Discord's abuse systems treat Linux clients far more harshly. Anything that
     /// should follow the real OS uses [`Platform::host`].
-    pub fn current() -> Self {
+    #[must_use]
+    pub const fn current() -> Self {
         Self::presented_for(Self::host())
     }
 
-    fn presented_for(host: Self) -> Self {
+    const fn presented_for(host: Self) -> Self {
         match host {
-            Platform::Linux => Platform::Windows,
+            Self::Linux => Self::Windows,
             other => other,
         }
     }
 
-    fn key(self) -> &'static str {
+    const fn key(self) -> &'static str {
         match self {
-            Platform::Windows => "windows",
-            Platform::MacOs => "osx",
-            Platform::Linux => "linux",
+            Self::Windows => "windows",
+            Self::MacOs => "osx",
+            Self::Linux => "linux",
         }
     }
 
-    fn user_agent_os(self) -> &'static str {
+    const fn user_agent_os(self) -> &'static str {
         match self {
-            Platform::Windows => "Windows NT 10.0; Win64; x64",
-            Platform::MacOs => "Macintosh; Intel Mac OS X 10_15_7",
-            Platform::Linux => "X11; Linux x86_64",
+            Self::Windows => "Windows NT 10.0; Win64; x64",
+            Self::MacOs => "Macintosh; Intel Mac OS X 10_15_7",
+            Self::Linux => "X11; Linux x86_64",
         }
     }
 
-    pub(crate) fn client_hint_platform(self) -> &'static str {
+    pub(crate) const fn client_hint_platform(self) -> &'static str {
         match self {
-            Platform::Windows => "\"Windows\"",
-            Platform::MacOs => "\"macOS\"",
-            Platform::Linux => "\"Linux\"",
+            Self::Windows => "\"Windows\"",
+            Self::MacOs => "\"macOS\"",
+            Self::Linux => "\"Linux\"",
         }
     }
 
-    pub(crate) fn wreq(self) -> wreq_util::Platform {
+    pub(crate) const fn wreq(self) -> wreq_util::Platform {
         match self {
-            Platform::Windows => wreq_util::Platform::Windows,
-            Platform::MacOs => wreq_util::Platform::MacOS,
-            Platform::Linux => wreq_util::Platform::Linux,
+            Self::Windows => wreq_util::Platform::Windows,
+            Self::MacOs => wreq_util::Platform::MacOS,
+            Self::Linux => wreq_util::Platform::Linux,
         }
     }
 
     fn has_native_build_number(self) -> bool {
-        self == Platform::Windows
+        self == Self::Windows
     }
 }
 
@@ -189,29 +191,27 @@ fn identity() -> Option<Identity> {
         .and_then(|slot| slot.clone())
 }
 
+#[must_use]
 pub fn host_version() -> String {
-    identity()
-        .map(|i| i.host_version)
-        .unwrap_or_else(|| "0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0".to_string(), |i| i.host_version)
 }
 
+#[must_use]
 pub fn native_build_number() -> Option<u32> {
     identity().and_then(|i| i.native_build_number)
 }
 
+#[must_use]
 pub fn electron_version() -> String {
-    identity()
-        .map(|i| i.electron_version)
-        .unwrap_or_else(|| "0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0".to_string(), |i| i.electron_version)
 }
 
+#[must_use]
 pub fn chrome_version() -> String {
-    identity()
-        .map(|i| i.chrome_version)
-        .unwrap_or_else(|| "0.0.0.0".to_string())
+    identity().map_or_else(|| "0.0.0.0".to_string(), |i| i.chrome_version)
 }
 
-fn profile_for(major: u32) -> Option<wreq_util::Profile> {
+const fn profile_for(major: u32) -> Option<wreq_util::Profile> {
     use wreq_util::Profile::*;
     Some(match major {
         137 => Chrome137,
@@ -231,6 +231,7 @@ fn profile_for(major: u32) -> Option<wreq_util::Profile> {
     })
 }
 
+#[must_use]
 pub fn emulation_profile() -> wreq_util::Profile {
     let major = identity()
         .and_then(|i| i.chrome_major())
@@ -285,7 +286,7 @@ fn parse_cordapi(body: &Value) -> Option<(Identity, Cordapi)> {
             .to_string(),
         native_build_number: properties
             .get("native_build_number")
-            .and_then(|n| n.as_u64())
+            .and_then(Value::as_u64)
             .and_then(|n| u32::try_from(n).ok()),
         electron_version: body["metadata"]["electron_version"]
             .as_str()?
@@ -402,8 +403,7 @@ fn installation_id() -> String {
     }
     let now_ms = SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(DISCORD_EPOCH_MS);
+        .map_or(DISCORD_EPOCH_MS, |d| d.as_millis() as u64);
     let snowflake = ((now_ms.saturating_sub(DISCORD_EPOCH_MS)) << 22) | 4096;
     let mut token_bytes = uuid::Uuid::new_v4()
         .into_bytes()
@@ -427,6 +427,7 @@ pub fn system_locale() -> String {
         .clone()
 }
 
+#[must_use]
 pub fn user_agent() -> String {
     format!(
         "Mozilla/5.0 ({}) AppleWebKit/537.36 (KHTML, like Gecko) discord/{} Chrome/{} Electron/{} Safari/537.36",
@@ -495,11 +496,10 @@ impl SuperProperties {
                 .unwrap_or_else(|| "en-US".to_string())
                 .into(),
         );
-        if Platform::current().has_native_build_number() {
-            if let Some(native) = native_build_number() {
+        if Platform::current().has_native_build_number()
+            && let Some(native) = native_build_number() {
                 map.insert("native_build_number".into(), native.into());
             }
-        }
 
         for key in ["os_arch", "app_arch"] {
             if map.contains_key(key) {
@@ -509,6 +509,7 @@ impl SuperProperties {
         Self(map)
     }
 
+    #[must_use]
     pub fn mobile_like() -> Self {
         let mut map = Self::desktop_like().0;
         for key in [
@@ -534,6 +535,7 @@ impl SuperProperties {
         Self(map)
     }
 
+    #[must_use]
     pub fn system_locale(&self) -> &str {
         self.0
             .get("system_locale")
@@ -541,6 +543,7 @@ impl SuperProperties {
             .unwrap_or("en-US")
     }
 
+    #[must_use]
     pub fn to_header_value(&self) -> String {
         let json = serde_json::to_vec(&self.with_live_state())
             .expect("SuperProperties always serializes");
@@ -645,6 +648,7 @@ fn fallback_desktop_properties() -> Map {
     map
 }
 
+#[must_use]
 pub fn api_headers(
     origin: &str,
     super_properties: &SuperProperties,

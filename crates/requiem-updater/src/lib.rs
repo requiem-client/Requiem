@@ -14,7 +14,8 @@ pub use requiem_update::{
     fingerprint,
 };
 
-pub fn current_target() -> &'static str {
+#[must_use]
+pub const fn current_target() -> &'static str {
     if cfg!(all(windows, target_arch = "x86_64")) {
         "windows-x64"
     } else if cfg!(all(windows, target_arch = "aarch64")) {

@@ -92,6 +92,7 @@ pub enum FileKind {
     Unknown,
 }
 
+#[must_use]
 pub fn file_kind(filename: &str) -> FileKind {
     let name = filename.to_lowercase();
     let ends = |exts: &[&str]| {
@@ -194,7 +195,8 @@ pub fn file_kind(filename: &str) -> FileKind {
     }
 }
 
-pub fn icon_asset(kind: FileKind) -> Option<&'static str> {
+#[must_use]
+pub const fn icon_asset(kind: FileKind) -> Option<&'static str> {
     Some(match kind {
         FileKind::Image => return None,
         FileKind::Video => "file_icon/video",
@@ -219,6 +221,7 @@ thread_local! {
     static ICONS: RefCell<HashMap<FileKind, Option<Image>>> = RefCell::new(HashMap::new());
 }
 
+#[must_use]
 pub fn icon_image(kind: FileKind) -> Option<Image> {
     ICONS.with(|icons| {
         icons
@@ -232,6 +235,7 @@ pub fn icon_image(kind: FileKind) -> Option<Image> {
     })
 }
 
+#[must_use]
 pub fn card_icon(kind: FileKind) -> Option<Image> {
     icon_image(if kind == FileKind::Image {
         FileKind::Unknown
@@ -299,7 +303,7 @@ pub struct PendingUpload {
     pub created_ms: i64,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FailureNotice {
     pub id: u64,
     pub channel: Id<ChannelMarker>,
@@ -309,7 +313,7 @@ pub struct FailureNotice {
     pub time: String,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct AddResult {
     pub added: usize,
 
@@ -335,6 +339,7 @@ pub struct AttachmentsBackend {
 }
 
 impl AttachmentsBackend {
+    #[must_use]
     pub fn inert() -> Self {
         Self {
             pick_files: Rc::new(|_| {}),
@@ -381,6 +386,7 @@ pub struct AttachmentsState {
 }
 
 impl AttachmentsState {
+    #[must_use]
     pub fn new(backend: AttachmentsBackend) -> Self {
         Self {
             pending: signal(HashMap::new()),
@@ -406,6 +412,7 @@ impl AttachmentsState {
         }
     }
 
+    #[must_use]
     pub fn inert() -> Self {
         Self::new(AttachmentsBackend::inert())
     }
@@ -416,6 +423,7 @@ impl AttachmentsState {
         id
     }
 
+    #[must_use]
     pub fn count(
         &self,
         channel: Id<ChannelMarker>,
@@ -424,6 +432,7 @@ impl AttachmentsState {
             .with_untracked(|all| all.get(&channel).map_or(0, Vec::len))
     }
 
+    #[must_use]
     pub fn add_paths(
         &self,
         channel: Id<ChannelMarker>,
@@ -488,7 +497,7 @@ impl AttachmentsState {
             self.pending.update(|all| {
                 all.entry(channel)
                     .or_default()
-                    .extend(added)
+                    .extend(added);
             });
         }
         result
@@ -681,7 +690,7 @@ impl AttachmentsState {
                 sent: 0,
                 total,
                 created_ms,
-            })
+            });
         });
         Some((nonce, uploads))
     }
@@ -733,6 +742,7 @@ impl AttachmentsState {
         }
     }
 
+    #[must_use]
     pub fn cancelled(
         &self,
         nonce: u64,
@@ -741,6 +751,7 @@ impl AttachmentsState {
             .map(|u| (u.channel, u.content))
     }
 
+    #[must_use]
     pub fn failed(
         &self,
         nonce: u64,
@@ -828,6 +839,7 @@ use crate::ui::{
 const MEDIA_WIDTH: f32 = 200.0;
 const MEDIA_HEIGHT: f32 = 174.0;
 
+#[must_use]
 pub fn thumbnail_size(
     image_width: f32,
     image_height: f32,
@@ -907,6 +919,7 @@ impl TrayViewer {
     }
 }
 
+#[must_use]
 pub fn build_tray(
     state: &AttachmentsState,
     channel: Id<ChannelMarker>,
@@ -941,6 +954,7 @@ pub fn build_tray(
     })
 }
 
+#[must_use]
 pub fn paste_from_clipboard(
     state: &AttachmentsState,
     channel: Id<ChannelMarker>,
@@ -993,6 +1007,7 @@ fn write_pasted_png(
     Some(path)
 }
 
+#[must_use]
 pub fn build_drop_overlay(
     state: &AttachmentsState,
     channel_name: Option<String>,
@@ -1006,13 +1021,13 @@ pub fn build_drop_overlay(
 
         let title = match (&channel_name, state.shift_held.get()) {
             (_, true) => {
-                requiem_i18n::t!("attachments-insta-upload-mode").to_string()
+                requiem_i18n::t!("attachments-insta-upload-mode")
             }
             (Some(name), false) => {
                 requiem_i18n::t!("attachments-upload-to-channel", name = name)
             }
             (None, false) => {
-                requiem_i18n::t!("attachments-upload-to").to_string()
+                requiem_i18n::t!("attachments-upload-to")
             }
         };
         let white = Color::WHITE;
@@ -1072,6 +1087,7 @@ pub fn build_drop_overlay(
     .bind_class(idle, "", css::DROP_OVERLAY_HOST_IDLE)
 }
 
+#[must_use]
 pub fn spoiler_pill() -> Node {
     let label = TextProps::new(requiem_i18n::t!("common-spoiler"), 15.0_f32)
         .line_height(15.0_f32)
@@ -1245,6 +1261,7 @@ fn build_card(
         .child(inner)
 }
 
+#[must_use]
 pub fn build_modify_modal(
     state: &AttachmentsState,
     open: ToggleState,
@@ -1310,7 +1327,7 @@ pub fn build_modify_modal(
         }
     };
     let filename = FormItemProps::default()
-        .title(requiem_i18n::t!("attachments-filename").to_string())
+        .title(requiem_i18n::t!("attachments-filename"))
         .children(input(
             state.modify.filename.borrow().clone(),
             "",
@@ -1329,7 +1346,7 @@ pub fn build_modify_modal(
             FormItemProps::default()
                 .title(
                     requiem_i18n::t!("attachments-description-alt-text")
-                        .to_string(),
+                        ,
                 )
                 .children(input(
                     state
@@ -1353,7 +1370,7 @@ pub fn build_modify_modal(
                 .track(state.modify.spoiler.get()),
             move |on: bool| draft.set(on),
         )
-        .label(requiem_i18n::t!("attachments-mark-as-spoiler").to_string())
+        .label(requiem_i18n::t!("attachments-mark-as-spoiler"))
         .build()
     };
     let body = StackProps::vertical()
@@ -1369,14 +1386,14 @@ pub fn build_modify_modal(
     };
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("attachments-cancel").to_string())
+        .label(requiem_i18n::t!("attachments-cancel"))
         .on_click(close.clone())
         .build();
     let save = {
         let state = state.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("attachments-save").to_string())
+            .label(requiem_i18n::t!("attachments-save"))
             .on_click(move || state.save_modify())
             .build()
     };
@@ -1392,6 +1409,7 @@ pub fn build_modify_modal(
     Some(node)
 }
 
+#[must_use]
 pub fn build_too_many_modal(
     state: &AttachmentsState,
     open: ToggleState,
@@ -1463,17 +1481,17 @@ mod tests {
             send: Rc::new(move |_, nonce, content, files| {
                 sends
                     .borrow_mut()
-                    .push(format!("send {nonce} {content:?} {}", files.len()))
+                    .push(format!("send {nonce} {content:?} {}", files.len()));
             }),
             cancel: Rc::new(move |nonce| {
                 cancels
                     .borrow_mut()
-                    .push(format!("cancel {nonce}"))
+                    .push(format!("cancel {nonce}"));
             }),
             delete_upload: Rc::new(move |name| {
                 deletes
                     .borrow_mut()
-                    .push(format!("delete {name}"))
+                    .push(format!("delete {name}"));
             }),
         };
         (AttachmentsState::new(backend), log)

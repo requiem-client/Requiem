@@ -65,6 +65,7 @@ pub fn previous_guild() -> Option<GuildId> {
     PREVIOUS_GUILD.with(Cell::get)
 }
 
+#[must_use]
 pub fn channel_for_guild(
     state: &AppState,
     guild_id: GuildId,
@@ -78,6 +79,7 @@ pub fn channel_for_guild(
         .or_else(|| super::default_channel(state, Some(guild_id)).map(|c| c.id))
 }
 
+#[must_use]
 pub fn guild_ids(state: &AppState) -> Vec<GuildId> {
     state
         .guilds
@@ -85,6 +87,7 @@ pub fn guild_ids(state: &AppState) -> Vec<GuildId> {
         .with_untracked(|guilds| guilds.iter().map(|g| g.id).collect())
 }
 
+#[must_use]
 pub fn guild_channels(
     state: &AppState,
     guild_id: GuildId,
@@ -127,6 +130,7 @@ pub fn guild_channels(
         })
 }
 
+#[must_use]
 pub fn dm_channels(state: &AppState) -> Vec<ChannelId> {
     state
         .dms
@@ -140,6 +144,7 @@ pub enum Place {
     Guild(GuildId),
 }
 
+#[must_use]
 pub fn place(
     state: &AppState,
     selected: Option<ChannelId>,
@@ -160,6 +165,7 @@ fn channels_of(
     }
 }
 
+#[must_use]
 pub fn step_channel(
     state: &AppState,
     selected: Option<ChannelId>,
@@ -214,6 +220,7 @@ pub fn find_channel_where(
         .find(|id| wanted(*id) && Some(*id) != selected)
 }
 
+#[must_use]
 pub fn next_unread(
     state: &AppState,
     selected: Option<ChannelId>,
@@ -225,6 +232,7 @@ pub fn next_unread(
     })
 }
 
+#[must_use]
 pub fn next_mention(
     state: &AppState,
     selected: Option<ChannelId>,
@@ -235,6 +243,7 @@ pub fn next_mention(
     })
 }
 
+#[must_use]
 pub fn step_guild(
     state: &AppState,
     selected: Option<ChannelId>,

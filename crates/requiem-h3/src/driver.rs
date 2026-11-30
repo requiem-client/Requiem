@@ -154,7 +154,7 @@ impl Driver {
                             DatagramEvent::ConnectionEvent(handle, event)
                                 if handle == self.handle =>
                             {
-                                self.conn.handle_event(event)
+                                self.conn.handle_event(event);
                             }
                             DatagramEvent::Response(transmit) => {
                                 let _ = self.socket.try_send_to(

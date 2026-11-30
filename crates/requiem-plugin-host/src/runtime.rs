@@ -25,6 +25,7 @@ use std::{
     },
 };
 
+use serde_json::Value as JValue;
 use wasmtime::{
     Config,
     Engine,
@@ -491,7 +492,7 @@ fn size_url(
 }
 
 fn snowflake(
-    json: &serde_json::Value,
+    json: &JValue,
     key: &str,
 ) -> Option<u64> {
     let value = json.get(key)?;
@@ -501,10 +502,10 @@ fn snowflake(
 }
 
 fn sid_opt<T>(id: Option<Id<T>>) -> Option<Snowflake> {
-    id.map(|id| id.get())
+    id.map(Id::get)
 }
 
-fn hid<T>(id: Snowflake) -> Id<T> {
+const fn hid<T>(id: Snowflake) -> Id<T> {
     Id::new(id)
 }
 
@@ -515,7 +516,7 @@ fn hid_opt<T>(id: Option<Snowflake>) -> Option<Id<T>> {
 fn sids<T: Copy>(ids: &[Id<T>]) -> Vec<Snowflake> {
     ids.iter()
         .copied()
-        .map(|id| id.get())
+        .map(Id::get)
         .collect()
 }
 
@@ -631,8 +632,7 @@ impl wit::timers::Host for State {
     fn now(&mut self) -> i64 {
         SystemTime::now()
             .duration_since(time::UNIX_EPOCH)
-            .map(|d| d.as_millis() as i64)
-            .unwrap_or_default()
+            .map_or_default(|d| d.as_millis() as i64)
     }
     fn monotonic(&mut self) -> u64 {
         timers::monotonic_ms()
@@ -1377,7 +1377,7 @@ impl State {
 
 impl wit::client::Host for State {
     fn info(&mut self) -> Json {
-        let mut info: serde_json::Value =
+        let mut info: JValue =
             serde_json::from_str(&self.services.client_info())
                 .unwrap_or_else(|_| serde_json::json!({}));
         info["api"] =
@@ -1693,37 +1693,35 @@ fn send_options(options: &str) -> Result<SendOptions, WitError> {
     if options.trim().is_empty() {
         return Ok(SendOptions::default());
     }
-    let json: serde_json::Value = serde_json::from_str(options)
+    let json: JValue = serde_json::from_str(options)
         .map_err(|err| invalid(format!("options aren't JSON: {err}")))?;
     let strings = |key: &str| {
         json.get(key)
             .and_then(|v| v.as_array())
-            .map(|a| {
+            .map_or_default(|a| {
                 a.iter()
                     .filter_map(|s| s.as_str().map(str::to_string))
                     .collect()
             })
-            .unwrap_or_default()
     };
     Ok(SendOptions {
         reply_to: snowflake(&json, "reply-to"),
         reply_mention: json
             .get("reply-mention")
-            .and_then(|v| v.as_bool())
+            .and_then(JValue::as_bool)
             .unwrap_or(true),
         flags: strings("flags"),
         sticker_ids: json
             .get("sticker-ids")
             .and_then(|v| v.as_array())
-            .map(|a| {
+            .map_or_default(|a| {
                 a.iter()
                     .filter_map(|v| {
                         v.as_u64()
                             .or_else(|| v.as_str()?.parse().ok())
                     })
                     .collect()
-            })
-            .unwrap_or_default(),
+            }),
     })
 }
 
@@ -1746,7 +1744,7 @@ impl wit::actions::Host for State {
                 Vec::new(),
                 options,
             )
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn send_files(
@@ -1762,7 +1760,7 @@ impl wit::actions::Host for State {
         let options = send_options(&options)?;
         self.services
             .send_message(&self.id(), hid(channel_id), &content, files, options)
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn edit_message(
@@ -1866,7 +1864,7 @@ impl wit::actions::Host for State {
         self.need("ui.local-messages")?;
         self.services
             .add_local_message(&self.id(), hid(channel_id), &content)
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn remove_local_message(
@@ -1898,7 +1896,7 @@ impl wit::actions::Host for State {
         }
         self.services
             .open_dm(&self.id(), hid(user_id))
-            .map(|id| id.get())
+            .map(Id::get)
             .map_err(wit_error)
     }
     fn copy_to_clipboard(
@@ -2391,7 +2389,7 @@ impl wit::tweaks::Host for State {
         {
             return Err(invalid(format!("no tweak `{name}` in this client")));
         }
-        serde_json::from_str::<serde_json::Value>(&value)
+        serde_json::from_str::<JValue>(&value)
             .map_err(|err| invalid(format!("value isn't JSON: {err}")))?;
         self.services
             .set_tweak(&self.id(), &name, Some(&value))
@@ -3518,7 +3516,7 @@ impl wit::ui::Host for State {
     fn known_components(&mut self) -> Vec<String> {
         KNOWN_COMPONENTS
             .iter()
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect()
     }
     fn image_from_bytes(
@@ -3716,7 +3714,7 @@ impl wit::ui::HostViewBuilder for State {
                     node.props.insert(name, value);
                 }
                 Err(_) => {
-                    log::debug!(target: "plugin", "[{plugin}] prop `{name}` isn't JSON: {json_value}")
+                    log::debug!(target: "plugin", "[{plugin}] prop `{name}` isn't JSON: {json_value}");
                 }
             }
         }
@@ -3803,7 +3801,7 @@ impl wit::slots::Host for State {
         view::KNOWN_ITEM_SLOTS
             .iter()
             .chain(view::KNOWN_CONTENT_SLOTS)
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect()
     }
 }

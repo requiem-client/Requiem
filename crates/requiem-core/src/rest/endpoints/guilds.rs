@@ -77,6 +77,7 @@ pub struct RoleEdit {
 }
 
 impl RoleEdit {
+    #[must_use]
     pub fn of(role: &Role) -> Self {
         Self {
             name: role.name.clone(),
@@ -168,7 +169,7 @@ pub async fn add_role_members(
     role_id: Id<marker::RoleMarker>,
     member_ids: &[Id<marker::UserMarker>],
 ) -> Result<(), String> {
-    let body = serde_json::json!({ "member_ids": member_ids.iter().map(|id| id.to_string()).collect::<Vec<_>>() });
+    let body = serde_json::json!({ "member_ids": member_ids.iter().map(ToString::to_string).collect::<Vec<_>>() });
     http.request_with_json(
         "PATCH /guilds/:id/roles/:id/members",
         wreq::Method::PATCH,

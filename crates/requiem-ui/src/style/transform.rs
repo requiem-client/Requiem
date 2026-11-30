@@ -9,7 +9,7 @@ pub struct Transform {
 }
 
 impl Transform {
-    pub const IDENTITY: Transform = Transform {
+    pub const IDENTITY: Self = Self {
         scale_x: 1.0,
         scale_y: 1.0,
         translate_x: 0.0,
@@ -17,13 +17,14 @@ impl Transform {
         rotate_deg: 0.0,
     };
 
+    #[must_use]
     pub fn lerp(
-        a: Transform,
-        b: Transform,
+        a: Self,
+        b: Self,
         t: f32,
-    ) -> Transform {
-        let l = |x: f32, y: f32| x + (y - x) * t;
-        Transform {
+    ) -> Self {
+        let l = |x: f32, y: f32| (y - x).mul_add(t, x);
+        Self {
             scale_x: l(a.scale_x, b.scale_x),
             scale_y: l(a.scale_y, b.scale_y),
             translate_x: l(a.translate_x, b.translate_x),
@@ -32,6 +33,7 @@ impl Transform {
         }
     }
 
+    #[must_use]
     pub fn is_identity(&self) -> bool {
         *self == Self::IDENTITY
     }
@@ -71,8 +73,8 @@ pub fn parse(value: &str) -> Option<Transform> {
     let translate = |t: &mut Transform, x: f32, y: f32| {
         let (x, y) = (x * t.scale_x, y * t.scale_y);
         let (sin, cos) = t.rotate_deg.to_radians().sin_cos();
-        t.translate_x += x * cos - y * sin;
-        t.translate_y += x * sin + y * cos;
+        t.translate_x += f32::mul_add(y, -sin, x * cos);
+        t.translate_y += f32::mul_add(y, cos, x * sin);
     };
     let mut rest = value;
     while !rest.is_empty() {
@@ -116,6 +118,7 @@ pub fn parse(value: &str) -> Option<Transform> {
     Some(t)
 }
 
+#[must_use]
 pub fn parse_origin(value: &str) -> Option<(f32, f32)> {
     fn frac(s: &str) -> Option<(f32, Option<bool>)> {
         Some(match s {

@@ -52,6 +52,7 @@ impl ControlItemProps {
         }
     }
 
+    #[must_use]
     pub fn on_click(
         mut self,
         on_click: impl Fn() + 'static,
@@ -60,11 +61,13 @@ impl ControlItemProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         control_item(self)
     }
 }
 
+#[must_use]
 pub fn control_item(props: ControlItemProps) -> Node {
     let fonts = font_system::resolve(None);
     let mut content =
@@ -133,11 +136,13 @@ pub struct AccordionProps {
 }
 
 impl AccordionProps {
+    #[must_use]
     pub fn build(self) -> Node {
         accordion(self)
     }
 }
 
+#[must_use]
 pub fn accordion(props: AccordionProps) -> Node {
     let toggle = props.on_toggle;
     let chevron = Node::new(

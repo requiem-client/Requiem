@@ -185,7 +185,7 @@ unsafe extern "C" fn add_handshake_data(
     1
 }
 
-unsafe extern "C" fn flush_flight(_ssl: *mut btls_sys::SSL) -> c_int {
+const unsafe extern "C" fn flush_flight(_ssl: *mut btls_sys::SSL) -> c_int {
     1
 }
 
@@ -215,12 +215,10 @@ impl Shared {
     ) {
         if let (Some(read), Some(write)) =
             (&self.read[level], &self.write[level])
-        {
-            if let Some(keys) = keys_from_secrets(write, read) {
+            && let Some(keys) = keys_from_secrets(write, read) {
                 self.events
                     .push_back(Event::Keys(Box::new(keys)));
             }
-        }
     }
 }
 
@@ -290,27 +288,25 @@ impl Session {
         // SAFETY: `self.raw()` is the live SSL owned by this session and the out-pointers are valid
         // locals.
         unsafe {
-            btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len)
+            btls_sys::SSL_get0_alpn_selected(self.raw(), &mut data, &mut len);
         };
-        (!data.is_null() && len > 0)
+        (!data.is_null() && len > 0).then(|| {
             // SAFETY: when `data` is non-null BoringSSL returns `len` bytes owned by the SSL, valid
             // until the next SSL call; they are copied out before then.
-            .then(|| {
-                unsafe { slice::from_raw_parts(data, len as usize) }.to_vec()
-            })
+            unsafe { slice::from_raw_parts(data, len as usize) }.to_vec()
+        })
     }
 
     fn fail(&self) -> TransportError {
-        if env::var_os("H3_DEBUG").is_some() {
-            if let Some(chain) = self.ssl.peer_cert_chain() {
+        if env::var_os("H3_DEBUG").is_some()
+            && let Some(chain) = self.ssl.peer_cert_chain() {
                 for cert in chain {
                     let name = |n: &x509::X509NameRef| {
                         n.entries()
                             .map(|e| {
                                 e.data()
                                     .as_utf8()
-                                    .map(|s| s.to_string())
-                                    .unwrap_or_default()
+                                    .map_or_default(|s| s.to_string())
                             })
                             .collect::<Vec<_>>()
                             .join("/")
@@ -322,7 +318,6 @@ impl Session {
                     );
                 }
             }
-        }
         TransportError {
             code: TransportErrorCode::crypto(self.shared.alert.unwrap_or(80)),
             frame: None,
@@ -444,7 +439,7 @@ impl crypto::Session for Session {
                 self.raw(),
                 &mut data,
                 &mut len,
-            )
+            );
         };
         if data.is_null() || len == 0 {
             return Ok(self.remembered);
@@ -605,6 +600,7 @@ fn expand_label(
         .expect("fill");
 }
 
+#[must_use]
 pub fn initial_keys(
     dst_cid: &ConnectionId,
     side: Side,
@@ -631,6 +627,7 @@ pub fn initial_keys(
     keys_from_secrets(&local, &remote).expect("initial keys")
 }
 
+#[must_use]
 pub fn keys_for_secret(
     secret: &[u8]
 ) -> Option<(Box<dyn HeaderKey>, Box<dyn PacketKey>)> {

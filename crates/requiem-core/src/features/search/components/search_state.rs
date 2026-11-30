@@ -1,5 +1,6 @@
 use std::{
     cell::RefCell,
+    fmt::Write as _,
     ops::Range,
     rc::Rc,
 };
@@ -51,123 +52,122 @@ pub enum FilterKind {
 }
 
 impl FilterKind {
-    pub const SUGGESTED: [FilterKind; 4] = [
-        FilterKind::From,
-        FilterKind::In,
-        FilterKind::Has,
-        FilterKind::Mentions,
+    pub const SUGGESTED: [Self; 4] =
+        [Self::From, Self::In, Self::Has, Self::Mentions];
+
+    pub const ALL: [Self; 9] = [
+        Self::From,
+        Self::In,
+        Self::Mentions,
+        Self::Has,
+        Self::Before,
+        Self::During,
+        Self::After,
+        Self::Pinned,
+        Self::AuthorType,
     ];
 
-    pub const ALL: [FilterKind; 9] = [
-        FilterKind::From,
-        FilterKind::In,
-        FilterKind::Mentions,
-        FilterKind::Has,
-        FilterKind::Before,
-        FilterKind::During,
-        FilterKind::After,
-        FilterKind::Pinned,
-        FilterKind::AuthorType,
-    ];
-
-    pub fn keyword(self) -> &'static str {
+    #[must_use]
+    pub const fn keyword(self) -> &'static str {
         match self {
-            FilterKind::From => "from",
-            FilterKind::In => "in",
-            FilterKind::Mentions => "mentions",
-            FilterKind::Has => "has",
-            FilterKind::Before => "before",
-            FilterKind::During => "during",
-            FilterKind::After => "after",
-            FilterKind::Pinned => "pinned",
-            FilterKind::AuthorType => "author_type",
+            Self::From => "from",
+            Self::In => "in",
+            Self::Mentions => "mentions",
+            Self::Has => "has",
+            Self::Before => "before",
+            Self::During => "during",
+            Self::After => "after",
+            Self::Pinned => "pinned",
+            Self::AuthorType => "author_type",
         }
     }
 
+    #[must_use]
     pub fn from_keyword(word: &str) -> Option<Self> {
-        FilterKind::ALL
+        Self::ALL
             .into_iter()
             .find(|k| k.keyword().eq_ignore_ascii_case(word))
     }
 
+    #[must_use]
     pub fn title(self) -> String {
         match self {
-            FilterKind::From => {
+            Self::From => {
                 requiem_i18n::t!("search-state-from-a-specific-user")
             }
-            FilterKind::In => {
+            Self::In => {
                 requiem_i18n::t!("search-state-sent-in-a-specific-channel")
             }
-            FilterKind::Has => requiem_i18n::t!(
+            Self::Has => requiem_i18n::t!(
                 "search-state-includes-a-specific-type-of-data"
             ),
-            FilterKind::Mentions => {
+            Self::Mentions => {
                 requiem_i18n::t!("search-state-mentions-a-specific-user")
             }
-            FilterKind::Before => {
+            Self::Before => {
                 requiem_i18n::t!("search-state-before-a-specific-date")
             }
-            FilterKind::During => {
+            Self::During => {
                 requiem_i18n::t!("search-state-during-a-specific-date")
             }
-            FilterKind::After => {
+            Self::After => {
                 requiem_i18n::t!("search-state-after-a-specific-date")
             }
-            FilterKind::Pinned => {
+            Self::Pinned => {
                 requiem_i18n::t!("search-state-pinned-messages")
             }
-            FilterKind::AuthorType => {
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-from-a-type-of-author")
             }
         }
     }
 
+    #[must_use]
     pub fn hint(self) -> String {
         match self {
-            FilterKind::From | FilterKind::Mentions => {
+            Self::From | Self::Mentions => {
                 requiem_i18n::t!("search-state-hint-user")
             }
-            FilterKind::In => requiem_i18n::t!("search-state-hint-channel"),
-            FilterKind::Has => {
+            Self::In => requiem_i18n::t!("search-state-hint-channel"),
+            Self::Has => {
                 requiem_i18n::t!("search-state-link-embed-or-file")
             }
-            FilterKind::Before | FilterKind::During | FilterKind::After => {
+            Self::Before | Self::During | Self::After => {
                 requiem_i18n::t!("search-state-hint-date")
             }
-            FilterKind::Pinned => {
+            Self::Pinned => {
                 requiem_i18n::t!("search-state-true-or-false")
             }
-            FilterKind::AuthorType => {
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-user-bot-or-webhook")
             }
         }
     }
 
+    #[must_use]
     pub fn group_label(self) -> String {
         match self {
-            FilterKind::From => requiem_i18n::t!("search-state-from-user"),
-            FilterKind::In => requiem_i18n::t!("search-state-in-channel"),
-            FilterKind::Mentions => {
+            Self::From => requiem_i18n::t!("search-state-from-user"),
+            Self::In => requiem_i18n::t!("search-state-in-channel"),
+            Self::Mentions => {
                 requiem_i18n::t!("search-state-mentions-user")
             }
-            FilterKind::Has => {
+            Self::Has => {
                 requiem_i18n::t!("search-state-message-contains")
             }
-            FilterKind::Before => requiem_i18n::t!("search-state-before-date"),
-            FilterKind::During => requiem_i18n::t!("search-state-during-date"),
-            FilterKind::After => requiem_i18n::t!("search-state-after-date"),
-            FilterKind::Pinned => requiem_i18n::t!("search-state-pinned"),
-            FilterKind::AuthorType => {
+            Self::Before => requiem_i18n::t!("search-state-before-date"),
+            Self::During => requiem_i18n::t!("search-state-during-date"),
+            Self::After => requiem_i18n::t!("search-state-after-date"),
+            Self::Pinned => requiem_i18n::t!("search-state-pinned"),
+            Self::AuthorType => {
                 requiem_i18n::t!("search-state-author-type")
             }
         }
     }
 
-    pub fn is_date(self) -> bool {
-        matches!(
-            self,
-            FilterKind::Before | FilterKind::During | FilterKind::After
-        )
+    #[must_use]
+    pub const fn is_date(self) -> bool {
+        matches!(self, Self::Before | Self::During | Self::After)
     }
 }
 
@@ -211,6 +211,7 @@ impl Query {
             .collect()
     }
 
+    #[must_use]
     pub fn content(&self) -> String {
         let mut parts: Vec<&str> = self
             .segments
@@ -238,10 +239,12 @@ impl Query {
         })
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.segments.is_empty() && self.text.trim().is_empty()
     }
 
+    #[must_use]
     pub fn params(&self) -> SearchParams {
         let mut params = SearchParams {
             content: self.content(),
@@ -266,7 +269,7 @@ impl Query {
                     .author_types
                     .push(answer.value.clone()),
                 FilterKind::Pinned => {
-                    params.pinned = Some(answer.value == "true")
+                    params.pinned = Some(answer.value == "true");
                 }
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
                     let Some((start, end)) = day_bounds_ms(&answer.value)
@@ -275,10 +278,10 @@ impl Query {
                     };
                     match token.kind {
                         FilterKind::Before => {
-                            params.max_id = Some(snowflake_at(start))
+                            params.max_id = Some(snowflake_at(start));
                         }
                         FilterKind::After => {
-                            params.min_id = Some(snowflake_at(end))
+                            params.min_id = Some(snowflake_at(end));
                         }
                         _ => {
                             params.min_id = Some(snowflake_at(start));
@@ -488,7 +491,7 @@ pub fn popout_rows(
             Vec::new()
         } else {
             vec![PopoutRow::Header {
-                label: kind.group_label().to_string(),
+                label: kind.group_label(),
                 clear_history: false,
             }]
         };
@@ -511,8 +514,7 @@ pub fn popout_rows(
         }));
         rows.push(PopoutRow::Item(PopoutItem {
             icon: RowIcon::More,
-            title: requiem_i18n::t!("search-state-add-search-filters")
-                .to_string(),
+            title: requiem_i18n::t!("search-state-add-search-filters"),
             title_suffix: None,
             subtitle: None,
             avatar: None,
@@ -522,7 +524,7 @@ pub fn popout_rows(
         let mut group = |kind: FilterKind, items: Vec<PopoutItem>| {
             if !items.is_empty() {
                 rows.push(PopoutRow::Header {
-                    label: kind.group_label().to_string(),
+                    label: kind.group_label(),
                     clear_history: false,
                 });
                 rows.extend(items.into_iter().map(PopoutRow::Item));
@@ -562,18 +564,15 @@ pub fn popout_rows(
     }
 
     rows.push(PopoutRow::Header {
-        label: requiem_i18n::t!("search-state-filters").to_string(),
+        label: requiem_i18n::t!("search-state-filters"),
         clear_history: false,
     });
     for kind in FilterKind::SUGGESTED {
         rows.push(PopoutRow::Item(PopoutItem {
             icon: RowIcon::Filter(kind),
-            title: kind.title().to_string(),
+            title: kind.title(),
             title_suffix: None,
-            subtitle: Some((
-                format!("{}:", kind.keyword()),
-                kind.hint().to_string(),
-            )),
+            subtitle: Some((format!("{}:", kind.keyword()), kind.hint())),
             avatar: None,
             query: None,
             action: ItemAction::AddFilter(kind),
@@ -581,12 +580,11 @@ pub fn popout_rows(
     }
     rows.push(PopoutRow::Item(PopoutItem {
         icon: RowIcon::More,
-        title: requiem_i18n::t!("search-state-more-filters").to_string(),
+        title: requiem_i18n::t!("search-state-more-filters"),
         title_suffix: None,
         subtitle: Some((
             String::new(),
-            requiem_i18n::t!("search-state-dates-author-type-and-more")
-                .to_string(),
+            requiem_i18n::t!("search-state-dates-author-type-and-more"),
         )),
         avatar: None,
         query: None,
@@ -595,7 +593,7 @@ pub fn popout_rows(
     if !history.is_empty() {
         rows.push(PopoutRow::Divider);
         rows.push(PopoutRow::Header {
-            label: requiem_i18n::t!("search-state-history").to_string(),
+            label: requiem_i18n::t!("search-state-history"),
             clear_history: true,
         });
         for (i, query) in history.iter().enumerate() {
@@ -624,7 +622,7 @@ fn with_prefix(
         item.query = Some(Query {
             segments: vec![Segment::Filter(Token {
                 kind,
-                answer: Some(answer.clone()),
+                answer: Some(answer),
             })],
             text: String::new(),
         });
@@ -632,6 +630,7 @@ fn with_prefix(
     item
 }
 
+#[must_use]
 pub fn answer_kind(item: &PopoutItem) -> Option<FilterKind> {
     item.query
         .as_ref()?
@@ -814,6 +813,7 @@ pub fn parse(
 }
 
 impl Parsed {
+    #[must_use]
     pub fn pending(
         &self,
         text: &str,
@@ -836,6 +836,7 @@ impl Parsed {
         }
     }
 
+    #[must_use]
     pub fn free_text(
         &self,
         text: &str,
@@ -856,6 +857,7 @@ impl Parsed {
             .join(" ")
     }
 
+    #[must_use]
     pub fn query(
         &self,
         text: &str,
@@ -877,6 +879,7 @@ impl Parsed {
         }
     }
 
+    #[must_use]
     pub fn decorations(&self) -> Vec<(Range<usize>, bool)> {
         let mut out = Vec::new();
         for token in &self.tokens {
@@ -889,15 +892,12 @@ impl Parsed {
     }
 }
 
+#[must_use]
 pub fn query_to_text(query: &Query) -> String {
     let mut out = String::new();
     for token in query.tokens() {
         if let Some(answer) = &token.answer {
-            out.push_str(&format!(
-                "{}: {} ",
-                token.kind.keyword(),
-                answer.label
-            ));
+            let _ = write!(out, "{}: {} ", token.kind.keyword(), answer.label);
         }
     }
     out.push_str(&query.text);
@@ -921,7 +921,7 @@ pub fn with_answer(
             if !head.is_empty() {
                 head.push(' ');
             }
-            head.push_str(&format!("{}:", kind.keyword()));
+            let _ = write!(head, "{}:", kind.keyword());
             head
         }
     };
@@ -981,8 +981,9 @@ pub struct FiltersDraft {
 }
 
 impl FiltersDraft {
+    #[must_use]
     pub fn from_query(query: &Query) -> (Self, Vec<(FilterKind, String)>) {
-        let mut draft = FiltersDraft::default();
+        let mut draft = Self::default();
         let mut dates = Vec::new();
         for segment in &query.segments {
             let Segment::Filter(Token {
@@ -1001,16 +1002,17 @@ impl FiltersDraft {
                     .author_types
                     .push(answer.value.clone()),
                 FilterKind::Pinned => {
-                    draft.pinned = Some(answer.value == "true")
+                    draft.pinned = Some(answer.value == "true");
                 }
                 FilterKind::Before | FilterKind::During | FilterKind::After => {
-                    dates.push((*kind, answer.value.clone()))
+                    dates.push((*kind, answer.value.clone()));
                 }
             }
         }
         (draft, dates)
     }
 
+    #[must_use]
     pub fn apply(
         &self,
         dates: &[(FilterKind, String)],
@@ -1021,7 +1023,7 @@ impl FiltersDraft {
             out.push(Segment::Filter(Token {
                 kind,
                 answer: Some(answer),
-            }))
+            }));
         };
         for a in &self.from {
             push(FilterKind::From, a.clone());
@@ -1077,6 +1079,7 @@ impl FiltersDraft {
         }
     }
 
+    #[must_use]
     pub fn count(
         &self,
         dates: &[(FilterKind, String)],
@@ -1097,6 +1100,7 @@ impl FiltersDraft {
 pub const NO_ROW: usize = usize::MAX;
 
 impl SearchState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             text: signal(String::new()),
@@ -1146,6 +1150,7 @@ impl SearchState {
             .set(Some(Submitted { scope, query }));
     }
 
+    #[must_use]
     pub fn parsed(
         &self,
         text: &str,
@@ -1153,6 +1158,7 @@ impl SearchState {
         parse(text, &self.candidates.borrow())
     }
 
+    #[must_use]
     pub fn query(&self) -> Query {
         let text = self.text.peek();
         self.parsed(&text).query(&text)

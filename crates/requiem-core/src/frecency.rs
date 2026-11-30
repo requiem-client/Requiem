@@ -45,7 +45,7 @@ pub struct Frecency {
     items: Vec<(String, Item)>,
 }
 
-fn weight(days: u64) -> u64 {
+const fn weight(days: u64) -> u64 {
     match days {
         0..=3 => 100,
         4..=15 => 70,
@@ -57,6 +57,7 @@ fn weight(days: u64) -> u64 {
 }
 
 impl Item {
+    #[must_use]
     pub fn score(
         &self,
         now_ms: u64,
@@ -68,6 +69,7 @@ impl Item {
             .sum()
     }
 
+    #[must_use]
     pub fn frecency(
         &self,
         now_ms: u64,
@@ -82,18 +84,22 @@ impl Item {
 }
 
 impl Frecency {
-    pub fn from_items(items: Vec<(String, Item)>) -> Self {
+    #[must_use]
+    pub const fn from_items(items: Vec<(String, Item)>) -> Self {
         Self { items }
     }
 
+    #[must_use]
     pub fn items(&self) -> &[(String, Item)] {
         &self.items
     }
 
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 
+    #[must_use]
     pub fn default_reactions(now_ms: u64) -> Self {
         let mut frecency = Self::default();
         for key in DEFAULT_REACTIONS {
@@ -102,6 +108,7 @@ impl Frecency {
         frecency
     }
 
+    #[must_use]
     pub fn default_used(now_ms: u64) -> Self {
         let mut frecency = Self::default();
         for (rank, key) in DEFAULT_USED.iter().enumerate() {
@@ -140,6 +147,7 @@ impl Frecency {
         }
     }
 
+    #[must_use]
     pub fn frequently(
         &self,
         now_ms: u64,
@@ -158,6 +166,7 @@ impl Frecency {
             .collect()
     }
 
+    #[must_use]
     pub fn top(
         &self,
         now_ms: u64,

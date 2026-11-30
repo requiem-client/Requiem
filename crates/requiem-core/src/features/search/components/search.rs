@@ -4,6 +4,7 @@ use std::{
         HashMap,
         HashSet,
     },
+    fmt::Write as _,
     rc::Rc,
     time::Duration,
 };
@@ -152,13 +153,15 @@ pub const POPOUT_DOM_ID: &str = "search-popout";
 pub const SORT_MENU_DOM_ID: &str = "search-sort-menu";
 pub const SORT_BUTTON_DOM_ID: &str = "search-sort-button";
 
-pub fn scope_for(channel: &Channel) -> SearchScope {
+#[must_use]
+pub const fn scope_for(channel: &Channel) -> SearchScope {
     match channel.guild_id {
         Some(guild_id) => SearchScope::Guild(guild_id),
         None => SearchScope::Channel(channel.id),
     }
 }
 
+#[must_use]
 pub fn placeholder_for(
     state: &AppState,
     channel: &Channel,
@@ -167,8 +170,7 @@ pub fn placeholder_for(
         .dms
         .find(channel.id)
         .filter(|dm| !dm.is_group())
-    {
-        if let Some(user) = dm
+        && let Some(user) = dm
             .recipients
             .first()
             .and_then(|id| state.users.get(*id))
@@ -178,7 +180,6 @@ pub fn placeholder_for(
                 name = user.username
             );
         }
-    }
     match channel.guild_id.and_then(|id| {
         state.guilds.list.with(|guilds| {
             guilds
@@ -188,10 +189,11 @@ pub fn placeholder_for(
         })
     }) {
         Some(name) => requiem_i18n::t!("search-search-server", name = name),
-        None => requiem_i18n::t!("search-search").to_string(),
+        None => requiem_i18n::t!("search-search"),
     }
 }
 
+#[must_use]
 pub fn candidates(
     state: &AppState,
     channel: &Channel,
@@ -200,7 +202,7 @@ pub fn candidates(
         Vec::new();
     let roster = channel
         .guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             state
                 .members
                 .by_guild
@@ -209,8 +211,7 @@ pub fn candidates(
                         .get(&guild_id)
                         .map(|m| m.values().cloned().collect::<Vec<_>>())
                 })
-        })
-        .unwrap_or_default();
+        });
     match roster.filter(|r| !r.is_empty()) {
         Some(members) => {
             for member in members {
@@ -246,7 +247,7 @@ pub fn candidates(
                             display,
                             user.username.clone(),
                             user.discriminator.clone(),
-                            user.avatar.clone(),
+                            user.avatar,
                         ));
                     }
                 }
@@ -256,7 +257,7 @@ pub fn candidates(
 
     let channels = channel
         .guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             state
                 .channels
                 .by_guild
@@ -275,8 +276,7 @@ pub fn candidates(
                         .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
                         .collect()
                 })
-        })
-        .unwrap_or_default();
+        });
     Candidates { users, channels }
 }
 
@@ -344,7 +344,7 @@ impl ActionEnv {
                 if !next.is_empty() {
                     next.push(' ');
                 }
-                next.push_str(&format!("{}:", kind.keyword()));
+                let _ = write!(next, "{}:", kind.keyword());
                 search.show_filters.set(false);
                 search.selected.set(NO_ROW);
                 search.set_text(next);
@@ -393,7 +393,7 @@ fn is_active(search: &SearchState) -> bool {
     parsed.pending(&text).is_some() || !parsed.free_text(&text).is_empty()
 }
 
-fn effective_selected(
+const fn effective_selected(
     selected: usize,
     active: bool,
     rows: usize,
@@ -414,9 +414,7 @@ pub fn build_bar(
     backend: &BackendConfig,
 ) -> Node {
     let scope = channel.map(scope_for);
-    let placeholder = channel
-        .map(|c| placeholder_for(state, c))
-        .unwrap_or_else(|| requiem_i18n::t!("search-search").to_string());
+    let placeholder = channel.map_or_else(|| requiem_i18n::t!("search-search"), |c| placeholder_for(state, c));
     let env = ActionEnv {
         search: search.clone(),
         scope,
@@ -661,11 +659,11 @@ fn handle_key(
                 .cloned();
             match picked {
                 Some((action, kind)) if search.popout_open.peek() => {
-                    env.run(action, kind)
+                    env.run(action, kind);
                 }
 
                 _ if !search.query().is_empty() => {
-                    env.run(ItemAction::Submit, None)
+                    env.run(ItemAction::Submit, None);
                 }
                 _ => {}
             }
@@ -738,7 +736,7 @@ fn build_popout(
                     label: date,
                 }),
                 None,
-            )
+            );
         });
         return calendar_panel(search, pick, classes_search::CALENDAR_IN_BAR);
     }
@@ -1144,6 +1142,7 @@ fn results_key(
     format!("search:{:?}:{params:?}:{page}", submitted.scope)
 }
 
+#[must_use]
 pub fn build_results(env: &ResultsEnv) -> Node {
     let search = env.search;
     let Some(submitted) = search.submitted.get() else {
@@ -1174,7 +1173,7 @@ pub fn build_results(env: &ResultsEnv) -> Node {
         .and_then(|r| r.data.clone());
     let failed = result
         .as_ref()
-        .is_some_and(|r| r.is_hard_error());
+        .is_some_and(query::QueryResult::is_hard_error);
 
     let total = data
         .as_ref()
@@ -1220,9 +1219,9 @@ fn build_results_header(
     let count_label = match (loading, failed, total) {
         (true, _, _) => String::new(),
         (_, true, _) | (_, _, 0) => {
-            requiem_i18n::t!("search-no-results").to_string()
+            requiem_i18n::t!("search-no-results")
         }
-        (_, _, 1) => requiem_i18n::t!("search-1-result").to_string(),
+        (_, _, 1) => requiem_i18n::t!("search-1-result"),
         (_, _, n) => requiem_i18n::t!("search-n-results", count = n),
     };
     let filters = params.filter_count();
@@ -1244,10 +1243,10 @@ fn build_results_header(
     let sort_button = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("search-sort").to_string())
+        .label(requiem_i18n::t!("search-sort"))
         .icon(ARROWS_UP_DOWN)
         .on_click({
-            let sort_open = sort_open.clone();
+            let sort_open = sort_open;
             move || sort_open.set(!sort_open.peek())
         })
         .build()
@@ -1454,7 +1453,7 @@ fn mention_maps(
     }
     let channels = channel
         .and_then(|c| c.guild_id)
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             env.state
                 .channels
                 .by_guild
@@ -1470,8 +1469,7 @@ fn mention_maps(
                         .filter_map(|c| Some((c.id.get(), c.name.clone()?)))
                         .collect()
                 })
-        })
-        .unwrap_or_default();
+        });
     (Rc::new(mentions), Rc::new(channels))
 }
 

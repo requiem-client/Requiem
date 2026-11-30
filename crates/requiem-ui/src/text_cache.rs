@@ -16,6 +16,7 @@ pub enum TextCacheKey {
 }
 
 impl TextCacheKey {
+    #[must_use]
     pub fn from_text(text: &str) -> Self {
         let mut hasher = DefaultHasher::new();
         text.hash(&mut hasher);
@@ -37,6 +38,7 @@ pub struct MeasureCache {
 }
 
 impl MeasureCache {
+    #[must_use]
     pub fn new(max_capacity: u64) -> Self {
         Self {
             cache: Cache::builder()

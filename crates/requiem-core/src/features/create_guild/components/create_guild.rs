@@ -120,7 +120,7 @@ pub enum Step {
 }
 
 impl Step {
-    fn index(self) -> usize {
+    const fn index(self) -> usize {
         self as usize
     }
 }
@@ -214,12 +214,12 @@ pub fn open(step: Step) {
     SLOT_STYLES.with(|styles| {
         styles
             .iter()
-            .for_each(|s| s.set(translate_style(0.0)))
+            .for_each(|s| s.set(translate_style(0.0)));
     });
     SIZES.with(|sizes| {
         sizes
             .iter()
-            .for_each(|s| s.set((0.0, 0.0)))
+            .for_each(|s| s.set((0.0, 0.0)));
     });
     TARGET_SLOT.with(|t| t.set(0));
     HOST_HEIGHT.with(|h| h.set(0.0));
@@ -266,7 +266,7 @@ fn go_to(step: Step) {
             pos: 0.0,
             vel: 0.0,
             last: Instant::now(),
-        })
+        });
     });
     timer::request_animation_frame(tick);
 }
@@ -283,8 +283,8 @@ fn tick() {
         a.last = now;
         while remaining > 0.0 {
             let dt = remaining.min(0.004);
-            a.vel += (-TENSION * (a.pos - 1.0) - FRICTION * a.vel) / MASS * dt;
-            a.pos += a.vel * dt;
+            a.vel = (FRICTION.mul_add(-a.vel, -TENSION * (a.pos - 1.0)) / MASS).mul_add(dt, a.vel);
+            a.pos = f32::mul_add(a.vel, dt, a.pos);
             remaining -= dt;
 
             if a.pos >= 1.0 {
@@ -299,7 +299,7 @@ fn tick() {
             styles[entering]
                 .set(translate_style(a.dir * STEP_WIDTH * (1.0 - a.pos)));
         });
-        set_host_height(a.from_height + (a.to_height - a.from_height) * a.pos);
+        set_host_height(f32::mul_add((a.to_height - a.from_height), a.pos, a.from_height));
         (a.pos >= 1.0).then_some(a.to)
     });
     match finished {
@@ -434,7 +434,7 @@ impl Widget for UploadCircle {
         canvas.save();
         canvas.translate((rect.x, rect.y));
         canvas.scale((scale, scale));
-        if let Some(upload) = ICON.with(|i| i.peek()) {
+        if let Some(upload) = ICON.with(Signal::peek) {
             canvas.save();
             canvas.clip_path(
                 &Path::circle((40.0, 40.0), 40.0, None),
@@ -502,7 +502,7 @@ impl Widget for UploadCircle {
     }
 }
 
-fn line_height(size: f32) -> f32 {
+const fn line_height(size: f32) -> f32 {
     match size as u32 {
         24 => 30.0,
         20 => 24.0,
@@ -673,7 +673,7 @@ fn templates_step() -> Node {
 
     let join = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("create-guild-join-a-server").to_string())
+        .label(requiem_i18n::t!("create-guild-join-a-server"))
         .full_width(true)
         .on_click(|| go_to(Step::Join))
         .build();
@@ -768,7 +768,7 @@ fn intent_step() -> Node {
     let back = div()
         .class(cls::INTENT_BACK)
         .child(text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Templates)
+            go_to(Step::Templates);
         }));
     div()
         .class(cls::STEP)
@@ -814,7 +814,7 @@ fn customize_step(env: &HomeEnv) -> Node {
             match prepare_upload(&path, ImageTarget::Avatar, false) {
                 Ok(upload) => ICON.with(|i| i.set(Some(upload))),
                 Err(err) => {
-                    log::warn!("couldn't use {}: {err}", path.display())
+                    log::warn!("couldn't use {}: {err}", path.display());
                 }
             }
         });
@@ -850,8 +850,7 @@ fn customize_step(env: &HomeEnv) -> Node {
             .users
             .current
             .peek()
-            .map(|u| u.username)
-            .unwrap_or_default()
+            .map_or_default(|u| u.username)
     );
     let name = NAME
         .with(|n| n.borrow().clone())
@@ -883,7 +882,7 @@ fn customize_step(env: &HomeEnv) -> Node {
         let env = create_button_env.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("create-guild-create").to_string())
+            .label(requiem_i18n::t!("create-guild-create"))
             .loading(busy)
             .min_width(100.0_f32)
             .on_click(move || create(&env))
@@ -891,7 +890,7 @@ fn customize_step(env: &HomeEnv) -> Node {
     });
     let footer = div().class(cls::FOOTER_ROW).children([
         text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Intent)
+            go_to(Step::Intent);
         }),
         create_button,
     ]);
@@ -1010,14 +1009,14 @@ fn join_step(env: &HomeEnv) -> Node {
         let env = join_env.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("create-guild-join-server").to_string())
+            .label(requiem_i18n::t!("create-guild-join-server"))
             .loading(busy)
             .on_click(move || join(&env))
             .build()
     });
     let footer = div().class(cls::FOOTER_ROW).children([
         text_button(&requiem_i18n::t!("create-guild-back"), || {
-            go_to(Step::Templates)
+            go_to(Step::Templates);
         }),
         join_button,
     ]);
@@ -1039,7 +1038,7 @@ fn render(
 }
 
 fn create(env: &HomeEnv) {
-    if BUSY.with(|b| b.peek()) {
+    if BUSY.with(Signal::peek) {
         return;
     }
     let name = NAME
@@ -1052,22 +1051,21 @@ fn create(env: &HomeEnv) {
                     .users
                     .current
                     .peek()
-                    .map(|u| u.username)
-                    .unwrap_or_default()
+                    .map_or_default(|u| u.username)
             )
         });
     let name = name.trim().to_string();
     if name.chars().count() < 2 {
         set_error(Some(
             requiem_i18n::t!("create-guild-must-be-between-2-and-100")
-                .to_string(),
+                ,
         ));
         return;
     }
     set_error(None);
     BUSY.with(|b| b.set(true));
     let icon = ICON
-        .with(|i| i.peek())
+        .with(Signal::peek)
         .map(|u| u.data_uri.to_string());
     let template = TEMPLATE.with(Cell::get);
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
@@ -1097,14 +1095,14 @@ fn create(env: &HomeEnv) {
 }
 
 fn join(env: &HomeEnv) {
-    if BUSY.with(|b| b.peek()) {
+    if BUSY.with(Signal::peek) {
         return;
     }
     let input = INVITE.with(|i| i.borrow().clone());
     let Some(code) = invites::invite_code(&input) else {
         set_error(Some(
             requiem_i18n::t!("create-guild-please-enter-a-valid-invite-link")
-                .to_string(),
+                ,
         ));
         return;
     };

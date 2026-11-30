@@ -214,6 +214,7 @@ pub fn join_call(call: Call) {
     );
 }
 
+#[must_use]
 pub fn join_channel(
     state: &state::AppState,
     guild_id: u64,
@@ -227,6 +228,7 @@ pub fn join_channel(
     true
 }
 
+#[must_use]
 pub fn may_join(
     state: &state::AppState,
     channel: &models::Channel,
@@ -273,18 +275,22 @@ fn set_flag(
     });
 }
 
+#[must_use]
 pub fn is_self_mute() -> bool {
     with(|s| s.flags.mute.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn is_self_deaf() -> bool {
     with(|s| s.flags.deaf.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn is_camera_on() -> bool {
     with(|s| s.flags.camera.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn current_channel() -> Option<(u64, u64)> {
     with(|s| {
         s.target
@@ -292,6 +298,7 @@ pub fn current_channel() -> Option<(u64, u64)> {
     })
 }
 
+#[must_use]
 pub fn current_call() -> Option<Call> {
     with(|s| s.target)
 }
@@ -317,16 +324,16 @@ pub fn start_stream(
 
 pub fn stop_stream(stream_key: &str) {
     with(|s| {
-        if let Some(stream) = s.stream.as_mut() {
-            if let Some(cancel) = stream.cancel.take() {
+        if let Some(stream) = s.stream.as_mut()
+            && let Some(cancel) = stream.cancel.take() {
                 let _ = cancel.send(());
             }
-        }
         s.stream = None;
         send_op(s, gw::STREAM_DELETE, json!({ "stream_key": stream_key }));
     });
 }
 
+#[must_use]
 pub fn own_stream_key() -> Option<String> {
     with(|s| {
         s.stream
@@ -604,13 +611,10 @@ fn note_stream_closed(event: &GatewayEvent) {
         if s.stream
             .as_ref()
             .is_some_and(|stream| stream.key == w.stream_key)
-        {
-            if let Some(stream) = s.stream.take() {
-                if let Some(cancel) = stream.cancel {
+            && let Some(stream) = s.stream.take()
+                && let Some(cancel) = stream.cancel {
                     let _ = cancel.send(());
                 }
-            }
-        }
     });
 }
 

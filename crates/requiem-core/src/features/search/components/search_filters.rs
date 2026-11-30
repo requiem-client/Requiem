@@ -58,6 +58,7 @@ pub struct FilterChoices {
     pub channels: Vec<(u64, String)>,
 }
 
+#[must_use]
 pub fn choices(
     state: &AppState,
     channel: &Channel,
@@ -259,7 +260,7 @@ pub fn build_filters_modal(
             search,
             move |value| {
                 s.filters_draft
-                    .update(|d| toggle(&mut d.has, value))
+                    .update(|d| toggle(&mut d.has, value));
             },
         )
     };
@@ -296,7 +297,7 @@ pub fn build_filters_modal(
             search,
             move |value| {
                 s.filters_draft
-                    .update(|d| toggle(&mut d.author_types, value))
+                    .update(|d| toggle(&mut d.author_types, value));
             },
         )
     };
@@ -333,7 +334,7 @@ pub fn build_filters_modal(
             Some(false) => "false".to_string(),
             None => String::new(),
         })
-        .placeholder(requiem_i18n::t!("search-filters-ex-true").to_string())
+        .placeholder(requiem_i18n::t!("search-filters-ex-true"))
         .open(search.filters_select.get().as_deref() == Some(key))
         .compact(true)
         .build()
@@ -402,7 +403,7 @@ pub fn build_filters_modal(
         let toggler = search.clone();
         let toggle_key = calendar_key.clone();
         let shown = if value.is_empty() {
-            requiem_i18n::t!("search-filters-select-a-date").to_string()
+            requiem_i18n::t!("search-filters-select-a-date")
         } else {
             chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d")
                 .map_or_else(|_| value.clone(), |d| time::date_medium(&d))
@@ -489,7 +490,7 @@ pub fn build_filters_modal(
         let s = search.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Secondary)
-            .label(requiem_i18n::t!("search-filters-add-date").to_string())
+            .label(requiem_i18n::t!("search-filters-add-date"))
             .icon(PLUS_MEDIUM)
             .full_width(true)
             .on_click(move || {
@@ -572,7 +573,7 @@ pub fn build_filters_modal(
         let s = search.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Secondary)
-            .label(requiem_i18n::t!("search-filters-cancel").to_string())
+            .label(requiem_i18n::t!("search-filters-cancel"))
             .on_click(move || s.close_filters())
             .build()
             .class(cls::FOOTER_BUTTON)
@@ -584,7 +585,7 @@ pub fn build_filters_modal(
     };
     let apply_button = ButtonProps::default()
         .variant(ButtonVariant::Primary)
-        .label(requiem_i18n::t!("search-filters-apply-filters").to_string())
+        .label(requiem_i18n::t!("search-filters-apply-filters"))
         .disabled(!changed)
         .on_click(apply)
         .build()

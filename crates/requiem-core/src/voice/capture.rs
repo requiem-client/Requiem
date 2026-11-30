@@ -50,6 +50,7 @@ pub trait FrameSource {
     fn next_frame(&mut self) -> Result<CameraFrame, String>;
 }
 
+#[must_use]
 pub fn camera_names() -> Vec<String> {
     if ffmpeg_next::init().is_err() {
         return Vec::new();

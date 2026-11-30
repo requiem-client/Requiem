@@ -1,11 +1,13 @@
 use std::{
     collections::HashMap,
     error,
+    net::SocketAddr,
     pin::Pin,
     sync,
     sync::{
         Arc,
         Mutex as StdMutex,
+        PoisonError,
         atomic::{
             AtomicUsize,
             Ordering,
@@ -99,10 +101,11 @@ pub struct Transport {
 fn lock(origin: &StdMutex<Origin>) -> sync::MutexGuard<'_, Origin> {
     origin
         .lock()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Transport {
+    #[must_use]
     pub fn new(
         tls: TlsOptions,
         verify: bool,
@@ -110,6 +113,7 @@ impl Transport {
         Self::with_store(tls, verify, None)
     }
 
+    #[must_use]
     pub fn with_store(
         tls: TlsOptions,
         verify: bool,
@@ -130,7 +134,8 @@ impl Transport {
         transport
     }
 
-    pub fn disabled(mut self) -> Self {
+    #[must_use]
+    pub const fn disabled(mut self) -> Self {
         self.disabled = true;
         self
     }
@@ -142,7 +147,7 @@ impl Transport {
         self.inner
             .origins
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .entry(key.to_string())
             .or_default()
             .clone()
@@ -171,7 +176,7 @@ impl Transport {
             .inner
             .origins
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .iter()
             .filter_map(|(key, origin)| {
                 let until = lock(origin)
@@ -235,7 +240,7 @@ impl Transport {
                 let remote = net::lookup_host((host.as_str(), port))
                     .await
                     .ok()?
-                    .min_by_key(|a| a.is_ipv6())?;
+                    .min_by_key(SocketAddr::is_ipv6)?;
                 crate::connect(
                     remote,
                     &host,
@@ -246,7 +251,7 @@ impl Transport {
                 )
                 .await
                 .map_err(|e| {
-                    tracing::debug!("QUIC to {host}:{port} failed: {e}")
+                    tracing::debug!("QUIC to {host}:{port} failed: {e}");
                 })
                 .ok()
             };
@@ -293,6 +298,7 @@ fn split_authority(authority: &str) -> (String, String, u16) {
     (format!("{host}:{port}"), host, port)
 }
 
+#[must_use]
 pub fn parse_alt_svc(
     value: &str,
     port: u16,
@@ -327,15 +333,14 @@ pub fn parse_alt_svc(
         }
         let mut max_age = 86_400u64;
         for parameter in parts {
-            if let Some((name, value)) = parameter.trim().split_once('=') {
-                if name.trim() == "ma" {
+            if let Some((name, value)) = parameter.trim().split_once('=')
+                && name.trim() == "ma" {
                     max_age = value
                         .trim()
                         .trim_matches('"')
                         .parse()
                         .unwrap_or(86_400);
                 }
-            }
         }
         return Some(Some(Duration::from_secs(max_age)));
     }
@@ -408,11 +413,10 @@ impl Http3Transport for Transport {
         let (key, _, port) = split_authority(authority);
         let mut verdict = None;
         for value in headers.get_all("alt-svc") {
-            if let Ok(value) = value.to_str() {
-                if let Some(parsed) = parse_alt_svc(value, port) {
+            if let Ok(value) = value.to_str()
+                && let Some(parsed) = parse_alt_svc(value, port) {
                     verdict = Some(parsed);
                 }
-            }
         }
 
         let new_intermediates = tls::seen_intermediates().len()

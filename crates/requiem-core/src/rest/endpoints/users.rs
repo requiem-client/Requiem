@@ -25,19 +25,20 @@ pub enum ProfileView {
 }
 
 impl ProfileView {
+    #[must_use]
     pub fn query(
         self,
         guild_id: Option<Id<GuildMarker>>,
     ) -> String {
         let (kind, guilds, friends, friends_count) = match self {
-            ProfileView::Popout { is_self, is_bot } => {
+            Self::Popout { is_self, is_bot } => {
                 (Some("popout"), !is_self, !is_bot && !is_self, false)
             }
-            ProfileView::Modal { is_bot } => {
+            Self::Modal { is_bot } => {
                 (Some("modal"), true, false, !is_bot)
             }
-            ProfileView::Sidebar => (Some("sidebar"), true, true, false),
-            ProfileView::Plain => (None, false, false, false),
+            Self::Sidebar => (Some("sidebar"), true, true, false),
+            Self::Plain => (None, false, false, false),
         };
         let mut parts = Vec::new();
         if let Some(kind) = kind {
@@ -169,7 +170,8 @@ pub struct ProfileUpdate {
 }
 
 impl ProfileUpdate {
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.pronouns.is_none()
             && self.bio.is_none()
             && self.accent_color.is_none()
@@ -216,7 +218,8 @@ pub struct AccountUpdate {
 }
 
 impl AccountUpdate {
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.display_name.is_none() && self.avatar.is_none()
     }
 }

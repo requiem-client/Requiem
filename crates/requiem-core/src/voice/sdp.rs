@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+#[must_use]
 pub fn build_fragment(offer_sdp: &str) -> String {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -19,6 +20,7 @@ pub fn build_fragment(offer_sdp: &str) -> String {
     out.join("\n")
 }
 
+#[must_use]
 pub fn repair_answer(answer: &str) -> String {
     if answer.trim_start().starts_with("v=") {
         return answer.to_string();

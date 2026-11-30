@@ -3,6 +3,7 @@ use std::{
     collections,
     collections::HashSet,
     env,
+    fmt::Write as _,
     rc::Rc,
     time::Duration,
 };
@@ -194,6 +195,7 @@ thread_local! {
     static OUTLINES: Signal<ToggleState> = signal(ToggleState::new(false));
 }
 
+#[must_use]
 pub fn spoof_nitro() -> bool {
     SPOOF_NITRO.with(|s| s.get().on)
 }
@@ -204,8 +206,9 @@ pub fn init_from_env() {
     }
 }
 
+#[must_use]
 pub fn is_open() -> bool {
-    OPEN.with(|o| o.peek())
+    OPEN.with(Signal::peek)
 }
 
 pub fn toggle(ctx: &DevtoolsContext) {
@@ -223,7 +226,7 @@ pub fn open(_ctx: &DevtoolsContext) {
 }
 
 pub fn close() {
-    if let Some(id) = POPPED.with(|p| p.peek()) {
+    if let Some(id) = POPPED.with(Signal::peek) {
         popout::close(id);
     }
     inspect::picking().set(false);
@@ -242,7 +245,7 @@ pub fn record_dispatch(
     event: &GatewayEvent,
     handled: bool,
 ) {
-    if !is_open() || LOG_PAUSED.with(|p| p.peek()) {
+    if !is_open() || LOG_PAUSED.with(Signal::peek) {
         return;
     }
     let (name, data) = (event.name.as_str(), event.value());
@@ -267,7 +270,7 @@ pub fn record_dispatch(
             if log.len() > LOG_LIMIT {
                 log.remove(0);
             }
-        })
+        });
     });
 }
 
@@ -314,7 +317,7 @@ pub fn mount(
 }
 
 fn pop_out(ctx: &DevtoolsContext) {
-    if POPPED.with(|p| p.peek()).is_some() {
+    if POPPED.with(Signal::peek).is_some() {
         return;
     }
 
@@ -341,7 +344,7 @@ fn pop_out(ctx: &DevtoolsContext) {
 
 fn dock() {
     inspect::set_highlight(None);
-    if let Some(id) = POPPED.with(|p| p.peek()) {
+    if let Some(id) = POPPED.with(Signal::peek) {
         DOCKING.with(|d| d.set(true));
         popout::close(id);
     }
@@ -380,7 +383,7 @@ impl Widget for ResizeHandle {
                 ..
             } => {
                 self.dragging = true;
-                self.start = (x, WIDTH.with(|w| w.peek()));
+                self.start = (x, WIDTH.with(Signal::peek));
                 EventResult::Handled
             }
             UiEvent::MouseMoved { x, .. } if self.dragging => {
@@ -496,7 +499,7 @@ impl Widget for WidthProbe {
         rect: AbsoluteRect,
         _style: &style::ComputedStyle,
     ) {
-        if (TABS_WIDTH.with(|w| w.peek()) - rect.width).abs() > 1.0 {
+        if (TABS_WIDTH.with(Signal::peek) - rect.width).abs() > 1.0 {
             TABS_WIDTH.with(|w| w.set(rect.width));
             requiem_ui_paint::request_repaint();
         }
@@ -504,7 +507,7 @@ impl Widget for WidthProbe {
 }
 
 fn tab_width(name: &str) -> f32 {
-    name.chars().count() as f32 * 7.6 + 24.0
+    (name.chars().count() as f32).mul_add(7.6, 24.0)
 }
 
 const OVERFLOW_BUTTON_WIDTH: f32 = 23.0;
@@ -653,7 +656,7 @@ fn poll(generation: u64) {
     if POLL_GENERATION.with(Cell::get) != generation || !is_open() {
         return;
     }
-    refresh(TAB.with(|t| t.peek()));
+    refresh(TAB.with(Signal::peek));
     timer::set_timeout(POLL, move || poll(generation));
 }
 
@@ -661,11 +664,10 @@ fn refresh(tab: &str) {
     match tab {
         "Elements" | "Layers" => {
             inspect::request_snapshot();
-            if tab == "Elements" {
-                if let Some(id) = inspect::selected().peek() {
+            if tab == "Elements"
+                && let Some(id) = inspect::selected().peek() {
                     inspect::request_details(id);
                 }
-            }
         }
         "Network" => {
             let version = netlog::version();
@@ -704,7 +706,7 @@ fn select(id: u64) {
                         .get(&parent)
                         .and_then(|n| n.parent);
                 }
-            })
+            });
         });
     }
 }
@@ -734,7 +736,7 @@ fn elements_tab() -> Node {
         }
     });
     let filter = search_bar("Filter by tag, class, id or text", |query| {
-        FILTER.with(|f| f.set(query.to_string()))
+        FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let count = Node::reactive(move || {
@@ -853,7 +855,7 @@ fn tree_view() -> Node {
         EXPANDED.with(|e| {
             e.update(|set| {
                 set.insert(root);
-            })
+            });
         });
     }
     let rows = visible_rows(&snapshot, &expanded, &filter);
@@ -959,7 +961,7 @@ fn tree_row(
                         if !set.remove(&id) {
                             set.insert(id);
                         }
-                    })
+                    });
                 });
             })
             .build()
@@ -970,7 +972,7 @@ fn tree_row(
 
     let mut row = Node::new("div", TreeRow { id })
         .class(css::ROW)
-        .style(format!("padding-left: {}px", 6.0 + depth * 12.0));
+        .style(format!("padding-left: {}px", f32::mul_add(depth, 12.0, 6.0)));
     if selected {
         row = row.class(css::ROW_SELECTED);
     }
@@ -1394,7 +1396,7 @@ fn layout_view(details: &Rc<Details>) -> Node {
 
 fn stores_tab(ctx: &DevtoolsContext) -> Node {
     let filter = search_bar("Filter stores", |query| {
-        STORE_FILTER.with(|f| f.set(query.to_string()))
+        STORE_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1419,7 +1421,7 @@ fn stores_tab(ctx: &DevtoolsContext) -> Node {
 
         let channel_count: usize = channels.values().map(Vec::len).sum();
         let message_count: usize = messages.values().map(Vec::len).sum();
-        let member_count: usize = members.values().map(|m| m.len()).sum();
+        let member_count: usize = members.values().map(collections::HashMap::len).sum();
         let entries: [(&'static str, String); 7] = [
             ("UserStore", user.as_ref().map_or("no current user".to_string(), |u| format!("signed in as {}", u.username))),
             ("GuildStore", format!("{} guilds", guilds.len())),
@@ -1446,7 +1448,7 @@ fn stores_tab(ctx: &DevtoolsContext) -> Node {
             "ChannelStore" => json_pretty(&serde_json::json!({ "by_guild": channels.iter().map(|(guild, list)| (guild.to_string(), list)).collect::<collections::BTreeMap<_, _>>() })),
             "MessageStore" => json_pretty(&serde_json::json!({
                 "by_channel": messages.iter().map(|(channel, list)| (channel.to_string(), list)).collect::<collections::BTreeMap<_, _>>(),
-                "exhausted": state.messages.exhausted.get().iter().map(|c| c.to_string()).collect::<Vec<_>>(),
+                "exhausted": state.messages.exhausted.get().iter().map(ToString::to_string).collect::<Vec<_>>(),
             })),
             "MemberStore" => {
                 let summary: collections::BTreeMap<String, String> = members.iter().map(|(guild, members)| (guild.to_string(), format!("{} members: {}", members.len(), members.values().take(5).map(|m| format!("{m:?}")).collect::<Vec<_>>().join(", ")))).collect();
@@ -1534,7 +1536,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
             .class(css::ELEMENTS_TOOLBAR)
             .children([
                 pill(if paused { "Resume" } else { "Pause" }, || {
-                    LOG_PAUSED.with(|p| p.set(!p.peek()))
+                    LOG_PAUSED.with(|p| p.set(!p.peek()));
                 }),
                 pill("Clear", || {
                     LOG.with(|l| l.set(Vec::new()));
@@ -1574,8 +1576,8 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let name_color = if entry.handled {
                 TEXT_STRONG
@@ -1650,7 +1652,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                         state.apply_event(&GatewayEvent::new(
                             name.clone(),
                             value.clone(),
-                        ))
+                        ));
                     }));
                 }
                 item = item
@@ -1770,7 +1772,7 @@ fn layers_tab() -> Node {
         .child(list)
 }
 
-fn status_color(entry: &NetEntry) -> Color {
+const fn status_color(entry: &NetEntry) -> Color {
     match entry.status {
         Some(s) if s < 300 => Color::from_argb(255, 0x5E, 0xB4, 0x79),
         Some(s) if s < 400 => TEXT_SECONDARY,
@@ -1780,7 +1782,7 @@ fn status_color(entry: &NetEntry) -> Color {
 
 fn network_tab() -> Node {
     let filter = search_bar("Filter by path or method", |query| {
-        NET_FILTER.with(|f| f.set(query.to_string()))
+        NET_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1826,8 +1828,8 @@ fn network_tab() -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let status = entry
                 .status
@@ -1873,7 +1875,7 @@ fn network_tab() -> Node {
                     format::clock_with_millis(entry.at_ms)
                 );
                 if let Some(error) = &entry.error {
-                    detail.push_str(&format!("\nerror: {error}"));
+                    let _ = write!(detail, "\nerror: {error}");
                 }
                 item = item.child(code(&detail).class(css::LOG_JSON));
             }
@@ -1949,7 +1951,7 @@ fn performance_tab() -> Node {
 
 fn colors_tab() -> Node {
     let filter = search_bar("Filter tokens", |query| {
-        COLOR_FILTER.with(|f| f.set(query.to_string()))
+        COLOR_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -2054,12 +2056,12 @@ fn triggers_tab() -> Node {
             pill("Success toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a success toast.", ToastKind::Success)
+                    .show("This is a success toast.", ToastKind::Success);
             }),
             pill("Failure toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a failure toast.", ToastKind::Failure)
+                    .show("This is a failure toast.", ToastKind::Failure);
             }),
         ],
     );

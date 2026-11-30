@@ -1,11 +1,9 @@
 use std::{
-    sync::{
+    num::NonZero, sync::{
         Condvar,
         Mutex,
         OnceLock,
-    },
-    thread,
-    thread::Builder,
+    }, thread::{self, Builder},
 };
 
 type Job = Box<dyn FnOnce() + Send>;
@@ -22,7 +20,7 @@ fn pool() -> &'static Pool {
             jobs: Mutex::new(Vec::new()),
             wake: Condvar::new(),
         }));
-        let workers = (thread::available_parallelism().map_or(4, |n| n.get())
+        let workers = (thread::available_parallelism().map_or(4, NonZero::get)
             / 2)
         .clamp(2, 4);
         for index in 0..workers {

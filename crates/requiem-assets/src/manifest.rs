@@ -40,6 +40,7 @@ pub struct BuildRef {
 }
 
 impl BuildRef {
+    #[must_use]
     pub fn new(
         build_id: &str,
         build_number: Option<u64>,
@@ -51,14 +52,14 @@ impl BuildRef {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChunkRef {
     pub url: String,
     pub sha256: String,
     pub size: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
     pub name: String,
 
@@ -67,7 +68,7 @@ pub struct Entry {
     pub kind: EntryKind,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum EntryKind {
     File {
@@ -91,6 +92,7 @@ pub enum EntryKind {
 }
 
 impl Manifest {
+    #[must_use]
     pub fn entry(
         &self,
         name: &str,
@@ -100,11 +102,12 @@ impl Manifest {
             .find(|e| e.name == name)
     }
 
+    #[must_use]
     pub fn compose(
-        base: &Manifest,
-        overlay: &Manifest,
-    ) -> Manifest {
-        let mut out = Manifest {
+        base: &Self,
+        overlay: &Self,
+    ) -> Self {
+        let mut out = Self {
             schema: SCHEMA,
             client: overlay.client.clone(),
             asset_base: overlay.asset_base.clone(),
@@ -120,7 +123,7 @@ impl Manifest {
             .map(|e| e.name.as_str())
             .collect();
 
-        let mut add = |source: &Manifest, entry: &Entry, out: &mut Manifest| {
+        let mut add = |source: &Self, entry: &Entry, out: &mut Self| {
             let build = &source.builds[entry.build as usize];
             let build_index = *builds
                 .entry(build.build_id.clone())

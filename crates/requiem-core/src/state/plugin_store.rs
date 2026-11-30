@@ -96,10 +96,10 @@ impl Default for PluginStore {
 }
 
 impl PluginStore {
+    #[must_use]
     pub fn new() -> Self {
         let list = plugins::host()
-            .map(|host| host.list())
-            .unwrap_or_default();
+            .map_or_default(|host| host.list());
         Self {
             overlays: signal(Rc::new(HashMap::new())),
             show_original: signal(HashSet::new()),
@@ -112,6 +112,7 @@ impl PluginStore {
         }
     }
 
+    #[must_use]
     pub fn name_of(
         &self,
         id: &str,
@@ -147,7 +148,7 @@ impl PluginStore {
                 overlays
                     .values_mut()
                     .for_each(|outcome| {
-                        retain_plugins(outcome, |id| enabled.contains(id))
+                        retain_plugins(outcome, |id| enabled.contains(id));
                     });
                 overlays.retain(|_, outcome| !outcome.is_unchanged());
             });
@@ -177,6 +178,7 @@ impl PluginStore {
         });
     }
 
+    #[must_use]
     pub fn close_top_surface(&self) -> bool {
         let top = self
             .surfaces
@@ -232,14 +234,14 @@ impl PluginStore {
                             let outcome = overlays.entry(id).or_default();
                             match content {
                                 Some(value) => {
-                                    outcome.display_content = Some(ByPlugin { plugin, value })
+                                    outcome.display_content = Some(ByPlugin { plugin, value });
                                 }
                                 None if outcome
                                     .display_content
                                     .as_ref()
                                     .is_some_and(|d| d.plugin == plugin) =>
                                 {
-                                    outcome.display_content = None
+                                    outcome.display_content = None;
                                 }
                                 None => {}
                             }
@@ -348,7 +350,7 @@ impl PluginStore {
                     plugins::render_view(&plugin, &view_id, MODAL_CONTEXT);
                 }
                 PluginEvent::Surface(SurfaceRequest::CloseModal { plugin, view_id }) => {
-                    self.close_surface(&plugin, &view_id)
+                    self.close_surface(&plugin, &view_id);
                 }
                 PluginEvent::ViewRendered {
                     plugin,
@@ -423,7 +425,7 @@ pub fn user_data(
     }
 }
 
-fn channel_kind(kind: u8) -> &'static str {
+const fn channel_kind(kind: u8) -> &'static str {
     match kind {
         0 => "text",
         1 => "dm",
@@ -739,7 +741,7 @@ impl Store for PluginStore {
             }
             Action::GuildCreate(guild) => {
                 plugins::update_context(|_, channel_guilds| {
-                    remember_guild(guild, channel_guilds)
+                    remember_guild(guild, channel_guilds);
                 });
                 remember_snapshot(guild);
             }

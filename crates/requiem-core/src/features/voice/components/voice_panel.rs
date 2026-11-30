@@ -7,8 +7,7 @@ use requiem_ui::{
         TEXT_STRONG,
         TEXT_SUBTLE,
         WARNING,
-    },
-    components::{
+    }, components::{
         ButtonProps,
         ButtonVariant,
         TextProps,
@@ -16,13 +15,10 @@ use requiem_ui::{
         TooltipProps,
         div,
         icon,
-    },
-    icons::{
+    }, icons::{
         APPS,
         WAVEFORM,
-    },
-    node::Node,
-    signal,
+    }, node::Node, signal::{Signal, signal},
 };
 use skia_safe::Color;
 
@@ -55,7 +51,7 @@ pub fn build(
 
 thread_local! {
 
-    static REFRESH: signal::Signal<u64> = signal::signal(0);
+    static REFRESH: Signal<u64> = signal(0);
 }
 
 fn refresh() {
@@ -66,7 +62,7 @@ fn panel(
     state: &AppState,
     on_select_channel: &Rc<dyn Fn(Id<ChannelMarker>)>,
 ) -> Node {
-    let _ = REFRESH.with(|r| r.get());
+    let _ = REFRESH.with(Signal::get);
     let rtc = state.voice.rtc.get();
     let Some(channel_id) = rtc
         .channel_id
@@ -131,14 +127,12 @@ fn panel(
         (RtcState::RtcConnected, Some(ms)) if ms < 500 => {
             (Some(cls::VOICE_PANEL_PING_AVERAGE), WARNING)
         }
-        (RtcState::RtcConnected, Some(_)) => {
+        (RtcState::RtcConnected, Some(_))
+        | (RtcState::NoRoute | RtcState::Disconnected, _) => {
             (Some(cls::VOICE_PANEL_PING_BAD), TEXT_CRITICAL)
         }
         (RtcState::RtcConnected, None) => {
             (Some(cls::VOICE_PANEL_PING_FINE), TEXT_POSITIVE)
-        }
-        (RtcState::NoRoute | RtcState::RtcDisconnected, _) => {
-            (Some(cls::VOICE_PANEL_PING_BAD), TEXT_CRITICAL)
         }
         _ => (Some(cls::VOICE_PANEL_PING_AVERAGE), WARNING),
     };
@@ -168,7 +162,6 @@ fn panel(
             channel = channel_name,
             guild = guild_name
         )
-        .to_string()
     };
     let subtitle = {
         let on_select = on_select_channel.clone();
@@ -205,7 +198,7 @@ fn panel(
     );
     let noise_btn = icon_button(
         noise_glyph,
-        requiem_i18n::t!("voice-noise-suppression").to_string(),
+        requiem_i18n::t!("voice-noise-suppression"),
         move || {
             voice_control::set_noise_suppression(!noise);
             refresh();
@@ -218,7 +211,7 @@ fn panel(
             TEXT_STRONG,
             20.0,
         ),
-        requiem_i18n::t!("voice-disconnect").to_string(),
+        requiem_i18n::t!("voice-disconnect"),
         voice_control::disconnect,
     );
     let connection = div()
@@ -247,8 +240,7 @@ fn panel(
             requiem_i18n::t!("voice-turn-off-camera")
         } else {
             requiem_i18n::t!("voice-turn-on-camera")
-        }
-        .to_string(),
+        },
         camera_on,
         Some(Rc::new(move || voice_control::set_camera(!camera_on))),
     );
@@ -261,7 +253,7 @@ fn panel(
             glyph_color(streaming),
             20.0,
         ),
-        requiem_i18n::t!("voice-share-screen").to_string(),
+        requiem_i18n::t!("voice-share-screen"),
         streaming,
         guild_id.map(|g| {
             Rc::new(move || voice_control::toggle_stream(g, channel_id))
@@ -272,7 +264,7 @@ fn panel(
         div()
             .class(cls::VOICE_PANEL_CENTER)
             .child(icon(APPS, TEXT_STRONG).class(cls::VOICE_PANEL_ICON)),
-        requiem_i18n::t!("voice-start-activity").to_string(),
+        requiem_i18n::t!("voice-start-activity"),
         false,
         None,
     );
@@ -283,7 +275,7 @@ fn panel(
             TEXT_STRONG,
             20.0,
         ),
-        requiem_i18n::t!("voice-open-soundboard").to_string(),
+        requiem_i18n::t!("voice-open-soundboard"),
         false,
         None,
     );

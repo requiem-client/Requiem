@@ -43,6 +43,7 @@ pub fn untrack<R>(f: impl FnOnce() -> R) -> R {
     out
 }
 
+#[must_use]
 pub fn set_owner(owner: u64) -> u64 {
     ACTIVE_OWNER.with(|o| o.replace(owner))
 }
@@ -153,7 +154,7 @@ pub struct Signal<T>(Rc<RefCell<SignalInner<T>>>);
 
 impl<T> Clone for Signal<T> {
     fn clone(&self) -> Self {
-        Signal(self.0.clone())
+        Self(self.0.clone())
     }
 }
 
@@ -168,7 +169,7 @@ impl<T> std_fmt::Debug for Signal<T> {
 
 impl<T> Signal<T> {
     pub fn new(value: T) -> Self {
-        Signal(Rc::new(RefCell::new(SignalInner {
+        Self(Rc::new(RefCell::new(SignalInner {
             value,
             subscribers: Vec::new(),
         })))
@@ -299,6 +300,7 @@ impl<T: Clone> Signal<T> {
         self.with(Clone::clone)
     }
 
+    #[must_use]
     pub fn holders(&self) -> usize {
         Rc::strong_count(&self.0)
     }
@@ -330,6 +332,7 @@ impl<K, V> Clone for KeyedSignal<K, V> {
 }
 
 impl<K: hash::Hash + Eq + Clone, V> KeyedSignal<K, V> {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             map: Signal::new(HashMap::new()),
@@ -419,10 +422,12 @@ impl<K: hash::Hash + Eq + Clone, V> Default for KeyedSignal<K, V> {
 }
 
 impl<K: hash::Hash + Eq + Clone, V: Clone> KeyedSignal<K, V> {
+    #[must_use]
     pub fn get(&self) -> HashMap<K, V> {
         self.map.get()
     }
 
+    #[must_use]
     pub fn peek(&self) -> HashMap<K, V> {
         self.map.peek()
     }
@@ -434,9 +439,10 @@ pub struct Memo<T> {
 }
 
 impl<T: Clone> Memo<T> {
+    #[must_use]
     pub fn get(&self) -> T {
         self.signal
-            .with(|value| value.clone())
+            .with(Clone::clone)
             .expect("Memo's effect always runs once, synchronously, before computed() returns")
     }
 }
@@ -468,14 +474,13 @@ pub fn bind<W: Widget, T: Clone + 'static>(
     create_effect(
         move |tree| {
             let value = sig.get();
-            if let Some(node) = tree.nodes.get_mut(id) {
-                if let Some(widget) =
+            if let Some(node) = tree.nodes.get_mut(id)
+                && let Some(widget) =
                     (&mut *node.widget as &mut dyn Any).downcast_mut::<W>()
                 {
                     apply(widget, value);
                     tree.mark_dirty(id);
                 }
-            }
         },
         tree,
     )
@@ -539,7 +544,7 @@ mod tests {
             move |_tree| {
                 seen_write
                     .borrow_mut()
-                    .push(count_read.get())
+                    .push(count_read.get());
             },
             &mut tree,
         );
@@ -718,7 +723,7 @@ mod tests {
         let watched = signal(0);
         let unwatched = signal(0);
         let runs = Rc::new(RefCell::new(0));
-        let (runs_write, watched_read) = (runs.clone(), watched.clone());
+        let (runs_write, watched_read) = (runs.clone(), watched);
         let _effect = create_effect(
             move |_tree| {
                 *runs_write.borrow_mut() += 1;

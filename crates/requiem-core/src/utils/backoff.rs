@@ -9,10 +9,12 @@ pub struct Backoff {
 }
 
 impl Backoff {
+    #[must_use]
     pub fn new() -> Self {
         Self::with_range(500, None)
     }
 
+    #[must_use]
     pub fn with_range(
         min_ms: u64,
         max_ms: Option<u64>,
@@ -25,11 +27,12 @@ impl Backoff {
         }
     }
 
-    pub fn fails(&self) -> u32 {
+    #[must_use]
+    pub const fn fails(&self) -> u32 {
         self.fails
     }
 
-    pub fn succeed(&mut self) {
+    pub const fn succeed(&mut self) {
         self.fails = 0;
         self.current = self.min;
     }

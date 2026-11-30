@@ -121,6 +121,7 @@ fn emoji_for_key(key: &str) -> Option<ReactionEmoji> {
         .map(|emoji| ReactionEmoji::unicode(&emoji_skin::plain(emoji)))
 }
 
+#[must_use]
 pub fn quick_emoji(
     env: &MenuEnv,
     guild_id: Option<Id<GuildMarker>>,
@@ -161,7 +162,7 @@ mod tests {
         let emoji = parse_custom_markup("<:happy:123>").unwrap();
         assert_eq!(
             (
-                emoji.id.map(|id| id.get()),
+                emoji.id.map(Id::get),
                 emoji.name.as_deref(),
                 emoji.animated
             ),
@@ -177,6 +178,7 @@ mod tests {
     }
 }
 
+#[must_use]
 pub fn parse_custom_markup(text: &str) -> Option<ReactionEmoji> {
     let inner = text
         .strip_prefix('<')?
@@ -276,6 +278,7 @@ pub fn react(
     }
 }
 
+#[must_use]
 pub fn emoji_node(
     emoji: &ReactionEmoji,
     class: &'static str,
@@ -302,6 +305,7 @@ pub fn emoji_node(
     }
 }
 
+#[must_use]
 pub fn menu_row(
     env: &MenuEnv,
     channel_id: Id<ChannelMarker>,
@@ -395,7 +399,7 @@ pub fn open_picker(
             guild_id,
             message_id,
             anchor,
-        }))
+        }));
     });
 }
 
@@ -418,10 +422,12 @@ pub fn close_picker() {
     }
 }
 
+#[must_use]
 pub fn picker_open() -> bool {
-    PICKER.with(|p| p.peek()).is_some()
+    PICKER.with(Signal::peek).is_some()
 }
 
+#[must_use]
 pub fn picker_overlay(
     env: &MenuEnv,
     image_tick: &Signal<u64>,

@@ -6,7 +6,10 @@ use std::{
     },
 };
 
-use emojis::SkinTone;
+use emojis::{
+    Emoji,
+    SkinTone,
+};
 use requiem_ui::{
     control,
     signal::{
@@ -44,6 +47,7 @@ pub fn current() -> SkinTone {
     tone_of(CURRENT.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn number(tone: SkinTone) -> u8 {
     TONES
         .iter()
@@ -87,18 +91,22 @@ fn shown_in(
     }
 }
 
+#[must_use]
 pub fn shown(emoji: &str) -> Cow<'_, str> {
     shown_in(emoji, current())
 }
 
+#[must_use]
 pub fn plain(emoji: &str) -> String {
     shown_in(emoji, SkinTone::Default).into_owned()
 }
 
+#[must_use]
 pub fn strip_tones(text: &str) -> Cow<'_, str> {
     restyle_in(text, SkinTone::Default)
 }
 
+#[must_use]
 pub fn restyle(text: &str) -> Cow<'_, str> {
     restyle_in(text, current())
 }
@@ -130,13 +138,14 @@ fn restyle_in(
     }
 }
 
+#[must_use]
 pub fn hand(tone: SkinTone) -> &'static str {
     emojis::get(BUTTON_EMOJI)
         .and_then(|hand| hand.with_skin_tone(tone))
-        .map(|e| e.as_str())
-        .unwrap_or(BUTTON_EMOJI)
+        .map_or(BUTTON_EMOJI, Emoji::as_str)
 }
 
+#[must_use]
 pub fn label(tone: SkinTone) -> String {
     match number(tone) {
         1 => requiem_i18n::t!("emoji-skin-tone-light"),
@@ -175,7 +184,7 @@ mod tests {
         let couple = "\u{1F469}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F468}";
         assert_eq!(
             emojis::get(&shown_in(couple, SkinTone::Dark))
-                .and_then(|e| e.skin_tone()),
+                .and_then(Emoji::skin_tone),
             Some(SkinTone::Dark)
         );
     }
@@ -190,7 +199,7 @@ mod tests {
         );
         let mixed = "\u{1F469}\u{1F3FF}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F468}\u{1F3FB}";
         assert_eq!(
-            emojis::get(&strip_tones(mixed)).and_then(|e| e.skin_tone()),
+            emojis::get(&strip_tones(mixed)).and_then(Emoji::skin_tone),
             Some(SkinTone::Default)
         );
 

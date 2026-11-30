@@ -3,6 +3,7 @@ use serde_json::Value;
 pub const EMPTY_ANIMATION: &str =
     r#"{"v":"5.7.0","fr":60,"ip":0,"op":2,"w":24,"h":24,"layers":[]}"#;
 
+#[must_use]
 pub fn asset_json(name: &str) -> &'static str {
     requiem_asset_store::get()
         .and_then(|store| store.lottie(name))
@@ -171,8 +172,8 @@ fn collapse_one_mask_gap(mask: &mut Value) {
         {"t": expand_start, "s": [degenerate_shape], "i": ease, "o": ease_in},
     ]);
 
-    if let (Value::Object(map), Value::Array(new_kfs)) = (mask, new_keyframes) {
-        if let Some(Value::Array(kfs)) = map
+    if let (Value::Object(map), Value::Array(new_kfs)) = (mask, new_keyframes)
+        && let Some(Value::Array(kfs)) = map
             .get_mut("pt")
             .and_then(|pt| pt.get_mut("k"))
         {
@@ -180,7 +181,6 @@ fn collapse_one_mask_gap(mask: &mut Value) {
                 kfs.insert(gap_start_idx + 1 + offset, kf);
             }
         }
-    }
 }
 
 pub fn recolor_fills_and_strokes(
@@ -203,11 +203,10 @@ fn recolor_in_place(
     match value {
         Value::Object(map) => {
             let is_fill_or_stroke = matches!(map.get("ty"), Some(Value::String(t)) if t == "fl" || t == "st");
-            if is_fill_or_stroke {
-                if let Some(color_prop) = map.get_mut("c") {
+            if is_fill_or_stroke
+                && let Some(color_prop) = map.get_mut("c") {
                     recolor_color_property(color_prop, r, g, b);
                 }
-            }
             for v in map.values_mut() {
                 recolor_in_place(v, r, g, b);
             }

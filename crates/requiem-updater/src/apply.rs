@@ -88,8 +88,7 @@ fn files_under(dir: &Path) -> io::Result<Vec<PathBuf>> {
 fn old_name(target: &Path) -> PathBuf {
     let name = target
         .file_name()
-        .map(|n| n.to_string_lossy().to_string())
-        .unwrap_or_default();
+        .map_or_default(|n| n.to_string_lossy().to_string());
     let first = target.with_file_name(format!("{name}.old"));
     if !first.exists() || fs::remove_file(&first).is_ok() {
         return first;
@@ -168,8 +167,8 @@ pub fn rollback(
     for entry in journal.entries.iter().rev() {
         let target = install.join(&entry.target);
         let _ = fs::remove_file(&target);
-        if let Some(old) = &entry.old {
-            if let Err(e) = fs::rename(install.join(old), &target) {
+        if let Some(old) = &entry.old
+            && let Err(e) = fs::rename(install.join(old), &target) {
                 first_error.get_or_insert_with(|| {
                     other(format!(
                         "cannot restore {}: {e}",
@@ -177,7 +176,6 @@ pub fn rollback(
                     ))
                 });
             }
-        }
     }
     first_error.map_or(Ok(()), Err)
 }
@@ -223,6 +221,7 @@ pub fn mark_healthy(root: &Path) {
     let _ = fs::write(root.join(HEALTHY), b"ok");
 }
 
+#[must_use]
 pub fn take_report(root: &Path) -> Option<Report> {
     let report =
         serde_json::from_slice(&fs::read(root.join(REPORT)).ok()?).ok();
@@ -266,6 +265,7 @@ fn writable_now(path: &Path) -> bool {
             .is_ok()
 }
 
+#[must_use]
 pub fn wait_until_free(
     path: &Path,
     timeout: Duration,
@@ -295,6 +295,7 @@ pub struct HelperArgs {
 }
 
 impl HelperArgs {
+    #[must_use]
     pub fn new(
         install: PathBuf,
         staged: PathBuf,
@@ -314,9 +315,7 @@ impl HelperArgs {
 
     pub fn root(&self) -> PathBuf {
         self.staged
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| self.install.join(".update"))
+            .parent().map_or_else(|| self.install.join(".update"), Path::to_path_buf)
     }
 }
 
@@ -334,6 +333,7 @@ fn start(
         .spawn()
 }
 
+#[must_use]
 pub fn run_helper(args: &HelperArgs) -> i32 {
     let root = args.root();
     let exe = args.install.join(&args.exe_name);
@@ -444,6 +444,7 @@ pub fn launch_helper(
     Ok(())
 }
 
+#[must_use]
 pub fn helper_args_from(args: &[String]) -> Option<HelperArgs> {
     let [install, staged, version, exe_name] = args else {
         return None;

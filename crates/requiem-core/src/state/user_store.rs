@@ -70,6 +70,7 @@ impl Default for UserStore {
 }
 
 impl UserStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             current: signal(None),
@@ -81,6 +82,7 @@ impl UserStore {
     }
 
     /// The stored list, or `None` if no profile has brought one.
+    #[must_use]
     pub fn mutual_friends_of(
         &self,
         user_id: Id<UserMarker>,
@@ -93,6 +95,7 @@ impl UserStore {
     /// Whether the list for `user_id` should be fetched: the profile reports friends and the
     /// stored list is missing or a different length, and it hasn't been tried this session.
     /// Marks the user as tried.
+    #[must_use]
     pub fn should_fetch_mutual_friends(
         &self,
         user_id: Id<UserMarker>,
@@ -251,6 +254,7 @@ impl UserStore {
         }
     }
 
+    #[must_use]
     pub fn get(
         &self,
         id: Id<UserMarker>,
@@ -275,6 +279,7 @@ impl UserStore {
         }
     }
 
+    #[must_use]
     pub fn resolve(
         &self,
         user: &User,
@@ -286,6 +291,7 @@ impl UserStore {
             .map_or_else(|| user.clone(), |entry| entry.user.clone())
     }
 
+    #[must_use]
     pub fn display_name(
         &self,
         user: &User,
@@ -318,10 +324,10 @@ impl Store for UserStore {
                     .filter_map(|friend| friend.user.as_ref()),
             ),
             Action::RelationshipAdd(data) => {
-                self.observe_all(data.user.as_ref())
+                self.observe_all(data.user.as_ref());
             }
             Action::ChannelCreate(data) | Action::ChannelUpdate(data) => {
-                self.observe_all(&data.recipients)
+                self.observe_all(&data.recipients);
             }
             Action::UserUpdate(user) => {
                 self.observe_authoritative(user);
@@ -365,7 +371,7 @@ impl Store for UserStore {
                 }
             }
             Action::MessageCreate(message) | Action::MessageUpdate(message) => {
-                self.observe_messages([message])
+                self.observe_messages([message]);
             }
             Action::MemberListUpdate(update) => self.observe_all(
                 update

@@ -26,12 +26,14 @@ impl Default for DraftStore {
 }
 
 impl DraftStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             drafts: signal(HashMap::new()),
         }
     }
 
+    #[must_use]
     pub fn text(
         &self,
         channel: Id<ChannelMarker>,

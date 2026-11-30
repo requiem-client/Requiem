@@ -3,6 +3,7 @@ use std::{
         BTreeSet,
         hash_map::DefaultHasher,
     },
+    fmt::Write as _,
     fs,
     hash::{
         Hash,
@@ -285,7 +286,7 @@ impl Worker {
             {
                 Ok(component) => return Ok(component),
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] ignoring a bad compile cache: {err:#}", self.manifest.id)
+                    log::warn!(target: "plugin", "[{}] ignoring a bad compile cache: {err:#}", self.manifest.id);
                 }
             }
         }
@@ -301,7 +302,7 @@ impl Worker {
                 }
             }
             Err(err) => {
-                log::warn!(target: "plugin", "[{}] couldn't serialize the compile: {err:#}", self.manifest.id)
+                log::warn!(target: "plugin", "[{}] couldn't serialize the compile: {err:#}", self.manifest.id);
             }
         }
         Ok(component)
@@ -323,8 +324,9 @@ fn trap_error(
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        write!(buf, "{b:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }

@@ -251,7 +251,7 @@ fn bool_control(
     Node::reactive(move || {
         let target = value.clone();
         CheckboxProps::new(toggle.track(value.get()), move |on: bool| {
-            target.set(on)
+            target.set(on);
         })
         .label(label.to_string())
         .build()
@@ -443,7 +443,7 @@ fn toast_story() -> StoryView {
                     move || {
                         context_menu::actions()
                             .toasts
-                            .show(&ok.peek(), toast::ToastKind::Success)
+                            .show(&ok.peek(), toast::ToastKind::Success);
                     },
                 )
                 .build(),
@@ -453,7 +453,7 @@ fn toast_story() -> StoryView {
                     move || {
                         context_menu::actions()
                             .toasts
-                            .show(&bad.peek(), toast::ToastKind::Failure)
+                            .show(&bad.peek(), toast::ToastKind::Failure);
                     },
                 )
                 .build(),
@@ -535,7 +535,7 @@ fn checkbox_story() -> StoryView {
         let target = checked.clone();
         let mut props =
             CheckboxProps::new(toggle.track(checked.get()), move |on: bool| {
-                target.set(on)
+                target.set(on);
             })
             .label(label.get())
             .label_type(if label_type.get() == "secondary" {
@@ -619,7 +619,7 @@ fn switch_story() -> StoryView {
         let target = checked.clone();
         let mut props =
             SwitchProps::new(toggle.track(checked.get()), move |on: bool| {
-                target.set(on)
+                target.set(on);
             })
             .label(label.get())
             .icon(icon.get())

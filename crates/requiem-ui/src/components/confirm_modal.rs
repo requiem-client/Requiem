@@ -74,16 +74,19 @@ impl ConfirmModalProps {
         }
     }
 
-    pub fn critical(mut self) -> Self {
+    #[must_use]
+    pub const fn critical(mut self) -> Self {
         self.confirm_variant = ButtonVariant::CriticalPrimary;
         self
     }
 
+    #[must_use]
     pub fn notice(mut self) -> Self {
         self.cancel_label = None;
         self
     }
 
+    #[must_use]
     pub fn on_confirm(
         mut self,
         f: impl Fn() + 'static,
@@ -92,11 +95,13 @@ impl ConfirmModalProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         confirm_modal(self)
     }
 }
 
+#[must_use]
 pub fn confirm_modal(props: ConfirmModalProps) -> Node {
     let ConfirmModalProps {
         title,
@@ -125,7 +130,7 @@ pub fn confirm_modal(props: ConfirmModalProps) -> Node {
         let on_dismiss = on_dismiss.clone();
         footer.push(
             ButtonProps::new(ButtonVariant::Secondary, label, move || {
-                on_dismiss()
+                on_dismiss();
             })
             .build(),
         );
@@ -150,10 +155,10 @@ pub fn confirm_modal(props: ConfirmModalProps) -> Node {
                 super::container::div()
                     .child(TextProps::new(message, 16.0).build())
                     .child(content),
-            )
+            );
         }
         (Some(message), None) => {
-            modal = modal.body(TextProps::new(message, 16.0).build())
+            modal = modal.body(TextProps::new(message, 16.0).build());
         }
         (None, Some(content)) => modal = modal.body(content),
         (None, None) => {}

@@ -5,7 +5,10 @@ use std::{
     path::PathBuf,
 };
 
-use requiem_db::paths;
+use requiem_db::{
+    Db,
+    paths,
+};
 use serde::{
     Deserialize,
     Serialize,
@@ -68,6 +71,7 @@ fn parse_base(base_url: &str) -> Option<ParsedBase> {
     })
 }
 
+#[must_use]
 pub fn derived_urls(base_url: &str) -> Option<InstanceOverrides> {
     let base = parse_base(base_url)?;
     let (http, ws) = if base.secure {
@@ -82,11 +86,13 @@ pub fn derived_urls(base_url: &str) -> Option<InstanceOverrides> {
     })
 }
 
+#[must_use]
 pub fn is_valid_base_url(base_url: &str) -> bool {
     parse_base(base_url).is_some()
 }
 
 impl Instance {
+    #[must_use]
     pub fn official() -> Self {
         Self {
             id: OFFICIAL_ID.to_string(),
@@ -103,10 +109,12 @@ impl Instance {
         }
     }
 
+    #[must_use]
     pub fn is_official(&self) -> bool {
         self.id == OFFICIAL_ID
     }
 
+    #[must_use]
     pub fn backend(&self) -> Option<BackendConfig> {
         let derived = derived_urls(&self.base_url).unwrap_or_default();
         let pick = |over: &Option<String>, derived: Option<String>| {
@@ -121,14 +129,14 @@ impl Instance {
         })
     }
 
+    #[must_use]
     pub fn token_account(&self) -> String {
         format!("instance:{}", self.id)
     }
 
+    #[must_use]
     pub fn display_host(&self) -> String {
-        parse_base(&self.base_url)
-            .map(|b| b.authority)
-            .unwrap_or_else(|| self.base_url.clone())
+        parse_base(&self.base_url).map_or_else(|| self.base_url.clone(), |b| b.authority)
     }
 }
 
@@ -142,7 +150,7 @@ struct StoredInstances {
 
 #[derive(Clone, Debug)]
 pub struct InstanceStore {
-    db: Option<requiem_db::Db>,
+    db: Option<Db>,
     pub custom: Vec<Instance>,
     pub selected: String,
 
@@ -150,6 +158,7 @@ pub struct InstanceStore {
 }
 
 impl InstanceStore {
+    #[must_use]
     pub fn default_path() -> Option<PathBuf> {
         paths::data_root().map(|dir| dir.join("instances.json"))
     }
@@ -163,8 +172,7 @@ impl InstanceStore {
         }
         let (rows, selected) = db
             .as_ref()
-            .map(|db| db.instances())
-            .unwrap_or_default();
+            .map_or_default(Db::instances);
         let existed = !rows.is_empty() || selected.is_some();
         let custom: Vec<Instance> =
             rows.into_iter()
@@ -194,12 +202,14 @@ impl InstanceStore {
         store
     }
 
+    #[must_use]
     pub fn all(&self) -> Vec<Instance> {
         iter::once(Instance::official())
             .chain(self.custom.iter().cloned())
             .collect()
     }
 
+    #[must_use]
     pub fn get(
         &self,
         id: &str,
@@ -266,17 +276,17 @@ impl InstanceStore {
     }
 }
 
-fn database_beside(legacy: &path::Path) -> Option<requiem_db::Db> {
+fn database_beside(legacy: &path::Path) -> Option<Db> {
     if InstanceStore::default_path().as_deref() == Some(legacy) {
-        return Some(requiem_db::Db::shared().clone());
+        return Some(Db::shared().clone());
     }
-    requiem_db::Db::open(&legacy.parent()?.join("app.db"))
+    Db::open(&legacy.parent()?.join("app.db"))
         .map_err(|err| log::warn!("could not open the app database: {err}"))
         .ok()
 }
 
 fn import_legacy(
-    db: &requiem_db::Db,
+    db: &Db,
     path: &path::Path,
 ) -> Result<(), String> {
     let Ok(raw) = fs::read_to_string(path) else {

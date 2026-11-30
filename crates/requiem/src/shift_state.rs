@@ -1,3 +1,4 @@
+#[must_use]
 pub fn shift_down(fallback: bool) -> bool {
     imp::shift_down().unwrap_or(fallback)
 }

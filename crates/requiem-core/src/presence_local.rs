@@ -1,6 +1,9 @@
 use std::{
     collections::VecDeque,
-    sync::Mutex,
+    sync::{
+        Mutex,
+        PoisonError,
+    },
 };
 
 use serde_json::{
@@ -33,7 +36,8 @@ pub struct IdleState {
 }
 
 impl IdleState {
-    pub fn new(now: u64) -> Self {
+    #[must_use]
+    pub const fn new(now: u64) -> Self {
         Self {
             idle_since: now,
             idle: false,
@@ -43,11 +47,11 @@ impl IdleState {
         }
     }
 
-    fn system_idle(&self) -> bool {
+    const fn system_idle(&self) -> bool {
         self.system_suspended || self.system_locked
     }
 
-    fn check(
+    const fn check(
         &mut self,
         now: u64,
     ) {
@@ -57,7 +61,7 @@ impl IdleState {
         self.afk = quiet > IDLE_DURATION_MS || self.system_idle();
     }
 
-    pub fn note_activity(
+    pub const fn note_activity(
         &mut self,
         now: u64,
     ) {
@@ -76,7 +80,7 @@ impl IdleState {
         self.check(now);
     }
 
-    pub fn set_system_suspended(
+    pub const fn set_system_suspended(
         &mut self,
         suspended: bool,
         now: u64,
@@ -85,7 +89,7 @@ impl IdleState {
         self.note_activity(now);
     }
 
-    pub fn set_system_locked(
+    pub const fn set_system_locked(
         &mut self,
         locked: bool,
         now: u64,
@@ -94,23 +98,25 @@ impl IdleState {
         self.note_activity(now);
     }
 
-    pub fn tick(
+    pub const fn tick(
         &mut self,
         now: u64,
     ) {
         self.check(now);
     }
 
-    pub fn since(&self) -> u64 {
+    #[must_use]
+    pub const fn since(&self) -> u64 {
         if self.idle { self.idle_since } else { 0 }
     }
 
-    pub fn afk(&self) -> bool {
+    #[must_use]
+    pub const fn afk(&self) -> bool {
         self.afk
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Presence {
     pub status: &'static str,
     pub since: u64,
@@ -123,7 +129,7 @@ impl Presence {
         json!({ "op": opcodes::PRESENCE_UPDATE, "d": { "status": self.status, "since": self.since, "activities": self.activities, "afk": self.afk } })
     }
 
-    fn initial() -> Self {
+    const fn initial() -> Self {
         Self {
             status: "online",
             since: 0,
@@ -142,7 +148,8 @@ pub struct LocalPresence {
 }
 
 impl LocalPresence {
-    pub fn new(now: u64) -> Self {
+    #[must_use]
+    pub const fn new(now: u64) -> Self {
         Self {
             status: OwnStatus::Online,
             custom: None,
@@ -268,7 +275,7 @@ fn with(f: impl FnOnce(&mut LocalPresence, u64) -> Option<Value>) {
     let payload = {
         let mut guard = STATE
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         f(guard.get_or_insert_with(|| LocalPresence::new(now)), now)
     };
     if let Some(payload) = payload {
@@ -303,7 +310,7 @@ pub fn set_custom_status(custom: Option<CustomStatus>) {
 }
 
 pub fn note_activity() {
-    with(|p, now| p.note_activity(now));
+    with(LocalPresence::note_activity);
 }
 
 pub fn note_system_idle(idle_ms: u64) {
@@ -311,7 +318,7 @@ pub fn note_system_idle(idle_ms: u64) {
 }
 
 pub fn tick() {
-    with(|p, now| p.tick(now));
+    with(LocalPresence::tick);
 }
 
 #[cfg(test)]

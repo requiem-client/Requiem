@@ -3,6 +3,7 @@ use std::{
     path,
 };
 
+#[must_use]
 pub fn get_text() -> Option<String> {
     arboard::Clipboard::new()
         .ok()?
@@ -16,6 +17,7 @@ pub fn set_text(text: impl Into<String>) -> bool {
         .is_ok()
 }
 
+#[must_use]
 pub fn get_files() -> Vec<path::PathBuf> {
     arboard::Clipboard::new()
         .ok()
@@ -23,6 +25,7 @@ pub fn get_files() -> Vec<path::PathBuf> {
         .unwrap_or_default()
 }
 
+#[must_use]
 pub fn get_image() -> Option<(usize, usize, Vec<u8>)> {
     let image = arboard::Clipboard::new()
         .ok()?
@@ -31,6 +34,7 @@ pub fn get_image() -> Option<(usize, usize, Vec<u8>)> {
     Some((image.width, image.height, image.bytes.into_owned()))
 }
 
+#[must_use]
 pub fn set_image(
     width: usize,
     height: usize,

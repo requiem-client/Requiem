@@ -192,8 +192,9 @@ pub fn shift_down() -> bool {
     SHIFT_DOWN.with(signal::Signal::get)
 }
 
+#[must_use]
 pub fn shift_held() -> bool {
-    SHIFT_HELD.with(|c| c.get())
+    SHIFT_HELD.with(Cell::get)
 }
 
 thread_local! {
@@ -270,12 +271,14 @@ pub fn request_fullscreen(on: bool) {
     FULLSCREEN_REQUEST.with(|c| c.set(Some(on)));
 }
 
+#[must_use]
 pub fn current_scale_factor() -> f32 {
-    CURRENT_SCALE_FACTOR.with(|c| c.get())
+    CURRENT_SCALE_FACTOR.with(Cell::get)
 }
 
+#[must_use]
 pub fn current_top_inset() -> f32 {
-    CURRENT_TOP_INSET.with(|c| c.get())
+    CURRENT_TOP_INSET.with(Cell::get)
 }
 
 #[doc(hidden)]
@@ -295,6 +298,7 @@ thread_local! {
 
 const LIVE_RESIZE_WINDOW: Duration = Duration::from_millis(250);
 
+#[must_use]
 pub fn live_resizing() -> bool {
     RESIZING_UNTIL.with(|c| {
         c.get()
@@ -315,8 +319,9 @@ fn note_resized() {
     });
 }
 
+#[must_use]
 pub fn current_window_size() -> (f32, f32) {
-    CURRENT_WINDOW_SIZE.with(|c| c.get())
+    CURRENT_WINDOW_SIZE.with(Cell::get)
 }
 
 const ZOOM_LEVELS: [f32; 11] = [
@@ -421,6 +426,7 @@ impl<T: 'static> App<T> {
         self.event_loop.create_proxy()
     }
 
+    #[must_use]
     pub fn with_frame_waker(
         mut self,
         waker: FrameWaker,
@@ -433,6 +439,7 @@ impl<T: 'static> App<T> {
         self.handler.frame_waker.clone()
     }
 
+    #[must_use]
     pub fn with_animation_settle(
         mut self,
         duration: Duration,
@@ -442,6 +449,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_shortcut_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, &Chord) -> bool + 'static,
@@ -450,6 +458,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_mouse_down_hook(
         mut self,
         hook: impl FnMut(&mut WidgetTree, Option<WidgetId>) + 'static,
@@ -458,12 +467,14 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_custom_chrome(mut self) -> Self {
+    #[must_use]
+    pub const fn with_custom_chrome(mut self) -> Self {
         self.handler.custom_chrome = true;
         self
     }
 
-    pub fn with_fixed_window_size(
+    #[must_use]
+    pub const fn with_fixed_window_size(
         mut self,
         width: f32,
         height: f32,
@@ -472,11 +483,13 @@ impl<T: 'static> App<T> {
         self
     }
 
-    pub fn with_frameless_window(mut self) -> Self {
+    #[must_use]
+    pub const fn with_frameless_window(mut self) -> Self {
         self.handler.frameless = true;
         self
     }
 
+    #[must_use]
     pub fn with_focus_hook(
         mut self,
         hook: impl FnMut(bool) + 'static,
@@ -485,6 +498,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_resize_hook(
         mut self,
         hook: impl FnMut(f32, f32) + 'static,
@@ -493,6 +507,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_named_key_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, NamedKey) -> bool + 'static,
@@ -501,6 +516,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_text_fallback_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, &UiEvent) -> bool + 'static,
@@ -509,6 +525,7 @@ impl<T: 'static> App<T> {
         self
     }
 
+    #[must_use]
     pub fn with_file_drop_hook(
         self,
         hook: impl FnMut(&mut WidgetTree, FileDrop) + 'static,
@@ -637,7 +654,7 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         let skia = SkiaGl::new(event_loop, attrs);
         match self.fixed_window_size {
             Some((width, height)) => {
-                size_and_center_logical(&skia.gl.window, width, height)
+                size_and_center_logical(&skia.gl.window, width, height);
             }
             None => size_and_center_on_primary_monitor(&skia.gl.window),
         }
@@ -698,11 +715,10 @@ impl<T: 'static> ApplicationHandler<T> for AppHandler<T> {
         if self.closing {
             return;
         }
-        if let StartCause::ResumeTimeReached { .. } = cause {
-            if let Some(skia) = &self.skia {
+        if let StartCause::ResumeTimeReached { .. } = cause
+            && let Some(skia) = &self.skia {
                 skia.gl.window.request_redraw();
             }
-        }
     }
 
     fn user_event(
@@ -1185,7 +1201,7 @@ fn size_and_center_logical(
     }
 }
 
-pub(crate) fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
+pub(crate) const fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
     match icon {
         event::CursorIcon::Default => CursorIcon::Default,
         event::CursorIcon::Pointer => CursorIcon::Pointer,
@@ -1199,7 +1215,7 @@ pub(crate) fn map_cursor_icon(icon: event::CursorIcon) -> CursorIcon {
     }
 }
 
-fn map_mouse_button(button: winit_event::MouseButton) -> MouseButton {
+const fn map_mouse_button(button: winit_event::MouseButton) -> MouseButton {
     match button {
         EventMouseButton::Left => MouseButton::Left,
         EventMouseButton::Right => MouseButton::Right,
@@ -1252,7 +1268,7 @@ impl<T: 'static> AppHandler<T> {
         let gpu_cleanup_deadline = self
             .skia
             .as_mut()
-            .and_then(|skia| skia.maintain_gpu_cache());
+            .and_then(SkiaGl::maintain_gpu_cache);
 
         let Some(skia) = self.skia.as_ref() else {
             event_loop.set_control_flow(ControlFlow::Wait);
@@ -1312,8 +1328,7 @@ impl<T: 'static> AppHandler<T> {
         let dpi = self
             .skia
             .as_ref()
-            .map(|skia| skia.gl.window.scale_factor() as f32)
-            .unwrap_or(1.0);
+            .map_or(1.0, |skia| skia.gl.window.scale_factor() as f32);
         dpi * self.zoom
     }
 
@@ -1333,8 +1348,7 @@ impl<T: 'static> AppHandler<T> {
                             .abs()
                             .total_cmp(&(*b - self.zoom).abs())
                     })
-                    .map(|(i, _)| i)
-                    .unwrap_or(0)
+                    .map_or(0, |(i, _)| i)
             });
         let next = (current as i32 + step)
             .clamp(0, ZOOM_LEVELS.len() as i32 - 1) as usize;
@@ -1357,7 +1371,7 @@ impl<T: 'static> AppHandler<T> {
         &mut self,
         event_loop: &ActiveEventLoop,
     ) {
-        let Some(action) = WINDOW_ACTION.with(|c| c.take()) else {
+        let Some(action) = WINDOW_ACTION.with(Cell::take) else {
             return;
         };
         let Some(skia) = self.skia.as_ref() else {
@@ -1372,7 +1386,7 @@ impl<T: 'static> AppHandler<T> {
             }
             WindowAction::Minimize => window.set_minimized(true),
             WindowAction::ToggleMaximize => {
-                window.set_maximized(!window.is_maximized())
+                window.set_maximized(!window.is_maximized());
             }
             WindowAction::Close => {
                 self.closing = true;
@@ -1573,8 +1587,8 @@ impl<T: 'static> AppHandler<T> {
         let shift = self.modifiers.shift_key();
 
         let unmodified_key = key_event.key_without_modifiers();
-        if self.modifiers.control_key() {
-            if let Key::Character(ch) = &unmodified_key {
+        if self.modifiers.control_key()
+            && let Key::Character(ch) = &unmodified_key {
                 let zoom_step = match ch.as_str() {
                     "+" | "=" => Some(1),
                     "-" | "_" => Some(-1),
@@ -1611,7 +1625,6 @@ impl<T: 'static> AppHandler<T> {
                     return;
                 }
             }
-        }
 
         if let Some(chord) = Chord::from_key(
             &unmodified_key,
@@ -1662,8 +1675,8 @@ impl<T: 'static> AppHandler<T> {
             return;
         }
 
-        if let Some(text) = &key_event.text {
-            if !text.is_empty() && !text.chars().any(|c| c.is_control()) {
+        if let Some(text) = &key_event.text
+            && !text.is_empty() && !text.chars().any(char::is_control) {
                 let event = UiEvent::TextInput {
                     text: text.to_string(),
                 };
@@ -1674,7 +1687,6 @@ impl<T: 'static> AppHandler<T> {
                 }
                 paint::dispatch_key_event(&mut self.tree, &event);
             }
-        }
     }
 
     fn route_text_fallback(
@@ -1723,14 +1735,14 @@ impl<T: 'static> AppHandler<T> {
             let (gpu_resources, gpu_bytes, gpu_limit) = self
                 .skia
                 .as_ref()
-                .map_or((0, 0, 0), |s| s.gpu_cache_stats());
+                .map_or((0, 0, 0), SkiaGl::gpu_cache_stats);
             inspect::publish_stats(inspect::Stats {
                 fps: self.last_fps,
                 frame_ms: self.last_frame_ms,
                 gpu_resources,
                 gpu_bytes,
                 gpu_limit,
-                window: CURRENT_WINDOW_SIZE.with(|c| c.get()),
+                window: CURRENT_WINDOW_SIZE.with(Cell::get),
                 scale: self.scale_factor(),
             });
             signal::flush(&mut self.tree);
@@ -1807,7 +1819,7 @@ impl<T: 'static> AppHandler<T> {
             c.set((
                 size.width as f32 / scale_factor,
                 available_height_px / scale_factor,
-            ))
+            ));
         });
 
         if values::set_viewport(
@@ -1830,7 +1842,7 @@ impl<T: 'static> AppHandler<T> {
             ),
         };
         perf::time(Phase::Layout, || {
-            layout::compute_layout(&mut self.tree, layout_space)
+            layout::compute_layout(&mut self.tree, layout_space);
         });
 
         // Rebuilds, scrolling and relayout move content under a pointer that isn't moving, and
@@ -1846,7 +1858,7 @@ impl<T: 'static> AppHandler<T> {
                 self.force_full_repaint = true;
                 cascade::recompute_if_dirty(&mut self.tree);
                 perf::time(Phase::Layout, || {
-                    layout::compute_layout(&mut self.tree, layout_space)
+                    layout::compute_layout(&mut self.tree, layout_space);
                 });
             }
         }
@@ -1859,7 +1871,7 @@ impl<T: 'static> AppHandler<T> {
             self.force_full_repaint = true;
             cascade::recompute_if_dirty(&mut self.tree);
             perf::time(Phase::Layout, || {
-                layout::compute_layout(&mut self.tree, layout_space)
+                layout::compute_layout(&mut self.tree, layout_space);
             });
         }
 
@@ -1911,7 +1923,7 @@ impl<T: 'static> AppHandler<T> {
         canvas.scale((scale_factor, scale_factor));
         perf::time(Phase::Paint, || {
             paint::clear_hidden_focus(&mut self.tree);
-            paint::paint(&mut self.tree, canvas)
+            paint::paint(&mut self.tree, canvas);
         });
         canvas.restore();
         canvas.restore();
@@ -1959,7 +1971,7 @@ impl<T: 'static> AppHandler<T> {
         perf::time(Phase::Present, || skia.present());
         self.presented_last_frame = true;
 
-        if let Some(on) = FULLSCREEN_REQUEST.with(|c| c.take()) {
+        if let Some(on) = FULLSCREEN_REQUEST.with(Cell::take) {
             let fullscreen = on.then_some(Fullscreen::Borderless(None));
             self.skia
                 .as_ref()
@@ -2048,11 +2060,10 @@ impl<T: 'static> AppHandler<T> {
         if let Some(resident) = perf::working_set_breakdown() {
             parts.push(resident);
         }
-        if env::var_os("UI_GPU_DUMP").is_some() {
-            if let Some(skia) = self.skia.as_mut() {
+        if env::var_os("UI_GPU_DUMP").is_some()
+            && let Some(skia) = self.skia.as_mut() {
                 parts.push(skia.gpu_dump());
             }
-        }
         let (scaled_n, scaled_bytes) = primitives::scaled_cache_stats();
         parts.push(format!(
             "scaled images: {scaled_n} {}",
@@ -2092,7 +2103,7 @@ fn draw_debug_overlay(
     canvas.restore();
 }
 
-pub(crate) fn modified_nav_key(
+pub(crate) const fn modified_nav_key(
     key: NamedKey,
     word: bool,
     super_key: bool,

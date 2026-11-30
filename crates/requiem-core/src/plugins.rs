@@ -348,8 +348,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.channels.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.channels.clone())
     }
 
     fn roles(
@@ -362,8 +361,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.roles.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.roles.clone())
     }
 
     fn members(
@@ -376,8 +374,7 @@ impl HostServices for Services {
             .expect("plugin context poisoned")
             .guilds
             .get(&guild_id.get())
-            .map(|g| g.members.clone())
-            .unwrap_or_default()
+            .map_or_default(|g| g.members.clone())
     }
 
     fn member(
@@ -448,7 +445,7 @@ impl HostServices for Services {
     ) -> HostResult<()> {
         self.0.push(PluginEvent::OpenProfile {
             user_id: user_id.get(),
-            guild_id: guild_id.map(|id| id.get()),
+            guild_id: guild_id.map(GuildId::get),
         });
         Ok(())
     }
@@ -504,7 +501,7 @@ impl HostServices for Services {
         let profile = handle
             .block_on(request)
             .map_err(|err| HostError::new("unavailable", err.to_string()))?;
-        Ok(profile_data(&profile, guild_id.map(|id| id.get()), &cdn))
+        Ok(profile_data(&profile, guild_id.map(GuildId::get), &cdn))
     }
 
     fn copy_to_clipboard(
@@ -584,6 +581,7 @@ impl HostServices for Services {
     }
 }
 
+#[must_use]
 pub fn default_dir() -> Option<PathBuf> {
     InstanceStore::default_path().and_then(|path| {
         path.parent()
@@ -638,7 +636,7 @@ pub fn host() -> Option<Arc<PluginHost>> {
 pub fn take_events() -> Vec<PluginEvent> {
     RUNTIME
         .get()
-        .map(|runtime| {
+        .map_or_default(|runtime| {
             mem::take(
                 &mut *runtime
                     .shared
@@ -647,7 +645,6 @@ pub fn take_events() -> Vec<PluginEvent> {
                     .expect("plugin inbox poisoned"),
             )
         })
-        .unwrap_or_default()
 }
 
 pub(crate) fn update_context(
@@ -831,7 +828,7 @@ pub(crate) fn set_selected_guild(guild_id: Option<u64>) {
 pub(crate) fn cdn_base() -> String {
     RUNTIME
         .get()
-        .map(|runtime| {
+        .map_or_default(|runtime| {
             runtime
                 .shared
                 .context
@@ -840,7 +837,6 @@ pub(crate) fn cdn_base() -> String {
                 .cdn_base
                 .clone()
         })
-        .unwrap_or_default()
 }
 
 async fn blocking<R: Send + 'static>(
@@ -957,7 +953,7 @@ pub async fn transform(
 
 pub fn transform_gateway_event(
     event: &GatewayEvent
-) -> impl future::Future<Output = ()> + Send + 'static {
+) -> impl Future<Output = ()> + Send + 'static {
     let source = match event.name.as_str() {
         "MESSAGE_CREATE" => Some(IncomingSource::GatewayCreate),
         "MESSAGE_UPDATE" => Some(IncomingSource::GatewayUpdate),
@@ -1170,10 +1166,10 @@ pub fn install_dir(
     in_background(move |host, shared| {
         match host.install_dir_with(&dir, &optional, true) {
             Ok(id) => {
-                log::info!("plugins: installed {id} from {}", dir.display())
+                log::info!("plugins: installed {id} from {}", dir.display());
             }
             Err(err) => {
-                shared.push(PluginEvent::InstallFailed(err.to_string()))
+                shared.push(PluginEvent::InstallFailed(err.to_string()));
             }
         }
         shared.push(PluginEvent::StatusChanged);
@@ -1261,6 +1257,7 @@ pub fn view_action(
     });
 }
 
+#[must_use]
 pub fn plugin_image(
     plugin_id: &str,
     src: &str,

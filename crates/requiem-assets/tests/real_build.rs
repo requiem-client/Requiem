@@ -421,7 +421,7 @@ fn app_spinner_video_resolves_to_the_dark_webm() {
     assert!(res.failures.is_empty(), "{:?}", res.failures);
     match &res.manifest.entries[0].kind {
         EntryKind::File { url, .. } => {
-            assert_eq!(url, "https://discord.com/assets/7ba7fcf2c4710bb7.webm")
+            assert_eq!(url, "https://discord.com/assets/7ba7fcf2c4710bb7.webm");
         }
         other => panic!("{other:?}"),
     }

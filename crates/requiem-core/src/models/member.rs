@@ -28,12 +28,14 @@ pub fn deserialize_timeout_until<'de, D: Deserializer<'de>>(
         .and_then(parse_timeout_until))
 }
 
+#[must_use]
 pub fn parse_timeout_until(time: &str) -> Option<i64> {
     chrono::DateTime::parse_from_rfc3339(time)
         .ok()
         .map(|time| time.timestamp_millis())
 }
 
+#[must_use]
 pub fn is_timed_out(
     until_ms: Option<i64>,
     now_ms: i64,

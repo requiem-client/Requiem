@@ -28,6 +28,7 @@ use crate::{
 pub struct HoverFlag(Rc<Cell<bool>>);
 
 impl HoverFlag {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -40,6 +41,7 @@ impl HoverFlag {
         crate_paint::request_repaint();
     }
 
+    #[must_use]
     pub fn get(&self) -> bool {
         self.0.get()
     }

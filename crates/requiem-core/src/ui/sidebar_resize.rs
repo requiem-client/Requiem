@@ -48,8 +48,9 @@ pub fn panel_style() -> Signal<String> {
     PANEL_STYLE.with(Clone::clone)
 }
 
+#[must_use]
 pub fn width() -> f32 {
-    WIDTH.with(|w| w.peek())
+    WIDTH.with(Signal::peek)
 }
 
 fn set_width(width: f32) {
@@ -131,6 +132,7 @@ impl Widget for ResizeHandle {
     }
 }
 
+#[must_use]
 pub fn handle() -> Node {
     Node::new(
         "div",
@@ -143,6 +145,7 @@ pub fn handle() -> Node {
     .class(super::classes::sidebar_resize::HANDLE)
 }
 
+#[must_use]
 pub fn container() -> Node {
     div()
         .class(super::classes::channel_sidebar::CHANNEL_SIDEBAR)

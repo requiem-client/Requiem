@@ -1,20 +1,12 @@
 pub mod paths;
 
 use std::{
-    fmt,
-    fs,
-    path::{
+    fmt, fs, path::{
         Path,
         PathBuf,
-    },
-    result,
-    sync::{
-        Arc,
-        Mutex,
-        MutexGuard,
-        OnceLock,
-    },
-    time::Duration,
+    }, result, sync::{
+        Arc, Mutex, MutexGuard, OnceLock, PoisonError,
+    }, time::Duration,
 };
 
 pub use rusqlite::{
@@ -83,16 +75,17 @@ pub enum KvError {
 pub const MAX_KEY_LEN: usize = 512;
 
 impl Db {
+    #[must_use]
     pub fn config_dir() -> Option<PathBuf> {
         paths::data_root()
     }
 
-    pub fn shared() -> &'static Db {
+    pub fn shared() -> &'static Self {
         static SHARED: OnceLock<Db> = OnceLock::new();
         SHARED.get_or_init(|| {
             Self::config_dir()
                 .map(|dir| dir.join("app.db"))
-                .and_then(|path| match Db::open(&path) {
+                .and_then(|path| match Self::open(&path) {
                     Ok(db) => Some(db),
                     Err(err) => {
                         log::warn!(
@@ -102,32 +95,32 @@ impl Db {
                         None
                     }
                 })
-                .unwrap_or_else(|| Db::open_in_memory().expect("an in-memory database opens"))
+                .unwrap_or_else(|| Self::open_in_memory().expect("an in-memory database opens"))
         })
     }
 
-    pub fn open(path: &Path) -> Result<Db> {
+    pub fn open(path: &Path) -> Result<Self> {
         if let Some(dir) = path.parent() {
             let _ = fs::create_dir_all(dir);
         }
         Self::configure(Connection::open(path)?, true)
     }
 
-    pub fn open_in_memory() -> Result<Db> {
+    pub fn open_in_memory() -> Result<Self> {
         Self::configure(Connection::open_in_memory()?, false)
     }
 
     fn configure(
         mut conn: Connection,
         file: bool,
-    ) -> Result<Db> {
+    ) -> Result<Self> {
         conn.busy_timeout(Duration::from_secs(5))?;
         if file {
             conn.pragma_update(None, "journal_mode", "WAL")?;
             conn.pragma_update(None, "synchronous", "NORMAL")?;
         }
         migrate(&mut conn)?;
-        Ok(Db {
+        Ok(Self {
             conn: Arc::new(Mutex::new(conn)),
         })
     }
@@ -142,9 +135,10 @@ impl Db {
     fn lock(&self) -> MutexGuard<'_, Connection> {
         self.conn
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
+    #[must_use]
     pub fn meta(
         &self,
         key: &str,
@@ -167,7 +161,7 @@ impl Db {
     pub fn import_once(
         &self,
         name: &str,
-        import: impl FnOnce(&Db) -> result::Result<(), String>,
+        import: impl FnOnce(&Self) -> result::Result<(), String>,
     ) {
         let key = format!("imported:{name}");
         if self.meta(&key).is_some() {
@@ -181,6 +175,7 @@ impl Db {
         }
     }
 
+    #[must_use]
     pub fn prefs(&self) -> Map<String, Value> {
         let conn = self.lock();
         let Ok(mut statement) = conn.prepare("SELECT key, value FROM prefs")
@@ -215,6 +210,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn instances(&self) -> (Vec<InstanceRow>, Option<String>) {
         let selected = self.meta("selected_instance");
         let conn = self.lock();
@@ -232,8 +228,7 @@ impl Db {
                     overrides: row.get(3)?,
                 })
             })
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default();
+            .map_or_default(|rows| rows.flatten().collect());
         (rows, selected)
     }
 
@@ -252,6 +247,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn alt_svc(&self) -> Vec<(String, u64)> {
         let conn = self.lock();
         let Ok(mut statement) =
@@ -263,8 +259,7 @@ impl Db {
             .query_map([], |row| {
                 Ok((row.get(0)?, row.get::<_, i64>(1)? as u64))
             })
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
     pub fn set_alt_svc(
@@ -283,6 +278,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn intermediates(&self) -> Vec<Vec<u8>> {
         let conn = self.lock();
         let Ok(mut statement) = conn.prepare("SELECT der FROM intermediates")
@@ -291,8 +287,7 @@ impl Db {
         };
         statement
             .query_map([], |row| row.get(0))
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
     pub fn add_intermediates(
@@ -310,6 +305,7 @@ impl Db {
         tx.commit()
     }
 
+    #[must_use]
     pub fn document(
         &self,
         name: &str,
@@ -331,6 +327,7 @@ impl Db {
         self.lock().execute("INSERT INTO documents (name, body) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET body = excluded.body", [name, body]).map(drop)
     }
 
+    #[must_use]
     pub fn kv_get(
         &self,
         plugin: &str,
@@ -345,6 +342,7 @@ impl Db {
             .ok()
     }
 
+    #[must_use]
     pub fn kv_keys(
         &self,
         plugin: &str,
@@ -354,10 +352,10 @@ impl Db {
         let Ok(mut statement) = conn.prepare("SELECT key FROM plugin_kv WHERE plugin = ?1 AND substr(key, 1, length(?2)) = ?2 ORDER BY key") else { return Vec::new() };
         statement
             .query_map([plugin, prefix], |row| row.get(0))
-            .map(|rows| rows.flatten().collect())
-            .unwrap_or_default()
+            .map_or_default(|rows| rows.flatten().collect())
     }
 
+    #[must_use]
     pub fn kv_used(
         &self,
         plugin: &str,
@@ -410,6 +408,7 @@ impl Db {
             .map(drop)
     }
 
+    #[must_use]
     pub fn kv_has_any(
         &self,
         plugin: &str,

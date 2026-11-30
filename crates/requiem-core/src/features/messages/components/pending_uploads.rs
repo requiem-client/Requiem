@@ -79,6 +79,7 @@ pub struct PendingContext {
     pub backend: BackendConfig,
 }
 
+#[must_use]
 pub fn build_bottom(
     attachments: &AttachmentsState,
     channel: Id<ChannelMarker>,
@@ -128,6 +129,7 @@ pub fn build_bottom(
     })
 }
 
+#[must_use]
 pub fn notices_after(
     attachments: &AttachmentsState,
     channel: Id<ChannelMarker>,
@@ -188,8 +190,7 @@ fn pending_row(
             .build();
             let time =
                 chrono::DateTime::from_timestamp_millis(upload.created_ms)
-                    .map(|t| time::clock(&t.with_timezone(&chrono::Local)))
-                    .unwrap_or_default();
+                    .map_or_default(|t| time::clock(&t.with_timezone(&chrono::Local)));
             body = body.child(
                 div()
                     .class(rows::MESSAGE_HEADER)
@@ -310,7 +311,7 @@ fn notice_row(
                 .class(css::NOTICE_AVATAR),
         );
     let name = TextProps::styled(
-        requiem_i18n::t!("pending-uploads-clyde").to_string(),
+        requiem_i18n::t!("pending-uploads-clyde"),
         TextVariant::TEXT_MD_MEDIUM,
     )
     .line_height(22.0_f32)
@@ -367,7 +368,7 @@ fn notice_row(
         .child(
             TextProps::styled(
                 requiem_i18n::t!("pending-uploads-only-you-can-see-this")
-                    .to_string(),
+                    ,
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_MUTED)

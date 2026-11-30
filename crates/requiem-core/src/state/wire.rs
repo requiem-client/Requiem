@@ -143,6 +143,7 @@ pub struct ReadySupplementalWire {
 }
 
 impl ReadySupplementalWire {
+    #[must_use]
     pub fn into_friends(self) -> Vec<FriendPresence> {
         let Some(merged) = self.merged_presences else {
             return Vec::new();
@@ -260,6 +261,7 @@ pub struct MemberItem {
 }
 
 impl MemberItem {
+    #[must_use]
     pub fn guild_member(&self) -> GuildMember {
         GuildMember {
             user: self.user.clone(),
@@ -293,6 +295,7 @@ pub struct ListOp {
 }
 
 impl ListOp {
+    #[must_use]
     pub fn range_start(&self) -> usize {
         self.range
             .as_ref()
@@ -335,6 +338,7 @@ pub struct MemberListUpdate {
 }
 
 impl MemberListUpdate {
+    #[must_use]
     pub fn is_sync(&self) -> bool {
         self.ops
             .iter()
@@ -391,6 +395,7 @@ pub struct ChannelWire {
 }
 
 impl ChannelWire {
+    #[must_use]
     pub fn channel(&self) -> Channel {
         Channel {
             id: self.id,
@@ -416,6 +421,7 @@ impl ChannelWire {
         }
     }
 
+    #[must_use]
     pub fn dm(&self) -> Option<DmChannel> {
         if !matches!(self.kind, 1 | 3) {
             return None;

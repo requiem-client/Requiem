@@ -61,6 +61,7 @@ use crate::{
     },
 };
 
+#[must_use]
 pub fn parse_hex_color(text: &str) -> Option<u32> {
     let hex = text.trim().trim_start_matches('#');
     match hex.len() {
@@ -74,11 +75,13 @@ pub fn parse_hex_color(text: &str) -> Option<u32> {
     }
 }
 
+#[must_use]
 pub fn format_hex_color(rgb: u32) -> String {
     format!("#{:06x}", rgb & 0xFFFFFF)
 }
 
-pub fn rgb_color(rgb: u32) -> Color {
+#[must_use]
+pub const fn rgb_color(rgb: u32) -> Color {
     Color::from_rgb(
         ((rgb >> 16) & 0xFF) as u8,
         ((rgb >> 8) & 0xFF) as u8,
@@ -88,6 +91,7 @@ pub fn rgb_color(rgb: u32) -> Color {
 
 pub type Hsv = (f32, f32, f32);
 
+#[must_use]
 pub fn rgb_to_hsv(rgb: u32) -> Hsv {
     let (r, g, b) = (
         ((rgb >> 16) & 0xFF) as f32 / 255.0,
@@ -112,6 +116,7 @@ pub fn rgb_to_hsv(rgb: u32) -> Hsv {
     )
 }
 
+#[must_use]
 pub fn hsv_to_rgb((h, s, v): Hsv) -> u32 {
     let c = v * s;
     let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
@@ -146,7 +151,7 @@ impl Shared {
 
     fn commit(&self) {
         let rgb = self.rgb();
-        self.hex.set(format!("{:06x}", rgb));
+        self.hex.set(format!("{rgb:06x}"));
         (self.on_change)(rgb);
         crate_paint::request_repaint();
     }
@@ -162,7 +167,7 @@ impl Shared {
         }
         self.hsv.set((h, s, v));
         if update_text {
-            self.hex.set(format!("{:06x}", rgb));
+            self.hex.set(format!("{rgb:06x}"));
         }
         (self.on_change)(rgb);
         crate_paint::request_repaint();
@@ -256,8 +261,8 @@ impl Widget for SaturationFieldWidget {
         canvas.restore();
 
         let center = Point::new(
-            rect.x + s * rect.width,
-            rect.y + (1.0 - v) * rect.height,
+            f32::mul_add(s, rect.width, rect.x),
+            f32::mul_add((1.0 - v), rect.height, rect.y),
         );
         let mut ring = Paint::default();
         ring.set_anti_alias(true);
@@ -321,7 +326,7 @@ impl HueSliderWidget {
     ) {
         let (_, s, v) = self.shared.hsv.get();
         let fraction = ((x - rect.x - HUE_INSET)
-            / (rect.width - 2.0 * HUE_INSET).max(1.0))
+            / 2.0f32.mul_add(-HUE_INSET, rect.width).max(1.0))
         .clamp(0.0, 1.0);
 
         self.shared
@@ -371,9 +376,7 @@ impl Widget for HueSliderWidget {
         }
 
         let (h, _, _) = self.shared.hsv.get();
-        let center_x = rect.x
-            + HUE_INSET
-            + h / 360.0 * (rect.width - 2.0 * HUE_INSET)
+        let center_x = f32::mul_add((h / 360.0), 2.0f32.mul_add(-HUE_INSET, rect.width), rect.x + HUE_INSET)
             + 2.0;
         let knob = Rect::from_xywh(center_x - 4.0, rect.y - 4.0, 8.0, 16.0);
         let mut halo = Paint::default();
@@ -461,11 +464,13 @@ crate::builder_fields!(ColorPickerProps {
 });
 
 impl ColorPickerProps {
+    #[must_use]
     pub fn build(self) -> Node {
         color_picker(self)
     }
 }
 
+#[must_use]
 pub fn color_picker(props: ColorPickerProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let shared = Rc::new(Shared {
@@ -493,7 +498,7 @@ pub fn color_picker(props: ColorPickerProps) -> Node {
 
     let hex_row = Node::reactive({
         let (shared, fonts, plain, autofocus) =
-            (shared.clone(), fonts.clone(), props.plain, props.autofocus);
+            (shared.clone(), fonts, props.plain, props.autofocus);
         move || {
             let leading = text(TextProps {
                 content: "#".to_string(),

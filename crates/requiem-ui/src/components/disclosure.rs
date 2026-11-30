@@ -52,11 +52,13 @@ impl DisclosureProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         disclosure(self)
     }
 }
 
+#[must_use]
 pub fn disclosure(props: DisclosureProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let toggle = props.on_toggle.0.clone();

@@ -46,18 +46,22 @@ impl<T> Id<T> {
         }
     }
 
+    #[must_use]
     pub const fn new(n: u64) -> Self {
         Self::from_u64(n)
     }
 
+    #[must_use]
     pub const fn get(self) -> u64 {
         self.value
     }
 
+    #[must_use]
     pub const fn cast<New>(self) -> Id<New> {
         Id::from_u64(self.value)
     }
 
+    #[must_use]
     pub const fn created_at_millis(self) -> i64 {
         ((self.value >> 22) as i64) + DISCORD_EPOCH_MS
     }

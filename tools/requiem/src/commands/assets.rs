@@ -124,14 +124,13 @@ pub async fn resolve(
         }
         Err(e) => return Err(e.into()),
     };
-    if let Some(downloads) = &summary.downloads {
-        if !downloads.missing.is_empty() {
+    if let Some(downloads) = &summary.downloads
+        && !downloads.missing.is_empty() {
             warn(&format!(
                 "{} chunk(s) could not be downloaded (recipes that needed them would have failed)",
                 downloads.missing.len()
             ));
         }
-    }
 
     if let Some(parent) = out.parent() {
         fs::create_dir_all(parent)?;

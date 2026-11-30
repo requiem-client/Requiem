@@ -31,6 +31,7 @@ pub enum FeatureTag {
     Premium,
 }
 
+#[must_use]
 pub fn premium_section_tags() -> Vec<FeatureTag> {
     vec![FeatureTag::Premium]
 }
@@ -62,11 +63,13 @@ crate::builder_fields!(FormSectionProps {
 });
 
 impl FormSectionProps {
+    #[must_use]
     pub fn build(self) -> Node {
         form_section(self)
     }
 }
 
+#[must_use]
 pub fn feature_tag(tag: FeatureTag) -> Node {
     let fonts = &font_system::resolve(None);
     match tag {
@@ -83,6 +86,7 @@ pub fn feature_tag(tag: FeatureTag) -> Node {
     }
 }
 
+#[must_use]
 pub fn form_section(props: FormSectionProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let mut title_row = div()
@@ -106,7 +110,7 @@ pub fn form_section(props: FormSectionProps) -> Node {
             content: description,
             size: 14.0,
             color: Color::from_rgb(0xEF, 0xEF, 0xF1),
-            fonts: Some(fonts.clone()),
+            fonts: Some(fonts),
             ..Default::default()
         }));
     }

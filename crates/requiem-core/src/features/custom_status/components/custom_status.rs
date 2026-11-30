@@ -124,6 +124,7 @@ pub const PROMPTS: [&str; 32] = [
     requiem_i18n::key!("custom-status-what-video-game-item-would-you"),
 ];
 
+#[must_use]
 pub fn random_prompt() -> &'static str {
     PROMPTS[emoji_button_icon::random_u32() as usize % PROMPTS.len()]
 }
@@ -140,21 +141,21 @@ pub enum ClearAfter {
 }
 
 impl ClearAfter {
-    pub const ALL: [ClearAfter; 5] = [
-        ClearAfter::Hours24,
-        ClearAfter::Hours4,
-        ClearAfter::Hour1,
-        ClearAfter::Minutes30,
-        ClearAfter::Never,
+    pub const ALL: [Self; 5] = [
+        Self::Hours24,
+        Self::Hours4,
+        Self::Hour1,
+        Self::Minutes30,
+        Self::Never,
     ];
 
-    fn key(self) -> &'static str {
+    const fn key(self) -> &'static str {
         match self {
-            ClearAfter::Hours24 => "24h",
-            ClearAfter::Hours4 => "4h",
-            ClearAfter::Hour1 => "1h",
-            ClearAfter::Minutes30 => "30m",
-            ClearAfter::Never => "never",
+            Self::Hours24 => "24h",
+            Self::Hours4 => "4h",
+            Self::Hour1 => "1h",
+            Self::Minutes30 => "30m",
+            Self::Never => "never",
         }
     }
 
@@ -164,13 +165,13 @@ impl ClearAfter {
             .find(|c| c.key() == key)
     }
 
-    fn duration(self) -> Option<ChronoDuration> {
+    const fn duration(self) -> Option<ChronoDuration> {
         match self {
-            ClearAfter::Hours24 => Some(ChronoDuration::hours(24)),
-            ClearAfter::Hours4 => Some(ChronoDuration::hours(4)),
-            ClearAfter::Hour1 => Some(ChronoDuration::hours(1)),
-            ClearAfter::Minutes30 => Some(ChronoDuration::minutes(30)),
-            ClearAfter::Never => None,
+            Self::Hours24 => Some(ChronoDuration::hours(24)),
+            Self::Hours4 => Some(ChronoDuration::hours(4)),
+            Self::Hour1 => Some(ChronoDuration::hours(1)),
+            Self::Minutes30 => Some(ChronoDuration::minutes(30)),
+            Self::Never => None,
         }
     }
 
@@ -181,6 +182,7 @@ impl ClearAfter {
         self.duration().map(|d| now + d)
     }
 
+    #[must_use]
     pub fn expires_at_ms(
         self,
         now: DateTime<Local>,
@@ -194,15 +196,15 @@ impl ClearAfter {
         now: DateTime<Local>,
     ) -> String {
         let span = match self {
-            ClearAfter::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
-            ClearAfter::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
-            ClearAfter::Hour1 => requiem_i18n::t!("custom-status-1-hour"),
-            ClearAfter::Minutes30 => {
+            Self::Hours24 => requiem_i18n::t!("custom-status-24-hours"),
+            Self::Hours4 => requiem_i18n::t!("custom-status-4-hours"),
+            Self::Hour1 => requiem_i18n::t!("custom-status-1-hour"),
+            Self::Minutes30 => {
                 requiem_i18n::t!("custom-status-30-minutes")
             }
-            ClearAfter::Never => {
+            Self::Never => {
                 return requiem_i18n::t!("custom-status-don-t-clear")
-                    .to_string();
+                    ;
             }
         };
         let at = self
@@ -228,7 +230,7 @@ impl ClearAfter {
         now: DateTime<Local>,
     ) -> String {
         match self.lands_at(now) {
-            None => requiem_i18n::t!("custom-status-don-t-clear").to_string(),
+            None => requiem_i18n::t!("custom-status-don-t-clear"),
             Some(at) if at.date_naive() == now.date_naive() => {
                 requiem_i18n::t!(
                     "custom-status-clear-at",
@@ -269,6 +271,7 @@ impl Default for CustomStatusModalState {
 }
 
 impl CustomStatusModalState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             open: signal(ToggleState::new(false)),
@@ -298,8 +301,7 @@ impl CustomStatusModalState {
     ) {
         self.draft_text.set(
             current
-                .map(|c| c.text.clone())
-                .unwrap_or_default(),
+                .map_or_default(|c| c.text.clone()),
         );
         self.draft_emoji
             .set(current.and_then(|c| c.emoji.clone()));
@@ -486,7 +488,7 @@ fn emoji_image(
         None => twemoji::tile(&emoji.name).map(|(image, (x, y, w, h))| {
             Node::new(
                 "div",
-                ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+                ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
             )
         }),
         Some(id) => images
@@ -537,8 +539,7 @@ fn bubble_content(
             if status.text.trim().is_empty() {
                 let image = emoji
                     .and_then(|e| emoji_image(e, images, backend))
-                    .map(|n| n.class(cls::EMOJI_ALONE))
-                    .unwrap_or_default();
+                    .map_or_default(|n| n.class(cls::EMOJI_ALONE));
                 return div().class(cls::CONTENT).child(image);
             }
             let text = status_text(
@@ -569,6 +570,7 @@ pub struct BubbleActions {
     pub on_clear: Rc<dyn Fn()>,
 }
 
+#[must_use]
 pub fn bubble(
     content: BubbleContent<'_>,
     actions: Option<&BubbleActions>,
@@ -684,8 +686,7 @@ fn preview_bubble(
             emoji
                 .as_ref()
                 .and_then(|e| emoji_image(e, images, backend))
-                .map(|n| n.class(cls::EMOJI_ALONE))
-                .unwrap_or_default(),
+                .map_or_default(|n| n.class(cls::EMOJI_ALONE)),
         );
     let inner = div()
         .class(cls::INNER)
@@ -852,7 +853,7 @@ pub fn build_modal(
             .build()
     };
     let label = TextProps::styled(
-        requiem_i18n::t!("custom-status-status").to_string(),
+        requiem_i18n::t!("custom-status-status"),
         TextVariant::TEXT_MD_SEMIBOLD,
     )
     .color(TEXT_DEFAULT)
@@ -927,13 +928,13 @@ pub fn build_modal(
     let save_button = {
         let save = save.clone();
         ButtonProps::default()
-            .label(requiem_i18n::t!("custom-status-save").to_string())
+            .label(requiem_i18n::t!("custom-status-save"))
             .on_click(move || save())
             .build()
     };
 
     let title = TextProps::styled(
-        requiem_i18n::t!("custom-status-set-your-status").to_string(),
+        requiem_i18n::t!("custom-status-set-your-status"),
         TextVariant::TEXT_LG_SEMIBOLD,
     )
     .color(TEXT_STRONG)
@@ -957,6 +958,7 @@ pub fn build_modal(
         .build()
 }
 
+#[must_use]
 pub fn local_time(ms: u64) -> Option<DateTime<Local>> {
     Local
         .timestamp_millis_opt(ms as i64)

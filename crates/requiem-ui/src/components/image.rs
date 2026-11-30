@@ -5,6 +5,7 @@ use crate::{
     widget::primitives::ImageWidget,
 };
 
+#[must_use]
 pub fn image(
     image: Option<Image>,
     width: f32,

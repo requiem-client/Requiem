@@ -10,6 +10,7 @@ use std::{
 use cosmic_text::{
     Attrs,
     Buffer,
+    BufferLine,
     Color as CosmicColor,
     Family,
     FontSystem,
@@ -73,14 +74,15 @@ pub enum Segment {
     Code(CodeBlock),
 }
 
+#[must_use]
 pub fn segments(text: &str) -> Vec<Segment> {
     let bytes = text.as_bytes();
     let mut out = Vec::new();
     let mut text_start = 0usize;
     let mut i = 0usize;
     while i + 3 <= text.len() {
-        if bytes[i..i + 3] == b"```"[..] && (i == 0 || bytes[i - 1] == b'\n') {
-            if let Some((end, block)) = parse_block(text, i) {
+        if bytes[i..i + 3] == b"```"[..] && (i == 0 || bytes[i - 1] == b'\n')
+            && let Some((end, block)) = parse_block(text, i) {
                 if text_start < i {
                     out.push(Segment::Text(text_start..i));
                 }
@@ -89,7 +91,6 @@ pub fn segments(text: &str) -> Vec<Segment> {
                 text_start = end;
                 continue;
             }
-        }
         i += 1;
     }
     if text_start < text.len() {
@@ -184,6 +185,7 @@ fn color_of(h: Highlight) -> Color {
     }
 }
 
+#[must_use]
 pub fn composer_highlighter() -> CodeHighlighter {
     Rc::new(|lang: &str, code: &str| match Lang::from_alias(lang) {
         Some(lang) => highlight(code, lang)
@@ -215,50 +217,50 @@ enum Lang {
 }
 
 impl Lang {
-    fn from_alias(alias: &str) -> Option<Lang> {
+    fn from_alias(alias: &str) -> Option<Self> {
         match alias {
-            "rust" | "rs" => Some(Lang::Rust),
+            "rust" | "rs" => Some(Self::Rust),
             "javascript" | "js" | "jsx" | "mjs" | "cjs" | "node" => {
-                Some(Lang::JavaScript)
+                Some(Self::JavaScript)
             }
-            "typescript" | "ts" => Some(Lang::TypeScript),
-            "tsx" => Some(Lang::Tsx),
-            "python" | "py" | "python3" => Some(Lang::Python),
-            "json" => Some(Lang::Json),
-            "bash" | "sh" | "shell" | "zsh" | "ksh" => Some(Lang::Bash),
-            "c" | "h" => Some(Lang::C),
-            "cpp" | "c++" | "cc" | "cxx" | "hpp" | "hxx" => Some(Lang::Cpp),
-            "csharp" | "cs" | "c#" | "c-sharp" => Some(Lang::CSharp),
-            "css" => Some(Lang::Css),
-            "html" | "xml" | "xhtml" | "htm" | "svg" => Some(Lang::Html),
-            "go" | "golang" => Some(Lang::Go),
-            "java" => Some(Lang::Java),
-            "yaml" | "yml" => Some(Lang::Yaml),
-            "diff" | "patch" => Some(Lang::Diff),
+            "typescript" | "ts" => Some(Self::TypeScript),
+            "tsx" => Some(Self::Tsx),
+            "python" | "py" | "python3" => Some(Self::Python),
+            "json" => Some(Self::Json),
+            "bash" | "sh" | "shell" | "zsh" | "ksh" => Some(Self::Bash),
+            "c" | "h" => Some(Self::C),
+            "cpp" | "c++" | "cc" | "cxx" | "hpp" | "hxx" => Some(Self::Cpp),
+            "csharp" | "cs" | "c#" | "c-sharp" => Some(Self::CSharp),
+            "css" => Some(Self::Css),
+            "html" | "xml" | "xhtml" | "htm" | "svg" => Some(Self::Html),
+            "go" | "golang" => Some(Self::Go),
+            "java" => Some(Self::Java),
+            "yaml" | "yml" => Some(Self::Yaml),
+            "diff" | "patch" => Some(Self::Diff),
             _ => None,
         }
     }
 
     fn language(self) -> tree_sitter::Language {
         match self {
-            Lang::Rust => tree_sitter_rust::LANGUAGE.into(),
-            Lang::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
-            Lang::TypeScript => {
+            Self::Rust => tree_sitter_rust::LANGUAGE.into(),
+            Self::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
+            Self::TypeScript => {
                 tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()
             }
-            Lang::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
-            Lang::Python => tree_sitter_python::LANGUAGE.into(),
-            Lang::Json => tree_sitter_json::LANGUAGE.into(),
-            Lang::Bash => tree_sitter_bash::LANGUAGE.into(),
-            Lang::C => tree_sitter_c::LANGUAGE.into(),
-            Lang::Cpp => tree_sitter_cpp::LANGUAGE.into(),
-            Lang::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
-            Lang::Css => tree_sitter_css::LANGUAGE.into(),
-            Lang::Html => tree_sitter_html::LANGUAGE.into(),
-            Lang::Go => tree_sitter_go::LANGUAGE.into(),
-            Lang::Java => tree_sitter_java::LANGUAGE.into(),
-            Lang::Yaml => tree_sitter_yaml::LANGUAGE.into(),
-            Lang::Diff => tree_sitter_yaml::LANGUAGE.into(),
+            Self::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
+            Self::Python => tree_sitter_python::LANGUAGE.into(),
+            Self::Json => tree_sitter_json::LANGUAGE.into(),
+            Self::Bash => tree_sitter_bash::LANGUAGE.into(),
+            Self::C => tree_sitter_c::LANGUAGE.into(),
+            Self::Cpp => tree_sitter_cpp::LANGUAGE.into(),
+            Self::CSharp => tree_sitter_c_sharp::LANGUAGE.into(),
+            Self::Css => tree_sitter_css::LANGUAGE.into(),
+            Self::Html => tree_sitter_html::LANGUAGE.into(),
+            Self::Go => tree_sitter_go::LANGUAGE.into(),
+            Self::Java => tree_sitter_java::LANGUAGE.into(),
+            Self::Yaml => tree_sitter_yaml::LANGUAGE.into(),
+            Self::Diff => tree_sitter_yaml::LANGUAGE.into(),
         }
     }
 }
@@ -818,31 +820,29 @@ impl CodeBlockWidget {
         );
         let ink = colors::text_code();
         let default = CosmicColor::rgba(ink.r(), ink.g(), ink.b(), ink.a());
-        let inner_width = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner_width = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         canvas.save();
         canvas.scale((1.0 / scale, 1.0 / scale));
         self.with_wrapped_buffer(inner_width, |buffer| {
             let mut font_system = self.font_system.borrow_mut();
             for run in buffer.layout_runs() {
-                if let Some(id) = self.selection_key {
-                    if let Some(range) = selection::range_for(id) {
-                        if let Some((x, w)) = selection_span(&run, range) {
+                if let Some(id) = self.selection_key
+                    && let Some(range) = selection::range_for(id)
+                        && let Some((x, w)) = selection_span(&run, range) {
                             let mut paint = Paint::default();
                             paint.set_color(Color::from_argb(
                                 0x80, 0x58, 0x65, 0xF2,
                             ));
                             canvas.draw_rect(
                                 Rect::from_xywh(
-                                    origin.0 + x * scale,
-                                    origin.1 + run.line_top * scale,
+                                    f32::mul_add(x, scale, origin.0),
+                                    f32::mul_add(run.line_top, scale, origin.1),
                                     w * scale,
                                     run.line_height * scale,
                                 ),
                                 &paint,
                             );
                         }
-                    }
-                }
                 for glyph in run.glyphs {
                     let physical =
                         glyph.physical((0.0, run.line_y * scale), scale);
@@ -873,17 +873,17 @@ impl Widget for CodeBlockWidget {
             None => match available.width {
                 AvailableSpace::Definite(w) => w,
                 AvailableSpace::MinContent | AvailableSpace::MaxContent => {
-                    self.natural_width() + 2.0 * CODE_PADDING
+                    2.0f32.mul_add(CODE_PADDING, self.natural_width())
                 }
             },
         };
 
-        let inner_width = (width - 2.0 * CODE_PADDING).max(1.0);
+        let inner_width = 2.0f32.mul_add(-CODE_PADDING, width).max(1.0);
         let height = self
             .with_wrapped_buffer(inner_width, |buffer| Self::extent(buffer).1);
         Size {
             width,
-            height: height + 2.0 * CODE_PADDING,
+            height: 2.0f32.mul_add(CODE_PADDING, height),
         }
     }
 
@@ -927,7 +927,7 @@ impl Widget for CodeBlockWidget {
         x: f32,
         y: f32,
     ) -> u64 {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             offset_at(
                 buffer,
@@ -941,7 +941,7 @@ impl Widget for CodeBlockWidget {
         &self,
         rect: AbsoluteRect,
     ) -> u64 {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             buffer
                 .layout_runs()
@@ -957,7 +957,7 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| word_range(buffer, offset))
     }
 
@@ -966,7 +966,7 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         offset: u64,
     ) -> (u64, u64) {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| {
             paragraph_range(buffer, offset)
         })
@@ -977,11 +977,12 @@ impl Widget for CodeBlockWidget {
         rect: AbsoluteRect,
         range: (u64, u64),
     ) -> String {
-        let inner = (rect.width - 2.0 * CODE_PADDING).max(1.0);
+        let inner = 2.0f32.mul_add(-CODE_PADDING, rect.width).max(1.0);
         self.with_wrapped_buffer(inner, |buffer| selected_text(buffer, range))
     }
 }
 
+#[must_use]
 pub fn node(
     block: &CodeBlock,
     fonts: &TextFonts,
@@ -995,14 +996,14 @@ pub fn node(
     .style("margin: 4px 0")
 }
 
-fn encode(
+const fn encode(
     line: usize,
     index: usize,
 ) -> u64 {
     ((line as u64) << 32) | (index as u64 & 0xFFFF_FFFF)
 }
 
-fn decode(offset: u64) -> (usize, usize) {
+const fn decode(offset: u64) -> (usize, usize) {
     ((offset >> 32) as usize, (offset & 0xFFFF_FFFF) as usize)
 }
 
@@ -1071,7 +1072,7 @@ fn word_range(
     offset: u64,
 ) -> (u64, u64) {
     let (line, index) = decode(offset);
-    let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
+    let Some(text) = buffer.lines.get(line).map(BufferLine::text) else {
         return (offset, offset);
     };
     for (start, word) in text.split_word_bound_indices() {
@@ -1103,7 +1104,7 @@ fn selected_text(
     for (line, text) in buffer
         .lines
         .iter()
-        .map(|l| l.text())
+        .map(BufferLine::text)
         .enumerate()
     {
         if line < start_line || line > end_line {
@@ -1348,7 +1349,7 @@ mod tests {
         };
         let lang = Lang::from_alias(&block.lang);
         let widget =
-            CodeBlockWidget::new(block.code.clone(), lang, &fonts, None);
+            CodeBlockWidget::new(block.code, lang, &fonts, None);
         let known = Size {
             width: None,
             height: None,
@@ -1376,7 +1377,7 @@ mod tests {
             narrow.height
         );
         assert!(
-            widget.with_wrapped_buffer(120.0 - 2.0 * CODE_PADDING, |buffer| {
+            widget.with_wrapped_buffer(2.0f32.mul_add(-CODE_PADDING, 120.0), |buffer| {
                 buffer.layout_runs().count()
             }) > 1
         );

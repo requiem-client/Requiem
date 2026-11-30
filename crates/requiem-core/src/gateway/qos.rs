@@ -1,6 +1,7 @@
 use std::{
     sync::{
         Mutex,
+        PoisonError,
         atomic::{
             AtomicBool,
             Ordering,
@@ -36,6 +37,7 @@ pub struct Qos {
 }
 
 impl Qos {
+    #[must_use]
     pub fn for_foreground(foregrounded: bool) -> Self {
         let reasons: Vec<String> = if foregrounded {
             vec!["foregrounded".to_string()]
@@ -129,13 +131,14 @@ pub struct ClientSession {
 }
 
 impl ClientSession {
-    fn expired(
+    const fn expired(
         &self,
         now_ms: u64,
     ) -> bool {
         SESSION_LIFETIME_MS + self.last_used_ms <= now_ms
     }
 
+    #[must_use]
     pub fn announcement(
         &self,
         client_launch_id: &str,
@@ -207,14 +210,13 @@ static LAST_WRITE: Mutex<Option<Instant>> = Mutex::new(None);
 fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_millis() as u64)
 }
 
 pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
     let mut guard = SESSIONS
         .lock()
-        .unwrap_or_else(|e| e.into_inner());
+        .unwrap_or_else(PoisonError::into_inner);
     let sessions = guard.get_or_insert_with(ClientSessions::default);
     let stored = if sessions.loaded {
         None
@@ -227,8 +229,7 @@ pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
         });
     let due = LAST_WRITE
         .lock()
-        .map(|last| last.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)))
-        .unwrap_or(true);
+        .map_or(true, |last| last.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)));
     if write && due {
         let mut prefs = prefs::load();
         prefs.client_heartbeat_session = session.clone();
@@ -240,11 +241,10 @@ pub fn touch_session(active: bool) -> (Option<ClientSession>, bool) {
     (session, changed)
 }
 
+#[must_use]
 pub fn session_id() -> String {
     touch_session(true)
-        .0
-        .map(|s| s.uuid)
-        .unwrap_or_else(|| uuid::Uuid::new_v4().to_string())
+        .0.map_or_else(|| uuid::Uuid::new_v4().to_string(), |s| s.uuid)
 }
 
 #[cfg(test)]

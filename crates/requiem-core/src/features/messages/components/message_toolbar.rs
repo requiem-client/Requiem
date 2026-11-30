@@ -84,6 +84,7 @@ fn row_flag(message_id: u64) -> Signal<bool> {
     })
 }
 
+#[must_use]
 pub fn is_hovered(message_id: u64) -> bool {
     row_flag(message_id).get()
 }
@@ -104,6 +105,7 @@ pub fn on_row_hover(message_id: u64) -> impl FnMut(bool) + 'static {
     }
 }
 
+#[must_use]
 pub fn slot(
     env: &MenuEnv,
     target: &Rc<MessageTarget>,
@@ -166,7 +168,7 @@ fn build(
                     menu::copy_with_toast(
                         id.clone(),
                         &requiem_i18n::t!("context-menus-id-copied"),
-                    )
+                    );
                 })),
             ));
         }
@@ -178,7 +180,7 @@ fn build(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             })),
         ));
 
@@ -208,7 +210,7 @@ fn build(
                         message_id,
                         pinned,
                         app::shift_held(),
-                    )
+                    );
                 })),
             ));
         }
@@ -261,7 +263,7 @@ fn build(
                 &emoji,
                 mine,
                 endpoints_reactions::LOCATION_HOVER_BAR,
-            )
+            );
         });
         bar = bar.child(button(&label, content, Some(on_click)));
     }
@@ -275,7 +277,7 @@ fn build(
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![cls::MESSAGE_TOOLBAR_BTN.to_string()])
         .on_click_at(move |rect: AbsoluteRect| {
-            reactions::open_picker(channel_id, guild_id, message_id, rect)
+            reactions::open_picker(channel_id, guild_id, message_id, rect);
         })
         .build()
         .child(glyph(EMOJI_SLIGHTLY_SMILING_FACE));
@@ -285,7 +287,7 @@ fn build(
             TooltipProps::default()
                 .text(
                     requiem_i18n::t!("message-toolbar-add-reaction")
-                        .to_string(),
+                        ,
                 )
                 .position(TooltipPosition::Top),
         ));
@@ -298,7 +300,7 @@ fn build(
             &requiem_i18n::t!("message-toolbar-edit"),
             glyph(PENCIL),
             Some(Rc::new(move || {
-                message_edit::start(channel_id, message_id, &content)
+                message_edit::start(channel_id, message_id, &content);
             })),
         ));
     } else if can_reply {
@@ -331,7 +333,7 @@ fn build(
                     message_id,
                     app::shift_held(),
                     false,
-                )
+                );
             })),
         ));
         return div()
@@ -355,7 +357,7 @@ fn build(
     bar = bar.child(tooltip(
         more,
         TooltipProps::default()
-            .text(requiem_i18n::t!("message-toolbar-more").to_string())
+            .text(requiem_i18n::t!("message-toolbar-more"))
             .position(TooltipPosition::Top),
     ));
 

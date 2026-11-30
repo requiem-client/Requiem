@@ -46,6 +46,7 @@ impl SearchBarProps {
     }
 
     /// The query already typed, for a bar rebuilt while open.
+    #[must_use]
     pub fn text(
         mut self,
         text: impl Into<String>,
@@ -55,6 +56,7 @@ impl SearchBarProps {
     }
 
     /// Enter.
+    #[must_use]
     pub fn on_submit(
         mut self,
         on_submit: impl FnMut(String) + 'static,
@@ -63,7 +65,8 @@ impl SearchBarProps {
         self
     }
 
-    pub fn autofocus(
+    #[must_use]
+    pub const fn autofocus(
         mut self,
         autofocus: bool,
     ) -> Self {
@@ -72,7 +75,8 @@ impl SearchBarProps {
     }
 
     /// An X that empties the query while it has text.
-    pub fn clearable(
+    #[must_use]
+    pub const fn clearable(
         mut self,
         clearable: bool,
     ) -> Self {
@@ -80,6 +84,7 @@ impl SearchBarProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         let fonts = &font_system::resolve(None);
         let mut widget = TextInputWidget::new(

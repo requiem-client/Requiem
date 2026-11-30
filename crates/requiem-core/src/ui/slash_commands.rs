@@ -89,6 +89,7 @@ fn spoof_index() -> CommandIndex {
     serde_json::from_value(value).expect("the spoofed command index is valid")
 }
 
+#[must_use]
 pub fn index_for(
     env: &MenuEnv,
     channel: &Channel,
@@ -112,6 +113,7 @@ pub fn index_for(
         .data
 }
 
+#[must_use]
 pub fn candidates(
     env: &MenuEnv,
     index: &CommandIndex,
@@ -141,9 +143,9 @@ pub fn candidates(
                         channel_id,
                         begin_entry.clone(),
                         begin_app.clone(),
-                    )
+                    );
                 })),
-                subtitle: Some(entry.description.clone()),
+                subtitle: Some(entry.description),
                 avatar_color: Some(super::default_avatar_color(
                     Id::new(app_id.max(1)),
                     "0",
@@ -157,14 +159,15 @@ pub fn candidates(
         .collect()
 }
 
-pub fn is_structural(option: &CommandOption) -> bool {
+#[must_use]
+pub const fn is_structural(option: &CommandOption) -> bool {
     matches!(
         option.kind,
         option_type::SUB_COMMAND | option_type::SUB_COMMAND_GROUP
     )
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ParseError {
     Unknown,
     Missing(String),
@@ -319,6 +322,7 @@ pub fn coerce(
     }
 }
 
+#[must_use]
 pub fn interaction_body(
     invocation: &Invocation,
     guild_id: Option<Id<GuildMarker>>,
@@ -359,6 +363,7 @@ pub fn interaction_body(
     body
 }
 
+#[must_use]
 pub fn try_send(
     env: &MenuEnv,
     channel: &Channel,
@@ -370,8 +375,7 @@ pub fn try_send(
     let mut entries = env
         .queries
         .peek::<CommandIndex>(&query_key(channel.guild_id, channel.id))
-        .map(|index| index.entries())
-        .unwrap_or_default();
+        .map_or_default(|index| index.entries());
     entries.extend(super::built_in_commands::entries(env, channel));
     let invocation = match parse(text, &entries) {
         Ok(invocation) => invocation,
@@ -395,6 +399,7 @@ pub fn try_send(
     dispatch(env, channel, &invocation)
 }
 
+#[must_use]
 pub fn dispatch(
     env: &MenuEnv,
     channel: &Channel,
@@ -425,7 +430,7 @@ pub fn dispatch(
             .state
             .users
             .current
-            .with_untracked(|u| u.clone())
+            .with_untracked(Clone::clone)
         {
             let id = time::snowflake_at(chrono::Utc::now().timestamp_millis());
             let app_id = invocation
@@ -454,7 +459,7 @@ pub fn dispatch(
         &env.queries,
         Vec::new(),
         String::new(),
-        requiem_i18n::t!("slash-commands-did-not-respond").to_string(),
+        requiem_i18n::t!("slash-commands-did-not-respond"),
         move || async move { commands::send_interaction(&http, &body).await },
     );
     true

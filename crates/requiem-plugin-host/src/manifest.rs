@@ -56,6 +56,7 @@ pub const KNOWN_HOOKS: &[(&str, Option<&str>)] = &[
     ("settings-ui", None),
 ];
 
+#[must_use]
 pub fn permission_tier(permission: &str) -> Option<&'static str> {
     if let Some((_, tier)) = KNOWN_PERMISSIONS
         .iter()
@@ -128,7 +129,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits {
+        Self {
             memory_mib: 64,
             storage_kib: 1024,
         }
@@ -139,8 +140,8 @@ const MAX_MEMORY_MIB: u32 = 512;
 const MAX_STORAGE_KIB: u32 = 64 * 1024;
 
 impl Manifest {
-    pub fn parse(text: &str) -> Result<Manifest, Error> {
-        let manifest: Manifest = toml::from_str(text)
+    pub fn parse(text: &str) -> Result<Self, Error> {
+        let manifest: Self = toml::from_str(text)
             .map_err(|err| Error::Manifest(err.to_string()))?;
         manifest.validate()?;
         Ok(manifest)
@@ -200,13 +201,12 @@ impl Manifest {
             else {
                 return Err(Error::NeedsNewerClient(format!("hook `{hook}`")));
             };
-            if let Some(permission) = needs {
-                if !self.asks_for(permission) {
+            if let Some(permission) = needs
+                && !self.asks_for(permission) {
                     return bad(format!(
                         "hook `{hook}` needs the `{permission}` permission"
                     ));
                 }
-            }
         }
         if self.limits.memory_mib == 0
             || self.limits.memory_mib > MAX_MEMORY_MIB
@@ -223,11 +223,13 @@ impl Manifest {
         Ok(())
     }
 
+    #[must_use]
     pub fn api_version(&self) -> Option<(u32, u32)> {
         let (major, minor) = self.api.split_once('.')?;
         Some((major.parse().ok()?, minor.parse().ok()?))
     }
 
+    #[must_use]
     pub fn asks_for(
         &self,
         permission: &str,
@@ -239,6 +241,7 @@ impl Manifest {
                 .contains_key(permission)
     }
 
+    #[must_use]
     pub fn is_required(
         &self,
         permission: &str,
@@ -247,6 +250,7 @@ impl Manifest {
             .contains_key(permission)
     }
 
+    #[must_use]
     pub fn has_hook(
         &self,
         hook: &str,
@@ -254,14 +258,14 @@ impl Manifest {
         self.hooks.contains_key(hook)
     }
 
+    #[must_use]
     pub fn priority(
         &self,
         hook: &str,
     ) -> i32 {
         self.hooks
             .get(hook)
-            .map(|h| h.priority)
-            .unwrap_or(0)
+            .map_or(0, |h| h.priority)
     }
 }
 

@@ -82,6 +82,7 @@ impl Default for NavStore {
 }
 
 impl NavStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             home: signal(true),
@@ -93,10 +94,12 @@ impl NavStore {
         }
     }
 
+    #[must_use]
     pub fn inbox(&self) -> Arc<Mutex<Vec<NavEvent>>> {
         self.inbox.clone()
     }
 
+    #[must_use]
     pub fn take_inbox(&self) -> Vec<NavEvent> {
         mem::take(
             &mut *self

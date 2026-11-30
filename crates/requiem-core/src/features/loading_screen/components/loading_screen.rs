@@ -145,8 +145,8 @@ fn tip_node(pieces: &[Piece]) -> Node {
                     .map(word)
                     .collect::<Vec<_>>()
                     .into_iter();
-                if glue_next && !text.starts_with(char::is_whitespace) {
-                    if let (Some(first), Some(previous)) =
+                if glue_next && !text.starts_with(char::is_whitespace)
+                    && let (Some(first), Some(previous)) =
                         (words.next(), nodes.pop())
                     {
                         nodes.push(
@@ -159,7 +159,6 @@ fn tip_node(pieces: &[Piece]) -> Node {
                                 .child(first),
                         );
                     }
-                }
                 nodes.extend(words);
                 glue_next = !text.ends_with(char::is_whitespace);
             }
@@ -218,7 +217,7 @@ fn build(
     tip: &[Piece],
 ) -> Node {
     let title = TextProps::styled(
-        requiem_i18n::t!("loading-screen-did-you-know").to_string(),
+        requiem_i18n::t!("loading-screen-did-you-know"),
         TextVariant::TEXT_XS_SEMIBOLD,
     )
     .color(TEXT_STRONG)
@@ -242,7 +241,7 @@ fn build(
 
     let problems_text = TextProps::styled(
         requiem_i18n::t!("loading-screen-connection-problems-let-us-know")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -302,7 +301,7 @@ pub fn mount(
                 fading.clone(),
                 gone.clone(),
                 problems.clone(),
-                problems_timer.clone(),
+                problems_timer,
             );
             move |_tree| {
                 if ready.get() {

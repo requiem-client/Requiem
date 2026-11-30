@@ -96,6 +96,7 @@ pub struct ComputedStyle {
 }
 
 impl ComputedStyle {
+    #[must_use]
     pub fn to_taffy(&self) -> TaffyStyle {
         self.layout.clone()
     }
@@ -129,6 +130,7 @@ pub enum BlendMode {
 
 impl BlendMode {
     /// `normal` is the absence of a blend mode, so it isn't one of these.
+    #[must_use]
     pub fn parse(value: &str) -> Option<Self> {
         Some(match value.trim() {
             "multiply" => Self::Multiply,
@@ -146,7 +148,8 @@ impl BlendMode {
         })
     }
 
-    pub fn to_skia(self) -> skia_safe::BlendMode {
+    #[must_use]
+    pub const fn to_skia(self) -> skia_safe::BlendMode {
         match self {
             Self::Multiply => skia_safe::BlendMode::Multiply,
             Self::Screen => skia_safe::BlendMode::Screen,

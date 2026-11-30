@@ -190,6 +190,7 @@ pub enum CardContainer {
     Panel(Node),
 }
 
+#[must_use]
 pub fn footer_slot(child: Node) -> Node {
     div()
         .class(profile_popout::FOOTER)
@@ -217,6 +218,7 @@ pub fn bio_text(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn profile_card(
     view: ProfileCardView<'_>,
     status: CardStatus<'_>,

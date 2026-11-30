@@ -1,5 +1,6 @@
 use std::path::Path;
 
+#[must_use]
 pub fn same_dir(
     a: &str,
     b: &str,
@@ -12,7 +13,7 @@ pub fn same_dir(
     norm(a) == norm(b)
 }
 
-pub fn sync_version(
+pub const fn sync_version(
     install: &Path,
     version: &str,
 ) {

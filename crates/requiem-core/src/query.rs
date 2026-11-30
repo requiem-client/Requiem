@@ -39,7 +39,8 @@ pub struct QueryResult<T> {
 }
 
 impl<T> QueryResult<T> {
-    pub fn is_hard_error(&self) -> bool {
+    #[must_use]
+    pub const fn is_hard_error(&self) -> bool {
         self.data.is_none() && self.error.is_some()
     }
 }
@@ -174,6 +175,7 @@ impl QueryClient {
         (self.on_change)();
     }
 
+    #[must_use]
     pub fn peek<T: Send + Sync + 'static>(
         &self,
         key: &str,
@@ -516,7 +518,7 @@ mod tests {
         let after = client.query::<u32, _, String>(
             "k",
             DEFAULT_STALE_TIME,
-            spawn(next.clone()),
+            spawn(next),
         );
         assert_eq!(
             after.data.as_deref(),

@@ -182,11 +182,13 @@ absolute_paths              = "warn"
 assertions_on_constants     = "allow"
 await_holding_lock          = "allow"
 dbg_macro                   = "deny"
-expect_used                 = "deny"
+expect_used                 = "allow"  # we can move this to warn and maybe deny later
 field_reassign_with_default = "allow"
 inherent_to_string          = "allow"
 items_after_statements      = "deny"
 large_enum_variant          = "allow"
+missing_errors_doc          = "allow"  # too pedantic for now
+missing_panics_doc          = "allow"  # this is too pedantic
 module_inception            = "allow"
 print_stderr                = "deny"
 print_stdout                = "deny"
@@ -196,7 +198,8 @@ should_implement_trait      = "allow"
 too_many_arguments          = "allow"
 type_complexity             = "allow"
 undocumented_unsafe_blocks  = "deny"
-unwrap_used                 = "deny"
+unreadable_literal          = "allow"  # things like colors, etc...
+unwrap_used                 = "warn"
 upper_case_acronyms         = "allow"
 
 [workspace.lints.rust]

@@ -25,6 +25,7 @@ pub struct KeyEntry {
 }
 
 impl KeyEntry {
+    #[must_use]
     pub fn new(
         id: &str,
         key: &VerifyingKey,
@@ -77,6 +78,7 @@ const OFFICIAL: &[(&str, &str)] = &[
     ("spare-2026", "mWZJj10TuR5f+k86C+A5yplrBL/i4OBA4ddVycZJLNU="),
 ];
 
+#[must_use]
 pub fn official_keys() -> KeySet {
     KeySet::from_entries(
         OFFICIAL
@@ -111,6 +113,7 @@ impl KeySet {
         Ok(())
     }
 
+    #[must_use]
     pub fn get(
         &self,
         id: &str,
@@ -127,7 +130,8 @@ impl KeySet {
             .map(|(id, _)| id.as_str())
     }
 
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.keys.is_empty()
     }
 
@@ -144,6 +148,7 @@ impl KeySet {
     }
 }
 
+#[must_use]
 pub fn fingerprint(key: &VerifyingKey) -> String {
     let hex = crate::sha256_hex(key.as_bytes());
     hex.as_bytes()

@@ -1,5 +1,6 @@
 use std::{
     collections::HashMap,
+    fmt::Write as _,
     io::{
         self,
         Read,
@@ -8,12 +9,15 @@ use std::{
 
 pub const MAGIC: &[u8; 4] = b"EMP1";
 
+#[must_use]
 pub fn write(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
     let index: String = entries
         .iter()
         .enumerate()
-        .map(|(n, (emoji, _))| format!("{emoji}\t{n}\n"))
-        .collect();
+        .fold(String::new(), |mut buf, (n, (emoji, _))| {
+            _ = writeln!(buf, "{emoji}\t{n}");
+            buf
+        });
     let tiles: usize = entries
         .iter()
         .map(|(_, tile)| tile.len())
@@ -44,7 +48,7 @@ pub struct Header {
 }
 
 impl Header {
-    pub fn read(reader: &mut impl Read) -> io::Result<Header> {
+    pub fn read(reader: &mut impl Read) -> io::Result<Self> {
         let bad = |what: &str| {
             io::Error::new(io::ErrorKind::InvalidData, what.to_string())
         };
@@ -74,21 +78,24 @@ impl Header {
         let offsets = (0..=count)
             .map(|_| next(reader))
             .collect::<io::Result<Vec<u32>>>()?;
-        Ok(Header {
+        Ok(Self {
             index,
             offsets,
             tiles_start: 12 + index_len as u64 + (count as u64 + 1) * 4,
         })
     }
 
-    pub fn len(&self) -> usize {
+    #[must_use]
+    pub const fn len(&self) -> usize {
         self.offsets.len().saturating_sub(1)
     }
 
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
+    #[must_use]
     pub fn find(
         &self,
         emoji: &str,
@@ -108,6 +115,7 @@ impl Header {
             .copied()
     }
 
+    #[must_use]
     pub fn tile(
         &self,
         n: u32,

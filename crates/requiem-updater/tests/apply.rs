@@ -123,7 +123,7 @@ fn helper_arguments_round_trip() {
     let args: Vec<String> =
         ["C:/app", "C:/app/.update/2.0.0", "2.0.0", "app.exe"]
             .iter()
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect();
     let parsed = apply::helper_args_from(&args).unwrap();
     assert_eq!(parsed.version, "2.0.0");

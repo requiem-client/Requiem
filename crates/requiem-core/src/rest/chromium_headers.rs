@@ -261,10 +261,11 @@ pub fn order_parts(
         order.push("content-length".to_string());
     }
     order.extend(request_map.in_order());
-    order.extend(tail.iter().map(|n| n.to_string()));
+    order.extend(tail.iter().map(ToString::to_string));
     order
 }
 
+#[must_use]
 pub fn order_for(
     headers: &HeaderMap,
     content_length: bool,
@@ -411,7 +412,7 @@ mod tests {
                         ]);
                         let present: Vec<String> = present
                             .iter()
-                            .map(|n| n.to_string())
+                            .map(ToString::to_string)
                             .collect();
                         let got: Vec<String> =
                             wire_order(&present, has_content_length)

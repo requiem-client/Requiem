@@ -69,17 +69,15 @@ pub async fn ensure(
                         .get("fingerprint")
                         .and_then(|f| f.as_str())
                         .filter(|f| !f.is_empty())
-                    {
-                        if let Ok(mut slot) = FINGERPRINT.lock() {
+                        && let Ok(mut slot) = FINGERPRINT.lock() {
                             *slot = Some(fingerprint.to_string());
                         }
-                    }
                 }
                 Err(err) => log::warn!("experiments answer unreadable: {err}"),
             }
         }
         Ok(response) => {
-            log::warn!("GET /experiments answered {}", response.status())
+            log::warn!("GET /experiments answered {}", response.status());
         }
         Err(err) => log::warn!("GET /experiments failed: {err}"),
     }

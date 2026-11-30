@@ -370,10 +370,12 @@ impl WebRtcTransport {
             .map_err(|e| e.to_string())
     }
 
-    pub fn audio_ssrc(&self) -> u32 {
+    #[must_use]
+    pub const fn audio_ssrc(&self) -> u32 {
         self.audio_ssrc
     }
 
+    #[must_use]
     pub fn video_ssrc(&self) -> u32 {
         self.video_ssrc.unwrap_or(0)
     }
@@ -407,7 +409,7 @@ const DSCP_EF_TOS: u32 = 46 << 2;
 impl runtime::Runtime for QosRuntime {
     fn spawn(
         &self,
-        future: pin::Pin<Box<dyn future::Future<Output = ()> + Send>>,
+        future: pin::Pin<Box<dyn Future<Output = ()> + Send>>,
     ) -> Box<dyn runtime::JoinHandle> {
         self.0.spawn(future)
     }
@@ -415,7 +417,7 @@ impl runtime::Runtime for QosRuntime {
     fn spawn_reactor(
         &self,
         pool: usize,
-        future: pin::Pin<Box<dyn future::Future<Output = ()> + Send>>,
+        future: pin::Pin<Box<dyn Future<Output = ()> + Send>>,
     ) -> Box<dyn runtime::JoinHandle> {
         self.0.spawn_reactor(pool, future)
     }
@@ -424,12 +426,11 @@ impl runtime::Runtime for QosRuntime {
         &self,
         socket: net::UdpSocket,
     ) -> io::Result<Arc<dyn runtime::AsyncUdpSocket>> {
-        if voice_settings::get().qos {
-            if let Err(err) =
+        if voice_settings::get().qos
+            && let Err(err) =
                 socket2::SockRef::from(&socket).set_tos_v4(DSCP_EF_TOS)
-            {
-                log::debug!("voice: could not mark the socket for QoS: {err}");
-            }
+        {
+            log::debug!("voice: could not mark the socket for QoS: {err}");
         }
         self.0.wrap_udp_socket(socket)
     }
@@ -446,9 +447,8 @@ impl runtime::Runtime for QosRuntime {
         remote_addr: net::SocketAddr,
     ) -> pin::Pin<
         Box<
-            dyn future::Future<
-                    Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>,
-                > + Send
+            dyn Future<Output = io::Result<Arc<dyn runtime::AsyncTcpStream>>>
+                + Send
                 + 'a,
         >,
     > {
@@ -460,7 +460,7 @@ impl runtime::Runtime for QosRuntime {
         host: &'a str,
     ) -> pin::Pin<
         Box<
-            dyn future::Future<Output = io::Result<Vec<net::SocketAddr>>>
+            dyn Future<Output = io::Result<Vec<net::SocketAddr>>>
                 + Send
                 + 'a,
         >,
@@ -475,7 +475,7 @@ impl runtime::Runtime for QosRuntime {
     fn sleep(
         &self,
         duration: Duration,
-    ) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
+    ) -> pin::Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
         self.0.sleep(duration)
     }
 
@@ -488,14 +488,14 @@ impl runtime::Runtime for QosRuntime {
 
     fn block_on(
         &self,
-        future: pin::Pin<Box<dyn future::Future<Output = ()> + '_>>,
+        future: pin::Pin<Box<dyn Future<Output = ()> + '_>>,
     ) {
-        self.0.block_on(future)
+        self.0.block_on(future);
     }
 
     fn yield_now(
         &self
-    ) -> pin::Pin<Box<dyn future::Future<Output = ()> + Send + 'static>> {
+    ) -> pin::Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
         self.0.yield_now()
     }
 

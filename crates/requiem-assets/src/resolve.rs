@@ -1,10 +1,11 @@
 use std::{
-    collections,
     collections::{
+        BTreeMap,
         BTreeSet,
         HashMap,
         HashSet,
     },
+    fmt::Write as _,
     mem,
     str,
 };
@@ -91,18 +92,19 @@ pub enum Recipe {
 }
 
 impl Recipe {
+    #[must_use]
     pub fn name(&self) -> &str {
         match self {
-            Recipe::SvgComponent { name, .. }
-            | Recipe::SvgByPath { name, .. }
-            | Recipe::SvgByMarkup { name, .. }
-            | Recipe::ContextFile { name, .. }
-            | Recipe::AssetFile { name, .. }
-            | Recipe::DefaultedAsset { name, .. }
-            | Recipe::PathLiteral { name, .. }
-            | Recipe::ContentUrl { name, .. }
-            | Recipe::LottieJson { name, .. }
-            | Recipe::FontFace { name, .. } => name,
+            Self::SvgComponent { name, .. }
+            | Self::SvgByPath { name, .. }
+            | Self::SvgByMarkup { name, .. }
+            | Self::ContextFile { name, .. }
+            | Self::AssetFile { name, .. }
+            | Self::DefaultedAsset { name, .. }
+            | Self::PathLiteral { name, .. }
+            | Self::ContentUrl { name, .. }
+            | Self::LottieJson { name, .. }
+            | Self::FontFace { name, .. } => name,
         }
     }
 }
@@ -129,9 +131,9 @@ pub struct Inventory {
 
     pub lottie: Vec<String>,
 
-    pub fonts: collections::BTreeMap<String, Vec<String>>,
+    pub fonts: BTreeMap<String, Vec<String>>,
 
-    pub files: collections::BTreeMap<String, Vec<(Option<String>, String)>>,
+    pub files: BTreeMap<String, Vec<(Option<String>, String)>>,
 }
 
 #[derive(Default)]
@@ -198,10 +200,12 @@ impl Build {
         self.chunks.len() - 1
     }
 
+    #[must_use]
     pub fn module_count(&self) -> usize {
         self.modules.len()
     }
 
+    #[must_use]
     pub fn find_svg(
         &self,
         d_prefix: &str,
@@ -239,6 +243,7 @@ impl Build {
             .flat_map(|(_, m)| m.exports.keys().map(String::as_str))
     }
 
+    #[must_use]
     pub fn icon_exports(&self) -> Vec<(String, Result<svg::SvgIcon, String>)> {
         let mut out = Vec::new();
         for (_, module) in self.modules.values() {
@@ -272,6 +277,7 @@ impl Build {
             .map_err(|e| e.to_string())
     }
 
+    #[must_use]
     pub fn inventory(&self) -> Inventory {
         let mut inv = Inventory::default();
         let mut seen = BTreeSet::new();
@@ -281,10 +287,10 @@ impl Build {
                 continue;
             }
             match icon.to_svg() {
-                Ok(_) => inv.icons.push(name.clone()),
+                Ok(_) => inv.icons.push(name),
                 Err(why) => inv
                     .icon_failures
-                    .push((name.clone(), why.to_string())),
+                    .push((name, why.to_string())),
             }
         }
         for font in &self.fonts {
@@ -317,7 +323,7 @@ impl Build {
                     .to_string();
                 let name = context_names
                     .get(module.id.as_str())
-                    .map(|n| n.to_string());
+                    .map(ToString::to_string);
                 inv.files
                     .entry(ext)
                     .or_default()
@@ -392,6 +398,7 @@ pub struct Resolution {
     pub failures: Vec<(String, String)>,
 }
 
+#[must_use]
 pub fn resolve(
     build: &Build,
     recipes: &[Recipe],
@@ -749,14 +756,14 @@ fn scan_content_urls(source: &str) -> Vec<String> {
     for part in source.split(BASE).skip(1) {
         let hash_len = part
             .bytes()
-            .take_while(|b| b.is_ascii_hexdigit())
+            .take_while(u8::is_ascii_hexdigit)
             .count();
         let Some(rest) = part[hash_len..].strip_prefix('.') else {
             continue;
         };
         let ext_len = rest
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric())
+            .take_while(u8::is_ascii_alphanumeric)
             .count();
         if hash_len >= 32 && ext_len > 0 {
             out.push(format!(
@@ -928,7 +935,7 @@ fn scan_asset_refs(source: &str) -> Vec<String> {
     for part in source.split("/assets/").skip(1) {
         let hash_len = part
             .bytes()
-            .take_while(|b| b.is_ascii_hexdigit())
+            .take_while(u8::is_ascii_hexdigit)
             .count();
         if !(16..=32).contains(&hash_len) {
             continue;
@@ -939,7 +946,7 @@ fn scan_asset_refs(source: &str) -> Vec<String> {
         };
         let ext_len = rest
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric())
+            .take_while(u8::is_ascii_alphanumeric)
             .count();
         if ext_len > 0 {
             out.push(format!("{}.{}", &part[..hash_len], &rest[..ext_len]));
@@ -967,7 +974,7 @@ fn parse_font_faces(css: &str) -> Vec<FontRule> {
             let value = value.trim();
             match prop.trim() {
                 "font-family" => {
-                    family = Some(value.trim_matches('"').to_string())
+                    family = Some(value.trim_matches('"').to_string());
                 }
                 "font-weight" => weight = Some(value.to_string()),
                 "font-style" => italic = value == "italic",
@@ -1035,9 +1042,11 @@ pub(crate) fn path_tokens(d: &str) -> Vec<String> {
     tokens
 }
 
+#[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(256 * 2);
+    for byte in Sha256::digest(bytes) {
+        write!(&mut buf, "{byte:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }

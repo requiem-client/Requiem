@@ -95,9 +95,7 @@ fn offset_for(
     selected: usize,
     has_header: bool,
 ) -> f32 {
-    let top = LIST_PADDING_TOP
-        + if has_header { ROW_HEIGHT } else { 0.0 }
-        + selected as f32 * ROW_HEIGHT;
+    let top = (selected as f32).mul_add(ROW_HEIGHT, LIST_PADDING_TOP + if has_header { ROW_HEIGHT } else { 0.0 });
     let offset = SCROLL_OFFSET.with(Cell::get);
     let offset = if selected == 0 {
         0.0
@@ -165,9 +163,9 @@ impl TutorialArrow {
     }
 
     fn target() -> f32 {
-        if HAS_QUERY.with(|h| h.peek()) {
-            let index = INDEX.with(|i| i.peek()) as f32;
-            (FIRST_ROW_TOP + ROW_HEIGHT * index + ARROW_HALF - ARROW_TOP)
+        if HAS_QUERY.with(Signal::peek) {
+            let index = INDEX.with(Signal::peek) as f32;
+            (ROW_HEIGHT.mul_add(index, FIRST_ROW_TOP) + ARROW_HALF - ARROW_TOP)
                 .clamp(0.0, MAX_TRAVEL)
         } else {
             0.0
@@ -183,9 +181,8 @@ impl TutorialArrow {
         let target = Self::target();
         while remaining > 0.0 {
             let dt = remaining.min(0.004);
-            vel +=
-                (-SPRING_TENSION * (pos - target) - SPRING_FRICTION * vel) * dt;
-            pos += vel * dt;
+            vel = f32::mul_add(SPRING_FRICTION.mul_add(-vel, -SPRING_TENSION * (pos - target)), dt, vel);
+            pos = f32::mul_add(vel, dt, pos);
             remaining -= dt;
         }
         self.spring.set((pos, vel, Some(now)));
@@ -206,7 +203,7 @@ impl widget::Widget for TutorialArrow {
         let (asset, w, h) = ARROW_ASSETS[self.kind];
         let travel = if self.kind == 0 { self.step() } else { 0.0 };
         let phase = (self.started.elapsed().as_secs_f32() / 0.82).fract();
-        let nudge = 3.0 * (0.5 - 0.5 * (phase * consts::TAU).cos());
+        let nudge = 3.0 * 0.5f32.mul_add(-(phase * consts::TAU).cos(), 0.5);
         let mut slot = self.image.borrow_mut();
         let Some(image) = slot
             .get_or_insert_with(|| ui::asset_svg(asset, w, h))
@@ -404,11 +401,11 @@ fn entries(
         .state
         .guilds
         .list
-        .with_untracked(|g| g.clone());
+        .with_untracked(Clone::clone);
     if servers {
         for guild in &guilds {
-            if matches(&guild.name) {
-                if let Some(channel) =
+            if matches(&guild.name)
+                && let Some(channel) =
                     ui::default_channel(&env.state, Some(guild.id))
                 {
                     out.push(Entry {
@@ -421,7 +418,6 @@ fn entries(
                         },
                     });
                 }
-            }
         }
     }
     if people {
@@ -429,7 +425,7 @@ fn entries(
             .state
             .dms
             .list
-            .with_untracked(|l| l.clone())
+            .with_untracked(Clone::clone)
         {
             let name = dm_title(&env.state, &dm);
             let user = dm
@@ -439,8 +435,7 @@ fn entries(
             let username = user
                 .as_ref()
                 .filter(|_| !dm.is_group())
-                .map(|u| u.username.clone())
-                .unwrap_or_default();
+                .map_or_default(|u| u.username.clone());
             if matches(&name) || (!username.is_empty() && matches(&username)) {
                 let lead = match user.filter(|_| !dm.is_group()) {
                     Some(user) => {
@@ -551,7 +546,7 @@ fn dialog(env: &HomeEnv) -> Node {
                 h.set(
                     !text.trim().is_empty()
                         && !entries(&change_env, text).is_empty(),
-                )
+                );
             });
             QUERY.with(|q| q.set(text.to_string()));
             INDEX.with(|i| i.set(0));
@@ -578,7 +573,7 @@ fn dialog(env: &HomeEnv) -> Node {
             NamedKey::Enter => {
                 if let Some(id) = LISTED.with(|l| {
                     l.borrow()
-                        .get(INDEX.with(|i| i.peek()))
+                        .get(INDEX.with(Signal::peek))
                         .copied()
                 }) {
                     go(&key_env, id);
@@ -666,7 +661,7 @@ fn results_list(env: &HomeEnv) -> Node {
     let mut list = ScrollViewProps::default()
         .initial_offset_y(offset_for(selected, has_header))
         .on_scroll(|offset: f32, _max: f32| {
-            SCROLL_OFFSET.with(|o| o.set(offset))
+            SCROLL_OFFSET.with(|o| o.set(offset));
         })
         .build()
         .class(cls::RESULTS);
@@ -674,7 +669,7 @@ fn results_list(env: &HomeEnv) -> Node {
         list = list.child(
             TextProps::styled(
                 requiem_i18n::t!("quick-switcher-previous-channels")
-                    .to_string(),
+                    ,
                 TextVariant::TEXT_XS_SEMIBOLD,
             )
             .color(TEXT_SECONDARY)
@@ -780,7 +775,7 @@ fn results_list(env: &HomeEnv) -> Node {
                 Node::new("div", NoResultsArt).class(cls::EMPTY_ART),
                 TextProps::styled(
                     requiem_i18n::t!("quick-switcher-can-t-seem-to-find-what")
-                        .to_string(),
+                        ,
                     TextVariant::TEXT_MD_MEDIUM,
                 )
                 .color(TEXT_SUBTLE)

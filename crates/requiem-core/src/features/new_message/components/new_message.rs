@@ -83,23 +83,22 @@ fn toggle(id: Id<UserMarker>) {
             } else if list.len() < MAX_OTHERS {
                 list.push(id);
             }
-        })
+        });
     });
 }
 
 fn create(env: &HomeEnv) {
-    let picked = PICKED.with(|p| p.peek());
+    let picked = PICKED.with(Signal::peek);
     if picked.is_empty() {
         return;
     }
     close();
 
-    if let [only] = picked[..] {
-        if let Some(dm) = env.state.dms.with_user(only) {
+    if let [only] = picked[..]
+        && let Some(dm) = env.state.dms.with_user(only) {
             (env.on_select_channel)(dm.id);
             return;
         }
-    }
     let (http, inbox) = (env.http.clone(), env.state.nav.inbox());
     env.queries
         .mutate(Vec::new(), move || async move {
@@ -149,7 +148,7 @@ fn dialog(env: &HomeEnv) -> Node {
 
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("new-message-cancel").to_string())
+        .label(requiem_i18n::t!("new-message-cancel"))
         .on_click(close)
         .build();
     let create_env = env.clone();
@@ -158,7 +157,7 @@ fn dialog(env: &HomeEnv) -> Node {
         let env = create_env.clone();
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
-            .label(requiem_i18n::t!("new-message-create-message").to_string())
+            .label(requiem_i18n::t!("new-message-create-message"))
             .disabled(empty)
             .on_click(move || create(&env))
             .build()
@@ -170,7 +169,7 @@ fn dialog(env: &HomeEnv) -> Node {
         .heading(requiem_i18n::t!("new-message-new-message"))
         .subtitle(
             requiem_i18n::t!("new-message-group-dms-can-have-up-to")
-                .to_string(),
+                ,
         )
         .dismissable(true)
         .on_dismiss(close)
@@ -228,7 +227,7 @@ fn friend_list(env: &HomeEnv) -> Node {
                 .line_clamp(1_u32)
                 .build(),
             TextProps::styled(
-                user.username.clone(),
+                user.username,
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_SUBTLE)

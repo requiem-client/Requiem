@@ -91,7 +91,7 @@ pub fn start(target: ReplyTarget) {
     REPLYING.with(|r| {
         r.update(|replies| {
             replies.insert(target.channel_id, target);
-        })
+        });
     });
 }
 
@@ -100,16 +100,18 @@ pub fn cancel(channel: Id<ChannelMarker>) {
         REPLYING.with(|r| {
             r.update(|replies| {
                 replies.remove(&channel);
-            })
+            });
         });
     }
 }
 
+#[must_use]
 pub fn is_active(channel: Id<ChannelMarker>) -> bool {
     REPLYING
         .with(|r| r.with_untracked(|replies| replies.contains_key(&channel)))
 }
 
+#[must_use]
 pub fn target_in(channel: Id<ChannelMarker>) -> Option<ReplyTarget> {
     REPLYING.with(|r| r.with(|replies| replies.get(&channel).cloned()))
 }
@@ -136,7 +138,7 @@ pub fn take_for_send(channel: Id<ChannelMarker>) {
     REPLYING.with(|r| {
         r.update(|replies| {
             replies.remove(&channel);
-        })
+        });
     });
 }
 
@@ -148,6 +150,7 @@ pub fn take_outgoing(channel: Id<ChannelMarker>) -> Option<ReplyTo> {
         .remove(&channel.get())
 }
 
+#[must_use]
 pub fn bar(
     channel: Id<ChannelMarker>,
     own_id: Option<Id<UserMarker>>,
@@ -189,10 +192,10 @@ pub fn bar(
                     REPLYING.with(|r| {
                         r.update(|replies| {
                             if let Some(t) = replies.get_mut(&channel) {
-                                t.pings = !t.pings
+                                t.pings = !t.pings;
                             }
-                        })
-                    })
+                        });
+                    });
                 })
                 .build()
                 .child(icon(AT, color).class(cls::REPLY_TOGGLE_ICON))
@@ -225,6 +228,7 @@ pub enum Snippet {
 }
 
 impl Snippet {
+    #[must_use]
     pub fn of(target: Option<&models::Message>) -> Self {
         let Some(target) = target else {
             return Self::Deleted;
@@ -297,12 +301,12 @@ pub fn preview(
         })
         .class(line_clamp_class(1)),
         Snippet::Attachment => text(
-            requiem_i18n::t!("reply-click-to-see-attachment").to_string(),
+            requiem_i18n::t!("reply-click-to-see-attachment"),
             ui::TEXT_DEFAULT,
             true,
         ),
         Snippet::Deleted => text(
-            requiem_i18n::t!("reply-original-message-was-deleted").to_string(),
+            requiem_i18n::t!("reply-original-message-was-deleted"),
             muted,
             true,
         ),
@@ -338,6 +342,7 @@ pub fn preview(
     }
 }
 
+#[must_use]
 pub fn used_line(
     avatar: Option<Node>,
     name: Node,
@@ -356,7 +361,7 @@ pub fn used_line(
     }
     line.child(
         TextProps::styled(
-            requiem_i18n::t!("reply-used").to_string(),
+            requiem_i18n::t!("reply-used"),
             TextVariant::TEXT_SM_NORMAL,
         )
         .color(Color::from_argb(163, 0xFB, 0xFB, 0xFB))
@@ -366,6 +371,7 @@ pub fn used_line(
     .child(command)
 }
 
+#[must_use]
 pub fn command_chip(name: &str) -> Node {
     let mut chip = div().class(cls::USED_CHIP);
     if let Some(image) = ui::asset_svg("image/application_command", 28, 28) {

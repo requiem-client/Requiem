@@ -56,7 +56,7 @@ pub fn open(
             role_name,
             icon,
             anchor,
-        }))
+        }));
     });
 }
 
@@ -97,7 +97,7 @@ pub fn build(
                     "role-popout-description",
                     role = open.role_name.clone()
                 )
-                .to_string(),
+                ,
                 TextVariant::TEXT_SM_NORMAL,
             )
             .line_height(18.0_f32)
@@ -108,7 +108,7 @@ pub fn build(
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
         .full_width(true)
-        .label(requiem_i18n::t!("role-popout-learn-more").to_string())
+        .label(requiem_i18n::t!("role-popout-learn-more"))
         .on_click(|| {
             close();
             link::open_url(LEARN_MORE_URL);

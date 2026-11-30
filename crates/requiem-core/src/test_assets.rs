@@ -22,8 +22,7 @@ pub fn install() -> bool {
     static INSTALLED: OnceLock<bool> = OnceLock::new();
     *INSTALLED.get_or_init(|| {
         build()
-            .map(|store| requiem_asset_store::install(store).is_ok())
-            .unwrap_or(false)
+            .is_some_and(|store| requiem_asset_store::install(store).is_ok())
             && {
                 icons::install_resolver(|name| {
                     requiem_asset_store::get()
@@ -38,12 +37,10 @@ pub fn install() -> bool {
 }
 
 fn build() -> Option<AssetStore> {
-    let cache = env::var_os("REQUIEM_BUILD_CACHE")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
+    let cache = env::var_os("REQUIEM_BUILD_CACHE").map_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("../../.cache/discord-builds")
-        });
+        }, PathBuf::from);
     let files = cache.join("files");
     if !files.is_dir() {
         return None;

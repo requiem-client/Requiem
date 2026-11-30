@@ -60,7 +60,8 @@ fn current_host() -> cpal::Host {
     host(voice_settings::get().audio_subsystem)
 }
 
-pub fn asio_available() -> bool {
+#[must_use]
+pub const fn asio_available() -> bool {
     #[cfg(all(windows, feature = "asio"))]
     {
         !asio::names().is_empty()
@@ -194,6 +195,7 @@ fn resolve_device(
     fallback.ok_or(AudioError::NoDevice(which))
 }
 
+#[must_use]
 pub fn device_names(input: bool) -> Vec<String> {
     let host = current_host();
     #[cfg(all(windows, feature = "asio"))]
@@ -208,14 +210,14 @@ pub fn device_names(input: bool) -> Vec<String> {
     };
     listed
         .ok()
-        .map(|listed| {
+        .map_or_default(|listed| {
             listed
                 .filter_map(|device| device.name().ok())
                 .collect()
         })
-        .unwrap_or_default()
 }
 
+#[must_use]
 pub fn default_device_name(input: bool) -> Option<String> {
     let host = current_host();
     #[cfg(all(windows, feature = "asio"))]
@@ -441,7 +443,7 @@ impl AudioOutput {
                 output!(i32, |s: f32| (s as f64 * 2_147_483_647.0) as i32)
             }
             cpal::SampleFormat::U16 => {
-                output!(u16, |s: f32| (s * 32767.0 + 32768.0) as u16)
+                output!(u16, |s: f32| s.mul_add(32767.0, 32768.0) as u16)
             }
             other => {
                 return Err(AudioError::Unsupported(
@@ -547,7 +549,7 @@ fn resample_into(
     while (pos as usize) + 1 < input.len() {
         let i = pos as usize;
         let frac = (pos - i as f64) as f32;
-        out.push(input[i] * (1.0 - frac) + input[i + 1] * frac);
+        out.push(input[i + 1].mul_add(frac, input[i] * (1.0 - frac)));
         pos += step;
     }
 }

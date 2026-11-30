@@ -153,6 +153,7 @@ impl Default for AppState {
 }
 
 impl AppState {
+    #[must_use]
     pub fn new() -> Self {
         let users = UserStore::new();
         let guilds = GuildStore::new();
@@ -255,7 +256,7 @@ impl AppState {
         });
         member_requests::request(
             guild_id.get(),
-            users.map(|u| u.get()),
+            users.map(Id::get),
             |user| {
                 self.members
                     .is_member(guild_id, Id::new(user))
@@ -321,6 +322,7 @@ impl AppState {
         self.messages.insert(message);
     }
 
+    #[must_use]
     pub fn channel_permissions(
         &self,
         channel: &models::Channel,
@@ -353,6 +355,7 @@ impl AppState {
         )
     }
 
+    #[must_use]
     pub fn can(
         &self,
         channel: &models::Channel,
@@ -408,7 +411,7 @@ mod tests {
     ) -> GatewayEvent {
         let mut value = event.value().clone();
         edit(&mut value);
-        GatewayEvent::new(event.name.clone(), value)
+        GatewayEvent::new(event.name, value)
     }
 
     fn event(
@@ -735,7 +738,7 @@ mod tests {
         let open = edited(ready(), |v| {
             v["guilds"] = json!([guild_with_emojis(
                 json!([{ "id": "500", "name": "happy", "animated": false }, { "id": "501", "name": "wiggle", "animated": true, "available": false }])
-            )])
+            )]);
         });
         state.apply_event(&open);
         let listed = state

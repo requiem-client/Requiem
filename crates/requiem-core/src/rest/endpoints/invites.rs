@@ -3,6 +3,7 @@ use percent_encoding::{
     NON_ALPHANUMERIC,
     utf8_percent_encode,
 };
+use serde_json::Value;
 
 use super::super::{
     HttpClient,
@@ -39,18 +40,18 @@ pub async fn resolve_invite(
         .request("GET /invites/:code", wreq::Method::GET, &path)
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response
+    let body: Value = response
         .json()
         .await
         .map_err(|e| e.to_string())?;
-    let id_of = |value: Option<&serde_json::Value>| {
+    let id_of = |value: Option<&Value>| {
         value
             .and_then(|v| v.get("id"))
             .and_then(|id| match id {
-                serde_json::Value::String(text) if !text.is_empty() => {
+                Value::String(text) if !text.is_empty() => {
                     Some(text.clone())
                 }
-                serde_json::Value::Number(n) => {
+                Value::Number(n) => {
                     n.as_u64().map(|n| n.to_string())
                 }
                 _ => None,
@@ -62,7 +63,7 @@ pub async fn resolve_invite(
         channel_type: body
             .get("channel")
             .and_then(|c| c.get("type"))
-            .and_then(|t| t.as_u64()),
+            .and_then(Value::as_u64),
     })
 }
 
@@ -88,14 +89,14 @@ pub async fn fetch_preview(
         .request("GET /invites/:code", wreq::Method::GET, &path)
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response
+    let body: Value = response
         .json()
         .await
         .map_err(|e| e.to_string())?;
     let guild = body
         .get("guild")
         .ok_or_else(|| "the invite has no server".to_string())?;
-    let text = |value: Option<&serde_json::Value>| {
+    let text = |value: Option<&Value>| {
         value
             .and_then(|v| v.as_str())
             .map(str::to_owned)
@@ -114,7 +115,7 @@ pub async fn fetch_preview(
                     .any(|f| f.as_str() == Some(name))
             })
     };
-    let id_of = |value: Option<&serde_json::Value>| {
+    let id_of = |value: Option<&Value>| {
         value
             .and_then(|v| v.get("id"))
             .and_then(|id| id.as_str())
@@ -129,21 +130,22 @@ pub async fn fetch_preview(
         partnered: has_feature("PARTNERED"),
         online: body
             .get("approximate_presence_count")
-            .and_then(|c| c.as_u64()),
+            .and_then(Value::as_u64),
         members: body
             .get("approximate_member_count")
-            .and_then(|c| c.as_u64()),
+            .and_then(Value::as_u64),
         resolved: ResolvedInvite {
             guild_id: id_of(body.get("guild")),
             channel_id: id_of(body.get("channel")),
             channel_type: body
                 .get("channel")
                 .and_then(|c| c.get("type"))
-                .and_then(|t| t.as_u64()),
+                .and_then(Value::as_u64),
         },
     })
 }
 
+#[must_use]
 pub fn codes_in(content: &str) -> Vec<String> {
     let mut codes: Vec<String> = Vec::new();
     for host in [
@@ -186,12 +188,12 @@ pub async fn accept_invite(
             "POST /invites/:code",
             wreq::Method::POST,
             &format!("/invites/{code}"),
-            Some(&serde_json::Value::Object(body)),
+            Some(&Value::Object(body)),
             &extras,
         )
         .await
         .map_err(|e| super::error_message(&e))?;
-    let body: serde_json::Value = response
+    let body: Value = response
         .json()
         .await
         .map_err(|e| e.to_string())?;
@@ -202,7 +204,7 @@ pub async fn accept_invite(
         .map(Id::new))
 }
 
-fn join_context(invite: &ResolvedInvite) -> serde_json::Value {
+fn join_context(invite: &ResolvedInvite) -> Value {
     let mut context = serde_json::Map::new();
     context.insert("location".into(), "Join Guild".into());
     if let Some(guild_id) = &invite.guild_id {
@@ -214,7 +216,7 @@ fn join_context(invite: &ResolvedInvite) -> serde_json::Value {
     if let Some(channel_type) = invite.channel_type {
         context.insert("location_channel_type".into(), channel_type.into());
     }
-    serde_json::Value::Object(context)
+    Value::Object(context)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -271,7 +273,7 @@ pub async fn create_invite(
     {
         Ok(response) => response,
         Err(super::super::RestError::Status { body, .. })
-            if serde_json::from_str::<serde_json::Value>(&body)
+            if serde_json::from_str::<Value>(&body)
                 .ok()
                 .and_then(|v| v.get("code")?.as_u64())
                 == Some(TOO_MANY_INVITES) =>
@@ -280,7 +282,7 @@ pub async fn create_invite(
         }
         Err(e) => return Err(super::error_message(&e)),
     };
-    let body: serde_json::Value = response
+    let body: Value = response
         .json()
         .await
         .map_err(|e| e.to_string())?;
@@ -293,22 +295,23 @@ pub async fn create_invite(
 fn create_body(
     settings: InviteSettings,
     validate: Validate<'_>,
-) -> serde_json::Value {
+) -> Value {
     let mut body = serde_json::Map::new();
     if let Validate::Code(code) = validate {
         body.insert(
             "validate".into(),
-            code.map_or(serde_json::Value::Null, Into::into),
+            code.map_or(Value::Null, Into::into),
         );
     }
     body.insert("max_age".into(), settings.max_age.into());
     body.insert("max_uses".into(), settings.max_uses.into());
-    body.insert("target_type".into(), serde_json::Value::Null);
+    body.insert("target_type".into(), Value::Null);
     body.insert("temporary".into(), settings.temporary.into());
     body.insert("flags".into(), 0.into());
-    serde_json::Value::Object(body)
+    Value::Object(body)
 }
 
+#[must_use]
 pub fn invite_url(code: &str) -> String {
     format!("https://discord.gg/{code}")
 }
@@ -324,6 +327,7 @@ fn form_encode(text: &str) -> String {
         .replace("%20", "+")
 }
 
+#[must_use]
 pub fn invite_code(input: &str) -> Option<String> {
     let trimmed = input.trim().trim_end_matches('/');
     let last = trimmed

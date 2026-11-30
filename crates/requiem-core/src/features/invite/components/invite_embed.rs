@@ -147,14 +147,14 @@ fn card(
     if let Some(online) = preview.online {
         stats = stats.child(stat(
             cls::INVITE_DOT_ONLINE,
-            requiem_i18n::t!("invite-embed-online", count = online).to_string(),
+            requiem_i18n::t!("invite-embed-online", count = online),
         ));
     }
     if let Some(members) = preview.members {
         stats = stats.child(stat(
             cls::INVITE_DOT_TOTAL,
             requiem_i18n::t!("invite-embed-members", count = members)
-                .to_string(),
+                ,
         ));
     }
     let established = TextProps::styled(
@@ -162,7 +162,7 @@ fn card(
             "invite-embed-established",
             date = time::snowflake_month_year(preview.guild_id.get())
         )
-        .to_string(),
+        ,
         TextVariant::TEXT_SM_NORMAL,
     )
     .color(ui::TEXT_SUBTLE)
@@ -186,7 +186,7 @@ fn card(
             .variant(ButtonVariant::Active)
             .size(ButtonSize::Small)
             .full_width(true)
-            .label(requiem_i18n::t!("invite-embed-go-to-server").to_string())
+            .label(requiem_i18n::t!("invite-embed-go-to-server"))
             .on_click(move || open_guild(guild_id))
             .build()
     } else {
@@ -200,7 +200,7 @@ fn card(
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Small)
             .full_width(true)
-            .label(requiem_i18n::t!("invite-embed-join").to_string())
+            .label(requiem_i18n::t!("invite-embed-join"))
             .on_click(move || {
                 let Some(http) = http.clone() else { return };
                 let (code, resolved) = (code.clone(), resolved.clone());

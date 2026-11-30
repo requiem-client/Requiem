@@ -164,6 +164,7 @@ pub mod classes {
     include!(concat!(env!("OUT_DIR"), "/css_classes.rs"));
 }
 
+#[must_use]
 pub fn load_theme() -> Vec<parser::StyleRule> {
     requiem_ui::set_theme_name(match prefs::theme().as_str() {
         "light" => "light",
@@ -172,8 +173,7 @@ pub fn load_theme() -> Vec<parser::StyleRule> {
         _ => "dark",
     });
     let plugins = plugins::host()
-        .map(|host| host.stylesheet())
-        .unwrap_or_default();
+        .map_or_default(|host| host.stylesheet());
     let combined = format!(
         "{}\n{}\n{}\n{}",
         requiem_ui::BUNDLED_CSS,
@@ -202,6 +202,7 @@ fn home_env(
     }
 }
 
+#[must_use]
 pub fn open_home(
     state: &AppState,
     signals: &RootSignals,
@@ -421,7 +422,7 @@ fn guild_header_buttons(
     let pins_button = channel.map(|c| c.id).map(|channel_id| {
         pins::anchor(header_icon_button(
             PIN,
-            requiem_i18n::t!("pins-title").to_string(),
+            requiem_i18n::t!("pins-title"),
             pins::is_open_for(channel_id),
             move || pins::toggle(channel_id),
         ))
@@ -436,11 +437,9 @@ fn guild_header_buttons(
     if let Some(channel) = channel
         .as_ref()
         .filter(|channel| channel.guild_id.is_some())
-    {
-        if let Some(button) = thread_browser::header_button(channel) {
+        && let Some(button) = thread_browser::header_button(channel) {
             toolbar = toolbar.child(button);
         }
-    }
     if channel
         .and_then(|c| c.guild_id)
         .is_some()
@@ -454,7 +453,7 @@ fn guild_header_buttons(
         };
         toolbar = toolbar.child(header_icon_button(
             GROUP,
-            label.to_string(),
+            label,
             showing,
             move || {
                 let show = !open.peek();
@@ -477,19 +476,19 @@ fn dm_header_buttons(
     toolbar = toolbar.children([
         header_icon_button(
             PHONE_CALL,
-            requiem_i18n::t!("home-start-voice-call").to_string(),
+            requiem_i18n::t!("home-start-voice-call"),
             false,
             || {},
         ),
         header_icon_button(
             VIDEO,
-            requiem_i18n::t!("home-start-video-call").to_string(),
+            requiem_i18n::t!("home-start-video-call"),
             false,
             || {},
         ),
         pins::anchor(header_icon_button(
             PIN,
-            requiem_i18n::t!("dm-header-pinned-messages").to_string(),
+            requiem_i18n::t!("dm-header-pinned-messages"),
             pins::is_open_for(dm.id),
             {
                 let channel_id = dm.id;
@@ -498,7 +497,7 @@ fn dm_header_buttons(
         )),
         header_icon_button(
             GROUP_PLUS,
-            requiem_i18n::t!("dm-header-add-friends-to-dm").to_string(),
+            requiem_i18n::t!("dm-header-add-friends-to-dm"),
             false,
             || {},
         ),
@@ -523,7 +522,7 @@ fn dm_header_buttons(
     };
     toolbar = toolbar.child(header_icon_button(
         glyph,
-        label.to_string(),
+        label,
         showing,
         move || open.set(!open.peek()),
     ));
@@ -712,8 +711,8 @@ fn mount_member_list(
                 .search
                 .submitted
                 .get(),
-        ) {
-            if submitted.scope == search::scope_for(channel) {
+        )
+            && submitted.scope == search::scope_for(channel) {
                 let images = borrow_images(&member_list_ctx.images);
                 let queries = borrow_queries(&member_list_ctx.queries);
                 return search::build_results(&search::ResultsEnv {
@@ -732,11 +731,9 @@ fn mount_member_list(
                     }),
                 });
             }
-        }
         if let Destination::Dm(dm) =
             ui::destination(&member_list_state, selected_channel_id)
-        {
-            if member_list_signals
+            && member_list_signals
                 .member_list
                 .dm_profile_open
                 .get()
@@ -754,7 +751,6 @@ fn mount_member_list(
                     Some(&member_list_ctx.http),
                 );
             }
-        }
         if let Some(sidebar) = threads::sidebar() {
             return sidebar;
         }
@@ -1156,8 +1152,8 @@ fn mount_modify_attachment(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if open.on || closing {
-            if let Some(node) =
+        if (open.on || closing)
+            && let Some(node) =
                 attachments::build_modify_modal(attachments, open)
             {
                 let id = section_tree.mount(inner_root, node);
@@ -1165,7 +1161,6 @@ fn mount_modify_attachment(
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }
@@ -1221,8 +1216,8 @@ fn mount_search_filters(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if open.on || closing {
-            if let Some(channel) = ui::displayed_channel(
+        if (open.on || closing)
+            && let Some(channel) = ui::displayed_channel(
                 &filters_state,
                 filters_signals.selected_channel.get(),
             ) {
@@ -1244,7 +1239,6 @@ fn mount_search_filters(
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }
@@ -1499,15 +1493,14 @@ fn mount_plugin_install(
         let mut section_tree =
             WidgetTree::new(Box::new(BoxWidget), ComputedStyle::default());
         let inner_root = section_tree.root;
-        if install.open.on || closing {
-            if let Some(node) = plugin_install::build(&install, &install_signal)
+        if (install.open.on || closing)
+            && let Some(node) = plugin_install::build(&install, &install_signal)
             {
                 let id = section_tree.mount(inner_root, node);
                 if install.open.on {
                     section_tree.focus_scope = Some(id);
                 }
             }
-        }
         detach_only_child(section_tree, inner_root)
     })
 }
@@ -1597,9 +1590,7 @@ fn register_modal_probes(
     let off = || ToggleState::new(false);
     let plugin_state = state.clone();
     register("plugin", move || {
-        plugin_modal::current(&plugin_state)
-            .map(|s| s.open)
-            .unwrap_or_else(off)
+        plugin_modal::current(&plugin_state).map_or_else(off, |s| s.open)
     });
     let s = signals.clone();
     register("full-profile", move || {

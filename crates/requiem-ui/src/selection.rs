@@ -46,10 +46,12 @@ thread_local! {
     static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
+#[must_use]
 pub fn range_for(key: u64) -> Option<(u64, u64)> {
     STATE.with(|s| s.borrow().ranges.get(&key).copied())
 }
 
+#[must_use]
 pub fn is_active() -> bool {
     STATE.with(|s| {
         s.borrow()
@@ -59,6 +61,7 @@ pub fn is_active() -> bool {
     })
 }
 
+#[must_use]
 pub fn clear() -> bool {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
@@ -123,6 +126,7 @@ fn press_count(
     })
 }
 
+#[must_use]
 pub fn after_dispatch(
     tree: &WidgetTree,
     event: &UiEvent,
@@ -275,6 +279,7 @@ fn drag_to(
     })
 }
 
+#[must_use]
 pub fn selected_text(tree: &WidgetTree) -> Option<String> {
     let ranges = STATE.with(|s| s.borrow().ranges.clone());
     let parts: Vec<String> = targets(tree)
@@ -292,6 +297,7 @@ pub fn selected_text(tree: &WidgetTree) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("\n"))
 }
 
+#[must_use]
 pub fn copy(tree: &WidgetTree) -> bool {
     match selected_text(tree) {
         Some(text) => {

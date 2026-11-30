@@ -31,12 +31,14 @@ impl Default for EmojiStore {
 }
 
 impl EmojiStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_guild: signal(HashMap::new()),
         }
     }
 
+    #[must_use]
     pub fn find(
         &self,
         id: Id<EmojiMarker>,
@@ -83,7 +85,7 @@ impl Store for EmojiStore {
                 .for_each(|g| self.set_from(g)),
             Action::GuildCreate(data) => self.set_from(data),
             Action::GuildEmojisUpdate { guild_id, emojis } => {
-                self.set(*guild_id, emojis.clone())
+                self.set(*guild_id, emojis.clone());
             }
             _ => {}
         }

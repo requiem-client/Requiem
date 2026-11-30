@@ -53,6 +53,7 @@ impl CopyInputProps {
         }
     }
 
+    #[must_use]
     pub fn on_copy(
         mut self,
         f: impl Fn(&str) + 'static,
@@ -61,7 +62,8 @@ impl CopyInputProps {
         self
     }
 
-    pub fn disabled(
+    #[must_use]
+    pub const fn disabled(
         mut self,
         disabled: bool,
     ) -> Self {
@@ -69,11 +71,13 @@ impl CopyInputProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         copy_input(self)
     }
 }
 
+#[must_use]
 pub fn copy_input(props: CopyInputProps) -> Node {
     let copied: Signal<bool> = signal(false);
     let timer: Rc<Cell<Option<TimeoutHandle>>> = Rc::new(Cell::new(None));
@@ -92,7 +96,7 @@ pub fn copy_input(props: CopyInputProps) -> Node {
             TEXT_DEFAULT,
             INPUT_PLACEHOLDER,
             fonts.font_system.clone(),
-            fonts.glyph_cache.clone(),
+            fonts.glyph_cache,
             false,
         )
         .with_read_only()
@@ -133,7 +137,7 @@ pub fn copy_input(props: CopyInputProps) -> Node {
                 }
                 let reset = copied.clone();
                 timer.set(Some(set_timeout(COPIED_FOR, move || {
-                    reset.set(false)
+                    reset.set(false);
                 })));
                 if let Some(hook) = &copy_hook {
                     hook(&copy_value);

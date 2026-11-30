@@ -38,7 +38,8 @@ impl IconWidget {
         })
     }
 
-    pub fn with_rotation(
+    #[must_use]
+    pub const fn with_rotation(
         mut self,
         degrees: f32,
     ) -> Self {
@@ -46,7 +47,8 @@ impl IconWidget {
         self
     }
 
-    pub fn with_hover_color(
+    #[must_use]
+    pub const fn with_hover_color(
         mut self,
         hover_color: Color,
     ) -> Self {

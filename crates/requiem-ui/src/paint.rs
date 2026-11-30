@@ -109,6 +109,7 @@ pub fn request_repaint() {
     REPAINT_REQUESTED.with(|c| c.set(true));
 }
 
+#[must_use]
 pub fn take_repaint_request() -> bool {
     REPAINT_REQUESTED.with(|c| c.replace(false))
 }
@@ -117,6 +118,7 @@ pub fn request_repaint_rect(rect: AbsoluteRect) {
     DAMAGE_REQUESTED.with(|d| d.borrow_mut().push(rect));
 }
 
+#[must_use]
 pub fn take_damage_requests() -> Vec<AbsoluteRect> {
     DAMAGE_REQUESTED.with(|d| mem::take(&mut *d.borrow_mut()))
 }
@@ -141,7 +143,7 @@ pub fn animate_region_at(
         ANIMATION.with(|a| {
             a.borrow_mut()
                 .regions
-                .push((device, at))
+                .push((device, at));
         });
     }
 }
@@ -168,6 +170,7 @@ fn visible_device_rect(
     }
 }
 
+#[must_use]
 pub fn take_animation() -> Animation {
     ANIMATION.with(|a| mem::take(&mut *a.borrow_mut()))
 }
@@ -379,6 +382,7 @@ fn abs_rect_of(
     }
 }
 
+#[must_use]
 pub fn content_extent(
     tree: &WidgetTree,
     id: WidgetId,
@@ -429,6 +433,7 @@ pub fn content_extent(
     )
 }
 
+#[must_use]
 pub fn all_absolute_rects(
     tree: &WidgetTree
 ) -> HashMap<WidgetId, AbsoluteRect> {
@@ -630,8 +635,8 @@ fn paint_node(
             .transform_origin
             .unwrap_or((0.5, 0.5));
         let (ox, oy) = (
-            abs_rect.x + abs_rect.width * fx,
-            abs_rect.y + abs_rect.height * fy,
+            abs_rect.width.mul_add(fx, abs_rect.x),
+            abs_rect.height.mul_add(fy, abs_rect.y),
         );
         canvas.save();
         canvas.translate((ox + t.translate_x, oy + t.translate_y));
@@ -706,7 +711,7 @@ fn paint_node(
     if let Some((opacity, scale_x, scale_y, anchor_y)) = group {
         canvas.save_layer_alpha_f(None, opacity);
         let anchor_x_px = abs_rect.x + abs_rect.width / 2.0;
-        let anchor_y_px = abs_rect.y + abs_rect.height * anchor_y;
+        let anchor_y_px = abs_rect.height.mul_add(anchor_y, abs_rect.y);
         canvas.translate((anchor_x_px, anchor_y_px));
         canvas.scale((scale_x, scale_y));
         canvas.translate((-anchor_x_px, -anchor_y_px));
@@ -848,7 +853,7 @@ fn paint_node(
                 width: style.outline_width,
                 corner_radius: style.corner_radius,
                 from_host: false,
-            }))
+            }));
         });
     }
 
@@ -1140,6 +1145,7 @@ pub fn focus_widget(
     reveal(tree, id);
 }
 
+#[must_use]
 pub fn focus_index(tree: &WidgetTree) -> Option<usize> {
     let order = focus_order(tree);
     tree.focused
@@ -1283,7 +1289,7 @@ pub fn move_focus_direction(
         if along <= 0.5 || (!overlaps && across > along + 16.0) {
             continue;
         }
-        let score = along + across * if overlaps { 0.25 } else { 3.0 };
+        let score = f32::mul_add(across, if overlaps { 0.25 } else { 3.0 }, along);
         if best.is_none_or(|(s, _)| score < s) {
             best = Some((score, id));
         }
@@ -1325,7 +1331,7 @@ pub fn reveal(
             continue;
         };
 
-        let delta_y = if target.height + 2.0 * MARGIN > viewport.height
+        let delta_y = if 2.0f32.mul_add(MARGIN, target.height) > viewport.height
             && delta_y < 0.0
         {
             viewport.y - target.y + MARGIN
@@ -1368,8 +1374,8 @@ fn update_interactive_paths(
         _ => None,
     };
 
-    if let Some(path) = new_hovered {
-        if path != tree.hovered_path {
+    if let Some(path) = new_hovered
+        && path != tree.hovered_path {
             let left: Vec<WidgetId> = tree
                 .hovered_path
                 .difference(&path)
@@ -1398,9 +1404,8 @@ fn update_interactive_paths(
             );
             tree.hovered_path = path;
         }
-    }
-    if let Some(path) = new_active {
-        if path != tree.active_path {
+    if let Some(path) = new_active
+        && path != tree.active_path {
             let left: Vec<WidgetId> = tree
                 .active_path
                 .difference(&path)
@@ -1427,10 +1432,10 @@ fn update_interactive_paths(
             );
             tree.active_path = path;
         }
-    }
 }
 
 #[doc(hidden)]
+#[must_use]
 pub fn hit_test_all(
     tree: &WidgetTree,
     x: f32,
@@ -1447,6 +1452,7 @@ pub fn hit_test_all(
 
 /// True when what's under the point no longer matches the hovered set, as after a rebuild,
 /// a scroll or a relayout moved content beneath a motionless pointer.
+#[must_use]
 pub fn hover_out_of_date(
     tree: &WidgetTree,
     x: f32,
@@ -1461,10 +1467,10 @@ fn hit_path(
     y: f32,
 ) -> HashSet<WidgetId> {
     hit_test_all(tree, x, y)
-        .map(|id| ancestor_chain(tree, id))
-        .unwrap_or_default()
+        .map_or_default(|id| ancestor_chain(tree, id))
 }
 
+#[must_use]
 pub fn cursor_at(
     tree: &WidgetTree,
     x: f32,
@@ -1612,6 +1618,7 @@ pub fn focus_dom_id(
     true
 }
 
+#[must_use]
 pub fn find_by_dom_id(
     tree: &WidgetTree,
     dom_id: &str,
@@ -1622,6 +1629,7 @@ pub fn find_by_dom_id(
         .map(|(id, _)| id)
 }
 
+#[must_use]
 pub fn rect_of_dom_id(
     tree: &WidgetTree,
     dom_id: &str,
@@ -1629,6 +1637,7 @@ pub fn rect_of_dom_id(
     find_by_dom_id(tree, dom_id).map(|id| absolute_rect(tree, id))
 }
 
+#[must_use]
 pub fn rect_of(
     tree: &WidgetTree,
     id: WidgetId,
@@ -1636,6 +1645,7 @@ pub fn rect_of(
     absolute_rect(tree, id)
 }
 
+#[must_use]
 pub fn is_descendant_or_self(
     tree: &WidgetTree,
     id: WidgetId,
@@ -1671,8 +1681,8 @@ pub fn dispatch_key_event(
 ) -> EventResult {
     let result = dispatch_key_to_focus(tree, event);
 
-    if matches!(result, EventResult::Ignored) {
-        if let UiEvent::KeyDown {
+    if matches!(result, EventResult::Ignored)
+        && let UiEvent::KeyDown {
             key:
                 key @ (NamedKey::ArrowUp
                 | NamedKey::ArrowDown
@@ -1691,7 +1701,6 @@ pub fn dispatch_key_event(
                 return EventResult::Handled;
             }
         }
-    }
 
     if matches!(result, EventResult::Ignored)
         && matches!(
@@ -1782,11 +1791,10 @@ fn set_focus(
         tree.focus_visible = next.is_some() && visible;
         return;
     }
-    if let Some(prev) = tree.focused {
-        if let Some(node) = tree.nodes.get_mut(prev) {
+    if let Some(prev) = tree.focused
+        && let Some(node) = tree.nodes.get_mut(prev) {
             node.widget.on_focus_change(false);
         }
-    }
     if let Some(id) = next {
         tree.nodes[id]
             .widget
@@ -1797,7 +1805,7 @@ fn set_focus(
     refresh_focus_styles(tree);
 }
 
-pub(crate) fn refresh_focus_styles(tree: &mut WidgetTree) {
+pub(crate) const fn refresh_focus_styles(tree: &mut WidgetTree) {
     tree.invalidate_styles();
 }
 
@@ -1860,7 +1868,7 @@ fn dispatch_node(
 
                 if over.iter().any(|rect| {
                     rect.width * rect.height
-                        < backdrop.width * backdrop.height - 1.0
+                        < backdrop.width.mul_add(backdrop.height, -1.0)
                 }) {
                     return Some(child);
                 }
@@ -1916,12 +1924,11 @@ fn dispatch_node(
             button: MouseButton::Right,
             ..
         }
-    ) {
-        if let Some(handler) = tree.nodes[id].context_menu.clone() {
+    )
+        && let Some(handler) = tree.nodes[id].context_menu.clone() {
             handler(x, y);
             return Some(id);
         }
-    }
 
     match tree.nodes[id]
         .widget
@@ -2250,7 +2257,7 @@ mod dismiss_backdrop_tests {
             root,
             "div",
             Box::new(DismissBackdropWidget::new(Rc::new(move || {
-                counter.set(counter.get() + 1)
+                counter.set(counter.get() + 1);
             }))),
             style(300.0, 300.0),
         );

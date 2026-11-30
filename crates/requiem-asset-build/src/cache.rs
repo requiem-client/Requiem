@@ -63,6 +63,7 @@ impl Cache {
         })
     }
 
+    #[must_use]
     pub fn root(&self) -> &Path {
         &self.root
     }
@@ -80,6 +81,7 @@ impl Cache {
         self.root.join("files").join(safe)
     }
 
+    #[must_use]
     pub fn has(
         &self,
         name: &str,
@@ -166,7 +168,7 @@ impl Cache {
                 Ok((name, Err(reason))) => missing.push((name, reason)),
                 Ok(_) => {}
                 Err(join_error) => {
-                    missing.push(("(task)".to_string(), join_error.to_string()))
+                    missing.push(("(task)".to_string(), join_error.to_string()));
                 }
             }
         }

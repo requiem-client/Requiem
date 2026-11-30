@@ -3,7 +3,10 @@ use std::{
         HashMap,
         HashSet,
     },
-    sync::Mutex,
+    sync::{
+        Mutex,
+        PoisonError,
+    },
 };
 
 use serde_json::{
@@ -110,7 +113,7 @@ static STATE: Mutex<Option<Requester>> = Mutex::new(None);
 fn with<R>(f: impl FnOnce(&mut Requester) -> R) -> R {
     f(STATE
         .lock()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
         .get_or_insert_with(Requester::default))
 }
 

@@ -19,6 +19,7 @@ use cosmic_text::{
     Align,
     Attrs,
     Buffer,
+    BufferLine,
     Color as CosmicColor,
     Family,
     FontSystem,
@@ -157,7 +158,8 @@ impl TextWidget {
         }
     }
 
-    pub fn with_letter_spacing(
+    #[must_use]
+    pub const fn with_letter_spacing(
         mut self,
         em: f32,
     ) -> Self {
@@ -165,11 +167,13 @@ impl TextWidget {
         self
     }
 
-    pub fn with_italic(mut self) -> Self {
+    #[must_use]
+    pub const fn with_italic(mut self) -> Self {
         self.italic = true;
         self
     }
 
+    #[must_use]
     pub fn with_gradient(
         mut self,
         colors: Vec<Color>,
@@ -179,7 +183,8 @@ impl TextWidget {
         self
     }
 
-    pub fn with_line_height(
+    #[must_use]
+    pub const fn with_line_height(
         mut self,
         line_height: f32,
     ) -> Self {
@@ -195,11 +200,12 @@ impl TextWidget {
         )
     }
 
-    pub fn with_center(mut self) -> Self {
+    #[must_use]
+    pub const fn with_center(mut self) -> Self {
         self.centered = true;
         self
     }
-
+    #[must_use]
     pub fn with_strong_range(
         mut self,
         range: ops::Range<usize>,
@@ -209,7 +215,8 @@ impl TextWidget {
         self
     }
 
-    pub fn with_hover_color(
+    #[must_use]
+    pub const fn with_hover_color(
         mut self,
         hover_color: Color,
     ) -> Self {
@@ -217,14 +224,14 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_measure_cache(
         mut self,
         cache: Rc<MeasureCache>,
         key: Option<u64>,
     ) -> Self {
         self.cache_key = Some(
-            key.map(TextCacheKey::Stable)
-                .unwrap_or_else(|| TextCacheKey::from_text(&self.text)),
+            key.map_or_else(|| TextCacheKey::from_text(&self.text), TextCacheKey::Stable),
         );
         self.measure_cache = Some(cache);
         self
@@ -528,6 +535,7 @@ thread_local! {
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
+#[must_use]
 pub fn painted_lines_of(text_prefix: &str) -> Option<(usize, f32)> {
     PAINTED_LINES.with(|m| {
         m.borrow()
@@ -542,7 +550,7 @@ pub fn painted_lines_of(text_prefix: &str) -> Option<(usize, f32)> {
 
 pub(super) const BUFFER_CACHE_SLOTS: usize = 4;
 
-pub(super) fn quantize_width(width: f32) -> f32 {
+pub(super) const fn quantize_width(width: f32) -> f32 {
     width.round()
 }
 
@@ -893,7 +901,7 @@ impl TextWidget {
             if let Some(image) = &image {
                 cache.insert(key, image.clone());
                 TEXT_LAYER_BYTES.with(|b| {
-                    b.set(b.get() + size.0 as usize * size.1 as usize * 4)
+                    b.set(b.get() + size.0 as usize * size.1 as usize * 4);
                 });
             }
             image
@@ -961,7 +969,7 @@ fn word_range(
     offset: u64,
 ) -> (u64, u64) {
     let (line, index) = super::message_text::decode_cursor(offset);
-    let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
+    let Some(text) = buffer.lines.get(line).map(BufferLine::text) else {
         return (offset, offset);
     };
     for (start, word) in text.split_word_bound_indices() {
@@ -987,7 +995,7 @@ fn selected_text(
     for (line, text) in buffer
         .lines
         .iter()
-        .map(|l| l.text())
+        .map(BufferLine::text)
         .enumerate()
     {
         if line < start_line || line > end_line {
@@ -1033,8 +1041,8 @@ fn paint_selection(
         paint.set_color(super::message_text::SELECTION_BACKGROUND);
         canvas.draw_rect(
             Rect::from_xywh(
-                origin.0 + x * scale,
-                origin.1 + run.line_top * scale,
+                f32::mul_add(x, scale, origin.0),
+                f32::mul_add(run.line_top, scale, origin.1),
                 w * scale,
                 run.line_height * scale,
             ),
@@ -1098,7 +1106,7 @@ impl TextGradient {
         );
         let x0 = LAYER_PAD as f32;
         let Some(shader) = linear_gradient(
-            ((x0, 0.0), (x0 + self.tile * scale_factor, 0.0)),
+            ((x0, 0.0), (self.tile.mul_add(scale_factor, x0), 0.0)),
             &gradient,
             None,
         ) else {
@@ -1269,7 +1277,7 @@ mod text_layout_tests {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
         let widths: Vec<f32> = (-30..=30)
-            .map(|i| natural - 1.0 + i as f32 * 0.1)
+            .map(|i| (i as f32).mul_add(0.1, natural - 1.0))
             .collect();
         let ascending: Vec<usize> = widths
             .iter()
@@ -1297,7 +1305,7 @@ mod text_layout_tests {
         let widget = widget(TextLayoutStyle::default());
         let natural = widget.natural_width();
         for i in -30..=30 {
-            let width = natural - 1.0 + i as f32 * 0.1;
+            let width = (i as f32).mul_add(0.1, natural - 1.0);
             let lines = measured_lines(&widget, width);
 
             let reported = widget

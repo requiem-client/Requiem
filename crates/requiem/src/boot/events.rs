@@ -113,7 +113,7 @@ impl EventHandler {
                 paint::dispatch_key_event(tree, &UiEvent::TextInput { text });
             }
             AppEvent::EditorCommand(command) => {
-                run_editor_command(tree, command)
+                run_editor_command(tree, command);
             }
             AppEvent::NotificationClicked(channel_id) => {
                 app::request_window_action(WindowAction::Focus);
@@ -129,7 +129,7 @@ impl EventHandler {
                 self.signals.toasts.show(&message, kind);
             }
             AppEvent::FilesPicked { channel_id, paths } => {
-                self.on_files_picked(channel_id, paths, tree)
+                self.on_files_picked(channel_id, paths, tree);
             }
             AppEvent::UploadProgress { nonce, progress } => self
                 .signals
@@ -140,7 +140,7 @@ impl EventHandler {
                 self.signals.attachments.sent(nonce);
             }
             AppEvent::UploadFailed { nonce, uploaded } => {
-                self.on_upload_failed(nonce, &uploaded, tree)
+                self.on_upload_failed(nonce, &uploaded, tree);
             }
             AppEvent::UploadCancelled { nonce } => {
                 if let Some((channel_id, text)) = self

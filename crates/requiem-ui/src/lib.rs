@@ -79,15 +79,17 @@ pub fn set_theme_name(name: &'static str) {
     }
 }
 
+#[must_use]
 pub fn theme_name() -> String {
     THEME_NAME
-        .with(|slot| slot.get())
+        .with(Cell::get)
         .unwrap_or("dark")
         .to_string()
 }
 
+#[must_use]
 pub fn theme_generation() -> u64 {
-    THEME_GENERATION.with(|slot| slot.get())
+    THEME_GENERATION.with(Cell::get)
 }
 
 pub(crate) fn install_theme_tokens(tokens: HashMap<String, String>) {
@@ -95,6 +97,7 @@ pub(crate) fn install_theme_tokens(tokens: HashMap<String, String>) {
 }
 
 /// Active theme value for `name`, or `fallback` before a stylesheet is installed.
+#[must_use]
 pub fn theme_color(
     name: &str,
     fallback: skia_safe::Color,

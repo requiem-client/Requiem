@@ -25,7 +25,7 @@ use crate::{
     presence::CustomStatus,
 };
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct UserPresence {
     pub status: PresenceStatus,
     pub custom_status: Option<CustomStatus>,
@@ -64,6 +64,7 @@ impl Default for PresenceStore {
 }
 
 impl PresenceStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_user: signal(HashMap::new()),
@@ -71,6 +72,7 @@ impl PresenceStore {
         }
     }
 
+    #[must_use]
     pub fn of(
         &self,
         user_id: Id<UserMarker>,

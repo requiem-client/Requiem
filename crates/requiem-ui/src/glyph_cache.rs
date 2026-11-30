@@ -54,14 +54,14 @@ struct CachedGlyphImage {
 }
 
 impl GlyphCache {
+    #[must_use]
     pub fn new(max_capacity_bytes: u64) -> Self {
         let cache = Cache::builder()
             .max_capacity(max_capacity_bytes)
             .weigher(|_key, value: &Option<RasterizedGlyphData>| {
                 value
                     .as_ref()
-                    .map(|g| g.data.len() as u32)
-                    .unwrap_or(1)
+                    .map_or(1, |g| g.data.len() as u32)
             })
             .build();
         Self {
@@ -194,7 +194,7 @@ fn build_skia_image(glyph: &RasterizedGlyphData) -> Option<skia_safe::Image> {
     }
 }
 
-fn to_skia_color(color: CosmicColor) -> Color {
+const fn to_skia_color(color: CosmicColor) -> Color {
     let (r, g, b, a) = color.as_rgba_tuple();
     Color::from_argb(a, r, g, b)
 }
@@ -247,8 +247,8 @@ impl Renderer for SkiaDecorationRenderer<'_> {
         let mut paint = Paint::default();
         paint.set_color(to_skia_color(color));
         let rect = Rect::from_xywh(
-            self.origin.0 + x as f32 * self.scale,
-            self.origin.1 + y as f32 * self.scale,
+            (x as f32).mul_add(self.scale, self.origin.0),
+            (y as f32).mul_add(self.scale, self.origin.1),
             w as f32 * self.scale,
             h as f32 * self.scale,
         );

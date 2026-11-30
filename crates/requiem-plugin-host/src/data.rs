@@ -13,7 +13,7 @@ use crate::id::{
 
 pub type Timestamp = i64;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct UserData {
     pub id: UserId,
     pub username: String,
@@ -28,6 +28,7 @@ pub struct UserData {
 }
 
 impl UserData {
+    #[must_use]
     pub fn display_name(&self) -> String {
         self.global_name
             .clone()
@@ -35,7 +36,7 @@ impl UserData {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MemberData {
     pub guild_id: GuildId,
     pub user: UserData,
@@ -47,7 +48,7 @@ pub struct MemberData {
     pub guild_avatar_url: Option<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RoleData {
     pub id: RoleId,
     pub guild_id: GuildId,
@@ -60,7 +61,7 @@ pub struct RoleData {
     pub permissions: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GuildData {
     pub id: GuildId,
     pub name: String,
@@ -80,7 +81,7 @@ pub struct GuildData {
     pub emojis: Vec<(String, String)>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChannelData {
     pub id: ChannelId,
     pub guild_id: Option<GuildId>,
@@ -110,7 +111,7 @@ pub struct AttachmentData {
     pub duration_secs: Option<f32>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EmbedData {
     pub kind: String,
     pub title: Option<String>,
@@ -126,7 +127,7 @@ pub struct EmbedData {
     pub fields: Vec<(String, String, bool)>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReactionData {
     pub emoji: String,
     pub count: u32,
@@ -155,14 +156,14 @@ pub struct MessageData {
     pub mentions_everyone: bool,
     pub mentions_me: bool,
     pub reply_to: Option<MessageId>,
-    pub referenced: Option<Box<MessageData>>,
+    pub referenced: Option<Box<Self>>,
     pub pinned: bool,
     pub webhook_id: Option<WebhookId>,
 
     pub raw_json: Option<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ActivityData {
     pub kind: String,
     pub name: String,
@@ -182,7 +183,7 @@ pub struct ActivityData {
     pub party_size: Option<(u32, u32)>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PresenceData {
     pub user_id: UserId,
     pub status: String,
@@ -190,7 +191,7 @@ pub struct PresenceData {
     pub activities: Vec<ActivityData>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VoiceStateData {
     pub user_id: UserId,
     pub channel_id: Option<ChannelId>,
@@ -205,7 +206,7 @@ pub struct VoiceStateData {
     pub joined_at: Option<Timestamp>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RelationshipData {
     pub user: UserData,
     pub kind: String,
@@ -213,7 +214,7 @@ pub struct RelationshipData {
     pub since: Option<Timestamp>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReadStateData {
     pub channel_id: ChannelId,
     pub unread: bool,
@@ -284,14 +285,15 @@ pub enum IncomingSource {
 }
 
 impl IncomingSource {
-    pub fn as_str(self) -> &'static str {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
         match self {
-            IncomingSource::GatewayCreate => "gateway-create",
-            IncomingSource::GatewayUpdate => "gateway-update",
-            IncomingSource::GatewayDelete => "gateway-delete",
-            IncomingSource::History => "history",
-            IncomingSource::Search => "search",
-            IncomingSource::Jump => "jump",
+            Self::GatewayCreate => "gateway-create",
+            Self::GatewayUpdate => "gateway-update",
+            Self::GatewayDelete => "gateway-delete",
+            Self::History => "history",
+            Self::Search => "search",
+            Self::Jump => "jump",
         }
     }
 }
@@ -346,8 +348,9 @@ pub struct IncomingOutcome {
 }
 
 impl IncomingOutcome {
+    #[must_use]
     pub fn is_unchanged(&self) -> bool {
-        *self == IncomingOutcome::default()
+        *self == Self::default()
     }
 
     pub fn retain_plugins(
@@ -447,7 +450,7 @@ pub struct NotificationDraft {
     pub bypass_dnd: bool,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PresenceDraft {
     pub status: String,
     pub activities: Vec<ActivityData>,
@@ -470,7 +473,7 @@ pub struct EventData {
 
 impl EventData {
     pub fn new(kind: impl Into<String>) -> Self {
-        EventData {
+        Self {
             kind: kind.into(),
             data: "{}".to_string(),
             ..Default::default()
@@ -590,14 +593,14 @@ pub struct Registrations {
     pub slot_contents: BTreeMap<(String, String), (Vec<String>, String)>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CommandData {
     pub name: String,
     pub description: String,
     pub options: Vec<CommandOption>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CommandOption {
     pub name: String,
     pub description: String,
@@ -608,7 +611,7 @@ pub struct CommandOption {
     pub autocomplete: bool,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MenuItemData {
     pub menu: String,
     pub id: String,
@@ -620,7 +623,7 @@ pub struct MenuItemData {
     pub dynamic: bool,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SuggestionData {
     pub id: String,
     pub label: String,
@@ -630,7 +633,7 @@ pub struct SuggestionData {
     pub image_url: Option<String>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MenuStateData {
     pub id: String,
     pub label: Option<String>,

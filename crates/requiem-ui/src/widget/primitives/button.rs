@@ -47,6 +47,7 @@ pub struct ButtonWidget {
 }
 
 impl ButtonWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             pressed: false,
@@ -61,6 +62,7 @@ impl ButtonWidget {
         }
     }
 
+    #[must_use]
     pub fn with_on_click(
         mut self,
         on_click: impl FnMut() + 'static,
@@ -69,6 +71,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_click_shift(
         mut self,
         on_click_shift: impl FnMut(bool) + 'static,
@@ -77,6 +80,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_click_at(
         mut self,
         on_click_at: impl FnMut(AbsoluteRect) + 'static,
@@ -85,7 +89,8 @@ impl ButtonWidget {
         self
     }
 
-    pub fn with_focusable(
+    #[must_use]
+    pub const fn with_focusable(
         mut self,
         focusable: bool,
     ) -> Self {
@@ -93,6 +98,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_hover_change(
         mut self,
         on_hover_change: impl FnMut(bool) + 'static,
@@ -234,11 +240,10 @@ impl Widget for ButtonWidget {
         &mut self,
         focused: bool,
     ) {
-        if focused && !self.hovered {
-            if let Some(on_hover_change) = &mut self.on_hover_change {
+        if focused && !self.hovered
+            && let Some(on_hover_change) = &mut self.on_hover_change {
                 on_hover_change(true);
             }
-        }
     }
 
     fn cursor_icon(&self) -> Option<CursorIcon> {

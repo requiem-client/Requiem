@@ -106,6 +106,7 @@ pub struct MessageTextProps {
     pub image_tick: Option<signal::Signal<u64>>,
 }
 
+#[must_use]
 pub fn message_text(props: MessageTextProps) -> Node {
     let fonts = font_system::resolve(props.fonts.clone());
 
@@ -118,11 +119,10 @@ pub fn message_text(props: MessageTextProps) -> Node {
         props,
         counter: Cell::new(0),
     };
-    if let Some(features) = shared.props.markdown.as_ref() {
-        if let Some(blocks) = markdown_blocks::blocks(&content, features) {
+    if let Some(features) = shared.props.markdown.as_ref()
+        && let Some(blocks) = markdown_blocks::blocks(&content, features) {
             return shared.column(&blocks, 0);
         }
-    }
     let mut leaf = Leaf::plain(&shared.props);
     leaf.edited = true;
     shared.leaf(content, leaf, shared.props.cache_key)
@@ -137,7 +137,7 @@ struct Leaf {
 }
 
 impl Leaf {
-    fn plain(props: &MessageTextProps) -> Self {
+    const fn plain(props: &MessageTextProps) -> Self {
         Self {
             size: props.size,
             color: props.color,
@@ -391,7 +391,7 @@ impl Shared {
             .to_string()
             .len() as f32;
         let indent = if list.ordered {
-            0.4 * props.size + digits * 0.6 * props.size
+            (digits * 0.6).mul_add(props.size, 0.4 * props.size)
         } else {
             LIST_INDENT
         };
@@ -432,7 +432,7 @@ impl Shared {
     }
 }
 
-fn margins(
+const fn margins(
     block: &Block,
     first: bool,
 ) -> (f32, f32) {

@@ -23,6 +23,7 @@ use reqwest::{
     StatusCode,
 };
 use serde_json::{
+    Map,
     Value,
     json,
 };
@@ -144,7 +145,7 @@ pub async fn vendors() -> Result<i32> {
             "  {slug:28} {:5} emoji",
             latest
                 .as_object()
-                .map_or(0, |m| m.len())
+                .map_or(0, Map::len)
         );
     }
     Ok(0)
@@ -183,7 +184,7 @@ pub async fn manifest(
                 .to_string();
             let count = latest
                 .as_object()
-                .map_or(0, |m| m.len());
+                .map_or(0, Map::len);
             let preview = latest
                 .get("1f600")
                 .and_then(Value::as_str)

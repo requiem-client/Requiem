@@ -68,7 +68,7 @@ pub struct Message {
     pub message_reference: Option<MessageReference>,
 
     #[serde(default)]
-    pub referenced_message: Option<Box<Message>>,
+    pub referenced_message: Option<Box<Self>>,
 
     #[serde(default)]
     pub thread: Option<Box<super::Channel>>,
@@ -126,6 +126,7 @@ pub struct ReactionEmoji {
 }
 
 impl ReactionEmoji {
+    #[must_use]
     pub fn unicode(glyph: &str) -> Self {
         Self {
             id: None,
@@ -134,6 +135,7 @@ impl ReactionEmoji {
         }
     }
 
+    #[must_use]
     pub fn same_as(
         &self,
         other: &Self,
@@ -145,6 +147,7 @@ impl ReactionEmoji {
         }
     }
 
+    #[must_use]
     pub fn path_segment(&self) -> String {
         let raw = match (&self.id, &self.name) {
             (Some(id), Some(name)) => format!("{name}:{id}"),
@@ -169,7 +172,7 @@ pub struct Reaction {
     pub emoji: ReactionEmoji,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MessageReference {
     #[serde(default, rename = "type")]
     pub kind: Option<u8>,
@@ -180,14 +183,14 @@ pub struct MessageReference {
 }
 
 impl Message {
-    pub fn has_flag(
+    pub const fn has_flag(
         &self,
         flag: u64,
     ) -> bool {
         self.flags & flag != 0
     }
 
-    pub fn is_command(&self) -> bool {
+    pub const fn is_command(&self) -> bool {
         matches!(
             self.kind,
             message_type::CHAT_INPUT_COMMAND
@@ -195,14 +198,14 @@ impl Message {
         )
     }
 
-    pub fn is_system(&self) -> bool {
+    pub const fn is_system(&self) -> bool {
         !matches!(self.kind, message_type::DEFAULT | message_type::REPLY)
             && (!self.is_command() || self.interaction.is_none())
     }
 
     pub fn starts_group_after(
         &self,
-        last: &Message,
+        last: &Self,
     ) -> bool {
         if self.has_flag(message_flags::HAS_THREAD) || self.is_command() {
             return true;
@@ -302,6 +305,7 @@ impl Message {
     }
 }
 
+#[must_use]
 pub fn embed_timestamp(timestamp: &str) -> Option<String> {
     let now = Local::now();
     let local = DateTime::parse_from_rfc3339(timestamp)

@@ -162,6 +162,7 @@ impl Widget for FlowerBadge {
     }
 }
 
+#[must_use]
 pub fn verified_badge() -> Node {
     let check =
         Path::from_svg(Icon::Named("shape/badge_check").path()).map(|_| {
@@ -215,6 +216,7 @@ impl Widget for PartnerMark {
     }
 }
 
+#[must_use]
 pub fn partnered_badge() -> Node {
     div()
         .class(cls::BADGE)
@@ -323,23 +325,121 @@ pub fn build(
 
     let _ = THREAD_RELEVANCE.with(Signal::get);
     let mut relevance_deadlines = Vec::new();
-    if let Some(guild) = guild {
-        if let Some(channels) = channels_by_guild.get(&guild.id) {
-            let viewable =
-                |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
-            let can_manage = state
-                .permissions
-                .guild_permissions(guild)
-                .contains(Permissions::MANAGE_CHANNELS);
-            let mut uncategorized: Vec<&Channel> = channels
-                .iter()
-                .filter(|c| {
-                    c.kind != 4 && !c.is_thread() && c.parent_id.is_none()
-                })
-                .filter(viewable)
-                .collect();
-            uncategorized.sort_by_key(|c| c.position.unwrap_or(0));
-            for channel in uncategorized {
+    if let Some(guild) = guild
+        && let Some(channels) = channels_by_guild.get(&guild.id)
+    {
+        let viewable = |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
+        let can_manage = state
+            .permissions
+            .guild_permissions(guild)
+            .contains(Permissions::MANAGE_CHANNELS);
+        let mut uncategorized: Vec<&Channel> = channels
+            .iter()
+            .filter(|c| c.kind != 4 && !c.is_thread() && c.parent_id.is_none())
+            .filter(viewable)
+            .collect();
+        uncategorized.sort_by_key(|c| c.position.unwrap_or(0));
+        for channel in uncategorized {
+            add_channel_row(
+                tree,
+                list_id,
+                state,
+                guild.id,
+                channel,
+                selected_channel,
+                on_select,
+                env,
+            );
+            add_thread_rows(
+                tree,
+                list_id,
+                state,
+                guild.id,
+                channel,
+                channels,
+                selected_channel,
+                on_select,
+                &mut relevance_deadlines,
+            );
+        }
+
+        let mut categories: Vec<&Channel> = channels
+            .iter()
+            .filter(|c| c.kind == 4)
+            .filter(viewable)
+            .collect();
+        categories.sort_by_key(|c| c.position.unwrap_or(0));
+
+        let mut by_parent: HashMap<Id<ChannelMarker>, Vec<&Channel>> =
+            HashMap::new();
+        for channel in channels
+            .iter()
+            .filter(viewable)
+            .filter(|c| !c.is_thread())
+        {
+            if let Some(parent) = channel.parent_id {
+                by_parent
+                    .entry(parent)
+                    .or_default()
+                    .push(channel);
+            }
+        }
+
+        for category in categories {
+            let mut children: Vec<&Channel> = by_parent
+                .remove(&category.id)
+                .unwrap_or_default();
+
+            if children.is_empty() && !can_manage {
+                continue;
+            }
+            let label = category
+                .name
+                .clone()
+                .unwrap_or_default()
+                .to_uppercase();
+
+            let name_node = HeadingProps::default()
+                .level(HeadingLevel::H5)
+                .variant(TextVariant::TEXT_XS_BOLD)
+                .content(label)
+                .color(TEXT_SUBTLE)
+                .build()
+                .class(line_clamp_class(1))
+                .class(channel_sidebar::CATEGORY_NAME);
+            let mut label_node = div()
+                .class(channel_sidebar::CATEGORY_LABEL)
+                .child(name_node);
+
+            if can_manage {
+                let (guild_id, category_id) = (guild.id, category.id);
+                let add = ButtonProps::default()
+                    .variant(ButtonVariant::Bare)
+                    .extra_classes(vec![
+                        channel_sidebar::CATEGORY_ADD.to_string(),
+                    ])
+                    .on_click(move || {
+                        create_channel::open(guild_id, Some(category_id));
+                    })
+                    .build()
+                    .child(
+                        icon_with_hover(PLUS_SMALL, TEXT_SUBTLE, TEXT_STRONG)
+                            .class(channel_sidebar::CATEGORY_ADD_ICON),
+                    );
+                label_node = label_node.child(add);
+            }
+            let (menu_state, guild_id, category_id) =
+                (state.clone(), guild.id, category.id);
+            label_node = label_node.on_context_menu(move |x, y| {
+                let state = menu_state.clone();
+                context_menu::open(x, y, move || {
+                    context_menus::category_items(&state, guild_id, category_id)
+                });
+            });
+            tree.mount(list_id, label_node);
+
+            children.sort_by_key(|c| c.position.unwrap_or(0));
+            for channel in children {
                 add_channel_row(
                     tree,
                     list_id,
@@ -361,115 +461,6 @@ pub fn build(
                     on_select,
                     &mut relevance_deadlines,
                 );
-            }
-
-            let mut categories: Vec<&Channel> = channels
-                .iter()
-                .filter(|c| c.kind == 4)
-                .filter(viewable)
-                .collect();
-            categories.sort_by_key(|c| c.position.unwrap_or(0));
-
-            let mut by_parent: HashMap<Id<ChannelMarker>, Vec<&Channel>> =
-                HashMap::new();
-            for channel in channels
-                .iter()
-                .filter(viewable)
-                .filter(|c| !c.is_thread())
-            {
-                if let Some(parent) = channel.parent_id {
-                    by_parent
-                        .entry(parent)
-                        .or_default()
-                        .push(channel);
-                }
-            }
-
-            for category in categories {
-                let mut children: Vec<&Channel> = by_parent
-                    .remove(&category.id)
-                    .unwrap_or_default();
-
-                if children.is_empty() && !can_manage {
-                    continue;
-                }
-                let label = category
-                    .name
-                    .clone()
-                    .unwrap_or_default()
-                    .to_uppercase();
-
-                let name_node = HeadingProps::default()
-                    .level(HeadingLevel::H5)
-                    .variant(TextVariant::TEXT_XS_BOLD)
-                    .content(label)
-                    .color(TEXT_SUBTLE)
-                    .build()
-                    .class(line_clamp_class(1))
-                    .class(channel_sidebar::CATEGORY_NAME);
-                let mut label_node = div()
-                    .class(channel_sidebar::CATEGORY_LABEL)
-                    .child(name_node);
-
-                if can_manage {
-                    let (guild_id, category_id) = (guild.id, category.id);
-                    let add = ButtonProps::default()
-                        .variant(ButtonVariant::Bare)
-                        .extra_classes(vec![
-                            channel_sidebar::CATEGORY_ADD.to_string(),
-                        ])
-                        .on_click(move || {
-                            create_channel::open(guild_id, Some(category_id))
-                        })
-                        .build()
-                        .child(
-                            icon_with_hover(
-                                PLUS_SMALL,
-                                TEXT_SUBTLE,
-                                TEXT_STRONG,
-                            )
-                            .class(channel_sidebar::CATEGORY_ADD_ICON),
-                        );
-                    label_node = label_node.child(add);
-                }
-                let (menu_state, guild_id, category_id) =
-                    (state.clone(), guild.id, category.id);
-                label_node = label_node.on_context_menu(move |x, y| {
-                    let state = menu_state.clone();
-                    context_menu::open(x, y, move || {
-                        context_menus::category_items(
-                            &state,
-                            guild_id,
-                            category_id,
-                        )
-                    });
-                });
-                tree.mount(list_id, label_node);
-
-                children.sort_by_key(|c| c.position.unwrap_or(0));
-                for channel in children {
-                    add_channel_row(
-                        tree,
-                        list_id,
-                        state,
-                        guild.id,
-                        channel,
-                        selected_channel,
-                        on_select,
-                        env,
-                    );
-                    add_thread_rows(
-                        tree,
-                        list_id,
-                        state,
-                        guild.id,
-                        channel,
-                        channels,
-                        selected_channel,
-                        on_select,
-                        &mut relevance_deadlines,
-                    );
-                }
             }
         }
     }
@@ -496,8 +487,7 @@ fn guild_header(
             .child(
                 div().class(cls::GUILD_HEADER).child(
                     TextProps::styled(
-                        requiem_i18n::t!("channel-sidebar-no-server-selected")
-                            .to_string(),
+                        requiem_i18n::t!("channel-sidebar-no-server-selected"),
                         TextVariant::TEXT_MD_SEMIBOLD,
                     )
                     .color(TEXT_STRONG)
@@ -607,7 +597,7 @@ fn guild_header(
                 .variant(ButtonVariant::Bare)
                 .extra_classes(vec![cls::GUILD_INVITE.to_string()])
                 .on_click(move || {
-                    invite_modal::open(invite_guild, location::HEADER_BUTTON)
+                    invite_modal::open(invite_guild, location::HEADER_BUTTON);
                 })
                 .build()
                 .child(
@@ -622,7 +612,7 @@ fn guild_header(
                 if hover.peek() != inside {
                     hover.set(inside);
                 }
-            })
+            });
         })),
     )
     .class(cls::GUILD_HEADER);
@@ -810,7 +800,7 @@ impl Widget for HeaderLayerWidget {
                     HEADER_HEIGHT + 1.0,
                 );
                 backdrop_blur(canvas, glass_area, 30.0, glass);
-                let dim = 1.0 - (0.75 + 0.25 * value);
+                let dim = 1.0 - 0.25f32.mul_add(value, 0.75);
                 if dim > 0.0 && glass > 0.0 {
                     let mut shade = Paint::default();
                     shade.set_color(Color::from_argb(
@@ -880,9 +870,7 @@ fn relevance_deadline(
     let last_message = state
         .read_states
         .last_message_id(thread.id)
-        .or(thread
-            .last_message_id
-            .map(|id| id.get()))
+        .or(thread.last_message_id.map(Id::get))
         .unwrap_or(thread.id.get());
     let last_activity = ((last_message >> 22) as i64 + id::DISCORD_EPOCH_MS)
         .max(
@@ -1294,7 +1282,9 @@ fn add_channel_row(
                                 cls::CHANNEL_ROW_INVITE.to_string(),
                             ])
                             .on_click(move || {
-                                invite_modal::open_channel(guild_id, channel_id)
+                                invite_modal::open_channel(
+                                    guild_id, channel_id,
+                                );
                             })
                             .build()
                             .child(

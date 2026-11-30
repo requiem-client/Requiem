@@ -10,7 +10,10 @@ use std::{
     env,
     net,
     sync,
-    sync::Arc,
+    sync::{
+        Arc,
+        PoisonError,
+    },
     time::Duration,
 };
 
@@ -31,18 +34,18 @@ use wreq::tls;
 
 const TRUST_ANCHORS: &[u8] = include_bytes!("trust_anchors.bin");
 
+#[must_use]
 pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
     let mut options = base.clone();
     options.grease_enabled = Some(false);
     options.enable_ocsp_stapling = false;
     options.enable_signed_cert_timestamps = false;
     options.pre_shared_key = false;
-    if let Some(list) = &options.sigalgs_list {
-        if !list.contains("rsa_pkcs1_sha1") {
+    if let Some(list) = &options.sigalgs_list
+        && !list.contains("rsa_pkcs1_sha1") {
             options.sigalgs_list =
                 Some(format!("{list}:rsa_pkcs1_sha1").into());
         }
-    }
     options
 }
 
@@ -65,7 +68,7 @@ impl SessionStore {
     ) -> bool {
         self.sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get(host)
             .is_some_and(|q| !q.is_empty())
     }
@@ -76,7 +79,7 @@ impl SessionStore {
     ) -> Option<Duration> {
         self.rtts
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get(host)
             .copied()
     }
@@ -88,7 +91,7 @@ impl SessionStore {
     ) {
         self.rtts
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .insert(host.to_string(), rtt);
     }
 }
@@ -105,7 +108,7 @@ impl tls::QuicSessionStore for SessionStore {
         let mut sessions = self
             .sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let queue = sessions
             .entry(host.to_string())
             .or_default();
@@ -121,7 +124,7 @@ impl tls::QuicSessionStore for SessionStore {
     ) -> Option<(ssl::SslSession, Vec<u8>)> {
         self.sessions
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get_mut(host)?
             .pop_back()
     }
@@ -155,10 +158,12 @@ pub fn quic_ssl(
     Ok((ssl, remembered))
 }
 
+#[must_use]
 pub fn chrome_transport_parameters(ours: &TransportParameters) -> Vec<u8> {
     chrome_transport_parameters_resumed(ours, None)
 }
 
+#[must_use]
 pub fn chrome_transport_parameters_resumed(
     _ours: &TransportParameters,
     rtt: Option<Duration>,
@@ -228,6 +233,7 @@ pub fn chrome_transport_parameters_resumed(
     out
 }
 
+#[must_use]
 pub fn chrome_transport_config() -> TransportConfig {
     let mut config = TransportConfig::default();
     config.max_idle_timeout(Some(

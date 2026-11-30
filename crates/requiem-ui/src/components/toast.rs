@@ -42,7 +42,7 @@ pub enum ToastKind {
     Failure,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Toast {
     pub id: u64,
     pub message: String,
@@ -65,6 +65,7 @@ impl Default for ToastState {
 }
 
 impl ToastState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             current: signal(None),

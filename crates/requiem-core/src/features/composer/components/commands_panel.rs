@@ -4,35 +4,9 @@ use std::cell::{
 };
 
 use requiem_ui::{
-    colors,
-    colors::{
-        TEXT_DEFAULT,
-        TEXT_STRONG,
-        TEXT_SUBTLE,
-    },
-    components,
-    components::{
-        Anchor,
-        AvatarProps,
-        ButtonProps,
-        ButtonVariant,
-        PopoverAlign,
-        PopoverProps,
-        PopoverSide,
-        ScrollViewProps,
-        TextProps,
-        TextVariant,
-        div,
-    },
-    event::NamedKey,
-    icons::ANGLE_BRACKETS,
-    node::Node,
-    signal::{
-        Signal,
-        signal,
-    },
-    widget,
-    widget::primitives::AvatarShape,
+    colors::{self, TEXT_DEFAULT, TEXT_STRONG, TEXT_SUBTLE}, components::{self, Anchor, AvatarProps, ButtonProps, ButtonVariant, PopoverAlign, PopoverProps, PopoverSide, ScrollViewProps, TextProps, TextVariant, div}, event::NamedKey, icons::ANGLE_BRACKETS, node::Node, signal::{
+        Signal, signal,
+    }, widget::{self, primitives::AvatarShape},
 };
 
 use crate::{
@@ -110,7 +84,7 @@ pub fn set_text(
 }
 
 pub fn dismiss() {
-    if QUERY.with(|q| q.peek()).is_some() {
+    if QUERY.with(Signal::peek).is_some() {
         QUERY.with(|q| q.set(None));
     }
 }
@@ -185,7 +159,7 @@ fn sections(
         .map(|entry| Row {
             title: format!("/{}", entry.display()),
             description: entry.description.clone(),
-            source: requiem_i18n::t!("commands-panel-built-in").to_string(),
+            source: requiem_i18n::t!("commands-panel-built-in"),
             required: entry
                 .options
                 .iter()
@@ -202,7 +176,7 @@ fn sections(
         .collect();
     if !built_in.is_empty() {
         sections.push(Section {
-            name: requiem_i18n::t!("commands-panel-built-in").to_string(),
+            name: requiem_i18n::t!("commands-panel-built-in"),
             app: None,
             rows: built_in,
         });
@@ -224,6 +198,7 @@ fn choose(
     }
 }
 
+#[must_use]
 pub fn handle_key(
     env: &MenuEnv,
     channel: &Channel,
@@ -231,7 +206,7 @@ pub fn handle_key(
     shift: bool,
 ) -> bool {
     if QUERY
-        .with(|q| q.peek())
+        .with(Signal::peek)
         .is_none_or(|(id, _)| id != channel.id)
     {
         return false;
@@ -241,12 +216,12 @@ pub fn handle_key(
         return false;
     }
     let selected = SELECTED
-        .with(|s| s.peek())
+        .with(Signal::peek)
         .min(rows.len() - 1);
     let move_to = |index: usize| {
         SELECTED.with(|s| s.set(index));
         let top = row_top(&rows_by_section(&rows), index);
-        let current = SCROLL_NOW.with(|s| s.get());
+        let current = SCROLL_NOW.with(Cell::get);
         let wanted = if top < current {
             Some(top)
         } else if top + ROW_HEIGHT > current + VIEWPORT {
@@ -302,9 +277,9 @@ fn row_top(
     for size in sizes {
         top += HEADER_HEIGHT;
         if remaining < *size {
-            return top + remaining as f32 * ROW_HEIGHT;
+            return (remaining as f32).mul_add(ROW_HEIGHT, top);
         }
-        top += *size as f32 * ROW_HEIGHT + SECTION_GAP;
+        top += (*size as f32).mul_add(ROW_HEIGHT, SECTION_GAP);
         remaining -= *size;
     }
     top
@@ -314,6 +289,7 @@ fn slash_glyph(class: &'static str) -> Node {
     components::icon(ANGLE_BRACKETS, TEXT_DEFAULT).class(class)
 }
 
+#[must_use]
 pub fn panel(
     env: &MenuEnv,
     channel: &Channel,
@@ -447,7 +423,7 @@ pub fn panel(
                                     "commands-panel-optional",
                                     count = row.optional
                                 )
-                                .to_string(),
+                                ,
                                 TextVariant::TEXT_SM_NORMAL,
                             )
                             .line_height(18.0_f32)
@@ -486,7 +462,7 @@ pub fn panel(
                     .variant(ButtonVariant::Bare)
                     .extra_classes(vec![cls::CMD_ROW.to_string()])
                     .on_click(move || {
-                        choose(&pick_env, &pick_channel, &pick_row)
+                        choose(&pick_env, &pick_channel, &pick_row);
                     })
                     .build()
                     .children([info, source]);
@@ -519,7 +495,7 @@ pub fn panel(
         let scroller = ScrollViewProps::default()
             .initial_offset_y(scroll)
             .on_scroll(|offset: f32, _max: f32| {
-                SCROLL_NOW.with(|s| s.set(offset))
+                SCROLL_NOW.with(|s| s.set(offset));
             })
             .build()
             .class(cls::CMD_SCROLLER)

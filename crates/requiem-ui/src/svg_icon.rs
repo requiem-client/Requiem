@@ -53,6 +53,7 @@ pub fn parse(svg: &str) -> Option<Rc<ParsedSvg>> {
     cached(svg, parse_uncached)
 }
 
+#[must_use]
 pub fn from_path_data(d: &str) -> Option<Rc<ParsedSvg>> {
     cached(d, |d| {
         let mut path = Path::from_svg(d)?;
@@ -111,14 +112,15 @@ impl ParsedSvg {
         let scale = (w / self.width).min(h / self.height);
         canvas.save();
         canvas.translate((
-            x + (w - self.width * scale) / 2.0,
-            y + (h - self.height * scale) / 2.0,
+            x + self.width.mul_add(-scale, w) / 2.0,
+            y + self.height.mul_add(-scale, h) / 2.0,
         ));
         canvas.scale((scale, scale));
         self.draw(canvas, tint, alpha);
         canvas.restore();
     }
 
+    #[must_use]
     pub fn glyph_bounds(&self) -> skia_safe::Rect {
         let mut bounds: Option<skia_safe::Rect> = None;
         for part in &self.parts {
@@ -298,8 +300,7 @@ impl SvgPart {
         paint.set_anti_alias(true);
         let base = self
             .color
-            .map(|c| c.with_a(255))
-            .unwrap_or(tint);
+            .map_or(tint, |c| c.with_a(255));
         paint.set_color(base);
         paint.set_alpha_f(base.a() as f32 / 255.0 * self.opacity);
         match &self.kind {

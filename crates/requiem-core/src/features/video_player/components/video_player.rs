@@ -168,6 +168,7 @@ pub struct Poster {
 }
 
 impl Poster {
+    #[must_use]
     pub fn new(
         images: &images::ImageCache,
         url: Option<String>,
@@ -363,7 +364,7 @@ fn approach(
     if (target - current).abs() <= step {
         target
     } else {
-        current + step * (target - current).signum()
+        step.mul_add((target - current).signum(), current)
     }
 }
 
@@ -376,11 +377,10 @@ impl VideoWidget {
         mode: Mode,
         player: Option<VideoPlayer>,
     ) -> Self {
-        if player.is_some() {
-            if let Some(videos) = Self::cache_of(&mode) {
+        if player.is_some()
+            && let Some(videos) = Self::cache_of(&mode) {
                 videos.acquire(url);
             }
-        }
         Self {
             url: url.to_string(),
             poster,
@@ -406,7 +406,7 @@ impl VideoWidget {
         }
     }
 
-    fn cache_of(mode: &Mode) -> Option<&VideoCache> {
+    const fn cache_of(mode: &Mode) -> Option<&VideoCache> {
         match mode {
             Mode::Gifv { videos } => Some(videos),
             Mode::Attachment { .. } | Mode::Fullscreen { .. } => None,
@@ -421,11 +421,11 @@ impl VideoWidget {
         }
     }
 
-    fn is_fullscreen(&self) -> bool {
+    const fn is_fullscreen(&self) -> bool {
         matches!(self.mode, Mode::Fullscreen { .. })
     }
 
-    fn is_gifv(&self) -> bool {
+    const fn is_gifv(&self) -> bool {
         matches!(self.mode, Mode::Gifv { .. })
     }
 
@@ -530,8 +530,7 @@ impl VideoWidget {
         rect: AbsoluteRect,
     ) -> Layout {
         let (left, right) = (rect.x, rect.x + rect.width);
-        let bar_top = rect.y + rect.height - BAR_VISIBLE_H
-            + self.view().controls_hidden.get() * BAR_TOTAL_H;
+        let bar_top = self.view().controls_hidden.get().mul_add(BAR_TOTAL_H, rect.y + rect.height - BAR_VISIBLE_H);
         let bar = Rect::from_xywh(left, bar_top, rect.width, BAR_TOTAL_H);
         let play_btn = Rect::from_xywh(left, bar_top, BUTTON, BUTTON);
         let mut x = play_btn.right + BUTTON_GAP;
@@ -541,9 +540,7 @@ impl VideoWidget {
                 (x + TIME_MARGIN, bar_top + (BUTTON - TIME_FONT_SIZE) / 2.0);
             let (current, total) = time_strings(0.0, self.duration());
             let font = time_font();
-            let w = font.measure_str(&current, None).0
-                + font.measure_str("/", None).0
-                + 2.0 * TIME_SEPARATOR_MARGIN
+            let w = 2.0f32.mul_add(TIME_SEPARATOR_MARGIN, font.measure_str(&current, None).0 + font.measure_str("/", None).0)
                 + font.measure_str(&total, None).0;
             x += TIME_MARGIN + w + TIME_MARGIN;
             Some(origin)
@@ -682,11 +679,10 @@ impl VideoWidget {
     fn end_drag(&self) {
         match self.drag.replace(Drag::None) {
             Drag::Seek => {
-                if self.ui.wants_playing.get() {
-                    if let Some(player) = self.player.borrow().as_ref() {
+                if self.ui.wants_playing.get()
+                    && let Some(player) = self.player.borrow().as_ref() {
                         player.play();
                     }
-                }
                 self.view()
                     .last_move
                     .set(Some(Instant::now()));
@@ -726,8 +722,7 @@ impl VideoWidget {
         if cache
             .as_ref()
             .is_none_or(|(v, _)| *v != version)
-        {
-            if let Some(frame) = player.current_frame() {
+            && let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
                     skia_safe::ColorType::RGBA8888,
@@ -742,7 +737,6 @@ impl VideoWidget {
                     *cache = Some((version, image));
                 }
             }
-        }
         cache
             .as_ref()
             .map(|(_, image)| image.clone())
@@ -798,7 +792,7 @@ impl VideoWidget {
         if !self.ui.wants_playing.get() {
             self.view().controls_hidden.set(target);
         } else if hidden != target {
-            let next = hidden + (target - hidden) * (1.0 - (-dt * 14.0).exp());
+            let next = (target - hidden).mul_add(1.0 - (-dt * 14.0).exp(), hidden);
             self.view()
                 .controls_hidden
                 .set(if (next - target).abs() < 0.002 {
@@ -878,7 +872,7 @@ impl VideoWidget {
                 (1.0 - (t - half) / half).max(0.0)
             };
 
-        let scale = 1.0 + 1.5 * (1.0 - (-t * 2.5).exp());
+        let scale = 1.5f32.mul_add(1.0 - (-t * 2.5).exp(), 1.0);
         canvas.save_layer_alpha_f(None, opacity);
         canvas.translate(center);
         canvas.scale((scale, scale));
@@ -1051,7 +1045,7 @@ impl VideoWidget {
             Rect::from_xywh(
                 track.left - FAKE_EDGE,
                 track.top,
-                w + 2.0 * FAKE_EDGE,
+                2.0f32.mul_add(FAKE_EDGE, w),
                 track.height(),
             )
         };
@@ -1071,7 +1065,7 @@ impl VideoWidget {
             };
             fill_circle(
                 canvas,
-                (track.left + track.width() * fraction, track.center_y()),
+                (track.width().mul_add(fraction, track.left), track.center_y()),
                 GRABBER_D / 2.0 * scale,
                 color,
             );
@@ -1086,11 +1080,11 @@ impl VideoWidget {
             let text = format::media_time(f as f64 * duration);
             let font = bubble_font();
             let text_w = font.measure_str(&text, None).0;
-            let cx = track.left + track.width() * f;
+            let cx = track.width().mul_add(f, track.left);
             let bubble = Rect::from_xywh(
-                cx - (text_w + 2.0 * BUBBLE_PAD_X) / 2.0,
+                cx - 2.0f32.mul_add(BUBBLE_PAD_X, text_w) / 2.0,
                 track.top - BUBBLE_OFFSET_Y,
-                text_w + 2.0 * BUBBLE_PAD_X,
+                2.0f32.mul_add(BUBBLE_PAD_X, text_w),
                 BUBBLE_H,
             );
             fill_rrect(canvas, bubble, 3.0, Color::BLACK);
@@ -1145,7 +1139,7 @@ impl VideoWidget {
         if scale > 0.0 {
             fill_circle(
                 canvas,
-                (track.center_x(), track.bottom - track.height() * value),
+                (track.center_x(), track.height().mul_add(-value, track.bottom)),
                 GRABBER_D / 2.0 * scale,
                 BRAND_560,
             );
@@ -1155,11 +1149,10 @@ impl VideoWidget {
 
 impl Drop for VideoWidget {
     fn drop(&mut self) {
-        if self.player.borrow().is_some() {
-            if let Some(videos) = Self::cache_of(&self.mode) {
+        if self.player.borrow().is_some()
+            && let Some(videos) = Self::cache_of(&self.mode) {
                 videos.release(&self.url);
             }
-        }
     }
 }
 
@@ -1185,12 +1178,11 @@ impl Widget for VideoWidget {
         style: &ComputedStyle,
     ) {
         let now = Instant::now();
-        if self.is_gifv() && self.player.borrow().is_none() {
-            if let Some(player) = self.player_for_playback() {
+        if self.is_gifv() && self.player.borrow().is_none()
+            && let Some(player) = self.player_for_playback() {
                 player.set_muted(true);
                 player.play();
             }
-        }
         let player = self.player.borrow().clone();
         if let Some(player) = &player {
             player.set_volume(perceptual_to_amplitude(VOLUME.with(Cell::get)));
@@ -1355,12 +1347,11 @@ impl Widget for VideoWidget {
                     } else if layout.seek_hit.contains(point) {
                         self.drag.set(Drag::Seek);
                         self.last_seek_fraction.set(-1.0);
-                        if self.ui.wants_playing.get() {
-                            if let Some(player) = self.player.borrow().as_ref()
+                        if self.ui.wants_playing.get()
+                            && let Some(player) = self.player.borrow().as_ref()
                             {
                                 player.pause();
                             }
-                        }
                         self.seek_to_fraction(Self::seek_fraction_at(
                             x, &layout,
                         ));
@@ -1438,6 +1429,7 @@ fn scaled_video_dims(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn attachment_video_node(
     url: &str,
     poster: Poster,
@@ -1466,6 +1458,7 @@ pub fn attachment_video_node(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn gifv_video_node(
     url: &str,
     poster: Poster,
@@ -1492,6 +1485,7 @@ pub fn gifv_video_node(
     Node::new("div", widget).class(class)
 }
 
+#[must_use]
 pub fn fullscreen_overlay_node(
     state: &FullscreenVideoState,
     fullscreen: &Signal<Option<FullscreenVideoState>>,

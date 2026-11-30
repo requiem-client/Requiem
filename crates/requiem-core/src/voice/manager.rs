@@ -107,7 +107,7 @@ struct JitterBuffer {
 }
 
 impl JitterBuffer {
-    fn new() -> Self {
+    const fn new() -> Self {
         Self {
             next: None,
             pending: BTreeMap::new(),
@@ -143,14 +143,12 @@ impl JitterBuffer {
         self.next = Some(next);
 
         let mut lost = 0;
-        if !self.pending.contains_key(&next) {
-            if let Some(&first) = self.pending.keys().next() {
-                if first > next && self.pending.len() >= self.pre_roll {
+        if !self.pending.contains_key(&next)
+            && let Some(&first) = self.pending.keys().next()
+                && first > next && self.pending.len() >= self.pre_roll {
                     lost = (first - next) as usize;
                     self.next = Some(first);
                 }
-            }
-        }
         (ready, lost)
     }
 
@@ -426,12 +424,11 @@ async fn run_inner(
                     recording.push(&frame);
                 }
 
-                if loopback {
-                    if let Some(out) = &audio_out {
+                if loopback
+                    && let Some(out) = &audio_out {
                         let stereo: Vec<f32> = frame.iter().flat_map(|s| if processed.speaking { [*s, *s] } else { [0.0, 0.0] }).collect();
                         out.push(&stereo);
                     }
-                }
                 super::attenuation::set_talking(loud, others_spoke.elapsed() < Duration::from_millis(300));
                 if loud != speaking {
                     speaking = loud;
@@ -501,7 +498,7 @@ async fn run_inner(
                     others_spoke = Instant::now();
                     let muted_locally = user_id.is_some_and(super::local_mute::is_muted);
                     if !muted_locally {
-                        play_frame(&mut decoders, &mut jitter, audio_out.as_ref(), &mut pipeline, packet.ssrc, packet.sequence, frame, user_id.map(super::local_mute::volume).unwrap_or(1.0));
+                        play_frame(&mut decoders, &mut jitter, audio_out.as_ref(), &mut pipeline, packet.ssrc, packet.sequence, frame, user_id.map_or(1.0, super::local_mute::volume));
                     }
                 }
             }
@@ -704,7 +701,7 @@ fn handle_dave_binary(
 ) {
     match opcode {
         opcodes::recv::DAVE_MLS_EXTERNAL_SENDER => {
-            dave.set_external_sender(payload)
+            dave.set_external_sender(payload);
         }
         opcodes::recv::DAVE_MLS_PROPOSALS => {
             if let Some(DaveAction::CommitWelcome(bytes)) =
@@ -720,7 +717,7 @@ fn handle_dave_binary(
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_commit(&payload[2..], transition_id) {
                 Ok(Some(DaveAction::TransitionReady(id))) => {
-                    gw.dave_transition_ready(id)
+                    gw.dave_transition_ready(id);
                 }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),
@@ -733,7 +730,7 @@ fn handle_dave_binary(
             let transition_id = u16::from_be_bytes([payload[0], payload[1]]);
             match dave.on_welcome(&payload[2..], transition_id) {
                 Ok(Some(DaveAction::TransitionReady(id))) => {
-                    gw.dave_transition_ready(id)
+                    gw.dave_transition_ready(id);
                 }
                 Ok(_) => {}
                 Err(()) => recover_dave(gw, dave, config, transition_id),
@@ -852,7 +849,7 @@ impl CaptureGuard {
     fn new() -> Self {
         super::engine::set_connection_capturing(true);
         super::ptt::set_in_call(true);
-        CaptureGuard
+        Self
     }
 }
 

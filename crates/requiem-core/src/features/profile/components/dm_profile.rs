@@ -74,6 +74,7 @@ use crate::{
 };
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build(
     state: &AppState,
     dm: &DmChannel,
@@ -212,7 +213,7 @@ pub fn build(
                 focus_note: true,
                 tab: FullProfileTab::First,
                 server_guild_id: None,
-            })
+            });
         })
         .build()
         .child(
@@ -222,7 +223,7 @@ pub fn build(
     let note = TooltipProps::default()
         .text(
             requiem_i18n::t!("full-profile-note-only-visible-to-you")
-                .to_string(),
+                ,
         )
         .build(note);
     let name_row = div()
@@ -243,7 +244,7 @@ pub fn build(
     let mut card = div().class(cls::CARD);
     if !profile.user.bio.trim().is_empty() {
         card = card.child(section(
-            requiem_i18n::t!("full-profile-bio").to_string(),
+            requiem_i18n::t!("full-profile-bio"),
             profile_card::bio_text(
                 &profile.user.bio,
                 14.0,
@@ -254,7 +255,7 @@ pub fn build(
         ));
     }
     card = card.child(section(
-        requiem_i18n::t!("full-profile-member-since").to_string(),
+        requiem_i18n::t!("full-profile-member-since"),
         TextProps::styled(
             time::date_label(user_id.created_at_millis()),
             TextVariant::TEXT_SM_NORMAL,
@@ -291,7 +292,7 @@ pub fn build(
             .full_width(true)
             .label(
                 requiem_i18n::t!("profile-popout-view-full-profile")
-                    .to_string(),
+                    ,
             )
             .on_click(move || {
                 open.open_full_profile(FullProfileTarget {
@@ -300,7 +301,7 @@ pub fn build(
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build(),
     );
@@ -519,7 +520,7 @@ fn build_group(
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build()
             .child(inner);

@@ -63,11 +63,11 @@ pub enum TooltipColor {
 }
 
 impl TooltipColor {
-    fn class(self) -> &'static str {
+    const fn class(self) -> &'static str {
         match self {
-            TooltipColor::Primary => classes_tooltip::PRIMARY,
-            TooltipColor::Green => classes_tooltip::GREEN,
-            TooltipColor::Brand => classes_tooltip::BRAND,
+            Self::Primary => classes_tooltip::PRIMARY,
+            Self::Green => classes_tooltip::GREEN,
+            Self::Brand => classes_tooltip::BRAND,
         }
     }
 }
@@ -121,6 +121,7 @@ impl Default for TooltipState {
 }
 
 impl TooltipState {
+    #[must_use]
     pub fn new() -> Self {
         Self(Rc::new(Inner {
             hovered: Cell::new(false),
@@ -232,7 +233,7 @@ impl TooltipState {
     fn schedule(
         &self,
         delay: Duration,
-        f: impl FnOnce(&TooltipState) + 'static,
+        f: impl FnOnce(&Self) + 'static,
     ) {
         let this = self.clone();
         let handle = set_timeout(delay, move || f(&this));
@@ -326,6 +327,7 @@ crate::builder_fields!(TooltipProps {
 });
 
 impl TooltipProps {
+    #[must_use]
     pub fn build(
         self,
         anchor: Node,

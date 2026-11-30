@@ -39,11 +39,12 @@ pub enum BuildSelector {
 }
 
 impl BuildSelector {
+    #[must_use]
     pub fn parse(value: &str) -> Self {
         if value == "latest" {
-            BuildSelector::Latest
+            Self::Latest
         } else {
-            BuildSelector::Existing(value.to_string())
+            Self::Existing(value.to_string())
         }
     }
 }
@@ -58,11 +59,12 @@ pub enum ClientSelector {
 }
 
 impl ClientSelector {
+    #[must_use]
     pub fn parse(value: &str) -> Self {
         match value {
-            "same" => ClientSelector::SameAsAssets,
-            "keep" => ClientSelector::KeepBase,
-            other => ClientSelector::Build(BuildSelector::parse(other)),
+            "same" => Self::SameAsAssets,
+            "keep" => Self::KeepBase,
+            other => Self::Build(BuildSelector::parse(other)),
         }
     }
 }
@@ -87,7 +89,7 @@ impl<F: Fn(&str) + Send + Sync> Progress for F {
         &self,
         message: &str,
     ) {
-        self(message)
+        self(message);
     }
 }
 
@@ -99,6 +101,7 @@ pub struct Summary {
     pub downloads: Option<DownloadReport>,
 }
 
+#[must_use]
 pub fn recipes_to_resolve(
     base: Option<&Manifest>,
     refresh: &[String],
@@ -132,9 +135,7 @@ async fn prepare_build(
     progress.step(&format!(
         "Build {} (#{}): {} chunks, downloading what is not cached",
         &info.build_id[..info.build_id.len().min(8)],
-        info.build_number
-            .map(|n| n.to_string())
-            .unwrap_or_else(|| "?".into()),
+        info.build_number.map_or_else(|| "?".into(), |n| n.to_string()),
         info.chunks.len()
     ));
     let report = cache

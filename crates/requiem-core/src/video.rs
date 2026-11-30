@@ -179,6 +179,7 @@ pub struct VideoPlayer {
 }
 
 impl VideoPlayer {
+    #[must_use]
     pub fn open(
         runtime: Handle,
         http: wreq::Client,
@@ -228,7 +229,7 @@ impl VideoPlayer {
                     audio_shared,
                     audio_cmd_rx,
                     loop_playback,
-                )
+                );
             });
             decode_thread(path, thread_shared, cmd_rx, loop_playback);
         });
@@ -265,12 +266,14 @@ impl VideoPlayer {
             .send(Command::Seek(position_secs));
     }
 
+    #[must_use]
     pub fn is_playing(&self) -> bool {
         self.shared
             .playing
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn has_ended(&self) -> bool {
         self.shared
             .ended
@@ -295,18 +298,21 @@ impl VideoPlayer {
             .store(amplitude.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
     }
 
+    #[must_use]
     pub fn is_muted(&self) -> bool {
         self.shared
             .muted
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn has_failed(&self) -> bool {
         self.shared
             .failed
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn position_secs(&self) -> f64 {
         self.shared
             .position_micros
@@ -314,6 +320,7 @@ impl VideoPlayer {
             / 1_000_000.0
     }
 
+    #[must_use]
     pub fn duration_secs(&self) -> f64 {
         self.shared
             .duration_micros
@@ -321,12 +328,14 @@ impl VideoPlayer {
             / 1_000_000.0
     }
 
+    #[must_use]
     pub fn frame_version(&self) -> u64 {
         self.shared
             .frame_version
             .load(Ordering::Relaxed)
     }
 
+    #[must_use]
     pub fn current_frame(&self) -> Option<VideoFrame> {
         let guard = self
             .shared
@@ -395,7 +404,7 @@ fn locate_moov(
     }
 }
 
-fn align_to_block(offset: u64) -> u64 {
+const fn align_to_block(offset: u64) -> u64 {
     offset & !0xFFFF
 }
 
@@ -471,11 +480,10 @@ async fn fetch_head(
         }
     }
 
-    if let Some(tail) = tail {
-        if let Ok(Err(err)) = tail.await {
+    if let Some(tail) = tail
+        && let Ok(Err(err)) = tail.await {
             log::debug!("the index request for {url} failed: {err}");
         }
-    }
     Ok(Partial {
         head: data,
         complete,
@@ -625,7 +633,7 @@ fn audio_thread(
             out_rate,
         )
         .inspect_err(|err| {
-            log::warn!("failed to build audio resampler: {err} — video will play silently")
+            log::warn!("failed to build audio resampler: {err} — video will play silently");
         })
         .ok()
     };
@@ -795,7 +803,7 @@ fn audio_thread(
                 }
                 Ok(Command::Pause) => continue,
                 Ok(Command::Seek(secs)) => {
-                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs)
+                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs);
                 }
                 Err(_) => break,
             }
@@ -834,7 +842,7 @@ fn audio_thread(
                     pause(&shared);
                 }
                 Ok(Command::Seek(secs)) => {
-                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs)
+                    seek(&mut ictx, &mut decoder, &mut resampler, &shared, secs);
                 }
                 Ok(Command::Play) | Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(mpsc::RecvTimeoutError::Disconnected) => break,
@@ -1251,7 +1259,7 @@ fn decode_loop(
                             Err(err) => {
                                 log::warn!(
                                     "failed to decode preview frame after seek: {err}"
-                                )
+                                );
                             }
                         }
                     }
@@ -1502,6 +1510,7 @@ pub struct VideoCache {
 }
 
 impl VideoCache {
+    #[must_use]
     pub fn new(
         runtime: Handle,
         http: wreq::Client,
@@ -1515,6 +1524,7 @@ impl VideoCache {
         }
     }
 
+    #[must_use]
     pub fn with_frame_waker(
         mut self,
         waker: waker::FrameWaker,
@@ -1547,6 +1557,7 @@ impl VideoCache {
             .insert(url.to_string(), handle);
     }
 
+    #[must_use]
     pub fn existing(
         &self,
         url: &str,
@@ -1611,10 +1622,12 @@ impl VideoCache {
         drop(expired);
     }
 
+    #[must_use]
     pub fn open_players(&self) -> usize {
         self.players.borrow().len()
     }
 
+    #[must_use]
     pub fn get_or_open(
         &self,
         url: &str,

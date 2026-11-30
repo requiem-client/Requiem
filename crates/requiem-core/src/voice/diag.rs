@@ -16,6 +16,7 @@ use crate::utils::{
 
 const RECORDING_SAMPLES: usize = 5 * 60 * 48_000;
 
+#[must_use]
 pub fn log_dir() -> Option<PathBuf> {
     prefs::config_dir().map(|dir| dir.join("voice-logs"))
 }
@@ -44,8 +45,7 @@ pub fn write_log(
     if let Some(file) = slot.as_mut() {
         let at = SystemTime::now()
             .duration_since(time::UNIX_EPOCH)
-            .map(|d| d.as_millis())
-            .unwrap_or(0);
+            .map_or(0, |d| d.as_millis());
         let _ = writeln!(file, "{at} {level} {target}: {message}");
         let _ = file.flush();
     }
@@ -62,7 +62,8 @@ impl Default for AudioRecording {
 }
 
 impl AudioRecording {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self {
             samples: VecDeque::new(),
         }
@@ -92,8 +93,7 @@ impl AudioRecording {
         let _ = fs::create_dir_all(&dir);
         let at = SystemTime::now()
             .duration_since(time::UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
+            .map_or(0, |d| d.as_secs());
         let path = dir.join(format!("voice-recording-{at}.wav"));
         let data_len = (self.samples.len() * 2) as u32;
         let mut bytes = Vec::with_capacity(44 + data_len as usize);

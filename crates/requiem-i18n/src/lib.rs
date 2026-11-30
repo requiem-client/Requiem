@@ -117,6 +117,7 @@ fn ensure_init() {
     }
 }
 
+#[must_use]
 pub fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
@@ -140,22 +141,22 @@ pub enum Value {
 
 impl From<&str> for Value {
     fn from(text: &str) -> Self {
-        Value::Text(text.to_string())
+        Self::Text(text.to_string())
     }
 }
 impl From<String> for Value {
     fn from(text: String) -> Self {
-        Value::Text(text)
+        Self::Text(text)
     }
 }
 impl From<&String> for Value {
     fn from(text: &String) -> Self {
-        Value::Text(text.clone())
+        Self::Text(text.clone())
     }
 }
 impl From<Cow<'_, str>> for Value {
     fn from(text: Cow<'_, str>) -> Self {
-        Value::Text(text.into_owned())
+        Self::Text(text.into_owned())
     }
 }
 macro_rules! number_from {
@@ -166,13 +167,14 @@ number_from!(i8, i16, i32, i64, u8, u16, u32, u64, usize, f32, f64);
 pub struct Markdown(pub String);
 impl From<Markdown> for Value {
     fn from(markdown: Markdown) -> Self {
-        Value::Markdown(markdown.0)
+        Self::Markdown(markdown.0)
     }
 }
 
 pub struct Url;
 impl Url {
     #[allow(clippy::new_ret_no_self)]
+    #[must_use]
     pub fn new(url: &str) -> Markdown {
         Markdown(
             url.replace(' ', "%20")
@@ -182,6 +184,7 @@ impl Url {
     }
 }
 
+#[must_use]
 pub fn masked_link(
     label: &str,
     url: &str,
@@ -191,9 +194,11 @@ pub fn masked_link(
 
 pub struct Mention;
 impl Mention {
+    #[must_use]
     pub fn user(id: u64) -> Markdown {
         Markdown(format!("<@{id}>"))
     }
+    #[must_use]
     pub fn channel(id: u64) -> Markdown {
         Markdown(format!("<#{id}>"))
     }
@@ -201,6 +206,7 @@ impl Mention {
 
 pub struct Emoji;
 impl Emoji {
+    #[must_use]
     pub fn custom(
         name: &str,
         id: u64,
@@ -218,14 +224,17 @@ pub struct Args {
 }
 
 impl Args {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
-    pub fn markdown(mut self) -> Self {
+    #[must_use]
+    pub const fn markdown(mut self) -> Self {
         self.markdown = true;
         self
     }
+    #[must_use]
     pub fn with(
         mut self,
         name: &'static str,
@@ -291,6 +300,7 @@ pub fn tr(
     key.to_string()
 }
 
+#[must_use]
 pub fn text(key: &str) -> String {
     tr(key, &Args::new())
 }
@@ -458,11 +468,10 @@ mod tests {
         let mut defined = BTreeSet::new();
         for source in *sources {
             for line in source.lines() {
-                if let Some((id, _)) = line.split_once(" =") {
-                    if !id.starts_with(['#', ' ', '-']) && !id.is_empty() {
+                if let Some((id, _)) = line.split_once(" =")
+                    && !id.starts_with(['#', ' ', '-']) && !id.is_empty() {
                         defined.insert(id.trim().to_string());
                     }
-                }
             }
         }
 

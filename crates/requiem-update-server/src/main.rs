@@ -51,8 +51,7 @@ async fn healthcheck() -> ! {
         .next()
         .unwrap_or("8080");
     let prefix = env("UPDATE_SERVER_PUBLIC_BASE")
-        .map(|base| requiem_update_server::prefix_of(&base).to_string())
-        .unwrap_or_default();
+        .map_or_default(|base| requiem_update_server::prefix_of(&base).to_string());
     let ok = Client::new()
         .get(format!("http://127.0.0.1:{port}{prefix}/health"))
         .timeout(Duration::from_secs(3))
@@ -105,13 +104,12 @@ async fn main() {
                     Err(_) => Some("update-signing".into()),
                 },
                 workflows: env("UPDATE_SERVER_WORKFLOWS")
-                    .map(|v| {
+                    .map_or_default(|v| {
                         v.split(',')
                             .map(|s| s.trim().to_string())
                             .filter(|s| !s.is_empty())
                             .collect()
-                    })
-                    .unwrap_or_default(),
+                    }),
             };
             log::info!(
                 "publishing allowed for {} (environment {:?}, workflows {:?})",

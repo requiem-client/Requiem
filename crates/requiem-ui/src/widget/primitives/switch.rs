@@ -60,14 +60,16 @@ const REFERENCE_BOX: f32 = 24.0;
 const COLOR_RAMP: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
 impl SwitchWidget {
-    pub fn new(state: ToggleState) -> Self {
+    #[must_use]
+    pub const fn new(state: ToggleState) -> Self {
         Self {
             state,
             icons: false,
         }
     }
 
-    pub fn with_icons(mut self) -> Self {
+    #[must_use]
+    pub const fn with_icons(mut self) -> Self {
         self.icons = true;
         self
     }
@@ -182,8 +184,8 @@ impl Widget for SwitchWidget {
             let unit = box_size / 24.0;
             canvas.save();
             canvas.translate((
-                rect.x + box_left + 4.0 * unit,
-                rect.y + 4.0 * unit,
+                4.0f32.mul_add(unit, rect.x + box_left),
+                4.0f32.mul_add(unit, rect.y),
             ));
             canvas.scale((unit, unit));
             let mut icon_paint = Paint::default();

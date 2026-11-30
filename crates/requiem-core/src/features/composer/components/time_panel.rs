@@ -57,7 +57,7 @@ use crate::{
     },
 };
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Input {
     pub prefix: String,
     pub suffix: String,
@@ -75,6 +75,7 @@ thread_local! {
     static SHOWN: RefCell<Vec<Row>> = const { RefCell::new(Vec::new()) };
 }
 
+#[must_use]
 pub fn active(channel: Id<ChannelMarker>) -> Option<Input> {
     MODE.with(|m| m.with(|m| m.get(&channel).cloned()))
 }
@@ -104,7 +105,7 @@ pub fn begin(
                     suffix: String::new(),
                 },
             );
-        })
+        });
     });
     command_composer::reseed();
 }
@@ -118,7 +119,7 @@ fn finish(
     MODE.with(|m| {
         m.update(|m| {
             m.remove(&channel);
-        })
+        });
     });
     QUERY.with(|q| q.set(String::new()));
     env.state.drafts.set(channel, text);
@@ -132,7 +133,7 @@ fn without_pill(input: &Input) -> String {
 }
 
 fn parsed_now() -> Option<timestamps::Parsed> {
-    let query = QUERY.with(|q| q.peek());
+    let query = QUERY.with(Signal::peek);
     timestamps::parse(&query, chrono::Local::now())
 }
 
@@ -184,7 +185,7 @@ fn key(
     let rows = SHOWN.with(|s| s.borrow().clone());
     let picks = selectable(&rows);
     let selected = SELECTED
-        .with(|s| s.peek())
+        .with(Signal::peek)
         .min(picks.len().saturating_sub(1));
     match key {
         NamedKey::ArrowDown if !picks.is_empty() => {
@@ -202,7 +203,7 @@ fn key(
                 .and_then(|i| rows.get(*i))
             {
                 Some(row) if parsed_now().is_some() => {
-                    choose(&ctx.env, channel, row, &ctx.composer_focused)
+                    choose(&ctx.env, channel, row, &ctx.composer_focused);
                 }
                 _ => FAILED.with(|f| f.set(true)),
             }
@@ -252,7 +253,7 @@ pub fn content(
     let failed = FAILED.with(Signal::get);
     let hook_ctx = ctx.clone();
     let field = TextInputProps::default()
-        .text(QUERY.with(|q| q.peek()))
+        .text(QUERY.with(Signal::peek))
         .font_size(16.0_f32)
         .line_height(22.0_f32)
         .vertical_padding(1.0_f32)
@@ -264,7 +265,7 @@ pub fn content(
         .on_change(|text: &str| {
             QUERY.with(|q| q.set(text.to_string()));
             SELECTED.with(|s| s.set(0));
-            if FAILED.with(|f| f.peek()) {
+            if FAILED.with(Signal::peek) {
                 FAILED.with(|f| f.set(false));
             }
         })
@@ -305,7 +306,7 @@ pub fn bar() -> Node {
     let failed = FAILED.with(Signal::get);
     let note = if failed {
         TextProps::styled(
-            requiem_i18n::t!("time-panel-pick-a-time").to_string(),
+            requiem_i18n::t!("time-panel-pick-a-time"),
             TextVariant::TEXT_XS_MEDIUM,
         )
         .line_height(16.0_f32)
@@ -313,7 +314,7 @@ pub fn bar() -> Node {
         .build()
     } else {
         TextProps::styled(
-            requiem_i18n::t!("time-panel-mention-description").to_string(),
+            requiem_i18n::t!("time-panel-mention-description"),
             TextVariant::TEXT_XS_MEDIUM,
         )
         .line_height(16.0_f32)
@@ -331,6 +332,7 @@ pub fn bar() -> Node {
         ])
 }
 
+#[must_use]
 pub fn panel(
     ctx: Ctx,
     frame: Signal<widget::AbsoluteRect>,
@@ -351,10 +353,10 @@ pub fn panel(
         let picks = selectable(&rows);
         let selected = selected.min(picks.len().saturating_sub(1));
         let heading = if query.trim().is_empty() {
-            requiem_i18n::t!("time-panel-formats").to_string()
+            requiem_i18n::t!("time-panel-formats")
         } else {
             requiem_i18n::t!("time-panel-formats-for", query = query.trim())
-                .to_string()
+                
         };
         let mut list = div()
             .class(time_panel_cls::TIME_LIST)
@@ -372,7 +374,7 @@ pub fn panel(
         for (index, row) in rows.iter().enumerate() {
             match row {
                 Row::Divider => {
-                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER))
+                    list = list.child(div().class(time_panel_cls::TIME_DIVIDER));
                 }
                 Row::Format {
                     unix,
@@ -416,7 +418,7 @@ pub fn panel(
                                 pick_ctx.channel.id,
                                 &pick_row,
                                 &pick_ctx.composer_focused,
-                            )
+                            );
                         })
                         .build()
                         .children(children);

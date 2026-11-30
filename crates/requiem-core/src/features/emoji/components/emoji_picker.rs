@@ -139,7 +139,7 @@ fn emoji_glyph_with(
     match tile(emoji) {
         Some((image, (x, y, w, h))) => Node::new(
             "div",
-            ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+            ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
         )
         .class(size_class),
         None => text(TextProps {
@@ -164,20 +164,20 @@ pub(super) fn matching_emoji(
 
 const EMOJI_LOOKUP_ROWS: usize = 10;
 
+#[must_use]
 pub fn emoji_lookup(
     custom: Option<Rc<dyn Fn() -> Rc<Vec<GuildSection>>>>
 ) -> primitives::DynamicAutocomplete {
     primitives::DynamicAutocomplete {
         trigger_char: ':',
-        popup_label: requiem_i18n::t!("emoji-picker-emoji").to_string(),
+        popup_label: requiem_i18n::t!("emoji-picker-emoji"),
         min_query_len: 2,
         search: Rc::new(move |query| {
             let mut matches = custom
                 .as_ref()
-                .map(|sections| {
+                .map_or_default(|sections| {
                     custom_lookup_matches(&sections(), &query.to_lowercase())
-                })
-                .unwrap_or_default();
+                });
             matches.extend(emoji_lookup_matches(query));
             matches.truncate(EMOJI_LOOKUP_ROWS);
             matches
@@ -250,60 +250,60 @@ pub const ALL_CATEGORIES: [PickerCategory; 8] = [
 ];
 
 impl PickerCategory {
-    fn groups(self) -> &'static [Group] {
+    const fn groups(self) -> &'static [Group] {
         match self {
-            PickerCategory::People => {
+            Self::People => {
                 &[Group::SmileysAndEmotion, Group::PeopleAndBody]
             }
-            PickerCategory::Nature => &[Group::AnimalsAndNature],
-            PickerCategory::Food => &[Group::FoodAndDrink],
-            PickerCategory::Activities => &[Group::Activities],
-            PickerCategory::Travel => &[Group::TravelAndPlaces],
-            PickerCategory::Objects => &[Group::Objects],
-            PickerCategory::Symbols => &[Group::Symbols],
-            PickerCategory::Flags => &[Group::Flags],
-            PickerCategory::Frequent
-            | PickerCategory::TopEmoji
-            | PickerCategory::Guild(_) => &[],
+            Self::Nature => &[Group::AnimalsAndNature],
+            Self::Food => &[Group::FoodAndDrink],
+            Self::Activities => &[Group::Activities],
+            Self::Travel => &[Group::TravelAndPlaces],
+            Self::Objects => &[Group::Objects],
+            Self::Symbols => &[Group::Symbols],
+            Self::Flags => &[Group::Flags],
+            Self::Frequent
+            | Self::TopEmoji
+            | Self::Guild(_) => &[],
         }
     }
 
     fn label(self) -> String {
         match self {
-            PickerCategory::People => requiem_i18n::t!("emoji-picker-people"),
-            PickerCategory::Nature => requiem_i18n::t!("emoji-picker-nature"),
-            PickerCategory::Food => requiem_i18n::t!("emoji-picker-food-drink"),
-            PickerCategory::Activities => {
+            Self::People => requiem_i18n::t!("emoji-picker-people"),
+            Self::Nature => requiem_i18n::t!("emoji-picker-nature"),
+            Self::Food => requiem_i18n::t!("emoji-picker-food-drink"),
+            Self::Activities => {
                 requiem_i18n::t!("emoji-picker-activities")
             }
-            PickerCategory::Travel => {
+            Self::Travel => {
                 requiem_i18n::t!("emoji-picker-travel-places")
             }
-            PickerCategory::Objects => requiem_i18n::t!("emoji-picker-objects"),
-            PickerCategory::Symbols => requiem_i18n::t!("emoji-picker-symbols"),
-            PickerCategory::Flags => requiem_i18n::t!("emoji-picker-flags"),
-            PickerCategory::Frequent => {
+            Self::Objects => requiem_i18n::t!("emoji-picker-objects"),
+            Self::Symbols => requiem_i18n::t!("emoji-picker-symbols"),
+            Self::Flags => requiem_i18n::t!("emoji-picker-flags"),
+            Self::Frequent => {
                 requiem_i18n::t!("emoji-picker-frequently-used")
             }
-            PickerCategory::TopEmoji | PickerCategory::Guild(_) => {
+            Self::TopEmoji | Self::Guild(_) => {
                 String::new()
             }
         }
     }
 
-    fn icon_path(self) -> Icon {
+    const fn icon_path(self) -> Icon {
         match self {
-            PickerCategory::People => EMOJI_SLIGHTLY_SMILING_FACE,
-            PickerCategory::Nature => NATURE,
-            PickerCategory::Food => FOOD,
-            PickerCategory::Activities => GAME_CONTROLLER,
-            PickerCategory::Travel => BICYCLE,
-            PickerCategory::Objects => OBJECT,
-            PickerCategory::Symbols => HEART,
-            PickerCategory::Flags => FLAG,
-            PickerCategory::Frequent => CLOCK,
-            PickerCategory::TopEmoji => TROPHY,
-            PickerCategory::Guild(_) => EMOJI_SLIGHTLY_SMILING_FACE,
+            Self::People => EMOJI_SLIGHTLY_SMILING_FACE,
+            Self::Nature => NATURE,
+            Self::Food => FOOD,
+            Self::Activities => GAME_CONTROLLER,
+            Self::Travel => BICYCLE,
+            Self::Objects => OBJECT,
+            Self::Symbols => HEART,
+            Self::Flags => FLAG,
+            Self::Frequent => CLOCK,
+            Self::TopEmoji => TROPHY,
+            Self::Guild(_) => EMOJI_SLIGHTLY_SMILING_FACE,
         }
     }
 }
@@ -358,6 +358,7 @@ const NEWEST_DAYS: u64 = 60;
 const TOP_ROW: usize = 9;
 
 impl CustomEmojiSource {
+    #[must_use]
     pub fn new(
         env: &context_menus::MenuEnv,
         guild_id: Option<Id<GuildMarker>>,
@@ -409,7 +410,7 @@ impl CustomEmojiSource {
             backend: env.backend.clone(),
             image_tick: image_tick.clone(),
             on_pick_used: Some(Rc::new(move |picked| {
-                emoji_usage::track(&used_env, picked)
+                emoji_usage::track(&used_env, picked);
             })),
             data: Rc::new(LazyEmoji {
                 build: Box::new(build),
@@ -418,6 +419,7 @@ impl CustomEmojiSource {
         }
     }
 
+    #[must_use]
     pub fn sections(&self) -> Rc<Vec<GuildSection>> {
         self.data.get().sections.clone()
     }
@@ -434,6 +436,7 @@ impl CustomEmojiSource {
         self.data.get().top_label.clone()
     }
 
+    #[must_use]
     pub fn lookup_sections(&self) -> Rc<dyn Fn() -> Rc<Vec<GuildSection>>> {
         let data = self.data.clone();
         Rc::new(move || data.get().sections.clone())
@@ -512,6 +515,7 @@ impl CustomEmojiSource {
     }
 }
 
+#[must_use]
 pub fn guild_sections(
     state: &state::AppState,
     current_guild: Option<Id<GuildMarker>>,
@@ -571,13 +575,13 @@ pub enum Tile {
 impl Tile {
     fn key(&self) -> usize {
         match self {
-            Tile::Unicode(e) => *e as *const Emoji as usize,
-            Tile::Custom(c) => ((c.emoji.id.get() as usize) << 1) | 1,
+            Self::Unicode(e) => *e as *const Emoji as usize,
+            Self::Custom(c) => ((c.emoji.id.get() as usize) << 1) | 1,
         }
     }
 }
 
-fn occurrence_key(
+const fn occurrence_key(
     tile_key: usize,
     salt: usize,
 ) -> usize {
@@ -835,7 +839,7 @@ fn build_emoji_tab(
     let body = {
         let signals = signals.clone();
         let (search, custom, placeholder) =
-            (search.clone(), custom.clone(), placeholder.clone());
+            (search, custom, placeholder);
         Node::reactive(move || {
             let grid = build_grid(&signals, &search, on_pick.clone(), &custom);
             let rail = build_rail(&signals.category_jump, &grid.active_flags, &custom);
@@ -870,8 +874,7 @@ fn build_emoji_tab(
                         .or_else(|| first.clone());
                     let label = selected
                         .as_ref()
-                        .map(tile_label)
-                        .unwrap_or_default();
+                        .map_or_default(tile_label);
                     if placeholder.peek() != label {
                         placeholder.set(label);
                     }
@@ -947,7 +950,7 @@ mod session {
     impl Marker {
         pub fn new() -> Self {
             ALIVE.with(|alive| alive.set(alive.get() + 1));
-            Marker
+            Self
         }
     }
 
@@ -985,9 +988,7 @@ fn emoji_label(emoji: &'static Emoji) -> String {
         .with_skin_tone(emojis::SkinTone::Default)
         .unwrap_or(emoji);
     emoji_names::primary_name(plain.as_str())
-        .or(plain.shortcode())
-        .map(|s| format!(":{s}:"))
-        .unwrap_or_else(|| plain.name().to_string())
+        .or(plain.shortcode()).map_or_else(|| plain.name().to_string(), |s| format!(":{s}:"))
 }
 
 pub fn search_header(
@@ -1052,9 +1053,7 @@ fn build_rail(
         let category_jump = category_jump.clone();
         let flag = active_flags
             .iter()
-            .find(|(c, _)| *c == cat)
-            .map(|(_, f)| f.clone())
-            .unwrap_or_else(|| signal(false));
+            .find(|(c, _)| *c == cat).map_or_else(|| signal(false), |(_, f)| f.clone());
 
         let pill = Node::new("div", RailPillWidget::new())
             .class(cls::PICKER_RAIL_PILL)
@@ -1233,7 +1232,7 @@ fn grid_layout(
     custom: &Option<CustomEmojiSource>,
 ) -> Rc<GridLayout> {
     if !query.is_empty() {
-        let guild_sections = custom.as_ref().map(|c| c.sections());
+        let guild_sections = custom.as_ref().map(CustomEmojiSource::sections);
         let customs = guild_sections
             .iter()
             .flat_map(|l| l.iter())
@@ -1249,9 +1248,9 @@ fn grid_layout(
         return new_layout(rows, HashMap::new(), total_height, results);
     }
     let key = GridKey {
-        sections: custom.as_ref().map(|c| c.sections()),
-        frequent: custom.as_ref().map(|c| c.frequent()),
-        top: custom.as_ref().map(|c| c.top()),
+        sections: custom.as_ref().map(CustomEmojiSource::sections),
+        frequent: custom.as_ref().map(CustomEmojiSource::frequent),
+        top: custom.as_ref().map(CustomEmojiSource::top),
         collapsed: collapsed.to_vec(),
     };
     let cached = GRID_LAYOUT.with(|cache| {
@@ -1307,7 +1306,7 @@ fn grid_layout(
             cat,
             cat.groups()
                 .iter()
-                .flat_map(|g| g.emojis())
+                .flat_map(Group::emojis)
                 .map(Tile::Unicode)
                 .collect::<Vec<_>>(),
         )
@@ -1345,7 +1344,7 @@ fn build_grid(
             let inner = on_pick;
             Rc::new(move |text, keep_open| {
                 used(&text);
-                inner(text, keep_open)
+                inner(text, keep_open);
             })
         }
         None => on_pick,
@@ -1361,7 +1360,7 @@ fn build_grid(
         layout.total_height,
         layout.listed.clone(),
     );
-    let hovered_custom = CUSTOM_HOVERED.with(|h| h.peek());
+    let hovered_custom = CUSTOM_HOVERED.with(Signal::peek);
     let selected: Option<Tile> = hovered_custom
         .and_then(|id| {
             listed
@@ -1714,10 +1713,9 @@ fn category_header(
     let label = match (cat, custom) {
         (PickerCategory::Guild(id), Some(source)) => source
             .section(id)
-            .map(|(name, _)| name)
-            .unwrap_or_default(),
+            .map_or_default(|(name, _)| name),
         (PickerCategory::TopEmoji, Some(source)) => source.top_label(),
-        _ => cat.label().to_string(),
+        _ => cat.label(),
     };
     let collapsed_signal = signals.collapsed.clone();
     let button = ButtonProps::default()
@@ -1829,7 +1827,7 @@ fn build_tile(
         .variant(ButtonVariant::Bare)
         .extra_classes(vec![emoji_picker::PICKER_TILE.to_string()])
         .on_click_shift(move |shift: bool| {
-            on_pick(emoji.as_str().to_string(), shift)
+            on_pick(emoji.as_str().to_string(), shift);
         })
         .on_hover_change(move |now_hovered: bool| {
             if now_hovered {
@@ -1873,8 +1871,7 @@ fn build_footer(
                         .iter()
                         .any(|e| e.emoji.id == tile.emoji.id)
                 })
-                .map(|s| s.name.clone())
-                .unwrap_or_default();
+                .map_or_default(|s| s.name.clone());
             let label = format!(":{}:", tile.emoji.name);
             return footer
                 .child(custom_emoji_node(

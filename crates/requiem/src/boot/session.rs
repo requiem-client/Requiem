@@ -247,7 +247,7 @@ fn stop_session(
         match rest::endpoints::auth::logout(&http).await {
             Ok(()) => log::info!("server-side logout succeeded"),
             Err(err) => {
-                log::warn!("POST /auth/logout failed (logged out locally anyway): {err}")
+                log::warn!("POST /auth/logout failed (logged out locally anyway): {err}");
             }
         }
     });

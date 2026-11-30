@@ -29,6 +29,7 @@ pub struct PulsingEllipsisWidget {
 }
 
 impl PulsingEllipsisWidget {
+    #[must_use]
     pub fn new(
         color: Color,
         scale: f32,
@@ -42,7 +43,7 @@ impl PulsingEllipsisWidget {
 }
 
 fn ease_in_out(t: f32) -> f32 {
-    t * t * (3.0 - 2.0 * t)
+    t * t * 2.0f32.mul_add(-t, 3.0)
 }
 
 impl Widget for PulsingEllipsisWidget {
@@ -64,11 +65,11 @@ impl Widget for PulsingEllipsisWidget {
         _style: &ComputedStyle,
     ) {
         let elapsed = self.started.elapsed().as_secs_f32();
-        let total = (3.0 * DOT + 2.0 * GAP) * self.scale;
+        let total = 2.0f32.mul_add(GAP, 3.0 * DOT) * self.scale;
         let mut x = rect.x + (rect.width - total) / 2.0;
         let cy = rect.y + rect.height / 2.0;
         for i in 0..3 {
-            let phase = ((elapsed - i as f32 * STAGGER_SECS) / PERIOD_SECS)
+            let phase = ((i as f32).mul_add(-STAGGER_SECS, elapsed) / PERIOD_SECS)
                 .rem_euclid(1.0);
 
             let k = ease_in_out(if phase < 0.5 {
@@ -76,8 +77,8 @@ impl Widget for PulsingEllipsisWidget {
             } else {
                 (1.0 - phase) * 2.0
             });
-            let opacity = 1.0 - 0.7 * k;
-            let size = DOT * self.scale * (1.0 - 0.2 * k);
+            let opacity = 0.7f32.mul_add(-k, 1.0);
+            let size = DOT * self.scale * 0.2f32.mul_add(-k, 1.0);
             let cx = x + DOT * self.scale / 2.0;
             let mut paint = Paint::default();
             paint.set_anti_alias(true);
@@ -91,7 +92,7 @@ impl Widget for PulsingEllipsisWidget {
                 RRect::new_rect_xy(dot, size / 2.0, size / 2.0),
                 &paint,
             );
-            x += (DOT + GAP) * self.scale;
+            x = (DOT + GAP).mul_add(self.scale, x);
         }
         crate_paint::animate_region(
             canvas,

@@ -84,6 +84,7 @@ fn schedule_tick() {
     });
 }
 
+#[must_use]
 pub fn format_elapsed(seconds: u64) -> String {
     let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
     if h > 0 {
@@ -93,6 +94,7 @@ pub fn format_elapsed(seconds: u64) -> String {
     }
 }
 
+#[must_use]
 pub fn channel_timer(
     state: &AppState,
     channel_id: Id<ChannelMarker>,
@@ -124,6 +126,7 @@ pub fn channel_timer(
     )
 }
 
+#[must_use]
 pub fn list(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -237,9 +240,7 @@ fn row(
     let user_id = voice.user_id;
     let (name, user) = display_of(state, guild_id, voice);
     let discriminator = user
-        .as_ref()
-        .map(|u| u.discriminator.clone())
-        .unwrap_or_else(|| "0".into());
+        .as_ref().map_or_else(|| "0".into(), |u| u.discriminator.clone());
 
     let mut avatar = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user
@@ -358,7 +359,7 @@ fn state_icons(voice: &VoiceState) -> Node {
         };
         icons = icons.child(tip(
             icon(glyph, color).class(cls::VOICE_USER_ICON),
-            label.to_string(),
+            label,
         ));
     }
     if voice.deaf || voice.self_deaf {
@@ -377,12 +378,13 @@ fn state_icons(voice: &VoiceState) -> Node {
         };
         icons = icons.child(tip(
             icon(glyph, color).class(cls::VOICE_USER_ICON),
-            label.to_string(),
+            label,
         ));
     }
     icons
 }
 
+#[must_use]
 pub fn in_my_call(
     state: &AppState,
     user_id: Id<UserMarker>,

@@ -329,7 +329,7 @@ fn review_step(review: Review) -> Node {
 
     let ready = review.armed && page().host_matches.get();
     let use_it = {
-        let review = review.clone();
+        let review = review;
         ButtonProps::new(
             ButtonVariant::CriticalPrimary,
             requiem_i18n::t!("update-settings-use-server"),
@@ -350,8 +350,7 @@ fn review_step(review: Review) -> Node {
                     on_confirm: Rc::new(move || {
                         let confirmed_at = SystemTime::now()
                             .duration_since(time::UNIX_EPOCH)
-                            .map(|d| d.as_secs())
-                            .unwrap_or(0);
+                            .map_or(0, |d| d.as_secs());
                         custom::set(
                             requiem_db::Db::shared(),
                             &custom::CustomSource {
@@ -433,6 +432,7 @@ fn danger_category() -> Node {
     category(None, vec![accordion])
 }
 
+#[must_use]
 pub fn build_page() -> Node {
     let content = Node::reactive(move || {
         let _ = page().revision.get();

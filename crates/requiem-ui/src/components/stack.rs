@@ -8,19 +8,19 @@ use crate::{
 pub struct Space(pub f32);
 
 impl Space {
-    pub const ZERO: Space = Space(0.0);
-    pub const XXS: Space = Space(4.0);
-    pub const XS: Space = Space(8.0);
-    pub const SM: Space = Space(12.0);
-    pub const MD: Space = Space(16.0);
-    pub const LG: Space = Space(20.0);
-    pub const XL: Space = Space(24.0);
-    pub const XXL: Space = Space(32.0);
+    pub const ZERO: Self = Self(0.0);
+    pub const XXS: Self = Self(4.0);
+    pub const XS: Self = Self(8.0);
+    pub const SM: Self = Self(12.0);
+    pub const MD: Self = Self(16.0);
+    pub const LG: Self = Self(20.0);
+    pub const XL: Self = Self(24.0);
+    pub const XXL: Self = Self(32.0);
 }
 
 impl From<i32> for Space {
     fn from(px: i32) -> Self {
-        Space(px as f32)
+        Self(px as f32)
     }
 }
 
@@ -89,6 +89,7 @@ impl Padding {
         }
     }
 
+    #[must_use]
     pub fn with_top(
         mut self,
         space: impl Into<Space>,
@@ -97,6 +98,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_right(
         mut self,
         space: impl Into<Space>,
@@ -105,6 +107,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_bottom(
         mut self,
         space: impl Into<Space>,
@@ -113,6 +116,7 @@ impl Padding {
         self
     }
 
+    #[must_use]
     pub fn with_left(
         mut self,
         space: impl Into<Space>,
@@ -124,8 +128,7 @@ impl Padding {
     fn css(&self) -> String {
         let side = |name: &str, v: Option<Space>| {
             v.filter(|s| s.0 != 0.0)
-                .map(|s| format!("padding-{name}: {}px; ", s.0))
-                .unwrap_or_default()
+                .map_or_default(|s| format!("padding-{name}: {}px; ", s.0))
         };
         format!(
             "{}{}{}{}",
@@ -139,13 +142,13 @@ impl Padding {
 
 impl From<Space> for Padding {
     fn from(space: Space) -> Self {
-        Padding::all(space)
+        Self::all(space)
     }
 }
 
 impl From<i32> for Padding {
     fn from(px: i32) -> Self {
-        Padding::all(px)
+        Self::all(px)
     }
 }
 
@@ -219,10 +222,12 @@ crate::builder_fields!(StackProps {
 });
 
 impl StackProps {
+    #[must_use]
     pub fn vertical() -> Self {
         Self::default()
     }
 
+    #[must_use]
     pub fn horizontal() -> Self {
         Self {
             direction: Direction::Horizontal,
@@ -230,11 +235,13 @@ impl StackProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         stack(self)
     }
 }
 
+#[must_use]
 pub fn stack(props: StackProps) -> Node {
     let StackProps {
         direction,

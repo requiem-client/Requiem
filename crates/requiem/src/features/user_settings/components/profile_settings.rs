@@ -124,6 +124,7 @@ pub const PROFILES_CATEGORY: &str =
 
 const DEFAULT_BANNER_COLOR: i64 = 0x747C8C;
 
+#[must_use]
 pub fn has_nitro(user: Option<&User>) -> bool {
     if devtools::spoof_nitro() {
         return true;
@@ -141,7 +142,7 @@ fn solid(color: Color) -> String {
     )
 }
 
-fn rgb(color: i64) -> Color {
+const fn rgb(color: i64) -> Color {
     rgb_color(color as u32)
 }
 
@@ -192,7 +193,7 @@ fn pick_image(
     };
     match prepare_upload(&path, target, keep_animation) {
         Ok(upload) => {
-            open_dialog(settings_ui, ProfileDialog::Image { target, upload })
+            open_dialog(settings_ui, ProfileDialog::Image { target, upload });
         }
         Err(err) => log::warn!("couldn't use {}: {err}", path.display()),
     }
@@ -209,7 +210,7 @@ fn catalog_button(
         .size(ButtonSize::Small)
         .label(text.to_string())
         .on_click(move || {
-            open_dialog(&settings_ui, ProfileDialog::Catalog(kind))
+            open_dialog(&settings_ui, ProfileDialog::Catalog(kind));
         })
         .build()
 }
@@ -265,7 +266,7 @@ fn apply_color(
                 d.theme_colors
                     .unwrap_or(ProfileDraft::DEFAULT_THEME)
                     .1,
-            ))
+            ));
         }
         ColorTarget::ThemeAccent => {
             d.theme_colors = Some((
@@ -273,13 +274,13 @@ fn apply_color(
                     .unwrap_or(ProfileDraft::DEFAULT_THEME)
                     .0,
                 rgb,
-            ))
+            ));
         }
         ColorTarget::PreviewPrimary => {
-            d.preview_theme = Some((rgb, d.preview_colors().1))
+            d.preview_theme = Some((rgb, d.preview_colors().1));
         }
         ColorTarget::PreviewAccent => {
-            d.preview_theme = Some((d.preview_colors().0, rgb))
+            d.preview_theme = Some((d.preview_colors().0, rgb));
         }
     });
 }
@@ -309,7 +310,7 @@ fn color_field(
                 } else {
                     Some(target)
                 }
-            })
+            });
         }
     };
     let swatch = ButtonProps::default()
@@ -321,7 +322,7 @@ fn color_field(
         .child(pencil);
 
     let popout = Node::reactive({
-        let (open, draft) = (open.clone(), draft.clone());
+        let (open, draft) = (open, draft.clone());
         move || {
             if open.get() != Some(target) {
                 return div();
@@ -432,7 +433,7 @@ fn build_bio(
         );
 
     let picker = Node::reactive({
-        let (open, emoji_picker) = (open.clone(), emoji_picker.clone());
+        let (open, emoji_picker) = (open, emoji_picker.clone());
         move || {
             if !open.get() {
                 return div();
@@ -453,7 +454,7 @@ fn build_bio(
             let dismiss = open.clone();
             div().children([
                 components::anchored_popover_backdrop(move || {
-                    dismiss.set(false)
+                    dismiss.set(false);
                 }),
                 Node::new("div", PopoverPanelWidget::new()).child(panel),
             ])
@@ -483,6 +484,7 @@ struct PreviewData {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_page(
     state: &AppState,
     fonts: &Fonts,
@@ -534,12 +536,10 @@ pub fn build_page(
             let pronouns = profile
                 .as_ref()
                 .and_then(|p| p.user_profile.as_ref())
-                .map(|m| m.pronouns.clone())
-                .unwrap_or_default();
+                .map_or_default(|m| m.pronouns.clone());
             let bio = profile
                 .as_ref()
-                .map(|p| p.user.bio.clone())
-                .unwrap_or_default();
+                .map_or_default(|p| p.user.bio.clone());
             let accent = profile
                 .as_ref()
                 .and_then(|p| p.user.accent_color);
@@ -563,7 +563,7 @@ pub fn build_page(
                 images.get_or_decode_image(&backend.banner_url(u.id, hash))
             })
         }),
-        user: user.clone(),
+        user: user,
         fonts: fonts.clone(),
         images: images.clone(),
         backend: backend.clone(),
@@ -602,7 +602,7 @@ pub fn build_page(
                             ProfileTab::PerServer
                         };
                         ui.profile_server_select_open = false;
-                    })
+                    });
                 }) as Rc<dyn Fn(String)>
             }),
     );
@@ -699,7 +699,7 @@ fn build_main_tab(
                     ButtonVariant::Primary,
                     requiem_i18n::t!("profile-settings-change-avatar"),
                     move || {
-                        pick_image(&settings_ui, ImageTarget::Avatar, nitro)
+                        pick_image(&settings_ui, ImageTarget::Avatar, nitro);
                     },
                 )
                 .size(ButtonSize::Small)
@@ -714,7 +714,7 @@ fn build_main_tab(
                         ButtonVariant::Secondary,
                         requiem_i18n::t!("profile-settings-remove-avatar"),
                         move || {
-                            draft.update(|d| d.avatar = PendingImage::Removed)
+                            draft.update(|d| d.avatar = PendingImage::Removed);
                         },
                     )
                     .size(ButtonSize::Small)
@@ -793,14 +793,14 @@ fn build_main_tab(
             FormSectionProps::default()
                 .title(
                     requiem_i18n::t!("profile-settings-profile-frame")
-                        .to_string(),
+                        ,
                 )
                 .tags(vec![FeatureTag::New])
                 .description(
                     requiem_i18n::t!(
                         "profile-settings-complement-your-profile-with-all-new"
                     )
-                    .to_string(),
+                    ,
                 )
                 .highlighted(true)
                 .children(vec![catalog_button(
@@ -822,7 +822,7 @@ fn build_main_tab(
                         ButtonVariant::Primary,
                         requiem_i18n::t!("profile-settings-change-banner"),
                         move || {
-                            pick_image(&settings_ui, ImageTarget::Banner, true)
+                            pick_image(&settings_ui, ImageTarget::Banner, true);
                         },
                     )
                     .size(ButtonSize::Small)
@@ -838,8 +838,8 @@ fn build_main_tab(
                             requiem_i18n::t!("profile-settings-remove-banner"),
                             move || {
                                 draft.update(|d| {
-                                    d.banner = PendingImage::Removed
-                                })
+                                    d.banner = PendingImage::Removed;
+                                });
                             },
                         )
                         .size(ButtonSize::Small)
@@ -896,12 +896,12 @@ fn build_main_tab(
 
     form = form.child(form_section(
         FormSectionProps::default()
-            .title(requiem_i18n::t!("profile-settings-bio").to_string())
+            .title(requiem_i18n::t!("profile-settings-bio"))
             .description(
                 requiem_i18n::t!(
                     "profile-settings-you-can-use-markdown-and-links"
                 )
-                .to_string(),
+                ,
             )
             .children(vec![build_bio(
                 settings_ui,
@@ -945,7 +945,7 @@ fn build_promo() -> Node {
     ]);
     let button = ButtonProps::default()
         .variant(ButtonVariant::OverlayPrimary)
-        .label(requiem_i18n::t!("profile-settings-go-to-shop").to_string())
+        .label(requiem_i18n::t!("profile-settings-go-to-shop"))
         .on_click(|| {})
         .build();
     div()
@@ -1002,8 +1002,7 @@ fn shown_name(
     let username = data
         .user
         .as_ref()
-        .map(|u| u.username.clone())
-        .unwrap_or_default();
+        .map_or_default(|u| u.username.clone());
     let display = if draft.display_name.trim().is_empty() {
         username
     } else {
@@ -1126,7 +1125,7 @@ fn build_preview(
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Small)
             .label(
-                requiem_i18n::t!("profile-settings-example-button").to_string(),
+                requiem_i18n::t!("profile-settings-example-button"),
             )
             .full_width(true)
             .on_click(|| {})
@@ -1175,8 +1174,8 @@ fn build_upsell(
         ButtonProps::new(ButtonVariant::Primary, text, move || {
             settings_ui.update(|ui| {
                 ui.category =
-                    requiem_i18n::key!("settings-modal-nitro").to_string()
-            })
+                    requiem_i18n::key!("settings-modal-nitro").to_string();
+            });
         })
         .size(ButtonSize::Small)
         .build()
@@ -1262,11 +1261,11 @@ fn build_upsell(
             draft.update(|d| {
                 d.preview_preset = (d.preview_preset + 1) % PRESETS.len();
                 d.preview_theme = None;
-            })
+            });
         }
     };
     let preset_row = live(draft, {
-        let next = next_preset.clone();
+        let next = next_preset;
         move |d| {
             let preset = &PRESETS[d.preview_preset % PRESETS.len()];
             let shuffle = ButtonProps::default()
@@ -1340,8 +1339,8 @@ fn build_server_tab(
             move || {
                 settings_ui.update(|ui| {
                     ui.profile_server_select_open =
-                        !ui.profile_server_select_open
-                })
+                        !ui.profile_server_select_open;
+                });
             }
         },
         {
@@ -1361,7 +1360,7 @@ fn build_server_tab(
     )
     .options(options)
     .placeholder(
-        requiem_i18n::t!("profile-settings-choose-a-server").to_string(),
+        requiem_i18n::t!("profile-settings-choose-a-server"),
     )
     .open(ui.profile_server_select_open);
     let select = match chosen {
@@ -1430,7 +1429,7 @@ fn build_server_tab(
     }
 
     let placeholder = shown_name(&draft.peek(), data, false);
-    let nick_value = draft.peek().server.nick.clone();
+    let nick_value = draft.peek().server.nick;
     let nick = section(
         &requiem_i18n::t!("profile-settings-server-nickname"),
         vec![],
@@ -1465,6 +1464,7 @@ fn build_server_tab(
         )
 }
 
+#[must_use]
 pub fn build_bottom_bar(
     state: &AppState,
     settings_ui: &Signal<SettingsUiState>,
@@ -1494,10 +1494,10 @@ pub fn build_bottom_bar(
                 let (draft, settings_ui) = (draft.clone(), settings_ui.clone());
                 TextLinkProps::default()
                     .label(
-                        requiem_i18n::t!("profile-settings-reset").to_string(),
+                        requiem_i18n::t!("profile-settings-reset"),
                     )
                     .on_click(move || {
-                        draft.update(|d| d.reset());
+                        draft.update(ProfileDraft::reset);
 
                         settings_ui.update(|ui| ui.profile_epoch += 1);
                     })
@@ -1515,10 +1515,10 @@ pub fn build_bottom_bar(
                     .size(ButtonSize::Small)
                     .label(
                         requiem_i18n::t!("profile-settings-save-changes")
-                            .to_string(),
+                            ,
                     )
                     .on_click(move || {
-                        save(&draft, &state, &queries, http.as_ref())
+                        save(&draft, &state, &queries, http.as_ref());
                     })
                     .build()
             };
@@ -1536,8 +1536,8 @@ pub fn build_bottom_bar(
                 move || {
                     settings_ui.update(|ui| {
                         ui.category = requiem_i18n::key!("settings-modal-nitro")
-                            .to_string()
-                    })
+                            .to_string();
+                    });
                 }
             };
             let message = StackProps::horizontal()
@@ -1569,7 +1569,7 @@ pub fn build_bottom_bar(
             let try_it = ButtonProps::default()
                 .variant(ButtonVariant::OverlayPrimary)
                 .label(
-                    requiem_i18n::t!("profile-settings-try-it-out").to_string(),
+                    requiem_i18n::t!("profile-settings-try-it-out"),
                 )
                 .icon(NITRO_WHEEL)
                 .on_click(to_nitro)

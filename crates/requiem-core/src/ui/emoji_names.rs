@@ -95,6 +95,7 @@ fn names_index() -> &'static HashMap<String, &'static [&'static str]> {
     })
 }
 
+#[must_use]
 pub fn names_of(emoji: &str) -> Option<&'static [&'static str]> {
     let key = normalize(emoji);
     names_index()
@@ -139,10 +140,12 @@ pub fn emoji_for_name(name: &str) -> Option<&'static str> {
     })
 }
 
+#[must_use]
 pub fn primary_name(emoji: &str) -> Option<&'static str> {
     names_of(emoji)?.first().copied()
 }
 
+#[must_use]
 pub fn name_matches(
     emoji: &str,
     query: &str,
@@ -157,6 +160,7 @@ pub struct NameMatch {
     rank: u8,
 }
 
+#[must_use]
 pub fn lookup(
     query: &str,
     limit: usize,

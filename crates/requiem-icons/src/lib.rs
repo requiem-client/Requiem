@@ -1,5 +1,6 @@
 use std::{
     collections::BTreeMap,
+    fmt::Write as _,
     fs,
     mem,
     path::{
@@ -35,12 +36,11 @@ pub fn process_crate(
 
         let mut modules: Vec<String> = relative
             .parent()
-            .map(|p| {
+            .map_or_default(|p| {
                 p.components()
                     .map(|c| to_snake(&c.as_os_str().to_string_lossy()))
                     .collect()
-            })
-            .unwrap_or_default();
+            });
         let name = to_screaming(
             file.file_stem()
                 .and_then(|s| s.to_str())
@@ -80,7 +80,7 @@ pub fn process_crate(
         if root
             .icons
             .insert(
-                name.clone(),
+                name,
                 (
                     "remote.txt".to_string(),
                     IconSource::Remote(format!("icon/{stem}")),
@@ -110,7 +110,7 @@ enum IconSource {
 #[derive(Default)]
 struct Module {
     icons: BTreeMap<String, (String, IconSource)>,
-    children: BTreeMap<String, Module>,
+    children: BTreeMap<String, Self>,
 }
 
 fn remote_stems(manifest_dir: &Path) -> Vec<String> {
@@ -161,17 +161,17 @@ fn render(
     for (name, (source, icon)) in &module.icons {
         match icon {
             IconSource::Local(data) => {
-                out.push_str(&format!("{pad}/// From `icons/{source}`.\n{pad}pub const {name}: Icon = Icon::Local({data:?});\n"));
+                let _ = write!(out, "{pad}/// From `icons/{source}`.\n{pad}pub const {name}: Icon = Icon::Local({data:?});\n");
             }
             IconSource::Remote(asset) => {
-                out.push_str(&format!("{pad}/// Discord's icon `{asset}`, resolved at runtime.\n{pad}pub const {name}: Icon = Icon::Named({asset:?});\n"));
+                let _ = write!(out, "{pad}/// Discord's icon `{asset}`, resolved at runtime.\n{pad}pub const {name}: Icon = Icon::Named({asset:?});\n");
             }
         }
     }
     for (name, child) in &module.children {
-        out.push_str(&format!("{pad}pub mod {name} {{\n"));
+        let _ = writeln!(out, "{pad}pub mod {name} {{");
         render(child, depth + 1, out);
-        out.push_str(&format!("{pad}}}\n"));
+        let _ = writeln!(out, "{pad}}}");
     }
 }
 
@@ -213,7 +213,7 @@ fn remote_const_name(stem: &str) -> String {
             && chars[i - 1].is_ascii_uppercase()
             && chars
                 .get(i + 1)
-                .is_some_and(|n| n.is_ascii_lowercase());
+                .is_some_and(char::is_ascii_lowercase);
         if c.is_ascii_uppercase() && (after_lower || starts_word) {
             out.push('_');
         }

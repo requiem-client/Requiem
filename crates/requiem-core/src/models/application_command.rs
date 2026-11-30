@@ -22,7 +22,7 @@ pub mod option_type {
     pub const ATTACHMENT: u8 = 11;
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct CommandChoice {
     pub name: String,
     pub value: serde_json::Value,
@@ -41,12 +41,12 @@ pub struct CommandOption {
     pub choices: Vec<CommandChoice>,
 
     #[serde(default)]
-    pub options: Vec<CommandOption>,
+    pub options: Vec<Self>,
     #[serde(default)]
     pub autocomplete: bool,
 }
 
-fn chat_input() -> u8 {
+const fn chat_input() -> u8 {
     1
 }
 
@@ -66,7 +66,7 @@ pub struct ApplicationCommand {
     pub version: Option<Id<CommandMarker>>,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct CommandApp {
     pub id: Id<ApplicationMarker>,
     pub name: String,
@@ -93,6 +93,7 @@ pub struct CommandEntry {
 }
 
 impl CommandEntry {
+    #[must_use]
     pub fn display(&self) -> String {
         let mut text = self.command.name.clone();
         for (_, name) in &self.path {
@@ -104,6 +105,7 @@ impl CommandEntry {
 }
 
 impl CommandIndex {
+    #[must_use]
     pub fn app(
         &self,
         application_id: Id<ApplicationMarker>,
@@ -113,6 +115,7 @@ impl CommandIndex {
             .find(|app| app.id == application_id)
     }
 
+    #[must_use]
     pub fn entries(&self) -> Vec<CommandEntry> {
         let mut entries = Vec::new();
         for command in self

@@ -124,6 +124,7 @@ pub struct AuthState {
 }
 
 impl AuthState {
+    #[must_use]
     pub fn new(instances: InstanceStore) -> Self {
         Self {
             instances: signal(instances),
@@ -258,6 +259,7 @@ pub fn handle_mouse_down(
     }
 }
 
+#[must_use]
 pub fn apply_outcome(
     state: &AuthState,
     outcome: AuthOutcome,
@@ -303,7 +305,7 @@ async fn with_captcha<Fut>(
     attempt: impl FnMut(Option<CaptchaSolution>) -> Fut,
 ) -> AuthOutcome
 where
-    Fut: future::Future<Output = Result<AuthOutcome, ApiError>>,
+    Fut: Future<Output = Result<AuthOutcome, ApiError>>,
 {
     retry_with_captcha(
         |challenge| async move {
@@ -321,8 +323,8 @@ async fn retry_with_captcha<SolveFut, Fut>(
     mut attempt: impl FnMut(Option<CaptchaSolution>) -> Fut,
 ) -> AuthOutcome
 where
-    SolveFut: future::Future<Output = Result<CaptchaSolution, String>>,
-    Fut: future::Future<Output = Result<AuthOutcome, ApiError>>,
+    SolveFut: Future<Output = Result<CaptchaSolution, String>>,
+    Fut: Future<Output = Result<AuthOutcome, ApiError>>,
 {
     let mut solution = None;
     let mut shown = 0;
@@ -355,7 +357,7 @@ fn spawn_request<F, Fut>(
     F: FnOnce(wreq::Client, config::BackendConfig, Instance) -> Fut
         + Send
         + 'static,
-    Fut: future::Future<Output = AuthOutcome> + Send + 'static,
+    Fut: Future<Output = AuthOutcome> + Send + 'static,
 {
     if state.submitting.peek() {
         return;
@@ -611,7 +613,7 @@ mod tests {
         }
     }
 
-    fn run<F: future::Future>(future: F) -> F::Output {
+    fn run<F: Future>(future: F) -> F::Output {
         runtime::Builder::new_current_thread()
             .build()
             .unwrap()

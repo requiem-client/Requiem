@@ -35,7 +35,7 @@ pub struct Node {
     pub classes: Vec<String>,
     pub dom_id: Option<String>,
     pub widget: Box<dyn Widget>,
-    pub children: Vec<Node>,
+    pub children: Vec<Self>,
 
     pub wants_focus: bool,
 
@@ -57,7 +57,7 @@ pub struct Node {
 
     pub reveal: Option<(String, f32)>,
 
-    pub reactive: Option<Rc<dyn Fn() -> Node>>,
+    pub reactive: Option<Rc<dyn Fn() -> Self>>,
 
     pub context_menu: Option<ContextMenuHandler>,
 
@@ -96,7 +96,8 @@ impl Node {
         }
     }
 
-    pub fn retained(
+    #[must_use]
+    pub const fn retained(
         mut self,
         key: u64,
         version: u64,
@@ -105,15 +106,17 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn reuse(
         key: u64,
         version: u64,
     ) -> Self {
-        let mut node = Node::new("div", BoxWidget);
+        let mut node = Self::new("div", BoxWidget);
         node.retain = Some(Retain::Reuse(key, version));
         node
     }
 
+    #[must_use]
     pub fn class(
         mut self,
         class: impl Into<String>,
@@ -122,6 +125,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn classes(
         mut self,
         classes: impl IntoIterator<Item = impl Into<String>>,
@@ -131,6 +135,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn style(
         mut self,
         css: impl AsRef<str>,
@@ -143,6 +148,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn bind_style(
         mut self,
         style: Signal<String>,
@@ -151,6 +157,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn observe_size(
         mut self,
         size: Signal<(f32, f32)>,
@@ -159,6 +166,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn observe_rect(
         mut self,
         rect: Signal<widget::AbsoluteRect>,
@@ -167,6 +175,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn reveal_when_requested(
         mut self,
         key: impl Into<String>,
@@ -176,6 +185,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn dom_id(
         mut self,
         id: impl Into<String>,
@@ -184,37 +194,42 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn child(
         mut self,
-        child: Node,
+        child: Self,
     ) -> Self {
         self.children.push(child);
         self
     }
 
+    #[must_use]
     pub fn children(
         mut self,
-        children: impl IntoIterator<Item = Node>,
+        children: impl IntoIterator<Item = Self>,
     ) -> Self {
         self.children.extend(children);
         self
     }
 
-    pub fn wants_focus(mut self) -> Self {
+    #[must_use]
+    pub const fn wants_focus(mut self) -> Self {
         self.wants_focus = true;
         self
     }
 
-    pub fn focus_scope(mut self) -> Self {
+    #[must_use]
+    pub const fn focus_scope(mut self) -> Self {
         self.wants_focus_scope = true;
         self
     }
 
-    pub fn focus_ring_host(mut self) -> Self {
+    #[must_use]
+    pub const fn focus_ring_host(mut self) -> Self {
         self.focus_ring_host = true;
         self
     }
-
+    #[must_use]
     pub fn bind_class(
         mut self,
         signal: Signal<bool>,
@@ -228,7 +243,7 @@ impl Node {
         });
         self
     }
-
+    #[must_use]
     pub fn bind_image(
         mut self,
         tick: Signal<u64>,
@@ -242,8 +257,8 @@ impl Node {
     }
 
     #[track_caller]
-    pub fn reactive(render: impl Fn() -> Node + 'static) -> Node {
-        let mut node = Node::new("div", BoxWidget)
+    pub fn reactive(render: impl Fn() -> Self + 'static) -> Self {
+        let mut node = Self::new("div", BoxWidget)
             .style("display: flex; flex-direction: column");
         let origin = std::panic::Location::caller();
         node.reactive = Some(Rc::new(move || {
@@ -253,6 +268,7 @@ impl Node {
         node
     }
 
+    #[must_use]
     pub fn on_context_menu(
         mut self,
         handler: impl Fn(f32, f32) + 'static,
@@ -261,6 +277,7 @@ impl Node {
         self
     }
 
+    #[must_use]
     pub fn bind_text(
         mut self,
         text: Signal<String>,
@@ -272,16 +289,16 @@ impl Node {
 
 impl Default for Node {
     fn default() -> Self {
-        Node::new("div", BoxWidget)
+        Self::new("div", BoxWidget)
     }
 }
 
-impl From<Vec<Node>> for Node {
-    fn from(mut nodes: Vec<Node>) -> Self {
+impl From<Vec<Self>> for Node {
+    fn from(mut nodes: Vec<Self>) -> Self {
         match nodes.len() {
-            0 => Node::default(),
+            0 => Self::default(),
             1 => nodes.pop().expect("len() == 1"),
-            _ => Node::new("div", BoxWidget).children(nodes),
+            _ => Self::new("div", BoxWidget).children(nodes),
         }
     }
 }

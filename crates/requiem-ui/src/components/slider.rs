@@ -55,9 +55,9 @@ impl SliderWidget {
         rect: AbsoluteRect,
     ) {
         let fraction = ((x - rect.x - INSET)
-            / (rect.width - 2.0 * INSET).max(1.0))
+            / 2.0f32.mul_add(-INSET, rect.width).max(1.0))
         .clamp(0.0, 1.0);
-        let next = self.min + fraction * (self.max - self.min);
+        let next = fraction.mul_add(self.max - self.min, self.min);
         self.value.set(next);
         (self.on_change)(next);
         crate_paint::request_repaint();
@@ -133,7 +133,7 @@ impl Widget for SliderWidget {
         }
         canvas.restore();
 
-        let center_x = rect.x + INSET + fraction * (rect.width - 2.0 * INSET);
+        let center_x = fraction.mul_add(2.0f32.mul_add(-INSET, rect.width), rect.x + INSET);
         let center_y = rect.y + rect.height / 2.0;
         let grabber = Rect::from_xywh(
             center_x - GRABBER / 2.0,
@@ -236,6 +236,7 @@ crate::builder_fields!(SliderProps {
 });
 
 impl SliderProps {
+    #[must_use]
     pub fn on_change(
         mut self,
         on_change: impl Fn(f32) + 'static,
@@ -244,6 +245,7 @@ impl SliderProps {
         self
     }
 
+    #[must_use]
     pub fn overlay(
         mut self,
         overlay: impl Fn() -> f32 + 'static,
@@ -252,11 +254,13 @@ impl SliderProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         slider(self)
     }
 }
 
+#[must_use]
 pub fn slider(props: SliderProps) -> Node {
     let span = props.max - props.min;
     let value = if span == 0.0 {

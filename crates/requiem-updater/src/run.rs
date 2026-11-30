@@ -79,6 +79,7 @@ pub fn skip_version(
     let _ = db.set_meta(SKIP_KEY, version);
 }
 
+#[must_use]
 pub fn auto_update(db: &requiem_db::Db) -> bool {
     db.meta(AUTO_KEY)
         .is_none_or(|v| v != "0")
@@ -92,6 +93,7 @@ pub fn set_auto_update(
 }
 
 impl Updater {
+    #[must_use]
     pub fn staged(&self) -> Option<Staged> {
         staged::load(&self.root, &self.config.current)
     }
@@ -166,7 +168,7 @@ impl Updater {
                 version: version.clone(),
                 done,
                 total,
-            })
+            });
         };
         progress(0, offer.artifact.size);
         let zip = match download::download(
@@ -282,11 +284,11 @@ pub fn spawn(
 fn jitter() -> Duration {
     let nanos = SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.subsec_nanos())
-        .unwrap_or(0);
+        .map_or(0, |d| d.subsec_nanos());
     Duration::from_secs(u64::from(nanos) % 600)
 }
 
+#[must_use]
 pub fn parse_version(text: &str) -> Version {
     Version::parse(text.trim_start_matches('v'))
         .unwrap_or_else(|_| Version::new(0, 0, 0))

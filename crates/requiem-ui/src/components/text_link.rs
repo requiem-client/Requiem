@@ -40,13 +40,14 @@ pub enum TextLinkVariant {
 }
 
 impl TextLinkVariant {
+    #[must_use]
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
-            "primary" => TextLinkVariant::Primary,
-            "secondary" => TextLinkVariant::Secondary,
-            "always-white" => TextLinkVariant::AlwaysWhite,
-            "critical" => TextLinkVariant::Critical,
-            "anchor" => TextLinkVariant::Anchor,
+            "primary" => Self::Primary,
+            "secondary" => Self::Secondary,
+            "always-white" => Self::AlwaysWhite,
+            "critical" => Self::Critical,
+            "anchor" => Self::Anchor,
             _ => return None,
         })
     }
@@ -91,11 +92,13 @@ impl TextLinkProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         text_link(self)
     }
 }
 
+#[must_use]
 pub fn text_link(props: TextLinkProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let color = match props.variant {

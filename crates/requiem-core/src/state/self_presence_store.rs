@@ -30,6 +30,7 @@ impl Default for SelfPresenceStore {
 }
 
 impl SelfPresenceStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             status: signal(OwnStatus::default()),

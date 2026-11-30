@@ -232,8 +232,7 @@ async fn release_uploads_are_checked_before_anything_is_written() {
     );
     assert!(!root.join("v1").exists(), "nothing was created");
     let leftovers = fs::read_dir(root.join(".tmp"))
-        .map(|d| d.count())
-        .unwrap_or(0);
+        .map_or(0, Iterator::count);
     assert_eq!(leftovers, 0, "no temporary files are left behind");
 }
 

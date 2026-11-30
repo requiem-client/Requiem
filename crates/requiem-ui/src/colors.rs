@@ -1,5 +1,6 @@
 use skia_safe::Color;
 
+#[must_use]
 pub fn token(
     name: &str,
     fallback: Color,
@@ -22,54 +23,67 @@ const SURFACE_LOWEST_DARK: Color = Color::from_argb(255, 0x12, 0x12, 0x14);
 const ICON_MUTED_DARK: Color = Color::from_argb(255, 0x96, 0x97, 0x9E);
 const SPINE_DEFAULT_DARK: Color = Color::from_argb(255, 0x47, 0x48, 0x51);
 
+#[must_use]
 pub fn text_strong() -> Color {
     token("text-strong", TEXT_STRONG_DARK)
 }
 
+#[must_use]
 pub fn text_default() -> Color {
     token("text-default", TEXT_DEFAULT_DARK)
 }
 
+#[must_use]
 pub fn text_secondary() -> Color {
     token("text-subtle", TEXT_SECONDARY_DARK)
 }
 
+#[must_use]
 pub fn text_muted() -> Color {
     token("text-muted", TEXT_MUTED_DARK)
 }
 
+#[must_use]
 pub fn text_subtle() -> Color {
     token("channels-default", TEXT_SUBTLE_DARK)
 }
 
+#[must_use]
 pub fn text_critical() -> Color {
     token("text-feedback-critical", TEXT_CRITICAL_DARK)
 }
 
+#[must_use]
 pub fn text_link() -> Color {
     token("text-brand", TEXT_LINK_DARK)
 }
 
+#[must_use]
 pub fn text_anchor() -> Color {
     token("text-link", TEXT_ANCHOR_DARK)
 }
 
+#[must_use]
 pub fn text_positive() -> Color {
     token("text-feedback-positive", TEXT_POSITIVE_DARK)
 }
 
+#[must_use]
 pub fn warning() -> Color {
     token("text-feedback-warning", WARNING_DARK)
 }
 
+#[must_use]
 pub fn surface_high() -> Color {
     token("background-surface-high", SURFACE_HIGH_DARK)
 }
 
+#[must_use]
 pub fn surface_lowest() -> Color {
     token("background-base-lowest", SURFACE_LOWEST_DARK)
 }
 
+#[must_use]
 pub fn icon_muted() -> Color {
     token("icon-muted", ICON_MUTED_DARK)
 }
@@ -84,53 +98,66 @@ fn code(
     if code_palette() { light } else { dark }
 }
 
+#[must_use]
 pub fn text_code() -> Color {
     code(TEXT_CODE, Color::from_rgb(0x2E, 0x2E, 0x34))
 }
 
+#[must_use]
 pub fn text_code_keyword() -> Color {
     code(TEXT_CODE_KEYWORD, Color::from_rgb(0xC4, 0x1A, 0x16))
 }
 
+#[must_use]
 pub fn text_code_string() -> Color {
     code(TEXT_CODE_STRING, Color::from_rgb(0x1A, 0x7F, 0x37))
 }
 
+#[must_use]
 pub fn text_code_comment() -> Color {
     code(TEXT_CODE_COMMENT, Color::from_rgb(0x6E, 0x77, 0x81))
 }
 
+#[must_use]
 pub fn text_code_number() -> Color {
     code(TEXT_CODE_NUMBER, Color::from_rgb(0x95, 0x3C, 0x00))
 }
 
+#[must_use]
 pub fn text_code_type() -> Color {
     code(TEXT_CODE_TYPE, Color::from_rgb(0x82, 0x50, 0xDF))
 }
 
+#[must_use]
 pub fn text_code_title() -> Color {
     code(TEXT_CODE_TITLE, Color::from_rgb(0x05, 0x50, 0xAE))
 }
 
+#[must_use]
 pub fn text_code_property() -> Color {
     code(TEXT_CODE_PROPERTY, Color::from_rgb(0x05, 0x5D, 0x67))
 }
 
+#[must_use]
 pub fn text_code_builtin() -> Color {
     code(TEXT_CODE_BUILTIN, Color::from_rgb(0x95, 0x53, 0x00))
 }
 
+#[must_use]
 pub fn text_code_addition() -> Color {
     code(TEXT_CODE_ADDITION, Color::from_rgb(0x1A, 0x7F, 0x37))
 }
 
+#[must_use]
 pub fn text_code_deletion() -> Color {
     code(TEXT_CODE_DELETION, Color::from_rgb(0xC4, 0x1A, 0x16))
 }
 
+#[must_use]
 pub fn background_code() -> Color {
     code(BACKGROUND_CODE, Color::from_argb(20, 0x58, 0x65, 0xF2))
 }
+#[must_use]
 pub fn live(color: Color) -> Color {
     match (color.a(), color.r(), color.g(), color.b()) {
         (255, 0xFB, 0xFB, 0xFB) => text_strong(),

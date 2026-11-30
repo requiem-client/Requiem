@@ -25,6 +25,7 @@ pub enum PresenceStatus {
 }
 
 impl PresenceStatus {
+    #[must_use]
     pub fn from_gateway(status: &str) -> Self {
         match status {
             "online" => Self::Online,
@@ -41,7 +42,8 @@ pub struct StatusIndicatorWidget {
 }
 
 impl StatusIndicatorWidget {
-    pub fn new(
+    #[must_use]
+    pub const fn new(
         status: PresenceStatus,
         fallback: Color,
     ) -> Self {
@@ -49,7 +51,7 @@ impl StatusIndicatorWidget {
     }
 }
 
-pub fn status_dot_color(status: PresenceStatus) -> Color {
+pub const fn status_dot_color(status: PresenceStatus) -> Color {
     match status {
         PresenceStatus::Online => Color::from_rgb(0x45, 0xA3, 0x66),
         PresenceStatus::Idle => Color::from_rgb(0xFF, 0xC0, 0x4E),
@@ -73,8 +75,8 @@ impl Widget for StatusIndicatorWidget {
         let oval = |cx: f32, cy: f32, r: f32| {
             Path::oval(
                 Rect::from_xywh(
-                    x + size * (cx - r),
-                    y + size * (cy - r),
+                    size.mul_add(cx - r, x),
+                    size.mul_add(cy - r, y),
                     size * r * 2.0,
                     size * r * 2.0,
                 ),
@@ -88,8 +90,8 @@ impl Widget for StatusIndicatorWidget {
             PresenceStatus::Idle => Some(oval(0.25, 0.25, 0.375)),
             PresenceStatus::Dnd => {
                 let bar = Rect::from_xywh(
-                    x + size * 0.125,
-                    y + size * 0.375,
+                    size.mul_add(0.125, x),
+                    size.mul_add(0.375, y),
                     size * 0.75,
                     size * 0.25,
                 );

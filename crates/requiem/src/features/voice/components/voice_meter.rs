@@ -91,7 +91,7 @@ impl Widget for MicTestMeter {
         pill.set_anti_alias(true);
         let cells = (width / 8.0) as usize;
         for cell in 0..cells {
-            let x = rect.x + cell as f32 * 8.0;
+            let x = (cell as f32).mul_add(8.0, rect.x);
             let bounds =
                 Rect::from_xywh(x + 2.0, rect.y + 2.0, 4.0, height - 4.0);
             if (cell as f32 * 8.0) < filled {

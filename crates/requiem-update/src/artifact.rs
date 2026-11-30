@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use sha2::{
     Digest,
     Sha256,
@@ -17,6 +18,7 @@ pub struct ArtifactCheck {
 }
 
 impl ArtifactCheck {
+    #[must_use]
     pub fn new(artifact: &Artifact) -> Self {
         Self {
             expected_size: artifact.size,
@@ -40,7 +42,8 @@ impl ArtifactCheck {
         Ok(())
     }
 
-    pub fn seen(&self) -> u64 {
+    #[must_use]
+    pub const fn seen(&self) -> u64 {
         self.seen
     }
 
@@ -52,12 +55,14 @@ impl ArtifactCheck {
             });
         }
         // The hasher already holds the digest; hex-encode it rather than hashing it again.
-        let digest: String = self
-            .hasher
-            .finalize()
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
+        let digest = {
+            let arr = self.hasher.finalize();
+            let mut buf = String::with_capacity(arr.len() * 2);
+            for b in &arr {
+                write!(buf, "{b:02x}").expect("writing to string cannot fail");
+            }
+            buf
+        };
         if digest != self.expected_sha256 {
             return Err(Error::HashMismatch);
         }

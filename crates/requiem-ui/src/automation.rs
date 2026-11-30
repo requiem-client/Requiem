@@ -47,6 +47,7 @@ use crate::{
 
 pub const DEFAULT_PORT: u16 = 9231;
 
+#[must_use]
 pub fn configured_port() -> u16 {
     env::var("UI_AUTOMATION_PORT")
         .ok()
@@ -61,6 +62,7 @@ pub struct AutomationServer {
 }
 
 impl AutomationServer {
+    #[must_use]
     pub fn start(port: u16) -> Self {
         let (tx, rx) = mpsc::channel();
         thread::spawn(move || {

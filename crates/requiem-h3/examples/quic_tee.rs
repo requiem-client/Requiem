@@ -150,7 +150,7 @@ impl State {
                 let dcid_len = self
                     .server_cid
                     .as_ref()
-                    .map_or(0, |c| c.len());
+                    .map_or(0, Vec::len);
                 let packet = rest.to_vec();
                 if packet.len() < 1 + dcid_len + 20 {
                     packets.push(format!("1-RTT {}B (too short)", rest.len()));
@@ -194,7 +194,7 @@ impl State {
             let described = match ty {
                 0 => {
                     if self.original_dcid.is_none() {
-                        self.original_dcid = Some(dcid.clone());
+                        self.original_dcid = Some(dcid);
                     }
                     let keys = initial_keys(
                         &ConnectionId::new(

@@ -222,7 +222,7 @@ fn icon_button(
         .extra_classes(
             classes
                 .iter()
-                .map(|c| c.to_string())
+                .map(ToString::to_string)
                 .collect::<Vec<String>>(),
         )
         .on_click(on_click)
@@ -313,7 +313,7 @@ pub fn build(
         tree.mount(
             title_id,
             text(TextProps {
-                content: title.to_string(),
+                content: title,
                 size: 14.0,
                 color: TEXT_DEFAULT,
                 line_clamp: Some(1),
@@ -457,6 +457,7 @@ fn window_buttons_row() -> Node {
         ])
 }
 
+#[must_use]
 pub fn bare() -> Node {
     Node::new("div", DragRegion)
         .class(classes::APP_TITLE_BAR)

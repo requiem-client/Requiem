@@ -52,6 +52,7 @@ pub const SUPPORTED_MODES: &[EncryptionMode] = &[
     EncryptionMode::AeadXChaCha20Poly1305Rtpsize,
 ];
 
+#[must_use]
 pub fn choose_mode(offered: &[EncryptionMode]) -> Option<EncryptionMode> {
     SUPPORTED_MODES
         .iter()
@@ -273,13 +274,12 @@ impl UdpTransport {
         let socket = UdpSocket::bind(bind)
             .await
             .map_err(|e| format!("bind: {e}"))?;
-        if voice_settings::get().qos && ip.is_ipv4() {
-            if let Err(err) =
+        if voice_settings::get().qos && ip.is_ipv4()
+            && let Err(err) =
                 socket2::SockRef::from(&socket).set_tos_v4(46 << 2)
             {
                 log::debug!("voice: could not mark the socket for QoS: {err}");
             }
-        }
         socket
             .connect(server)
             .await
@@ -330,7 +330,7 @@ impl UdpTransport {
         Ok(())
     }
 
-    pub fn server(&self) -> SocketAddr {
+    pub const fn server(&self) -> SocketAddr {
         self.server
     }
 

@@ -28,6 +28,7 @@ pub struct CustomSource {
     pub confirmed_at: u64,
 }
 
+#[must_use]
 pub fn get(db: &Db) -> Option<CustomSource> {
     serde_json::from_str(&db.meta(KEY)?).ok()
 }
@@ -78,6 +79,7 @@ pub fn normalize_base(input: &str) -> Result<String, String> {
     Ok(format!("{scheme}://{authority}{path}"))
 }
 
+#[must_use]
 pub fn host_of(base: &str) -> String {
     base.split_once("://")
         .map_or(base, |(_, rest)| rest)
@@ -239,7 +241,7 @@ mod tests {
         );
         assert!(parse_keys(&doc(&[])).is_err(), "no keys");
         assert!(
-            parse_keys(&doc(&vec![good.clone(); 5])).is_err(),
+            parse_keys(&doc(&vec![good; 5])).is_err(),
             "too many keys"
         );
         assert!(

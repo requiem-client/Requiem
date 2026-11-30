@@ -50,7 +50,8 @@ pub struct Logo {
 
 impl Logo {
     #[cfg(feature = "video")]
-    pub fn from_frames(frames: logo_video::LogoFrames) -> Option<Logo> {
+    #[must_use]
+    pub fn from_frames(frames: logo_video::LogoFrames) -> Option<Self> {
         let (frame_width, frame_height) =
             (frames.width as usize, frames.height as usize);
         let frame_count = frames.frames.len();
@@ -88,7 +89,7 @@ impl Logo {
             Data::new_copy(&pixels),
             atlas_width * 4,
         )?;
-        Some(Logo {
+        Some(Self {
             atlas,
             frame_width: frame_width as i32,
             frame_height: frame_height as i32,
@@ -99,7 +100,8 @@ impl Logo {
         })
     }
 
-    pub fn from_store(px: u32) -> Option<Logo> {
+    #[must_use]
+    pub fn from_store(px: u32) -> Option<Self> {
         #[cfg(feature = "video")]
         {
             let path = requiem_asset_store::get()?.cached_path(ASSET)?;

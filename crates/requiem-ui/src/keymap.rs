@@ -36,12 +36,13 @@ pub struct Chord {
 }
 
 impl Chord {
-    pub fn parse(bind: &str) -> Option<Chord> {
+    #[must_use]
+    pub fn parse(bind: &str) -> Option<Self> {
         let bind = bind.to_lowercase();
         let (mods, key) = bind
             .rsplit_once('+')
             .unwrap_or(("", bind.as_str()));
-        let mut chord = Chord {
+        let mut chord = Self {
             key: Self::parse_key(key)?,
             ctrl: false,
             shift: false,
@@ -99,11 +100,12 @@ impl Chord {
         })
     }
 
+    #[must_use]
     pub fn from_key(
         unmodified: &Key,
         text: Option<&str>,
         modifiers: ModifiersState,
-    ) -> Option<Chord> {
+    ) -> Option<Self> {
         let key = match unmodified {
             Key::Character(s) => {
                 let mut chars = s.chars();
@@ -145,7 +147,7 @@ impl Chord {
             },
             _ => return None,
         };
-        let chord = Chord {
+        let chord = Self {
             key,
             ctrl: modifiers.control_key(),
             shift: modifiers.shift_key(),
@@ -165,6 +167,7 @@ impl Chord {
         Some(chord)
     }
 
+    #[must_use]
     pub fn is_global(&self) -> bool {
         self.ctrl
             || self.alt
@@ -177,6 +180,7 @@ impl Chord {
     }
 }
 
+#[must_use]
 pub fn ctrl_shortcut(
     ch: &str,
     shift: bool,
@@ -193,7 +197,8 @@ pub fn ctrl_shortcut(
     }
 }
 
-pub fn named_key(key: &WinitNamedKey) -> Option<NamedKey> {
+#[must_use]
+pub const fn named_key(key: &WinitNamedKey) -> Option<NamedKey> {
     match key {
         WinitNamedKey::Backspace => Some(NamedKey::Backspace),
         WinitNamedKey::Delete => Some(NamedKey::Delete),

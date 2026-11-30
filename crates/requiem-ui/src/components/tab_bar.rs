@@ -76,11 +76,13 @@ crate::builder_fields!(TabBarProps {
 });
 
 impl TabBarProps {
+    #[must_use]
     pub fn build(self) -> Node {
         tab_bar(self)
     }
 }
 
+#[must_use]
 pub fn tab_bar(props: TabBarProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let mut bar = div().class(cls::BAR);

@@ -371,7 +371,7 @@ type SessionTasks = Arc<Mutex<Vec<task::AbortHandle>>>;
 
 fn spawn_tracked(
     tasks: &SessionTasks,
-    future: impl future::Future<Output = ()> + Send + 'static,
+    future: impl Future<Output = ()> + Send + 'static,
 ) {
     let handle = tokio::spawn(future);
     tasks
@@ -443,7 +443,7 @@ fn load_assets(runtime: &Runtime) -> Result<bool, RunError> {
             SplashOutcome::Unavailable(why) => {
                 log::warn!(
                     "the splash screen could not run ({why}); loading assets without it"
-                )
+                );
             }
         }
     }
@@ -573,7 +573,7 @@ fn run() -> Result<(), RunError> {
         videos: services.videos.clone(),
         signals: signals.clone(),
         auth_state: auth_state.clone(),
-        ui_effects: ui_effects.clone(),
+        ui_effects: ui_effects,
         auth_ctx: auth_ctx.clone(),
     });
 
@@ -597,7 +597,7 @@ fn run() -> Result<(), RunError> {
         signals: signals.clone(),
         open_home: shell::open_home(&state, &signals),
         devtools: devtools::DevtoolsContext {
-            fonts: fonts.clone(),
+            fonts: fonts,
             state: state.clone(),
         },
         modal_open: modal_open.clone(),
@@ -988,7 +988,7 @@ fn notify_incoming_message(
                         });
                     }
                     (avatar, _, _) => {
-                        toasts::show(&notification, avatar.as_ref())
+                        toasts::show(&notification, avatar.as_ref());
                     }
                 }
             }
@@ -1155,7 +1155,7 @@ async fn send_composed_messages(
         .await
         {
             Err(err @ rest::RestError::CancelledByPlugin { .. }) => {
-                log::info!("{err}")
+                log::info!("{err}");
             }
             Err(err) => log::warn!(
                 "failed to send message to channel {channel_id}: {err}"
@@ -1325,7 +1325,7 @@ async fn handle_channel_selection(
             Err(err) => {
                 log::warn!(
                     "failed to fetch channel history for channel {channel_id}: {err}"
-                )
+                );
             }
         }
     }
@@ -1346,7 +1346,7 @@ async fn handle_gif_queries(
                             proxy.send_event(AppEvent::GifTrending(trending));
                     }
                     Err(err) => {
-                        log::warn!("failed to fetch trending GIFs: {err}")
+                        log::warn!("failed to fetch trending GIFs: {err}");
                     }
                 }
             }
@@ -1359,7 +1359,7 @@ async fn handle_gif_queries(
                             proxy.send_event(AppEvent::GifFavorites(favorites));
                     }
                     Err(err) => {
-                        log::warn!("failed to load favorite GIFs: {err}")
+                        log::warn!("failed to load favorite GIFs: {err}");
                     }
                 }
             }
@@ -1383,7 +1383,7 @@ async fn handle_gif_queries(
                             .send_event(AppEvent::GifSearchResults(results));
                     }
                     Err(err) => {
-                        log::warn!("failed to search GIFs for {query:?}: {err}")
+                        log::warn!("failed to search GIFs for {query:?}: {err}");
                     }
                 }
             }
@@ -1536,7 +1536,7 @@ impl field::Visit for VoiceMessage<'_> {
     }
 }
 
-fn log_level(level: &tracing::Level) -> log::Level {
+const fn log_level(level: &tracing::Level) -> log::Level {
     match *level {
         tracing::Level::ERROR => log::Level::Error,
         tracing::Level::WARN => log::Level::Warn,

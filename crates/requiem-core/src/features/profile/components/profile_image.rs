@@ -46,13 +46,13 @@ impl std_fmt::Display for PrepareError {
         f: &mut std_fmt::Formatter<'_>,
     ) -> std_fmt::Result {
         match self {
-            PrepareError::Read(err) => {
+            Self::Read(err) => {
                 write!(f, "couldn't read the file: {err}")
             }
-            PrepareError::NotAnImage => {
+            Self::NotAnImage => {
                 f.write_str("that file isn't an image this app can read")
             }
-            PrepareError::Encode => {
+            Self::Encode => {
                 f.write_str("couldn't encode the cropped image")
             }
         }

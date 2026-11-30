@@ -38,12 +38,12 @@ pub struct StyleRule {
 
 type CssError<'i> = SelectorParseErrorKind<'i>;
 
+#[must_use]
 pub fn parse_inline_declarations(css: &str) -> Vec<Declaration> {
     parse_stylesheet(&format!("* {{ {css} }}"))
         .into_iter()
         .next()
-        .map(|rule| rule.declarations)
-        .unwrap_or_default()
+        .map_or_default(|rule| rule.declarations)
 }
 
 pub fn parse_stylesheet(css: &str) -> Vec<StyleRule> {
