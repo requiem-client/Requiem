@@ -4035,6 +4035,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f0fb0570afe1fed943c5c3d4102d5358592d8625fda6a0007fdbe65a92fba96"
 
 [[package]]
+name = "ipc-channel"
+version = "0.23.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf1d9c442a2ec790209da8a49f99f7dae0fad31ba24c9947b01ce5e8de8bddcb"
+dependencies = [
+ "crossbeam-channel",
+ "libc",
+ "mio",
+ "postcard",
+ "rand 0.10.2",
+ "rustc-hash",
+ "serde_core",
+ "tempfile",
+ "thiserror 2.0.18",
+ "uuid",
+ "windows 0.62.2",
+]
+
+[[package]]
 name = "ipnet"
 version = "2.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5845,7 +5864,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.45.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7295,6 +7314,7 @@ dependencies = [
  "human-date-parser",
  "iana-time-zone",
  "interim",
+ "ipc-channel",
  "keyring",
  "log",
  "nnnoiseless",
@@ -7432,6 +7452,7 @@ dependencies = [
  "gl",
  "glutin",
  "glutin-winit",
+ "ipc-channel",
  "log",
  "moka",
  "precomputed-hash",
@@ -7440,6 +7461,7 @@ dependencies = [
  "requiem-i18n",
  "requiem-icons",
  "selectors 0.39.0",
+ "serde",
  "serde_json",
  "skia-safe",
  "slotmap",
@@ -9123,7 +9145,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.4",
  "windows-sys 0.61.2",

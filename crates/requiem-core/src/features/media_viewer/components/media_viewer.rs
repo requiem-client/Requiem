@@ -12,6 +12,7 @@ use std::{
     },
 };
 
+use ipc_channel::ipc::IpcSharedMemory;
 use requiem_ui::{
     app,
     clipboard,
@@ -1202,14 +1203,15 @@ pub fn copy_image(image: &Image) -> bool {
         skia_safe::AlphaType::Unpremul,
         None,
     );
-    let mut pixels = vec![0u8; width * height * 4];
+    let mut buf = IpcSharedMemory::from_byte(0, width * height * 4);
     image.read_pixels(
         &info,
-        &mut pixels,
+        // SAFETY: We just allocated this shm buffer and have exclusive ownership of it
+        unsafe { buf.deref_mut() },
         width * 4,
         (0, 0),
         CachingHint::Disallow,
-    ) && clipboard::set_image(width, height, pixels)
+    ) && clipboard::set_image(width, height, buf)
 }
 
 fn action_bar(

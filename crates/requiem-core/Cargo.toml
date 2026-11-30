@@ -49,6 +49,7 @@ futures-util.workspace           = true
 human-date-parser.workspace      = true
 iana-time-zone.workspace         = true
 interim                          = { workspace = true, features = ["chrono_0_4"] }
+ipc-channel.workspace            = true
 keyring.workspace                = true
 log.workspace                    = true
 nnnoiseless                      = { workspace = true, default-features = false, optional = true }

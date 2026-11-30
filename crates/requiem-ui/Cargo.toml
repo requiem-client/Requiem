@@ -18,19 +18,21 @@ env_logger.workspace           = true
 gl.workspace                   = true
 glutin.workspace               = true
 glutin-winit.workspace         = true
+ipc-channel.workspace          = true
 log.workspace                  = true
 moka                           = { workspace = true, features = ["sync"] }
 precomputed-hash.workspace     = true
 raw-window-handle.workspace    = true
-requiem-i18n                   = { workspace = true }
+requiem-i18n.workspace         = true
 selectors.workspace            = true
+serde.workspace                = true
 serde_json.workspace           = true
 skia-safe                      = { workspace = true, features = ["gl", "skottie", "textlayout", "webp-decode"] }
 slotmap.workspace              = true
 swash.workspace                = true
 taffy.workspace                = true
 unicode-segmentation.workspace = true
-usvg                           = { workspace = true }
+usvg.workspace                 = true
 winit.workspace                = true
 
 [build-dependencies]

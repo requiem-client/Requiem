@@ -86,11 +86,16 @@ use requiem_core::{
     },
 };
 use requiem_ui::{
-    app,
-    app::WindowAction,
+    app::{
+        self,
+        WindowAction,
+    },
+    clipboard,
     emoji_display,
-    font_system,
-    font_system::TextFonts,
+    font_system::{
+        self,
+        TextFonts,
+    },
     paint,
     perf,
     signal as requiem_ui_signal,
@@ -190,10 +195,20 @@ use winit::event_loop::EventLoopProxy;
 
 mod boot;
 
+const CLIPBOARD_DAEMON_FLAG: &str = "--internal-clipboard-daemon-dont-use";
+
 fn main() {
+    let argv: Vec<String> = env::args().collect();
+    // handle the daemon child before spawning the daemon so that we don't loop
+    if argv
+        .iter()
+        .any(|arg| arg == CLIPBOARD_DAEMON_FLAG)
+    {
+        init_log();
+        clipboard::handle_daemon();
+    }
     console::maybe_attach_console();
 
-    let argv: Vec<String> = env::args().collect();
     if let Some(code) = updater::run_helper_if_asked(&argv) {
         process::exit(code);
     }
@@ -226,6 +241,17 @@ fn main() {
     init_log();
 
     updater::on_start(&argv);
+
+    thread::spawn(move || {
+        let mut cmd = Command::new(
+            env::current_exe().expect("Failed to get /proc/self/exe"),
+        );
+        cmd.arg(CLIPBOARD_DAEMON_FLAG)
+            .current_dir("/");
+        if let Err(e) = clipboard::spawn_daemon(cmd) {
+            log::error!("Failed to spawn clipboard daemon: {e}");
+        }
+    });
 
     if argv
         .iter()
@@ -573,7 +599,7 @@ fn run() -> Result<(), RunError> {
         videos: services.videos.clone(),
         signals: signals.clone(),
         auth_state: auth_state.clone(),
-        ui_effects: ui_effects,
+        ui_effects,
         auth_ctx: auth_ctx.clone(),
     });
 
@@ -597,7 +623,7 @@ fn run() -> Result<(), RunError> {
         signals: signals.clone(),
         open_home: shell::open_home(&state, &signals),
         devtools: devtools::DevtoolsContext {
-            fonts: fonts,
+            fonts,
             state: state.clone(),
         },
         modal_open: modal_open.clone(),
@@ -1383,7 +1409,9 @@ async fn handle_gif_queries(
                             .send_event(AppEvent::GifSearchResults(results));
                     }
                     Err(err) => {
-                        log::warn!("failed to search GIFs for {query:?}: {err}");
+                        log::warn!(
+                            "failed to search GIFs for {query:?}: {err}"
+                        );
                     }
                 }
             }
