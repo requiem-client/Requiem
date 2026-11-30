@@ -379,19 +379,15 @@ fn clean(
                     if v.get("name")
                         .and_then(Value::as_str)
                         .is_some_and(|n| n.contains("EncryptedClientHello"))
-                    {
-                        if let Some(map) = v.as_object_mut() {
+                        && let Some(map) = v.as_object_mut() {
                             map.remove("data");
                         }
-                    }
                     v
                 })
                 .collect();
             if key == "extensions" {
                 items.sort_by_key(|v| {
-                    v.get("name")
-                        .map(|n| n.to_string())
-                        .unwrap_or_else(|| v.to_string())
+                    v.get("name").map_or_else(|| v.to_string(), |n| n.to_string())
                 });
             }
             Value::Array(items)
@@ -430,11 +426,9 @@ fn compare(
         for i in 0..oh.len().max(th.len()) {
             let (o, t) = (
                 oh.get(i)
-                    .map(String::as_str)
-                    .unwrap_or("-"),
+                    .map_or("-", String::as_str),
                 th.get(i)
-                    .map(String::as_str)
-                    .unwrap_or("-"),
+                    .map_or("-", String::as_str),
             );
             if o != t {
                 println!("      {BOLD}{i:>2}{RESET} {o}\n         {t}");
@@ -468,12 +462,11 @@ fn header_lines(value: &Value) -> Vec<String> {
             f.get("headers")
                 .and_then(|h| h.as_array())
         })
-        .map(|h| {
+        .map_or_default(|h| {
             h.iter()
                 .filter_map(|l| l.as_str().map(String::from))
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 fn diff(
@@ -519,10 +512,10 @@ fn side(
     match (ours, theirs) {
         (Some(l), Some(r)) => diff(path, l, r, out),
         (Some(l), None) => {
-            out.push(format!("{path}: only ours = {}", short(l)))
+            out.push(format!("{path}: only ours = {}", short(l)));
         }
         (None, Some(r)) => {
-            out.push(format!("{path}: only reference = {}", short(r)))
+            out.push(format!("{path}: only reference = {}", short(r)));
         }
         (None, None) => {}
     }

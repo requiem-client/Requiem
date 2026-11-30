@@ -62,7 +62,7 @@ impl ApiError {
         status: u16,
         body: &str,
     ) -> Self {
-        let mut error = ApiError {
+        let mut error = Self {
             status,
             ..Default::default()
         };
@@ -83,7 +83,7 @@ impl ApiError {
                 }
                 None => {
                     error.message =
-                        Some(requiem_i18n::t!("auth-captcha-unsupported"))
+                        Some(requiem_i18n::t!("auth-captcha-unsupported"));
                 }
             }
             return error;
@@ -104,6 +104,7 @@ impl ApiError {
         error
     }
 
+    #[must_use]
     pub fn field(
         &self,
         field: &str,
@@ -153,8 +154,7 @@ pub(crate) async fn post_json(
     super::fingerprint::ensure(client, config, super_properties).await;
     let extras = rest::RequestExtras {
         headers: captcha
-            .map(CaptchaSolution::header_pairs)
-            .unwrap_or_default(),
+            .map_or_default(CaptchaSolution::header_pairs),
         ..Default::default()
     };
     let (headers, order) = rest::anonymous_request_headers(

@@ -24,6 +24,7 @@ use crate::{
     node::Node,
 };
 
+#[must_use]
 pub fn field_error(message: String) -> Node {
     let fonts = font_system::resolve(None);
     div()
@@ -105,11 +106,13 @@ impl FormItemProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         form_item(self)
     }
 }
 
+#[must_use]
 pub fn form_item(props: FormItemProps) -> Node {
     let FormItemProps {
         title,

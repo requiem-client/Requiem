@@ -122,6 +122,7 @@ const DELIMITERS: &[(
 /// The text as plain characters: what is shown with every marker removed. For places that
 /// can't draw markdown, such as a desktop notification. Block markers (`# `, `-# `, `> `) go
 /// too; the words inside spoilers, code and links stay.
+#[must_use]
 pub fn plain_text(text: &str) -> String {
     let unmarked: Vec<String> = text
         .lines()
@@ -463,8 +464,8 @@ fn scan_delimited_spans(
             }
             let content_start = i + delim.len();
 
-            if let Some(rel) = find_unescaped(&text[content_start..], delim) {
-                if rel > 0 {
+            if let Some(rel) = find_unescaped(&text[content_start..], delim)
+                && rel > 0 {
                     let content_end = content_start + rel;
                     let close_end = content_end + delim.len();
 
@@ -510,7 +511,6 @@ fn scan_delimited_spans(
                     i = close_end;
                     continue 'outer;
                 }
-            }
         }
         i += next_char_len(text, i);
     }
@@ -694,11 +694,9 @@ pub(crate) fn quote_prefix_ranges_excluding(
         if !excluded
             .iter()
             .any(|r| r.start <= line_start && line_start < r.end)
-        {
-            if let Some(end) = quote_marker_len(line) {
+            && let Some(end) = quote_marker_len(line) {
                 ranges.push(line_start..line_start + end);
             }
-        }
         line_start += line.len() + 1;
     }
     ranges
@@ -725,7 +723,7 @@ pub(crate) fn quoted_lines_excluding(
         .collect()
 }
 
-fn quote_marker_len(line: &str) -> Option<usize> {
+const fn quote_marker_len(line: &str) -> Option<usize> {
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t') {

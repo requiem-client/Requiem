@@ -22,6 +22,7 @@ impl Default for ConnectionStore {
 }
 
 impl ConnectionStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             ready: signal(false),

@@ -31,18 +31,18 @@ use wreq::tls;
 
 const TRUST_ANCHORS: &[u8] = include_bytes!("trust_anchors.bin");
 
+#[must_use]
 pub fn quic_tls_options(base: &tls::TlsOptions) -> tls::TlsOptions {
     let mut options = base.clone();
     options.grease_enabled = Some(false);
     options.enable_ocsp_stapling = false;
     options.enable_signed_cert_timestamps = false;
     options.pre_shared_key = false;
-    if let Some(list) = &options.sigalgs_list {
-        if !list.contains("rsa_pkcs1_sha1") {
+    if let Some(list) = &options.sigalgs_list
+        && !list.contains("rsa_pkcs1_sha1") {
             options.sigalgs_list =
                 Some(format!("{list}:rsa_pkcs1_sha1").into());
         }
-    }
     options
 }
 
@@ -155,10 +155,12 @@ pub fn quic_ssl(
     Ok((ssl, remembered))
 }
 
+#[must_use]
 pub fn chrome_transport_parameters(ours: &TransportParameters) -> Vec<u8> {
     chrome_transport_parameters_resumed(ours, None)
 }
 
+#[must_use]
 pub fn chrome_transport_parameters_resumed(
     _ours: &TransportParameters,
     rtt: Option<Duration>,
@@ -228,6 +230,7 @@ pub fn chrome_transport_parameters_resumed(
     out
 }
 
+#[must_use]
 pub fn chrome_transport_config() -> TransportConfig {
     let mut config = TransportConfig::default();
     config.max_idle_timeout(Some(

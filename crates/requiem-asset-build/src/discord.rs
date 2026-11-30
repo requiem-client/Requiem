@@ -11,9 +11,11 @@ pub struct ChunkFile {
 }
 
 impl ChunkFile {
+    #[must_use]
     pub fn is_js(&self) -> bool {
         self.name.ends_with(".js")
     }
+    #[must_use]
     pub fn is_css(&self) -> bool {
         self.name.ends_with(".css")
     }
@@ -70,6 +72,7 @@ pub fn parse_page(html: &str) -> Result<PageInfo, ParseError> {
     })
 }
 
+#[must_use]
 pub fn build_info(
     page: PageInfo,
     entry_script_source: &str,
@@ -87,6 +90,7 @@ pub fn build_info(
     }
 }
 
+#[must_use]
 pub fn lazy_chunks(entry_script: &str) -> Vec<ChunkFile> {
     let mut out = Vec::new();
     for ext in ["js", "css"] {

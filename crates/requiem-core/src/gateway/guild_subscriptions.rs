@@ -29,10 +29,12 @@ const FRAME_LIMIT: usize = 15_360;
 
 pub type Ranges = Vec<(u32, u32)>;
 
+#[must_use]
 pub fn default_ranges() -> Ranges {
     vec![(0, MINIMUM_RANGE - 1)]
 }
 
+#[must_use]
 pub fn ranges_for_dimensions(
     y: f32,
     height: f32,

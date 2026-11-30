@@ -65,6 +65,7 @@ pub fn get_int(
     Err(Error::Truncated)
 }
 
+#[must_use]
 pub fn huffman_encode(input: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(input.len());
     let mut acc: u64 = 0;
@@ -181,6 +182,7 @@ fn get_string(
     ))
 }
 
+#[must_use]
 pub fn encode_section(fields: &[(&[u8], &[u8])]) -> Vec<u8> {
     let mut out = vec![0, 0];
     for &(name, value) in fields {
@@ -244,6 +246,7 @@ pub struct Encoder {
 const ENCODER_TABLE_LIMIT: u64 = 16 * 1024;
 
 impl Encoder {
+    #[must_use]
     pub fn new(peer_max_capacity: u64) -> Self {
         Self {
             peer_max_capacity,
@@ -358,7 +361,7 @@ impl Encoder {
             match line {
                 Line::Raw(raw) => body.extend_from_slice(&raw),
                 Line::Dynamic(abs) => {
-                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs)
+                    put_int(&mut body, 0b1000_0000, 6, required - 1 - abs);
                 }
             }
         }
@@ -425,7 +428,8 @@ pub enum Section {
 }
 
 impl Decoder {
-    pub fn new(max_capacity: u64) -> Self {
+    #[must_use]
+    pub const fn new(max_capacity: u64) -> Self {
         Self {
             max_capacity,
             capacity: 0,
@@ -435,7 +439,8 @@ impl Decoder {
         }
     }
 
-    pub fn inserted(&self) -> u64 {
+    #[must_use]
+    pub const fn inserted(&self) -> u64 {
         self.inserted
     }
 
@@ -624,7 +629,7 @@ impl Decoder {
         self.required_insert_count(encoded)
     }
 
-    fn required_insert_count(
+    const fn required_insert_count(
         &self,
         encoded: u64,
     ) -> Result<u64, Error> {

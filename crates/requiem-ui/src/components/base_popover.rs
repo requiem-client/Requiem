@@ -21,17 +21,17 @@ pub enum PopoverSide {
 }
 
 impl PopoverSide {
-    fn opposite(self) -> Self {
+    const fn opposite(self) -> Self {
         match self {
-            PopoverSide::Top => PopoverSide::Bottom,
-            PopoverSide::Bottom => PopoverSide::Top,
-            PopoverSide::Left => PopoverSide::Right,
-            PopoverSide::Right => PopoverSide::Left,
+            Self::Top => Self::Bottom,
+            Self::Bottom => Self::Top,
+            Self::Left => Self::Right,
+            Self::Right => Self::Left,
         }
     }
 
-    fn horizontal(self) -> bool {
-        matches!(self, PopoverSide::Top | PopoverSide::Bottom)
+    const fn horizontal(self) -> bool {
+        matches!(self, Self::Top | Self::Bottom)
     }
 }
 
@@ -52,6 +52,7 @@ const GUTTER: f32 = 14.0;
 
 const WINDOW_MARGIN: f32 = 8.0;
 
+#[must_use]
 pub fn fit(
     anchor: AbsoluteRect,
     panel: (f32, f32),
@@ -107,7 +108,8 @@ pub struct BasePopoverProps {
 }
 
 impl BasePopoverProps {
-    pub fn new(children: Vec<Node>) -> Self {
+    #[must_use]
+    pub const fn new(children: Vec<Node>) -> Self {
         Self {
             side: PopoverSide::Top,
             align: PopoverAlign::Center,
@@ -120,7 +122,8 @@ impl BasePopoverProps {
         }
     }
 
-    pub fn side(
+    #[must_use]
+    pub const fn side(
         mut self,
         side: PopoverSide,
     ) -> Self {
@@ -128,7 +131,8 @@ impl BasePopoverProps {
         self
     }
 
-    pub fn align(
+    #[must_use]
+    pub const fn align(
         mut self,
         align: PopoverAlign,
     ) -> Self {
@@ -136,7 +140,8 @@ impl BasePopoverProps {
         self
     }
 
-    pub fn width(
+    #[must_use]
+    pub const fn width(
         mut self,
         width: f32,
     ) -> Self {
@@ -144,7 +149,8 @@ impl BasePopoverProps {
         self
     }
 
-    pub fn hide_caret(
+    #[must_use]
+    pub const fn hide_caret(
         mut self,
         hide: bool,
     ) -> Self {
@@ -152,7 +158,8 @@ impl BasePopoverProps {
         self
     }
 
-    pub fn caret_offset(
+    #[must_use]
+    pub const fn caret_offset(
         mut self,
         offset: f32,
     ) -> Self {
@@ -160,7 +167,8 @@ impl BasePopoverProps {
         self
     }
 
-    pub fn shift(
+    #[must_use]
+    pub const fn shift(
         mut self,
         shift: f32,
     ) -> Self {
@@ -176,11 +184,13 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         base_popover(self)
     }
 }
 
+#[must_use]
 pub fn base_popover(props: BasePopoverProps) -> Node {
     let BasePopoverProps {
         side,
@@ -226,16 +236,16 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
 
     match (horizontal, align) {
         (true, PopoverAlign::Center) => {
-            style.push_str(&format!("; margin-left: {}px", shift - width / 2.0))
+            style.push_str(&format!("; margin-left: {}px", shift - width / 2.0));
         }
         (true, PopoverAlign::Start) => {
-            style.push_str(&format!("; margin-left: {shift}px"))
+            style.push_str(&format!("; margin-left: {shift}px"));
         }
         (true, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-right: {}px", -shift))
+            style.push_str(&format!("; margin-right: {}px", -shift));
         }
         (false, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-bottom: {}px", -shift))
+            style.push_str(&format!("; margin-bottom: {}px", -shift));
         }
         (false, _) => style.push_str(&format!("; margin-top: {shift}px")),
     }

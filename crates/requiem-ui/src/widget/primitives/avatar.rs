@@ -57,8 +57,8 @@ pub fn draw_fallback_icon(
     let scale = rect.width * width_fraction / glyph.width();
     let (cx, cy) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
     let mut matrix = Matrix::translate((
-        cx - glyph.center_x() * scale,
-        cy - glyph.center_y() * scale,
+        glyph.center_x().mul_add(-scale, cx),
+        glyph.center_y().mul_add(-scale, cy),
     ));
     matrix.pre_scale((scale, scale), None);
     canvas.save();
@@ -68,6 +68,7 @@ pub fn draw_fallback_icon(
 }
 
 /// A square avatar image: `icon` on `background`, with the same drawing the widget uses.
+#[must_use]
 pub fn render_fallback_avatar(
     background: Color,
     icon: FallbackIcon,
@@ -166,6 +167,7 @@ impl AvatarWidget {
         }
     }
 
+    #[must_use]
     pub fn with_fallback_icon(
         mut self,
         icon: Option<FallbackIcon>,
@@ -176,7 +178,8 @@ impl AvatarWidget {
         self
     }
 
-    pub fn with_status_cutout(
+    #[must_use]
+    pub const fn with_status_cutout(
         mut self,
         cutout: Option<StatusCutout>,
     ) -> Self {
@@ -225,8 +228,8 @@ impl Widget for AvatarWidget {
         if let Some(cut) = self.status_cutout {
             let size = rect.width.min(rect.height);
             let (cx, cy, r) = (
-                rect.x + rect.width * cut.cx,
-                rect.y + rect.height * cut.cy,
+                rect.width.mul_add(cut.cx, rect.x),
+                rect.height.mul_add(cut.cy, rect.y),
                 size * cut.r,
             );
             canvas.clip_rrect(
@@ -270,7 +273,7 @@ impl Widget for AvatarWidget {
                     font.measure_str(&self.fallback_initial, Some(&text_paint));
                 let x = rect.x + (rect.width - text_width) / 2.0;
 
-                let y = rect.y + rect.height / 2.0 + font_size * 0.35;
+                let y = font_size.mul_add(0.35, rect.y + rect.height / 2.0);
                 canvas.draw_str(
                     &self.fallback_initial,
                     (x, y),

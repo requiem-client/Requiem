@@ -108,7 +108,7 @@ impl ContextItem {
         label: impl Into<String>,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        ContextItem::Action(ContextAction {
+        Self::Action(ContextAction {
             label: label.into(),
             subtitle: None,
             icon: None,
@@ -133,7 +133,7 @@ impl ContextItem {
         mut self,
         f: impl FnOnce(&mut ContextAction),
     ) -> Self {
-        if let ContextItem::Action(action) = &mut self {
+        if let Self::Action(action) = &mut self {
             f(action);
         }
         self
@@ -147,6 +147,7 @@ impl ContextItem {
         self.edit(move |a| a.icon_position = position)
     }
 
+    #[must_use]
     pub fn leading(
         self,
         node: Node,
@@ -169,23 +170,26 @@ impl ContextItem {
         self.edit(|a| a.subtitle = Some(subtitle.into()))
     }
 
+    #[must_use]
     pub fn danger(self) -> Self {
         self.edit(|a| a.danger = true)
     }
 
+    #[must_use]
     pub fn disabled(self) -> Self {
         self.edit(|a| a.disabled = true)
     }
 
+    #[must_use]
     pub fn caret(self) -> Self {
         self.edit(|a| a.trailing = Trailing::Caret)
     }
 
     pub fn submenu(
         self,
-        items: impl Fn() -> Vec<ContextItem> + 'static,
+        items: impl Fn() -> Vec<Self> + 'static,
     ) -> Self {
-        let items: Rc<dyn Fn() -> Vec<ContextItem>> = Rc::new(items);
+        let items: Rc<dyn Fn() -> Vec<Self>> = Rc::new(items);
         self.edit(move |a| {
             a.trailing = Trailing::Caret;
             a.submenu = Some(items);
@@ -193,9 +197,10 @@ impl ContextItem {
     }
 
     pub fn header(label: impl Into<String>) -> Self {
-        ContextItem::Header(label.into())
+        Self::Header(label.into())
     }
 
+    #[must_use]
     pub fn checkbox(
         self,
         checked: bool,
@@ -203,6 +208,7 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Check(checked))
     }
 
+    #[must_use]
     pub fn radio(
         self,
         selected: bool,
@@ -210,14 +216,17 @@ impl ContextItem {
         self.edit(|a| a.trailing = Trailing::Radio(selected))
     }
 
+    #[must_use]
     pub fn keep_open(self) -> Self {
         self.edit(|a| a.keep_open = true)
     }
 
+    #[must_use]
     pub fn markup(self) -> Self {
         self.edit(|a| a.markup = true)
     }
 
+    #[must_use]
     pub fn parent_action(self) -> Self {
         self.edit(|a| a.parent_action = true)
     }
@@ -240,20 +249,20 @@ fn set_cursor(
     rows: &[KeyRow],
     to: Option<usize>,
 ) {
-    if let Some(old) = CURSOR.with(Cell::get) {
-        if let Some(row) = rows.get(old) {
+    if let Some(old) = CURSOR.with(Cell::get)
+        && let Some(row) = rows.get(old) {
             row.active.set(false);
             if let Some(submenu) = &row.submenu {
                 submenu.set(false);
             }
         }
-    }
     CURSOR.with(|c| c.set(to));
     if let Some(row) = to.and_then(|i| rows.get(i)) {
         row.active.set(true);
     }
 }
 
+#[must_use]
 pub fn handle_key(key: event::NamedKey) -> bool {
     let mut chosen: Option<Rc<dyn Fn()>> = None;
     let used = KEY_ROWS.with(|rows| {
@@ -376,8 +385,8 @@ fn item_node(
     let strong_hover = Color::from_rgb(0xFB, 0xFB, 0xFB);
     let danger_color = Color::from_rgb(0xF8, 0x7E, 0x7A);
     let mut leading = action.leading;
-    if action.icon_position == IconPosition::Leading && leading.is_none() {
-        if let Some(path) = &action.icon {
+    if action.icon_position == IconPosition::Leading && leading.is_none()
+        && let Some(path) = &action.icon {
             let glyph = if action.danger {
                 icon(path, danger_color)
             } else {
@@ -385,7 +394,6 @@ fn item_node(
             };
             leading = Some(glyph.class(cls::ICON_GLYPH));
         }
-    }
     let icon_is_leading = action.icon_position == IconPosition::Leading;
     if let Some(leading) = leading {
         row = row.child(div().class(cls::LEADING).child(leading));
@@ -406,7 +414,7 @@ fn item_node(
         Trailing::Caret => {
             row = row.child(div().class(cls::ICON).child(
                 icon(icons::CHEVRON_SMALL_RIGHT, muted).class(cls::ICON_GLYPH),
-            ))
+            ));
         }
         Trailing::Check(checked) => {
             let mut boxed = div().class(cls::CHECKBOX);
@@ -455,7 +463,7 @@ fn item_node(
                         active,
                         run: None,
                         submenu: Some(open),
-                    })
+                    });
                 });
             }
             node
@@ -467,7 +475,7 @@ fn item_node(
                         active,
                         run: run_on_choose,
                         submenu: None,
-                    })
+                    });
                 });
             }
             row
@@ -565,7 +573,7 @@ pub fn context_menu_panel_at(
     let fonts = &font_system::resolve(None);
 
     let max_height =
-        (app::current_window_size().1 - 2.0 * 8.0 - 2.0).max(120.0);
+        (2.0f32.mul_add(-8.0, app::current_window_size().1) - 2.0).max(120.0);
 
     KEY_ROWS.with(|rows| rows.borrow_mut().clear());
     CURSOR.with(|c| c.set(None));

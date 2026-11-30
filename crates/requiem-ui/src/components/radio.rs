@@ -79,7 +79,8 @@ impl RadioOption {
         self
     }
 
-    pub fn disabled(
+    #[must_use]
+    pub const fn disabled(
         mut self,
         disabled: bool,
     ) -> Self {
@@ -87,7 +88,8 @@ impl RadioOption {
         self
     }
 
-    pub fn markup(mut self) -> Self {
+    #[must_use]
+    pub const fn markup(mut self) -> Self {
         self.markup = true;
         self
     }
@@ -98,7 +100,7 @@ pub struct RadioOnChange(pub Rc<dyn Fn(String)>);
 
 impl<F: Fn(String) + 'static> From<F> for RadioOnChange {
     fn from(f: F) -> Self {
-        RadioOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -133,11 +135,13 @@ impl RadioGroupProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         radio_group(self)
     }
 }
 
+#[must_use]
 pub fn radio_group(props: RadioGroupProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let mut group = div().class(radio::GROUP);

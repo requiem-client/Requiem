@@ -20,7 +20,8 @@ pub struct TooltipAnchorWidget {
 }
 
 impl TooltipAnchorWidget {
-    pub fn new(state: TooltipState) -> Self {
+    #[must_use]
+    pub const fn new(state: TooltipState) -> Self {
         Self { state }
     }
 }
@@ -64,7 +65,8 @@ pub struct TooltipPointerWidget {
 }
 
 impl TooltipPointerWidget {
-    pub fn new(edge: PointerEdge) -> Self {
+    #[must_use]
+    pub const fn new(edge: PointerEdge) -> Self {
         Self { edge }
     }
 }

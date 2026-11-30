@@ -26,7 +26,8 @@ pub struct GatewayEvent {
 }
 
 impl GatewayEvent {
-    pub fn from_raw(
+    #[must_use]
+    pub const fn from_raw(
         name: String,
         raw: Box<RawValue>,
     ) -> Self {
@@ -238,9 +239,7 @@ fn channel_summary(value: &Value) -> String {
         "id={} type={} guild={} parent={} name={}",
         id_of(value, "id"),
         value
-            .get("type")
-            .map(|kind| kind.to_string())
-            .unwrap_or_else(|| "<none>".into()),
+            .get("type").map_or_else(|| "<none>".into(), |kind| kind.to_string()),
         id_of(value, "guild_id"),
         id_of(value, "parent_id"),
         value

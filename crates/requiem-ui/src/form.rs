@@ -23,7 +23,7 @@ use crate::{
 
 pub const REQUIRED_MESSAGE: &str = "This field is required";
 
-#[derive(Clone, Default, PartialEq, Debug)]
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct FormErrors {
     pub fields: HashMap<String, String>,
     pub general: Option<String>,
@@ -37,10 +37,12 @@ impl FormErrors {
         }
     }
 
+    #[must_use]
     pub fn is_empty(&self) -> bool {
         self.fields.is_empty() && self.general.is_none()
     }
 
+    #[must_use]
     pub fn field(
         &self,
         name: &str,
@@ -48,6 +50,7 @@ impl FormErrors {
         self.fields.get(name).cloned()
     }
 
+    #[must_use]
     pub fn general_message(&self) -> Option<Node> {
         self.general.as_ref().map(|message| {
             TextProps::new(message.clone(), 14.0)
@@ -66,6 +69,7 @@ pub struct Form {
 }
 
 impl Form {
+    #[must_use]
     pub fn new(focus: Option<&'static str>) -> Self {
         Self {
             text: Rc::default(),
@@ -74,6 +78,7 @@ impl Form {
         }
     }
 
+    #[must_use]
     pub fn value(
         &self,
         key: &str,
@@ -85,6 +90,7 @@ impl Form {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn trimmed(
         &self,
         key: &str,
@@ -115,6 +121,7 @@ impl Form {
         self.errors.set(FormErrors::default());
     }
 
+    #[must_use]
     pub fn errors(&self) -> FormErrors {
         self.errors.get()
     }
@@ -152,6 +159,7 @@ impl Form {
             .set(FormErrors::with_general(message));
     }
 
+    #[must_use]
     pub fn require(
         &self,
         keys: &[&'static str],
@@ -171,10 +179,12 @@ impl Form {
         false
     }
 
+    #[must_use]
     pub fn general_message(&self) -> Option<Node> {
         self.errors.get().general_message()
     }
 
+    #[must_use]
     pub fn input(
         &self,
         key: &'static str,

@@ -67,6 +67,7 @@ pub struct AbsoluteRect {
 }
 
 impl AbsoluteRect {
+    #[must_use]
     pub fn contains(
         &self,
         x: f32,
@@ -450,6 +451,7 @@ pub struct TextFocusMemo {
 }
 
 impl WidgetTree {
+    #[must_use]
     pub fn new(
         root_widget: Box<dyn Widget>,
         root_style: ComputedStyle,
@@ -483,7 +485,7 @@ impl WidgetTree {
         }
     }
 
-    pub fn invalidate_styles(&mut self) {
+    pub const fn invalidate_styles(&mut self) {
         self.style_dirty = true;
     }
 
@@ -496,13 +498,12 @@ impl WidgetTree {
             let at = std::panic::Location::caller();
             let node = self.nodes.get(id);
             let what = node
-                .map(|n| {
+                .map_or_default(|n| {
                     n.classes
                         .first()
                         .cloned()
                         .unwrap_or_else(|| n.tag.to_string())
-                })
-                .unwrap_or_default();
+                });
             perf::record_widget_paint(
                 format!(
                     "SIGNAL-SET LAYOUT-DIRTY {}:{} on {}",
@@ -538,6 +539,7 @@ impl WidgetTree {
         }
     }
 
+    #[must_use]
     pub fn layout(
         &self,
         id: WidgetId,
@@ -567,11 +569,10 @@ impl WidgetTree {
         &mut self,
         id: WidgetId,
     ) {
-        if let Some(prev) = self.focused.filter(|&prev| prev != id) {
-            if let Some(node) = self.nodes.get_mut(prev) {
+        if let Some(prev) = self.focused.filter(|&prev| prev != id)
+            && let Some(node) = self.nodes.get_mut(prev) {
                 node.widget.on_focus_change(false);
             }
-        }
         self.focused = Some(id);
     }
 
@@ -600,6 +601,7 @@ impl WidgetTree {
         self.mount(parent, child)
     }
 
+    #[must_use]
     pub fn collect_retained(
         &self,
         root: WidgetId,
@@ -1003,6 +1005,7 @@ impl WidgetTree {
         self.mark_dirty(parent);
     }
 
+    #[must_use]
     pub fn remember_text_focus(
         &self,
         root: WidgetId,
@@ -1058,18 +1061,15 @@ impl WidgetTree {
         {
             // The rebuilt input took focus as it mounted (a composer built focused), which
             // would otherwise leave its caret at the default end of the text.
-            if self.focused == Some(current) {
-                if let (Some(caret), Some(node)) =
+            if self.focused == Some(current)
+                && let (Some(caret), Some(node)) =
                     (memo.caret, self.nodes.get_mut(current))
-                {
-                    if let Some(widget) = (&mut *node.widget as &mut dyn Any)
+                    && let Some(widget) = (&mut *node.widget as &mut dyn Any)
                         .downcast_mut::<primitives::TextInputWidget>(
                     ) {
                         widget.set_caret_state(caret);
                         self.mark_dirty(current);
                     }
-                }
-            }
             return;
         }
         let Some(node) = self.nodes.get_mut(current) else {

@@ -27,6 +27,7 @@ use crate::{
     },
 };
 
+#[must_use]
 pub fn current(state: &AppState) -> Option<PluginSurface> {
     state.plugins.surfaces.with(|surfaces| {
         surfaces
@@ -47,6 +48,7 @@ fn modal_size(name: &str) -> ModalSize {
     }
 }
 
+#[must_use]
 pub fn build(
     surface: &PluginSurface,
     state: &AppState,
@@ -84,7 +86,7 @@ pub fn build(
                         action,
                         value,
                         PLUGIN_MODAL_CONTEXT,
-                    )
+                    );
                 });
             plugin_view::render(&surface.plugin, tree, on_action, Some(env))
         }

@@ -74,7 +74,7 @@ pub(super) struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    pub(super) fn new(buf: &'a [u8]) -> Self {
+    pub(super) const fn new(buf: &'a [u8]) -> Self {
         Self { buf, pos: 0 }
     }
 

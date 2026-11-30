@@ -24,6 +24,7 @@ use super::calc::{
     split_tokens,
 };
 
+#[must_use]
 pub fn resolve_var(
     raw: &str,
     custom_properties: &HashMap<String, String>,
@@ -89,6 +90,7 @@ fn resolve_var_depth(
     out
 }
 
+#[must_use]
 pub fn parse_box_shadow(value: &str) -> Vec<super::BoxShadow> {
     let value = value.trim();
     if value == "none" {
@@ -167,6 +169,7 @@ pub fn parse_filter(value: &str) -> Option<super::Filter> {
     any.then_some(filter)
 }
 
+#[must_use]
 pub fn parse_color(value: &str) -> Option<Color> {
     let hex = value.trim().strip_prefix('#')?;
     let (r, g, b, a) = match hex.len() {
@@ -227,6 +230,7 @@ fn parse_viewport_length(value: &str) -> Option<f32> {
     (viewport.0 > 0.0 && viewport.1 > 0.0).then(|| n * basis(viewport) / 100.0)
 }
 
+#[must_use]
 pub fn parse_length_px(value: &str) -> Option<f32> {
     let value = value.trim();
     if let Some(px) = value.strip_suffix("px") {
@@ -300,6 +304,7 @@ pub fn parse_margin_shorthand(
     })
 }
 
+#[must_use]
 pub fn parse_border_shorthand(value: &str) -> Option<(f32, Color)> {
     let mut parts = split_tokens(value).into_iter();
     let width = parse_length_px(parts.next()?)?;
@@ -326,10 +331,12 @@ pub fn parse_inset_token(value: &str) -> Option<LengthPercentageAuto> {
     parse_length_px(value).map(LengthPercentageAuto::length)
 }
 
+#[must_use]
 pub fn parse_inset_shorthand(value: &str) -> Option<f32> {
     parse_length_px(value)
 }
 
+#[must_use]
 pub fn parse_flex_shorthand(value: &str) -> Option<(f32, f32, Dimension)> {
     let parts: Vec<&str> = value.split_whitespace().collect();
     match parts.as_slice() {
@@ -391,6 +398,7 @@ fn parse_track_sizing_function(token: &str) -> Option<TrackSizingFunction> {
     parse_length_px(token).map(TrackSizingFunction::from_length)
 }
 
+#[must_use]
 pub fn parse_grid_template_columns(
     value: &str
 ) -> Option<Vec<GridTemplateComponent<String>>> {

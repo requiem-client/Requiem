@@ -81,6 +81,7 @@ thread_local! {
     static CLOSE_REQUESTS: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
 }
 
+#[must_use]
 pub fn open(spec: PopoutSpec) -> u64 {
     let id = NEXT_ID.with(|n| n.replace(n.get() + 1));
     OPEN_REQUESTS.with(|r| r.borrow_mut().push((id, spec)));
@@ -323,7 +324,7 @@ impl PopoutWindow {
                 self.touch();
             }
             WindowEvent::ModifiersChanged(mods) => {
-                self.modifiers = mods.state()
+                self.modifiers = mods.state();
             }
             WindowEvent::KeyboardInput {
                 event: key_event, ..
@@ -366,8 +367,8 @@ impl PopoutWindow {
         let shift = self.modifiers.shift_key();
         let unmodified = key_event.key_without_modifiers();
 
-        if self.modifiers.control_key() {
-            if let Key::Character(ch) = &unmodified {
+        if self.modifiers.control_key()
+            && let Key::Character(ch) = &unmodified {
                 let shortcut = keymap::ctrl_shortcut(ch.as_str(), shift);
                 if let Some(key) = shortcut {
                     paint::dispatch_key_event(
@@ -377,7 +378,6 @@ impl PopoutWindow {
                 }
                 return;
             }
-        }
 
         let named = match &key_event.logical_key {
             Key::Named(key) => keymap::named_key(key),
@@ -400,8 +400,8 @@ impl PopoutWindow {
             }
             return;
         }
-        if let Some(text) = &key_event.text {
-            if !text.is_empty() && !text.chars().any(|c| c.is_control()) {
+        if let Some(text) = &key_event.text
+            && !text.is_empty() && !text.chars().any(|c| c.is_control()) {
                 paint::dispatch_key_event(
                     &mut self.tree,
                     &UiEvent::TextInput {
@@ -409,7 +409,6 @@ impl PopoutWindow {
                     },
                 );
             }
-        }
     }
 
     fn render(&mut self) {

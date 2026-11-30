@@ -21,8 +21,8 @@ impl Val {
     fn scale(
         self,
         k: f32,
-    ) -> Val {
-        Val {
+    ) -> Self {
+        Self {
             lin: Linear {
                 pct: self.lin.pct * k,
                 px: self.lin.px * k,
@@ -72,8 +72,8 @@ impl Parser<'_> {
             }
             acc = Val {
                 lin: Linear {
-                    pct: acc.lin.pct + sign * rhs.lin.pct,
-                    px: acc.lin.px + sign * rhs.lin.px,
+                    pct: f32::mul_add(sign, rhs.lin.pct, acc.lin.pct),
+                    px: f32::mul_add(sign, rhs.lin.px, acc.lin.px),
                 },
                 unitless: acc.unitless,
             };
@@ -152,6 +152,7 @@ impl Parser<'_> {
     }
 }
 
+#[must_use]
 pub fn parse_calc(value: &str) -> Option<Linear> {
     let value = value.trim();
     if !value.starts_with("calc(") {
@@ -166,6 +167,7 @@ thread_local! {
     static INTERNED: RefCell<HashMap<(u32, u32), &'static Linear>> = RefCell::new(HashMap::new());
 }
 
+#[must_use]
 pub fn intern(lin: Linear) -> *const () {
     INTERNED.with(|map| {
         let stored: &'static Linear = map
@@ -176,6 +178,7 @@ pub fn intern(lin: Linear) -> *const () {
     })
 }
 
+#[must_use]
 pub fn resolve(
     handle: *const (),
     basis: f32,
@@ -183,9 +186,10 @@ pub fn resolve(
     // SAFETY: `handle` was produced by `intern`, which leaks a `Linear` and returns a pointer to
     // it, so it is valid, aligned and never freed.
     let lin = unsafe { &*(handle as *const Linear) };
-    lin.px + lin.pct * basis
+    f32::mul_add(lin.pct, basis, lin.px)
 }
 
+#[must_use]
 pub fn split_tokens(value: &str) -> Vec<&str> {
     let mut tokens = Vec::new();
     let (mut depth, mut start) = (0usize, None);

@@ -235,13 +235,14 @@ fn restore(
             None => {
                 all.remove(&channel);
             }
-        })
+        });
     });
     env.state.drafts.clear(channel);
     commands_panel::set_text(channel, "");
     reseed();
 }
 
+#[must_use]
 pub fn undo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -259,12 +260,13 @@ pub fn undo(
             .entry(channel)
             .or_default()
             .redo
-            .push(current)
+            .push(current);
     });
     restore(env, channel, snapshot);
     true
 }
 
+#[must_use]
 pub fn redo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -282,12 +284,13 @@ pub fn redo(
             .entry(channel)
             .or_default()
             .undo
-            .push(current)
+            .push(current);
     });
     restore(env, channel, snapshot);
     true
 }
 
+#[must_use]
 pub fn plain_undo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -305,6 +308,7 @@ pub fn plain_undo(
     brings_back && undo(env, channel)
 }
 
+#[must_use]
 pub fn plain_redo(
     env: &MenuEnv,
     channel: Id<ChannelMarker>,
@@ -330,6 +334,7 @@ pub fn reseed() {
     RESEED.with(|r| r.update(|n| *n += 1));
 }
 
+#[must_use]
 pub fn active(channel: Id<ChannelMarker>) -> Option<Active> {
     ACTIVE.with(|all| all.with(|all| all.get(&channel).cloned()))
 }
@@ -348,14 +353,13 @@ fn update(
             if let Some(active) = all.get_mut(&channel) {
                 change(active);
             }
-        })
+        });
     });
 
-    if let (Some(before), Some(after)) = (before, peek(channel)) {
-        if structure(&before) != structure(&after) {
+    if let (Some(before), Some(after)) = (before, peek(channel))
+        && structure(&before) != structure(&after) {
             remember(channel, Some(before));
         }
-    }
 }
 
 pub fn begin(
@@ -386,7 +390,7 @@ pub fn begin(
     ACTIVE.with(|all| {
         all.update(|all| {
             all.insert(channel, active);
-        })
+        });
     });
 }
 
@@ -398,12 +402,12 @@ pub fn cancel(channel: Id<ChannelMarker>) {
         h.borrow_mut()
             .entry(channel)
             .or_default()
-            .seed = None
+            .seed = None;
     });
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
-        })
+        });
     });
 }
 
@@ -414,7 +418,7 @@ fn finish(channel: Id<ChannelMarker>) {
     ACTIVE.with(|all| {
         all.update(|all| {
             all.remove(&channel);
-        })
+        });
     });
 }
 
@@ -426,7 +430,7 @@ fn seed_plain(
         h.borrow_mut()
             .entry(channel)
             .or_default()
-            .seed = Some(text.to_string())
+            .seed = Some(text.to_string());
     });
 }
 
@@ -795,6 +799,7 @@ pub struct Ctx<'a> {
     pub frame: Signal<AbsoluteRect>,
 }
 
+#[must_use]
 pub fn bar(
     ctx: &Ctx<'_>,
     active: &Active,
@@ -840,6 +845,7 @@ pub fn bar(
     ])
 }
 
+#[must_use]
 pub fn line(
     ctx: &Ctx<'_>,
     active: &Active,
@@ -933,10 +939,10 @@ pub fn line(
                             "slash-commands-more-options",
                             count = hidden
                         )
-                        .to_string()
+                        
                     } else {
                         requiem_i18n::t!("slash-commands-more", count = hidden)
-                            .to_string()
+                            
                     },
                     TextVariant::TEXT_MD_NORMAL,
                 )
@@ -1081,14 +1087,14 @@ fn live_pill(
     } else {
         (field(ctx, initial), value_triggers(ctx, active, index))
     };
-    let (submit_env, submit_channel) = (env.clone(), channel.clone());
+    let (submit_env, submit_channel) = (env.clone(), channel);
     let input = base
         .autocomplete(triggers)
         .on_change(|text: &str| {
-            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string())
+            LIVE_TEXT.with(|t| *t.borrow_mut() = text.to_string());
         })
         .key_hook({
-            let (history_env, unedited) = (env.clone(), initial_text);
+            let (history_env, unedited) = (env, initial_text);
             move |key: NamedKey, _shift: bool, text: &str| match key {
                 NamedKey::SelectAll => select_all_pressed(channel_id, text),
 
@@ -1139,15 +1145,14 @@ fn live_pill(
         .class(cls::CMD_PILL)
         .class(cls::CMD_PILL_FOCUSED)
         .child(key_box(&slot.option.name));
-    if chip {
-        if let Some(value) = &slot.value {
+    if chip
+        && let Some(value) = &slot.value {
             pill = pill.child(
                 div()
                     .class(cls::CMD_PILL_VALUE)
                     .child(value_node(value)),
             );
         }
-    }
 
     pill_frame(channel_id, index, pill.child(input))
 }
@@ -1178,7 +1183,7 @@ fn tail_input(
                 subtitle: Some(s.option.description.clone()),
                 section: if required { 1 } else { 2 },
                 section_label: starts_other.then(|| {
-                    requiem_i18n::t!("slash-commands-other-options").to_string()
+                    requiem_i18n::t!("slash-commands-other-options")
                 }),
                 on_select: Some(Rc::new(move || add_option(channel_id, i))),
                 ..Default::default()
@@ -1186,9 +1191,9 @@ fn tail_input(
         }
     }
     let label = if missing_required {
-        requiem_i18n::t!("slash-commands-required-options").to_string()
+        requiem_i18n::t!("slash-commands-required-options")
     } else {
-        requiem_i18n::t!("slash-commands-options").to_string()
+        requiem_i18n::t!("slash-commands-options")
     };
     let triggers = if offers.is_empty() {
         Vec::new()
@@ -1253,7 +1258,7 @@ fn field(
         .popup_outset((-1.0_f32, -9.0_f32))
 }
 
-fn whole_text_trigger(
+const fn whole_text_trigger(
     label: String,
     candidates: Vec<AutocompleteCandidate>,
 ) -> AutocompleteTrigger {
@@ -1289,11 +1294,11 @@ fn value_triggers(
                     json: json.clone(),
                     mention,
                 },
-            )
+            );
         }))
     };
     let options_label =
-        || requiem_i18n::t!("slash-commands-options").to_string();
+        || requiem_i18n::t!("slash-commands-options");
 
     if !option.choices.is_empty() {
         let rows = option
@@ -1369,18 +1374,18 @@ fn value_triggers(
             vec![whole_text_trigger(options_label(), rows)]
         }
         option_type::USER => vec![whole_text_trigger(
-            requiem_i18n::t!("message-list-members").to_string(),
+            requiem_i18n::t!("message-list-members"),
             members(ctx),
         )],
         option_type::ROLE => vec![whole_text_trigger(
-            requiem_i18n::t!("command-composer-roles").to_string(),
+            requiem_i18n::t!("command-composer-roles"),
             roles(ctx),
         )],
         option_type::MENTIONABLE => {
             let mut rows = members(ctx);
             rows.extend(roles(ctx));
             vec![whole_text_trigger(
-                requiem_i18n::t!("message-list-members").to_string(),
+                requiem_i18n::t!("message-list-members"),
                 rows,
             )]
         }
@@ -1404,7 +1409,7 @@ fn value_triggers(
                         .state
                         .can(c, Permissions::VIEW_CHANNEL)
                 })
-                .filter_map(|c| Some((c.id, c.name.clone()?)))
+                .filter_map(|c| Some((c.id, c.name?)))
                 .map(|(id, name)| AutocompleteCandidate {
                     display: name.clone(),
                     on_select: chosen(
@@ -1417,7 +1422,7 @@ fn value_triggers(
                 })
                 .collect();
             vec![whole_text_trigger(
-                requiem_i18n::t!("message-list-channels").to_string(),
+                requiem_i18n::t!("message-list-channels"),
                 rows,
             )]
         }

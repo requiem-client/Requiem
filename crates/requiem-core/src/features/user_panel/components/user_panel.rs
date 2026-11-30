@@ -207,7 +207,7 @@ impl Widget for MicIconWidget {
             } else {
                 MIC_UNMUTE_START
             };
-            let frame = start_frame + elapsed_secs * MIC_FPS;
+            let frame = elapsed_secs.mul_add(MIC_FPS, start_frame);
             (frame, frame, false)
         } else if let Some(hover_started_at) = self.hover_started_at.get() {
             let (hover_start, hover_end) = if self.mute_toggle.on {
@@ -217,7 +217,7 @@ impl Widget for MicIconWidget {
             };
             let hover_span = (hover_end - hover_start) / MIC_FPS;
             let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-            let frame = hover_start + hover_elapsed.min(hover_span) * MIC_FPS;
+            let frame = f64::mul_add(hover_elapsed.min(hover_span), MIC_FPS, hover_start);
             (frame, frame, false)
         } else {
             let resting = if self.mute_toggle.on {
@@ -357,7 +357,7 @@ impl Widget for DeafenIconWidget {
             } else {
                 DEAFEN_UNDEAFEN_START
             };
-            let frame = start_frame + elapsed_secs * DEAFEN_FPS;
+            let frame = elapsed_secs.mul_add(DEAFEN_FPS, start_frame);
             (frame, frame, false)
         } else if let Some(hover_started_at) = self.hover_started_at.get() {
             let (hover_start, hover_end) = if self.deafen_toggle.on {
@@ -368,7 +368,7 @@ impl Widget for DeafenIconWidget {
             let hover_span = (hover_end - hover_start) / DEAFEN_FPS;
             let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
             let frame =
-                hover_start + hover_elapsed.min(hover_span) * DEAFEN_FPS;
+                f64::mul_add(hover_elapsed.min(hover_span), DEAFEN_FPS, hover_start);
             (frame, frame, false)
         } else {
             let resting = if self.deafen_toggle.on {
@@ -450,8 +450,7 @@ impl Widget for SettingsIconWidget {
                 let hover_span =
                     (SETTINGS_HOVER_END - SETTINGS_HOVER_START) / SETTINGS_FPS;
                 let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-                SETTINGS_HOVER_START
-                    + hover_elapsed.min(hover_span) * SETTINGS_FPS
+                f64::mul_add(hover_elapsed.min(hover_span), SETTINGS_FPS, SETTINGS_HOVER_START)
             }
             None => SETTINGS_HOVER_START,
         };
@@ -539,7 +538,7 @@ fn split_button(
         requiem_i18n::t!("voice-output-options")
     };
     let chevron = TooltipProps::default()
-        .text(label.to_string())
+        .text(label)
         .build(chevron);
 
     div()
@@ -711,7 +710,7 @@ pub fn build(
         Some(on_toggle_mute),
         mute_toggle.on,
         Kind::Input,
-        mute_tip.to_string(),
+        mute_tip,
     );
 
     let deafen_icon = DeafenIconWidget::new(deafen_toggle);
@@ -728,7 +727,7 @@ pub fn build(
         Some(on_toggle_deafen),
         deafen_toggle.on,
         Kind::Output,
-        deafen_tip.to_string(),
+        deafen_tip,
     );
 
     let settings_glyph = Node::new("span", SettingsIconWidget::new())
@@ -741,7 +740,7 @@ pub fn build(
         .build()
         .on_context_menu({
             let (user, avatar, fonts) =
-                (user.clone(), avatar_image.clone(), fonts.clone());
+                (user.clone(), avatar_image, fonts.clone());
             move |x: f32, y: f32| {
                 let (user, avatar, fonts) =
                     (user.clone(), avatar.clone(), fonts.clone());
@@ -755,12 +754,12 @@ pub fn build(
                         props = props.image(image.clone());
                     }
                     context_menus::settings_items(props.build())
-                })
+                });
             }
         })
         .child(settings_glyph);
     let settings_btn = TooltipProps::default()
-        .text(requiem_i18n::t!("voice-user-settings").to_string())
+        .text(requiem_i18n::t!("voice-user-settings"))
         .build(settings_btn);
 
     let panel = div()

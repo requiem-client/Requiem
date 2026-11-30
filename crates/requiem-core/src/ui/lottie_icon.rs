@@ -193,14 +193,12 @@ impl Widget for ToggleLottie {
             if self.on { m.hover_on } else { m.hover_off };
         let frame = match (in_transition, hovered) {
             (Some(secs), _) => {
-                (if self.on { m.to_on } else { m.to_off }) + secs * FPS
+                f64::mul_add(secs, FPS, (if self.on { m.to_on } else { m.to_off }))
             }
             (None, Some(at)) => {
-                hover_start
-                    + at.elapsed()
+                f64::mul_add(at.elapsed()
                         .as_secs_f64()
-                        .min((hover_end - hover_start) / FPS)
-                        * FPS
+                        .min((hover_end - hover_start) / FPS), FPS, hover_start)
             }
             (None, None) => hover_start,
         };
@@ -221,6 +219,7 @@ impl Widget for ToggleLottie {
     }
 }
 
+#[must_use]
 pub fn toggle(
     key: &'static str,
     markers: ToggleMarkers,
@@ -295,6 +294,7 @@ impl Widget for HoverLottie {
     }
 }
 
+#[must_use]
 pub fn hover(
     (asset, frames): (&'static str, f64),
     color: Color,

@@ -17,4 +17,4 @@ pub fn maybe_attach_console() {
 }
 
 #[cfg(not(all(windows, not(debug_assertions))))]
-pub fn maybe_attach_console() {}
+pub const fn maybe_attach_console() {}

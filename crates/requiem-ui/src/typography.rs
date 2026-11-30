@@ -74,6 +74,7 @@ variants! {
 }
 
 impl TextVariant {
+    #[must_use]
     pub fn line_height_for(size: f32) -> Option<f32> {
         if (size - size.round()).abs() > 0.01 {
             return None;

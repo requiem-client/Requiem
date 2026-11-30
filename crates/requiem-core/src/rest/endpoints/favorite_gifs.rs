@@ -44,12 +44,14 @@ pub struct FavoriteGifs {
 }
 
 impl FavoriteGifs {
+    #[must_use]
     pub fn sorted(&self) -> Vec<FavoriteGif> {
         let mut gifs = self.gifs.clone();
         gifs.sort_by_key(|a| Reverse(a.order));
         gifs
     }
 
+    #[must_use]
     pub fn contains(
         &self,
         url: &str,
@@ -119,6 +121,7 @@ pub async fn set_favorite_gifs(
     Ok(())
 }
 
+#[must_use]
 pub fn encode_frecency_favorites(favorites: &FavoriteGifs) -> Vec<u8> {
     let mut inner = Vec::new();
     for gif in &favorites.gifs {
@@ -142,6 +145,7 @@ pub fn encode_frecency_favorites(favorites: &FavoriteGifs) -> Vec<u8> {
     out
 }
 
+#[must_use]
 pub fn decode_frecency_favorites(buf: &[u8]) -> FavoriteGifs {
     let mut out = FavoriteGifs::default();
     let mut top = Reader::new(buf);
@@ -179,7 +183,7 @@ fn decode_entry(entry: &[u8]) -> Option<FavoriteGif> {
     while let Some((field, value)) = r.next() {
         match (field, value) {
             (1, Field::Bytes(b)) => {
-                url = Some(String::from_utf8_lossy(b).into_owned())
+                url = Some(String::from_utf8_lossy(b).into_owned());
             }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);
@@ -187,7 +191,7 @@ fn decode_entry(entry: &[u8]) -> Option<FavoriteGif> {
                     match (field, value) {
                         (1, Field::Varint(x)) => gif.format = x,
                         (2, Field::Bytes(b)) => {
-                            gif.src = String::from_utf8_lossy(b).into_owned()
+                            gif.src = String::from_utf8_lossy(b).into_owned();
                         }
                         (3, Field::Varint(x)) => gif.width = x as u32,
                         (4, Field::Varint(x)) => gif.height = x as u32,

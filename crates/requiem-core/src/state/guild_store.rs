@@ -29,12 +29,14 @@ impl Default for GuildStore {
 }
 
 impl GuildStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             list: signal(Vec::new()),
         }
     }
 
+    #[must_use]
     pub fn find(
         &self,
         id: Id<GuildMarker>,
@@ -47,6 +49,7 @@ impl GuildStore {
         })
     }
 
+    #[must_use]
     pub fn owner_of(
         &self,
         id: Id<GuildMarker>,
@@ -81,7 +84,7 @@ impl Store for GuildStore {
     ) {
         match action {
             Action::ConnectionOpen { guilds, .. } => {
-                guilds.iter().for_each(|g| self.add(g))
+                guilds.iter().for_each(|g| self.add(g));
             }
             Action::GuildCreate(data) => self.add(data),
 

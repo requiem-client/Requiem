@@ -12,6 +12,7 @@ const MAX_JUMBO_EMOJI: usize = 30;
 
 pub const JUMBO_SCALE: f32 = 3.0;
 
+#[must_use]
 pub fn resolver(
     images: &ImageCache,
     backend: &BackendConfig,
@@ -22,6 +23,7 @@ pub fn resolver(
     })
 }
 
+#[must_use]
 pub fn is_jumbo(content: &str) -> bool {
     let mut count = 0;
     let mut rest = content.trim();
@@ -55,6 +57,7 @@ pub fn is_jumbo(content: &str) -> bool {
     count > 0
 }
 
+#[must_use]
 pub fn flatten_custom_emoji(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;

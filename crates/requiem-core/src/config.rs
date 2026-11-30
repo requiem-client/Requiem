@@ -11,6 +11,7 @@ pub struct BackendConfig {
 }
 
 impl BackendConfig {
+    #[must_use]
     pub fn web_base_url(&self) -> String {
         self.rest_base_url
             .parse::<wreq::Uri>()
@@ -21,6 +22,7 @@ impl BackendConfig {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn avatar_url(
         &self,
         user_id: models::Id<marker::UserMarker>,
@@ -29,6 +31,7 @@ impl BackendConfig {
         self.avatar_url_sized(user_id, avatar_hash, 128)
     }
 
+    #[must_use]
     pub fn avatar_url_sized(
         &self,
         user_id: models::Id<marker::UserMarker>,
@@ -43,6 +46,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn guild_icon_url(
         &self,
         guild_id: models::Id<marker::GuildMarker>,
@@ -56,6 +60,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn guild_banner_url(
         &self,
         guild_id: models::Id<marker::GuildMarker>,
@@ -69,6 +74,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn banner_url(
         &self,
         user_id: models::Id<marker::UserMarker>,
@@ -82,6 +88,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn badge_icon_url(
         &self,
         icon_hash: &str,
@@ -93,6 +100,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn emoji_picture_url(
         &self,
         emoji_id: u64,
@@ -104,6 +112,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn animated_emoji_url(
         &self,
         emoji_id: u64,
@@ -115,6 +124,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn gif_emoji_url(
         &self,
         emoji_id: u64,
@@ -126,6 +136,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn role_icon_url(
         &self,
         role_id: models::Id<marker::RoleMarker>,
@@ -139,6 +150,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn guild_tag_badge_url(
         &self,
         guild_id: models::Id<marker::GuildMarker>,
@@ -152,6 +164,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn app_icon_url(
         &self,
         application_id: &str,
@@ -165,6 +178,7 @@ impl BackendConfig {
         )
     }
 
+    #[must_use]
     pub fn emoji_url(
         &self,
         emoji_id: u64,

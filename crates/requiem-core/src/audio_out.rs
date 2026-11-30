@@ -471,11 +471,11 @@ mod fallback {
             })
         }
 
-        pub fn rate(&self) -> u32 {
+        pub const fn rate(&self) -> u32 {
             self.config.sample_rate.0
         }
 
-        pub fn channels(&self) -> u16 {
+        pub const fn channels(&self) -> u16 {
             self.config.channels
         }
 

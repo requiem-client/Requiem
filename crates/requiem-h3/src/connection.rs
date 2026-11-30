@@ -229,10 +229,12 @@ impl Connection {
         })
     }
 
+    #[must_use]
     pub fn is_alive(&self) -> bool {
         self.alive.load(Ordering::Acquire) && !self.commands.is_closed()
     }
 
+    #[must_use]
     pub fn zero_rtt(&self) -> Option<Option<bool>> {
         match self.early_state.load(Ordering::Acquire) {
             0 => None,
@@ -242,6 +244,7 @@ impl Connection {
         }
     }
 
+    #[must_use]
     pub fn peer_settings(&self) -> Option<Vec<(u64, u64)>> {
         self.settings
             .lock()
@@ -249,6 +252,7 @@ impl Connection {
             .clone()
     }
 
+    #[must_use]
     pub fn is_confirmed(&self) -> bool {
         self.confirmed.load(Ordering::Acquire)
     }
@@ -441,8 +445,8 @@ impl Task {
             while let Ok(command) = self.commands.try_recv() {
                 self.handle(command);
             }
-            if self.connected {
-                if let Some((store, host)) = &self.rtt_sink {
+            if self.connected
+                && let Some((store, host)) = &self.rtt_sink {
                     let rtt = self.driver.conn.rtt();
                     if rtt
                         .as_micros()
@@ -454,7 +458,6 @@ impl Task {
                         store.set_rtt(host, rtt);
                     }
                 }
-            }
             for event in self.driver.process()? {
                 match event {
                     Event::ConnectionLost { reason } => {

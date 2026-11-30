@@ -81,14 +81,17 @@ fn tile_image(index: usize) -> Option<Image> {
     })
 }
 
+#[must_use]
 pub fn tile(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     super::requiem_emoji::tile(emoji)
 }
 
+#[must_use]
 pub fn exact_tile(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     super::requiem_emoji::tile_exact(emoji)
 }
 
+#[must_use]
 pub fn bundled_tile(emoji: &str) -> Option<(Image, (f32, f32, f32, f32))> {
     let &(col, row) = lookup().get(emoji)?;
     let image = tile_image(row as usize * GRID_COLS + col as usize)?;

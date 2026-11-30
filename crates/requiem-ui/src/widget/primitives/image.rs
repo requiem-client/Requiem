@@ -49,7 +49,8 @@ pub struct ImageWidget {
 }
 
 impl ImageWidget {
-    pub fn new(image: Option<Image>) -> Self {
+    #[must_use]
+    pub const fn new(image: Option<Image>) -> Self {
         Self {
             image,
             src_rect: None,
@@ -59,7 +60,8 @@ impl ImageWidget {
         }
     }
 
-    pub fn with_src_rect(
+    #[must_use]
+    pub const fn with_src_rect(
         mut self,
         x: f32,
         y: f32,
@@ -70,18 +72,21 @@ impl ImageWidget {
         self
     }
 
-    pub fn with_cover(mut self) -> Self {
+    #[must_use]
+    pub const fn with_cover(mut self) -> Self {
         self.cover = true;
         self
     }
 
-    pub fn with_cover_centered(mut self) -> Self {
+    #[must_use]
+    pub const fn with_cover_centered(mut self) -> Self {
         self.cover = true;
         self.cover_centered = true;
         self
     }
 
-    pub fn with_intrinsic_size(
+    #[must_use]
+    pub const fn with_intrinsic_size(
         mut self,
         width: f32,
         height: f32,
@@ -180,6 +185,7 @@ const SCALED_CACHE_BYTE_LIMIT: usize = 64 * 1024 * 1024;
 
 const RESIZE_SIZE_STEP: i32 = 128;
 
+#[must_use]
 pub fn scaled_cache_stats() -> (usize, usize) {
     SCALED_CACHE.with(|cache| {
         cache
@@ -302,7 +308,7 @@ pub fn draw_image_filtered(
                                 + made.width() as usize
                                     * made.height() as usize
                                     * 4,
-                        )
+                        );
                     });
                 }
                 made

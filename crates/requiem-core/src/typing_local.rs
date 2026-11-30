@@ -40,11 +40,10 @@ impl LocalTyping {
             self.state = None;
         }
         let next_send = TYPING_TIMEOUT.mul_f64(0.8);
-        if let Some(s) = &self.state {
-            if s.pending || s.prev_send + next_send > now {
+        if let Some(s) = &self.state
+            && (s.pending || s.prev_send + next_send > now) {
                 return None;
             }
-        }
 
         let recent = self
             .state
@@ -58,7 +57,7 @@ impl LocalTyping {
         Some(if recent { DELAY_LOCAL } else { Duration::ZERO })
     }
 
-    pub fn fire(
+    pub const fn fire(
         &mut self,
         channel: u64,
     ) -> bool {
@@ -85,6 +84,7 @@ impl LocalTyping {
     }
 }
 
+#[must_use]
 pub fn is_reaction_text(text: &str) -> bool {
     let Some(rest) = text.strip_prefix('+') else {
         return false;
@@ -102,6 +102,7 @@ pub fn is_reaction_text(text: &str) -> bool {
     rest.is_empty()
 }
 
+#[must_use]
 pub fn is_meaningful_change(
     previous: &str,
     text: &str,
@@ -139,15 +140,14 @@ pub fn composer_changed(
     if is_meaningful_change(previous, text, first_change) {
         if let Some(delay) = with(|t| t.start(channel, Instant::now())) {
             timer::set_timeout(delay, move || {
-                if with(|t| t.fire(channel)) {
-                    if let Some(tx) = POSTS
+                if with(|t| t.fire(channel))
+                    && let Some(tx) = POSTS
                         .lock()
                         .unwrap_or_else(|e| e.into_inner())
                         .as_ref()
                     {
                         let _ = tx.send(channel);
                     }
-                }
             });
         }
     } else if text.is_empty() {

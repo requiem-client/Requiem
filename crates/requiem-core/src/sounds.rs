@@ -35,79 +35,82 @@ pub enum Sound {
 }
 
 impl Sound {
-    pub const ALL: [Sound; 26] = [
-        Sound::Message,
-        Sound::Message3,
-        Sound::Mention,
-        Sound::Mute,
-        Sound::Unmute,
-        Sound::Deafen,
-        Sound::Undeafen,
-        Sound::Disconnect,
-        Sound::Reconnect,
-        Sound::PttStart,
-        Sound::PttStop,
-        Sound::UserJoin,
-        Sound::UserLeave,
-        Sound::UserMoved,
-        Sound::CallCalling,
-        Sound::CallRinging,
-        Sound::StreamStarted,
-        Sound::StreamEnded,
-        Sound::StreamUserJoined,
-        Sound::StreamUserLeft,
-        Sound::CameraOn,
-        Sound::CameraOff,
-        Sound::ActivityLaunch,
-        Sound::ActivityEnd,
-        Sound::ActivityUserJoin,
-        Sound::ActivityUserLeft,
+    pub const ALL: [Self; 26] = [
+        Self::Message,
+        Self::Message3,
+        Self::Mention,
+        Self::Mute,
+        Self::Unmute,
+        Self::Deafen,
+        Self::Undeafen,
+        Self::Disconnect,
+        Self::Reconnect,
+        Self::PttStart,
+        Self::PttStop,
+        Self::UserJoin,
+        Self::UserLeave,
+        Self::UserMoved,
+        Self::CallCalling,
+        Self::CallRinging,
+        Self::StreamStarted,
+        Self::StreamEnded,
+        Self::StreamUserJoined,
+        Self::StreamUserLeft,
+        Self::CameraOn,
+        Self::CameraOff,
+        Self::ActivityLaunch,
+        Self::ActivityEnd,
+        Self::ActivityUserJoin,
+        Self::ActivityUserLeft,
     ];
 
+    #[must_use]
     pub const fn asset(self) -> &'static str {
         match self {
-            Sound::Message => "sound/message1",
-            Sound::Message3 => "sound/message3",
-            Sound::Mention => "sound/mention1",
-            Sound::Mute => "sound/mute",
-            Sound::Unmute => "sound/unmute",
-            Sound::Deafen => "sound/deafen",
-            Sound::Undeafen => "sound/undeafen",
-            Sound::Disconnect => "sound/disconnect",
-            Sound::Reconnect => "sound/reconnect",
-            Sound::PttStart => "sound/ptt_start",
-            Sound::PttStop => "sound/ptt_stop",
-            Sound::UserJoin => "sound/user_join",
-            Sound::UserLeave => "sound/user_leave",
-            Sound::UserMoved => "sound/user_moved",
-            Sound::CallCalling => "sound/call_calling",
-            Sound::CallRinging => "sound/call_ringing",
-            Sound::StreamStarted => "sound/stream_started",
-            Sound::StreamEnded => "sound/stream_ended",
-            Sound::StreamUserJoined => "sound/stream_user_joined",
-            Sound::StreamUserLeft => "sound/stream_user_left",
-            Sound::CameraOn => "sound/camera_on",
-            Sound::CameraOff => "sound/camera_off",
-            Sound::ActivityLaunch => "sound/activity_launch",
-            Sound::ActivityEnd => "sound/activity_end",
-            Sound::ActivityUserJoin => "sound/activity_user_join",
-            Sound::ActivityUserLeft => "sound/activity_user_left",
+            Self::Message => "sound/message1",
+            Self::Message3 => "sound/message3",
+            Self::Mention => "sound/mention1",
+            Self::Mute => "sound/mute",
+            Self::Unmute => "sound/unmute",
+            Self::Deafen => "sound/deafen",
+            Self::Undeafen => "sound/undeafen",
+            Self::Disconnect => "sound/disconnect",
+            Self::Reconnect => "sound/reconnect",
+            Self::PttStart => "sound/ptt_start",
+            Self::PttStop => "sound/ptt_stop",
+            Self::UserJoin => "sound/user_join",
+            Self::UserLeave => "sound/user_leave",
+            Self::UserMoved => "sound/user_moved",
+            Self::CallCalling => "sound/call_calling",
+            Self::CallRinging => "sound/call_ringing",
+            Self::StreamStarted => "sound/stream_started",
+            Self::StreamEnded => "sound/stream_ended",
+            Self::StreamUserJoined => "sound/stream_user_joined",
+            Self::StreamUserLeft => "sound/stream_user_left",
+            Self::CameraOn => "sound/camera_on",
+            Self::CameraOff => "sound/camera_off",
+            Self::ActivityLaunch => "sound/activity_launch",
+            Self::ActivityEnd => "sound/activity_end",
+            Self::ActivityUserJoin => "sound/activity_user_join",
+            Self::ActivityUserLeft => "sound/activity_user_left",
         }
     }
 
+    #[must_use]
     pub fn id(self) -> &'static str {
         match self {
-            Sound::Message => "message1",
-            Sound::Message3 => "message3",
-            Sound::Mention => "mention1",
+            Self::Message => "message1",
+            Self::Message3 => "message3",
+            Self::Mention => "mention1",
             other => other
                 .asset()
                 .trim_start_matches("sound/"),
         }
     }
 
-    pub fn from_id(id: &str) -> Option<Sound> {
-        Sound::ALL
+    #[must_use]
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL
             .into_iter()
             .find(|s| s.id() == id)
     }
@@ -167,7 +170,7 @@ fn convert(
         let (i, t) = (position as usize, (position - position.floor()) as f32);
         for c in 0..channels {
             let (a, b) = (sample(i, c), sample(i + 1, c));
-            out.push(a + (b - a) * t);
+            out.push(f32::mul_add((b - a), t, a));
         }
     }
     out

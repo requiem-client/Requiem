@@ -69,6 +69,7 @@ pub fn close(signal: &Signal<PluginInstallState>) {
     signal.update(|state| state.open = state.open.set(false));
 }
 
+#[must_use]
 pub fn build(
     state: &PluginInstallState,
     signal: &Signal<PluginInstallState>,

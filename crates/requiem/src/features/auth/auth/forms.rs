@@ -94,7 +94,7 @@ fn login(
     let register = {
         let state = state.clone();
         TextLinkProps::new(requiem_i18n::t!("forms-register"), move || {
-            state.switch_screen(Screen::Register)
+            state.switch_screen(Screen::Register);
         })
         .small(true)
         .build()
@@ -278,7 +278,7 @@ fn dob_select(
     let dob_open = state.dob_open.clone();
     let toggle = move || {
         dob_open
-            .update(|o| *o = if *o == Some(part) { None } else { Some(part) })
+            .update(|o| *o = if *o == Some(part) { None } else { Some(part) });
     };
     let (dob_signal, dob_open) = (state.dob.clone(), state.dob_open.clone());
     let pick = move |value: String| {
@@ -342,7 +342,7 @@ fn register(
     let consent = state.consent.clone();
     let consent_box =
         CheckboxProps::new(state.consent.get(), move |on: bool| {
-            consent.update(|t| *t = t.set(on))
+            consent.update(|t| *t = t.set(on));
         })
         .content(consent_line)
         .build()

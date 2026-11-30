@@ -52,7 +52,7 @@ pub struct OnChange(pub Option<Box<dyn FnMut(&str)>>);
 
 impl<F: FnMut(&str) + 'static> From<F> for OnChange {
     fn from(f: F) -> Self {
-        OnChange(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -62,7 +62,7 @@ pub struct OnSubmit(pub Option<Box<dyn FnMut(String)>>);
 
 impl<F: FnMut(String) + 'static> From<F> for OnSubmit {
     fn from(f: F) -> Self {
-        OnSubmit(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -72,7 +72,7 @@ pub struct OnFocusChange(pub Option<Box<dyn FnMut(bool)>>);
 
 impl<F: FnMut(bool) + 'static> From<F> for OnFocusChange {
     fn from(f: F) -> Self {
-        OnFocusChange(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -86,7 +86,7 @@ impl<F: FnMut(event::NamedKey, bool, &str) -> bool + 'static> From<F>
     for KeyHook
 {
     fn from(f: F) -> Self {
-        KeyHook(Some(Box::new(f)))
+        Self(Some(Box::new(f)))
     }
 }
 
@@ -190,6 +190,7 @@ pub struct TextInputProps {
 }
 
 impl TextInputProps {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             font_size: 16.0,
@@ -248,15 +249,18 @@ crate::builder_fields!(TextInputProps {
 });
 
 impl TextInputProps {
+    #[must_use]
     pub fn build(self) -> Node {
         text_input(self)
     }
 
+    #[must_use]
     pub fn build_area(self) -> Node {
         text_area(self)
     }
 }
 
+#[must_use]
 pub fn text_input(props: TextInputProps) -> Node {
     let TextInputProps {
         text: initial_text,
@@ -513,7 +517,7 @@ pub fn text_input(props: TextInputProps) -> Node {
                 content: helper,
                 size: 12.0,
                 color: TEXT_SECONDARY,
-                fonts: Some(fonts.clone()),
+                fonts: Some(fonts),
                 ..Default::default()
             }));
         }
@@ -614,6 +618,7 @@ impl Widget for CharCountWidget {
     }
 }
 
+#[must_use]
 pub fn text_area(props: TextInputProps) -> Node {
     text_input(TextInputProps {
         multiline: true,

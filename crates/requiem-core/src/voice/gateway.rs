@@ -398,7 +398,7 @@ async fn run_inner(
                     Some(Ok(WsMessage::Close(frame))) => {
                         let code = frame.as_ref().map(|f| u16::from(f.code.clone()));
                         let reason = frame.as_ref().map(|f| f.reason.as_str().to_string());
-                        log::info!("voice: gateway closed by server: code {:?} reason {:?}", code, reason);
+                        log::info!("voice: gateway closed by server: code {code:?} reason {reason:?}");
                         let _ = event_tx.send(VoiceEvent::Closed { code });
                         return Err(GatewayError::Closed);
                     }
@@ -441,8 +441,7 @@ fn identify_payload(config: &VoiceGatewayConfig) -> Value {
 fn unix_millis() -> u64 {
     SystemTime::now()
         .duration_since(std_time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_millis() as u64)
 }
 
 fn heartbeat_payload(
@@ -451,7 +450,7 @@ fn heartbeat_payload(
     last_seq: Option<u64>,
 ) -> Value {
     if version >= 8 {
-        json!({ "t": t, "seq_ack": last_seq.map(|seq| seq as i64).unwrap_or(-1) })
+        json!({ "t": t, "seq_ack": last_seq.map_or(-1, |seq| seq as i64) })
     } else {
         json!(t)
     }
@@ -570,8 +569,8 @@ fn handle_text(
             }
         }
         opcodes::recv::VIDEO => {
-            if let Ok(w) = serde_json::from_value::<opcodes::Video>(d) {
-                if let Some(user_id) = w.user_id {
+            if let Ok(w) = serde_json::from_value::<opcodes::Video>(d)
+                && let Some(user_id) = w.user_id {
                     let _ = tx.send(VoiceEvent::Video {
                         user_id: user_id.get(),
                         audio_ssrc: w.audio_ssrc,
@@ -579,7 +578,6 @@ fn handle_text(
                         rtx_ssrc: w.rtx_ssrc,
                     });
                 }
-            }
         }
         opcodes::recv::SESSION_UPDATE => {
             if let Ok(w) = serde_json::from_value::<opcodes::SessionUpdate>(d) {
@@ -677,7 +675,7 @@ fn note_seq(
     }
 }
 
-fn opcode_name(op: u8) -> &'static str {
+const fn opcode_name(op: u8) -> &'static str {
     match op {
         opcodes::recv::READY => "READY",
         opcodes::recv::HEARTBEAT => "HEARTBEAT",
@@ -704,14 +702,12 @@ fn opcode_name(op: u8) -> &'static str {
 
 fn keys_of(value: &Value) -> String {
     value
-        .as_object()
-        .map(|map| {
+        .as_object().map_or_else(|| value.to_string(), |map| {
             map.keys()
                 .map(String::as_str)
                 .collect::<Vec<_>>()
                 .join(",")
         })
-        .unwrap_or_else(|| value.to_string())
 }
 
 async fn send_json<S>(

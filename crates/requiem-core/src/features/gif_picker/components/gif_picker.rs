@@ -87,6 +87,7 @@ pub struct GifPickerSignals {
 }
 
 impl GifPickerSignals {
+    #[must_use]
     pub fn inert() -> Self {
         Self {
             search: signal(String::new()),
@@ -112,6 +113,7 @@ pub struct GifPickerState {
 }
 
 impl GifPickerState {
+    #[must_use]
     pub fn inert() -> Self {
         Self {
             signals: GifPickerSignals::inert(),

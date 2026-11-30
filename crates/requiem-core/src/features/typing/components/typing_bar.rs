@@ -76,9 +76,9 @@ impl Widget for TypingDotsWidget {
         paint.set_anti_alias(true);
         paint.set_color(TEXT_STRONG);
         for dot in 0..3 {
-            let phase = (seconds / PERIOD - dot as f32 * STAGGER) * consts::TAU;
-            let radius = 2.8 + 0.7 * (0.5 + 0.5 * phase.sin());
-            let cx = rect.x + 3.5 + dot as f32 * 8.75;
+            let phase = (dot as f32).mul_add(-STAGGER, seconds / PERIOD) * consts::TAU;
+            let radius = 0.7f32.mul_add(0.5f32.mul_add(phase.sin(), 0.5), 2.8);
+            let cx = (dot as f32).mul_add(8.75, rect.x + 3.5);
             canvas.draw_circle(
                 (cx, rect.y + rect.height / 2.0),
                 radius,
@@ -139,6 +139,7 @@ impl Widget for FadeWidget {
 /// Discord's `form::before`: an 8px strip over the top of the composer, from
 /// transparent to the chat background, painted behind the composer box. Messages
 /// scroll beneath it, so they dissolve instead of ending on a hard edge.
+#[must_use]
 pub fn fade() -> Node {
     let widget = FadeWidget {
         token: "background-base-low",
@@ -237,6 +238,7 @@ fn sentence(names: &[String]) -> Vec<(String, bool)> {
 
 /// The strip above the composer. It keeps its height when nobody is typing so the composer
 /// doesn't move.
+#[must_use]
 pub fn build(
     state: &AppState,
     channel_id: Id<ChannelMarker>,

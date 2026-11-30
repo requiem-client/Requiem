@@ -121,6 +121,7 @@ pub fn mount(
     section(tree, parent, move || thread_browser::layer(&env()))
 }
 
+#[must_use]
 pub fn env() -> Option<HomeEnv> {
     ENV.with(|factory| factory.borrow().clone())
         .map(|factory| factory())
@@ -141,7 +142,7 @@ pub fn open_create(
             guild_id,
             channel_id,
             message_id,
-        })
+        });
     });
     NAME.with(|name| name.set(String::new()));
     MESSAGE.with(|message| message.set(String::new()));
@@ -312,7 +313,7 @@ fn create_sidebar() -> Node {
         .multiline(true)
         .max_length(2000usize)
         .on_change(|text: &str| {
-            MESSAGE.with(|message| message.set(text.to_string()))
+            MESSAGE.with(|message| message.set(text.to_string()));
         })
         .build()
         .class(cls::FIRST_MESSAGE);
@@ -399,7 +400,7 @@ fn patch(
         move |result| match result {
             Ok(thread) => state.channels.upsert(thread, false),
             Err(_) => {
-                menu::notify_failure(&requiem_i18n::t!("threads-update-failed"))
+                menu::notify_failure(&requiem_i18n::t!("threads-update-failed"));
             }
         },
     );
@@ -413,6 +414,7 @@ pub fn set_archived(
     patch(thread_id, json!({ "archived": archived, "locked": locked }));
 }
 
+#[must_use]
 pub fn menu_items(
     state: &state::AppState,
     channel: &Channel,
@@ -477,13 +479,14 @@ pub fn menu_items(
             menu::copy_with_toast(
                 copied.clone(),
                 &requiem_i18n::t!("context-menus-id-copied"),
-            )
+            );
         },
     ));
     let _ = locked;
     items
 }
 
+#[must_use]
 pub fn thread_banner(channel: &Channel) -> Option<Node> {
     let metadata = channel.thread_metadata.as_ref()?;
     if !metadata.archived && !metadata.locked {
@@ -498,6 +501,7 @@ pub fn thread_banner(channel: &Channel) -> Option<Node> {
     Some(div().style("padding: 12px 16px; background-color: var(--background-surface-higher); border-radius: 8px;").child(TextProps::styled(text, TextVariant::TEXT_SM_MEDIUM).color(colors::TEXT_DEFAULT).build()))
 }
 
+#[must_use]
 pub fn parent_breadcrumb(
     state: &state::AppState,
     channel: &Channel,
@@ -529,6 +533,7 @@ pub fn parent_breadcrumb(
     )
 }
 
+#[must_use]
 pub fn system_icon(color: skia_safe::Color) -> Node {
     div()
         .class(pins_cls::SYSTEM_ICON_SLOT)
@@ -575,7 +580,7 @@ pub fn system_body(
     let on_link: Rc<dyn Fn(&str, AbsoluteRect)> =
         Rc::new(move |url: &str, link: AbsoluteRect| match url {
             USER => {
-                profile_popout::toggle_for(row_id, Some(author), link, &popout)
+                profile_popout::toggle_for(row_id, Some(author), link, &popout);
             }
             THREAD => {
                 if let (Some(thread_id), Some(env)) = (thread_id, env()) {
@@ -709,7 +714,7 @@ fn message_count_label(thread: &Channel) -> String {
     const COUNT_TRACKED_SINCE: u64 = 992_549_565_104_128_000;
     let count = thread.message_count;
     if count == 0 {
-        return requiem_i18n::t!("threads-see-thread").to_string();
+        return requiem_i18n::t!("threads-see-thread");
     }
     let shown = if count >= 50 && thread.id.get() <= COUNT_TRACKED_SINCE {
         "50+".to_string()
@@ -719,13 +724,14 @@ fn message_count_label(thread: &Channel) -> String {
         count.to_string()
     };
     if shown == "1" {
-        requiem_i18n::t!("threads-one-message").to_string()
+        requiem_i18n::t!("threads-one-message")
     } else {
-        requiem_i18n::t!("threads-messages", count = shown).to_string()
+        requiem_i18n::t!("threads-messages", count = shown)
     }
 }
 
 /// When the thread was last active: its newest message, else its creation.
+#[must_use]
 pub fn last_activity_ms(
     state: &state::AppState,
     thread: &Channel,
@@ -749,25 +755,25 @@ pub fn last_activity_ms(
 }
 
 /// Discord's short relative time ("5m ago", "3d ago").
+#[must_use]
 pub fn ago(unix_ms: i64) -> String {
     let seconds = (time::now_ms() as i64 - unix_ms).max(0) / 1000;
     match seconds {
         s if s < 3_600 => {
             requiem_i18n::t!("threads-ago-minutes", count = (s / 60).max(1))
-                .to_string()
+                
         }
         s if s < 86_400 => {
-            requiem_i18n::t!("threads-ago-hours", count = s / 3_600).to_string()
+            requiem_i18n::t!("threads-ago-hours", count = s / 3_600)
         }
         s if s < 2_592_000 => {
-            requiem_i18n::t!("threads-ago-days", count = s / 86_400).to_string()
+            requiem_i18n::t!("threads-ago-days", count = s / 86_400)
         }
         s if s < 31_104_000 => {
-            requiem_i18n::t!("threads-ago-months").to_string()
+            requiem_i18n::t!("threads-ago-months")
         }
         _ => chrono::DateTime::from_timestamp_millis(unix_ms)
-            .map(|time| time::date_long(&time.with_timezone(&chrono::Local)))
-            .unwrap_or_default(),
+            .map_or_default(|time| time::date_long(&time.with_timezone(&chrono::Local))),
     }
 }
 
@@ -794,12 +800,12 @@ fn card_bottom_line(
     };
     if thread.is_archived_thread() {
         return line.child(text(
-            requiem_i18n::t!("threads-card-no-recent").to_string(),
+            requiem_i18n::t!("threads-card-no-recent"),
         ));
     }
     if thread.message_count == 0 {
         return line
-            .child(text(requiem_i18n::t!("threads-card-empty").to_string()));
+            .child(text(requiem_i18n::t!("threads-card-empty")));
     }
     match env
         .state
@@ -808,7 +814,7 @@ fn card_bottom_line(
         .last()
     {
         None => line
-            .child(text(requiem_i18n::t!("threads-card-no-recent").to_string()))
+            .child(text(requiem_i18n::t!("threads-card-no-recent")))
             .child(time()),
         Some(latest) => line
             .child(recent_message(env, thread, latest))
@@ -838,8 +844,7 @@ pub fn recent_message(
     }
     let roles = thread
         .guild_id
-        .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
-        .unwrap_or_default();
+        .map_or_default(|guild_id| author_style::guild_roles(&env.state, guild_id));
     let style =
         author_style::resolve(&env.state, &roles, thread.guild_id, &author);
     let name = author_style::name_node(

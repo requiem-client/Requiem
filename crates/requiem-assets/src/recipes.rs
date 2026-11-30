@@ -98,6 +98,7 @@ fn pinned(
     }
 }
 
+#[must_use]
 pub fn icons() -> Vec<Recipe> {
     vec![
         icon("icon/AccessibilityIcon", "AccessibilityIcon"),
@@ -321,6 +322,7 @@ pub fn icons() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn fonts() -> Vec<Recipe> {
     vec![
         font("font/ggsans", "gg sans", 400, false),
@@ -338,6 +340,7 @@ pub fn fonts() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn lottie_animations() -> Vec<Recipe> {
     vec![
         lottie("lottie/mic", "Lottie_HoverOnOff_Microphone"),
@@ -355,6 +358,7 @@ pub fn lottie_animations() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn file_icons() -> Vec<Recipe> {
     vec![
         context_file("file_icon/acrobat", "icon-file-acrobat.svg"),
@@ -374,6 +378,7 @@ pub fn file_icons() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn sounds() -> Vec<Recipe> {
     vec![
         context_file("sound/message1", "message1.mp3"),
@@ -405,6 +410,7 @@ pub fn sounds() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn pinned_files() -> Vec<Recipe> {
     vec![
         pinned("connection_icon/steam", "b68f2f4df4af9085.png"),
@@ -538,10 +544,12 @@ fn shapes() -> Vec<Recipe> {
     ]
 }
 
+#[must_use]
 pub fn videos() -> Vec<Recipe> {
     vec![defaulted("video/app_spinner", "webmDark")]
 }
 
+#[must_use]
 pub fn all() -> Vec<Recipe> {
     let mut all = icons();
     all.extend(videos());

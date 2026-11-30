@@ -89,7 +89,7 @@ impl HostServices for Services {
     }
 }
 
-fn item(message: MessageData) -> IncomingItem {
+const fn item(message: MessageData) -> IncomingItem {
     IncomingItem {
         message,
         previous: None,

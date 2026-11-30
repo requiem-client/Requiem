@@ -194,7 +194,7 @@ impl State {
             let described = match ty {
                 0 => {
                     if self.original_dcid.is_none() {
-                        self.original_dcid = Some(dcid.clone());
+                        self.original_dcid = Some(dcid);
                     }
                     let keys = initial_keys(
                         &ConnectionId::new(

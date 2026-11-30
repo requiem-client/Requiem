@@ -80,6 +80,7 @@ fn now_ms() -> u64 {
     epoch().elapsed().as_millis() as u64
 }
 
+#[must_use]
 pub fn level_db(frame: &[f32]) -> f32 {
     let energy =
         frame.iter().map(|s| s * s).sum::<f32>() / frame.len().max(1) as f32;
@@ -142,6 +143,7 @@ impl Default for CapturePipeline {
 }
 
 impl CapturePipeline {
+    #[must_use]
     pub fn new() -> Self {
         let mut pipeline = Self {
             settings: VoiceSettings::default(),
@@ -191,7 +193,7 @@ impl CapturePipeline {
         self.settings = settings;
     }
 
-    pub fn settings(&self) -> &VoiceSettings {
+    pub const fn settings(&self) -> &VoiceSettings {
         &self.settings
     }
 
@@ -259,7 +261,7 @@ impl CapturePipeline {
         let options = &self.settings.mode_options;
         let voiced = if options.auto_threshold {
             if level < self.floor_db {
-                self.floor_db = self.floor_db * 0.8 + level * 0.2;
+                self.floor_db = level.mul_add(0.2, self.floor_db * 0.8);
             } else {
                 self.floor_db = (self.floor_db + 0.03).min(level);
             }

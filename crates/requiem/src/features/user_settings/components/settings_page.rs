@@ -42,6 +42,7 @@ use requiem_ui::{
 
 use crate::shell::classes::settings_page as cls;
 
+#[must_use]
 pub fn rich(
     content: String,
     on_link: Option<Rc<dyn Fn(&str)>>,
@@ -59,14 +60,17 @@ pub fn rich(
     components::message_text(props)
 }
 
+#[must_use]
 pub fn plain(text: String) -> Option<Node> {
     Some(rich(text, None))
 }
 
+#[must_use]
 pub fn setting(node: Node) -> Node {
     div().class(cls::SETTING).child(node)
 }
 
+#[must_use]
 pub fn category(
     title: Option<String>,
     rows: Vec<Node>,
@@ -84,10 +88,12 @@ pub fn category(
     block.child(div().class(cls::ROWS).children(rows))
 }
 
+#[must_use]
 pub fn divider() -> Node {
     div().class(cls::DIVIDER)
 }
 
+#[must_use]
 pub fn fieldset(
     legend: Vec<Node>,
     rows: Vec<Node>,
@@ -130,6 +136,7 @@ pub fn related(
     ])
 }
 
+#[must_use]
 pub fn panel(categories: Vec<Node>) -> Node {
     let mut children = Vec::with_capacity(categories.len() * 2);
     for (i, category) in categories.into_iter().enumerate() {
@@ -143,6 +150,7 @@ pub fn panel(categories: Vec<Node>) -> Node {
         .children(children)
 }
 
+#[must_use]
 pub fn page_container(content: Node) -> Node {
     div().class(cls::PANEL).child(content)
 }
@@ -186,8 +194,9 @@ fn content_span(
 }
 
 impl Anchors {
-    pub fn leak(count: usize) -> &'static Anchors {
-        Box::leak(Box::new(Anchors {
+    #[must_use]
+    pub fn leak(count: usize) -> &'static Self {
+        Box::leak(Box::new(Self {
             container: signal(Default::default()),
             categories: (0..count)
                 .map(|_| signal(Default::default()))
@@ -232,7 +241,7 @@ impl Anchors {
     }
 
     fn identity(&self) -> String {
-        format!("settings-anchors-{:p}", self)
+        format!("settings-anchors-{self:p}")
     }
 
     fn refresh_snapshot(&self) {
@@ -297,11 +306,10 @@ impl Anchors {
         } else {
             visible.first()
         };
-        if let Some(&active) = active {
-            if self.active.peek() != active {
+        if let Some(&active) = active
+            && self.active.peek() != active {
                 self.active.set(active);
             }
-        }
     }
 
     pub fn scroll_view(
@@ -312,7 +320,7 @@ impl Anchors {
         components::ScrollViewProps {
             initial_offset_y: self.offset.get(),
             on_scroll: (move |offset: f32, max: f32| {
-                self.note_scroll(offset, max)
+                self.note_scroll(offset, max);
             })
             .into(),
             ..Default::default()

@@ -9,6 +9,7 @@ use crate::{
     },
 };
 
+#[must_use]
 pub fn status_indicator(status: PresenceStatus) -> Node {
     let class = match status {
         PresenceStatus::Online => status::ONLINE,

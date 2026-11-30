@@ -162,6 +162,7 @@ impl Widget for FlowerBadge {
     }
 }
 
+#[must_use]
 pub fn verified_badge() -> Node {
     let check =
         Path::from_svg(Icon::Named("shape/badge_check").path()).map(|_| {
@@ -215,6 +216,7 @@ impl Widget for PartnerMark {
     }
 }
 
+#[must_use]
 pub fn partnered_badge() -> Node {
     div()
         .class(cls::BADGE)
@@ -323,8 +325,8 @@ pub fn build(
 
     let _ = THREAD_RELEVANCE.with(Signal::get);
     let mut relevance_deadlines = Vec::new();
-    if let Some(guild) = guild {
-        if let Some(channels) = channels_by_guild.get(&guild.id) {
+    if let Some(guild) = guild
+        && let Some(channels) = channels_by_guild.get(&guild.id) {
             let viewable =
                 |c: &&Channel| state.can(c, Permissions::VIEW_CHANNEL);
             let can_manage = state
@@ -419,7 +421,7 @@ pub fn build(
                             channel_sidebar::CATEGORY_ADD.to_string(),
                         ])
                         .on_click(move || {
-                            create_channel::open(guild_id, Some(category_id))
+                            create_channel::open(guild_id, Some(category_id));
                         })
                         .build()
                         .child(
@@ -472,7 +474,6 @@ pub fn build(
                 }
             }
         }
-    }
 
     schedule_relevance_check(&relevance_deadlines);
     tree.mount(sidebar_id, sidebar_resize::handle());
@@ -497,7 +498,7 @@ fn guild_header(
                 div().class(cls::GUILD_HEADER).child(
                     TextProps::styled(
                         requiem_i18n::t!("channel-sidebar-no-server-selected")
-                            .to_string(),
+                            ,
                         TextVariant::TEXT_MD_SEMIBOLD,
                     )
                     .color(TEXT_STRONG)
@@ -607,7 +608,7 @@ fn guild_header(
                 .variant(ButtonVariant::Bare)
                 .extra_classes(vec![cls::GUILD_INVITE.to_string()])
                 .on_click(move || {
-                    invite_modal::open(invite_guild, location::HEADER_BUTTON)
+                    invite_modal::open(invite_guild, location::HEADER_BUTTON);
                 })
                 .build()
                 .child(
@@ -622,7 +623,7 @@ fn guild_header(
                 if hover.peek() != inside {
                     hover.set(inside);
                 }
-            })
+            });
         })),
     )
     .class(cls::GUILD_HEADER);
@@ -810,7 +811,7 @@ impl Widget for HeaderLayerWidget {
                     HEADER_HEIGHT + 1.0,
                 );
                 backdrop_blur(canvas, glass_area, 30.0, glass);
-                let dim = 1.0 - (0.75 + 0.25 * value);
+                let dim = 1.0 - 0.25f32.mul_add(value, 0.75);
                 if dim > 0.0 && glass > 0.0 {
                     let mut shade = Paint::default();
                     shade.set_color(Color::from_argb(
@@ -1294,7 +1295,7 @@ fn add_channel_row(
                                 cls::CHANNEL_ROW_INVITE.to_string(),
                             ])
                             .on_click(move || {
-                                invite_modal::open_channel(guild_id, channel_id)
+                                invite_modal::open_channel(guild_id, channel_id);
                             })
                             .build()
                             .child(

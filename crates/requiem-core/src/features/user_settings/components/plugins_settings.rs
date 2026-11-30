@@ -61,6 +61,7 @@ thread_local! {
     static TABS: Signal<HashMap<String, String>> = signal(HashMap::new());
 }
 
+#[must_use]
 pub fn toggle(
     key: String,
     on: bool,
@@ -74,6 +75,7 @@ pub fn toggle(
     })
 }
 
+#[must_use]
 pub fn build_page(
     state: &AppState,
     on_install: Option<Rc<dyn Fn()>>,
@@ -247,7 +249,7 @@ fn plugin_card(
                 let id = id.clone();
                 tabs.update(|tabs| {
                     tabs.insert(id, tab);
-                })
+                });
             }) as Rc<dyn Fn(String)>)
             .build()
     };
@@ -261,7 +263,7 @@ fn plugin_card(
     card = card.child(div().class(cls::PANEL).child(content));
 
     let remove = {
-        let id = id.clone();
+        let id = id;
         ButtonProps::new(
             ButtonVariant::CriticalSecondary,
             requiem_i18n::t!("plugins-remove"),
@@ -362,7 +364,7 @@ fn settings_tab(
             let plugin_id = id.to_string();
             let on_action: plugin_view::OnAction =
                 Rc::new(move |action, value, rerender| {
-                    plugins::send_ui_action(&plugin_id, action, value, rerender)
+                    plugins::send_ui_action(&plugin_id, action, value, rerender);
                 });
             plugin_view::render(id, tree, on_action, None)
         }

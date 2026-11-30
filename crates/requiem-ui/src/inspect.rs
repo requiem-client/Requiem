@@ -181,6 +181,7 @@ pub fn request_stats() {
     paint::request_repaint();
 }
 
+#[must_use]
 pub fn take_stats_wanted() -> bool {
     STATS_WANTED.with(|w| w.replace(false))
 }
@@ -212,6 +213,7 @@ pub fn set_highlight(id: Option<u64>) {
     }
 }
 
+#[must_use]
 pub fn take_highlight_dirty() -> bool {
     HIGHLIGHT_DIRTY.with(|d| d.replace(false))
 }
@@ -246,6 +248,7 @@ fn raw(id: WidgetId) -> u64 {
     id.data().as_ffi()
 }
 
+#[must_use]
 pub fn service(tree: &WidgetTree) -> bool {
     let (want_snapshot, want_details, want_tokens) = REQUESTS.with(|r| {
         let mut r = r.borrow_mut();
@@ -642,6 +645,7 @@ pub fn pick_hover(
     set_highlight(hit.map(raw));
 }
 
+#[must_use]
 pub fn pick_click(
     tree: &WidgetTree,
     x: f32,
@@ -765,7 +769,7 @@ pub fn paint_highlight(
         border_box.bottom + 4.0
     };
     let label_x = border_box.left.max(0.0);
-    let label_rect = Rect::from_xywh(label_x, label_y, text_w + pad * 2.0, h);
+    let label_rect = Rect::from_xywh(label_x, label_y, f32::mul_add(pad, 2.0, text_w), h);
     fill(canvas, label_rect, Color::from_argb(240, 36, 36, 41));
     let mut text_paint = Paint::default();
     text_paint.set_color(Color::from_argb(255, 255, 255, 255));
@@ -790,8 +794,8 @@ fn paint_outlines(
         if tree.nodes[id].dom_id.as_deref() == Some(EXCLUDED_DOM_ID) {
             return;
         }
-        if let Some(rect) = rects.get(&id) {
-            if rect.width > 0.0 && rect.height > 0.0 {
+        if let Some(rect) = rects.get(&id)
+            && rect.width > 0.0 && rect.height > 0.0 {
                 let hsv = skia_safe::HSV::from((
                     (depth * 47 % 360) as f32,
                     0.65,
@@ -809,7 +813,6 @@ fn paint_outlines(
                     paint,
                 );
             }
-        }
         for &child in &tree.nodes[id].children {
             walk(tree, child, depth + 1, rects, canvas, paint);
         }

@@ -30,10 +30,12 @@ pub struct Source {
     pub official: bool,
 }
 
+#[must_use]
 pub fn configured() -> Vec<Source> {
     configured_from(Db::shared())
 }
 
+#[must_use]
 pub fn configured_from(db: &Db) -> Vec<Source> {
     if let Some(custom) = custom::get(db) {
         return match KeySet::from_entries(custom.keys.iter().cloned()) {
@@ -53,6 +55,7 @@ pub fn configured_from(db: &Db) -> Vec<Source> {
     official()
 }
 
+#[must_use]
 pub fn official() -> Vec<Source> {
     let bases: Vec<String> = match env::var(BASE_ENV) {
         Ok(list) => list
@@ -100,6 +103,7 @@ fn trusted_keys() -> KeySet {
     keys
 }
 
+#[must_use]
 pub fn open(
     body: &str,
     keys: &KeySet,

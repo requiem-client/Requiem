@@ -37,12 +37,10 @@ pub async fn run(
     check: bool,
     out: Option<&Path>,
 ) -> Result<i32> {
-    let path = out
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| {
+    let path = out.map_or_else(|| {
             root.join(".cache")
                 .join("desktop-identity.json")
-        });
+        }, Path::to_path_buf);
     let current: Identities = fs::read_to_string(&path)
         .ok()
         .and_then(|raw| serde_json::from_str(&raw).ok())
@@ -123,7 +121,7 @@ pub async fn run(
                 warn(&format!(
                     "{key}: cordapi is on host {} (manifest {}); not comparing",
                     api.host_version, manifest.host_version
-                ))
+                ));
             }
             Some(api)
                 if api.electron_version != electron_version
@@ -132,7 +130,7 @@ pub async fn run(
                 warn(&format!(
                     "{key}: cordapi disagrees: Electron {} / Chromium {}",
                     api.electron_version, api.chrome_version
-                ))
+                ));
             }
             Some(_) => ok(&format!("{key}: cordapi agrees")),
             None => warn(&format!(
@@ -145,16 +143,15 @@ pub async fn run(
         ok("desktop identity is up to date");
         return Ok(0);
     }
-    if let Some(known) = current.get("windows") {
-        if known.electron_version != electron_version
-            || known.chrome_version != chrome_version
+    if let Some(known) = current.get("windows")
+        && (known.electron_version != electron_version
+            || known.chrome_version != chrome_version)
         {
             warn(&format!(
                 "Electron/Chromium moved: {} / {} -> {electron_version} / {chrome_version}",
                 known.electron_version, known.chrome_version
             ));
         }
-    }
     if check {
         bad("desktop identity is stale");
         return Ok(1);

@@ -44,6 +44,7 @@ fn message(
     msg
 }
 
+#[must_use]
 pub fn sign_key_from_seed(seed: &[u8; 32]) -> SigningKey {
     SigningKey::from_bytes(seed)
 }
@@ -60,6 +61,7 @@ impl Signed {
         Ok(Self::sign_text(kind, payload, key_id, key))
     }
 
+    #[must_use]
     pub fn sign_text(
         kind: &str,
         payload: String,
@@ -79,6 +81,7 @@ impl Signed {
         serde_json::from_str(text).map_err(|e| Error::Malformed(e.to_string()))
     }
 
+    #[must_use]
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("an envelope serializes")
     }

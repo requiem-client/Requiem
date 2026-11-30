@@ -19,16 +19,18 @@ impl HostError {
         code: &str,
         message: impl Into<String>,
     ) -> Self {
-        HostError {
+        Self {
             code: code.to_string(),
             message: message.into(),
         }
     }
 
+    #[must_use]
     pub fn unavailable() -> Self {
         Self::new("unavailable", "this client doesn't support that (yet)")
     }
 
+    #[must_use]
     pub fn denied(permission: &str) -> Self {
         Self::new(
             "permission-denied",

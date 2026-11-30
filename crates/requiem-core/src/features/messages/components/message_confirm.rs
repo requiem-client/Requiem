@@ -44,6 +44,7 @@ pub fn install(env: Rc<dyn Fn() -> HomeEnv>) {
     ENV.with(|e| *e.borrow_mut() = Some(env));
 }
 
+#[must_use]
 pub fn env() -> Option<HomeEnv> {
     ENV.with(|e| e.borrow().clone())
         .map(|factory| factory())

@@ -45,7 +45,7 @@ pub(super) fn picker(state: &AuthState) -> Node {
             .variant(ButtonVariant::Secondary)
             .size(ButtonSize::Small)
             .full_width(true)
-            .label(requiem_i18n::t!("instance-add-an-instance").to_string())
+            .label(requiem_i18n::t!("instance-add-an-instance"))
             .on_click(move || {
                 state.picker_open.set(false);
                 open_add_modal(&state);
@@ -75,7 +75,7 @@ pub(super) fn picker(state: &AuthState) -> Node {
 
     let select = SelectProps::new(toggle, pick)
         .options(options)
-        .selected(store.selected.clone())
+        .selected(store.selected)
         .open(open)
         .panel_above(true)
         .footer(vec![add])

@@ -16,11 +16,13 @@ impl InlineNoticeProps {
         Self { text: text.into() }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         inline_notice(self)
     }
 }
 
+#[must_use]
 pub fn inline_notice(props: InlineNoticeProps) -> Node {
     div()
         .class(classes_inline_notice::ROOT)

@@ -32,7 +32,7 @@ use crate::{
     },
 };
 
-fn recompute_if_styled(tree: &mut WidgetTree) {
+const fn recompute_if_styled(tree: &mut WidgetTree) {
     tree.invalidate_styles();
 }
 
@@ -71,6 +71,7 @@ thread_local! {
     static AVAILABLE_RETAINED: RefCell<HashSet<(u64, u64)>> = RefCell::new(HashSet::new());
 }
 
+#[must_use]
 pub fn retained_available(
     key: u64,
     version: u64,
@@ -78,6 +79,7 @@ pub fn retained_available(
     AVAILABLE_RETAINED.with(|set| set.borrow().contains(&(key, version)))
 }
 
+#[must_use]
 pub fn locale_epoch() -> u64 {
     LOCALE_EPOCH.with(|epoch| epoch.peek())
 }
@@ -138,8 +140,7 @@ pub fn section_at(
 
             let available = mounted
                 .get()
-                .map(|old| tree.collect_retained(old))
-                .unwrap_or_default();
+                .map_or_default(|old| tree.collect_retained(old));
             AVAILABLE_RETAINED.with(|set| *set.borrow_mut() = available);
             let started = Instant::now();
             CURRENT_ORIGIN.with(|c| c.set(None));

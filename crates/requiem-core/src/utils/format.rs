@@ -1,3 +1,4 @@
+#[must_use]
 pub fn file_size(bytes: u64) -> String {
     const UNITS: [&str; 4] = [
         requiem_i18n::key!("format-unit-kb"),
@@ -21,11 +22,13 @@ pub fn file_size(bytes: u64) -> String {
     )
 }
 
+#[must_use]
 pub fn media_time(secs: f64) -> String {
     let secs = secs.max(0.0) as u64;
     format!("{}:{:02}", secs / 60, secs % 60)
 }
 
+#[must_use]
 pub fn clock_with_millis(ms: u64) -> String {
     format!(
         "{:02}:{:02}:{:02}.{:03}",

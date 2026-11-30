@@ -112,6 +112,7 @@ pub struct HomeEnv {
     pub on_open_friends: Rc<dyn Fn()>,
 }
 
+#[must_use]
 pub fn user_name(
     state: &AppState,
     user: &User,
@@ -119,6 +120,7 @@ pub fn user_name(
     state.users.display_name(user)
 }
 
+#[must_use]
 pub fn dm_title(
     state: &AppState,
     dm: &DmChannel,
@@ -137,7 +139,7 @@ pub fn dm_title(
         .map(|u| user_name(state, &u))
         .collect();
     if names.is_empty() {
-        requiem_i18n::t!("home-unknown").to_string()
+        requiem_i18n::t!("home-unknown")
     } else {
         names.join(", ")
     }
@@ -152,6 +154,7 @@ fn status_label(status: PresenceStatus) -> String {
     }
 }
 
+#[must_use]
 pub fn user_avatar(
     env: &HomeEnv,
     user: &User,
@@ -271,7 +274,7 @@ fn person_menu(
     items.extend([
         ContextItem::unavailable(requiem_i18n::t!("home-start-a-call")),
         ContextItem::action(requiem_i18n::t!("home-edit-note"), move || {
-            (menu::actions().open_profile)(user_id, None, true)
+            (menu::actions().open_profile)(user_id, None, true);
         })
         .subtitle(requiem_i18n::t!("home-only-visible-to-you")),
         ContextItem::unavailable(requiem_i18n::t!("home-add-friend-nickname")),
@@ -312,7 +315,7 @@ fn person_menu(
                 user_id,
                 block_name.clone(),
                 menu_location,
-            )
+            );
         })
         .danger(),
     );
@@ -570,6 +573,7 @@ fn dm_row(
     row
 }
 
+#[must_use]
 pub fn friends_page(env: &HomeEnv) -> Node {
     let header_env = env.clone();
     let header =
@@ -653,10 +657,10 @@ fn friends_header(env: &HomeEnv) -> Node {
         let selected = tab == current;
         match (tab, selected) {
             (FriendsTab::AddFriend, true) => {
-                classes.push(cls::TAB_ADD_SELECTED.to_string())
+                classes.push(cls::TAB_ADD_SELECTED.to_string());
             }
             (FriendsTab::AddFriend, false) => {
-                classes.push(cls::TAB_ADD.to_string())
+                classes.push(cls::TAB_ADD.to_string());
             }
             (_, true) => classes.push(cls::TAB_SELECTED.to_string()),
             _ => {}
@@ -844,7 +848,7 @@ fn people_list(
     );
     let first_band = signal(0usize);
     let (window_env, window_people, window_band) =
-        (env.clone(), people.clone(), first_band.clone());
+        (env.clone(), people, first_band.clone());
     let window = Node::reactive(move || {
         let (_, window_height) = app::current_window_size();
         let visible = (window_height.max(FRIEND_FALLBACK_VIEWPORT)
@@ -938,7 +942,7 @@ fn friend_row(
                 .line_clamp(1_u32)
                 .build(),
             TextProps::styled(
-                user.username.clone(),
+                user.username,
                 TextVariant::TEXT_SM_MEDIUM,
             )
             .color(TEXT_DEFAULT)
@@ -1094,7 +1098,7 @@ fn active_now() -> Node {
     let heading = HeadingProps::default()
         .level(HeadingLevel::H2)
         .variant(TextVariant::HEADING_MD_SEMIBOLD)
-        .content(requiem_i18n::t!("home-active-now").to_string())
+        .content(requiem_i18n::t!("home-active-now"))
         .color(TEXT_STRONG)
         .build()
         .class(cls::ACTIVE_NOW_TITLE);
@@ -1102,7 +1106,7 @@ fn active_now() -> Node {
         .class(cls::ACTIVE_NOW_CARD)
         .children([
             TextProps::styled(
-                requiem_i18n::t!("home-it-s-quiet-for-now").to_string(),
+                requiem_i18n::t!("home-it-s-quiet-for-now"),
                 TextVariant::TEXT_MD_SEMIBOLD,
             )
             .color(TEXT_STRONG)
@@ -1111,7 +1115,7 @@ fn active_now() -> Node {
             .class(cls::ACTIVE_NOW_CARD_TITLE),
             TextProps::styled(
                 requiem_i18n::t!("home-when-a-friend-starts-an-activity")
-                    .to_string(),
+                    ,
                 TextVariant::TEXT_SM_NORMAL,
             )
             .color(TEXT_SUBTLE)
@@ -1172,7 +1176,7 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         .class(cls::ADD_FRIEND_INPUT)
         .dom_id("add-friend-input");
 
-    let button_username = username.clone();
+    let button_username = username;
     let button_submit = submit.clone();
     let button = Node::reactive(move || {
         let empty = button_username.get().trim().is_empty();
@@ -1180,7 +1184,7 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         ButtonProps::default()
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Small)
-            .label(requiem_i18n::t!("home-send-friend-request").to_string())
+            .label(requiem_i18n::t!("home-send-friend-request"))
             .disabled(empty)
             .on_click(move || submit())
             .build()
@@ -1213,7 +1217,7 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         HeadingProps::default()
             .level(HeadingLevel::H2)
             .variant(TextVariant::HEADING_MD_SEMIBOLD)
-            .content(requiem_i18n::t!("home-add-friend").to_string())
+            .content(requiem_i18n::t!("home-add-friend"))
             .color(TEXT_STRONG)
             .build()
             .class(cls::ADD_FRIEND_TITLE),
@@ -1235,6 +1239,7 @@ fn add_friend_form(env: &HomeEnv) -> Node {
         .child(form)
 }
 
+#[must_use]
 pub fn friend_request_message(
     username: &str,
     error: Option<&str>,
@@ -1248,6 +1253,7 @@ pub fn friend_request_message(
     }
 }
 
+#[must_use]
 pub fn dm_header(
     env: &HomeEnv,
     dm: &DmChannel,

@@ -32,6 +32,7 @@ pub struct UrlHealth {
     pub detail: String,
 }
 
+#[must_use]
 pub fn manifest_urls(manifest: &Manifest) -> BTreeMap<String, Option<u64>> {
     let mut urls = BTreeMap::new();
     for chunk in &manifest.chunks {
@@ -76,8 +77,8 @@ async fn check_one(
         .get(header::CONTENT_LENGTH)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<u64>().ok());
-    if let (Some(expected), Some(actual)) = (expected_size, declared) {
-        if expected != actual {
+    if let (Some(expected), Some(actual)) = (expected_size, declared)
+        && expected != actual {
             return UrlHealth {
                 url,
                 ok: false,
@@ -87,7 +88,6 @@ async fn check_one(
                 ),
             };
         }
-    }
     UrlHealth {
         url,
         ok: true,

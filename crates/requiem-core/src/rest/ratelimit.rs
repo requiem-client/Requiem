@@ -99,6 +99,7 @@ impl Drop for Permit {
 }
 
 impl RateLimiter {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -123,7 +124,7 @@ impl RateLimiter {
                 }
                 Gate::WaitUntil(at) => {
                     time::sleep(at.saturating_duration_since(Instant::now()))
-                        .await
+                        .await;
                 }
                 Gate::WaitForProbe => time::sleep(PROBE_POLL).await,
             }
@@ -162,12 +163,11 @@ impl RateLimiter {
         let mut inner = self.inner.lock().unwrap();
         let now = Instant::now();
 
-        if global {
-            if let Some(retry_after) = retry_after {
+        if global
+            && let Some(retry_after) = retry_after {
                 inner.global_retry_after =
                     Some(now + Duration::from_secs_f64(retry_after));
             }
-        }
 
         let Some(bucket_hash) = bucket else { return };
         inner
@@ -232,6 +232,7 @@ pub async fn wait_for_url(url: &str) {
     time::sleep_until(until.into()).await;
 }
 
+#[must_use]
 pub fn retry_delay(
     header: Option<f64>,
     body: Option<f64>,

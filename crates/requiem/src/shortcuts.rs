@@ -137,10 +137,10 @@ pub fn run(
             select(env, navigation::step_channel(&env.state, sel, step));
         }
         Action::NavigateBack => {
-            title_bar::go_back(&env.signals.on_select_channel)
+            title_bar::go_back(&env.signals.on_select_channel);
         }
         Action::NavigateForward => {
-            title_bar::go_forward(&env.signals.on_select_channel)
+            title_bar::go_forward(&env.signals.on_select_channel);
         }
         Action::UnreadNext | Action::UnreadPrev => {
             let step = if action == Action::UnreadNext { 1 } else { -1 };
@@ -274,13 +274,11 @@ pub fn run(
             if prefill_channel
                 && channel.guild_id.is_some()
                 && !channel.is_obfuscated()
-            {
-                if let Some(name) = &channel.name {
+                && let Some(name) = &channel.name {
                     env.signals
                         .search
                         .set_text(format!("in: {name} "));
                 }
-            }
             env.signals.search.popout_open.set(true);
         }
         Action::ToggleHotkeys => shortcuts_dialog::toggle(),

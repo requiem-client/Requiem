@@ -115,7 +115,7 @@ const CLICK_SLOP_SQ: f32 = 400.0;
 
 const FADE: Duration = Duration::from_millis(200);
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ViewerAuthor {
     pub id: Id<UserMarker>,
     pub discriminator: String,
@@ -125,7 +125,7 @@ pub struct ViewerAuthor {
     pub timestamp: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MediaItem {
     pub url: String,
 
@@ -145,6 +145,7 @@ pub struct MediaItem {
 }
 
 impl MediaItem {
+    #[must_use]
     pub fn link(&self) -> &str {
         self.video_url
             .as_deref()
@@ -152,6 +153,7 @@ impl MediaItem {
     }
 }
 
+#[must_use]
 pub fn scale_to_fit(
     w: f32,
     h: f32,
@@ -173,6 +175,7 @@ pub fn scale_to_fit(
     )
 }
 
+#[must_use]
 pub fn fit_dims(
     multiple: bool,
     w: f32,
@@ -180,7 +183,7 @@ pub fn fit_dims(
     window: (f32, f32),
 ) -> (f32, f32) {
     let (inner_w, inner_h) = window;
-    let max_w = inner_w - if multiple { 76.0 } else { 24.0 } * 2.0;
+    let max_w = f32::mul_add((if multiple { 76.0 } else { 24.0 }), -2.0, inner_w);
     let max_h = inner_h - 176.0;
     if w <= 0.0 || h <= 0.0 {
         return (max_w.max(0.0), max_h.max(0.0));
@@ -190,11 +193,12 @@ pub fn fit_dims(
         w,
         h,
         inner_w - 544.0,
-        inner_h - if multiple { 88.0 } else { 36.0 } * 2.0,
+        f32::mul_add((if multiple { 88.0 } else { 36.0 }), -2.0, inner_h),
     );
     if wide.0 >= narrow.0 { wide } else { narrow }
 }
 
+#[must_use]
 pub fn clamp_pan(
     size: (f32, f32),
     viewport: (f32, f32),
@@ -240,7 +244,8 @@ impl Spring {
     const TENSION: f32 = 300.0;
     const FRICTION: f32 = 30.0;
 
-    pub fn new(value: f32) -> Self {
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
         Self {
             value,
             velocity: 0.0,
@@ -248,7 +253,7 @@ impl Spring {
         }
     }
 
-    pub fn set(
+    pub const fn set(
         &mut self,
         value: f32,
     ) {
@@ -257,13 +262,14 @@ impl Spring {
         self.velocity = 0.0;
     }
 
-    pub fn start(
+    pub const fn start(
         &mut self,
         goal: f32,
     ) {
         self.goal = goal;
     }
 
+    #[must_use]
     pub fn at_rest(&self) -> bool {
         (self.value - self.goal).abs() < 0.001 && self.velocity.abs() < 0.001
     }
@@ -280,10 +286,9 @@ impl Spring {
         let mut remaining = dt.min(0.25);
         while remaining > 0.0 {
             let h = remaining.min(1.0 / 240.0);
-            let acceleration = -Self::TENSION * (self.value - self.goal)
-                - Self::FRICTION * self.velocity;
-            self.velocity += acceleration * h;
-            self.value += self.velocity * h;
+            let acceleration = f32::mul_add(Self::FRICTION, -self.velocity, -Self::TENSION * (self.value - self.goal));
+            self.velocity = acceleration.mul_add(h, self.velocity);
+            self.value = self.velocity.mul_add(h, self.value);
             remaining -= h;
         }
         if self.at_rest() {
@@ -294,6 +299,7 @@ impl Spring {
 }
 
 #[cfg(feature = "video")]
+#[must_use]
 pub fn video_frames(
     videos: video::VideoCache
 ) -> Rc<dyn Fn(&str) -> Option<Image>> {
@@ -309,8 +315,7 @@ pub fn video_frames(
         if cache
             .get(url)
             .is_none_or(|(v, _)| *v != version)
-        {
-            if let Some(frame) = player.current_frame() {
+            && let Some(frame) = player.current_frame() {
                 let info = skia_safe::ImageInfo::new(
                     (frame.width as i32, frame.height as i32),
                     skia_safe::ColorType::RGBA8888,
@@ -325,7 +330,6 @@ pub fn video_frames(
                     cache.insert(url.to_string(), (version, image));
                 }
             }
-        }
         cache
             .get(url)
             .map(|(_, image)| image.clone())
@@ -363,6 +367,7 @@ pub struct MediaViewerState {
 }
 
 impl MediaViewerState {
+    #[must_use]
     pub fn with_toasts(
         mut self,
         toasts: ToastState,
@@ -379,6 +384,7 @@ impl MediaViewerState {
         self
     }
 
+    #[must_use]
     pub fn new(on_save: Option<Rc<dyn Fn(Vec<u8>, String)>>) -> Self {
         Self {
             session: signal(None),
@@ -396,10 +402,12 @@ impl MediaViewerState {
         }
     }
 
+    #[must_use]
     pub fn inert() -> Self {
         Self::new(None)
     }
 
+    #[must_use]
     pub fn is_open(&self) -> bool {
         self.session.peek().is_some()
     }
@@ -469,6 +477,7 @@ impl MediaViewerState {
         self.index.set(next);
     }
 
+    #[must_use]
     pub fn escape(&self) -> bool {
         if !self.is_open() {
             return false;
@@ -550,11 +559,9 @@ impl ZoomImageWidget {
     fn decoded(&self) -> Option<Image> {
         if let (Some(url), Some(frames)) =
             (&self.item.video_url, &self.state.video_frame)
-        {
-            if let Some(frame) = frames(url) {
+            && let Some(frame) = frames(url) {
                 return Some(frame);
             }
-        }
         self.images
             .get_or_decode_image(&self.item.url)
     }
@@ -744,7 +751,7 @@ impl Widget for ZoomImageWidget {
                     let delta = (x - zoom.last.0, y - zoom.last.1);
                     zoom.last = (*x, *y);
 
-                    if (x - zoom.press.0).powi(2) + (y - zoom.press.1).powi(2)
+                    if (y - zoom.press.1).mul_add(y - zoom.press.1, (x - zoom.press.0).powi(2))
                         >= CLICK_SLOP_SQ
                     {
                         zoom.moved = true;
@@ -1075,7 +1082,7 @@ fn more_menu(
             .build()
             .child(
                 TextProps::styled(
-                    requiem_i18n::t!("media-viewer-view-details").to_string(),
+                    requiem_i18n::t!("media-viewer-view-details"),
                     TextVariant::TEXT_SM_MEDIUM,
                 )
                 .color(TEXT_STRONG)
@@ -1116,8 +1123,7 @@ fn more_menu(
             if let (Some(w), Some(h)) = (item.width, item.height) {
                 let size = item
                     .size
-                    .map(format::file_size)
-                    .unwrap_or_default();
+                    .map_or_default(format::file_size);
                 let value = format!("{w}x{h} ({size})");
                 panel = panel.child(detail_row(
                     &requiem_i18n::t!("media-viewer-size"),
@@ -1186,6 +1192,7 @@ fn detail_row(
         )
 }
 
+#[must_use]
 pub fn copy_image(image: &Image) -> bool {
     let (width, height) = (image.width() as usize, image.height() as usize);
     let info = skia_safe::ImageInfo::new(
@@ -1376,7 +1383,7 @@ fn build_view(
     let scrim = Node::new(
         "div",
         ClickAreaWidget::new().with_on_click({
-            let s = close_state.clone();
+            let s = close_state;
             move || s.close()
         }),
     )
@@ -1472,13 +1479,11 @@ pub fn mount(
     let blur = requiem_ui_signal::create_effect(
         move |tree| {
             let open = session.get().is_some();
-            if open && !was_open.get() {
-                if let Some(focused) = tree.focused.take() {
-                    if let Some(node) = tree.nodes.get_mut(focused) {
+            if open && !was_open.get()
+                && let Some(focused) = tree.focused.take()
+                    && let Some(node) = tree.nodes.get_mut(focused) {
                         node.widget.on_focus_change(false);
                     }
-                }
-            }
             was_open.set(open);
         },
         tree,

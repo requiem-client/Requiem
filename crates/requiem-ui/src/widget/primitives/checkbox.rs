@@ -53,6 +53,7 @@ const CHECK_OUT_SCALE_BREAKS: [f32; 4] = [0.0, 0.25, 0.26, 1.0];
 const CHECK_OUT_SCALE: [f32; 4] = [1.0, 0.7, 0.7, 0.7];
 
 impl CheckboxWidget {
+    #[must_use]
     pub fn new(state: ToggleState) -> Self {
         Self {
             state,
@@ -162,7 +163,7 @@ impl Widget for CheckboxWidget {
         if opacity > 0.0 {
             let inset = rect.width * 0.15;
             let Some(check) = &self.check else { return };
-            let base_scale = (rect.width - inset * 2.0) / check.width;
+            let base_scale = inset.mul_add(-2.0, rect.width) / check.width;
             let cx = rect.x + rect.width / 2.0;
             let cy = rect.y + rect.height / 2.0;
             canvas.save();

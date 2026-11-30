@@ -23,6 +23,7 @@ use crate::{
 
 const EDGE_MARGIN: f32 = 8.0;
 
+#[must_use]
 pub fn place_menu(
     anchor: (f32, f32),
     size: (f32, f32),
@@ -101,6 +102,7 @@ pub struct ContextPanelWidget {
 }
 
 impl ContextPanelWidget {
+    #[must_use]
     pub fn new(anchor: (f32, f32)) -> Self {
         Self {
             anchor,
@@ -110,7 +112,7 @@ impl ContextPanelWidget {
         }
     }
 
-    pub fn above(
+    pub const fn above(
         mut self,
         above: bool,
     ) -> Self {
@@ -176,6 +178,7 @@ impl Widget for ContextPanelWidget {
     }
 }
 
+#[must_use]
 pub fn place_submenu(
     host: AbsoluteRect,
     size: (f32, f32),
@@ -259,7 +262,7 @@ impl Widget for SubmenuPanelWidget {
         let (width, height) = self.size.get().unwrap_or((0.0, 0.0));
         let (x, y) = place_submenu(
             host,
-            ((width - 2.0 * SUBMENU_BRIDGE).max(0.0), height),
+            (2.0f32.mul_add(-SUBMENU_BRIDGE, width).max(0.0), height),
             app::current_window_size(),
         );
         Some((x - SUBMENU_BRIDGE - host.x, y - host.y))

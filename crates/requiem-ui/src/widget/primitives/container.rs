@@ -21,6 +21,7 @@ use crate::{
 
 pub struct BoxWidget;
 
+#[must_use]
 pub fn squircle_path(bounds: Rect) -> Path {
     let path = Path::from_svg(Icon::Named("shape/squircle_mask").path())
         .filter(|p| !p.is_empty())
@@ -34,6 +35,7 @@ pub fn squircle_path(bounds: Rect) -> Path {
     path.with_transform(&matrix)
 }
 
+#[must_use]
 pub fn corner_radii(style: &ComputedStyle) -> [Point; 4] {
     let tl = style
         .corner_radius_top_left
@@ -55,6 +57,7 @@ pub fn corner_radii(style: &ComputedStyle) -> [Point; 4] {
     ]
 }
 
+#[must_use]
 pub fn has_any_corner_radius(style: &ComputedStyle) -> bool {
     style.corner_radius > 0.0
         || style.corner_radius_top_left.is_some()
@@ -80,7 +83,8 @@ impl HoverBoxWidget {
         }
     }
 
-    pub fn focusable(
+    #[must_use]
+    pub const fn focusable(
         mut self,
         tab_stop: bool,
     ) -> Self {
@@ -150,8 +154,8 @@ pub(crate) fn paint_borders(
     bounds: Rect,
     style: &ComputedStyle,
 ) {
-    if let (Some(color), width) = (style.border_color, style.border_width) {
-        if width > 0.0 {
+    if let (Some(color), width) = (style.border_color, style.border_width)
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -176,12 +180,10 @@ pub(crate) fn paint_borders(
                 canvas.draw_rect(inset, &paint);
             }
         }
-    }
 
     if let (Some(color), width) =
         (style.border_bottom_color, style.border_bottom_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -201,12 +203,10 @@ pub(crate) fn paint_borders(
             };
             canvas.draw_line((x_start, y), (bounds.right, y), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_top_color, style.border_top_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -223,12 +223,10 @@ pub(crate) fn paint_borders(
             };
             canvas.draw_line((x_start, y), (bounds.right, y), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_left_color, style.border_left_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -267,7 +265,7 @@ pub(crate) fn paint_borders(
                 builder.arc_to(
                     Rect::from_xywh(
                         bounds.left + inset,
-                        bounds.bottom - inset - r * 2.0,
+                        r.mul_add(-2.0, bounds.bottom - inset),
                         r * 2.0,
                         r * 2.0,
                     ),
@@ -280,12 +278,10 @@ pub(crate) fn paint_borders(
             }
             canvas.draw_path(&builder.detach(), &paint);
         }
-    }
 
     if let (Some(color), width) =
         (style.border_right_color, style.border_right_width)
-    {
-        if width > 0.0 {
+        && width > 0.0 {
             let mut paint = Paint::default();
             paint.set_color(color);
             paint.set_anti_alias(true);
@@ -294,5 +290,4 @@ pub(crate) fn paint_borders(
             let x = bounds.right - width / 2.0;
             canvas.draw_line((x, bounds.top), (x, bounds.bottom), &paint);
         }
-    }
 }

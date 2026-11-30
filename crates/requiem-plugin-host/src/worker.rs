@@ -285,7 +285,7 @@ impl Worker {
             {
                 Ok(component) => return Ok(component),
                 Err(err) => {
-                    log::warn!(target: "plugin", "[{}] ignoring a bad compile cache: {err:#}", self.manifest.id)
+                    log::warn!(target: "plugin", "[{}] ignoring a bad compile cache: {err:#}", self.manifest.id);
                 }
             }
         }
@@ -301,7 +301,7 @@ impl Worker {
                 }
             }
             Err(err) => {
-                log::warn!(target: "plugin", "[{}] couldn't serialize the compile: {err:#}", self.manifest.id)
+                log::warn!(target: "plugin", "[{}] couldn't serialize the compile: {err:#}", self.manifest.id);
             }
         }
         Ok(component)

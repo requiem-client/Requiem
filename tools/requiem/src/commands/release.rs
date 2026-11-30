@@ -52,8 +52,7 @@ const KEY_ENV: &str = "REQUIEM_SIGNING_KEY";
 fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs())
 }
 
 fn year(secs: u64) -> u64 {
@@ -81,9 +80,7 @@ pub fn keygen(
     id: Option<&str>,
     out: &Path,
 ) -> Result<i32> {
-    let id = id
-        .map(String::from)
-        .unwrap_or_else(|| format!("primary-{}", year(now())));
+    let id = id.map_or_else(|| format!("primary-{}", year(now())), String::from);
     let id = id.as_str();
     if out.exists() {
         bail!(
@@ -334,9 +331,9 @@ fn files_under(
     {
         let path = entry?.path();
         if path.is_dir() {
-            files_under(&path, out)?
+            files_under(&path, out)?;
         } else {
-            out.push(path)
+            out.push(path);
         }
     }
     Ok(())

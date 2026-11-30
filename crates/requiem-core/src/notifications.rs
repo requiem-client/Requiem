@@ -40,7 +40,7 @@ pub struct Context {
     pub selected_channel: Option<Id<ChannelMarker>>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notification {
     pub channel_id: Id<ChannelMarker>,
     pub guild_id: Option<Id<GuildMarker>>,
@@ -52,7 +52,7 @@ pub struct Notification {
     pub icon_url: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Nothing,
 
@@ -370,19 +370,19 @@ fn text(
     };
 
     let body = if !extras.message_snapshots.is_empty() {
-        requiem_i18n::t!("notifications-forwarded").to_string()
+        requiem_i18n::t!("notifications-forwarded")
     } else if let Some(sticker) = extras.sticker_items.first() {
         requiem_i18n::t!(
             "notifications-sticker",
             stickerName = sticker.name.clone()
         )
-        .to_string()
+        
     } else if let Some(poll) = &extras.poll {
         requiem_i18n::t!(
             "notifications-poll",
             question = poll.question.text.clone()
         )
-        .to_string()
+        
     } else {
         let content = unparse(state, &message.content, place.guild_id);
         if content.is_empty() {
@@ -417,13 +417,14 @@ fn fallback(message: &Message) -> String {
             "notifications-uploaded",
             filename = attachment.filename.clone()
         )
-        .to_string();
+        ;
     }
     String::new()
 }
 
 /// The message as plain text for a notification: markdown removed, and mentions, channels
 /// and custom emoji written out as `@Name`, `#channel` and `:name:`.
+#[must_use]
 pub fn unparse(
     state: &AppState,
     content: &str,

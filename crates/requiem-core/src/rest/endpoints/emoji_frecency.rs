@@ -98,6 +98,7 @@ async fn set_frecency(
     Ok(())
 }
 
+#[must_use]
 pub fn encode_reaction_frecency(
     frecency: &Frecency,
     now_ms: u64,
@@ -135,6 +136,7 @@ fn encode_frecency(
     out
 }
 
+#[must_use]
 pub fn decode_reaction_frecency(buf: &[u8]) -> Frecency {
     decode_frecency(FIELD_EMOJI_REACTION_FRECENCY, buf)
 }
@@ -169,7 +171,7 @@ fn decode_entry(entry: &[u8]) -> Option<(String, Item)> {
     while let Some((field, value)) = r.next() {
         match (field, value) {
             (1, Field::Bytes(b)) => {
-                key = Some(String::from_utf8_lossy(b).into_owned())
+                key = Some(String::from_utf8_lossy(b).into_owned());
             }
             (2, Field::Bytes(value)) => {
                 let mut v = Reader::new(value);

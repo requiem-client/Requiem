@@ -279,6 +279,7 @@ fn big(
     }
 }
 
+#[must_use]
 pub fn encode(value: &Value) -> Vec<u8> {
     let mut out = vec![VERSION];
     write_term(&mut out, value);

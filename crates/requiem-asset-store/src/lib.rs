@@ -213,8 +213,8 @@ impl AssetStore {
 
         let mut verified = HashMap::new();
         for entry in &manifest.entries {
-            if let Some(index) = chunk_of(entry) {
-                if let Entry::Vacant(e) = verified.entry(index) {
+            if let Some(index) = chunk_of(entry)
+                && let Entry::Vacant(e) = verified.entry(index) {
                     let bytes =
                         chunks
                             .get(index as usize)
@@ -225,7 +225,6 @@ impl AssetStore {
                             })?;
                     e.insert(verify_chunk(&manifest, index, bytes)?);
                 }
-            }
         }
 
         for entry in &manifest.entries {
@@ -240,7 +239,7 @@ impl AssetStore {
                                 .push((entry.name.clone(), e.to_string())),
                         },
                         Err(e) => {
-                            problems.push((entry.name.clone(), e.to_string()))
+                            problems.push((entry.name.clone(), e.to_string()));
                         }
                     }
                 }
@@ -250,7 +249,7 @@ impl AssetStore {
                             texts.insert(entry.name.clone(), Arc::from(text));
                         }
                         Err(e) => {
-                            problems.push((entry.name.clone(), e.to_string()))
+                            problems.push((entry.name.clone(), e.to_string()));
                         }
                     }
                 }
@@ -277,15 +276,15 @@ impl AssetStore {
         })
     }
 
-    pub fn manifest(&self) -> &Manifest {
+    pub const fn manifest(&self) -> &Manifest {
         &self.manifest
     }
 
-    pub fn client_info(&self) -> &ClientInfo {
+    pub const fn client_info(&self) -> &ClientInfo {
         &self.manifest.client
     }
 
-    pub fn manifest_source(&self) -> ManifestSource {
+    pub const fn manifest_source(&self) -> ManifestSource {
         self.source
     }
 
@@ -607,6 +606,7 @@ pub async fn fetch_file(
         .join(sanitize(&sha256_hex(&bytes))))
 }
 
+#[must_use]
 pub fn cached_file(
     cache_dir: &Path,
     manifest: &Manifest,
@@ -630,6 +630,7 @@ fn file_entry<'m>(
     }
 }
 
+#[must_use]
 pub fn cache_ready(
     manifest: &Manifest,
     cache_dir: &Path,
@@ -699,15 +700,14 @@ async fn fetch_verified(
     }
     let bytes = response.bytes().await?.to_vec();
     let actual = sha256_hex(&bytes);
-    if let Some(expected) = sha256 {
-        if actual != expected {
+    if let Some(expected) = sha256
+        && actual != expected {
             return Err(Error::HashMismatch {
                 url: url.to_string(),
                 expected: expected.to_string(),
                 actual,
             });
         }
-    }
     write_atomic(&dir.join(&actual), &bytes).await?;
     Ok(bytes)
 }

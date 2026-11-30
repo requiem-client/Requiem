@@ -51,6 +51,7 @@ impl TextFieldProps {
         self
     }
 
+    #[must_use]
     pub fn password(
         mut self,
         on: bool,
@@ -59,11 +60,13 @@ impl TextFieldProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         text_field(self)
     }
 }
 
+#[must_use]
 pub fn text_field(props: TextFieldProps) -> Node {
     let TextFieldProps {
         title,

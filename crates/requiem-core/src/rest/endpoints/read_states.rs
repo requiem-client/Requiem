@@ -128,6 +128,7 @@ async fn retried<T, Fut: future::Future<Output = Result<T, RestError>>>(
     None
 }
 
+#[must_use]
 pub fn ack_sender(
     runtime: runtime::Handle,
     http: HttpClient,
@@ -157,11 +158,9 @@ pub fn ack_sender(
                             )
                         })
                         .await
-                    {
-                        if next.is_some() {
+                        && next.is_some() {
                             *token = next;
                         }
-                    }
                 }
                 AckRequest::Bulk(channels) => {
                     for (index, chunk) in channels

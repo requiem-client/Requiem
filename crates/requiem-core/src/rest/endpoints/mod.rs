@@ -21,6 +21,7 @@ pub mod user_guild_settings;
 pub mod user_settings;
 pub mod users;
 
+#[must_use]
 pub fn error_message(err: &super::RestError) -> String {
     match err {
         super::RestError::Status { body, .. } => {

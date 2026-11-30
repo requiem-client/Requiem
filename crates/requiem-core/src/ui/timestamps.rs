@@ -18,6 +18,7 @@ fn local(unix: i64) -> Option<DateTime<Local>> {
     DateTime::from_timestamp(unix, 0).map(|utc| utc.with_timezone(&Local))
 }
 
+#[must_use]
 pub fn format(
     unix: i64,
     letter: Option<char>,
@@ -80,7 +81,7 @@ fn relative(seconds_from_now: i64) -> String {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Parsed {
     pub time: DateTime<Local>,
     pub hour: bool,
@@ -259,7 +260,7 @@ fn duration(words: &[String]) -> Option<(Vec<(f64, Unit)>, i32)> {
             }
             "later" | "hence" => i += 1,
             "from" if words.get(i + 1).map(String::as_str) == Some("now") => {
-                i += 2
+                i += 2;
             }
 
             "a" if words.get(i + 1).map(String::as_str) == Some("half")
@@ -364,7 +365,7 @@ fn at(
     }
 }
 
-fn hms(
+const fn hms(
     h: u32,
     m: u32,
     s: u32,
@@ -372,7 +373,7 @@ fn hms(
     NaiveTime::from_hms_opt(h, m, s)
 }
 
-fn plain_hour(hour: u32) -> u32 {
+const fn plain_hour(hour: u32) -> u32 {
     match hour {
         1..=6 => hour + 12,
         _ => hour,
@@ -401,8 +402,8 @@ fn clock(
         None => (word, None),
     };
     let mut used = 1;
-    if meridiem.is_none() {
-        if let Some(next) = words
+    if meridiem.is_none()
+        && let Some(next) = words
             .get(i + 1)
             .map(String::as_str)
             .filter(|w| matches!(*w, "am" | "pm" | "a.m" | "p.m"))
@@ -410,17 +411,14 @@ fn clock(
             meridiem = Some(next.starts_with('p'));
             used = 2;
         }
-    }
     let mut parts = body.split(':');
     let hour: u32 = parts.next()?.parse().ok()?;
     let minute: Option<u32> = parts
         .next()
-        .map(|m| m.parse().ok())
-        .unwrap_or(Some(0));
+        .map_or(Some(0), |m| m.parse().ok());
     let second: Option<u32> = parts
         .next()
-        .map(|s| s.parse().ok())
-        .unwrap_or(Some(0));
+        .map_or(Some(0), |s| s.parse().ok());
     let had_colon = body.contains(':');
     if parts.next().is_some() || (!had_colon && meridiem.is_none() && !after_at)
     {
@@ -578,6 +576,7 @@ fn calendar_date(
     None
 }
 
+#[must_use]
 pub fn parse(
     query: &str,
     now: DateTime<Local>,
@@ -639,8 +638,7 @@ fn read(
     if let Some(at_word) = words
         .iter()
         .position(|w| matches!(w.as_str(), "from" | "after" | "before"))
-    {
-        if let Some((terms, _)) = duration(&words[..at_word]) {
+        && let Some((terms, _)) = duration(&words[..at_word]) {
             let sign = if words[at_word] == "before" { -1 } else { 1 };
             let base = read_calendar(&words[at_word + 1..], now)?;
             return Some(Parsed {
@@ -649,7 +647,6 @@ fn read(
                 ..base
             });
         }
-    }
     read_calendar(words, now)
 }
 
@@ -738,26 +735,26 @@ fn read_calendar(
                 let end = word == "end";
                 match (next, end) {
                     (Some("month"), true) => {
-                        date = last_day_of_month(today.year(), today.month())
+                        date = last_day_of_month(today.year(), today.month());
                     }
                     (Some("month"), false) => {
                         date = NaiveDate::from_ymd_opt(
                             today.year(),
                             today.month(),
                             1,
-                        )
+                        );
                     }
                     (Some("week"), true) => {
-                        date = Some(start_of_week(today) + Duration::days(5))
+                        date = Some(start_of_week(today) + Duration::days(5));
                     }
                     (Some("week"), false) => {
-                        date = Some(start_of_week(today) + Duration::days(1))
+                        date = Some(start_of_week(today) + Duration::days(1));
                     }
                     (Some("year"), true) => {
-                        date = NaiveDate::from_ymd_opt(today.year(), 12, 31)
+                        date = NaiveDate::from_ymd_opt(today.year(), 12, 31);
                     }
                     (Some("year"), false) => {
-                        date = NaiveDate::from_ymd_opt(today.year(), 1, 1)
+                        date = NaiveDate::from_ymd_opt(today.year(), 1, 1);
                     }
                     _ => {
                         date.get_or_insert(today);
@@ -967,7 +964,7 @@ fn fallback(
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Row {
     Format {
         unix: i64,
@@ -992,9 +989,9 @@ impl Period {
     ) -> bool {
         let (a, b) = (a.date_naive(), b.date_naive());
         match self {
-            Period::Day => a == b,
-            Period::Week => start_of_week(a) == start_of_week(b),
-            Period::Year => a.year() == b.year(),
+            Self::Day => a == b,
+            Self::Week => start_of_week(a) == start_of_week(b),
+            Self::Year => a.year() == b.year(),
         }
     }
 
@@ -1004,9 +1001,9 @@ impl Period {
         by: i64,
     ) -> DateTime<Local> {
         match self {
-            Period::Day => time + Duration::days(by),
-            Period::Week => time + Duration::days(7 * by),
-            Period::Year => {
+            Self::Day => time + Duration::days(by),
+            Self::Week => time + Duration::days(7 * by),
+            Self::Year => {
                 let months = Months::new(12);
                 if by >= 0 {
                     time.checked_add_months(months)
@@ -1019,19 +1016,19 @@ impl Period {
         }
     }
 
-    fn names(self) -> (&'static str, &'static str, &'static str) {
+    const fn names(self) -> (&'static str, &'static str, &'static str) {
         match self {
-            Period::Day => (
+            Self::Day => (
                 "time-panel-yesterday",
                 "time-panel-today",
                 "time-panel-tomorrow",
             ),
-            Period::Week => (
+            Self::Week => (
                 "time-panel-last-week",
                 "time-panel-this-week",
                 "time-panel-next-week",
             ),
-            Period::Year => (
+            Self::Year => (
                 "time-panel-last-year",
                 "time-panel-this-year",
                 "time-panel-next-year",
@@ -1040,6 +1037,7 @@ impl Period {
     }
 }
 
+#[must_use]
 pub fn rows(
     parsed: &Parsed,
     now: DateTime<Local>,

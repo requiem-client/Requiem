@@ -77,6 +77,7 @@ pub struct RoleEdit {
 }
 
 impl RoleEdit {
+    #[must_use]
     pub fn of(role: &Role) -> Self {
         Self {
             name: role.name.clone(),

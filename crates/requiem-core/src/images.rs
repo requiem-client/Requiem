@@ -281,6 +281,7 @@ impl ImageCache {
 
     /// Wakes the UI the way a finished download does, from any thread. For async work that
     /// isn't an image but should redraw what showed a placeholder.
+    #[must_use]
     pub fn ready_notifier(&self) -> Arc<dyn Fn() + Send + Sync> {
         self.on_ready.clone()
     }
@@ -291,7 +292,7 @@ impl ImageCache {
         perf::register_mem_probe(move || {
             let (n_bytes, raw) = entries
                 .lock()
-                .map(|e| {
+                .map_or_default(|e| {
                     e.values()
                         .fold((0usize, 0usize), |(n, b), v| match v {
                             CacheEntry::Loaded { bytes, .. } => {
@@ -299,8 +300,7 @@ impl ImageCache {
                             }
                             _ => (n, b),
                         })
-                })
-                .unwrap_or_default();
+                });
             let decoded = decoded.borrow();
             let (n_dec, pixels) = decoded
                 .values()
@@ -316,10 +316,9 @@ impl ImageCache {
                 })
                 .max();
             let biggest = biggest
-                .map(|(b, url)| {
+                .map_or_default(|(b, url)| {
                     format!("{} {}", perf::mb(b), &url[..url.len().min(90)])
-                })
-                .unwrap_or_default();
+                });
             format!(
                 "image bytes in RAM: {n_bytes} urls {} (more on disk) | decoded: {n_dec} images {} (largest {biggest})",
                 perf::mb(raw),
@@ -345,6 +344,7 @@ impl ImageCache {
         }
     }
 
+    #[must_use]
     pub fn is_loading(
         &self,
         url: &str,
@@ -423,6 +423,7 @@ impl ImageCache {
         }
     }
 
+    #[must_use]
     pub fn get_or_request(
         &self,
         url: &str,
@@ -553,6 +554,7 @@ impl ImageCache {
             );
     }
 
+    #[must_use]
     pub fn get_or_decode_image(
         &self,
         url: &str,
@@ -560,6 +562,7 @@ impl ImageCache {
         self.decode_capped(url, requested_edge(url).unwrap_or(MAX_DECODED_EDGE))
     }
 
+    #[must_use]
     pub fn get_or_decode_image_capped(
         &self,
         url: &str,
@@ -608,6 +611,7 @@ impl ImageCache {
         None
     }
 
+    #[must_use]
     pub fn get_or_decode_placeholder(
         &self,
         base64_hash: &str,

@@ -191,6 +191,7 @@ pub struct ProfileOverlays {
 }
 
 impl ProfileOverlays {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             more_menu_open: signal(false),
@@ -268,7 +269,7 @@ impl Default for ProfileOverlays {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FullProfileTarget {
     pub user_id: Id<UserMarker>,
     pub guild_id: Option<Id<GuildMarker>>,
@@ -330,6 +331,7 @@ pub fn close_popouts(state: &ProfilePopoutState) {
     }
 }
 
+#[must_use]
 pub fn relationship_kind(
     relationships: &state::RelationshipStore,
     user_id: Id<UserMarker>,
@@ -345,6 +347,7 @@ pub const PANEL_DOM_ID: &str = "profile-popout-panel";
 
 pub const EMOJI_PANEL_DOM_ID: &str = "profile-popout-emoji-picker-panel";
 
+#[must_use]
 pub fn load_profile(
     queries: &QueryClient,
     http: Option<&HttpClient>,
@@ -406,7 +409,7 @@ fn partial_notice() -> Node {
     HelpMessageProps::default()
         .content(
             TextProps::styled(
-                requiem_i18n::t!("full-profile-load-partial").to_string(),
+                requiem_i18n::t!("full-profile-load-partial"),
                 TextVariant::TEXT_SM_MEDIUM,
             )
             .color(TEXT_DEFAULT)
@@ -425,7 +428,7 @@ fn known_profile(
         user: user_profile::ProfileUser {
             id: user_id,
             username: user.as_ref().map_or_else(
-                || requiem_i18n::t!("home-unknown").to_string(),
+                || requiem_i18n::t!("home-unknown"),
                 |u| u.username.clone(),
             ),
             discriminator: user
@@ -500,6 +503,7 @@ use requiem_ui::icons::{
 
 use crate::rest::endpoints::users::ProfileView;
 
+#[must_use]
 pub fn profile_query_key_for(
     surface: ProfileSurface,
     user_id: Id<UserMarker>,
@@ -519,6 +523,7 @@ pub fn profile_query_key_for(
     }
 }
 
+#[must_use]
 pub fn profile_query_key(
     user_id: Id<UserMarker>,
     guild_id: Option<Id<GuildMarker>>,
@@ -559,6 +564,7 @@ impl Widget for ColorBoxWidget {
 
 const AVATAR_COLOR_PENDING: Color = Color::from_rgb(116, 124, 140);
 
+#[must_use]
 pub fn banner_color(
     user_id: Id<UserMarker>,
     discriminator: &str,
@@ -582,6 +588,7 @@ pub fn banner_color(
     }
 }
 
+#[must_use]
 pub fn badges_row(
     profile: &UserProfile,
     images: &ImageCache,
@@ -609,6 +616,7 @@ pub fn badges_row(
     Some(row)
 }
 
+#[must_use]
 pub fn accent_to_color(accent: i64) -> Color {
     let accent = accent.clamp(0, 0xFF_FFFF) as u32;
     Color::from_argb(
@@ -619,6 +627,7 @@ pub fn accent_to_color(accent: i64) -> Color {
     )
 }
 
+#[must_use]
 pub fn separator_dot(color: Color) -> Node {
     Node::new("div", ColorBoxWidget { color })
         .class(profile_popout::SEPARATOR_DOT)
@@ -698,7 +707,7 @@ pub fn build(
     let panel = PopoverProps::default()
         .anchor(anchor)
         .on_hover_change(move |inside| {
-            hover_overlays.set_popout_hovered(inside)
+            hover_overlays.set_popout_hovered(inside);
         })
         .dom_id(PANEL_DOM_ID)
         .build()
@@ -782,8 +791,7 @@ pub fn build(
     let mutual_guild_count = profile
         .mutual_guilds
         .as_ref()
-        .map(|g| g.len())
-        .unwrap_or(0);
+        .map_or(0, |g| g.len());
     let mutual_friends = profile
         .mutual_friends
         .as_deref()
@@ -855,7 +863,7 @@ pub fn build(
                         profile_popout::MUTUAL_LINK.to_string(),
                     ])
                     .on_click(move || {
-                        open(false, FullProfileTab::MutualFriends)
+                        open(false, FullProfileTab::MutualFriends);
                     })
                     .build()
                     .child(friend_section),
@@ -867,7 +875,7 @@ pub fn build(
             }
             let label =
                 requiem_i18n::t!("mutual-servers", count = mutual_guild_count);
-            let open = open_full_tab.clone();
+            let open = open_full_tab;
             let section = StackProps::horizontal()
                 .align(Align::Center)
                 .gap(4)
@@ -886,7 +894,7 @@ pub fn build(
                         profile_popout::MUTUAL_LINK.to_string(),
                     ])
                     .on_click(move || {
-                        open(false, FullProfileTab::MutualServers)
+                        open(false, FullProfileTab::MutualServers);
                     })
                     .build()
                     .child(section),
@@ -913,14 +921,13 @@ pub fn build(
             app.guilds
                 .find(guild_id)
                 .as_ref()
-                .map(|guild| {
+                .is_some_and(|guild| {
                     app.permissions.can_assign_any_role(
                         guild,
                         all_roles,
                         &guild_member.roles,
                     )
-                })
-                .unwrap_or(false),
+                }),
         ));
     }
 
@@ -938,7 +945,7 @@ pub fn build(
         let button = ButtonProps::default()
             .size(ButtonSize::Small)
             .full_width(true)
-            .label(requiem_i18n::t!("profile-popout-edit-profile").to_string())
+            .label(requiem_i18n::t!("profile-popout-edit-profile"))
             .icon(PENCIL)
             .on_click(move || {
                 close_popouts(&close_state);
@@ -1009,8 +1016,7 @@ pub fn build(
     let pronouns = profile
         .user_profile
         .as_ref()
-        .map(|meta| meta.pronouns.as_str())
-        .unwrap_or("");
+        .map_or("", |meta| meta.pronouns.as_str());
     let view = profile_card::ProfileCardView {
         user_id: profile.user.id,
         discriminator: &profile.user.discriminator,
@@ -1081,6 +1087,7 @@ pub fn build(
     panel
 }
 
+#[must_use]
 pub fn banner_buttons(
     user_id: Id<UserMarker>,
     show_add_friend: bool,
@@ -1134,6 +1141,7 @@ pub fn banner_buttons(
     row.child(tip(&requiem_i18n::t!("profile-popout-more"), more))
 }
 
+#[must_use]
 pub fn friend_menu(
     user_id: Id<UserMarker>,
     queries: &QueryClient,
@@ -1195,7 +1203,7 @@ pub fn more_menu(
     ));
 
     if relationship == Some(BLOCKED) {
-        let (q, h, c) = (queries.clone(), http.cloned(), close.clone());
+        let (q, h, c) = (queries.clone(), http.cloned(), close);
         items.push(MenuItem::danger(
             requiem_i18n::t!("profile-popout-unblock"),
             move || {
@@ -1230,6 +1238,7 @@ pub fn more_menu(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_webhook(
     author: &models::User,
     anchor: Anchor,
@@ -1242,7 +1251,7 @@ pub fn build_webhook(
     let panel = PopoverProps::default()
         .anchor(anchor)
         .on_hover_change(move |inside| {
-            hover_overlays.set_popout_hovered(inside)
+            hover_overlays.set_popout_hovered(inside);
         })
         .dom_id(PANEL_DOM_ID)
         .build()
@@ -1292,7 +1301,7 @@ pub fn build_webhook(
         .child(icon(MORE_HORIZONTAL, Color::WHITE).class(cls::BANNER_BTN_ICON));
     let buttons = div().class(cls::BANNER_BUTTONS).child(
         TooltipProps::default()
-            .text(requiem_i18n::t!("profile-popout-more").to_string())
+            .text(requiem_i18n::t!("profile-popout-more"))
             .build(more),
     );
 
@@ -1343,6 +1352,7 @@ pub fn build_webhook(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_role_section(
     user_id: Id<UserMarker>,
     guild_id: Id<GuildMarker>,
@@ -1476,7 +1486,7 @@ pub fn build_role_section(
     let add_button = if assigned.is_empty() {
         add_button.child(
             TextProps::styled(
-                requiem_i18n::t!("profile-popout-add-role").to_string(),
+                requiem_i18n::t!("profile-popout-add-role"),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(TEXT_SECONDARY)
@@ -1534,11 +1544,11 @@ fn role_picker(
             role_search.clone(),
             visible.clone(),
             any_visible.clone(),
-            names.clone(),
+            names,
         );
         TextInputProps::new()
             .text(role_search.peek())
-            .placeholder(requiem_i18n::t!("profile-popout-role").to_string())
+            .placeholder(requiem_i18n::t!("profile-popout-role"))
             .autofocus(true)
             .on_change(move |text: &str| {
                 let query = text.to_lowercase();
@@ -1632,7 +1642,7 @@ fn role_picker(
         )
         .child(
             TextProps::styled(
-                requiem_i18n::t!("profile-popout-no-items-to-show").to_string(),
+                requiem_i18n::t!("profile-popout-no-items-to-show"),
                 TextVariant::TEXT_MD_MEDIUM,
             )
             .color(TEXT_DEFAULT)
@@ -1791,6 +1801,7 @@ fn member_since(user_id: Id<UserMarker>) -> String {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_member_layer(
     state: &state::AppState,
     popout: &ProfilePopoutState,
@@ -1851,6 +1862,7 @@ pub fn build_member_layer(
         .child(panel)
 }
 
+#[must_use]
 pub fn clickable(
     child: Node,
     message_id: Id<MessageMarker>,
@@ -1860,6 +1872,7 @@ pub fn clickable(
     popout_button(child, message_id, None, state, extra_class)
 }
 
+#[must_use]
 pub fn clickable_user(
     child: Node,
     message_id: Id<MessageMarker>,

@@ -37,6 +37,7 @@ pub struct AnimatedIconWidget {
 }
 
 impl AnimatedIconWidget {
+    #[must_use]
     pub fn new(
         json: &str,
         start_frame: f64,

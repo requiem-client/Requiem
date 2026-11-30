@@ -112,6 +112,7 @@ thread_local! {
 static FINISHED: Mutex<Vec<(Key, u8, Option<RawFrames>)>> =
     Mutex::new(Vec::new());
 
+#[must_use]
 pub fn frame(
     images: &ImageCache,
     backend: &BackendConfig,
@@ -121,6 +122,7 @@ pub fn frame(
     frame_sized(images, backend, id, animated, FRAME_EDGE)
 }
 
+#[must_use]
 pub fn frame_sized(
     images: &ImageCache,
     backend: &BackendConfig,
@@ -257,6 +259,7 @@ fn evict_over_budget(
     }
 }
 
+#[must_use]
 pub fn stats() -> (usize, usize, usize) {
     DECODED.with(|d| {
         d.borrow()
@@ -397,6 +400,7 @@ pub struct EmojiImageWidget {
 }
 
 impl EmojiImageWidget {
+    #[must_use]
     pub fn new(
         id: u64,
         animated: bool,
@@ -413,7 +417,7 @@ impl EmojiImageWidget {
         }
     }
 
-    pub fn frame_edge(
+    pub const fn frame_edge(
         mut self,
         edge: i32,
     ) -> Self {

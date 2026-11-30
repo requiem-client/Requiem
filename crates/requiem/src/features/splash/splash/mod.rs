@@ -162,9 +162,9 @@ fn progress_phase(progress: Progress) -> Phase {
 
     let overall = match progress.stage {
         Stage::Manifest => 0.02,
-        Stage::Chunks => 0.02 + 0.68 * part(progress.done, progress.total),
-        Stage::Files => 0.70 + 0.18 * part(progress.done, progress.total),
-        Stage::Fonts => 0.88 + 0.12 * part(progress.done, progress.total),
+        Stage::Chunks => 0.68f32.mul_add(part(progress.done, progress.total), 0.02),
+        Stage::Files => 0.18f32.mul_add(part(progress.done, progress.total), 0.70),
+        Stage::Fonts => 0.12f32.mul_add(part(progress.done, progress.total), 0.88),
     };
     let label = match progress.stage {
         Stage::Manifest => requiem_i18n::t!("splash-starting"),
@@ -174,7 +174,7 @@ fn progress_phase(progress: Progress) -> Phase {
                 percent = (overall * 100.0).round()
             )
         }
-        Stage::Fonts => requiem_i18n::t!("splash-preparing-fonts").to_string(),
+        Stage::Fonts => requiem_i18n::t!("splash-preparing-fonts"),
     };
     Phase::Working {
         label,
@@ -272,7 +272,7 @@ fn build(
                                 .variant(ButtonVariant::Primary)
                                 .label(
                                     requiem_i18n::t!("splash-retry")
-                                        .to_string(),
+                                        ,
                                 )
                                 .on_click({
                                     let retry = actions.retry.clone();
@@ -284,7 +284,7 @@ fn build(
                             ButtonProps::default()
                                 .variant(ButtonVariant::Secondary)
                                 .label(
-                                    requiem_i18n::t!("splash-quit").to_string(),
+                                    requiem_i18n::t!("splash-quit"),
                                 )
                                 .on_click({
                                     let quit = actions.quit.clone();
@@ -359,7 +359,7 @@ async fn second_stage(
 ) {
     let progress = send.clone();
     match assets::prefetch(&http, &config, manifest, source, move |p| {
-        progress(SplashEvent::Progress(p))
+        progress(SplashEvent::Progress(p));
     })
     .await
     {
@@ -405,7 +405,7 @@ pub fn run(config: AssetsConfig) -> i32 {
         typeface: theme::make_typeface(Weight::MEDIUM),
         text_fonts: TextFonts::new(2 * 1024 * 1024),
     };
-    font_system::install_ambient(fonts.text_fonts.clone());
+    font_system::install_ambient(fonts.text_fonts);
 
     let (state, pending) = match first {
         Ok((manifest, source, logo)) => (
@@ -473,7 +473,7 @@ pub fn run(config: AssetsConfig) -> i32 {
         .push(cls::ROOT.to_string());
     let effect = {
         let (state, tick, actions, config) =
-            (state.clone(), tick.clone(), actions.clone(), config.clone());
+            (state.clone(), tick.clone(), actions, config.clone());
         section(&mut tree, root, move || {
             tick.get();
             build(&state.borrow(), &actions, &config)
@@ -482,16 +482,16 @@ pub fn run(config: AssetsConfig) -> i32 {
     cascade::apply_stylesheet(&mut tree, &shell::load_theme());
 
     let on_event = {
-        let (state, tick) = (state.clone(), tick.clone());
+        let (state, tick) = (state, tick);
         move |event: SplashEvent, _tree: &mut WidgetTree| {
             {
                 let mut state = state.borrow_mut();
                 match event {
                     SplashEvent::Logo(frames) => {
-                        state.logo = Logo::from_frames(frames).map(Rc::new)
+                        state.logo = Logo::from_frames(frames).map(Rc::new);
                     }
                     SplashEvent::Progress(progress) => {
-                        state.phase = progress_phase(progress)
+                        state.phase = progress_phase(progress);
                     }
                     SplashEvent::Connecting => {
                         state.phase = Phase::Working {
@@ -517,8 +517,8 @@ pub fn run(config: AssetsConfig) -> i32 {
 
     if let Some((manifest, source)) = pending {
         runtime.spawn(second_stage(
-            http.clone(),
-            config.clone(),
+            http,
+            config,
             manifest,
             source,
             send.clone(),

@@ -194,6 +194,7 @@ thread_local! {
     static OUTLINES: Signal<ToggleState> = signal(ToggleState::new(false));
 }
 
+#[must_use]
 pub fn spoof_nitro() -> bool {
     SPOOF_NITRO.with(|s| s.get().on)
 }
@@ -204,6 +205,7 @@ pub fn init_from_env() {
     }
 }
 
+#[must_use]
 pub fn is_open() -> bool {
     OPEN.with(|o| o.peek())
 }
@@ -267,7 +269,7 @@ pub fn record_dispatch(
             if log.len() > LOG_LIMIT {
                 log.remove(0);
             }
-        })
+        });
     });
 }
 
@@ -504,7 +506,7 @@ impl Widget for WidthProbe {
 }
 
 fn tab_width(name: &str) -> f32 {
-    name.chars().count() as f32 * 7.6 + 24.0
+    (name.chars().count() as f32).mul_add(7.6, 24.0)
 }
 
 const OVERFLOW_BUTTON_WIDTH: f32 = 23.0;
@@ -661,11 +663,10 @@ fn refresh(tab: &str) {
     match tab {
         "Elements" | "Layers" => {
             inspect::request_snapshot();
-            if tab == "Elements" {
-                if let Some(id) = inspect::selected().peek() {
+            if tab == "Elements"
+                && let Some(id) = inspect::selected().peek() {
                     inspect::request_details(id);
                 }
-            }
         }
         "Network" => {
             let version = netlog::version();
@@ -704,7 +705,7 @@ fn select(id: u64) {
                         .get(&parent)
                         .and_then(|n| n.parent);
                 }
-            })
+            });
         });
     }
 }
@@ -734,7 +735,7 @@ fn elements_tab() -> Node {
         }
     });
     let filter = search_bar("Filter by tag, class, id or text", |query| {
-        FILTER.with(|f| f.set(query.to_string()))
+        FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let count = Node::reactive(move || {
@@ -853,7 +854,7 @@ fn tree_view() -> Node {
         EXPANDED.with(|e| {
             e.update(|set| {
                 set.insert(root);
-            })
+            });
         });
     }
     let rows = visible_rows(&snapshot, &expanded, &filter);
@@ -959,7 +960,7 @@ fn tree_row(
                         if !set.remove(&id) {
                             set.insert(id);
                         }
-                    })
+                    });
                 });
             })
             .build()
@@ -970,7 +971,7 @@ fn tree_row(
 
     let mut row = Node::new("div", TreeRow { id })
         .class(css::ROW)
-        .style(format!("padding-left: {}px", 6.0 + depth * 12.0));
+        .style(format!("padding-left: {}px", f32::mul_add(depth, 12.0, 6.0)));
     if selected {
         row = row.class(css::ROW_SELECTED);
     }
@@ -1394,7 +1395,7 @@ fn layout_view(details: &Rc<Details>) -> Node {
 
 fn stores_tab(ctx: &DevtoolsContext) -> Node {
     let filter = search_bar("Filter stores", |query| {
-        STORE_FILTER.with(|f| f.set(query.to_string()))
+        STORE_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1534,7 +1535,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
             .class(css::ELEMENTS_TOOLBAR)
             .children([
                 pill(if paused { "Resume" } else { "Pause" }, || {
-                    LOG_PAUSED.with(|p| p.set(!p.peek()))
+                    LOG_PAUSED.with(|p| p.set(!p.peek()));
                 }),
                 pill("Clear", || {
                     LOG.with(|l| l.set(Vec::new()));
@@ -1574,8 +1575,8 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let name_color = if entry.handled {
                 TEXT_STRONG
@@ -1650,7 +1651,7 @@ fn dispatcher_tab(ctx: &DevtoolsContext) -> Node {
                         state.apply_event(&GatewayEvent::new(
                             name.clone(),
                             value.clone(),
-                        ))
+                        ));
                     }));
                 }
                 item = item
@@ -1770,7 +1771,7 @@ fn layers_tab() -> Node {
         .child(list)
 }
 
-fn status_color(entry: &NetEntry) -> Color {
+const fn status_color(entry: &NetEntry) -> Color {
     match entry.status {
         Some(s) if s < 300 => Color::from_argb(255, 0x5E, 0xB4, 0x79),
         Some(s) if s < 400 => TEXT_SECONDARY,
@@ -1780,7 +1781,7 @@ fn status_color(entry: &NetEntry) -> Color {
 
 fn network_tab() -> Node {
     let filter = search_bar("Filter by path or method", |query| {
-        NET_FILTER.with(|f| f.set(query.to_string()))
+        NET_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -1826,8 +1827,8 @@ fn network_tab() -> Node {
                             if !set.remove(&seq) {
                                 set.insert(seq);
                             }
-                        })
-                    })
+                        });
+                    });
                 });
             let status = entry
                 .status
@@ -1949,7 +1950,7 @@ fn performance_tab() -> Node {
 
 fn colors_tab() -> Node {
     let filter = search_bar("Filter tokens", |query| {
-        COLOR_FILTER.with(|f| f.set(query.to_string()))
+        COLOR_FILTER.with(|f| f.set(query.to_string()));
     })
     .class(css::FILTER);
     let toolbar = div()
@@ -2054,12 +2055,12 @@ fn triggers_tab() -> Node {
             pill("Success toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a success toast.", ToastKind::Success)
+                    .show("This is a success toast.", ToastKind::Success);
             }),
             pill("Failure toast", || {
                 context_menu::actions()
                     .toasts
-                    .show("This is a failure toast.", ToastKind::Failure)
+                    .show("This is a failure toast.", ToastKind::Failure);
             }),
         ],
     );

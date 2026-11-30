@@ -265,6 +265,7 @@ pub fn order_parts(
     order
 }
 
+#[must_use]
 pub fn order_for(
     headers: &HeaderMap,
     content_length: bool,

@@ -30,6 +30,7 @@ pub struct Staged {
 }
 
 impl Staged {
+    #[must_use]
     pub fn version(&self) -> Option<Version> {
         Version::parse(&self.version).ok()
     }
@@ -48,6 +49,7 @@ pub fn save(
     fs::rename(tmp, root.join(MARKER))
 }
 
+#[must_use]
 pub fn load(
     root: &Path,
     current: &Version,

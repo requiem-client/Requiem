@@ -80,7 +80,7 @@ pub fn open(
             kind: click.kind,
             anchor: click.rect,
             guild_id,
-        }))
+        }));
     });
 }
 
@@ -95,7 +95,7 @@ struct Info {
     get_nitro: bool,
 }
 
-fn custom_info(
+const fn custom_info(
     joined: bool,
     current: bool,
     nitro: bool,
@@ -147,9 +147,7 @@ pub fn build(
 
     let (content, name, info, source) = match &open.kind {
         EmojiKind::Unicode(emoji) => {
-            let name = emoji_names::primary_name(emoji)
-                .map(|n| format!(":{n}:"))
-                .unwrap_or_else(|| emoji.clone());
+            let name = emoji_names::primary_name(emoji).map_or_else(|| emoji.clone(), |n| format!(":{n}:"));
             (
                 emoji.clone(),
                 name,
@@ -200,7 +198,7 @@ pub fn build(
                 .build(),
         )
         .child(
-            TextProps::styled(description.clone(), TextVariant::TEXT_SM_NORMAL)
+            TextProps::styled(description, TextVariant::TEXT_SM_NORMAL)
                 .line_height(18.0_f32)
                 .color(TEXT_DEFAULT)
                 .build(),

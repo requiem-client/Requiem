@@ -69,7 +69,7 @@ pub async fn download(
                 return Ok(finished);
             }
             Err(Attempt::Retryable(reason)) => {
-                reasons.push(format!("{url}: {reason}"))
+                reasons.push(format!("{url}: {reason}"));
             }
 
             Err(Attempt::Corrupt(reason)) => {
@@ -98,8 +98,7 @@ async fn attempt(
 ) -> Result<(), Attempt> {
     let local = |e: io::Error| Attempt::Local(io(e));
     let mut have = fs::metadata(part)
-        .map(|m| m.len())
-        .unwrap_or(0);
+        .map_or(0, |m| m.len());
     if have > artifact.size {
         let _ = fs::remove_file(part);
         have = 0;

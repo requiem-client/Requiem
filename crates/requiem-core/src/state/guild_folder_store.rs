@@ -99,7 +99,7 @@ fn tween(
         }
         let t = (start.elapsed().as_secs_f32() / OPEN_DURATION.as_secs_f32())
             .min(1.0);
-        let progress = from + (to - from) * t;
+        let progress = (to - from).mul_add(t, from);
         motion.progress.set(progress);
         motion
             .list_style
@@ -130,6 +130,7 @@ impl Default for GuildFolderStore {
 }
 
 impl GuildFolderStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             folders: signal(Vec::new()),
@@ -142,6 +143,7 @@ impl GuildFolderStore {
     /// Whether the folder is open, and the style that sizes its list, for a folder with
     /// `rows` servers. The signals outlive rebuilds of the rail, so a rebuild mid-animation
     /// carries on from where it was.
+    #[must_use]
     pub fn motion(
         &self,
         id: i64,
@@ -220,6 +222,7 @@ impl GuildFolderStore {
         );
     }
 
+    #[must_use]
     pub fn is_expanded(
         &self,
         id: i64,
@@ -229,6 +232,7 @@ impl GuildFolderStore {
     }
 
     /// The folder holding `guild`, if the user filed it.
+    #[must_use]
     pub fn folder_of(
         &self,
         guild: Id<GuildMarker>,
@@ -243,6 +247,7 @@ impl GuildFolderStore {
 
     /// The rail in the user's order. Servers the settings don't mention yet, such as one just
     /// joined, follow the rest.
+    #[must_use]
     pub fn arrange(
         &self,
         guilds: &[Guild],

@@ -33,13 +33,13 @@ pub struct CheckboxOnChange(pub Rc<dyn Fn(bool)>);
 
 impl Default for CheckboxOnChange {
     fn default() -> Self {
-        CheckboxOnChange(Rc::new(|_| {}))
+        Self(Rc::new(|_| {}))
     }
 }
 
 impl<F: Fn(bool) + 'static> From<F> for CheckboxOnChange {
     fn from(f: F) -> Self {
-        CheckboxOnChange(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -98,6 +98,7 @@ impl CheckboxProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         checkbox(self)
     }
@@ -138,10 +139,12 @@ pub(crate) fn option_label(
     stack
 }
 
+#[must_use]
 pub fn checkbox_indicator(state: ToggleState) -> Node {
     Node::new("div", CheckboxWidget::new(state)).class(classes_checkbox::BOX)
 }
 
+#[must_use]
 pub fn checkbox(props: CheckboxProps) -> Node {
     let on = props.state.on;
     let on_change = props.on_change.0;

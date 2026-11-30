@@ -51,6 +51,7 @@ pub struct Prefs {
         Option<super::notification_settings::NotificationSettings>,
 }
 
+#[must_use]
 pub fn config_dir() -> Option<PathBuf> {
     requiem_db::Db::config_dir()
 }
@@ -88,6 +89,7 @@ fn developer_mode_cell() -> &'static AtomicBool {
         .get_or_init(|| AtomicBool::new(load().developer_mode.unwrap_or(false)))
 }
 
+#[must_use]
 pub fn developer_mode() -> bool {
     developer_mode_cell().load(Ordering::Relaxed)
 }
@@ -101,6 +103,7 @@ pub fn set_developer_mode(on: bool) {
     save(&saved);
 }
 
+#[must_use]
 pub fn theme() -> String {
     load()
         .theme
@@ -115,18 +118,19 @@ pub fn set_theme(theme: &str) {
     save(&saved);
 }
 
+#[must_use]
 pub fn log_dir() -> Option<PathBuf> {
     let dir = config_dir()?.join("logs");
     fs::create_dir_all(&dir).ok()?;
     Some(dir)
 }
 
+#[must_use]
 pub fn export_logs() -> Option<PathBuf> {
     let dir = log_dir()?;
     let stamp = SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+        .map_or(0, |d| d.as_secs());
     let dest = dir.join(format!("requiem-logs-{stamp}.txt"));
     let mut out = String::new();
     for path in [
@@ -146,6 +150,7 @@ pub fn export_logs() -> Option<PathBuf> {
     fs::write(&dest, out).ok()?;
     Some(dest)
 }
+#[must_use]
 pub fn load() -> Prefs {
     serde_json::from_value(serde_json::Value::Object(db().prefs()))
         .unwrap_or_else(|err| {

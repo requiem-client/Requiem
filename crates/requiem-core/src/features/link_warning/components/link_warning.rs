@@ -58,9 +58,9 @@ pub fn open_link(
     let (shown, shown_host) = (url.to_string(), host);
     confirm_labeled(
         ConfirmRequest {
-            title: requiem_i18n::t!("link-warning-title").to_string(),
-            body: requiem_i18n::t!("link-warning-body").to_string(),
-            confirm_label: requiem_i18n::t!("link-warning-visit").to_string(),
+            title: requiem_i18n::t!("link-warning-title"),
+            body: requiem_i18n::t!("link-warning-body"),
+            confirm_label: requiem_i18n::t!("link-warning-visit"),
             on_confirm: Rc::new(move || {
                 if TRUST.with(|trust| trust.peek().on) {
                     trust_host(&trusting);
@@ -70,7 +70,7 @@ pub fn open_link(
             critical: false,
             content: Some(Rc::new(move || content(&shown, &shown_host))),
         },
-        requiem_i18n::t!("link-warning-go-back").to_string(),
+        requiem_i18n::t!("link-warning-go-back"),
     );
 }
 
@@ -166,19 +166,19 @@ fn content(
     let trust = Node::reactive(move || {
         let label = div().class(cls::TRUST).children([
             piece(
-                requiem_i18n::t!("link-warning-trust-before").to_string(),
+                requiem_i18n::t!("link-warning-trust-before"),
                 Weight::NORMAL,
                 TEXT_SECONDARY,
             ),
             piece(host.clone(), Weight::SEMI_BOLD, TEXT_SECONDARY),
             piece(
-                requiem_i18n::t!("link-warning-trust-after").to_string(),
+                requiem_i18n::t!("link-warning-trust-after"),
                 Weight::NORMAL,
                 TEXT_SECONDARY,
             ),
         ]);
         CheckboxProps::new(TRUST.with(Signal::get), |on: bool| {
-            TRUST.with(|trust| trust.set(ToggleState::new(on)))
+            TRUST.with(|trust| trust.set(ToggleState::new(on)));
         })
         .content(label)
         .build()

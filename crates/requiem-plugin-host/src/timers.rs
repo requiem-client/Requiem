@@ -49,7 +49,7 @@ struct Timer {
 }
 
 impl Timers {
-    pub fn start(host: Weak<crate::PluginHost>) -> Timers {
+    pub fn start(host: Weak<crate::PluginHost>) -> Self {
         let (tx, rx) = mpsc::channel::<Command>();
         Builder::new()
             .name("plugin-timers".into())
@@ -99,7 +99,7 @@ impl Timers {
                 }
             })
             .expect("spawning the plugin timer thread");
-        Timers { tx: Mutex::new(tx) }
+        Self { tx: Mutex::new(tx) }
     }
 
     fn send(

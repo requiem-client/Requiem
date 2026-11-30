@@ -116,13 +116,13 @@ impl ResolvedKeyframes {
                     match decl.name.as_str() {
                         "opacity" => {
                             values.opacity =
-                                Some(scratch.opacity.unwrap_or(1.0))
+                                Some(scratch.opacity.unwrap_or(1.0));
                         }
                         "background-color" | "background" => {
-                            values.background = scratch.background
+                            values.background = scratch.background;
                         }
                         "border-color" => {
-                            values.border_color = scratch.border_color
+                            values.border_color = scratch.border_color;
                         }
                         "color" => values.text_color = scratch.text_color,
                         "transform" => {
@@ -130,7 +130,7 @@ impl ResolvedKeyframes {
                                 scratch
                                     .transform
                                     .unwrap_or(Transform::IDENTITY),
-                            )
+                            );
                         }
                         _ => {}
                     }
@@ -234,6 +234,7 @@ impl Default for AnimationSpec {
     }
 }
 
+#[must_use]
 pub fn parse(value: &str) -> Vec<AnimationSpec> {
     let value = value.trim();
     if value == "none" {
@@ -317,13 +318,13 @@ pub fn apply_longhand(
                 }
             }
             "animation-duration" => {
-                spec.duration = parse_time(value).unwrap_or(spec.duration)
+                spec.duration = parse_time(value).unwrap_or(spec.duration);
             }
             "animation-delay" => {
-                spec.delay = parse_time(value).unwrap_or(spec.delay)
+                spec.delay = parse_time(value).unwrap_or(spec.delay);
             }
             "animation-timing-function" => {
-                spec.easing = Easing::parse(value).unwrap_or(spec.easing)
+                spec.easing = Easing::parse(value).unwrap_or(spec.easing);
             }
             "animation-iteration-count" => {
                 spec.iterations = if value == "infinite" {
@@ -331,16 +332,15 @@ pub fn apply_longhand(
                 } else {
                     value
                         .parse::<f32>()
-                        .map(|c| Iterations::Count(c.max(0.0)))
-                        .unwrap_or(spec.iterations)
+                        .map_or(spec.iterations, |c| Iterations::Count(c.max(0.0)))
                 }
             }
             "animation-direction" => {
                 spec.direction =
-                    parse_direction(value).unwrap_or(spec.direction)
+                    parse_direction(value).unwrap_or(spec.direction);
             }
             "animation-fill-mode" => {
-                spec.fill = parse_fill(value).unwrap_or(spec.fill)
+                spec.fill = parse_fill(value).unwrap_or(spec.fill);
             }
             "animation-play-state" => spec.paused = value == "paused",
             _ => {}
@@ -403,7 +403,8 @@ impl NodeAnimations {
         }
     }
 
-    pub fn is_empty(&self) -> bool {
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
         self.running.is_empty()
     }
 
@@ -520,8 +521,7 @@ fn apply(
     let color_base = |own: Option<Color>, other: Option<Color>| {
         own.unwrap_or_else(|| {
             other
-                .map(|c| c.with_a(0))
-                .unwrap_or(Color::TRANSPARENT)
+                .map_or(Color::TRANSPARENT, |c| c.with_a(0))
         })
     };
     let own = out.clone();
@@ -530,7 +530,7 @@ fn apply(
         easing,
         own.opacity.unwrap_or(1.0),
         |v| v.opacity,
-        |a, b, t| a + (b - a) * t,
+        |a, b, t| f32::mul_add((b - a), t, a),
     ) {
         out.opacity = Some(o).filter(|o| *o < 1.0);
     }
@@ -673,7 +673,7 @@ mod tests {
                 Easing::Linear,
                 1.0,
                 |v| v.opacity,
-                |a, b, t| a + (b - a) * t,
+                |a, b, t| f32::mul_add((b - a), t, a),
             )
             .unwrap()
         };

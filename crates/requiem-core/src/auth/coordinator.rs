@@ -29,6 +29,7 @@ pub struct AuthCoordinator {
 }
 
 impl AuthCoordinator {
+    #[must_use]
     pub fn new(
         config: BackendConfig,
         initial_token: String,
@@ -55,6 +56,7 @@ impl AuthCoordinator {
         self
     }
 
+    #[must_use]
     pub fn current_token(&self) -> String {
         self.token
             .read()

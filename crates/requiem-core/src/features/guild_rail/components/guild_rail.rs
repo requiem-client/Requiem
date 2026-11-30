@@ -88,6 +88,7 @@ use crate::{
 };
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn icons_loading(
     state: &AppState,
     images: &ImageCache,
@@ -518,7 +519,7 @@ fn folder_item(
         .build()
         .child(content);
     let badge = {
-        let open = open.clone();
+        let open = open;
         Node::reactive(move || {
             let count = pings();
             if count == 0 || open.get() {
@@ -657,6 +658,7 @@ impl Default for RailPillWidget {
 }
 
 impl RailPillWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             height: FloatTransition::new(RAIL_PILL_TRANSITION),

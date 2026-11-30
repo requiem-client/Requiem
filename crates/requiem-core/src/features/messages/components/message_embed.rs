@@ -189,6 +189,7 @@ impl ViewerLink {
         self
     }
 
+    #[must_use]
     pub fn with_file_actions(
         mut self,
         actions: FileActions,
@@ -198,7 +199,7 @@ impl ViewerLink {
     }
 
     fn menu_on(
-        viewer: Option<&ViewerLink>,
+        viewer: Option<&Self>,
         node: Node,
         attachment: &Attachment,
     ) -> Node {
@@ -454,7 +455,7 @@ pub(super) fn viewable_row(
             "div",
             ClickAreaWidget::new().with_on_click(move || {
                 link.state
-                    .open(link.items.to_vec(), index)
+                    .open(link.items.to_vec(), index);
             }),
         )
         .child(img),
@@ -748,7 +749,7 @@ pub(super) fn mosaic(
                         "div",
                         ClickAreaWidget::new().with_on_click(move || {
                             link.state
-                                .open(link.items.to_vec(), index)
+                                .open(link.items.to_vec(), index);
                         }),
                     )
                     .child(picture)
@@ -768,7 +769,7 @@ pub(super) fn mosaic(
             .children(cells)
     };
     let half = (width - MOSAIC_GAP) / 2.0;
-    let third = (width - MOSAIC_GAP * 2.0) / 3.0;
+    let third = MOSAIC_GAP.mul_add(-2.0, width) / 3.0;
     let n = items.len();
     let mut rows: Vec<Node> = Vec::new();
     let mut next = 0;
@@ -817,6 +818,7 @@ pub(super) fn mosaic(
     div().class(css::MOSAIC).children(rows)
 }
 
+#[must_use]
 pub fn file_cards(
     attachments: &[Attachment],
     after_media: bool,
@@ -973,7 +975,7 @@ pub fn download_attachment(
             Some(bytes) => on_save(bytes.to_vec(), filename),
             None if attempt < 600 => {
                 timer::set_timeout(Duration::from_millis(100), move || {
-                    poll(images, on_save, url, filename, attempt + 1)
+                    poll(images, on_save, url, filename, attempt + 1);
                 });
             }
             None => context_menu::notify_failure(&requiem_i18n::t!(
@@ -1018,6 +1020,7 @@ fn is_bare_media(embed: &Embed) -> bool {
             || embed.thumbnail.is_some())
 }
 
+#[must_use]
 pub fn should_hide_content(
     content: &str,
     embeds: &[Embed],
@@ -1030,6 +1033,7 @@ pub fn should_hide_content(
             .is_some_and(|url| url == content.trim())
 }
 
+#[must_use]
 pub fn embed_cards(
     embeds: &[Embed],
     images: &ImageCache,
@@ -1073,8 +1077,7 @@ pub fn embed_cards(
                         message_embed::ATTACHMENT_IMAGE,
                     );
                     let poster_url = poster
-                        .map(|m| m.proxy_url.as_deref().unwrap_or(&m.url))
-                        .unwrap_or_default();
+                        .map_or_default(|m| m.proxy_url.as_deref().unwrap_or(&m.url));
                     return Some(viewable_row(node, poster_url, viewer, None));
                 }
                 let media = poster?;
@@ -1156,8 +1159,8 @@ fn embed_card(
             .as_deref()
             .or(author.icon_url.as_deref());
         let mut author_row = div().class(message_embed::EMBED_AUTHOR);
-        if let Some(icon_url) = icon_url {
-            if let Some(node) = media_node(
+        if let Some(icon_url) = icon_url
+            && let Some(node) = media_node(
                 icon_url,
                 Some(24),
                 Some(24),
@@ -1170,7 +1173,6 @@ fn embed_card(
             ) {
                 author_row = author_row.child(node);
             }
-        }
 
         author_row = author_row.child(linked(
             cached_text(
@@ -1312,8 +1314,8 @@ fn embed_card(
     #[cfg(not(feature = "video"))]
     let _ = video_ctx;
 
-    if !media_handled {
-        if let Some(media) = embed
+    if !media_handled
+        && let Some(media) = embed
             .image
             .as_ref()
             .or(embed.thumbnail.as_ref())
@@ -1336,7 +1338,6 @@ fn embed_card(
                 card = card.child(viewable_row(node, url, viewer, None));
             }
         }
-    }
 
     let stamp = embed
         .timestamp
@@ -1350,8 +1351,8 @@ fn embed_card(
                 .proxy_icon_url
                 .as_deref()
                 .or(footer.icon_url.as_deref());
-            if let Some(icon_url) = icon_url {
-                if let Some(node) = media_node(
+            if let Some(icon_url) = icon_url
+                && let Some(node) = media_node(
                     icon_url,
                     Some(20),
                     Some(20),
@@ -1364,7 +1365,6 @@ fn embed_card(
                 ) {
                     footer_row = footer_row.child(node);
                 }
-            }
             text = footer.text.clone();
         }
         if let Some(stamp) = stamp {
@@ -1516,7 +1516,7 @@ mod viewer_tests {
             typeface: make_typeface(Weight::MEDIUM),
             text_fonts: TextFonts::new(1024 * 1024),
         };
-        font_system::install_ambient(fonts.text_fonts.clone());
+        font_system::install_ambient(fonts.text_fonts);
         let tick = signal::signal(0u64);
         let nodes = attachment_images(
             &message.attachments,

@@ -23,7 +23,8 @@ pub struct PopoverProps {
 }
 
 impl PopoverProps {
-    pub fn position(
+    #[must_use]
+    pub const fn position(
         mut self,
         x: f32,
         y: f32,
@@ -32,7 +33,8 @@ impl PopoverProps {
         self
     }
 
-    pub fn anchor(
+    #[must_use]
+    pub const fn anchor(
         mut self,
         anchor: Anchor,
     ) -> Self {
@@ -56,11 +58,13 @@ impl PopoverProps {
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         popover(self)
     }
 }
 
+#[must_use]
 pub fn popover(props: PopoverProps) -> Node {
     let mut widget = ClickAreaWidget::new().with_swallowed_scroll();
     if let Some(anchor) = props.anchor {

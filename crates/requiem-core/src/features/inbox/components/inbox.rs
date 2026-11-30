@@ -113,18 +113,18 @@ enum Tab {
 }
 
 impl Tab {
-    fn id(self) -> &'static str {
+    const fn id(self) -> &'static str {
         match self {
-            Tab::Unreads => "unreads",
-            Tab::Mentions => "mentions",
+            Self::Unreads => "unreads",
+            Self::Mentions => "mentions",
         }
     }
 
     fn from_id(id: &str) -> Self {
         if id == "mentions" {
-            Tab::Mentions
+            Self::Mentions
         } else {
-            Tab::Unreads
+            Self::Unreads
         }
     }
 }
@@ -228,7 +228,7 @@ fn toggle_fold(channel: u64) {
                 ids.remove(at);
             }
             None => ids.push(channel),
-        })
+        });
     });
     timer::request_animation_frame(fold_tick);
 }
@@ -460,7 +460,7 @@ fn tab_action(
                 .size(ButtonSize::Small)
                 .icon(icons::CHECKMARK_LARGE)
                 .on_click(|| {
-                    CONFIRM.with(|c| c.set(ToggleState::new(false).set(true)))
+                    CONFIRM.with(|c| c.set(ToggleState::new(false).set(true)));
                 })
                 .build();
             tooltip(
@@ -480,7 +480,7 @@ fn tab_action(
                         rect.x + rect.width - 220.0,
                         rect.y + rect.height + 4.0,
                         filter_items,
-                    )
+                    );
                 })
                 .build();
             tooltip(
@@ -547,12 +547,11 @@ fn scroller(
     on_near_end: Option<Box<dyn Fn()>>,
 ) -> Node {
     let (mut offset, _) = SCROLL.with(Cell::get);
-    if let Some((key, from_top)) = ANCHORED.with(Cell::get) {
-        if let Some(top) = top_of(keys, key, fallback) {
+    if let Some((key, from_top)) = ANCHORED.with(Cell::get)
+        && let Some(top) = top_of(keys, key, fallback) {
             offset = (top - from_top).max(0.0);
             SCROLL.with(|scroll| scroll.set((offset, scroll.get().1)));
         }
-    }
     let watched = keys.to_vec();
     let on_scroll = move |offset: f32, max: f32| {
         if scroll_animation::is_programmatic() {
@@ -564,11 +563,10 @@ fn scroller(
         if (offset - seen).abs() > WINDOW_EDGE {
             WINDOW.with(|tick| tick.update(|n| *n += 1));
         }
-        if let Some(load) = &on_near_end {
-            if max - offset < LOAD_AHEAD {
+        if let Some(load) = &on_near_end
+            && max - offset < LOAD_AHEAD {
                 load();
             }
-        }
     };
     scroll_view_with(ScrollViewProps {
         initial_offset_y: offset,
@@ -934,8 +932,7 @@ fn unread_card(
         .and_then(|result| result.data.clone());
     let mut ordered: Vec<&Message> = messages
         .as_ref()
-        .map(|messages| messages.iter().collect())
-        .unwrap_or_default();
+        .map_or_default(|messages| messages.iter().collect());
     ordered.sort_by_key(|m| m.id.get());
 
     let newest = env
@@ -963,7 +960,7 @@ fn unread_card(
                 .on_click(move || {
                     state
                         .read_states
-                        .mark_channel_read(channel_id)
+                        .mark_channel_read(channel_id);
                 })
                 .build(),
             TooltipProps::default()
@@ -1287,7 +1284,7 @@ fn mentions(env: &ResultsEnv) -> Node {
                     if pages.peek().last().copied() != Some(Some(cursor)) {
                         pages.update(|pages| pages.push(Some(cursor)));
                     }
-                })
+                });
             }) as Box<dyn Fn()>
         });
     scroller(&keys, MENTION_HEIGHT, near_end).child(list)

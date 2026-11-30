@@ -31,7 +31,7 @@ use crate::{
     utils::backoff::Backoff,
 };
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadFile {
     pub local_id: u64,
     pub path: PathBuf,
@@ -44,19 +44,20 @@ pub struct UploadFile {
     pub uploaded_filename: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UploadProgress {
     pub sent: u64,
     pub total: u64,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadError {
     pub reason: String,
 
     pub uploaded: Vec<(u64, String)>,
 }
 
+#[must_use]
 pub fn describe_error(error: &RestError) -> String {
     match error {
         RestError::Status { status, body, .. } => {
@@ -70,7 +71,7 @@ pub fn describe_error(error: &RestError) -> String {
                 (Some(message), _) => message,
                 (None, 413) => {
                     requiem_i18n::t!("uploads-the-file-is-too-large")
-                        .to_string()
+                        
                 }
                 (None, code) => {
                     requiem_i18n::t!("uploads-server-rejected", code = code)
@@ -87,6 +88,7 @@ pub fn describe_error(error: &RestError) -> String {
     }
 }
 
+#[must_use]
 pub fn content_type_for(filename: &str) -> Option<&'static str> {
     let ext = filename
         .rsplit_once('.')?
@@ -169,7 +171,7 @@ async fn upload_one(
             {
                 Ok(UploadStatus::Complete) => return Ok(slot.upload_filename),
                 Ok(UploadStatus::ResumeFrom(received)) => {
-                    from = received.min(file.size)
+                    from = received.min(file.size);
                 }
                 Err(err) => {
                     log::warn!(
@@ -423,7 +425,7 @@ mod tests {
         let sink = progress.clone();
         offline_client()
             .put_file(&url, &path, data.len() as u64, 0, move |sent| {
-                sink.lock().unwrap().push(sent)
+                sink.lock().unwrap().push(sent);
             })
             .await
             .unwrap();

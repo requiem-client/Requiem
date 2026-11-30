@@ -68,6 +68,7 @@ fn parse_base(base_url: &str) -> Option<ParsedBase> {
     })
 }
 
+#[must_use]
 pub fn derived_urls(base_url: &str) -> Option<InstanceOverrides> {
     let base = parse_base(base_url)?;
     let (http, ws) = if base.secure {
@@ -82,11 +83,13 @@ pub fn derived_urls(base_url: &str) -> Option<InstanceOverrides> {
     })
 }
 
+#[must_use]
 pub fn is_valid_base_url(base_url: &str) -> bool {
     parse_base(base_url).is_some()
 }
 
 impl Instance {
+    #[must_use]
     pub fn official() -> Self {
         Self {
             id: OFFICIAL_ID.to_string(),
@@ -103,10 +106,12 @@ impl Instance {
         }
     }
 
+    #[must_use]
     pub fn is_official(&self) -> bool {
         self.id == OFFICIAL_ID
     }
 
+    #[must_use]
     pub fn backend(&self) -> Option<BackendConfig> {
         let derived = derived_urls(&self.base_url).unwrap_or_default();
         let pick = |over: &Option<String>, derived: Option<String>| {
@@ -121,14 +126,14 @@ impl Instance {
         })
     }
 
+    #[must_use]
     pub fn token_account(&self) -> String {
         format!("instance:{}", self.id)
     }
 
+    #[must_use]
     pub fn display_host(&self) -> String {
-        parse_base(&self.base_url)
-            .map(|b| b.authority)
-            .unwrap_or_else(|| self.base_url.clone())
+        parse_base(&self.base_url).map_or_else(|| self.base_url.clone(), |b| b.authority)
     }
 }
 
@@ -150,6 +155,7 @@ pub struct InstanceStore {
 }
 
 impl InstanceStore {
+    #[must_use]
     pub fn default_path() -> Option<PathBuf> {
         paths::data_root().map(|dir| dir.join("instances.json"))
     }
@@ -163,8 +169,7 @@ impl InstanceStore {
         }
         let (rows, selected) = db
             .as_ref()
-            .map(|db| db.instances())
-            .unwrap_or_default();
+            .map_or_default(|db| db.instances());
         let existed = !rows.is_empty() || selected.is_some();
         let custom: Vec<Instance> =
             rows.into_iter()
@@ -194,12 +199,14 @@ impl InstanceStore {
         store
     }
 
+    #[must_use]
     pub fn all(&self) -> Vec<Instance> {
         iter::once(Instance::official())
             .chain(self.custom.iter().cloned())
             .collect()
     }
 
+    #[must_use]
     pub fn get(
         &self,
         id: &str,

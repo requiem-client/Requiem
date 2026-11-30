@@ -81,6 +81,7 @@ pub struct MemberListState {
 }
 
 impl MemberListState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             open: signal::signal(true),
@@ -101,6 +102,7 @@ impl Default for MemberListState {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build(
     state: &AppState,
     guild_id: Id<GuildMarker>,

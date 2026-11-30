@@ -181,7 +181,7 @@ pub struct DynamicAutocomplete {
     pub search: Rc<dyn Fn(&str) -> Vec<DynamicMatch>>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DynamicMatch {
     pub label: String,
 
@@ -717,7 +717,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_markdown(
+    pub const fn with_markdown(
         mut self,
         markdown: MarkdownFeatures,
     ) -> Self {
@@ -773,7 +773,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_auto_width(
+    pub const fn with_auto_width(
         mut self,
         on: bool,
     ) -> Self {
@@ -815,22 +815,22 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_password(mut self) -> Self {
+    pub const fn with_password(mut self) -> Self {
         self.password = true;
         self
     }
 
-    pub fn with_read_only(mut self) -> Self {
+    pub const fn with_read_only(mut self) -> Self {
         self.read_only = true;
         self
     }
 
-    pub fn with_disabled(mut self) -> Self {
+    pub const fn with_disabled(mut self) -> Self {
         self.disabled = true;
         self
     }
 
-    pub fn with_max_length(
+    pub const fn with_max_length(
         mut self,
         max: usize,
     ) -> Self {
@@ -838,7 +838,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_clear_button(mut self) -> Self {
+    pub const fn with_clear_button(mut self) -> Self {
         self.clearable = true;
         self.inset_right = CLEAR_ZONE;
         self
@@ -852,7 +852,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_placeholder_font_size(
+    pub const fn with_placeholder_font_size(
         mut self,
         size: f32,
     ) -> Self {
@@ -860,7 +860,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_insets(
+    pub const fn with_insets(
         mut self,
         left: f32,
         right: f32,
@@ -874,16 +874,16 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_wrap(mut self) -> Self {
+    pub const fn with_wrap(mut self) -> Self {
         self.wrap = true;
         self
     }
 
-    fn wraps(&self) -> bool {
+    const fn wraps(&self) -> bool {
         self.wrap || self.multiline
     }
 
-    fn text_wrap_width(&self) -> Option<f32> {
+    const fn text_wrap_width(&self) -> Option<f32> {
         if self.wraps() {
             self.wrap_width.get()
         } else {
@@ -918,7 +918,7 @@ impl TextInputWidget {
         }
     }
 
-    pub fn with_line_height(
+    pub const fn with_line_height(
         mut self,
         px: f32,
     ) -> Self {
@@ -926,7 +926,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_vertical_padding(
+    pub const fn with_vertical_padding(
         mut self,
         px: f32,
     ) -> Self {
@@ -963,12 +963,12 @@ impl TextInputWidget {
         rect.y + pad - self.scroll_y.get()
     }
 
-    pub fn with_multiline(mut self) -> Self {
+    pub const fn with_multiline(mut self) -> Self {
         self.multiline = true;
         self
     }
 
-    pub fn with_focus_border_color(
+    pub const fn with_focus_border_color(
         mut self,
         color: Color,
     ) -> Self {
@@ -976,7 +976,7 @@ impl TextInputWidget {
         self
     }
 
-    pub fn with_popup_outset(
+    pub const fn with_popup_outset(
         mut self,
         left: f32,
         right: f32,
@@ -1047,7 +1047,7 @@ impl TextInputWidget {
         self.history.last_ended_in_space = ends_in_space;
     }
 
-    pub fn caret_state(&self) -> (usize, Option<usize>) {
+    pub const fn caret_state(&self) -> (usize, Option<usize>) {
         (self.cursor, self.selection_anchor)
     }
 
@@ -1126,11 +1126,11 @@ impl TextInputWidget {
         Some(anchor.min(self.cursor)..anchor.max(self.cursor))
     }
 
-    fn clear_selection(&mut self) {
+    const fn clear_selection(&mut self) {
         self.selection_anchor = None;
     }
 
-    fn extend_selection(&mut self) {
+    const fn extend_selection(&mut self) {
         if self.selection_anchor.is_none() {
             self.selection_anchor = Some(self.cursor);
         }
@@ -1479,7 +1479,7 @@ impl TextInputWidget {
         })
     }
 
-    fn move_popup_selection(
+    const fn move_popup_selection(
         &mut self,
         delta: isize,
     ) {
@@ -1739,14 +1739,14 @@ impl TextInputWidget {
         }
     }
 
-    fn background_radius_for_metadata(meta: usize) -> f32 {
+    const fn background_radius_for_metadata(meta: usize) -> f32 {
         match meta {
             META_SPOILER => 4.0,
             _ => 3.0,
         }
     }
 
-    fn background_padding_for_metadata(meta: usize) -> f32 {
+    const fn background_padding_for_metadata(meta: usize) -> f32 {
         if meta >= META_CHIP_BASE { 2.0 } else { 0.0 }
     }
 
@@ -1845,7 +1845,7 @@ impl TextInputWidget {
                     };
                     let index = emoji_images.len();
                     emoji_images.push((
-                        image.clone(),
+                        image,
                         Rect::from_xywh(src.0, src.1, src.2, src.3),
                     ));
                     let emoji_font_size = self.font_size * EMOJI_SCALE;
@@ -2918,7 +2918,7 @@ impl TextInputWidget {
             12.0,
             FdWeight::SEMIBOLD,
             TEXT_SECONDARY,
-            Some(panel_width - ROW_PAD_X * 2.0),
+            Some(ROW_PAD_X.mul_add(-2.0, panel_width)),
         );
         let (_, header_h) = buffer_extent(&header_buffer);
 
@@ -2948,7 +2948,7 @@ impl TextInputWidget {
                     12.0,
                     FdWeight::SEMIBOLD,
                     TEXT_SECONDARY,
-                    Some(panel_width - ROW_PAD_X * 2.0),
+                    Some(ROW_PAD_X.mul_add(-2.0, panel_width)),
                 );
                 let (_, heading_h) = buffer_extent(&heading);
                 Self::paint_flat_buffer(
@@ -2973,7 +2973,7 @@ impl TextInputWidget {
                     Rect::from_xywh(
                         panel_x + ROW_INSET,
                         row_y - POPUP_DIVIDER_HEIGHT / 2.0 - 0.5,
-                        panel_width - ROW_INSET * 2.0,
+                        ROW_INSET.mul_add(-2.0, panel_width),
                         1.0,
                     ),
                     &line,
@@ -2987,7 +2987,7 @@ impl TextInputWidget {
                 let fill = Rect::from_xywh(
                     panel_x + ROW_INSET,
                     row_y,
-                    panel_width - ROW_INSET * 2.0,
+                    ROW_INSET.mul_add(-2.0, panel_width),
                     row_height,
                 );
                 canvas.draw_rrect(
@@ -3553,7 +3553,7 @@ fn word_segments(
                         )
                         && last.end == range.start =>
                 {
-                    last.end = range.end
+                    last.end = range.end;
                 }
                 _ => segments.push((range, class)),
             }
@@ -3671,10 +3671,10 @@ impl Widget for TextInputWidget {
             };
             Size {
                 width,
-                height: h.max(
+                height: 2.0f32.mul_add(self.pad_y(), h.max(
                     self.line_height
                         .unwrap_or(self.font_size * 1.4),
-                ) + 2.0 * self.pad_y(),
+                )),
             }
         })
     }
@@ -3705,8 +3705,8 @@ impl Widget for TextInputWidget {
             }
         }
 
-        if let (Some(color), width) = (style.border_color, style.border_width) {
-            if width > 0.0 {
+        if let (Some(color), width) = (style.border_color, style.border_width)
+            && width > 0.0 {
                 let ringed = self.focused && !self.read_only;
                 let color = if ringed {
                     self.focus_border_color
@@ -3732,7 +3732,6 @@ impl Widget for TextInputWidget {
                     canvas.draw_rect(inset, &paint);
                 }
             }
-        }
 
         self.set_field_width(rect.width);
         self.with_layout(|layout| {
@@ -3780,11 +3779,11 @@ impl Widget for TextInputWidget {
             }
             if self.wraps() {
                 let max_scroll =
-                    (full_h + 2.0 * self.pad_y() - rect.height).max(0.0);
+                    (2.0f32.mul_add(self.pad_y(), full_h) - rect.height).max(0.0);
                 self.max_scroll.set(max_scroll);
                 let follow = (self.cursor, self.text.len());
                 if self.scroll_follow.replace(Some(follow)) != Some(follow) {
-                    let visible = rect.height - 2.0 * self.pad_y();
+                    let visible = 2.0f32.mul_add(-self.pad_y(), rect.height);
                     let mut scroll = self.scroll_y.get();
                     if caret_top < scroll {
                         scroll = caret_top;
@@ -3882,8 +3881,8 @@ impl Widget for TextInputWidget {
                             ),
                         };
                         let bg_rect = Rect::from_xywh(
-                            origin_px.0 + (x_min - pad_left) * scale_factor,
-                            origin_px.1 + run.line_top * scale_factor,
+                            f32::mul_add((x_min - pad_left), scale_factor, origin_px.0),
+                            f32::mul_add(run.line_top, scale_factor, origin_px.1),
                             (x_max - x_min + pad_left + pad_right)
                                 * scale_factor,
                             run.line_height * scale_factor,
@@ -3923,9 +3922,9 @@ impl Widget for TextInputWidget {
                         {
                             let target =
                                 self.font_size * EMOJI_SCALE * scale_factor;
-                            let box_x = origin_px.0 + glyph.x * scale_factor;
+                            let box_x = f32::mul_add(glyph.x, scale_factor, origin_px.0);
                             let box_y =
-                                origin_px.1 + run.line_top * scale_factor;
+                                f32::mul_add(run.line_top, scale_factor, origin_px.1);
                             let box_w = glyph.w * scale_factor;
                             let box_h = run.line_height * scale_factor;
                             let dst = Rect::from_xywh(
@@ -3980,8 +3979,8 @@ impl Widget for TextInputWidget {
                     bar_paint.set_anti_alias(true);
                     let bar_width = QUOTE_BAR_WIDTH * scale_factor;
                     let bar_rect = Rect::from_xywh(
-                        origin_px.0 - bar_width - 4.0 * scale_factor,
-                        origin_px.1 + run.line_top * scale_factor,
+                        4.0f32.mul_add(-scale_factor, origin_px.0 - bar_width),
+                        f32::mul_add(run.line_top, scale_factor, origin_px.1),
                         bar_width,
                         run.line_height * scale_factor,
                     );
@@ -4021,8 +4020,7 @@ impl Widget for TextInputWidget {
             && !self.text.is_empty()
             && !self.disabled
             && !self.read_only
-        {
-            if let Some(art) = IconPath::art(&icons::X_SMALL) {
+            && let Some(art) = IconPath::art(&icons::X_SMALL) {
                 let size = 16.0;
                 let x = rect.x + rect.width - CLEAR_ZONE
                     + (CLEAR_ZONE - 4.0 - size) / 2.0;
@@ -4034,7 +4032,6 @@ impl Widget for TextInputWidget {
                     1.0,
                 );
             }
-        }
 
         if let Some(popup) = &self.popup {
             self.paint_popup(canvas, rect, popup);
@@ -4119,8 +4116,7 @@ impl Widget for TextInputWidget {
                 button: MouseButton::Left,
                 ..
             } = event
-            {
-                if self.clearable
+                && self.clearable
                     && !self.read_only
                     && !self.text.is_empty()
                     && *x >= rect.x + rect.width - CLEAR_ZONE
@@ -4132,7 +4128,6 @@ impl Widget for TextInputWidget {
                     self.refresh_popup();
                     return EventResult::Handled;
                 }
-            }
             if !matches!(
                 event,
                 UiEvent::KeyDown {
@@ -4237,11 +4232,10 @@ impl Widget for TextInputWidget {
                     EventResult::Handled
                 }
                 UiEvent::KeyDown { key, shift } => {
-                    if let Some(hook) = &mut self.key_hook {
-                        if hook(*key, *shift, &self.text) {
+                    if let Some(hook) = &mut self.key_hook
+                        && hook(*key, *shift, &self.text) {
                             return EventResult::Handled;
                         }
-                    }
 
                     if self.popup.is_some() {
                         match key {
@@ -4271,13 +4265,11 @@ impl Widget for TextInputWidget {
                             EventResult::Handled
                         }
                         NamedKey::Backspace => {
-                            if self.text.is_empty() {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                            if self.text.is_empty()
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             self.backspace();
                             EventResult::Handled
                         }
@@ -4289,13 +4281,10 @@ impl Widget for TextInputWidget {
                         NamedKey::ArrowLeft => {
                             if self.cursor == 0
                                 && self.selection_range().is_none()
-                            {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             let target = match self.selection_range() {
                                 Some(sel) if !*shift => sel.start,
                                 _ => self.prev_cursor_position(self.cursor),
@@ -4306,13 +4295,10 @@ impl Widget for TextInputWidget {
                         NamedKey::ArrowRight => {
                             if self.cursor == self.text.len()
                                 && self.selection_range().is_none()
-                            {
-                                if let Some(hook) = &mut self.edge_hook {
-                                    if hook(*key, *shift, &self.text) {
+                                && let Some(hook) = &mut self.edge_hook
+                                    && hook(*key, *shift, &self.text) {
                                         return EventResult::Handled;
                                     }
-                                }
-                            }
                             let target = match self.selection_range() {
                                 Some(sel) if !*shift => sel.end,
                                 _ => self.next_cursor_position(self.cursor),
@@ -4420,11 +4406,10 @@ impl Widget for TextInputWidget {
                         }
 
                         NamedKey::Tab => {
-                            if let Some(hook) = &mut self.edge_hook {
-                                if hook(*key, *shift, &self.text) {
+                            if let Some(hook) = &mut self.edge_hook
+                                && hook(*key, *shift, &self.text) {
                                     return EventResult::Handled;
                                 }
-                            }
                             if self.indent_code_lines(*shift) {
                                 EventResult::Handled
                             } else {
@@ -4608,8 +4593,7 @@ mod mention_tests {
         let highlighter: CodeHighlighter = Rc::new(|lang: &str, code: &str| {
             assert_eq!(lang, "rust");
             code.find("fn")
-                .map(|i| vec![(i..i + 2, Color::RED)])
-                .unwrap_or_default()
+                .map_or_default(|i| vec![(i..i + 2, Color::RED)])
         });
         let widget = widget_with_mention_trigger()
             .with_markdown(MarkdownFeatures::ALL)
@@ -5047,7 +5031,7 @@ mod selection_tests {
         let mut composer = plain_widget()
             .with_wrap()
             .with_on_submit(move |text: String| {
-                *sink.borrow_mut() = Some(text)
+                *sink.borrow_mut() = Some(text);
             });
         composer.insert("send me");
         composer.handle_event(
@@ -5669,7 +5653,7 @@ mod selection_tests {
         let geometry =
             widget.popup_geometry(rect, widget.popup.as_ref().unwrap());
         let row_center = |row: usize| {
-            geometry.rows_top + geometry.row_height * (row as f32 + 0.5)
+            geometry.row_height.mul_add(row as f32 + 0.5, geometry.rows_top)
         };
         let x = rect.x + 20.0;
 
@@ -5730,8 +5714,7 @@ mod selection_tests {
         let rect = composer_rect();
         let popup = widget.popup.as_ref().unwrap();
         let geometry = widget.popup_geometry(rect, popup);
-        let rows_bottom = geometry.rows_top
-            + geometry.row_height * popup.filtered.len() as f32;
+        let rows_bottom = geometry.row_height.mul_add(popup.filtered.len() as f32, geometry.rows_top);
         assert_eq!(geometry.panel.bottom - rows_bottom, 8.0);
         assert_eq!(
             rect.y - geometry.panel.bottom,
@@ -5875,7 +5858,7 @@ mod layout_invariant_tests {
                             label(text, width)
                         );
                         assert!(
-                            (run.line_top - i as f32 * LINE).abs() < 0.01,
+                            (i as f32).mul_add(-LINE, run.line_top).abs() < 0.01,
                             "line {i} top {} ({})",
                             run.line_top,
                             label(text, width)
@@ -6111,7 +6094,7 @@ mod layout_invariant_tests {
         let blocks = markdown::composer_code_blocks(&widget.text);
         assert_eq!(blocks[0].lang.as_deref(), Some("rust"));
         widget.with_layout(|layout| {
-            assert_eq!(layout.full.layout_runs().count(), 5)
+            assert_eq!(layout.full.layout_runs().count(), 5);
         });
     }
 

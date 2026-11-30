@@ -166,7 +166,7 @@ fn poll_outcome(
             Some(true) => menu::notify(&success),
             Some(false) => menu::notify_failure(&failure),
             None if attempt < 200 => {
-                poll_outcome(outcome, success, failure, attempt + 1)
+                poll_outcome(outcome, success, failure, attempt + 1);
             }
             None => {}
         }
@@ -196,6 +196,7 @@ pub fn start_reply(target: &MessageTarget) {
     (menu::actions().editor_command)(EditorCommand::Focus);
 }
 
+#[must_use]
 pub fn message_link(
     env: &MenuEnv,
     target: &MessageTarget,
@@ -211,6 +212,7 @@ pub fn message_link(
     )
 }
 
+#[must_use]
 pub fn message_permissions(
     state: &state::AppState,
     channel_id: Id<ChannelMarker>,
@@ -221,6 +223,7 @@ pub fn message_permissions(
         })
 }
 
+#[must_use]
 pub fn message_items(
     env: &MenuEnv,
     target: &MessageTarget,
@@ -303,7 +306,7 @@ pub fn message_items(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-create-thread"),
                 move || {
-                    threads::open_create(guild_id, channel_id, Some(message_id))
+                    threads::open_create(guild_id, channel_id, Some(message_id));
                 },
             )
             .icon_position(IconPosition::Leading)
@@ -321,7 +324,7 @@ pub fn message_items(
                     menu::copy_with_toast(
                         content.clone(),
                         &requiem_i18n::t!("context-menus-text-copied"),
-                    )
+                    );
                 },
             )
             .icon_position(IconPosition::Leading)
@@ -347,7 +350,7 @@ pub fn message_items(
                         message_id,
                         true,
                         app::shift_held(),
-                    )
+                    );
                 },
             )
         } else {
@@ -359,7 +362,7 @@ pub fn message_items(
                         message_id,
                         false,
                         app::shift_held(),
-                    )
+                    );
                 },
             )
         };
@@ -381,7 +384,7 @@ pub fn message_items(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             },
         )
         .icon_position(IconPosition::Leading)
@@ -473,10 +476,10 @@ pub fn confirm_delete(
 ) {
     let env = env.clone();
     menu::confirm(ConfirmRequest {
-        title: requiem_i18n::t!("context-menus-delete-message").to_string(),
+        title: requiem_i18n::t!("context-menus-delete-message"),
         body: requiem_i18n::t!("context-menus-are-you-sure-you-want-to")
-            .to_string(),
-        confirm_label: requiem_i18n::t!("context-menus-delete").to_string(),
+            ,
+        confirm_label: requiem_i18n::t!("context-menus-delete"),
         on_confirm: Rc::new(move || delete_now(&env, channel_id, message_id)),
         critical: true,
         content: Some(Rc::new(move || {
@@ -522,6 +525,7 @@ pub fn save_edit(
     );
 }
 
+#[must_use]
 pub fn attachment_items(
     env: &MenuEnv,
     attachment: &Attachment,
@@ -553,7 +557,7 @@ pub fn attachment_items(
         ));
         if let Some(on_save) = env.on_save.clone() {
             let (images, image_url, filename) =
-                (env.images.clone(), url.clone(), attachment.filename.clone());
+                (env.images.clone(), url, attachment.filename.clone());
             items.push(ContextItem::action(
                 requiem_i18n::t!("context-menus-save-image"),
                 move || match images.get_or_request(&image_url) {
@@ -572,7 +576,7 @@ pub fn attachment_items(
             menu::copy_with_toast(
                 link.clone(),
                 &requiem_i18n::t!("context-menus-link-copied"),
-            )
+            );
         },
     ));
     let link = attachment.url.clone();
@@ -592,7 +596,7 @@ pub fn file_actions(
 ) -> message_embed::FileActions {
     let (images, on_save) = (env.images.clone(), env.on_save.clone());
     let download: Rc<dyn Fn(&Attachment)> = Rc::new(move |a| {
-        message_embed::download_attachment(&images, on_save.clone(), a)
+        message_embed::download_attachment(&images, on_save.clone(), a);
     });
     let Some(state) = attachments else {
         return message_embed::FileActions {
@@ -672,13 +676,13 @@ pub fn file_actions(
             );
             menu::confirm(ConfirmRequest {
                 title: requiem_i18n::t!("context-menus-delete-attachment")
-                    .to_string(),
+                    ,
                 body: requiem_i18n::t!(
                     "context-menus-are-you-sure-you-want-to-2"
                 )
-                .to_string(),
+                ,
                 confirm_label: requiem_i18n::t!("context-menus-delete")
-                    .to_string(),
+                    ,
                 on_confirm: Rc::new(move || {
                     let Some(http) = http.clone() else { return };
                     let remaining: Vec<AttachmentPatch> = message
@@ -731,6 +735,7 @@ pub struct UserTarget {
     pub webhook: bool,
 }
 
+#[must_use]
 pub fn voice_user_items(
     env: &MenuEnv,
     target: &UserTarget,
@@ -749,7 +754,7 @@ pub fn voice_user_items(
             voice_control::set_user_volume(
                 user_id,
                 slider_to_volume(value, 200.0),
-            )
+            );
         })
         .build();
     let volume_row = div()
@@ -765,7 +770,7 @@ pub fn voice_user_items(
         .child(volume);
     let muted = voice_control::is_locally_muted(user_id);
     let mute = ContextItem::action(requiem_i18n::t!("voice-mute"), move || {
-        voice_control::set_locally_muted(user_id, !muted)
+        voice_control::set_locally_muted(user_id, !muted);
     })
     .checkbox(muted);
     let at = items
@@ -783,6 +788,7 @@ pub fn voice_user_items(
     items
 }
 
+#[must_use]
 pub fn user_items(
     env: &MenuEnv,
     target: &UserTarget,
@@ -865,7 +871,7 @@ fn copy_id_item(
         menu::copy_with_toast(
             id.clone(),
             &requiem_i18n::t!("context-menus-id-copied"),
-        )
+        );
     })
     .icon_position(IconPosition::Leading)
     .icon(icons::ID)
@@ -995,7 +1001,7 @@ fn relationship_items(
                         user_id,
                         name.clone(),
                         menu_name,
-                    )
+                    );
                 },
             )
             .danger(),
@@ -1004,10 +1010,11 @@ fn relationship_items(
     items
 }
 
+#[must_use]
 pub fn composer_items() -> Vec<ContextItem> {
     let command = |label: &str, command: EditorCommand| {
         ContextItem::action(label, move || {
-            (menu::actions().editor_command)(command)
+            (menu::actions().editor_command)(command);
         })
     };
     vec![
@@ -1028,10 +1035,11 @@ pub fn composer_items() -> Vec<ContextItem> {
     ]
 }
 
+#[must_use]
 pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     let page = |key: &'static str, icon: Icon| {
         ContextItem::action(requiem_i18n::text(key), move || {
-            (menu::actions().open_settings)(key)
+            (menu::actions().open_settings)(key);
         })
         .icon(icon)
         .icon_position(IconPosition::Leading)
@@ -1043,7 +1051,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
                 || {
                     (menu::actions().open_settings)(requiem_i18n::key!(
                         "settings-modal-profiles"
-                    ))
+                    ));
                 },
             )
             .leading(avatar.class(classes_context_menu::LEADING_AVATAR))
@@ -1103,7 +1111,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
         page(requiem_i18n::key!("context-menus-connected-apps"), APPS),
         ContextItem::Separator,
         ContextItem::action(requiem_i18n::t!("context-menus-log-out"), || {
-            (menu::actions().log_out)()
+            (menu::actions().log_out)();
         })
         .icon(DOOR_EXIT)
         .icon_position(IconPosition::Leading)
@@ -1118,7 +1126,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
                 .iter()
                 .map(|p| {
                     ContextItem::action(p.name, move || {
-                        playground::open(p.name)
+                        playground::open(p.name);
                     })
                 })
                 .collect()
@@ -1126,6 +1134,7 @@ pub fn settings_items(avatar: node::Node) -> Vec<ContextItem> {
     ]
 }
 
+#[must_use]
 pub fn channel_link(
     guild_id: Option<Id<GuildMarker>>,
     channel_id: Id<ChannelMarker>,
@@ -1134,6 +1143,7 @@ pub fn channel_link(
     format!("{}/channels/{guild}/{channel_id}", menu::web_base_url())
 }
 
+#[must_use]
 pub fn channel_items(
     state: &state::AppState,
     guild_id: Option<Id<GuildMarker>>,
@@ -1146,13 +1156,11 @@ pub fn channel_items(
                 .map(|(_, channel)| channel)
                 .filter(Channel::is_thread)
         })
-        .map(|channel| threads::menu_items(state, &channel))
-        .unwrap_or_default();
+        .map_or_default(|channel| threads::menu_items(state, &channel));
     let notifications = guild_id
-        .map(|guild_id| {
+        .map_or_default(|guild_id| {
             notification_settings::channel_items(state, guild_id, channel_id)
-        })
-        .unwrap_or_default();
+        });
     let mut items = vec![
         ContextItem::unavailable(requiem_i18n::t!(
             "context-menus-mark-as-read"
@@ -1176,7 +1184,7 @@ pub fn channel_items(
                 menu::copy_with_toast(
                     link.clone(),
                     &requiem_i18n::t!("context-menus-link-copied"),
-                )
+                );
             },
         ),
         ContextItem::Separator,
@@ -1202,6 +1210,7 @@ pub fn channel_items(
     items
 }
 
+#[must_use]
 pub fn category_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1282,7 +1291,7 @@ fn plugin_guild_items(
                             &slot,
                             &id,
                             context.to_string(),
-                        )
+                        );
                     })),
                 )
                 .icon_position(IconPosition::Trailing);
@@ -1315,7 +1324,7 @@ fn plugin_guild_items(
                             "guild",
                             &id,
                             context.to_string(),
-                        )
+                        );
                     })),
                 );
                 if let Some(icon) = &item.icon {
@@ -1334,6 +1343,7 @@ fn plugin_guild_items(
 }
 
 /// The menu on a server folder in the rail.
+#[must_use]
 pub fn folder_items(
     state: &state::AppState,
     guilds: &[Id<GuildMarker>],
@@ -1350,7 +1360,7 @@ pub fn folder_items(
         ContextItem::action(mark_read, move || {
             guilds
                 .iter()
-                .for_each(|id| state.read_states.mark_guild_read(*id))
+                .for_each(|id| state.read_states.mark_guild_read(*id));
         })
     } else {
         ContextItem::unavailable(mark_read)
@@ -1369,6 +1379,7 @@ pub fn folder_items(
     ]
 }
 
+#[must_use]
 pub fn guild_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1452,6 +1463,7 @@ pub fn guild_items(
     items
 }
 
+#[must_use]
 pub fn channel_list_items(
     state: &state::AppState,
     guild_id: Id<GuildMarker>,
@@ -1487,6 +1499,7 @@ pub fn channel_list_items(
     items
 }
 
+#[must_use]
 pub fn guild_header_items(
     state: &state::AppState,
     queries: &QueryClient,
@@ -1531,7 +1544,7 @@ pub fn guild_header_items(
                         &state,
                         guild_id,
                         guild_settings::SERVER_PROFILE_PAGE,
-                    )
+                    );
                 },
             ),
             SETTINGS,
@@ -1605,7 +1618,7 @@ pub fn guild_header_items(
         != guild.owner_id
     {
         let (queries, http, name) =
-            (queries.clone(), http.clone(), guild.name.clone());
+            (queries.clone(), http.clone(), guild.name);
         groups.push(vec![lead(
             ContextItem::action(
                 requiem_i18n::t!("context-menus-leave-server"),
@@ -1643,7 +1656,7 @@ fn confirm_leave(
         ),
         body: requiem_i18n::t!("context-menus-leave-server-body", name = name),
         confirm_label: requiem_i18n::t!("context-menus-leave-server")
-            .to_string(),
+            ,
         on_confirm: Rc::new(move || {
             let http = http.clone();
             run_with_toast(

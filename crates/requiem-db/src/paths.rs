@@ -22,10 +22,12 @@ fn root() -> &'static Root {
     ROOT.get_or_init(resolve)
 }
 
+#[must_use]
 pub fn data_root() -> Option<PathBuf> {
     root().dir.clone()
 }
 
+#[must_use]
 pub fn is_portable() -> bool {
     root().portable
 }
@@ -41,6 +43,7 @@ pub fn system_cache_root() -> Option<PathBuf> {
     base.map(|b| b.join(APP_DIR))
 }
 
+#[must_use]
 pub fn cache_root() -> Option<PathBuf> {
     if is_portable() {
         data_root().map(|d| d.join("cache"))

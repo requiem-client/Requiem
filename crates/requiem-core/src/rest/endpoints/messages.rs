@@ -165,6 +165,7 @@ pub struct SendBody<'a> {
 }
 
 impl<'a> SendBody<'a> {
+    #[must_use]
     pub fn new(
         content: &'a str,
         nonce: &'a str,
@@ -202,11 +203,11 @@ const EDIT_EXTRAS: RequestExtras = RequestExtras {
     requeue_on_429: true,
 };
 
+#[must_use]
 pub fn new_nonce() -> String {
     let now_ms = SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0);
+        .map_or(0, |d| d.as_millis() as u64);
     (now_ms.saturating_sub(id::DISCORD_EPOCH_MS as u64) << 22).to_string()
 }
 

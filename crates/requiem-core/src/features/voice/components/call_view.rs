@@ -103,6 +103,7 @@ thread_local! {
     static STAGE: Signal<(f32, f32)> = signal((0.0, 0.0));
 }
 
+#[must_use]
 pub fn build(
     state: &AppState,
     guild_id: Id<GuildMarker>,
@@ -129,9 +130,7 @@ fn avatar(
     env: &CallEnv,
     class: &'static str,
 ) -> Node {
-    let discriminator = user
-        .map(|u| u.discriminator.clone())
-        .unwrap_or_else(|| "0".into());
+    let discriminator = user.map_or_else(|| "0".into(), |u| u.discriminator.clone());
     let mut props = ui::user_avatar_props(user_id, &discriminator, &env.fonts);
     if let Some(hash) = user.and_then(|u| u.avatar.clone()) {
         let (images, url) =
@@ -168,20 +167,20 @@ fn prejoin(
         .map(|m| voice_users::display_of(state, guild_id, m).0)
         .collect();
     let subtitle = match names.as_slice() {
-        [] => requiem_i18n::t!("voice-nobody-in-voice").to_string(),
+        [] => requiem_i18n::t!("voice-nobody-in-voice"),
         [a] => {
-            requiem_i18n::t!("voice-one-in-voice", a = a.clone()).to_string()
+            requiem_i18n::t!("voice-one-in-voice", a = a.clone())
         }
         [a, b] => {
             requiem_i18n::t!("voice-two-in-voice", a = a.clone(), b = b.clone())
-                .to_string()
+                
         }
         [a, rest @ ..] => requiem_i18n::t!(
             "voice-two-in-voice",
             a = a.clone(),
             b = format!("{}", rest.len())
         )
-        .to_string(),
+        ,
     };
     let mut page = div().class(cls::CALL_PREJOIN);
     if !members.is_empty() {
@@ -242,8 +241,8 @@ fn tile_size(
     let count = count.max(1);
     let cols = (count as f32).sqrt().ceil() as usize;
     let rows = count.div_ceil(cols);
-    let width = ((w - GAP * (cols - 1) as f32) / cols as f32)
-        .min((h - GAP * (rows - 1) as f32) / rows as f32 * 16.0 / 9.0);
+    let width = (GAP.mul_add(-((cols - 1) as f32), w) / cols as f32)
+        .min(GAP.mul_add(-((rows - 1) as f32), h) / rows as f32 * 16.0 / 9.0);
     (cols, width, width * 9.0 / 16.0)
 }
 
@@ -385,7 +384,7 @@ fn tile(
         webhook: false,
     });
     let open_menu = {
-        let (menu, target) = (env.menu.clone(), target.clone());
+        let (menu, target) = (env.menu.clone(), target);
         Rc::new(move |x: f32, y: f32| {
             let (menu, target) = (menu.clone(), target.clone());
             context_menu::open(x, y, move || {
@@ -399,7 +398,7 @@ fn tile(
             .variant(ButtonVariant::Bare)
             .extra_classes(vec![cls::CALL_TILE_OPTIONS.to_string()])
             .on_click_at(move |rect: AbsoluteRect| {
-                open_menu(rect.x, rect.y + rect.height + 8.0)
+                open_menu(rect.x, rect.y + rect.height + 8.0);
             })
             .build()
             .child(
@@ -407,7 +406,7 @@ fn tile(
                     .class(cls::CALL_TILE_OPTIONS_ICON),
             );
         TooltipProps::default()
-            .text(requiem_i18n::t!("voice-options").to_string())
+            .text(requiem_i18n::t!("voice-options"))
             .build(button)
             .class(cls::CALL_TILE_OPTIONS_ANCHOR)
     };
@@ -483,7 +482,7 @@ fn controls(
         .class(cls::CALL_EDGE)
         .child(edge_icon(
             GROUP_PLUS,
-            requiem_i18n::t!("voice-invite").to_string(),
+            requiem_i18n::t!("voice-invite"),
             Rc::new(move || invite_modal::open_channel(guild_id, channel_id)),
         ));
     let right = div()
@@ -545,7 +544,7 @@ fn controls(
             } else {
                 requiem_i18n::t!("voice-mute")
             }
-            .to_string(),
+            ,
             Some(cls::CALL_ATTACHED_BUTTON),
             Rc::new(move || on_mute()),
         ))
@@ -566,7 +565,7 @@ fn controls(
             } else {
                 requiem_i18n::t!("voice-turn-on-camera")
             }
-            .to_string(),
+            ,
             Some(cls::CALL_ATTACHED_BUTTON),
             Rc::new(move || voice_control::set_camera(!camera_on)),
         ))
@@ -586,15 +585,15 @@ fn controls(
                     Color::WHITE,
                     20.0,
                 ),
-                requiem_i18n::t!("voice-share-screen").to_string(),
+                requiem_i18n::t!("voice-share-screen"),
                 None,
                 Rc::new(move || {
-                    voice_control::toggle_stream(guild_id, channel_id)
+                    voice_control::toggle_stream(guild_id, channel_id);
                 }),
             ),
             button(
                 still(APPS),
-                requiem_i18n::t!("voice-start-activity").to_string(),
+                requiem_i18n::t!("voice-start-activity"),
                 None,
                 Rc::new(|| {}),
             ),
@@ -605,7 +604,7 @@ fn controls(
                     Color::WHITE,
                     20.0,
                 ),
-                requiem_i18n::t!("voice-open-soundboard").to_string(),
+                requiem_i18n::t!("voice-open-soundboard"),
                 None,
                 Rc::new(|| {}),
             ),
@@ -626,7 +625,7 @@ fn controls(
                 )
                 .class(cls::CALL_GLYPH),
             ),
-        requiem_i18n::t!("voice-disconnect").to_string(),
+        requiem_i18n::t!("voice-disconnect"),
     );
     let center = div()
         .class(cls::CALL_CENTER)

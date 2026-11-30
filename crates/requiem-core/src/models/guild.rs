@@ -13,7 +13,7 @@ use super::id::{
     },
 };
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Guild {
     pub id: Id<GuildMarker>,
     pub name: String,
@@ -72,6 +72,7 @@ impl Guild {
         }
     }
 
+    #[must_use]
     pub fn has_feature(
         &self,
         feature: &str,
@@ -81,10 +82,12 @@ impl Guild {
             .any(|f| f == feature)
     }
 
+    #[must_use]
     pub fn is_verified(&self) -> bool {
         self.has_feature("VERIFIED")
     }
 
+    #[must_use]
     pub fn is_partnered(&self) -> bool {
         self.has_feature("PARTNERED")
     }
@@ -104,11 +107,12 @@ pub struct CustomEmoji {
     pub roles: Vec<Id<RoleMarker>>,
 }
 
-fn available_by_default() -> bool {
+const fn available_by_default() -> bool {
     true
 }
 
 impl CustomEmoji {
+    #[must_use]
     pub fn markup(&self) -> String {
         format!(
             "<{}:{}:{}>",
@@ -139,27 +143,29 @@ pub enum RoleStyle {
 }
 
 impl RoleStyle {
-    pub fn defaults(
+    #[must_use]
+    pub const fn defaults(
         self,
         solid: i64,
     ) -> (i64, Option<i64>, Option<i64>) {
         match self {
-            RoleStyle::Solid => (solid, None, None),
-            RoleStyle::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
-            RoleStyle::Holographic => {
+            Self::Solid => (solid, None, None),
+            Self::Gradient => (0x9E6BFF, Some(0x9FC1FF), None),
+            Self::Holographic => {
                 (0xA9C9FF, Some(0xFFBBEC), Some(0xFFC3A0))
             }
         }
     }
 
-    pub fn of(
+    #[must_use]
+    pub const fn of(
         secondary: Option<i64>,
         tertiary: Option<i64>,
     ) -> Self {
         match (secondary, tertiary) {
-            (_, Some(_)) => RoleStyle::Holographic,
-            (Some(_), None) => RoleStyle::Gradient,
-            _ => RoleStyle::Solid,
+            (_, Some(_)) => Self::Holographic,
+            (Some(_), None) => Self::Gradient,
+            _ => Self::Solid,
         }
     }
 }

@@ -48,8 +48,7 @@ fn serial_key(base: &str) -> String {
 fn unix_now() -> u64 {
     SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs())
 }
 
 pub async fn check(
@@ -109,8 +108,8 @@ pub async fn check_at(
                         &manifest.serial.to_string(),
                     );
                 }
-                if let Decision::Update { version, artifact } = decision {
-                    if best
+                if let Decision::Update { version, artifact } = decision
+                    && best
                         .as_ref()
                         .is_none_or(|b| version > b.version)
                     {
@@ -121,10 +120,9 @@ pub async fn check_at(
                             source: source.base.clone(),
                         });
                     }
-                }
             }
             Err(err) => {
-                log::warn!("{}: update feed rejected: {err}", source.base)
+                log::warn!("{}: update feed rejected: {err}", source.base);
             }
         }
     }

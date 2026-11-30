@@ -49,7 +49,7 @@ pub struct OnDismiss(pub Rc<dyn Fn()>);
 
 impl<F: Fn() + 'static> From<F> for OnDismiss {
     fn from(f: F) -> Self {
-        OnDismiss(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -172,11 +172,13 @@ impl ModalProps {
         )
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         modal(self)
     }
 }
 
+#[must_use]
 pub fn modal(props: ModalProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
 
@@ -365,6 +367,7 @@ fn build_header(
     header
 }
 
+#[must_use]
 pub fn modal_search_box(
     placeholder: &str,
     placeholder_color: skia_safe::Color,
@@ -377,7 +380,7 @@ pub fn modal_search_box(
         TEXT_DEFAULT,
         placeholder_color,
         fonts.font_system.clone(),
-        fonts.glyph_cache.clone(),
+        fonts.glyph_cache,
         false,
     );
     div()

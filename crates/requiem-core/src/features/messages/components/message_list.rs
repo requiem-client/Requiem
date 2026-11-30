@@ -306,8 +306,7 @@ impl Widget for GifButtonIconWidget {
                     - GIF_BUTTON_HOVER_START)
                     / GIF_BUTTON_FPS;
                 let hover_elapsed = hover_started_at.elapsed().as_secs_f64();
-                GIF_BUTTON_HOVER_START
-                    + hover_elapsed.min(hover_span) * GIF_BUTTON_FPS
+                f64::mul_add(hover_elapsed.min(hover_span), GIF_BUTTON_FPS, GIF_BUTTON_HOVER_START)
             }
             None => GIF_BUTTON_IDLE_FRAME,
         };
@@ -332,8 +331,9 @@ pub struct ChatColors {
 }
 
 impl ChatColors {
-    pub fn desktop() -> Self {
-        ChatColors {
+    #[must_use]
+    pub const fn desktop() -> Self {
+        Self {
             text_default: TEXT_DEFAULT,
             text_muted: TEXT_SUBTLE,
             text_strong: TEXT_STRONG,
@@ -504,14 +504,14 @@ mod skeleton {
     struct Rng(u64);
 
     impl Rng {
-        fn next(&mut self) -> u64 {
+        const fn next(&mut self) -> u64 {
             self.0 ^= self.0 << 13;
             self.0 ^= self.0 >> 7;
             self.0 ^= self.0 << 17;
             self.0
         }
 
-        fn range(
+        const fn range(
             &mut self,
             lo: u64,
             hi: u64,
@@ -531,7 +531,7 @@ mod skeleton {
                 let messages = rng.range(1, GROUP_RANGE) as usize;
                 Group {
                     username_width: rng.range(80, 120) as f32,
-                    username_opacity: 0.1 + rng.unit() * 0.1,
+                    username_opacity: rng.unit().mul_add(0.1, 0.1),
                     lines: (0..messages)
                         .map(|_| {
                             (0..rng.range(3, 8))
@@ -558,9 +558,7 @@ mod skeleton {
         let height = groups
             .iter()
             .map(|g| {
-                GROUP_SPACING
-                    + LINE
-                    + g.lines.len() as f32 * LINE
+                (g.lines.len() as f32).mul_add(LINE, GROUP_SPACING + LINE)
                     + g.attachment
                         .map_or(0.0, |(_, _, h)| h + ATTACHMENT_PADDING)
             })
@@ -767,6 +765,7 @@ impl Drop for RebuildTimer {
     }
 }
 
+#[must_use]
 pub fn build_channel_header(
     state: &AppState,
     channel: Option<&Channel>,
@@ -775,7 +774,7 @@ pub fn build_channel_header(
 ) -> Node {
     let header_label = match channel.and_then(|c| c.name.as_deref()) {
         Some(name) => name.to_string(),
-        None => requiem_i18n::t!("message-list-select-a-channel").to_string(),
+        None => requiem_i18n::t!("message-list-select-a-channel"),
     };
     let mut header = div()
         .class(message_list::CHANNEL_HEADER)
@@ -1263,7 +1262,7 @@ fn append_header(
                         classes_author_style::ROLE_ICON_BUTTON.to_string(),
                     ])
                     .on_click_at(move |rect| {
-                        role_popout::open(name.clone(), icon.clone(), rect)
+                        role_popout::open(name.clone(), icon.clone(), rect);
                     })
                     .build()
                     .child(node),
@@ -1347,7 +1346,7 @@ fn append_content(
             Rc::new(move |content| {
                 context_menus::save_edit(
                     &save_env, channel_id, message_id, &original, content,
-                )
+                );
             }),
         ));
     } else if !content.is_empty()
@@ -1383,7 +1382,7 @@ fn append_content(
         };
         let edited_label = message.edited_unix().map(|unix| {
             (
-                requiem_i18n::t!("message-edited").to_string(),
+                requiem_i18n::t!("message-edited"),
                 timestamp::format(unix, Some('F')).unwrap_or_default(),
             )
         });
@@ -1606,7 +1605,7 @@ fn append_reactions(
                     emoji,
                     remove,
                     endpoints_reactions::LOCATION_INLINE_BUTTON,
-                )
+                );
             }),
             add: {
                 let (channel_id, guild_id, message_id) =
@@ -1614,7 +1613,7 @@ fn append_reactions(
                 Rc::new(move |anchor| {
                     reactions::open_picker(
                         channel_id, guild_id, message_id, anchor,
-                    )
+                    );
                 })
             },
             can_add: can_add_reactions,
@@ -1698,8 +1697,8 @@ fn regular_row(
         ))
         .on_context_menu(message_menu_handler(menu_env, message, channel));
 
-    if !starts_group {
-        if let Some(time) = message.format_short_time() {
+    if !starts_group
+        && let Some(time) = message.format_short_time() {
             let text = TextProps::new(time, 11.0_f32)
                 .color(Color::TRANSPARENT)
                 .weight(Weight::MEDIUM)
@@ -1711,7 +1710,6 @@ fn regular_row(
                     .child(text),
             );
         }
-    }
     row.retained(row_key, row_version)
 }
 
@@ -1757,20 +1755,19 @@ fn compute_row_version(
     let reference_name = message
         .referenced_message
         .as_ref()
-        .map(|r| {
+        .map_or(0, |r| {
             text_hash(&author_display_name(
                 state,
                 channel,
                 &state.users.resolve(&r.author),
             ))
-        })
-        .unwrap_or(0);
+        });
     // The replied-to author's avatar: without it a row built before the
     // image arrived keeps the default avatar.
     let reference_avatar = message
         .referenced_message
         .as_ref()
-        .map(|r| {
+        .map_or(0, |r| {
             let replied = state.users.resolve(&r.author);
             let hash = replied.avatar.as_deref().unwrap_or("");
             let loaded = !hash.is_empty()
@@ -1778,8 +1775,7 @@ fn compute_row_version(
                     .get_or_decode_image(&backend.avatar_url(replied.id, hash))
                     .is_some();
             text_hash(hash) ^ u64::from(loaded)
-        })
-        .unwrap_or(0);
+        });
     let extra = [
         text_hash(author_name),
         author_style.version(),
@@ -1879,8 +1875,7 @@ fn resolve_pending_jump(
 ) {
     if let Some((jump_channel, jump_message)) =
         virtualization::PENDING_JUMP.with(Signal::get)
-    {
-        if jump_channel == channel.id {
+        && jump_channel == channel.id {
             if messages
                 .iter()
                 .any(|m| m.id == jump_message)
@@ -1935,7 +1930,7 @@ fn resolve_pending_jump(
                         queries.remove(&key);
                     }
                     None if window.is_hard_error() => {
-                        virtualization::PENDING_JUMP.with(|j| j.set(None))
+                        virtualization::PENDING_JUMP.with(|j| j.set(None));
                     }
                     None => {
                         let _ = images_ready.get();
@@ -1943,7 +1938,6 @@ fn resolve_pending_jump(
                 }
             }
         }
-    }
 }
 
 /// "Jump to present" while the newest messages are not loaded: fetch them, then scroll down.
@@ -1957,9 +1951,8 @@ fn resolve_pending_present(
 ) {
     if let Some((present_channel, request)) =
         virtualization::PENDING_PRESENT.with(Signal::get)
-    {
-        if present_channel == channel.id {
-            if let Some(http) = http {
+        && present_channel == channel.id
+            && let Some(http) = http {
                 let key = format!("present:{}:{request}", channel.id);
                 let (fetch_http, channel_id) = (http.clone(), channel.id);
                 let latest: query::QueryResult<Vec<models::Message>> = queries
@@ -1979,15 +1972,13 @@ fn resolve_pending_present(
                         jump_to_present(message_scroll, channel_id);
                     }
                     None if latest.is_hard_error() => {
-                        virtualization::PENDING_PRESENT.with(|p| p.set(None))
+                        virtualization::PENDING_PRESENT.with(|p| p.set(None));
                     }
                     None => {
                         let _ = images_ready.get();
                     }
                 }
             }
-        }
-    }
 }
 
 /// Estimates each row's position: group starts, day dividers, the unread marker and the heights
@@ -2160,7 +2151,7 @@ fn schedule_follow_up(deferred_rows: usize) {
         if follow_ups <= virtualization::MAX_FOLLOW_UPS {
             timer::request_animation_frame(|| {
                 virtualization::WINDOW_TICK
-                    .with(|tick| tick.update(|n| *n += 1))
+                    .with(|tick| tick.update(|n| *n += 1));
             });
         }
     } else {
@@ -2178,7 +2169,7 @@ fn mount_jump_to_present(
     let jump = ButtonProps::default()
         .variant(ButtonVariant::Primary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("message-list-jump-to-present").to_string())
+        .label(requiem_i18n::t!("message-list-jump-to-present"))
         .on_click(move || {
             let request = virtualization::PRESENT_REQUESTS.with(|n| {
                 n.set(n.get() + 1);
@@ -2190,7 +2181,7 @@ fn mount_jump_to_present(
         .build();
     let label = TextProps::styled(
         requiem_i18n::t!("message-list-you-re-viewing-older-messages")
-            .to_string(),
+            ,
         TextVariant::TEXT_SM_MEDIUM,
     )
     .color(colors.text_default)
@@ -2243,7 +2234,7 @@ fn mount_new_messages_bar(
         .on_click(move || {
             read_state
                 .read_states
-                .mark_channel_read(channel_id)
+                .mark_channel_read(channel_id);
         })
         .build()
         .child(
@@ -3012,7 +3003,7 @@ pub fn build(
     );
     REBUILD_PARTS_MS.with(|parts| {
         parts
-            .set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1))
+            .set((rows_started.elapsed().as_secs_f64() * 1000.0, parts.get().1));
     });
     schedule_follow_up(deferred_rows);
 
@@ -3104,7 +3095,7 @@ pub fn build(
         parts.set((
             parts.get().0,
             composer_started.elapsed().as_secs_f64() * 1000.0,
-        ))
+        ));
     });
 
     if let Some((author_id, webhook_author)) = popout_target {
@@ -3162,7 +3153,7 @@ fn plugin_note(
         let plugins = state.plugins.clone();
         parts.push(
             TextLinkProps::new(label, move || {
-                plugins.toggle_original(message_id)
+                plugins.toggle_original(message_id);
             })
             .small(true)
             .build(),
@@ -3384,12 +3375,12 @@ fn ephemeral_footer(
             state.apply_event(&GatewayEvent::new(
                 "MESSAGE_DELETE",
                 serde_json::json!({ "id": id.to_string(), "channel_id": channel_id.to_string() }),
-            ))
+            ));
         })
         .build()
         .child(
             TextProps::styled(
-                requiem_i18n::t!("reply-dismiss").to_string(),
+                requiem_i18n::t!("reply-dismiss"),
                 TextVariant::TEXT_XS_NORMAL,
             )
             .color(colors::TEXT_ANCHOR)
@@ -3433,6 +3424,7 @@ pub struct PreviewMessage<'a> {
     pub text_color: Color,
 }
 
+#[must_use]
 pub fn preview_message(
     fonts: &Fonts,
     message: PreviewMessage<'_>,
@@ -3482,6 +3474,7 @@ pub fn preview_message(
         .children([avatar, body])
 }
 
+#[must_use]
 pub fn author_display_name(
     state: &AppState,
     channel: &Channel,
@@ -3622,10 +3615,12 @@ fn mentions_current_user(
             .any(|u| u.id.get() == current_user_id)
 }
 
+#[must_use]
 pub fn chat_input(props: TextInputProps) -> TextInputProps {
     chat_input_with(props, None)
 }
 
+#[must_use]
 pub fn chat_input_with(
     props: TextInputProps,
     custom: Option<&emoji_picker::CustomEmojiSource>,
@@ -3663,6 +3658,7 @@ fn custom_emoji_source(
     emoji_picker::CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
 }
 
+#[must_use]
 pub fn member_candidates(
     state: &AppState,
     channel: &Channel,
@@ -3748,6 +3744,7 @@ pub fn member_candidates(
     mentions
 }
 
+#[must_use]
 pub fn autocomplete_triggers(
     state: &AppState,
     channel: &Channel,
@@ -3792,11 +3789,11 @@ pub fn autocomplete_triggers(
         mentions.push(AutocompleteCandidate {
             display: "time".to_string(),
             subtitle: Some(
-                requiem_i18n::t!("time-panel-mention-description").to_string(),
+                requiem_i18n::t!("time-panel-mention-description"),
             ),
             section: 1,
             on_select: Some(Rc::new(move || {
-                time_panel::begin(&time_env, channel_id)
+                time_panel::begin(&time_env, channel_id);
             })),
             ..Default::default()
         });
@@ -3812,7 +3809,7 @@ pub fn autocomplete_triggers(
         ] {
             mentions.push(AutocompleteCandidate {
                 display: name.to_string(),
-                subtitle: Some(description.to_string()),
+                subtitle: Some(description),
                 section: 1,
                 ..Default::default()
             });
@@ -3838,7 +3835,7 @@ pub fn autocomplete_triggers(
             mentions.push(AutocompleteCandidate {
                 display: role.name.clone(),
                 subtitle: Some(
-                    requiem_i18n::t!("message-list-mention-role").to_string(),
+                    requiem_i18n::t!("message-list-mention-role"),
                 ),
                 section: 2,
                 name_color: color,
@@ -3865,7 +3862,7 @@ pub fn autocomplete_triggers(
             only_at_message_start: false,
             chip_background: Some(colors.mention_chip_background),
             chip_text_color: colors.mention_chip_text,
-            popup_label: requiem_i18n::t!("message-list-members").to_string(),
+            popup_label: requiem_i18n::t!("message-list-members"),
             multi_word: false,
             whole_text: false,
         },
@@ -3875,7 +3872,7 @@ pub fn autocomplete_triggers(
             only_at_message_start: false,
             chip_background: Some(colors.mention_chip_background),
             chip_text_color: colors.mention_chip_text,
-            popup_label: requiem_i18n::t!("message-list-channels").to_string(),
+            popup_label: requiem_i18n::t!("message-list-channels"),
             multi_word: false,
             whole_text: false,
         },
@@ -3919,7 +3916,7 @@ fn build_composer(
     if !permissions.contains(Permissions::SEND_MESSAGES) {
         let reason = TextProps::styled(
             requiem_i18n::t!("message-list-you-do-not-have-permission-to")
-                .to_string(),
+                ,
             TextVariant::TEXT_MD_NORMAL,
         )
         .line_height(22.0_f32)
@@ -3995,7 +3992,7 @@ fn build_composer(
                 name = name
             ),
             (None, None) => {
-                requiem_i18n::t!("message-list-message-2").to_string()
+                requiem_i18n::t!("message-list-message-2")
             }
         };
 
@@ -4119,7 +4116,7 @@ fn build_composer(
             .dom_id("composer-input")
             .bind_image(images_ready.clone(), || None)
             .on_context_menu(|x, y| {
-                context_menu::open(x, y, context_menus::composer_items)
+                context_menu::open(x, y, context_menus::composer_items);
             })
             .class(composer_class);
 
@@ -4276,8 +4273,8 @@ fn build_composer(
             Node::new("div", primitives::TopLayerWidget)
                 .class(classes_commands_panel::CMD_PANEL_HOLDER)
                 .child(time_panel::panel(
-                    time_ctx.clone(),
-                    command_frame.clone(),
+                    time_ctx,
+                    command_frame,
                 )),
         );
     }
@@ -4358,6 +4355,7 @@ fn build_composer(
     }
 }
 
+#[must_use]
 pub fn attach_menu(
     attachments: &AttachmentsState,
     app_state: &AppState,
@@ -4447,7 +4445,7 @@ pub fn attach_menu(
         let close_state = state.clone();
         div()
             .child(components::anchored_popover_backdrop(move || {
-                close_state.menu_open.set(false)
+                close_state.menu_open.set(false);
             }))
             .child(menu)
     });

@@ -152,7 +152,7 @@ fn open(
         open.set(Some(Open {
             channel_id,
             context,
-        }))
+        }));
     });
     if context == Context::Modal {
         MODAL.with(Dialog::open);
@@ -166,7 +166,7 @@ pub fn close() {
             ..
         }) => {
             MODAL.with(|modal| {
-                modal.close_then(|| OPEN.with(|open| open.set(None)))
+                modal.close_then(|| OPEN.with(|open| open.set(None)));
             });
         }
         _ => OPEN.with(|open| open.set(None)),
@@ -188,7 +188,7 @@ pub fn header_button(channel: &Channel) -> Option<Node> {
     Some(
         message_list::header_popout_button(
             THREAD,
-            requiem_i18n::t!("threads-browser-title").to_string(),
+            requiem_i18n::t!("threads-browser-title"),
             shown,
             move || {
                 if OPEN.with(Signal::peek).is_some() {
@@ -269,7 +269,7 @@ fn browser(
         .child(icon(THREAD, colors::TEXT_SECONDARY).class(cls::HEADER_ICON))
         .child(
             TextProps::styled(
-                requiem_i18n::t!("threads-browser-title").to_string(),
+                requiem_i18n::t!("threads-browser-title"),
                 TextVariant::HEADING_MD_SEMIBOLD,
             )
             .color(colors::TEXT_STRONG)
@@ -431,7 +431,7 @@ fn load_archived(
                         }
                         Err(_) => a.has_more = false,
                     }
-                })
+                });
             });
         },
     );
@@ -469,7 +469,7 @@ fn absorb(
             for message in &page.most_recent_messages {
                 recent.insert(message.channel_id, message.clone());
             }
-        })
+        });
     });
     page.threads
         .iter()
@@ -506,7 +506,7 @@ fn active_threads(
     let mut threads: Vec<Channel> = channel
         .guild_id
         .and_then(|guild_id| by_guild.get(&guild_id))
-        .map(|channels| {
+        .map_or_default(|channels| {
             channels
                 .iter()
                 .filter(|c| {
@@ -519,8 +519,7 @@ fn active_threads(
                 })
                 .cloned()
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     let last_message = |thread: &Channel| {
         env.state
             .read_states
@@ -589,7 +588,7 @@ fn sections(
             continue;
         }
         shown_sections += 1;
-        column = column.child(section_header(title.to_string()));
+        column = column.child(section_header(title));
         for thread in threads {
             column = column.child(row(env, thread));
         }
@@ -683,7 +682,7 @@ fn empty_state(
         )
         .child(
             TextProps::styled(
-                requiem_i18n::t!("threads-browser-empty-title").to_string(),
+                requiem_i18n::t!("threads-browser-empty-title"),
                 TextVariant::HEADING_XL_SEMIBOLD,
             )
             .color(colors::TEXT_STRONG)
@@ -693,7 +692,7 @@ fn empty_state(
         )
         .child(
             TextProps::styled(
-                requiem_i18n::t!("threads-browser-empty-body").to_string(),
+                requiem_i18n::t!("threads-browser-empty-body"),
                 TextVariant::TEXT_MD_NORMAL,
             )
             .color(colors::TEXT_DEFAULT)
@@ -786,8 +785,7 @@ fn author_name(
 ) -> Node {
     let roles = thread
         .guild_id
-        .map(|guild_id| author_style::guild_roles(&env.state, guild_id))
-        .unwrap_or_default();
+        .map_or_default(|guild_id| author_style::guild_roles(&env.state, guild_id));
     let style =
         author_style::resolve(&env.state, &roles, thread.guild_id, user);
     author_style::name_node(
@@ -874,7 +872,7 @@ fn started_by(
             "threads-browser-last-active",
             time = threads::ago(last_active)
         )
-        .to_string(),
+        ,
     );
     let owner = thread
         .owner_id
@@ -888,7 +886,7 @@ fn started_by(
     };
     line.child(avatar(env, &owner))
         .child(subtext_text(
-            requiem_i18n::t!("threads-browser-started-by").to_string(),
+            requiem_i18n::t!("threads-browser-started-by"),
         ))
         .child(author_name(env, thread, &owner).class(cls::STARTED_BY_NAME))
         .child(

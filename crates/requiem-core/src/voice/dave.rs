@@ -33,6 +33,7 @@ pub struct Dave {
 }
 
 impl Dave {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             protocol_version: 0,
@@ -42,7 +43,7 @@ impl Dave {
         }
     }
 
-    pub fn protocol_version(&self) -> u16 {
+    pub const fn protocol_version(&self) -> u16 {
         self.protocol_version
     }
 
@@ -232,11 +233,10 @@ impl Dave {
             return DaveAction::None;
         }
 
-        if protocol_version == 0 {
-            if let Some(session) = &mut self.session {
+        if protocol_version == 0
+            && let Some(session) = &mut self.session {
                 session.set_passthrough_mode(true, Some(120));
             }
-        }
         DaveAction::TransitionReady(transition_id)
     }
 

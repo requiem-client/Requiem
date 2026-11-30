@@ -49,7 +49,7 @@ pub const KNOWN_CONTENT_SLOTS: &[&str] = &[
 
 pub const MAX_NODES: usize = 2000;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ViewNode {
     pub parent: Option<u32>,
     pub tag: String,
@@ -62,7 +62,7 @@ pub struct ViewNode {
     pub events: Vec<(String, String)>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ViewTree {
     pub nodes: Vec<ViewNode>,
 }
@@ -87,6 +87,7 @@ impl ViewTree {
             .map(|(i, _)| i as u32)
     }
 
+    #[must_use]
     pub fn node(
         &self,
         id: u32,
@@ -94,6 +95,7 @@ impl ViewTree {
         &self.nodes[id as usize]
     }
 
+    #[must_use]
     pub fn action(
         &self,
         id: u32,

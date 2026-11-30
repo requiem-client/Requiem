@@ -51,7 +51,8 @@ pub enum RtcState {
 }
 
 impl RtcState {
-    pub fn as_str(self) -> &'static str {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Disconnected => "DISCONNECTED",
             Self::AwaitingEndpoint => "AWAITING_ENDPOINT",
@@ -63,6 +64,7 @@ impl RtcState {
         }
     }
 
+    #[must_use]
     pub fn parse(s: &str) -> Self {
         match s {
             "AWAITING_ENDPOINT" => Self::AwaitingEndpoint,
@@ -77,6 +79,7 @@ impl RtcState {
         }
     }
 
+    #[must_use]
     pub fn is_connected(self) -> bool {
         self == Self::RtcConnected
     }
@@ -114,16 +117,18 @@ pub struct VoiceState {
 }
 
 impl VoiceState {
-    pub fn is_muted(&self) -> bool {
+    #[must_use]
+    pub const fn is_muted(&self) -> bool {
         self.self_mute || self.mute || self.suppress
     }
 
-    pub fn is_deafened(&self) -> bool {
+    #[must_use]
+    pub const fn is_deafened(&self) -> bool {
         self.self_deaf || self.deaf
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChannelVoiceInfo {
     pub status: Option<String>,
 
@@ -168,6 +173,7 @@ impl Default for VoiceStateStore {
 }
 
 impl VoiceStateStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_channel: signal(HashMap::new()),
@@ -180,6 +186,7 @@ impl VoiceStateStore {
         }
     }
 
+    #[must_use]
     pub fn in_channel(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -189,6 +196,7 @@ impl VoiceStateStore {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn of_user(
         &self,
         guild_id: Option<Id<GuildMarker>>,
@@ -202,6 +210,7 @@ impl VoiceStateStore {
         })
     }
 
+    #[must_use]
     pub fn mine(&self) -> Option<VoiceState> {
         let me = self.me.get()?;
         self.by_channel.with(|all| {
@@ -212,6 +221,7 @@ impl VoiceStateStore {
         })
     }
 
+    #[must_use]
     pub fn guild_has_voice(
         &self,
         guild_id: Id<GuildMarker>,
@@ -253,6 +263,7 @@ impl VoiceStateStore {
         }
     }
 
+    #[must_use]
     pub fn is_speaking(
         &self,
         user_id: Id<UserMarker>,
@@ -261,6 +272,7 @@ impl VoiceStateStore {
             .with(|s| s.contains(&user_id))
     }
 
+    #[must_use]
     pub fn info(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -349,10 +361,10 @@ impl VoiceStateStore {
                     } else {
                         Sound::UserJoin
                     },
-                )
+                );
             }
             RtcState::Disconnected if before.0 != RtcState::Disconnected => {
-                sounds::play(Sound::Disconnect)
+                sounds::play(Sound::Disconnect);
             }
             _ => {}
         }
@@ -365,7 +377,7 @@ impl VoiceStateStore {
             }
             match state {
                 RtcState::RtcConnected if was != RtcState::RtcConnected => {
-                    rtc.connected_at = Some(Instant::now())
+                    rtc.connected_at = Some(Instant::now());
                 }
                 RtcState::RtcConnected => {}
                 RtcState::Disconnected => *rtc = Rtc::default(),
@@ -466,7 +478,7 @@ impl VoiceStateStore {
                             entry.voice_start_time = start;
                         }
                     }
-                })
+                });
             }
             Action::RtcConnectionState {
                 state,
@@ -487,7 +499,7 @@ impl VoiceStateStore {
                     } else {
                         s.remove(user_id);
                     }
-                })
+                });
             }
             Action::VoiceVideo { user_id, active } => self.video.update(|v| {
                 if *active {

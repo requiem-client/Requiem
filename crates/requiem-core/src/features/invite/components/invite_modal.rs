@@ -236,7 +236,7 @@ fn open_with(
             (true, _) => Mode::Create,
             (false, Some(_)) => Mode::Vanity,
             (false, None) => Mode::Denied,
-        })
+        });
     });
     VANITY.with(|v| *v.borrow_mut() = vanity);
     GUILD.with(|g| g.set(Some(guild_id)));
@@ -263,13 +263,12 @@ fn open_with(
             .by_guild
             .with_untracked(|all| {
                 all.get(&guild_id)
-                    .map(|list| {
+                    .map_or_default(|list| {
                         list.iter()
                             .filter(|c| matches!(c.kind, 0 | 5))
                             .cloned()
                             .collect()
                     })
-                    .unwrap_or_default()
             });
         let can = texts
             .iter()
@@ -428,8 +427,7 @@ fn main_page(env: &HomeEnv) -> Node {
     let guild_name = GUILD
         .with(Cell::get)
         .and_then(|id| env.state.guilds.find(id))
-        .map(|g| g.name)
-        .unwrap_or_default();
+        .map_or_default(|g| g.name);
 
     let search = TextInputProps::new()
         .placeholder(requiem_i18n::t!("invite-modal-search"))
@@ -494,10 +492,10 @@ enum Row {
 }
 
 impl Row {
-    fn key(&self) -> u64 {
+    const fn key(&self) -> u64 {
         match self {
-            Row::User { user, .. } => user.id.get(),
-            Row::Group(dm) => dm.id.get(),
+            Self::User { user, .. } => user.id.get(),
+            Self::Group(dm) => dm.id.get(),
         }
     }
 }
@@ -707,7 +705,7 @@ fn row_node(
             Row::Group(dm) => Target::Channel(dm.id),
         };
         ButtonProps::new(ButtonVariant::Secondary, label, move || {
-            send_invite(&env, key, target)
+            send_invite(&env, key, target);
         })
         .size(ButtonSize::Small)
         .loading(state == Some(Send::Sending))
@@ -743,7 +741,7 @@ fn send_invite(
     SENDS.with(|s| {
         s.update(|m| {
             m.insert(key, Send::Sending);
-        })
+        });
     });
     let known_dm = match target {
         Target::User(user) => env
@@ -788,8 +786,8 @@ fn send_invite(
                     Err(_) => {
                         m.remove(&key);
                     }
-                })
-            })
+                });
+            });
         },
     );
 }
@@ -806,8 +804,7 @@ fn link_section(env: &HomeEnv) -> Node {
     });
     let value = code
         .as_deref()
-        .map(invites::invite_url)
-        .unwrap_or_default();
+        .map_or_default(invites::invite_url);
     let mut stack = StackProps::vertical()
         .gap(16)
         .full_width(true)

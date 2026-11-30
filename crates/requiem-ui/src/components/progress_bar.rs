@@ -15,18 +15,21 @@ pub struct ProgressBarProps {
 }
 
 impl ProgressBarProps {
-    pub fn new(
+    #[must_use]
+    pub const fn new(
         key: u64,
         fraction: f32,
     ) -> Self {
         Self { key, fraction }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         progress_bar(self)
     }
 }
 
+#[must_use]
 pub fn progress_bar(props: ProgressBarProps) -> Node {
     div().class(cls::TRACK).child(
         Node::new(

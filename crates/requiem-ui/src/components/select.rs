@@ -103,6 +103,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_leading(
         mut self,
         node: Node,
@@ -111,6 +112,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_trailing(
         mut self,
         node: Node,
@@ -119,7 +121,8 @@ impl SelectOption {
         self
     }
 
-    pub fn disabled(
+    #[must_use]
+    pub const fn disabled(
         mut self,
         disabled: bool,
     ) -> Self {
@@ -139,7 +142,7 @@ pub struct OnToggle(pub Rc<dyn Fn()>);
 
 impl<F: Fn() + 'static> From<F> for OnToggle {
     fn from(f: F) -> Self {
-        OnToggle(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -148,7 +151,7 @@ pub struct OnSelect(pub Rc<dyn Fn(String)>);
 
 impl<F: Fn(String) + 'static> From<F> for OnSelect {
     fn from(f: F) -> Self {
-        OnSelect(Rc::new(f))
+        Self(Rc::new(f))
     }
 }
 
@@ -259,6 +262,7 @@ impl SelectProps {
         }
     }
 
+    #[must_use]
     pub fn build(self) -> Node {
         select(self)
     }
@@ -325,6 +329,7 @@ fn tag(
         )
 }
 
+#[must_use]
 pub fn select(mut props: SelectProps) -> Node {
     let fonts = font_system::resolve(props.fonts);
     let inert = props.read_only || props.disabled;
@@ -411,13 +416,13 @@ pub fn select(mut props: SelectProps) -> Node {
             props.on_toggle.0.clone(),
             props.on_toggle.0.clone(),
         );
-        let (active, rows) = (search.active, rows_for_keys.clone());
+        let (active, rows) = (search.active, rows_for_keys);
         let input = TextInputProps::new()
             .text(
                 search
                     .query
                     .clone()
-                    .or(searchable_label.clone())
+                    .or(searchable_label)
                     .unwrap_or_default(),
             )
             .placeholder(props.placeholder.clone())
@@ -685,7 +690,7 @@ pub fn select(mut props: SelectProps) -> Node {
                         content: requiem_i18n::t!("ui-select-no-results"),
                         size: 14.0,
                         color: TEXT_MUTED,
-                        fonts: Some(fonts.clone()),
+                        fonts: Some(fonts),
                         ..Default::default()
                     })),
             );

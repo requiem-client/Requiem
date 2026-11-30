@@ -193,7 +193,7 @@ fn rail(current: &'static str) -> Node {
                 .with_focusable(false)
                 .with_on_click(move || {
                     if name != current {
-                        open(name)
+                        open(name);
                     }
                 }),
         )
@@ -340,7 +340,7 @@ fn nav(current: &'static str) -> Node {
                     ButtonWidget::new()
                         .with_focusable(false)
                         .with_on_click(move || {
-                            STORY.with(|s| s.set(Some(name)))
+                            STORY.with(|s| s.set(Some(name)));
                         }),
                 )
                 .class(css::NAV_ITEM)

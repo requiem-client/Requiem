@@ -68,10 +68,12 @@ pub fn install_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+#[must_use]
 pub fn update_root() -> Option<PathBuf> {
     install_dir().map(|dir| dir.join(".update"))
 }
 
+#[must_use]
 pub fn exe_name() -> String {
     if cfg!(windows) {
         "requiem.exe"
@@ -81,6 +83,7 @@ pub fn exe_name() -> String {
     .to_string()
 }
 
+#[must_use]
 pub fn current_version() -> semver::Version {
     run::parse_version(
         option_env!("REQUIEM_RELEASE_VERSION")
@@ -89,6 +92,7 @@ pub fn current_version() -> semver::Version {
     )
 }
 
+#[must_use]
 pub fn run_helper_if_asked(args: &[String]) -> Option<i32> {
     let at = args
         .iter()

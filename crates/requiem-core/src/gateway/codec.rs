@@ -43,6 +43,7 @@ enum Compression {
 const ZLIB_SUFFIX: [u8; 4] = [0x00, 0x00, 0xFF, 0xFF];
 
 impl Codec {
+    #[must_use]
     pub fn for_url(url: &str) -> Self {
         let query = url
             .split_once('?')
@@ -69,6 +70,7 @@ impl Codec {
         }
     }
 
+    #[must_use]
     pub fn encode(
         &self,
         payload: &Value,

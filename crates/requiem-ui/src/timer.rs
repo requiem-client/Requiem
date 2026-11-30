@@ -44,7 +44,7 @@ pub fn set_deadline(
             id,
             deadline,
             callback: Box::new(callback),
-        })
+        });
     });
     TimeoutHandle(id)
 }
@@ -58,10 +58,11 @@ pub fn request_animation_frame(
 pub fn clear_timeout(handle: TimeoutHandle) {
     QUEUE.with(|q| {
         q.borrow_mut()
-            .retain(|p| p.id != handle.0)
+            .retain(|p| p.id != handle.0);
     });
 }
 
+#[must_use]
 pub fn run_due() -> bool {
     let now = Instant::now();
     let mut due: Vec<Pending> = QUEUE.with(|q| {

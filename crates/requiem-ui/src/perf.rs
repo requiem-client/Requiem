@@ -142,11 +142,13 @@ pub fn count_frame(full: bool) {
     });
 }
 
+#[must_use]
 pub fn take() -> Counters {
     COUNTERS.with(|c| c.replace(Counters::default()))
 }
 
-pub fn process_memory() -> Option<(usize, usize)> {
+#[must_use]
+pub const fn process_memory() -> Option<(usize, usize)> {
     #[cfg(windows)]
     {
         // SAFETY: plain Win32 calls: `counters` is a zero-initialised struct whose size is stored
@@ -175,10 +177,11 @@ pub fn register_mem_probe(probe: impl Fn() -> String + 'static) {
     MEM_PROBES.with(|probes| {
         probes
             .borrow_mut()
-            .push(Box::new(probe))
+            .push(Box::new(probe));
     });
 }
 
+#[must_use]
 pub fn mem_probe_reports() -> Vec<String> {
     MEM_PROBES.with(|probes| {
         probes
@@ -189,6 +192,7 @@ pub fn mem_probe_reports() -> Vec<String> {
     })
 }
 
+#[must_use]
 pub fn mb(bytes: usize) -> String {
     format!("{:.1}MB", bytes as f64 / (1024.0 * 1024.0))
 }
@@ -253,7 +257,8 @@ pub fn heap_bytes() -> usize {
     HEAP_BYTES.load(Ordering::Relaxed)
 }
 
-pub fn win_heap_bytes() -> Option<usize> {
+#[must_use]
+pub const fn win_heap_bytes() -> Option<usize> {
     #[cfg(windows)]
     {
         // SAFETY: `heaps` is a buffer of the length passed to GetProcessHeaps, only the first `n`
@@ -278,7 +283,8 @@ pub fn win_heap_bytes() -> Option<usize> {
     None
 }
 
-pub fn committed_by_type() -> Option<(usize, usize, usize)> {
+#[must_use]
+pub const fn committed_by_type() -> Option<(usize, usize, usize)> {
     #[cfg(windows)]
     {
         let (mut image, mut mapped, mut private) = (0usize, 0usize, 0usize);
@@ -319,7 +325,8 @@ pub fn committed_by_type() -> Option<(usize, usize, usize)> {
     None
 }
 
-pub fn working_set_breakdown() -> Option<String> {
+#[must_use]
+pub const fn working_set_breakdown() -> Option<String> {
     #[cfg(windows)]
     {
         const PAGE: usize = 4096;
@@ -449,6 +456,7 @@ pub fn record_widget_paint(
     });
 }
 
+#[must_use]
 pub fn take_widget_paint_report() -> Option<String> {
     WIDGET_PAINT.with(|m| {
         let mut m = m.borrow_mut();

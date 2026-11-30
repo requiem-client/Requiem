@@ -60,6 +60,7 @@ impl Default for MessageStore {
 }
 
 impl MessageStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_channel: signal(HashMap::new()),
@@ -71,6 +72,7 @@ impl MessageStore {
         }
     }
 
+    #[must_use]
     pub fn channel_revision(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -82,16 +84,16 @@ impl MessageStore {
             .clone()
     }
 
+    #[must_use]
     pub fn in_channel(
         &self,
         channel_id: Id<ChannelMarker>,
     ) -> Rc<Vec<Message>> {
         let revision = self.channel_revision(channel_id).get();
-        if let Some((at, snapshot)) = self.snapshots.borrow().get(&channel_id) {
-            if *at == revision {
+        if let Some((at, snapshot)) = self.snapshots.borrow().get(&channel_id)
+            && *at == revision {
                 return snapshot.clone();
             }
-        }
         let snapshot = Rc::new(
             self.by_channel
                 .with_untracked(|by_channel| {
@@ -148,6 +150,7 @@ impl MessageStore {
 
     /// True while the channel shows a window that isn't the latest page (a jump target or a
     /// truncated view), which a late initial fetch must not replace.
+    #[must_use]
     pub fn is_detached(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -323,6 +326,7 @@ impl MessageStore {
         });
     }
 
+    #[must_use]
     pub fn is_pinned(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -388,8 +392,8 @@ impl Store for MessageStore {
     ) {
         match action {
             Action::MessageCreate(message) => {
-                if message.kind == message_type::CHANNEL_PINNED_MESSAGE {
-                    if let Some(pinned) = message
+                if message.kind == message_type::CHANNEL_PINNED_MESSAGE
+                    && let Some(pinned) = message
                         .message_reference
                         .as_ref()
                         .and_then(|r| r.message_id)
@@ -401,13 +405,12 @@ impl Store for MessageStore {
                             false,
                         );
                     }
-                }
                 self.insert(message.clone());
             }
 
             Action::MessageUpdate(message) => self.replace(message),
             Action::MessageDelete { id, channel_id } => {
-                self.remove(*channel_id, *id)
+                self.remove(*channel_id, *id);
             }
             Action::ConnectionOpen { user, .. } => self.me.set(Some(user.id)),
             Action::ReactionAdd {
@@ -422,7 +425,7 @@ impl Store for MessageStore {
                 user_id,
                 emoji,
             } => {
-                self.unreact(*channel_id, *message_id, *user_id, emoji.clone())
+                self.unreact(*channel_id, *message_id, *user_id, emoji.clone());
             }
             Action::ReactionRemoveAll {
                 channel_id,
@@ -433,7 +436,7 @@ impl Store for MessageStore {
                 message_id,
                 emoji,
             } => self.change_reactions(*channel_id, *message_id, |reactions| {
-                reactions.retain(|r| !r.emoji.same_as(emoji))
+                reactions.retain(|r| !r.emoji.same_as(emoji));
             }),
             _ => {}
         }

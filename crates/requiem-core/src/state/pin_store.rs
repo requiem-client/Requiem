@@ -45,12 +45,14 @@ pub struct PinStore {
 }
 
 impl PinStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             by_channel: signal(HashMap::new()),
         }
     }
 
+    #[must_use]
     pub fn of(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -60,6 +62,7 @@ impl PinStore {
             .unwrap_or_default()
     }
 
+    #[must_use]
     pub fn needs_fetch(
         &self,
         channel_id: Id<ChannelMarker>,
@@ -158,7 +161,7 @@ impl Store for PinStore {
     ) {
         match action {
             Action::ChannelPinsUpdate { channel_id, .. } => {
-                self.mark_stale(*channel_id)
+                self.mark_stale(*channel_id);
             }
             Action::MessageUpdate(message) => {
                 let found = self.by_channel.with_untracked(|all| {

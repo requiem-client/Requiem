@@ -4,6 +4,7 @@ use crate::{
     node::Node,
 };
 
+#[must_use]
 pub fn skeleton() -> Node {
     div().class(cls::BAR)
 }

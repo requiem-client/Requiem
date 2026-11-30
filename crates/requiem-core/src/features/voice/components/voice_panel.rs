@@ -168,7 +168,7 @@ fn panel(
             channel = channel_name,
             guild = guild_name
         )
-        .to_string()
+        
     };
     let subtitle = {
         let on_select = on_select_channel.clone();
@@ -205,7 +205,7 @@ fn panel(
     );
     let noise_btn = icon_button(
         noise_glyph,
-        requiem_i18n::t!("voice-noise-suppression").to_string(),
+        requiem_i18n::t!("voice-noise-suppression"),
         move || {
             voice_control::set_noise_suppression(!noise);
             refresh();
@@ -218,7 +218,7 @@ fn panel(
             TEXT_STRONG,
             20.0,
         ),
-        requiem_i18n::t!("voice-disconnect").to_string(),
+        requiem_i18n::t!("voice-disconnect"),
         voice_control::disconnect,
     );
     let connection = div()
@@ -248,7 +248,7 @@ fn panel(
         } else {
             requiem_i18n::t!("voice-turn-on-camera")
         }
-        .to_string(),
+        ,
         camera_on,
         Some(Rc::new(move || voice_control::set_camera(!camera_on))),
     );
@@ -261,7 +261,7 @@ fn panel(
             glyph_color(streaming),
             20.0,
         ),
-        requiem_i18n::t!("voice-share-screen").to_string(),
+        requiem_i18n::t!("voice-share-screen"),
         streaming,
         guild_id.map(|g| {
             Rc::new(move || voice_control::toggle_stream(g, channel_id))
@@ -272,7 +272,7 @@ fn panel(
         div()
             .class(cls::VOICE_PANEL_CENTER)
             .child(icon(APPS, TEXT_STRONG).class(cls::VOICE_PANEL_ICON)),
-        requiem_i18n::t!("voice-start-activity").to_string(),
+        requiem_i18n::t!("voice-start-activity"),
         false,
         None,
     );
@@ -283,7 +283,7 @@ fn panel(
             TEXT_STRONG,
             20.0,
         ),
-        requiem_i18n::t!("voice-open-soundboard").to_string(),
+        requiem_i18n::t!("voice-open-soundboard"),
         false,
         None,
     );

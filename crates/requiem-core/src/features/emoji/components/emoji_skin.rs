@@ -44,6 +44,7 @@ pub fn current() -> SkinTone {
     tone_of(CURRENT.load(Ordering::Relaxed))
 }
 
+#[must_use]
 pub fn number(tone: SkinTone) -> u8 {
     TONES
         .iter()
@@ -87,18 +88,22 @@ fn shown_in(
     }
 }
 
+#[must_use]
 pub fn shown(emoji: &str) -> Cow<'_, str> {
     shown_in(emoji, current())
 }
 
+#[must_use]
 pub fn plain(emoji: &str) -> String {
     shown_in(emoji, SkinTone::Default).into_owned()
 }
 
+#[must_use]
 pub fn strip_tones(text: &str) -> Cow<'_, str> {
     restyle_in(text, SkinTone::Default)
 }
 
+#[must_use]
 pub fn restyle(text: &str) -> Cow<'_, str> {
     restyle_in(text, current())
 }
@@ -130,13 +135,14 @@ fn restyle_in(
     }
 }
 
+#[must_use]
 pub fn hand(tone: SkinTone) -> &'static str {
     emojis::get(BUTTON_EMOJI)
         .and_then(|hand| hand.with_skin_tone(tone))
-        .map(|e| e.as_str())
-        .unwrap_or(BUTTON_EMOJI)
+        .map_or(BUTTON_EMOJI, |e| e.as_str())
 }
 
+#[must_use]
 pub fn label(tone: SkinTone) -> String {
     match number(tone) {
         1 => requiem_i18n::t!("emoji-skin-tone-light"),

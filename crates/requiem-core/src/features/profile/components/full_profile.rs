@@ -165,6 +165,7 @@ impl Default for FullProfileState {
 }
 
 impl FullProfileState {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             open: signal(ToggleState::new(false)),
@@ -206,6 +207,7 @@ impl FullProfileState {
     }
 }
 
+#[must_use]
 pub fn section(
     heading: &str,
     content: Node,
@@ -242,6 +244,7 @@ struct Ctx<'a> {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build(
     target: FullProfileTarget,
     open: ToggleState,
@@ -598,7 +601,7 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
             ButtonProps::default()
                 .size(ButtonSize::Small)
                 .label(
-                    requiem_i18n::t!("full-profile-edit-profile").to_string(),
+                    requiem_i18n::t!("full-profile-edit-profile"),
                 )
                 .icon(PENCIL)
                 .on_click(move || {
@@ -626,7 +629,7 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
                 ButtonProps::default()
                     .size(ButtonSize::Small)
                     .label(
-                        requiem_i18n::t!("full-profile-add-friend").to_string(),
+                        requiem_i18n::t!("full-profile-add-friend"),
                     )
                     .icon(USER_PLUS)
                     .on_click(move || {
@@ -673,11 +676,10 @@ fn profile_buttons(ctx: &Ctx<'_>) -> Node {
             .text(requiem_i18n::t!("full-profile-more"))
             .build(more),
     );
-    if more_open.get() {
-        if let Some(menu) = more_menu(ctx) {
+    if more_open.get()
+        && let Some(menu) = more_menu(ctx) {
             more_wrap = more_wrap.child(menu.class(cls::MORE_MENU));
         }
-    }
     row.child(more_wrap)
 }
 
@@ -702,7 +704,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                         tab: FullProfileTab::First,
                         server_guild_id: target.guild_id,
                         ..target
-                    })
+                    });
                 },
             )
             .with_subtitle(requiem_i18n::t!("full-profile-aka", aka = aka)),
@@ -725,7 +727,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
                         focus_note: false,
                         tab: FullProfileTab::First,
                         ..target
-                    })
+                    });
                 },
             )
             .with_subtitle(requiem_i18n::t!("full-profile-aka", aka = aka)),
@@ -754,7 +756,7 @@ fn more_menu(ctx: &Ctx<'_>) -> Option<Node> {
         ));
         if ctx.relationship == Some(BLOCKED) {
             let (q, h, u) =
-                (ctx.queries.clone(), ctx.http.cloned(), ui.clone());
+                (ctx.queries.clone(), ctx.http.cloned(), ui);
             items.push(MenuItem::danger(
                 requiem_i18n::t!("full-profile-unblock"),
                 move || {
@@ -975,7 +977,7 @@ fn note_field(ctx: &Ctx<'_>) -> Node {
     let field = TextInputProps::default()
         .text(initial)
         .placeholder(
-            requiem_i18n::t!("full-profile-click-to-add-a-note").to_string(),
+            requiem_i18n::t!("full-profile-click-to-add-a-note"),
         )
         .font_size(14.0_f32)
         .color(TEXT_DEFAULT)
@@ -1226,8 +1228,7 @@ fn connection_metadata(account: &ConnectedAccount) -> Vec<Node> {
     };
     let flag = |key: &str| {
         m.get(key)
-            .map(|v| v == "1")
-            .unwrap_or(false)
+            .is_some_and(|v| v == "1")
     };
     let text = |label: String| {
         TextProps::styled(label, TextVariant::TEXT_XXS_NORMAL)
@@ -1408,11 +1409,10 @@ fn platform_name(kind: &str) -> String {
             return other
                 .chars()
                 .next()
-                .map(|c| {
+                .map_or_default(|c| {
                     c.to_uppercase().collect::<String>()
                         + &other[c.len_utf8()..]
-                })
-                .unwrap_or_default();
+                });
         }
     }
     .to_string()
@@ -1499,13 +1499,13 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         let friends_label = if friend_count > 0 {
             requiem_i18n::t!("mutual-friends", count = friend_count)
         } else {
-            requiem_i18n::t!("full-profile-no-mutual-friends").to_string()
+            requiem_i18n::t!("full-profile-no-mutual-friends")
         };
         items.push(TabItem::new(TAB_FRIENDS, friends_label));
         let servers_label = if server_count > 0 {
             requiem_i18n::t!("mutual-servers", count = server_count)
         } else {
-            requiem_i18n::t!("full-profile-no-mutual-servers").to_string()
+            requiem_i18n::t!("full-profile-no-mutual-servers")
         };
         items.push(TabItem::new(TAB_SERVERS, servers_label));
         items
@@ -1513,9 +1513,7 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
     let wanted = ctx.overlays.full_profile_ui.tab.get();
     let selected = items
         .iter()
-        .find(|i| i.id == wanted)
-        .map(|i| i.id.clone())
-        .unwrap_or_else(|| items[0].id.clone());
+        .find(|i| i.id == wanted).map_or_else(|| items[0].id.clone(), |i| i.id.clone());
     let tab_signal = ctx.overlays.full_profile_ui.tab.clone();
     let bar = TabBarProps::default()
         .items(items)
@@ -1548,6 +1546,7 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         .child(div().class(cls::TAB_PANEL).child(panel))
 }
 
+#[must_use]
 pub fn empty_state(
     title: Node,
     line: &str,
@@ -1568,6 +1567,7 @@ pub fn empty_state(
         .children(extra)
 }
 
+#[must_use]
 pub fn empty_title(content: &str) -> Node {
     TextProps::styled(content.to_string(), TextVariant::TEXT_MD_MEDIUM)
         .color(TEXT_STRONG)
@@ -1586,7 +1586,7 @@ fn activity(ctx: &Ctx<'_>) -> Node {
     let message = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-message").to_string())
+        .label(requiem_i18n::t!("full-profile-message"))
         .icon(CHAT)
         .build();
     let buttons = StackProps::horizontal()
@@ -1717,7 +1717,7 @@ fn board(ctx: &Ctx<'_>) -> Node {
 fn wishlist() -> Node {
     let shop = ButtonProps::default()
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-explore-the-shop").to_string())
+        .label(requiem_i18n::t!("full-profile-explore-the-shop"))
         .icon(SHOP)
         .build();
     let buttons = StackProps::horizontal()
@@ -1732,7 +1732,7 @@ fn wishlist() -> Node {
         .build()
         .child(
             TextProps::styled(
-                requiem_i18n::t!("full-profile-no-hearts-yet").to_string(),
+                requiem_i18n::t!("full-profile-no-hearts-yet"),
                 TextVariant::TEXT_MD_MEDIUM,
             )
             .color(TEXT_STRONG)
@@ -1742,7 +1742,7 @@ fn wishlist() -> Node {
         title = title.child(
             Node::new(
                 "div",
-                ImageWidget::new(Some(image.clone())).with_src_rect(x, y, w, h),
+                ImageWidget::new(Some(image)).with_src_rect(x, y, w, h),
             )
             .class(full_profile::EMPTY_TITLE_EMOJI),
         );
@@ -1870,7 +1870,7 @@ fn mutual_friends(ctx: &Ctx<'_>) -> Node {
                     focus_note: false,
                     tab: FullProfileTab::First,
                     server_guild_id: None,
-                })
+                });
             })
             .build()
             .child(avatar)
@@ -1961,15 +1961,14 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
                 .text(requiem_i18n::t!("full-profile-more"))
                 .build(more),
         );
-    if more_open.get() {
-        if let Some(menu) = more_menu(ctx) {
+    if more_open.get()
+        && let Some(menu) = more_menu(ctx) {
             more_wrap = more_wrap.child(menu.class(cls::BOT_MORE_MENU));
         }
-    }
     let message = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::Small)
-        .label(requiem_i18n::t!("full-profile-message").to_string())
+        .label(requiem_i18n::t!("full-profile-message"))
         .icon(CHAT)
         .build();
     let header = div()
@@ -2040,9 +2039,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
     let wanted = ctx.overlays.full_profile_ui.tab.get();
     let selected = items
         .iter()
-        .find(|i| i.id == wanted)
-        .map(|i| i.id.clone())
-        .unwrap_or_else(|| TAB_BIO.to_string());
+        .find(|i| i.id == wanted).map_or_else(|| TAB_BIO.to_string(), |i| i.id.clone());
     let tab_signal = ctx.overlays.full_profile_ui.tab.clone();
     let bar = TabBarProps::default()
         .items(items)
@@ -2052,7 +2049,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
                 TAB_SERVERS
             } else {
                 TAB_BIO
-            })
+            });
         }) as Rc<dyn Fn(String)>)
         .build();
     let content = if selected == TAB_SERVERS {
@@ -2097,6 +2094,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[must_use]
 pub fn build_block_modal(
     user_id: Id<UserMarker>,
     name: &str,
@@ -2127,9 +2125,7 @@ pub fn build_block_modal(
             ))
         });
     let (discriminator, avatar_hash) = profile
-        .as_ref()
-        .map(|p| (p.user.discriminator.clone(), p.user.avatar.clone()))
-        .unwrap_or_else(|| ("0".to_string(), None));
+        .as_ref().map_or_else(|| ("0".to_string(), None), |p| (p.user.discriminator.clone(), p.user.avatar.clone()));
     let mut props = ui::user_avatar_props(user_id, &discriminator, fonts);
     if let Some(image) = avatar_hash.as_deref().and_then(|hash| {
         images.get_or_decode_image(&backend.avatar_url(user_id, hash))
@@ -2157,7 +2153,7 @@ pub fn build_block_modal(
     .build();
     let subtitle = TextProps::styled(
         requiem_i18n::t!("full-profile-stop-direct-contact-and-limit-what")
-            .to_string(),
+            ,
         TextVariant::TEXT_MD_MEDIUM,
     )
     .color(TEXT_DEFAULT)
@@ -2229,7 +2225,7 @@ pub fn build_block_modal(
         ButtonProps::default()
             .variant(ButtonVariant::Secondary)
             .size(ButtonSize::Small)
-            .label(requiem_i18n::t!("full-profile-view-details").to_string())
+            .label(requiem_i18n::t!("full-profile-view-details"))
             .on_click(move || {
                 overlays.close_block_confirm();
                 let Some(http) = http.clone() else { return };
@@ -2254,7 +2250,7 @@ pub fn build_block_modal(
                 requiem_i18n::t!(
                     "full-profile-get-space-from-them-without-letting"
                 )
-                .to_string(),
+                ,
                 TextVariant::TEXT_XS_MEDIUM,
             )
             .color(TEXT_SECONDARY)
@@ -2282,7 +2278,7 @@ pub fn build_block_modal(
         .child(ignore_card);
     let guide = TextLinkProps::default()
         .label(
-            requiem_i18n::t!("full-profile-explore-feature-guide").to_string(),
+            requiem_i18n::t!("full-profile-explore-feature-guide"),
         )
         .variant(TextLinkVariant::Anchor)
         .on_click(|| link::open_url(BLOCK_GUIDE_URL))
@@ -2313,7 +2309,7 @@ pub fn build_block_modal(
             (overlays.clone(), queries.clone(), http.cloned());
         ButtonProps::default()
             .variant(ButtonVariant::CriticalPrimary)
-            .label(requiem_i18n::t!("full-profile-block").to_string())
+            .label(requiem_i18n::t!("full-profile-block"))
             .on_click(move || {
                 overlays.close_block_confirm();
                 let Some(http) = http.clone() else { return };
@@ -2325,7 +2321,7 @@ pub fn build_block_modal(
     };
     let cancel = ButtonProps::default()
         .variant(ButtonVariant::Secondary)
-        .label(requiem_i18n::t!("full-profile-cancel").to_string())
+        .label(requiem_i18n::t!("full-profile-cancel"))
         .on_click(close)
         .build();
     let footer = div()
@@ -2359,6 +2355,7 @@ pub struct PluginProfile {
     pub on_tab: Rc<dyn Fn(String)>,
 }
 
+#[must_use]
 pub fn plugin_profile(spec: PluginProfile) -> Node {
     let banner = match spec.banner {
         Some(node) => node.class(cls::BANNER),
@@ -2486,8 +2483,7 @@ pub fn plugin_profile(spec: PluginProfile) -> Node {
         .iter()
         .find(|i| i.id == spec.selected)
         .or(items.first())
-        .map(|i| i.id.clone())
-        .unwrap_or_default();
+        .map_or_default(|i| i.id.clone());
     let panel = spec
         .tabs
         .into_iter()

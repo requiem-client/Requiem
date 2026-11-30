@@ -63,6 +63,7 @@ pub struct PrimaryGuild {
 }
 
 impl PrimaryGuild {
+    #[must_use]
     pub fn shown(&self) -> Option<(Id<GuildMarker>, &str, Option<&str>)> {
         if self.identity_enabled == Some(false) {
             return None;
@@ -79,6 +80,7 @@ impl PrimaryGuild {
     }
 }
 impl User {
+    #[must_use]
     pub fn censor_email(email: &str) -> String {
         match email.split_once('@') {
             Some((name, domain)) => {

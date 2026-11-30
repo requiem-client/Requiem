@@ -72,8 +72,7 @@ pub fn recording_keys() -> Vec<u32> {
         .lock()
         .expect("ptt recording poisoned")
         .as_ref()
-        .map(|r| r.keys.clone())
-        .unwrap_or_default()
+        .map_or_default(|r| r.keys.clone())
 }
 
 pub fn take_recorded() -> Option<Vec<u32>> {
@@ -142,8 +141,8 @@ fn run() {
             held = false;
             released_at = Some(Instant::now());
         }
-        if let Some(at) = released_at {
-            if at.elapsed()
+        if let Some(at) = released_at
+            && at.elapsed()
                 >= Duration::from_millis(u64::from(settings.mode_options.delay))
             {
                 released_at = None;
@@ -153,7 +152,6 @@ fn run() {
                     sounds::play(Sound::PttStop);
                 }
             }
-        }
         thread::sleep(Duration::from_millis(4));
     }
 }
@@ -176,6 +174,7 @@ fn record_step() {
     }
 }
 
+#[must_use]
 pub fn shortcut_label(shortcut: &[u32]) -> String {
     shortcut
         .iter()

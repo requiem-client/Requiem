@@ -21,6 +21,7 @@ use crate::{
     ui::classes::plugin_parts as cls,
 };
 
+#[must_use]
 pub fn label(permission: &str) -> String {
     if let Some(host) = permission.strip_prefix("network:") {
         return if host == "*" {
@@ -89,6 +90,7 @@ pub fn label(permission: &str) -> String {
     }
 }
 
+#[must_use]
 pub fn row(
     permission: &PermissionInfo,
     state: ToggleState,
@@ -119,6 +121,7 @@ pub fn row(
         .child(trailing)
 }
 
+#[must_use]
 pub fn tier_chip(tier: &str) -> Option<Node> {
     let (text, color) = match tier {
         "sensitive" => (
@@ -140,15 +143,14 @@ pub fn tier_chip(tier: &str) -> Option<Node> {
     )
 }
 
+#[must_use]
 pub fn tile(
     name: &str,
     large: bool,
 ) -> Node {
     let letter = name
         .chars()
-        .next()
-        .map(|c| c.to_uppercase().to_string())
-        .unwrap_or_else(|| "?".to_string());
+        .next().map_or_else(|| "?".to_string(), |c| c.to_uppercase().to_string());
     let variant = if large {
         TextVariant::HEADING_LG_SEMIBOLD
     } else {
@@ -165,12 +167,12 @@ pub fn tile(
     )
 }
 
-pub fn can_exfiltrate<'a>(
-    granted: impl Iterator<Item = &'a str> + Clone
-) -> bool {
-    granted.clone().any(|p| {
+pub fn can_exfiltrate<'a>(granted: impl Iterator<Item = &'a str>) -> bool {
+    // FIXME: don't collect into vec here
+    let it = Vec::from_iter(granted);
+    it.iter().any(|p| {
         p.starts_with("messages.read") || p.starts_with("messages.intercept")
-    }) && granted
-        .clone()
+    }) && it
+        .iter()
         .any(|p| p.starts_with("network:"))
 }

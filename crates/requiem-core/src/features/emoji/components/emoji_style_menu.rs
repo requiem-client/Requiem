@@ -61,6 +61,7 @@ thread_local! {
     static SELECT_ACTIVE: Signal<usize> = signal(0);
 }
 
+#[must_use]
 pub fn is_open() -> bool {
     OPEN.with(|open| open.peek())
 }
@@ -162,6 +163,7 @@ fn tone_item(
     }
 }
 
+#[must_use]
 pub fn build() -> Node {
     Node::reactive(|| {
         let tone = emoji_skin::current();
@@ -185,7 +187,7 @@ pub fn build() -> Node {
                             PopoverSide::Top,
                             PopoverAlign::Center,
                             app::current_window_size(),
-                        ))
+                        ));
                     });
                     OPEN.with(|open| open.set(true));
                 }
@@ -224,7 +226,7 @@ pub fn build() -> Node {
                     SELECT_ACTIVE.with(|active| active.set(0));
                 }),
                 on_active: Rc::new(|row| {
-                    SELECT_ACTIVE.with(|active| active.set(row))
+                    SELECT_ACTIVE.with(|active| active.set(row));
                 }),
             };
             let select = SelectProps::new(

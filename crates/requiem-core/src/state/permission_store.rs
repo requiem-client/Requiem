@@ -82,6 +82,7 @@ impl Default for PermissionStore {
 }
 
 impl PermissionStore {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             roles: KeyedSignal::new(),
@@ -94,6 +95,7 @@ impl PermissionStore {
         }
     }
 
+    #[must_use]
     pub fn my_role_ids(
         &self,
         guild_id: Id<GuildMarker>,
@@ -106,6 +108,7 @@ impl PermissionStore {
         })
     }
 
+    #[must_use]
     pub fn guild_roles(
         &self,
         guild_id: Id<GuildMarker>,
@@ -113,8 +116,7 @@ impl PermissionStore {
         self.roles.watch(&guild_id);
         let mut roles: Vec<Role> = self.roles.with_untracked(|all| {
             all.get(&guild_id)
-                .map(|roles| roles.values().cloned().collect())
-                .unwrap_or_default()
+                .map_or_default(|roles| roles.values().cloned().collect())
         });
         roles.sort_by_key(|role| cmp::Reverse(role.position));
         roles
@@ -122,6 +124,7 @@ impl PermissionStore {
 
     /// A role by id alone, for places that only carry the id (a mention in a
     /// message, a reply preview). Not tracked: roles change rarely.
+    #[must_use]
     pub fn role(
         &self,
         role_id: Id<RoleMarker>,
@@ -132,6 +135,7 @@ impl PermissionStore {
         })
     }
 
+    #[must_use]
     pub fn role_in(
         &self,
         guild_id: Id<GuildMarker>,
@@ -156,13 +160,12 @@ impl PermissionStore {
         let bits: Rc<HashMap<_, _>> =
             Rc::new(self.roles.with_untracked(|all| {
                 all.get(&guild_id)
-                    .map(|roles| {
+                    .map_or_default(|roles| {
                         roles
                             .iter()
                             .map(|(id, role)| (*id, role.permissions))
                             .collect()
                     })
-                    .unwrap_or_default()
             }));
         self.bits_cache
             .borrow_mut()
@@ -204,6 +207,7 @@ impl PermissionStore {
         }))
     }
 
+    #[must_use]
     pub fn is_timed_out(
         &self,
         guild_id: Id<GuildMarker>,
@@ -216,6 +220,7 @@ impl PermissionStore {
         is_timed_out(until, chrono::Utc::now().timestamp_millis())
     }
 
+    #[must_use]
     pub fn timeout_until(
         &self,
         guild_id: Id<GuildMarker>,
@@ -279,6 +284,7 @@ impl PermissionStore {
             .unwrap_or(Permissions::ALL)
     }
 
+    #[must_use]
     pub fn channel_permissions(
         &self,
         guild: Option<&Guild>,
@@ -304,6 +310,7 @@ impl PermissionStore {
         .unwrap_or(Permissions::ALL)
     }
 
+    #[must_use]
     pub fn channel_permissions_for(
         &self,
         guild_id: Id<GuildMarker>,
@@ -313,6 +320,7 @@ impl PermissionStore {
         self.channel_permissions_in(guild_id, owner_id, channel, None)
     }
 
+    #[must_use]
     pub fn channel_permissions_in(
         &self,
         guild_id: Id<GuildMarker>,
@@ -339,6 +347,7 @@ impl PermissionStore {
         .unwrap_or(Permissions::ALL)
     }
 
+    #[must_use]
     pub fn role_required(
         &self,
         guild_id: Id<GuildMarker>,
@@ -360,6 +369,7 @@ impl PermissionStore {
             || !everyone(Permissions::VIEW_CHANNEL)
     }
 
+    #[must_use]
     pub fn roles_that_can_view(
         &self,
         guild_id: Id<GuildMarker>,
@@ -384,6 +394,7 @@ impl PermissionStore {
             .collect()
     }
 
+    #[must_use]
     pub fn highest_role_position(
         &self,
         guild: &Guild,
@@ -409,6 +420,7 @@ impl PermissionStore {
         })
     }
 
+    #[must_use]
     pub fn can_manage_role(
         &self,
         guild: &Guild,
@@ -428,6 +440,7 @@ impl PermissionStore {
             || self.me.get() == guild.owner_id && guild.owner_id.is_some()
     }
 
+    #[must_use]
     pub fn can_assign_any_role(
         &self,
         guild: &Guild,
@@ -474,8 +487,8 @@ impl PermissionStore {
         data: &GuildData,
     ) {
         self.set_roles(data.guild.id, &data.roles);
-        if let Some(me) = self.me.peek() {
-            if let Some(member) = data
+        if let Some(me) = self.me.peek()
+            && let Some(member) = data
                 .members
                 .iter()
                 .find(|m| m.user.id == me)
@@ -486,7 +499,6 @@ impl PermissionStore {
                     member.communication_disabled_until,
                 );
             }
-        }
     }
 }
 

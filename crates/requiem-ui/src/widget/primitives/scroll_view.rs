@@ -63,7 +63,7 @@ use crate::{
 
 const THUMB_MIN_HEIGHT: f32 = 40.0;
 
-fn scrollbar_metrics(kind: ScrollbarKind) -> Option<(f32, f32, Color)> {
+const fn scrollbar_metrics(kind: ScrollbarKind) -> Option<(f32, f32, Color)> {
     match kind {
         ScrollbarKind::Legacy | ScrollbarKind::Thin => {
             Some((8.0, 2.0, SCROLLBAR_THIN_THUMB))
@@ -119,9 +119,9 @@ fn paint_autoscroll_marker(
     arrow.set_anti_alias(true);
     for sign in [-1.0_f32, 1.0] {
         let mut b = skia_safe::PathBuilder::new();
-        b.move_to(Point::new(cx - 4.5, cy + sign * 3.0));
-        b.line_to(Point::new(cx + 4.5, cy + sign * 3.0));
-        b.line_to(Point::new(cx, cy + sign * 8.0));
+        b.move_to(Point::new(cx - 4.5, f32::mul_add(sign, 3.0, cy)));
+        b.line_to(Point::new(cx + 4.5, f32::mul_add(sign, 3.0, cy)));
+        b.line_to(Point::new(cx, f32::mul_add(sign, 8.0, cy)));
         b.close();
         canvas.draw_path(&b.detach(), &arrow);
     }
@@ -261,8 +261,8 @@ impl ChatMode {
             .into_iter()
             .map(|(k, t, h)| (k.to_string(), t, h))
             .collect();
-        if heights_changed {
-            if let Some(cb) = &mut self.on_measure {
+        if heights_changed
+            && let Some(cb) = &mut self.on_measure {
                 let measured: Vec<(String, f32)> = self
                     .children
                     .iter()
@@ -270,7 +270,6 @@ impl ChatMode {
                     .collect();
                 cb(&measured);
             }
-        }
         keys_changed
     }
 }
@@ -323,19 +322,19 @@ impl Drop for ScrollViewWidget {
             });
         }
 
-        if self.carry.is_none() {
-            if let Some(glide) = self.wheel.take() {
+        if self.carry.is_none()
+            && let Some(glide) = self.wheel.take() {
                 PARKED.with(|parked| {
                     parked
                         .borrow_mut()
                         .insert(identity, (glide, Instant::now()))
                 });
             }
-        }
     }
 }
 
 impl ScrollViewWidget {
+    #[must_use]
     pub fn new() -> Self {
         Self {
             offset_y: 0.0,
@@ -476,7 +475,7 @@ impl ScrollViewWidget {
             .max(THUMB_MIN_HEIGHT)
             .min(self.viewport_height);
         let travel = self.viewport_height - thumb_height;
-        let thumb_top = rect.y + travel * (self.offset_y / self.max_offset_y);
+        let thumb_top = travel.mul_add(self.offset_y / self.max_offset_y, rect.y);
         Some((
             (rect.x + rect.width - track, track),
             (thumb_top, thumb_height),
@@ -538,8 +537,7 @@ impl Widget for ScrollViewWidget {
 
         if let (Some(color), width) =
             (style.border_top_color, style.border_top_width)
-        {
-            if width > 0.0 {
+            && width > 0.0 {
                 let mut paint = Paint::default();
                 paint.set_color(color);
                 paint.set_anti_alias(true);
@@ -548,7 +546,6 @@ impl Widget for ScrollViewWidget {
                 let y = bounds.top + width / 2.0;
                 canvas.draw_line((bounds.left, y), (bounds.right, y), &paint);
             }
-        }
     }
 
     fn paint_overlay(
@@ -556,8 +553,8 @@ impl Widget for ScrollViewWidget {
         canvas: &Canvas,
         rect: AbsoluteRect,
     ) {
-        if let Some(fade) = &self.top_fade {
-            if self.offset_y > 0.0 {
+        if let Some(fade) = &self.top_fade
+            && self.offset_y > 0.0 {
                 let color = match fade {
                     TopFade::Color(color) => *color,
                     TopFade::Token(name) => {
@@ -587,7 +584,6 @@ impl Widget for ScrollViewWidget {
                     );
                 }
             }
-        }
 
         if let Some(autoscroll) = &self.autoscroll {
             paint_autoscroll_marker(canvas, autoscroll);
@@ -607,7 +603,7 @@ impl Widget for ScrollViewWidget {
             return;
         }
 
-        let thumb_width = track - inset * 2.0;
+        let thumb_width = f32::mul_add(inset, -2.0, track);
         let thumb_x = track_x + inset;
 
         let mut paint = Paint::new(Color4f::from(color), None);
@@ -704,11 +700,10 @@ impl Widget for ScrollViewWidget {
                     crate_paint::request_repaint_rect(rect);
                     return EventResult::Handled;
                 }
-                if button == MouseButton::Left {
-                    if let Some(((track_x, track), (thumb_top, thumb_height))) =
+                if button == MouseButton::Left
+                    && let Some(((track_x, track), (thumb_top, thumb_height))) =
                         self.scrollbar_geometry(rect)
-                    {
-                        if x >= track_x
+                        && x >= track_x
                             && x < track_x + track
                             && y >= rect.y
                             && y < rect.y + rect.height
@@ -725,8 +720,6 @@ impl Widget for ScrollViewWidget {
                             }
                             return EventResult::Handled;
                         }
-                    }
-                }
                 if button == MouseButton::Middle && self.max_offset_y > 0.0 {
                     self.wheel = None;
                     self.spring = None;
@@ -812,7 +805,7 @@ impl Widget for ScrollViewWidget {
                             now,
                         ),
                         applied: 0.0,
-                    })
+                    });
                 }
             }
             self.sync_carry();
@@ -887,13 +880,12 @@ impl Widget for ScrollViewWidget {
 
 impl ScrollViewWidget {
     fn tick_spring(&mut self) {
-        if let Some(identity) = &self.identity {
-            if let Some(target) = scroll_animation::take_scroll_to(identity) {
+        if let Some(identity) = &self.identity
+            && let Some(target) = scroll_animation::take_scroll_to(identity) {
                 self.wheel = None;
                 self.sync_carry();
                 self.spring = Some(SpringScroll::new(self.offset_y, target));
             }
-        }
         let max = self.max_offset_y;
         let Some(spring) = &mut self.spring else {
             return;
@@ -1094,7 +1086,7 @@ mod wheel_tests {
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
-        let mut rebuilt = view().with_wheel_carry(carry.clone());
+        let mut rebuilt = view().with_wheel_carry(carry);
         notch(&mut rebuilt, -100.0, false);
         thread::sleep(Duration::from_millis(600));
         rebuilt.update_scroll_bounds((300.0, 400.0), (300.0, 2000.0), &[]);

@@ -46,8 +46,7 @@ fn ok(
 fn now() -> u64 {
     SystemTime::now()
         .duration_since(time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+        .map_or(0, |d| d.as_secs())
 }
 
 pub async fn put_release(
