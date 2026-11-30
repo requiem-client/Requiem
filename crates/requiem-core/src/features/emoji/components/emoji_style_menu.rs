@@ -63,7 +63,7 @@ thread_local! {
 
 #[must_use]
 pub fn is_open() -> bool {
-    OPEN.with(|open| open.peek())
+    OPEN.with(Signal::peek)
 }
 
 pub fn close() {
@@ -231,7 +231,7 @@ pub fn build() -> Node {
             };
             let select = SelectProps::new(
                 || {
-                    if SELECT_OPEN.with(|open| open.peek()) {
+                    if SELECT_OPEN.with(Signal::peek) {
                         close_select();
                     } else {
                         SELECT_OPEN.with(|open| open.set(true));

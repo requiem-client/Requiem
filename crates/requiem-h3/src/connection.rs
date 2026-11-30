@@ -2,27 +2,17 @@ use std::{
     collections::{
         HashMap,
         VecDeque,
-    },
-    env,
-    error,
-    future,
-    mem,
-    pin::Pin,
-    sync::{
-        Arc,
-        Mutex,
-        atomic::{
+    }, env, error, future, mem, pin::Pin, sync::{
+        Arc, Mutex, PoisonError, atomic::{
             AtomicBool,
             AtomicU8,
             AtomicU64,
             Ordering,
         },
-    },
-    task::{
+    }, task::{
         Context,
         Poll,
-    },
-    time::{
+    }, time::{
         Duration,
         Instant,
     },
@@ -248,7 +238,7 @@ impl Connection {
     pub fn peer_settings(&self) -> Option<Vec<(u64, u64)>> {
         self.settings
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .clone()
     }
 
@@ -874,7 +864,7 @@ impl Task {
                         *self
                             .peer_settings
                             .lock()
-                            .unwrap_or_else(|e| e.into_inner()) = Some(pairs);
+                            .unwrap_or_else(PoisonError::into_inner) = Some(pairs);
                     }
                     incoming.buf.drain(..total);
                 }

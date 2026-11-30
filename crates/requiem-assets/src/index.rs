@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::*;
+use oxc_ast::ast::{Expression, *};
 use oxc_ast_visit::{
     Visit,
     walk,
@@ -382,7 +382,7 @@ fn read_export_map(
             },
             _ => None,
         };
-        let target = match target_expr.map(|e| e.without_parentheses()) {
+        let target = match target_expr.map(Expression::without_parentheses) {
             Some(Expression::Identifier(id)) => {
                 ExportTarget::Local(id.name.to_string())
             }

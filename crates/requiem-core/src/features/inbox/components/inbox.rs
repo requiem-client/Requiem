@@ -323,7 +323,7 @@ fn mentions_key(
         filter.everyone,
         filter.all_servers,
         guild.unwrap_or(0),
-        before.map_or(0, |id| id.get())
+        before.map_or(0, Id::get)
     )
 }
 
@@ -1089,7 +1089,7 @@ fn mentions(env: &ResultsEnv) -> Node {
     let guild = (!filter.all_servers)
         .then(|| env.state.read_states.viewing_guild())
         .flatten()
-        .map(|id| id.get());
+        .map(Id::get);
 
     let mut all: Vec<Message> = Vec::new();
     let mut loading = false;

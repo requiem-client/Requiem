@@ -1256,7 +1256,7 @@ fn plugin_guild_items(
     let registrations = state
         .plugins
         .registrations
-        .with_untracked(|r| r.clone());
+        .with_untracked(Rc::clone);
 
     let context = serde_json::json!({ "guild-id": guild_id.get().to_string() })
         .to_string();

@@ -4,6 +4,7 @@ use std::{
         RefCell,
     },
     collections::HashMap,
+    fmt::Write as _,
     mem,
     rc::Rc,
     time::{
@@ -500,7 +501,7 @@ fn line_text(active: &Active) -> String {
             }
             None => value.display.clone(),
         };
-        text.push_str(&format!(" {}:{shown}", slot.option.name));
+        let _ = write!(text, " {}:{shown}", slot.option.name);
     }
     text
 }
@@ -510,7 +511,7 @@ fn select_all_pressed(
     field_text: &str,
 ) -> bool {
     let again = LAST_SELECT_ALL
-        .with(|last| last.get())
+        .with(Cell::get)
         .is_some_and(|at| at.elapsed() < SELECT_ALL_WINDOW);
     if !again && !field_text.is_empty() {
         LAST_SELECT_ALL.with(|last| last.set(Some(Instant::now())));
@@ -1116,7 +1117,7 @@ fn live_pill(
                 if commit_text(channel_id, index, text)
                     || text.trim().is_empty()
                 {
-                    update(channel_id, |a| a.advance());
+                    update(channel_id, Active::advance);
                 }
                 true
             }

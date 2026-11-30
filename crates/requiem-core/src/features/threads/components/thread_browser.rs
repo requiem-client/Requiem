@@ -526,7 +526,7 @@ fn active_threads(
             .last_message_id(thread.id)
             .or(thread
                 .last_message_id
-                .map(|id| id.get()))
+                .map(Id::get))
             .unwrap_or(0)
     };
     threads.sort_by_key(|thread| cmp::Reverse(last_message(thread)));
@@ -854,7 +854,7 @@ fn started_by(
         .last_message_id(thread.id)
         .or(thread
             .last_message_id
-            .map(|id| id.get()))
+            .map(Id::get))
         .map(|id| ((id >> 22) as i64) + id::DISCORD_EPOCH_MS)
         .or_else(|| {
             thread

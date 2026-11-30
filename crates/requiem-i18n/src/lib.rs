@@ -234,6 +234,7 @@ impl Args {
         self.markdown = true;
         self
     }
+    #[must_use]
     pub fn with(
         mut self,
         name: &'static str,

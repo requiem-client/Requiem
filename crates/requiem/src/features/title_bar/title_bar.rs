@@ -222,7 +222,7 @@ fn icon_button(
         .extra_classes(
             classes
                 .iter()
-                .map(|c| c.to_string())
+                .map(ToString::to_string)
                 .collect::<Vec<String>>(),
         )
         .on_click(on_click)

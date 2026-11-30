@@ -1,3 +1,5 @@
+use std::string::ToString;
+
 use crate::resolve::Recipe;
 
 fn icon(
@@ -26,7 +28,7 @@ fn by_markup(
         name: name.into(),
         needles: needles
             .iter()
-            .map(|n| n.to_string())
+            .map(ToString::to_string)
             .collect(),
     }
 }

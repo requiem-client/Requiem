@@ -112,6 +112,7 @@ impl ContextPanelWidget {
         }
     }
 
+    #[must_use]
     pub const fn above(
         mut self,
         above: bool,

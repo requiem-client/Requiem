@@ -42,6 +42,7 @@ impl PopoverProps {
         self
     }
 
+    #[must_use]
     pub fn on_hover_change(
         mut self,
         f: impl FnMut(bool) + 'static,
@@ -50,6 +51,7 @@ impl PopoverProps {
         self
     }
 
+    #[must_use]
     pub fn dom_id(
         mut self,
         id: impl Into<String>,

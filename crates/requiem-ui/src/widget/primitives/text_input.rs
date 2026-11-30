@@ -64,41 +64,20 @@ use super::{
     },
 };
 use crate::{
-    app,
-    clipboard,
-    colors,
-    colors::{
-        BACKGROUND_MOD_SUBTLE,
-        BRAND,
-        SURFACE_HIGH,
-        TEXT_ANCHOR,
-        TEXT_MUTED,
-        TEXT_SECONDARY,
-        TEXT_STRONG,
-    },
-    event::{
+    app, clipboard, colors::{self, BACKGROUND_MOD_SUBTLE, BRAND, SURFACE_HIGH, TEXT_ANCHOR, TEXT_MUTED, TEXT_SECONDARY, TEXT_STRONG}, event::{
         CursorIcon,
         EventResult,
         MouseButton,
         NamedKey,
         UiEvent,
-    },
-    font_system::{
+    }, font_system::{
         GG_SANS_MONO_FAMILY,
         gg_sans_family,
-    },
-    glyph_cache::{
+    }, glyph_cache::{
         GlyphCache,
         SkiaDecorationRenderer,
         paint_glyph,
-    },
-    icon_handle::IconPath,
-    icons,
-    paint as crate_paint,
-    signal,
-    style::ComputedStyle,
-    timestamp,
-    widget::{
+    }, icon_handle::IconPath, icons, paint as crate_paint, signal::{self, Signal}, style::ComputedStyle, timestamp, widget::{
         AbsoluteRect,
         Widget,
     },
@@ -283,7 +262,7 @@ pub struct TextInputWidget {
 
     placeholder_font_size: Option<f32>,
 
-    placeholder_live: Option<signal::Signal<String>>,
+    placeholder_live: Option<Signal<String>>,
 
     live_placeholder_seen: RefCell<Option<String>>,
     color: Color,
@@ -313,7 +292,7 @@ pub struct TextInputWidget {
 
     auto_width: bool,
 
-    popup_frame: Option<signal::Signal<AbsoluteRect>>,
+    popup_frame: Option<Signal<AbsoluteRect>>,
 
     decorator: Option<Decorator>,
     decoration_styles: Vec<DecorationStyle>,
@@ -640,6 +619,7 @@ impl TextInputWidget {
         }
     }
 
+    #[must_use]
     pub fn with_custom_emoji(
         mut self,
         resolver: CustomEmojiResolver,
@@ -678,6 +658,7 @@ impl TextInputWidget {
             .and_then(|provider| provider(source))
     }
 
+    #[must_use]
     pub fn with_emoji_provider(
         mut self,
         provider: EmojiProvider,
@@ -686,6 +667,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_autocomplete(
         mut self,
         triggers: Vec<AutocompleteTrigger>,
@@ -696,6 +678,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_dynamic_autocomplete(
         mut self,
         source: DynamicAutocomplete,
@@ -717,6 +700,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_markdown(
         mut self,
         markdown: MarkdownFeatures,
@@ -725,6 +709,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_change(
         mut self,
         on_change: impl FnMut(&str) + 'static,
@@ -733,6 +718,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_submit_when_empty(
         mut self,
         allowed: Rc<dyn Fn() -> bool>,
@@ -741,6 +727,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_paste_override(
         mut self,
         hook: Rc<dyn Fn() -> bool>,
@@ -749,6 +736,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_submit(
         mut self,
         on_submit: impl FnMut(String) + 'static,
@@ -757,6 +745,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_code_highlighter(
         mut self,
         highlighter: CodeHighlighter,
@@ -765,6 +754,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_edge_hook(
         mut self,
         hook: impl FnMut(NamedKey, bool, &str) -> bool + 'static,
@@ -773,6 +763,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_auto_width(
         mut self,
         on: bool,
@@ -781,14 +772,16 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_popup_frame(
         mut self,
-        frame: signal::Signal<AbsoluteRect>,
+        frame: Signal<AbsoluteRect>,
     ) -> Self {
         self.popup_frame = Some(frame);
         self
     }
 
+    #[must_use]
     pub fn with_key_hook(
         mut self,
         hook: impl FnMut(NamedKey, bool, &str) -> bool + 'static,
@@ -797,6 +790,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_decorator(
         mut self,
         styles: Vec<DecorationStyle>,
@@ -807,6 +801,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_focus_change(
         mut self,
         on_focus_change: impl FnMut(bool) + 'static,
@@ -815,21 +810,25 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_password(mut self) -> Self {
         self.password = true;
         self
     }
 
+    #[must_use]
     pub const fn with_read_only(mut self) -> Self {
         self.read_only = true;
         self
     }
 
+    #[must_use]
     pub const fn with_disabled(mut self) -> Self {
         self.disabled = true;
         self
     }
 
+    #[must_use]
     pub const fn with_max_length(
         mut self,
         max: usize,
@@ -838,20 +837,23 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_clear_button(mut self) -> Self {
         self.clearable = true;
         self.inset_right = CLEAR_ZONE;
         self
     }
 
+    #[must_use]
     pub fn with_live_placeholder(
         mut self,
-        live: signal::Signal<String>,
+        live: Signal<String>,
     ) -> Self {
         self.placeholder_live = Some(live);
         self
     }
 
+    #[must_use]
     pub const fn with_placeholder_font_size(
         mut self,
         size: f32,
@@ -860,6 +862,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_insets(
         mut self,
         left: f32,
@@ -874,6 +877,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_wrap(mut self) -> Self {
         self.wrap = true;
         self
@@ -918,6 +922,7 @@ impl TextInputWidget {
         }
     }
 
+    #[must_use]
     pub const fn with_line_height(
         mut self,
         px: f32,
@@ -926,6 +931,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_vertical_padding(
         mut self,
         px: f32,
@@ -963,11 +969,13 @@ impl TextInputWidget {
         rect.y + pad - self.scroll_y.get()
     }
 
+    #[must_use]
     pub const fn with_multiline(mut self) -> Self {
         self.multiline = true;
         self
     }
 
+    #[must_use]
     pub const fn with_focus_border_color(
         mut self,
         color: Color,
@@ -976,6 +984,7 @@ impl TextInputWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_popup_outset(
         mut self,
         left: f32,
@@ -1574,7 +1583,7 @@ impl TextInputWidget {
             let live = self
                 .placeholder_live
                 .as_ref()
-                .map(|s| s.peek())
+                .map(Signal::peek)
                 .filter(|p| !p.is_empty());
             let full = self.build_flat_buffer_sized(
                 live.as_deref()
@@ -2707,7 +2716,7 @@ impl TextInputWidget {
         let live = self
             .placeholder_live
             .as_ref()
-            .map(|s| s.peek());
+            .map(Signal::peek);
         let live_changed = *self.live_placeholder_seen.borrow() != live;
 
         let cursor_key = (!self.ime_preedit.is_empty()).then_some(self.cursor);
@@ -2805,7 +2814,7 @@ impl TextInputWidget {
         let rect = self
             .popup_frame
             .as_ref()
-            .map_or(rect, |frame| frame.peek());
+            .map_or(rect, Signal::peek);
         let row_height = if popup.dynamic_matches.is_some() {
             POPUP_SMALL_ROW_HEIGHT
         } else {
@@ -3521,7 +3530,7 @@ enum WordClass {
 fn classify_segment(seg: &str) -> WordClass {
     if seg.chars().all(char::is_whitespace) {
         WordClass::Space
-    } else if seg.chars().any(|c| c.is_alphanumeric()) {
+    } else if seg.chars().any(char::is_alphanumeric) {
         WordClass::Word
     } else if seg
         .chars()

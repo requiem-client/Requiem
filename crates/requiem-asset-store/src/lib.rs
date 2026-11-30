@@ -2,21 +2,10 @@ use std::{
     collections::{
         HashMap,
         hash_map::Entry,
-    },
-    fs,
-    io,
-    io::Error as IoError,
-    path::{
+    }, fs, io::{self, Error as IoError}, path::{
         Path,
         PathBuf,
-    },
-    result,
-    sync,
-    sync::{
-        Arc,
-        OnceLock,
-    },
-    time::Duration,
+    }, result, sync::{self, Arc, OnceLock, PoisonError}, time::Duration,
 };
 
 pub use requiem_assets::manifest::{
@@ -396,7 +385,7 @@ impl AssetStore {
         if let Some(bytes) = self
             .file_memory
             .lock()
-            .unwrap_or_else(|p| p.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .get(name)
         {
             return Some(bytes.clone());
@@ -404,7 +393,7 @@ impl AssetStore {
         let bytes: Arc<[u8]> = self.file_if_cached(name)?.into();
         self.file_memory
             .lock()
-            .unwrap_or_else(|p| p.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .insert(name.to_string(), bytes.clone());
         Some(bytes)
     }

@@ -1,4 +1,7 @@
-use std::mem;
+use std::{
+    fmt::Write as _,
+    mem,
+};
 
 use sha2::{
     Digest,
@@ -71,11 +74,12 @@ pub fn scope_stylesheet(
     for (prelude, body) in blocks {
         let prelude = prelude.trim();
         if let Some(name) = prelude.strip_prefix("@keyframes") {
-            out.push_str(&format!(
+            let _ = write!(
+                out,
                 "@keyframes {prefix}-{} {{{}}}\n",
                 sanitize_ident(name.trim()),
                 body
-            ));
+            );
             continue;
         }
         if prelude.starts_with('@') {
@@ -102,7 +106,7 @@ pub fn scope_stylesheet(
         }
         let declarations =
             scope_declarations(&body, &prefix, &keyframe_names, &mut warnings);
-        out.push_str(&format!("{} {{{declarations}}}\n", selectors.join(", ")));
+        let _ = write!(out, "{} {{{declarations}}}\n", selectors.join(", "));
     }
     Scoped { css: out, warnings }
 }
@@ -143,7 +147,7 @@ fn scope_declarations(
                 .collect::<Vec<_>>()
                 .join(" ");
         }
-        out.push_str(&format!(" {name}: {value};"));
+        let _ = write!(out, " {name}: {value};");
     }
     out.push(' ');
     out

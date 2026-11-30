@@ -1053,7 +1053,7 @@ mod tests {
         assert_eq!(
             guilds[0].channels[0]
                 .guild_id
-                .map(|id| id.get()),
+                .map(Id::get),
             Some(20)
         );
     }
@@ -1077,7 +1077,7 @@ mod tests {
             panic!("MESSAGE_CREATE with integer snowflakes should parse");
         };
         assert_eq!(message.id.get(), 1561803622440767658);
-        assert_eq!(message.webhook_id.map(|id| id.get()), Some(5));
+        assert_eq!(message.webhook_id.map(Id::get), Some(5));
         assert_eq!(message.attachments[0].id.get(), 9);
     }
 
@@ -1203,7 +1203,7 @@ mod tests {
                     .iter()
                     .map(|r| r.get())
                     .collect::<Vec<_>>(),
-                dm.last_message_id.map(|m| m.get())
+                dm.last_message_id.map(Id::get)
             ),
             (vec![2], Some(9))
         );

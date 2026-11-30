@@ -4,6 +4,7 @@ use std::{
         HashMap,
         HashSet,
     },
+    fmt::Write as _,
     rc::Rc,
     time::Duration,
 };
@@ -343,7 +344,7 @@ impl ActionEnv {
                 if !next.is_empty() {
                     next.push(' ');
                 }
-                next.push_str(&format!("{}:", kind.keyword()));
+                let _ = write!(next, "{}:", kind.keyword());
                 search.show_filters.set(false);
                 search.selected.set(NO_ROW);
                 search.set_text(next);
@@ -1172,7 +1173,7 @@ pub fn build_results(env: &ResultsEnv) -> Node {
         .and_then(|r| r.data.clone());
     let failed = result
         .as_ref()
-        .is_some_and(|r| r.is_hard_error());
+        .is_some_and(query::QueryResult::is_hard_error);
 
     let total = data
         .as_ref()

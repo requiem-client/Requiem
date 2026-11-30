@@ -108,7 +108,7 @@ impl DmStore {
         list.sort_by_key(|c| {
             cmp::Reverse(
                 c.last_message_id
-                    .map_or(c.id.get(), |m| m.get()),
+                    .map_or(c.id.get(), Id::get),
             )
         });
     }

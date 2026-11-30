@@ -371,7 +371,7 @@ type SessionTasks = Arc<Mutex<Vec<task::AbortHandle>>>;
 
 fn spawn_tracked(
     tasks: &SessionTasks,
-    future: impl future::Future<Output = ()> + Send + 'static,
+    future: impl Future<Output = ()> + Send + 'static,
 ) {
     let handle = tokio::spawn(future);
     tasks

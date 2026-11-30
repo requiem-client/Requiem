@@ -6,6 +6,7 @@ use serde_json::{
 
 use crate::{
     gateway::opcodes,
+    models::Id,
     state::wire,
     utils::time,
 };
@@ -118,7 +119,7 @@ impl CustomStatus {
             .unwrap_or_default();
         let emoji = activity.emoji.as_ref().and_then(|e| {
             Some(StatusEmoji {
-                id: e.id.map(|id| id.get()),
+                id: e.id.map(Id::get),
                 name: e.name.clone()?,
                 animated: e.animated,
             })

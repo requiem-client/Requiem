@@ -430,7 +430,7 @@ pub fn dispatch(
             .state
             .users
             .current
-            .with_untracked(|u| u.clone())
+            .with_untracked(Clone::clone)
         {
             let id = time::snowflake_at(chrono::Utc::now().timestamp_millis());
             let app_id = invocation

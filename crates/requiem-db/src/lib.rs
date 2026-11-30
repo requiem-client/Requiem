@@ -1,20 +1,12 @@
 pub mod paths;
 
 use std::{
-    fmt,
-    fs,
-    path::{
+    fmt, fs, path::{
         Path,
         PathBuf,
-    },
-    result,
-    sync::{
-        Arc,
-        Mutex,
-        MutexGuard,
-        OnceLock,
-    },
-    time::Duration,
+    }, result, sync::{
+        Arc, Mutex, MutexGuard, OnceLock, PoisonError,
+    }, time::Duration,
 };
 
 pub use rusqlite::{
@@ -143,7 +135,7 @@ impl Db {
     fn lock(&self) -> MutexGuard<'_, Connection> {
         self.conn
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     #[must_use]

@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use crate::{
     classes::base_popover as cls,
     node::Node,
@@ -176,6 +178,7 @@ impl BasePopoverProps {
         self
     }
 
+    #[must_use]
     pub fn dom_id(
         mut self,
         id: impl Into<String>,
@@ -236,18 +239,20 @@ pub fn base_popover(props: BasePopoverProps) -> Node {
 
     match (horizontal, align) {
         (true, PopoverAlign::Center) => {
-            style.push_str(&format!("; margin-left: {}px", shift - width / 2.0));
+            let _ = write!(style, "; margin-left: {}px", shift - width / 2.0);
         }
         (true, PopoverAlign::Start) => {
-            style.push_str(&format!("; margin-left: {shift}px"));
+            let _ = write!(style, "; margin-left: {shift}px");
         }
         (true, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-right: {}px", -shift));
+            let _ = write!(style, "; margin-right: {}px", -shift);
         }
         (false, PopoverAlign::End) => {
-            style.push_str(&format!("; margin-bottom: {}px", -shift));
+            let _ = write!(style, "; margin-bottom: {}px", -shift);
         }
-        (false, _) => style.push_str(&format!("; margin-top: {shift}px")),
+        (false, _) => {
+            let _ = write!(style, "; margin-top: {shift}px");
+        }
     }
     let mut panel = Node::new("div", PopoverPanelWidget::new())
         .class(cls::PANEL)

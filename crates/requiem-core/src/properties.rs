@@ -286,7 +286,7 @@ fn parse_cordapi(body: &Value) -> Option<(Identity, Cordapi)> {
             .to_string(),
         native_build_number: properties
             .get("native_build_number")
-            .and_then(|n| n.as_u64())
+            .and_then(Value::as_u64)
             .and_then(|n| u32::try_from(n).ok()),
         electron_version: body["metadata"]["electron_version"]
             .as_str()?

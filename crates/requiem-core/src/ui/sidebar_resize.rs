@@ -50,7 +50,7 @@ pub fn panel_style() -> Signal<String> {
 
 #[must_use]
 pub fn width() -> f32 {
-    WIDTH.with(|w| w.peek())
+    WIDTH.with(Signal::peek)
 }
 
 fn set_width(width: f32) {

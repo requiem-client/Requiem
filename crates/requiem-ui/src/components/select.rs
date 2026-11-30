@@ -79,6 +79,7 @@ impl SelectOption {
         }
     }
 
+    #[must_use]
     pub fn with_selected_label(
         mut self,
         label: impl Into<String>,
@@ -87,6 +88,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_description(
         mut self,
         description: impl Into<String>,
@@ -95,6 +97,7 @@ impl SelectOption {
         self
     }
 
+    #[must_use]
     pub fn with_group(
         mut self,
         group: impl Into<String>,

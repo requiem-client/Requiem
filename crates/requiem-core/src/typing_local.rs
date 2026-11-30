@@ -1,5 +1,8 @@
 use std::{
-    sync::Mutex,
+    sync::{
+        Mutex,
+        PoisonError,
+    },
     time::{
         Duration,
         Instant,
@@ -121,13 +124,13 @@ static POSTS: Mutex<Option<mpsc::UnboundedSender<u64>>> = Mutex::new(None);
 pub fn set_poster(tx: mpsc::UnboundedSender<u64>) {
     *POSTS
         .lock()
-        .unwrap_or_else(|e| e.into_inner()) = Some(tx);
+        .unwrap_or_else(PoisonError::into_inner) = Some(tx);
 }
 
 fn with<R>(f: impl FnOnce(&mut LocalTyping) -> R) -> R {
     f(STATE
         .lock()
-        .unwrap_or_else(|e| e.into_inner())
+        .unwrap_or_else(PoisonError::into_inner)
         .get_or_insert_with(LocalTyping::default))
 }
 
@@ -143,7 +146,7 @@ pub fn composer_changed(
                 if with(|t| t.fire(channel))
                     && let Some(tx) = POSTS
                         .lock()
-                        .unwrap_or_else(|e| e.into_inner())
+                        .unwrap_or_else(PoisonError::into_inner)
                         .as_ref()
                     {
                         let _ = tx.send(channel);

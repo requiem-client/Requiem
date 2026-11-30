@@ -1,5 +1,6 @@
 use std::{
     cell::RefCell,
+    fmt::Write as _,
     ops::Range,
     rc::Rc,
 };
@@ -51,12 +52,8 @@ pub enum FilterKind {
 }
 
 impl FilterKind {
-    pub const SUGGESTED: [Self; 4] = [
-        Self::From,
-        Self::In,
-        Self::Has,
-        Self::Mentions,
-    ];
+    pub const SUGGESTED: [Self; 4] =
+        [Self::From, Self::In, Self::Has, Self::Mentions];
 
     pub const ALL: [Self; 9] = [
         Self::From,
@@ -170,10 +167,7 @@ impl FilterKind {
 
     #[must_use]
     pub const fn is_date(self) -> bool {
-        matches!(
-            self,
-            Self::Before | Self::During | Self::After
-        )
+        matches!(self, Self::Before | Self::During | Self::After)
     }
 }
 
@@ -520,8 +514,7 @@ pub fn popout_rows(
         }));
         rows.push(PopoutRow::Item(PopoutItem {
             icon: RowIcon::More,
-            title: requiem_i18n::t!("search-state-add-search-filters")
-                ,
+            title: requiem_i18n::t!("search-state-add-search-filters"),
             title_suffix: None,
             subtitle: None,
             avatar: None,
@@ -579,10 +572,7 @@ pub fn popout_rows(
             icon: RowIcon::Filter(kind),
             title: kind.title(),
             title_suffix: None,
-            subtitle: Some((
-                format!("{}:", kind.keyword()),
-                kind.hint(),
-            )),
+            subtitle: Some((format!("{}:", kind.keyword()), kind.hint())),
             avatar: None,
             query: None,
             action: ItemAction::AddFilter(kind),
@@ -594,8 +584,7 @@ pub fn popout_rows(
         title_suffix: None,
         subtitle: Some((
             String::new(),
-            requiem_i18n::t!("search-state-dates-author-type-and-more")
-                ,
+            requiem_i18n::t!("search-state-dates-author-type-and-more"),
         )),
         avatar: None,
         query: None,
@@ -908,11 +897,7 @@ pub fn query_to_text(query: &Query) -> String {
     let mut out = String::new();
     for token in query.tokens() {
         if let Some(answer) = &token.answer {
-            out.push_str(&format!(
-                "{}: {} ",
-                token.kind.keyword(),
-                answer.label
-            ));
+            let _ = write!(out, "{}: {} ", token.kind.keyword(), answer.label);
         }
     }
     out.push_str(&query.text);
@@ -936,7 +921,7 @@ pub fn with_answer(
             if !head.is_empty() {
                 head.push(' ');
             }
-            head.push_str(&format!("{}:", kind.keyword()));
+            let _ = write!(head, "{}:", kind.keyword());
             head
         }
     };

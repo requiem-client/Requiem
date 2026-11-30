@@ -154,7 +154,7 @@ impl HostServices for Client {
                 color,
                 permissions: permissions
                     .iter()
-                    .map(|p| p.to_string())
+                    .map(ToString::to_string)
                     .collect(),
                 ..Default::default()
             };
@@ -320,7 +320,7 @@ fn host(
     let host = PluginHost::new(&root, client.clone()).unwrap();
     let optional: Vec<String> = optional
         .iter()
-        .map(|p| p.to_string())
+        .map(ToString::to_string)
         .collect();
     host.install_dir_with(&package(), &optional, true)
         .unwrap();

@@ -89,6 +89,7 @@ impl MenuItem {
         self
     }
 
+    #[must_use]
     pub fn with_subtitle(
         mut self,
         text: impl Into<String>,

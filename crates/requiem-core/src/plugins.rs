@@ -445,7 +445,7 @@ impl HostServices for Services {
     ) -> HostResult<()> {
         self.0.push(PluginEvent::OpenProfile {
             user_id: user_id.get(),
-            guild_id: guild_id.map(|id| id.get()),
+            guild_id: guild_id.map(GuildId::get),
         });
         Ok(())
     }
@@ -501,7 +501,7 @@ impl HostServices for Services {
         let profile = handle
             .block_on(request)
             .map_err(|err| HostError::new("unavailable", err.to_string()))?;
-        Ok(profile_data(&profile, guild_id.map(|id| id.get()), &cdn))
+        Ok(profile_data(&profile, guild_id.map(GuildId::get), &cdn))
     }
 
     fn copy_to_clipboard(
@@ -953,7 +953,7 @@ pub async fn transform(
 
 pub fn transform_gateway_event(
     event: &GatewayEvent
-) -> impl future::Future<Output = ()> + Send + 'static {
+) -> impl Future<Output = ()> + Send + 'static {
     let source = match event.name.as_str() {
         "MESSAGE_CREATE" => Some(IncomingSource::GatewayCreate),
         "MESSAGE_UPDATE" => Some(IncomingSource::GatewayUpdate),

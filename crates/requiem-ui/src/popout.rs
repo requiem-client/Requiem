@@ -401,7 +401,7 @@ impl PopoutWindow {
             return;
         }
         if let Some(text) = &key_event.text
-            && !text.is_empty() && !text.chars().any(|c| c.is_control()) {
+            && !text.is_empty() && !text.chars().any(char::is_control) {
                 paint::dispatch_key_event(
                     &mut self.tree,
                     &UiEvent::TextInput {

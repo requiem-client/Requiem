@@ -86,6 +86,7 @@ impl ConfirmModalProps {
         self
     }
 
+    #[must_use]
     pub fn on_confirm(
         mut self,
         f: impl Fn() + 'static,

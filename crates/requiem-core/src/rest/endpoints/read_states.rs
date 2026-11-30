@@ -1,4 +1,5 @@
 use std::{
+    fmt::Write as _,
     future,
     rc::Rc,
     sync::Arc,
@@ -112,7 +113,7 @@ pub async fn ack_bulk(
     Ok(())
 }
 
-async fn retried<T, Fut: future::Future<Output = Result<T, RestError>>>(
+async fn retried<T, Fut: Future<Output = Result<T, RestError>>>(
     what: &str,
     mut call: impl FnMut() -> Fut,
 ) -> Option<T> {
@@ -202,10 +203,10 @@ pub async fn recent_mentions(
         filter.roles, filter.everyone
     );
     if let Some(guild_id) = filter.guild_id {
-        path.push_str(&format!("&guild_id={guild_id}"));
+        let _ = write!(path, "&guild_id={guild_id}");
     }
     if let Some(before) = before {
-        path.push_str(&format!("&before={before}"));
+        let _ = write!(path, "&before={before}");
     }
     let response = http
         .request("GET /users/@me/mentions", wreq::Method::GET, &path)

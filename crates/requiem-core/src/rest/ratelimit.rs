@@ -6,6 +6,7 @@ use std::{
     sync::{
         Arc,
         Mutex,
+        PoisonError,
     },
     time::{
         Duration,
@@ -194,7 +195,7 @@ pub fn block_url(
 ) -> Duration {
     let mut guard = URL_BLOCKS
         .lock()
-        .unwrap_or_else(|e| e.into_inner());
+        .unwrap_or_else(PoisonError::into_inner);
     let blocks = guard.get_or_insert_with(Default::default);
     let entry = blocks
         .entry(url.to_string())
@@ -218,7 +219,7 @@ pub async fn wait_for_url(url: &str) {
     let until = {
         let mut guard = URL_BLOCKS
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let Some(blocks) = guard.as_mut() else { return };
         match blocks.get(url) {
             Some((until, _)) if *until > Instant::now() => *until,

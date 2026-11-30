@@ -605,7 +605,7 @@ mod tests {
             state
                 .voice
                 .rtc
-                .with_untracked(|r| r.clone())
+                .with_untracked(Clone::clone)
                 .state
                 .is_connected()
         );
@@ -626,7 +626,7 @@ mod tests {
             state
                 .voice
                 .rtc
-                .with_untracked(|r| r.clone())
+                .with_untracked(Clone::clone)
                 .ping,
             Some(42)
         );

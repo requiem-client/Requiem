@@ -1,10 +1,11 @@
 use std::{
-    collections,
     collections::{
+        BTreeMap,
         BTreeSet,
         HashMap,
         HashSet,
     },
+    fmt::Write as _,
     mem,
     str,
 };
@@ -130,9 +131,9 @@ pub struct Inventory {
 
     pub lottie: Vec<String>,
 
-    pub fonts: collections::BTreeMap<String, Vec<String>>,
+    pub fonts: BTreeMap<String, Vec<String>>,
 
-    pub files: collections::BTreeMap<String, Vec<(Option<String>, String)>>,
+    pub files: BTreeMap<String, Vec<(Option<String>, String)>>,
 }
 
 #[derive(Default)]
@@ -322,7 +323,7 @@ impl Build {
                     .to_string();
                 let name = context_names
                     .get(module.id.as_str())
-                    .map(|n| n.to_string());
+                    .map(ToString::to_string);
                 inv.files
                     .entry(ext)
                     .or_default()
@@ -755,14 +756,14 @@ fn scan_content_urls(source: &str) -> Vec<String> {
     for part in source.split(BASE).skip(1) {
         let hash_len = part
             .bytes()
-            .take_while(|b| b.is_ascii_hexdigit())
+            .take_while(u8::is_ascii_hexdigit)
             .count();
         let Some(rest) = part[hash_len..].strip_prefix('.') else {
             continue;
         };
         let ext_len = rest
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric())
+            .take_while(u8::is_ascii_alphanumeric)
             .count();
         if hash_len >= 32 && ext_len > 0 {
             out.push(format!(
@@ -934,7 +935,7 @@ fn scan_asset_refs(source: &str) -> Vec<String> {
     for part in source.split("/assets/").skip(1) {
         let hash_len = part
             .bytes()
-            .take_while(|b| b.is_ascii_hexdigit())
+            .take_while(u8::is_ascii_hexdigit)
             .count();
         if !(16..=32).contains(&hash_len) {
             continue;
@@ -945,7 +946,7 @@ fn scan_asset_refs(source: &str) -> Vec<String> {
         };
         let ext_len = rest
             .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric())
+            .take_while(u8::is_ascii_alphanumeric)
             .count();
         if ext_len > 0 {
             out.push(format!("{}.{}", &part[..hash_len], &rest[..ext_len]));
@@ -1043,8 +1044,9 @@ pub(crate) fn path_tokens(d: &str) -> Vec<String> {
 
 #[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(256 * 2);
+    for byte in Sha256::digest(bytes) {
+        write!(&mut buf, "{byte:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }

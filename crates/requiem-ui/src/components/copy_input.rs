@@ -53,6 +53,7 @@ impl CopyInputProps {
         }
     }
 
+    #[must_use]
     pub fn on_copy(
         mut self,
         f: impl Fn(&str) + 'static,

@@ -5,7 +5,10 @@ use std::{
     path::PathBuf,
 };
 
-use requiem_db::paths;
+use requiem_db::{
+    Db,
+    paths,
+};
 use serde::{
     Deserialize,
     Serialize,
@@ -147,7 +150,7 @@ struct StoredInstances {
 
 #[derive(Clone, Debug)]
 pub struct InstanceStore {
-    db: Option<requiem_db::Db>,
+    db: Option<Db>,
     pub custom: Vec<Instance>,
     pub selected: String,
 
@@ -169,7 +172,7 @@ impl InstanceStore {
         }
         let (rows, selected) = db
             .as_ref()
-            .map_or_default(|db| db.instances());
+            .map_or_default(Db::instances);
         let existed = !rows.is_empty() || selected.is_some();
         let custom: Vec<Instance> =
             rows.into_iter()
@@ -273,17 +276,17 @@ impl InstanceStore {
     }
 }
 
-fn database_beside(legacy: &path::Path) -> Option<requiem_db::Db> {
+fn database_beside(legacy: &path::Path) -> Option<Db> {
     if InstanceStore::default_path().as_deref() == Some(legacy) {
-        return Some(requiem_db::Db::shared().clone());
+        return Some(Db::shared().clone());
     }
-    requiem_db::Db::open(&legacy.parent()?.join("app.db"))
+    Db::open(&legacy.parent()?.join("app.db"))
         .map_err(|err| log::warn!("could not open the app database: {err}"))
         .ok()
 }
 
 fn import_legacy(
-    db: &requiem_db::Db,
+    db: &Db,
     path: &path::Path,
 ) -> Result<(), String> {
     let Ok(raw) = fs::read_to_string(path) else {

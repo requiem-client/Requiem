@@ -62,6 +62,7 @@ impl ButtonWidget {
         }
     }
 
+    #[must_use]
     pub fn with_on_click(
         mut self,
         on_click: impl FnMut() + 'static,
@@ -70,6 +71,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_click_shift(
         mut self,
         on_click_shift: impl FnMut(bool) + 'static,
@@ -78,6 +80,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_click_at(
         mut self,
         on_click_at: impl FnMut(AbsoluteRect) + 'static,
@@ -86,6 +89,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_focusable(
         mut self,
         focusable: bool,
@@ -94,6 +98,7 @@ impl ButtonWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_hover_change(
         mut self,
         on_hover_change: impl FnMut(bool) + 'static,

@@ -3,6 +3,7 @@ use std::{
         BTreeSet,
         hash_map::DefaultHasher,
     },
+    fmt::Write as _,
     fs,
     hash::{
         Hash,
@@ -323,8 +324,9 @@ fn trap_error(
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        write!(buf, "{b:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }

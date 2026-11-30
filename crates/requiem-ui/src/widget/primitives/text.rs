@@ -19,6 +19,7 @@ use cosmic_text::{
     Align,
     Attrs,
     Buffer,
+    BufferLine,
     Color as CosmicColor,
     Family,
     FontSystem,
@@ -157,6 +158,7 @@ impl TextWidget {
         }
     }
 
+    #[must_use]
     pub const fn with_letter_spacing(
         mut self,
         em: f32,
@@ -165,11 +167,13 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_italic(mut self) -> Self {
         self.italic = true;
         self
     }
 
+    #[must_use]
     pub fn with_gradient(
         mut self,
         colors: Vec<Color>,
@@ -179,6 +183,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_line_height(
         mut self,
         line_height: f32,
@@ -195,11 +200,12 @@ impl TextWidget {
         )
     }
 
+    #[must_use]
     pub const fn with_center(mut self) -> Self {
         self.centered = true;
         self
     }
-
+    #[must_use]
     pub fn with_strong_range(
         mut self,
         range: ops::Range<usize>,
@@ -209,6 +215,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub const fn with_hover_color(
         mut self,
         hover_color: Color,
@@ -217,6 +224,7 @@ impl TextWidget {
         self
     }
 
+    #[must_use]
     pub fn with_measure_cache(
         mut self,
         cache: Rc<MeasureCache>,
@@ -961,7 +969,7 @@ fn word_range(
     offset: u64,
 ) -> (u64, u64) {
     let (line, index) = super::message_text::decode_cursor(offset);
-    let Some(text) = buffer.lines.get(line).map(|l| l.text()) else {
+    let Some(text) = buffer.lines.get(line).map(BufferLine::text) else {
         return (offset, offset);
     };
     for (start, word) in text.split_word_bound_indices() {
@@ -987,7 +995,7 @@ fn selected_text(
     for (line, text) in buffer
         .lines
         .iter()
-        .map(|l| l.text())
+        .map(BufferLine::text)
         .enumerate()
     {
         if line < start_line || line > end_line {

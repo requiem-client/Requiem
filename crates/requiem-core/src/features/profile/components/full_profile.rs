@@ -1477,7 +1477,7 @@ fn tabs_column(ctx: &Ctx<'_>) -> Node {
         .profile
         .mutual_guilds
         .as_ref()
-        .map_or(0, |g| g.len());
+        .map_or(0, Vec::len);
     let items: Vec<TabItem> = if ctx.is_self {
         vec![
             TabItem::new(TAB_BOARD, requiem_i18n::t!("full-profile-board")),
@@ -2027,7 +2027,7 @@ fn bot_layout(ctx: &Ctx<'_>) -> Node {
         .profile
         .mutual_guilds
         .as_ref()
-        .map_or(0, |g| g.len());
+        .map_or(0, Vec::len);
     let mut items =
         vec![TabItem::new(TAB_BIO, requiem_i18n::t!("full-profile-bio"))];
     if server_count > 0 {

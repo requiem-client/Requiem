@@ -261,15 +261,14 @@ impl ChatMode {
             .into_iter()
             .map(|(k, t, h)| (k.to_string(), t, h))
             .collect();
-        if heights_changed
-            && let Some(cb) = &mut self.on_measure {
-                let measured: Vec<(String, f32)> = self
-                    .children
-                    .iter()
-                    .map(|(k, _, h)| (k.clone(), *h))
-                    .collect();
-                cb(&measured);
-            }
+        if heights_changed && let Some(cb) = &mut self.on_measure {
+            let measured: Vec<(String, f32)> = self
+                .children
+                .iter()
+                .map(|(k, _, h)| (k.clone(), *h))
+                .collect();
+            cb(&measured);
+        }
         keys_changed
     }
 }
@@ -323,13 +322,14 @@ impl Drop for ScrollViewWidget {
         }
 
         if self.carry.is_none()
-            && let Some(glide) = self.wheel.take() {
-                PARKED.with(|parked| {
-                    parked
-                        .borrow_mut()
-                        .insert(identity, (glide, Instant::now()))
-                });
-            }
+            && let Some(glide) = self.wheel.take()
+        {
+            PARKED.with(|parked| {
+                parked
+                    .borrow_mut()
+                    .insert(identity, (glide, Instant::now()))
+            });
+        }
     }
 }
 
@@ -355,6 +355,7 @@ impl ScrollViewWidget {
         }
     }
 
+    #[must_use]
     pub fn with_wheel_carry(
         mut self,
         carry: WheelCarry,
@@ -407,6 +408,7 @@ impl ScrollViewWidget {
         }
     }
 
+    #[must_use]
     pub fn with_chat_position(
         mut self,
         position: ScrollPosition,
@@ -423,6 +425,7 @@ impl ScrollViewWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_position(
         mut self,
         on_position: impl FnMut(&ScrollPosition) + 'static,
@@ -433,6 +436,7 @@ impl ScrollViewWidget {
         self
     }
 
+    #[must_use]
     pub fn with_on_measure(
         mut self,
         on_measure: impl FnMut(&[(String, f32)]) + 'static,
@@ -442,7 +446,7 @@ impl ScrollViewWidget {
         }
         self
     }
-
+    #[must_use]
     pub fn with_top_fade(
         mut self,
         fade: impl Into<TopFade>,
@@ -450,7 +454,7 @@ impl ScrollViewWidget {
         self.top_fade = Some(fade.into());
         self
     }
-
+    #[must_use]
     pub fn with_initial_offset(
         mut self,
         offset_y: f32,
@@ -500,6 +504,7 @@ impl ScrollViewWidget {
         !self.seeded && self.chat.is_none() && self.on_scroll.is_none()
     }
 
+    #[must_use]
     pub fn with_on_scroll(
         mut self,
         on_scroll: impl FnMut(f32, f32) + 'static,
@@ -537,15 +542,16 @@ impl Widget for ScrollViewWidget {
 
         if let (Some(color), width) =
             (style.border_top_color, style.border_top_width)
-            && width > 0.0 {
-                let mut paint = Paint::default();
-                paint.set_color(color);
-                paint.set_anti_alias(true);
-                paint.set_style(PaintStyle::Stroke);
-                paint.set_stroke_width(width);
-                let y = bounds.top + width / 2.0;
-                canvas.draw_line((bounds.left, y), (bounds.right, y), &paint);
-            }
+            && width > 0.0
+        {
+            let mut paint = Paint::default();
+            paint.set_color(color);
+            paint.set_anti_alias(true);
+            paint.set_style(PaintStyle::Stroke);
+            paint.set_stroke_width(width);
+            let y = bounds.top + width / 2.0;
+            canvas.draw_line((bounds.left, y), (bounds.right, y), &paint);
+        }
     }
 
     fn paint_overlay(
@@ -554,36 +560,34 @@ impl Widget for ScrollViewWidget {
         rect: AbsoluteRect,
     ) {
         if let Some(fade) = &self.top_fade
-            && self.offset_y > 0.0 {
-                let color = match fade {
-                    TopFade::Color(color) => *color,
-                    TopFade::Token(name) => {
-                        colors::token(name, Color::TRANSPARENT)
-                    }
-                };
-                let opaque = Color4f::from(color);
-                let transparent =
-                    Color4f::new(opaque.r, opaque.g, opaque.b, 0.0);
-                let colors = [opaque, transparent];
-                let gradient_colors =
-                    Colors::new(&colors, None, TileMode::Clamp, None);
-                let gradient =
-                    Gradient::new(gradient_colors, Interpolation::default());
-                let top = (
-                    Point::new(rect.x, rect.y),
-                    Point::new(rect.x, rect.y + TOP_FADE_HEIGHT),
+            && self.offset_y > 0.0
+        {
+            let color = match fade {
+                TopFade::Color(color) => *color,
+                TopFade::Token(name) => colors::token(name, Color::TRANSPARENT),
+            };
+            let opaque = Color4f::from(color);
+            let transparent = Color4f::new(opaque.r, opaque.g, opaque.b, 0.0);
+            let colors = [opaque, transparent];
+            let gradient_colors =
+                Colors::new(&colors, None, TileMode::Clamp, None);
+            let gradient =
+                Gradient::new(gradient_colors, Interpolation::default());
+            let top = (
+                Point::new(rect.x, rect.y),
+                Point::new(rect.x, rect.y + TOP_FADE_HEIGHT),
+            );
+            if let Some(shader) = linear_gradient(top, &gradient, None) {
+                let mut paint = Paint::default();
+                paint.set_shader(shader);
+                paint.set_anti_alias(true);
+                let width = (rect.width - TOP_FADE_RIGHT_INSET).max(0.0);
+                canvas.draw_rect(
+                    Rect::from_xywh(rect.x, rect.y, width, TOP_FADE_HEIGHT),
+                    &paint,
                 );
-                if let Some(shader) = linear_gradient(top, &gradient, None) {
-                    let mut paint = Paint::default();
-                    paint.set_shader(shader);
-                    paint.set_anti_alias(true);
-                    let width = (rect.width - TOP_FADE_RIGHT_INSET).max(0.0);
-                    canvas.draw_rect(
-                        Rect::from_xywh(rect.x, rect.y, width, TOP_FADE_HEIGHT),
-                        &paint,
-                    );
-                }
             }
+        }
 
         if let Some(autoscroll) = &self.autoscroll {
             paint_autoscroll_marker(canvas, autoscroll);
@@ -703,23 +707,23 @@ impl Widget for ScrollViewWidget {
                 if button == MouseButton::Left
                     && let Some(((track_x, track), (thumb_top, thumb_height))) =
                         self.scrollbar_geometry(rect)
-                        && x >= track_x
-                            && x < track_x + track
-                            && y >= rect.y
-                            && y < rect.y + rect.height
-                        {
-                            if y >= thumb_top && y < thumb_top + thumb_height {
-                                self.thumb_grab = Some(y - thumb_top);
-                            } else {
-                                let page = self.viewport_height;
-                                self.set_offset_by_user(if y < thumb_top {
-                                    self.offset_y - page
-                                } else {
-                                    self.offset_y + page
-                                });
-                            }
-                            return EventResult::Handled;
-                        }
+                    && x >= track_x
+                    && x < track_x + track
+                    && y >= rect.y
+                    && y < rect.y + rect.height
+                {
+                    if y >= thumb_top && y < thumb_top + thumb_height {
+                        self.thumb_grab = Some(y - thumb_top);
+                    } else {
+                        let page = self.viewport_height;
+                        self.set_offset_by_user(if y < thumb_top {
+                            self.offset_y - page
+                        } else {
+                            self.offset_y + page
+                        });
+                    }
+                    return EventResult::Handled;
+                }
                 if button == MouseButton::Middle && self.max_offset_y > 0.0 {
                     self.wheel = None;
                     self.spring = None;
@@ -881,11 +885,12 @@ impl Widget for ScrollViewWidget {
 impl ScrollViewWidget {
     fn tick_spring(&mut self) {
         if let Some(identity) = &self.identity
-            && let Some(target) = scroll_animation::take_scroll_to(identity) {
-                self.wheel = None;
-                self.sync_carry();
-                self.spring = Some(SpringScroll::new(self.offset_y, target));
-            }
+            && let Some(target) = scroll_animation::take_scroll_to(identity)
+        {
+            self.wheel = None;
+            self.sync_carry();
+            self.spring = Some(SpringScroll::new(self.offset_y, target));
+        }
         let max = self.max_offset_y;
         let Some(spring) = &mut self.spring else {
             return;
@@ -926,9 +931,7 @@ impl ScrollViewWidget {
 #[cfg(test)]
 mod wheel_tests {
     use std::{
-        sync::Mutex,
-        thread,
-        time::Duration,
+        sync::{Mutex, PoisonError}, thread, time::Duration,
     };
 
     use skia_safe::surfaces;
@@ -971,7 +974,7 @@ mod wheel_tests {
     fn a_wheel_notch_glides_to_100px_and_a_precise_delta_jumps() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         notch(&mut v, -100.0, false);
         assert_eq!(
@@ -1004,7 +1007,7 @@ mod wheel_tests {
     fn a_wheel_glide_damages_only_its_viewport() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let _ = crate_paint::take_animation();
         let mut v = view();
         notch(&mut v, -100.0, false);
@@ -1032,7 +1035,7 @@ mod wheel_tests {
     fn notches_accumulate_while_gliding_and_stop_at_the_end() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         notch(&mut v, -100.0, false);
         notch(&mut v, -100.0, false);
@@ -1053,7 +1056,7 @@ mod wheel_tests {
     fn a_glide_carries_on_in_a_rebuilt_view_even_around_a_different_origin() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1082,7 +1085,7 @@ mod wheel_tests {
     fn a_notch_during_a_carried_glide_extends_it() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let carry: WheelCarry = Rc::new(RefCell::new(None));
         let mut first = view().with_wheel_carry(carry.clone());
         notch(&mut first, -100.0, false);
@@ -1097,7 +1100,7 @@ mod wheel_tests {
     fn any_rebuilt_scroller_picks_up_its_glide_by_identity_without_a_carry() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut first = view();
         first.identify("test-list-scroller");
         notch(&mut first, -100.0, false);
@@ -1288,7 +1291,7 @@ mod wheel_tests {
     fn a_stale_glide_is_not_adopted_by_a_much_later_view() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut first = view();
         first.identify("stale-scroller");
         notch(&mut first, -100.0, false);
@@ -1306,7 +1309,7 @@ mod wheel_tests {
     fn smooth_scrolling_can_be_switched_off() {
         let _turn = SWITCH
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(PoisonError::into_inner);
         let mut v = view();
         scroll_animation::set_smooth_scrolling(false);
         notch(&mut v, -100.0, false);

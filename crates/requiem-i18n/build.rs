@@ -1,7 +1,10 @@
 use std::{
     env,
     fmt::Write as _,
-    fs,
+    fs::{
+        self,
+        DirEntry,
+    },
     path::Path,
 };
 
@@ -14,7 +17,7 @@ fn main() {
         .filter_map(Result::ok)
         .filter(|e| e.path().is_dir())
         .collect();
-    locales.sort_by_key(|e| e.file_name());
+    locales.sort_by_key(DirEntry::file_name);
     let mut out = String::from("pub const LOCALES: &[(&str, &[&str])] = &[\n");
     for locale in locales {
         let tag = locale
@@ -30,7 +33,7 @@ fn main() {
                     .is_some_and(|x| x == "ftl")
             })
             .collect();
-        files.sort_by_key(|e| e.file_name());
+        files.sort_by_key(DirEntry::file_name);
         writeln!(out, "    ({tag:?}, &[").unwrap();
         for file in files {
             let relative = file

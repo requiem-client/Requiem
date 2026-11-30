@@ -2704,7 +2704,7 @@ fn save_bar(
             s.draft
                 .get()
                 .as_ref()
-                .is_some_and(|d| d.dirty())
+                .is_some_and(gs::RoleDraft::dirty)
         } else {
             s.profile.get().dirty()
         };
@@ -2742,7 +2742,7 @@ fn save_bar(
                             }
                         });
                     } else {
-                        s.profile.update(|d| d.reset());
+                        s.profile.update(gs::ProfileDraft::reset);
                     }
                     s.error.set(None);
 

@@ -1,4 +1,5 @@
 use std::{
+    fmt::Write as _,
     io,
     path::{
         Path,
@@ -83,10 +84,11 @@ impl Received {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    let mut buf = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        write!(buf, "{b:02x}").expect("writing to string cannot fail");
+    }
+    buf
 }
 
 pub fn tmp_path(root: &Path) -> PathBuf {

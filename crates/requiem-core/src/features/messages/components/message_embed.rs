@@ -181,6 +181,7 @@ pub struct FileActions {
 pub type AttachmentMenu = Rc<dyn Fn(&Attachment, f32, f32)>;
 
 impl ViewerLink {
+    #[must_use]
     pub fn with_menu(
         mut self,
         menu: AttachmentMenu,
@@ -337,7 +338,7 @@ pub(super) fn capped_width(
     node: Node,
     exact: bool,
 ) -> Node {
-    match WIDTH_CAP.with(|c| c.get()) {
+    match WIDTH_CAP.with(Cell::get) {
         Some(cap) if exact => node.style(format!("width: {cap}px")),
         Some(cap) => node.style(format!("max-width: {cap}px")),
         None => node,
@@ -346,7 +347,7 @@ pub(super) fn capped_width(
 
 pub(super) fn cap_width(width: f32) -> f32 {
     WIDTH_CAP
-        .with(|c| c.get())
+        .with(Cell::get)
         .map_or(width, |cap| width.min(cap))
 }
 const MAX_ATTACHMENT_HEIGHT: f32 = 350.0;

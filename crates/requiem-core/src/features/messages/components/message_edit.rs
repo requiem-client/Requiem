@@ -66,7 +66,7 @@ pub fn cancel() {
 
 #[must_use]
 pub fn is_active() -> bool {
-    EDITING.with(|e| e.peek()).is_some()
+    EDITING.with(Signal::peek).is_some()
 }
 
 pub fn target() -> Option<(Id<ChannelMarker>, Id<MessageMarker>)> {

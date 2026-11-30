@@ -100,67 +100,27 @@ use skia_safe::{
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::{
-    channel_lookup,
-    config::BackendConfig,
-    gateway::events::GatewayEvent,
-    images::ImageCache,
-    lottie::{
+    channel_lookup, config::BackendConfig, gateway::events::GatewayEvent, images::ImageCache, lottie::{
         asset_json,
         fix_mask_gaps,
         recolor_fills_and_strokes,
-    },
-    models,
-    models::{
-        Channel,
-        Id,
-        Permissions,
-        id::{
-            marker,
-            marker::{
-                ChannelMarker,
-                UserMarker,
-            },
-        },
-        message::{
+    }, models::{self, Channel, Id, Permissions, id::marker::{self, ChannelMarker, UserMarker}, message::{
             message_flags,
             message_type,
-        },
-    },
-    plugins,
-    query,
-    query::QueryClient,
-    rest::{
+        }}, plugins, query::{self, QueryClient}, rest::{
         HttpClient,
         endpoints::{
             messages,
             reactions as endpoints_reactions,
         },
-    },
-    state::{
+    }, state::{
         AppState,
         NavEvent,
         NewMarker,
-    },
-    typing_local,
-    ui,
-    ui::{
-        Fonts,
-        MessageListScroll,
-        TEXT_DEFAULT,
-        TEXT_PLACEHOLDER,
-        TEXT_STRONG,
-        TEXT_SUBTLE,
-        attachments::{
+    }, typing_local, ui::{self, Fonts, MessageListScroll, TEXT_DEFAULT, TEXT_PLACEHOLDER, TEXT_STRONG, TEXT_SUBTLE, attachments::{
             self,
             AttachmentsState,
-        },
-        author_style,
-        author_style::{
-            NameFill,
-            TagPlace,
-        },
-        channel_start,
-        classes::{
+        }, author_style::{self, NameFill, TagPlace}, channel_start, classes::{
             author_style as classes_author_style,
             commands_panel as classes_commands_panel,
             message_embed as classes_message_embed,
@@ -170,52 +130,12 @@ use crate::{
             profile_popout as classes_profile_popout,
             reply as reply_cls,
             threads as classes_threads,
-        },
-        code_block,
-        code_block::Segment,
-        command_composer,
-        commands_panel,
-        context_menu,
-        context_menus,
-        dm_start,
-        emoji_button_icon::EmojiButtonIconWidget,
-        emoji_picker::{
-            self,
-            EmojiPickerState,
-        },
-        emoji_popout,
-        emoji_skin,
-        emoji_text,
-        home,
-        invite_embed,
-        join_message,
-        media_viewer,
-        message_components,
-        message_edit,
-        message_embed,
-        message_embed::ViewerLink,
-        message_keys,
-        message_toolbar,
-        pending_uploads,
-        pins as ui_pins,
-        profile_popout::{
+        }, code_block::{self, Segment}, command_composer, commands_panel, context_menu, context_menus, dm_start, emoji_button_icon::EmojiButtonIconWidget, emoji_picker::{
+            self, CustomEmojiSource, EmojiPickerState,
+        }, emoji_popout, emoji_skin, emoji_text, home, invite_embed, join_message, media_viewer, message_components, message_edit, message_embed::{self, ViewerLink}, message_keys, message_toolbar, pending_uploads, pins as ui_pins, profile_popout::{
             self,
             ProfilePopoutState,
-        },
-        reactions,
-        reply,
-        reply::{
-            AuthorPart,
-            Snippet,
-        },
-        role_popout,
-        slash_commands,
-        threads,
-        time_panel,
-        twemoji,
-        typing_bar,
-    },
-    utils::{
+        }, reactions, reply::{self, AuthorPart, Snippet}, role_popout, slash_commands, threads, time_panel, twemoji, typing_bar}, utils::{
         prefs,
         time as utils_time,
     },
@@ -1678,7 +1598,7 @@ fn regular_row(
         row = row.class(reply_cls::MESSAGE_ROW_REPLYING);
     }
     if virtualization::JUMPED
-        .with(|j| j.peek())
+        .with(Signal::peek)
         .is_some_and(|(id, _)| id == message.id)
     {
         row = row.class(message_list::MESSAGE_ROW_JUMPED);
@@ -1790,7 +1710,7 @@ fn compute_row_version(
         u64::from(mentions_current_user(message, current_user_id)),
         u64::from(
             virtualization::JUMPED
-                .with(|j| j.peek())
+                .with(Signal::peek)
                 .is_some_and(|(id, _)| id == message.id),
         ),
         u64::from(show_original.contains(&message.id)),
@@ -1902,7 +1822,7 @@ fn resolve_pending_jump(
                 // mid-flash would switch the new one off and back on.
                 timer::set_timeout(JUMP_FLASH, move || {
                     let current = virtualization::JUMPED
-                        .with(|j| j.peek())
+                        .with(Signal::peek)
                         .is_some_and(|(_, at)| at == started);
                     if current {
                         virtualization::JUMPED.with(|j| j.set(None));
@@ -3623,14 +3543,14 @@ pub fn chat_input(props: TextInputProps) -> TextInputProps {
 #[must_use]
 pub fn chat_input_with(
     props: TextInputProps,
-    custom: Option<&emoji_picker::CustomEmojiSource>,
+    custom: Option<&CustomEmojiSource>,
 ) -> TextInputProps {
     let props = props
         .markdown(MarkdownFeatures::ALL)
         .code_highlighter(code_block::composer_highlighter())
         .emoji_provider(twemoji::tile as primitives::EmojiProvider)
         .dynamic_autocomplete(vec![emoji_picker::emoji_lookup(
-            custom.map(|c| c.lookup_sections()),
+            custom.map(CustomEmojiSource::lookup_sections),
         )]);
     match custom {
         Some(source) => props.custom_emoji(emoji_text::resolver(
@@ -3645,7 +3565,7 @@ fn custom_emoji_source(
     env: &context_menus::MenuEnv,
     channel: &Channel,
     tick: &Signal<u64>,
-) -> emoji_picker::CustomEmojiSource {
+) -> CustomEmojiSource {
     let nitro = env
         .state
         .users
@@ -3655,7 +3575,7 @@ fn custom_emoji_source(
                 .and_then(|u| u.premium_type)
                 .is_some_and(|t| t > 0)
         });
-    emoji_picker::CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
+    CustomEmojiSource::new(env, channel.guild_id, nitro, tick)
 }
 
 #[must_use]
@@ -4316,7 +4236,7 @@ fn build_composer(
                         .and_then(|u| u.premium_type)
                         .is_some_and(|t| t > 0)
                 });
-            let custom = emoji_picker::CustomEmojiSource::new(
+            let custom = CustomEmojiSource::new(
                 &picker_env,
                 picker_guild,
                 nitro,

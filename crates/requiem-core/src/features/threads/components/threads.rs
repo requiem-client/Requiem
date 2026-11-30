@@ -164,16 +164,16 @@ fn create() {
     };
     let Some(env) = env() else { return };
     let name = NAME
-        .with(|name| name.peek())
+        .with(Signal::peek)
         .trim()
         .to_string();
     if name.is_empty() {
         return;
     }
-    let private = PRIVATE.with(|private| private.peek());
-    let archive = ARCHIVE.with(|archive| archive.peek());
+    let private = PRIVATE.with(Signal::peek);
+    let archive = ARCHIVE.with(Signal::peek);
     let first_message = MESSAGE
-        .with(|message| message.peek())
+        .with(Signal::peek)
         .trim()
         .to_string();
     let (http, state, select) = (
@@ -247,7 +247,7 @@ fn create_sidebar() -> Node {
                 .contains(Permissions::CREATE_PRIVATE_THREADS)
         });
     let name = TextInputProps::new()
-        .text(NAME.with(|name| name.peek()))
+        .text(NAME.with(Signal::peek))
         .placeholder(requiem_i18n::t!("threads-name-placeholder"))
         .max_length(100usize)
         .autofocus(true)
@@ -272,10 +272,10 @@ fn create_sidebar() -> Node {
     )
     .selected(
         ARCHIVE
-            .with(|archive| archive.peek())
+            .with(Signal::peek)
             .to_string(),
     )
-    .open(SELECT_OPEN.with(|open| open.peek()))
+    .open(SELECT_OPEN.with(Signal::peek))
     .build();
     let mut settings = StackProps::vertical()
         .gap(16)
@@ -295,7 +295,7 @@ fn create_sidebar() -> Node {
             SWITCH.with(|switch| {
                 switch
                     .borrow()
-                    .track(PRIVATE.with(|private| private.get()))
+                    .track(PRIVATE.with(Signal::get))
             }),
             |on: bool| PRIVATE.with(|private| private.set(on)),
         )
@@ -308,7 +308,7 @@ fn create_sidebar() -> Node {
         );
     }
     let message = TextInputProps::new()
-        .text(MESSAGE.with(|message| message.peek()))
+        .text(MESSAGE.with(Signal::peek))
         .placeholder(requiem_i18n::t!("threads-first-message-placeholder"))
         .multiline(true)
         .max_length(2000usize)
@@ -741,7 +741,7 @@ pub fn last_activity_ms(
         .last_message_id(thread.id)
         .or(thread
             .last_message_id
-            .map(|id| id.get()));
+            .map(Id::get));
     let created = thread
         .thread_metadata
         .as_ref()

@@ -1,5 +1,6 @@
 use std::{
     collections::HashMap,
+    fmt::Write as _,
     io::{
         self,
         Read,
@@ -13,8 +14,10 @@ pub fn write(entries: &[(String, Vec<u8>)]) -> Vec<u8> {
     let index: String = entries
         .iter()
         .enumerate()
-        .map(|(n, (emoji, _))| format!("{emoji}\t{n}\n"))
-        .collect();
+        .fold(String::new(), |mut buf, (n, (emoji, _))| {
+            _ = writeln!(buf, "{emoji}\t{n}");
+            buf
+        });
     let tiles: usize = entries
         .iter()
         .map(|(_, tile)| tile.len())

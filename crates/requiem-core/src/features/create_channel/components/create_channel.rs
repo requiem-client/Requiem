@@ -244,7 +244,7 @@ fn name_text() -> String {
 fn set_name(text: &str) {
     let ready = !text.trim().is_empty();
     NAME.with(|n| *n.borrow_mut() = text.to_string());
-    if NAME_READY.with(|n| n.peek()) != ready {
+    if NAME_READY.with(Signal::peek) != ready {
         NAME_READY.with(|n| n.set(ready));
     }
 }
@@ -420,11 +420,11 @@ fn info_slide(env: &HomeEnv) -> Node {
         ButtonProps::new(ButtonVariant::Primary, submit_label, move || {
             submit_name(&submit_env, name_text());
         })
-        .disabled(!ready || BUSY.with(|b| b.peek()))
+        .disabled(!ready || BUSY.with(Signal::peek))
         .build();
     let mut header = title_block(create_label(kind));
     if let Some(category) = PARENT
-        .with(|p| p.get())
+        .with(Cell::get)
         .filter(|_| !category)
         .and_then(|parent| ui::find_channel(&env.state, parent))
         .and_then(|(_, channel)| channel.name)
@@ -453,15 +453,15 @@ fn create_label(kind: u8) -> String {
 }
 
 fn toggle_emoji_picker() {
-    let open = !NAME_EMOJI_OPEN.with(|o| o.peek());
+    let open = !NAME_EMOJI_OPEN.with(Signal::peek);
     if open {
-        EMOJI_SIGNALS.with(|s| s.reset_for_open());
+        EMOJI_SIGNALS.with(emoji_picker::EmojiPickerSignals::reset_for_open);
     }
     NAME_EMOJI_OPEN.with(|o| o.set(open));
 }
 
 fn close_emoji_picker() {
-    if NAME_EMOJI_OPEN.with(|o| o.peek()) {
+    if NAME_EMOJI_OPEN.with(Signal::peek) {
         NAME_EMOJI_OPEN.with(|o| o.set(false));
     }
 }
@@ -512,10 +512,10 @@ fn members_slide(env: &HomeEnv) -> Node {
         title_block(requiem_i18n::t!("create-channel-add-members"))
             .child(subtitle);
 
-    if let Some(guild) = GUILD.with(|g| g.get()) {
+    if let Some(guild) = GUILD.with(Cell::get) {
         member_requests::request_query(
             guild.get(),
-            &member_query(&QUERY.with(|q| q.peek())),
+            &member_query(&QUERY.with(Signal::peek)),
         );
     }
     let search_env = env.clone();
@@ -624,7 +624,7 @@ fn member_query(raw: &str) -> String {
 
 fn set_query(text: &str) {
     QUERY.with(|q| q.set(text.to_string()));
-    if let Some(guild) = GUILD.with(|g| g.get()) {
+    if let Some(guild) = GUILD.with(Cell::get) {
         member_requests::request_query(guild.get(), &member_query(text));
     }
 }
@@ -638,7 +638,7 @@ fn search_box(env: &HomeEnv) -> Node {
     };
     let input = TextInputProps::new()
         .bare(true)
-        .text(QUERY.with(|q| q.peek()))
+        .text(QUERY.with(Signal::peek))
         .placeholder(placeholder)
         .insets((8.0_f32, 8.0_f32))
         .autofocus(true)
@@ -660,7 +660,7 @@ fn tag(
     env: &HomeEnv,
     pick: Pick,
 ) -> Option<Node> {
-    let guild_id = GUILD.with(|g| g.get())?;
+    let guild_id = GUILD.with(Cell::get)?;
     let (lead, label) = match pick {
         Pick::Role(id) => {
             let role = env
@@ -745,7 +745,7 @@ fn picker_key(
             true
         }
         NamedKey::Backspace
-            if text.is_empty() && !PICKED.with(|p| p.peek()).is_empty() =>
+            if text.is_empty() && !PICKED.with(Signal::peek).is_empty() =>
         {
             PICKED.with(|p| {
                 p.update(|list| {
@@ -930,7 +930,7 @@ fn matches_query(
 }
 
 fn picker_results(env: &HomeEnv) -> Node {
-    let Some(guild_id) = GUILD.with(|g| g.get()) else {
+    let Some(guild_id) = GUILD.with(Cell::get) else {
         return div();
     };
     let raw = QUERY.with(Signal::get);
@@ -1102,7 +1102,7 @@ fn submit_name(
     env: &HomeEnv,
     text: String,
 ) {
-    if BUSY.with(|b| b.peek()) || text.trim().is_empty() {
+    if BUSY.with(Signal::peek) || text.trim().is_empty() {
         return;
     }
     set_name(&text);
@@ -1114,14 +1114,14 @@ fn submit_name(
 }
 
 fn create(env: &HomeEnv) {
-    if BUSY.with(|b| b.peek()) {
+    if BUSY.with(Signal::peek) {
         return;
     }
     let name = name_text().trim().to_string();
     if name.is_empty() {
         return;
     }
-    let Some(guild) = GUILD.with(|g| g.get()) else {
+    let Some(guild) = GUILD.with(Cell::get) else {
         return;
     };
     let kind = KIND.with(Signal::get);
@@ -1129,10 +1129,10 @@ fn create(env: &HomeEnv) {
     let parent = if kind == KIND_CATEGORY {
         None
     } else {
-        PARENT.with(|p| p.get())
+        PARENT.with(Cell::get)
     };
     let overwrites = if PRIVATE.with(Signal::get) {
-        private_overwrites(env, guild, kind, &PICKED.with(|p| p.peek()))
+        private_overwrites(env, guild, kind, &PICKED.with(Signal::peek))
     } else {
         Vec::new()
     };

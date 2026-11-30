@@ -442,7 +442,7 @@ impl<T: Clone> Memo<T> {
     #[must_use]
     pub fn get(&self) -> T {
         self.signal
-            .with(|value| value.clone())
+            .with(Clone::clone)
             .expect("Memo's effect always runs once, synchronously, before computed() returns")
     }
 }

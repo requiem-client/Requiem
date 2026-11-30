@@ -49,7 +49,7 @@ pub fn show(
         g.get()
     });
     STATE.with(|state| state.set_label(label));
-    if TARGET.with(|t| t.peek()) != Some(anchor) {
+    if TARGET.with(Signal::peek) != Some(anchor) {
         TARGET.with(|t| t.set(Some(anchor)));
     }
 
