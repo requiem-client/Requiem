@@ -7196,6 +7196,7 @@ dependencies = [
  "base64 0.23.1",
  "dotenvy",
  "emojis",
+ "gtk",
  "log",
  "requiem-asset-store",
  "requiem-core",
