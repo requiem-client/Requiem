@@ -58,7 +58,7 @@ type Tx = IpcSender<Msg>;
 type Rx = IpcReceiver<Msg>;
 type Bootstrap = (Tx, Rx);
 
-const ENV_KEY: &str = "REQUIEM_CLIP_SOCJKET_NAME";
+const ENV_KEY: &str = "REQUIEM_CLIP_SOCKET_NAME";
 
 /// On linux, the clipboard is held by the process that set it, when the process exits, the data is lost
 /// to avoid losing the data, we spawn a daemon that holds the data and outlives us
